@@ -1,3 +1,5 @@
+import { catalogueAliases } from './catalogueAliases'
+import { cataloguePhotos, distinctNames } from './cataloguePhotos'
 import { collectionOriginals, originalById } from './collectionOriginals'
 import { catalogueName } from '../utils/catalogueName'
 import { catalogProducts } from './catalogProducts'
@@ -44,10 +46,11 @@ const sourceProducts = [
 ]
 
 const catalogueProducts = sourceProducts.filter((product) => !isRattanProduct(product))
-const localProducts = publishedLocalProducts.filter((product) => !isRattanProduct(product) && !retiredBaliProductIds.has(product.id) && !retiredFloridaProductIds.has(product.id) && !retiredBerlinProductIds.has(product.id))
+const localProducts = publishedLocalProducts.filter((product) => !catalogueAliases.has(product.id) && !isRattanProduct(product) && !retiredBaliProductIds.has(product.id) && !retiredFloridaProductIds.has(product.id) && !retiredBerlinProductIds.has(product.id))
 
 const withCorrectionImage = (record) => {
-  const product = { ...record, name: catalogueName(record.name) }
+  const product = { ...record, name: catalogueName(record.name), ...distinctNames.get(record.id) }
+  if (cataloguePhotos.has(product.id)) return { ...product, ...cataloguePhotos.get(product.id) }
   const configuredProduct = getLocalColourProduct(product.id)
   if (configuredProduct) return { ...product, ...configuredProduct }
   if (product.id === 'macau-lounge') return {
@@ -74,7 +77,8 @@ export const publishedCorrectionProducts = [
   ...localProducts.map(withCorrectionImage),
 ]
 
-export const allProducts = [...collectionOriginals, ...catalogueProducts.map(withCorrectionImage), ...localProducts.map(withCorrectionImage)]
+const isCanonical = product => !catalogueAliases.has(product.id)
+export const allProducts = [...collectionOriginals, ...catalogueProducts.map(withCorrectionImage), ...localProducts.map(withCorrectionImage)].filter(isCanonical)
 
 const correctedIds = new Set(publishedCorrectionProducts.map((product) => product.id))
 export const dunaProduct = {
@@ -93,11 +97,13 @@ export const routableProducts = [
   ...berlinProducts,
   ...collectionOriginals,
   ...Object.keys(localColourPages).filter(id => !demoProducts.some(product => product.id === id) && !publishedCorrectionProducts.some(product => product.id === id)).map(getLocalColourProduct),
-]
+].filter(isCanonical)
 
-export const publicSearchProducts = routableProducts.filter(({ id }) => !discontinuedCatalogueProductIds.has(id))
+// A spare castor and a tabletop close-up are archive references. Keep old links working.
+export const referenceOnlyIds = new Set(['local-product-72fcff5f1b7f', 'local-product-ab6eb75f4a18'])
+export const publicSearchProducts = routableProducts.filter(({ id }) => !discontinuedCatalogueProductIds.has(id) && !referenceOnlyIds.has(id))
 
-const expectedCorrectionCount = Object.keys(publishedCorrectionImages).filter((id) => !isRattanProduct({ id }) && !retiredBaliProductIds.has(id) && !retiredFloridaProductIds.has(id) && !retiredBerlinProductIds.has(id)).length
+const expectedCorrectionCount = Object.keys(publishedCorrectionImages).filter((id) => !catalogueAliases.has(id) && !isRattanProduct({ id }) && !retiredBaliProductIds.has(id) && !retiredFloridaProductIds.has(id) && !retiredBerlinProductIds.has(id)).length
 if (import.meta.env.DEV && correctedIds.size !== expectedCorrectionCount) {
   throw new Error(`Expected ${expectedCorrectionCount} corrected public products, found ${correctedIds.size}`)
 }

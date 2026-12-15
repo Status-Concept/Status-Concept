@@ -37,7 +37,10 @@ describe('Sales catalogue', () => {
     render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
     const label = path === '/pt/sales' ? 'Promoções' : 'Sales'
     await screen.findByRole('heading', { name: label + ' 2026' }, { timeout: 5000 })
-    expect(screen.getAllByRole('article')).toHaveLength(57)
+    const cards = screen.getAllByRole('article')
+    expect(cards).toHaveLength(57)
+    const labels = cards.map(card => card.querySelector('h3').textContent + card.querySelector('.sales-subtitle').textContent)
+    expect(new Set(labels).size).toBe(57)
     expect(screen.getByRole('link', { name: label, exact: true }).getAttribute('href')).toContain('/sales')
     expect(screen.getByText(/26 (October|de outubro)/)).toBeTruthy()
     expect(document.title).toBe(label + ' 2026 | STATVS')

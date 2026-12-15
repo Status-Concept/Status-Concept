@@ -1,7 +1,10 @@
-const fields = ['frame', 'rope', 'cushion']
+const defaultFields = ['frame', 'rope', 'cushion']
 
-export default function ChairFinishes({ options, selected, pt, onChange }) {
-  const labels = pt ? ['Estrutura','Corda','Almofada'] : ['Frame','Rope','Cushion']
+export default function ChairFinishes({ fields = defaultFields, options, selected, pt, onChange }) {
+  const labels = pt
+    ? { frame: 'Estrutura', rope: 'Corda', cushion: 'Almofada', armrests: 'Braços', end: 'Módulo' }
+    : { frame: 'Frame', rope: 'Rope', cushion: 'Cushion', armrests: 'Armrests', end: 'End' }
+  const label = name => pt ? ({ Right: 'Direito', Left: 'Esquerdo', White: 'Branco', Charcoal: 'Antracite' }[name] || name) : name
   return <div className="chair-finishes">
     {fields.map((field, index) => {
       const earlier = fields.slice(0, index)
@@ -16,9 +19,9 @@ export default function ChairFinishes({ options, selected, pt, onChange }) {
         }, matches)[0]
         onChange('finish', match.key)
       }
-      return <label key={field}>{labels[index]}
-        <select aria-label={labels[index]} value={selected[field]} disabled={names.length === 1} onChange={choose}>
-          {names.map(name => <option key={name}>{name}</option>)}
+      return <label key={field}>{labels[field]}
+        <select aria-label={labels[field]} value={selected[field]} disabled={names.length === 1} onChange={choose}>
+          {names.map(name => <option key={name} value={name}>{label(name)}</option>)}
         </select>
       </label>
     })}

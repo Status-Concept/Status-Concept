@@ -16,6 +16,8 @@ const productIds = new Set()
 const publicProducts = new Map()
 try {
   const { routableProducts, publicSearchProducts } = await server.ssrLoadModule('/src/data/productCatalog.js')
+  const { catalogueAliases } = await server.ssrLoadModule('/src/data/catalogueAliases.js')
+  for (const id of catalogueAliases.keys()) productIds.add(id)
   for (const product of publicSearchProducts) publicProducts.set(product.id, product)
   for (const product of routableProducts) productIds.add(product.id)
   for (const name of ['bali', 'florida', 'berlin']) {

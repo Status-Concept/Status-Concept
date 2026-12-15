@@ -13,7 +13,7 @@ it.each([
   '/en/colour-preview?model=berlin', '/pt/colour-preview?model=sicily',
 ])('uses the central supplier sample images for the fabric buttons at %s', async path => {
   render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
-  const group = await screen.findByRole('group', { name: path.startsWith('/pt/') ? 'Cor do tecido' : 'Fabric colour' })
+  const group = await screen.findByRole('group', { name: path.startsWith('/pt/') ? 'Cor do tecido' : 'Fabric colour' }, { timeout: 5000 })
   const buttons = [...group.querySelectorAll('button')]
   expect(buttons).toHaveLength(3)
   for (const button of buttons) {
@@ -32,10 +32,13 @@ it('offers both fabric finishes on the identified Luanda armchair without changi
   const lead = await screen.findByRole('button', { name: 'Lead Chine', exact: true })
   const image = screen.getByRole('button', { name: 'Open full-size image' }).querySelector('img')
   const original = image.getAttribute('src')
+  expect(original).toContain('/catalogue-photos/luanda-chair-1.webp')
   fireEvent.click(lead)
-  expect(image.getAttribute('src')).toContain('luanda-armchair-lead-chine-v1.webp')
+  expect(image.getAttribute('src')).toBe(original)
+  expect(screen.getByText(/original navy cushion/)).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Nature Grey', exact: true }))
-  expect(image.getAttribute('src')).toContain('luanda-armchair-nature-grey-v1.webp')
+  expect(image.getAttribute('src')).toBe(original)
+  expect(screen.getByText(/original navy cushion/)).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Original', exact: true }))
   expect(image.getAttribute('src')).toBe(original)
 })

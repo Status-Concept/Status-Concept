@@ -1,3 +1,4 @@
+import { uniquePhotos } from '../data/uniquePhotos'
 import { archivePath } from '../utils/archivePath'
 import CollectionFilm from '../components/CollectionFilm'
 import { useMemo, useState } from 'react'
@@ -15,6 +16,8 @@ const images = gallery.map(image => ({
   src: import.meta.env.PROD ? archivePath(image.id) : image.src,
   productName: catalogueName(image.productName),
 }))
+
+const total = uniquePhotos(images).length
 
 const featured = [
   ['sicily-modular-set', '/photography/sicily-800.webp'],
@@ -55,12 +58,12 @@ export default function Images() {
 
   const filteredImages = useMemo(() => {
     const needle = query.trim().toLowerCase()
-    return images.filter((image) => {
+    return uniquePhotos(images.filter((image) => {
       const matchesQuery = !needle || `${image.productName} ${image.name} ${image.source}`.toLowerCase().includes(needle)
       const matchesLetter = letter === 'all' || image.letter === letter
       const matchesSource = source === 'all' || image.source === source
       return matchesQuery && matchesLetter && matchesSource
-    })
+    }))
   }, [letter, query, source])
   const filterKey = JSON.stringify([letter, query, source])
   const visibleCount = page.key === filterKey ? page.count : 36
@@ -144,7 +147,7 @@ export default function Images() {
             <div className="images-toolbar-end">
               <div className="images-result-count fs">
                 <span>Images shown</span>
-                <strong data-no-translate>{filteredImages.length} / {images.length}</strong>
+                <strong data-no-translate>{filteredImages.length} / {total}</strong>
               </div>
               <div className="images-view-toggle" role="group" aria-label={isPortuguese ? 'Modo de vista' : 'View mode'}>
                 <button type="button" className={`fs ${view === 'grid' ? 'active' : ''}`} aria-label={isPortuguese ? 'Vista em grelha' : 'Grid view'} aria-pressed={view === 'grid'} onClick={() => setView('grid')}>

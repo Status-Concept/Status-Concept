@@ -142,9 +142,9 @@ it.each(Object.entries(productColourViews))('switches every prepared fabric on e
   for (const [index, key] of keys.entries()) {
     press(`View image ${index + 1}`)
     const model = colourConfigurations.find(item => item.key === key)
-    if (model.model === 'berlin') {
+    if (model.model === 'berlin' || key === 'luanda-armchair') {
       const original = src(photo)
-      expect(original).toContain('/berlin-catalogue/')
+      expect(original).toContain(key === 'luanda-armchair' ? '/catalogue-photos/luanda-chair-' : '/berlin-catalogue/')
       for (const colour of model.colours) {
         press(colour.name)
         expect(src(photo)).toBe(original)

@@ -12,7 +12,7 @@ export const colourTargets = [
   { key: 'sicily-ottoman', model: 'sicily', label: 'Ottoman', ptLabel: 'Pufe', original: '/src/assets/images/sicily-ottoman.jpg' },
   { key: 'luanda', model: 'luanda', label: 'Lounge set', ptLabel: 'Conjunto lounge', original: '/product-images/corrections/264-luanda-2.webp' },
   { key: 'luanda-lounge', model: 'luanda', label: 'Corner sofa', ptLabel: 'Sofá de canto', original: '/product-images/corrections/270-luanda.webp' },
-  { key: 'luanda-armchair', model: 'luanda', label: 'Armchair', ptLabel: 'Poltrona', original: '/product-images/corrections/265-local-product-79d24eb70f26.webp' },
+  { key: 'luanda-armchair', model: 'luanda', label: 'Armchair', ptLabel: 'Poltrona', original: '/product-images/catalogue-photos/luanda-chair-1.webp' },
   { key: 'antigua', model: 'antigua', label: 'Sofa set', ptLabel: 'Conjunto de sofás', original: '/src/dev/colour-preview/images/antigua-original-v3.webp' },
   { key: 'antigua-xl', model: 'antigua', label: 'XL corner sofa', ptLabel: 'Sofá de canto XL', original: '/src/dev/colour-preview/images/antigua-xl-original-v3.webp' },
   { key: 'oxford', model: 'oxford', label: 'Sofa set', ptLabel: 'Conjunto de sofás', original: '/src/dev/colour-preview/images/oxford-original-v3.webp' },
@@ -42,9 +42,9 @@ export const productColourViews = {
 export const localColourPages = {
   'antigua-lounge': { key: 'antigua', name: 'Antigua Sofa Set', category: 'lounge' },
   'antigua-xl-lounge': { key: 'antigua-xl', name: 'Antigua Corner Sofa', category: 'lounge' },
-  'oxford-2': { key: 'oxford', name: 'Oxford', category: 'lounge' },
+  'oxford-2': { key: 'oxford', name: 'Oxford Lounge Set', ptName: 'Conjunto Oxford', category: 'lounge' },
   'oxford-modular-sofa': { key: 'oxford-modular', name: 'Oxford Modular Sofa', category: 'lounge' },
-  oxford: { key: 'oxford-daybed', name: 'Oxford', category: 'sunlounger' },
+  oxford: { key: 'oxford-daybed', name: 'Oxford Daybed', ptName: 'Cama de exterior Oxford', category: 'sunlounger' },
   gibraltar: { key: 'gibraltar', name: 'Gibraltar Double Sun Lounger', category: 'sunlounger' },
   'crete-lounger': { key: 'crete', name: 'Crete Day Bed', category: 'sunlounger' },
 }
@@ -55,7 +55,7 @@ export function getLocalColourProduct(id) {
   const target = colourTargets.find(item => item.key === page.key)
   const settingImage = `/product-images/hero-minimal/${id}.webp`
   return {
-    id, name: page.name, category: page.category,
+    id, name: page.name, ptName: page.ptName, category: page.category,
     collection: target.model, collectionSlug: target.model,
     collectionName: target.model[0].toUpperCase() + target.model.slice(1),
     categoryLabel: page.category === 'lounge' ? 'Lounge' : 'Sun Loungers',

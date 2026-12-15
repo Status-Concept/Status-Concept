@@ -18,7 +18,7 @@ export const berlinProducts = [
     photoFabrics: ['Nature Grey', 'Lead Chine', 'Lead Chine', 'Lead Chine'],
   },
   {
-    id: 'berlin', name: 'Berlin', key: 'berlin',
+    id: 'berlin', name: 'Berlin Lounge Set · Lead Chiné', ptName: 'Conjunto Berlin · Lead Chiné', key: 'berlin',
     productType: ['sofa', 'armchair'],
     gallery: ['berlin', 'three-seat', 'armchair'],
     originalPhotos: true,

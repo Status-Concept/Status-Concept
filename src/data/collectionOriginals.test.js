@@ -4,7 +4,7 @@ import { collectionOriginals } from './collectionOriginals'
 import { publicSearchProducts } from './productCatalog'
 
 it('links the supplied studio views to distinct public product pages', () => {
-  expect(collectionOriginals).toHaveLength(16)
+  expect(collectionOriginals).toHaveLength(15)
   const views = collectionOriginals.flatMap(p => p.images)
   expect(new Set(views).size).toBe(91)
   for (const product of collectionOriginals) {

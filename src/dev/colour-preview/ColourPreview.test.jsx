@@ -53,9 +53,9 @@ it('links the Portuguese studio to its local product page', async () => {
 it.each([
   ['antigua-lounge', 'antigua', 'Antigua Sofa Set'],
   ['antigua-xl-lounge', 'antigua-xl', 'Antigua Corner Sofa'],
-  ['oxford-2', 'oxford', 'Oxford'],
+  ['oxford-2', 'oxford', 'Oxford Lounge Set'],
   ['oxford-modular-sofa', 'oxford-modular', 'Oxford Modular Sofa'],
-  ['oxford', 'oxford-daybed', 'Oxford'],
+  ['oxford', 'oxford-daybed', 'Oxford Daybed'],
   ['gibraltar', 'gibraltar', 'Gibraltar Double Sun Lounger'],
   ['crete-lounger', 'crete', 'Crete Day Bed'],
 ])('makes the approved configuration %s publicly discoverable with a working picker', async (id, key, name) => {

@@ -1,9 +1,17 @@
+import { uniquePhotos } from './uniquePhotos'
 import { archivePath } from '../utils/archivePath'
 import { describe, expect, it } from 'vitest'
 import source from './statusConceptImages.json'
 import publicImages from './statusConceptPublicImages.json'
 
 describe('public image library', () => {
+  it('shows each identical photograph once, including when filtered by an alternate name', () => {
+    const photos = uniquePhotos(publicImages)
+    expect(photos).toHaveLength(733)
+    expect(uniquePhotos(photos)).toEqual(photos)
+    for (const photo of publicImages) expect(uniquePhotos([photo])).toEqual([photo])
+  })
+
   it('deploys an unambiguous WebP path for every archive entry', () => {
     const paths = publicImages.map(record => archivePath(record.id).toLowerCase())
     expect(new Set(paths).size).toBe(publicImages.length)

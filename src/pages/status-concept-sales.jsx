@@ -4,10 +4,11 @@ import Layout from '../components/Layout'
 import SalesEnquiry from '../components/SalesEnquiry'
 import { getLangFromPath } from '../utils/language'
 import { salesPrice as price } from '../utils/salesEnquiry'
-import offers from '../data/sales2026.json'
+import sourceOffers from '../data/sales2026.json'
+import { labelledOffer } from '../data/salesFinishes'
 import '../styles/sales.css'
 
-const categories = [...new Set(offers.map(offer => offer.category))]
+const categories = [...new Set(sourceOffers.map(offer => offer.category))]
 const labels = {
   'LOUNGE LIVING': ['Lounge', 'Lounge'],
   'REST & RELAXATION': ['Sun loungers & relaxation', 'Espreguiçadeiras e descanso'],
@@ -34,6 +35,7 @@ export default function Sales() {
   const { pathname } = useLocation()
   const [params, setParams] = useSearchParams()
   const pt = getLangFromPath(pathname) === 'pt'
+  const offers = sourceOffers.map(offer => labelledOffer(offer, pt))
   const [category, setCategory] = useState('all')
   const [search, setSearch] = useState('')
   const [sort, setSort] = useState('featured')

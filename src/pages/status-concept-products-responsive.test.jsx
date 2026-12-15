@@ -122,7 +122,7 @@ describe('responsive collection presentation', () => {
     '/en/product/local-product-76d9292a9635',
   ])('redirects legacy Florida catalogue links to active Dining products from %s', async (path) => {
     renderProductsAt(path)
-    expect(await screen.findByRole('heading', { name: /Lisbon Dining Table Permateak/i })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: /^Lisbon Dining Table$/i })).toBeTruthy()
     expect(screen.queryByRole('heading', { name: /Florida/i })).toBeNull()
     expect(document.querySelector('.florida-collection-hero')).toBeNull()
   })
@@ -151,7 +151,7 @@ describe('responsive collection presentation', () => {
     for (const card of cards) {
       expect(card.classList.contains('product-white-card')).toBe(true)
       expect(card.querySelector('.rd-product-image-hero')).toBeNull()
-      expect(card.querySelector('.rd-product-media img').getAttribute('src')).toContain('/cards-white-v1/')
+      expect(card.querySelector('.rd-product-media img').getAttribute('src')).toContain('/catalogue-photos/miami-1.webp')
       expect(card.querySelector('.rd-product-media img').style.transform).toBe('')
     }
   })

@@ -1,3 +1,5 @@
+import { catalogueAliases } from './catalogueAliases'
+import { cataloguePhotos } from './cataloguePhotos'
 import { describe, expect, it } from 'vitest'
 import { existsSync } from 'node:fs'
 import { allProducts, publicSearchProducts, routableProducts, publishedCorrectionProducts, isRattanProduct } from './productCatalog'
@@ -11,7 +13,7 @@ import { retiredBerlinProductIds, berlinProductById } from './berlinCollection'
 describe('public correction release', () => {
   it('maps every hover product to an existing minimal photo and responsive variants', () => {
     const hoverProducts = routableProducts.filter((product) => product.heroImage && !product.curatedImages)
-    expect(Object.keys(minimalProductHeroes).filter((id) => !routableProducts.some((product) => product.id === id && product.originalPhotos) && !retiredBaliProductIds.has(id) && !retiredFloridaProductIds.has(id) && !floridaProductById.has(id) && !retiredBerlinProductIds.has(id) && !berlinProductById.has(id)).sort()).toEqual(hoverProducts.map((product) => product.id).sort())
+    expect(Object.keys(minimalProductHeroes).filter((id) => !catalogueAliases.has(id) && !routableProducts.some((product) => product.id === id && product.originalPhotos) && !retiredBaliProductIds.has(id) && !retiredFloridaProductIds.has(id) && !floridaProductById.has(id) && !retiredBerlinProductIds.has(id) && !berlinProductById.has(id)).sort()).toEqual(hoverProducts.map((product) => product.id).sort())
     for (const product of hoverProducts) {
       expect(product.heroImage, product.id).toBe(minimalProductHeroes[product.id])
       for (const suffix of ['', '-w400', '-w800']) {
@@ -30,9 +32,9 @@ describe('public correction release', () => {
     const ids = Object.keys(publishedCorrectionImages)
     expect(ids).toHaveLength(139)
     expect(new Set(ids).size).toBe(139)
-    expect(publishedCorrectionProducts).toHaveLength(ids.filter((id) => !isRattanProduct({ id }) && !retiredBaliProductIds.has(id) && !retiredFloridaProductIds.has(id) && !retiredBerlinProductIds.has(id)).length)
+    expect(publishedCorrectionProducts).toHaveLength(ids.filter((id) => !catalogueAliases.has(id) && !isRattanProduct({ id }) && !retiredBaliProductIds.has(id) && !retiredFloridaProductIds.has(id) && !retiredBerlinProductIds.has(id)).length)
     for (const id of ids) {
-      if (isRattanProduct({ id }) || retiredBaliProductIds.has(id) || retiredFloridaProductIds.has(id) || retiredBerlinProductIds.has(id)) {
+      if (catalogueAliases.has(id) || isRattanProduct({ id }) || retiredBaliProductIds.has(id) || retiredFloridaProductIds.has(id) || retiredBerlinProductIds.has(id)) {
         expect(publishedCorrectionProducts.some((item) => item.id === id)).toBe(false)
         expect(publicSearchProducts.some((item) => item.id === id)).toBe(false)
         continue
@@ -41,8 +43,8 @@ describe('public correction release', () => {
       expect(allProducts.filter((item) => item.id === id)).toHaveLength(1)
       expect(routableProducts.filter((item) => item.id === id)).toHaveLength(1)
       if (product?.originalPhotos) {
-        expect(product.id).toBe('macau-lounge')
-        expect(product.images).toHaveLength(4)
+        if (product.id === 'macau-lounge') expect(product.images).toHaveLength(4)
+        else expect(product.images).toEqual(cataloguePhotos.get(id).images)
         for (const image of product.images) {
           for (const suffix of ['', '-w400', '-w800']) {
             expect(existsSync(`public${image.replace(/\.webp$/, `${suffix}.webp`)}`)).toBe(true)

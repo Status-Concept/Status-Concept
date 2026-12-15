@@ -5,7 +5,7 @@ import { fabrics } from '../../data/fabrics'
 import ColourSwatches from './ColourSwatches'
 import './colour-preview.css'
 
-export default function ProductColourPicker({ model, selected, onChange, pt, inSetting }) {
+export default function ProductColourPicker({ model, selected, onChange, pt, inSetting, sampleOnly }) {
   const [comparing, setComparing] = useState(false)
   if (!model) return null
   const compareLabel = model.colours.length === 1
@@ -29,7 +29,9 @@ export default function ProductColourPicker({ model, selected, onChange, pt, inS
           <h2 className="ff">{compareLabel}</h2>
           <button type="button" aria-label={pt ? 'Fechar' : 'Close'} onClick={close}>×</button>
         </header>
-        <p>{pt ? 'Escolha uma amostra para ver o tecido na peça.' : 'Choose a sample to preview it on the furniture.'}</p>
+        <p>{sampleOnly
+          ? (pt ? 'Escolha uma amostra para a sua proposta. A fotografia mantém o tecido original.' : 'Choose a sample for your quote. The photo keeps the original fabric.')
+          : (pt ? 'Escolha uma amostra para ver o tecido na peça.' : 'Choose a sample to preview it on the furniture.')}</p>
         <div className="colour-samples">
           {model.colours.map(colour => {
             const fabric = fabrics.find(item => item.name === colour.name)
