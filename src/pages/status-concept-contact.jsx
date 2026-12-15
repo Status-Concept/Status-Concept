@@ -1,9 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import Layout from "../components/Layout";
 import { getSupabase, isSupabaseConfigured } from "../lib/supabase";
 import { sanitizePhone, sanitizeText } from "../utils/sanitize";
 import { SHOWROOMS, CONTACT, HOURS } from "../data/showrooms";
+import { useFavorites } from "../FavoritesContext";
+import { bespokeMessage } from "../utils/bespoke";
+import { terraceMessage } from "../utils/terrace";
 import { whatsappUrl } from "../utils/whatsapp";
 import { getLangFromPath } from "../utils/language";
 import "../styles/contact.css";
@@ -16,22 +19,31 @@ const CONTACT_PAGE = () => {
   const [searchParams] = useSearchParams();
   const location = useLocation();
   const pt = getLangFromPath(location.pathname) === "pt";
+  const { favorites } = useFavorites();
+  const terrace = searchParams.has('terrace') && favorites.length ? terraceMessage(favorites, pt) : '';
   const directEnquiry = searchParams.get("enquiry") === "1";
   // A product enquiry can arrive via ?product= or router state (from a product page).
   const enquiryProduct = searchParams.get("product") || location.state?.product || "";
+  const dimensions = searchParams.has('dimensions');
   const enquiryInterest = searchParams.get("interest") || location.state?.interest || "";
   const [formData, setFormData] = useState({ name: "", email: "", phone: "", interest: "", message: "" });
   const [status, setStatus] = useState("idle"); // idle | sending | sent | error
-  const [activeShowroom, setActiveShowroom] = useState(0);
+  const [activeShowroom, setActiveShowroom] = useState(() => searchParams.get("showroom") === "almancil" ? 1 : 0);
 
+  const previousDraft = useRef('');
+  const draft = terrace || bespokeMessage(searchParams, pt) || (enquiryProduct ? (
+    dimensions
+      ? (pt ? 'Gostaria de saber as medidas de ' : 'Please send me the dimensions for ') + enquiryProduct + '.'
+      : (pt ? 'Gostaria de pedir uma proposta para: ' : "I'd like a proposal for the ") + enquiryProduct + '.'
+  ) : '');
   useEffect(() => {
-    if (!enquiryProduct && !enquiryInterest) return;
-    setFormData((prev) => ({
-      ...prev,
-      interest: prev.interest || enquiryInterest,
-      message: prev.message || (enquiryProduct ? (pt ? `Gostaria de pedir uma proposta para: ${enquiryProduct}.` : `I'd like a proposal for the ${enquiryProduct}.`) : prev.message),
+    const previous = previousDraft.current;
+    previousDraft.current = draft;
+    setFormData(prev => ({
+      ...prev, interest: prev.interest || enquiryInterest,
+      message: !prev.message || prev.message === previous ? draft : prev.message
     }));
-  }, [enquiryProduct, enquiryInterest, pt]);
+  }, [draft, enquiryInterest]);
 
   // Shared name/address/phone/maps come from the single-source data module;
   // the contact-page-specific fields (mobile, gps and image) stay here.
@@ -39,6 +51,7 @@ const CONTACT_PAGE = () => {
     "quinta-do-lago": { mobile: "+351 937 573 600", gps: "37.062229, -8.038336", img: showroomQuintaImg },
     "almancil": { mobile: "+351 937 573 600", gps: "37.0927, -8.0400", img: showroomAlmancilImg },
   };
+  useEffect(() => setActiveShowroom(searchParams.get("showroom") === "almancil" ? 1 : 0), [searchParams]);
   const showrooms = SHOWROOMS.map((s) => ({ name: s.name, address: s.address, phone: s.phone, maps: s.maps, ...showroomExtra[s.key] }));
 
   const active = showrooms[activeShowroom];
@@ -61,7 +74,7 @@ const CONTACT_PAGE = () => {
       phone: sanitizePhone(formData.phone).slice(0, 40),
       interest: formData.interest.slice(0, 100),
       message: sanitizeText(formData.message).slice(0, 4000),
-      source: enquiryProduct ? "product_enquiry" : "contact_page",
+      source: (enquiryProduct || terrace) ? "product_enquiry" : "contact_page",
     };
 
     try {
@@ -87,7 +100,7 @@ const CONTACT_PAGE = () => {
         {!directEnquiry && <>
         <section className="contact-intro" aria-labelledby="contact-title">
           <div className="contact-intro-copy">
-            <h1 id="contact-title" className="ff">Let's plan outside.</h1>
+            <h1 id="contact-title" className="ff">{pt ? 'Visite os nossos showrooms' : 'Visit our showrooms'}</h1>
             <button className="cb cd" type="button" onClick={() => document.getElementById("contact-enquiry").scrollIntoView({ behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" })}>Start an enquiry <span aria-hidden="true">↗</span></button>
           </div>
           <figure className="contact-hero-photo">
@@ -125,7 +138,7 @@ const CONTACT_PAGE = () => {
             <div className="contact-direct fs">
               <a href={CONTACT.phoneHref}><span>Call the team</span><span data-no-translate>{CONTACT.phone}</span></a>
               <a href={CONTACT.emailHref}><span>Email us</span><span data-no-translate>{CONTACT.email}</span></a>
-              <a href={whatsappUrl("Hello STATVS, I'd like help with my outdoor space.")} target="_blank" rel="noopener noreferrer"><span>WhatsApp</span><span>Send a message ↗</span></a>
+              <a href={whatsappUrl(formData.message || (pt ? "Olá STATVS, gostaria de ajuda com o meu espaço exterior." : "Hello STATVS, I'd like help with my outdoor space."))} target="_blank" rel="noopener noreferrer"><span>WhatsApp</span><span>Send a message ↗</span></a>
             </div>
           </div>}
         <div className="contact-form-panel">
@@ -169,7 +182,7 @@ const CONTACT_PAGE = () => {
               </div>
               <div className="rd-field">
                 <label htmlFor="enquiry-message">Message</label>
-                <textarea id="enquiry-message" name="message" maxLength={4000} value={formData.message} onChange={(event) => setFormData({ ...formData, message: event.target.value })} required />
+                <textarea id="enquiry-message" name="message" rows={terrace ? Math.min(favorites.length * 3 + 3, 14) : 5} maxLength={4000} value={formData.message} onChange={(event) => setFormData({ ...formData, message: event.target.value })} required />
               </div>
               <button type="submit" className="cb cg" style={{ alignSelf: "start", opacity: canSubmit && status !== "sending" ? 1 : 0.6 }} disabled={!canSubmit || status === "sending"}>
                 {status === "sending" ? "Sending…" : (isSupabaseConfigured ? "Send enquiry" : "Prepare email enquiry")}

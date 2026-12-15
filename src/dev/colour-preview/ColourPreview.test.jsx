@@ -129,7 +129,7 @@ it('keeps the Sicily centre module instead of substituting a corner module on co
 })
 
 it.each([
-  ['berlin', 'berlin-set'], ['luanda', 'luanda-lounge'], ['bali', 'bali-single'], ['bali-double-sun-lounger', 'bali-double'],
+  ['luanda', 'luanda-lounge'], ['bali', 'bali-single'], ['bali-double-sun-lounger', 'bali-double'],
 ])('uses its own matching image for product %s', async (productId, prefix) => {
   render(<MemoryRouter initialEntries={[`/en/product/${productId}`]}><App /></MemoryRouter>)
   fireEvent.click(await screen.findByRole('button', { name: 'Lead Chine', exact: true }))
@@ -149,17 +149,19 @@ it('does not apply the main image colours to unprepared views, excluded models o
 })
 
 it.each([
-  ['berlin-modular-sofa', 2, 'berlin-l'],
-  ['berlin-modular-sofa', 3, 'berlin-u'],
-  ['berlin-modular-sofa', 4, 'berlin-grey-set'],
-  ['berlin', 3, 'berlin-armchair'],
-])('restores the selected view of %s after colouring gallery image %s', async (id, view, key) => {
+  ['berlin-modular-sofa', 2, 'modular-u'],
+  ['berlin-modular-sofa', 3, 'modular-front'],
+  ['berlin-modular-sofa', 4, 'modular-side'],
+  ['berlin', 1, 'berlin'],
+  ['berlin', 3, 'armchair'],
+])('retains the verified photo for %s while selecting a swatch on view %s', async (id, view, key) => {
   render(<MemoryRouter initialEntries={[`/en/product/${id}`]}><App /></MemoryRouter>)
   fireEvent.click(await screen.findByRole('button', { name: `View image ${view}`, exact: true }))
   const image = screen.getByRole('button', { name: 'Open full-size image' }).querySelector('img')
   const original = image.getAttribute('src')
   fireEvent.click(await screen.findByRole('button', { name: 'Nature Grey', exact: true }))
-  await waitFor(() => expect(image.getAttribute('src')).toContain(`${key}-nature-grey.webp`))
+  expect(image.getAttribute('src')).toContain('/berlin-catalogue/' + key + '-studio.webp')
+  expect(screen.getByText(/Fabric sample only/)).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Original', exact: true }))
   expect(image.getAttribute('src')).toBe(original)
   expect(screen.getByRole('button', { name: `View image ${view}`, exact: true }).getAttribute('aria-pressed')).toBe('true')
@@ -189,17 +191,15 @@ it('resets the selected colour on model changes and handles a failed variant ima
   expect(screen.queryByRole('button', { name: 'Sooty', exact: true })).toBeNull()
 })
 
-it('also switches the main product gallery in the local Berlin product page', async () => {
+it('keeps Berlin studio geometry and labels missing Sooty photography', async () => {
   render(<MemoryRouter initialEntries={['/en/product/berlin-modular-sofa']}><App /></MemoryRouter>)
   const button = await screen.findByRole('button', { name: 'Sooty', exact: true })
   const image = screen.getByRole('button', { name: 'Open full-size image' }).querySelector('img')
   const original = image.getAttribute('src')
   fireEvent.click(button)
-  await waitFor(() => expect(image.getAttribute('src')).toContain('berlin-sooty.webp'))
-  fireEvent.error(image)
-  await waitFor(() => expect(image.getAttribute('src')).toBe(original))
-  expect(screen.getByRole('alert')).toBeTruthy()
-  fireEvent.click(button)
+  expect(image.getAttribute('src')).toBe(original)
+  expect(screen.getByText(/Fabric sample only/)).toBeTruthy()
+  expect(button.getAttribute('aria-pressed')).toBe('true')
   fireEvent.click(screen.getByRole('button', { name: 'Original', exact: true }))
   await waitFor(() => expect(image.getAttribute('src')).toBe(original))
 })

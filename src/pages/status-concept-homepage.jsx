@@ -1,8 +1,11 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import CollectionFilm from "../components/CollectionFilm";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import Layout from "../components/Layout";
 import LocalizedLink from "../components/LocalizedLink";
 import { getLangFromPath } from "../utils/language";
+import { fabricSrcSet } from "../utils/imageVariants";
+import { fabrics } from "../data/fabrics";
 import photography from "../data/homepagePhotography.json";
 import kitchenImg from "../assets/images/kitchen/kitchen-hero.webp";
 
@@ -29,23 +32,13 @@ const categories = [
 ];
 
 const heroImages = [
-  ["sicily", "Sicily modular lounge arrangement with a parasol"],
-  ["berlin", "Berlin modular sofa on a waterfront terrace"],
-  ["florida-orlando", "Florida dining table with Orlando dining armchairs on a terrace"],
-  ["bella", "Bella reclining sofa set and coffee table"],
-  ["reno", "Reno sofa set with matching armchairs"],
-].map(([name, alt]) => {
-  const photo = photograph(name);
-  return {
-    ...photo, alt,
-    srcSet: `${photo.srcSet}, /photography/${name}-1920-ai.webp 1920w, /photography/${name}-3840-ai.webp 3840w`,
-  };
-});
-
-const HomeMotion = lazy(() => import("../components/HomeMotion"));
+  ["bella", "Lounge", "Bella seating on a garden terrace", "Conjunto Bella num terraço junto ao jardim", "/products?cat=lounge"],
+  ["florida-orlando", "Dining", "Florida table with Orlando chairs", "Mesa Florida com cadeiras Orlando", "/products?cat=dining"],
+  ["berlin", "Berlin", "Berlin corner sofa on a waterfront terrace", "Sofá de canto Berlin junto à água", "/product/berlin-modular-sofa"],
+  ["reno", "Lounge", "Reno sofa with matching armchairs", "Sofá Reno com poltronas", "/products?cat=lounge"],
+].map(([name, label, alt, altPt, to]) => ({ ...photograph(name), label, alt, altPt, to }));
 
 export default function Homepage() {
-  const pageRef = useRef(null);
   const heroRef = useRef(null);
   const categoriesRef = useRef(null);
   const pt = getLangFromPath(useLocation().pathname) === "pt";
@@ -71,32 +64,36 @@ export default function Homepage() {
 
   return (
     <Layout>
-      <main ref={pageRef} className="home-minimal home-authentic-photography">
+      <main className="terrace-home home-minimal home-authentic-photography">
         <section ref={heroRef} className="home-hero" aria-labelledby="home-title" aria-roledescription={pt ? "carrossel" : "carousel"} onFocus={(event) => {
           if (!event.target.matches(".home-hero-play") && event.target.matches(":focus-visible")) setPlaying(false);
         }}>
           <div className="home-hero-slides" aria-live={playing ? "off" : "polite"}>
-            {heroImages.map((image, index) => (
+            {heroImages.map((image, index) => heroSlide === index && (
               <img
                 key={image.src}
                 className={`home-hero-slide${heroSlide === index ? " is-active" : ""}`}
                 src={image.src}
                 srcSet={image.srcSet}
-                sizes="max(100vw, 178svh)"
+                sizes="100vw"
                 width={image.width}
                 height={image.height}
                 fetchPriority={index === 0 ? "high" : "low"}
                 loading={index === heroSlide ? "eager" : "lazy"}
-                alt={heroSlide === index ? image.alt : ""}
+                alt={pt ? image.altPt : image.alt}
                 aria-hidden={heroSlide === index ? undefined : true}
               />
             ))}
           </div>
           <div className="home-hero-overlay" />
           <div className="home-hero-copy">
-            <h1 id="home-title" className="ff">{pt ? "Viver ao ar livre." : "Live outdoors."}</h1>
+            <span className="terrace-eyebrow">{pt ? "Mobiliário de exterior · Algarve" : "Outdoor furniture · Algarve"}</span>
+            <h1 id="home-title" data-no-translate>{pt ? <>Viver <em>ao ar livre.</em></> : <>Life <em>outdoors.</em></>}</h1>
+            <LocalizedLink className="terrace-cta" to="/products">{pt ? "Explorar mobiliário" : "Explore furniture"} <span aria-hidden="true">→</span></LocalizedLink>
+            <LocalizedLink className="terrace-visit" to="/contact">{pt ? "Visitar showrooms" : "Visit our showrooms"}</LocalizedLink>
           </div>
           <div className="home-hero-gallery" role="group" aria-label={pt ? "Controlos da galeria" : "Slideshow controls"}>
+            <LocalizedLink className="scene-title" data-no-translate to={heroImages[heroSlide].to}>{pt && heroImages[heroSlide].label === "Dining" ? "Refeições" : heroImages[heroSlide].label} ↗</LocalizedLink>
             <button type="button" className="home-hero-play" onClick={() => setPlaying(!playing)} aria-label={playing ? (pt ? "Pausar apresentação" : "Pause slideshow") : (pt ? "Retomar apresentação" : "Resume slideshow")}>
               <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5">
                 <path d={playing ? "M5.5 3.5v9m5-9v9" : "m6 3.5 6 4.5-6 4.5z"} />
@@ -111,7 +108,7 @@ export default function Homepage() {
                 aria-pressed={heroSlide === index}
                 onClick={() => { setPlaying(false); setHeroSlide(index); }}
               >
-                <img src={image.thumbnail} alt="" width="480" height="269" loading="lazy" decoding="async" />
+                <span aria-hidden="true" />
               </button>
             ))}
           </div>
@@ -140,6 +137,17 @@ export default function Homepage() {
           </div>
         </section>
 
+        <section className="terrace-feature" aria-labelledby="materials-title" data-no-translate>
+          <CollectionFilm berlin pt={pt} />
+          <div>
+            <span className="terrace-eyebrow">Berlin</span>
+            <h2 id="materials-title">{pt ? "Escolha o tecido." : "Choose your fabric."}</h2>
+            <p>{pt ? "Compare as amostras e guarde a combinação no seu terraço. Pode ver os tecidos à luz natural nos nossos showrooms." : "Compare the swatches and save your choice to My Terrace. See the fabrics in daylight at either showroom."}</p>
+            <div className="terrace-samples">{fabrics.filter(f => ['3756','3758','10040'].includes(f.code)).map(f => <LocalizedLink key={f.code} to={'/product/berlin?fabric='+f.code}><img loading="lazy" width="70" height="48" src={f.image} srcSet={fabricSrcSet(f.image)} sizes="70px" alt="" />{f.name.replace('Lead Chine','Lead Chiné')}</LocalizedLink>)}</div>
+            <LocalizedLink className="home-text-link" to="/fabric-library">{pt ? "Explorar materiais" : "Explore materials"} ↗</LocalizedLink>
+          </div>
+        </section>
+
         <section className="home-visit" aria-labelledby="visit-title">
           <div className="home-visit-image"><img src={showroom.src} srcSet={showroom.srcSet} width={showroom.width} height={showroom.height} sizes="(max-width: 768px) 100vw, 60vw" alt={pt ? "Mobiliário de exterior no showroom da Quinta do Lago" : "Outdoor furniture at the Quinta do Lago showroom"} loading="lazy" decoding="async" /></div>
           <div className="home-visit-copy">
@@ -149,7 +157,6 @@ export default function Homepage() {
           </div>
         </section>
       </main>
-      <Suspense fallback={null}><HomeMotion pageRef={pageRef} /></Suspense>
     </Layout>
   );
 }

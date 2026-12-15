@@ -10,7 +10,7 @@ describe('site phase guard', () => {
     expect(SITE_FEATURES.enquiries).toBe(true)
   })
 
-  it('keeps later-phase surfaces disabled', () => {
+  it('enables terrace planning and care while keeping private features disabled', () => {
     expect({
       newsletter: SITE_FEATURES.newsletter,
       afterCare: SITE_FEATURES.afterCare,
@@ -23,13 +23,13 @@ describe('site phase guard', () => {
       staffDeliveries: SITE_FEATURES.staffDeliveries,
     }).toEqual({
       newsletter: false,
-      afterCare: false,
-      projects: false,
+      afterCare: true,
+      projects: true,
       gallery: false,
       glatz: false,
       catalogue: false,
       accounts: false,
-      favourites: false,
+      favourites: true,
       staffDeliveries: false,
     })
   })

@@ -87,7 +87,7 @@ export default function Legal({ doc }) {
 
   return (
     <Layout>
-      <section className="rd-section" data-no-translate>
+      <main className="rd-section legal-reading" data-no-translate>
         <div className="rd-page-head" style={{ maxWidth: 760 }}>
           <span className="rd-kicker fs">{data.kicker}</span>
           <h1 className="rd-title ff">{data.title}</h1>
@@ -97,11 +97,11 @@ export default function Legal({ doc }) {
           {data.sections.map(([heading, body]) => (
             <div key={heading}>
               <h2 className="ff" style={{ fontSize: 20, fontWeight: 400, marginBottom: 8, color: "var(--text-dark)" }}>{heading}</h2>
-              <p className="fs" style={{ fontSize: 14, lineHeight: 1.7, color: "var(--text-body)" }}>{body}</p>
+              <p className="fs" style={{ fontSize: 16, lineHeight: 1.7, color: "var(--text-body)" }}>{body}</p>
             </div>
           ))}
         </div>
-      </section>
+      </main>
     </Layout>
   );
 }

@@ -1,8 +1,19 @@
 import { useEffect, useRef } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigationType } from 'react-router-dom'
 
 export default function ScrollToTop() {
-  const { pathname, search } = useLocation()
+  const { pathname, search, key } = useLocation()
+  const navigationType = useNavigationType()
+  const positions = useRef(new Map())
+  useEffect(() => {
+    const remember = () => {
+      const cache = positions.current
+      cache.set(key, window.scrollY)
+      if (cache.size > 60) cache.delete(cache.keys().next().value)
+    }
+    window.addEventListener('scroll', remember, { passive: true })
+    return () => window.removeEventListener('scroll', remember)
+  }, [key])
   const previousLocation = useRef(null)
 
   useEffect(() => {
@@ -13,12 +24,25 @@ export default function ScrollToTop() {
       && currentCollection
       && currentCollection !== previousCollection
 
+    const scrollY = positions.current.get(key)
+    if (navigationType === 'POP' && scrollY && pathname.endsWith('/products')) {
+      // Lazy routes may mount after the location changes.
+      const observer = new ResizeObserver(() => {
+        if (document.body.scrollHeight < scrollY + window.innerHeight) return
+        window.scrollTo(0, scrollY)
+        observer.disconnect()
+      })
+      observer.observe(document.body)
+      const timeout = setTimeout(() => observer.disconnect(), 2000)
+      previousLocation.current = { pathname, search }
+      return () => { observer.disconnect(); clearTimeout(timeout) }
+    }
     if (!previous || pathname !== previous.pathname || openedCollection) {
       window.scrollTo(0, 0)
     }
 
     previousLocation.current = { pathname, search }
-  }, [pathname, search])
+  }, [pathname, search, key, navigationType])
 
   return null
 }

@@ -8,7 +8,8 @@ it('delists the 47 approved records without dropping any other products or Sales
   expect(new Set(routableProducts.map(({ id }) => id).filter(id => !active.has(id))))
     .toEqual(discontinuedCatalogueProductIds)
   expect(discontinuedCatalogueProductIds.size).toBe(47)
-  expect(publicSearchProducts).toHaveLength(101)
+  expect(publicSearchProducts).toHaveLength(117)
+  expect(active.size).toBe(117)
   for (const id of [
     'duna', 'antigua-lounge', 'antigua-xl-lounge', 'oxford-2', 'oxford-modular-sofa',
     'oxford', 'gibraltar', 'crete-lounger', 'local-product-d4a5fba0f1ba',

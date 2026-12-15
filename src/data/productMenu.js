@@ -70,7 +70,7 @@ export const PRODUCT_MENU = [
   },
   {
     key: 'decor',
-    label: 'Decor',
+    label: 'Accessories',
     to: '/products?cat=decor',
     items: [],
   },

@@ -7,3 +7,9 @@ export function productSrcSet(src) {
   const base = src.slice(0, -'.webp'.length)
   return `${base}-w400.webp 400w, ${base}-w800.webp 800w, ${src} 1600w`
 }
+
+// Supply smaller raster sizes for fine weaves to avoid aliasing on small screens.
+export function fabricSrcSet(src) {
+  const full = src.includes('/divano/') ? 720 : 680
+  return [...[64, 224, 400].map(width => src.replace('.webp','-w'+width+'.webp')+' '+width+'w'), src+' '+full+'w'].join(', ')
+}

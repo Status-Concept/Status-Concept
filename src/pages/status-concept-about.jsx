@@ -39,7 +39,7 @@ const ABOUT_PAGE = () => {
         <div className="statvs-section-heading">
           <div>
             <h1 id="statvs-showrooms-title">{pt ? "Showrooms no Algarve" : "Algarve showrooms"}</h1>
-            <p>{pt ? "Experimente as peças e compare os materiais ao vivo." : "Try the furniture and compare finishes in person."}</p>
+            <p>{pt ? "Traga as medidas do terraço, experimente os sofás e compare tecidos à luz natural." : "Take a seat, compare fabrics in daylight and bring your terrace measurements."}</p>
           </div>
           <LocalizedLink to="/contact" className="statvs-text-link">{pt ? "Falar com a equipa" : "Talk to our team"}</LocalizedLink>
         </div>
@@ -50,6 +50,7 @@ const ABOUT_PAGE = () => {
               <h2>{showroom.name}</h2>
               <address>{showroom.address}</address>
               <a href={`tel:${showroom.phone.replaceAll(" ", "")}`}>{showroom.phone}</a>
+              <LocalizedLink className="statvs-text-link" to={'/contact?showroom=' + showroom.key}>{pt ? "Planear visita" : "Plan a visit"} ↗</LocalizedLink>
               <a href={showroom.maps} target="_blank" rel="noopener noreferrer">{pt ? "Obter direções" : "Get directions"}</a>
             </article>
           ))}
@@ -63,12 +64,12 @@ const ABOUT_PAGE = () => {
         <div className="rd-section-head">
           <div>
             <span className="rd-kicker fs">Our story</span>
-            <h2 className="ff">A quieter kind of luxury</h2>
+            <h2 className="ff">{pt ? "Desde 2013 no Algarve" : "In the Algarve since 2013"}</h2>
           </div>
         </div>
         <div className="rd-story-grid">
           <p className="rd-lede fs">
-            Proud of what we represent and attentive to our customers' needs, Statvs is committed to outdoor furniture of the highest quality. The work is built through chosen manufacturers, thoughtful materials and a service culture that continues after delivery.
+            {pt ? "Na Quinta do Lago e em Almancil, ajudamos a escolher mobiliário, sombra e cozinhas para o exterior. Comece por uma planta ou uma fotografia do espaço." : "In Quinta do Lago and Almancil, we help you choose furniture, shade and kitchens for outdoor spaces. A floor plan or a photograph of your terrace is a good starting point."}
           </p>
           <img src={whyStatusImg} alt="Statvs outdoor lounge furniture on an Algarve terrace" style={{ width: "100%", borderRadius: 2 }} />
         </div>

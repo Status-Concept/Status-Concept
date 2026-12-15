@@ -53,12 +53,14 @@ export function getLocalColourProduct(id) {
   if (!Object.hasOwn(localColourPages, id)) return null
   const page = localColourPages[id]
   const target = colourTargets.find(item => item.key === page.key)
+  const settingImage = `/product-images/hero-minimal/${id}.webp`
   return {
     id, name: page.name, category: page.category,
     collection: target.model, collectionSlug: target.model,
     collectionName: target.model[0].toUpperCase() + target.model.slice(1),
     categoryLabel: page.category === 'lounge' ? 'Lounge' : 'Sun Loungers',
-    img: target.original, images: [target.original], curatedImages: true, fit: 'contain',
+    img: target.original, images: [target.original, settingImage], settingImage,
+    curatedImages: true, fit: 'contain',
   }
 }
 

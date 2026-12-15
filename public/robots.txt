@@ -29,4 +29,4 @@ Allow: /
 User-agent: Bingbot
 Allow: /
 
-# Sitemap: https://statusconcept.com/sitemap.xml
+Sitemap: https://statusconcept.site/sitemap.xml

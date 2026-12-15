@@ -47,7 +47,7 @@ export default function CatalogueToolbar({ fields, count, hasSearch, pt, sort, v
         )}
         <div className="catalogue-meta">
           <p className="catalogue-result-count" role="status">
-            {count} {pt ? (hasSearch ? (count === 1 ? "resultado" : "resultados") : (count === 1 ? "produto" : "produtos")) : (hasSearch ? "results" : "products shown")}
+            {count} {pt ? (hasSearch ? (count === 1 ? "resultado" : "resultados") : (count === 1 ? "produto" : "produtos")) : (hasSearch ? (count === 1 ? "result" : "results") : (count === 1 ? "product shown" : "products shown"))}
           </p>
           {count > 1 && (
             <select className="catalogue-sort" aria-label={pt ? "Ordenar produtos" : "Sort products"} value={sort} onChange={(event) => onChange({ sort: event.target.value === "featured" ? null : event.target.value })}>

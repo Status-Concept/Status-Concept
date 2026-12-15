@@ -273,7 +273,7 @@ export default function SearchPanel({ open, onClose }) {
                             </span>
                             <span className="site-search-product-copy">
                               <span className="fs">{product.categoryLabel || product.category || 'Outdoor living'}</span>
-                              <strong className="ff" data-no-translate>{product.name}</strong>
+                              <strong className="ff" data-no-translate>{isPortuguese && product.ptName ? product.ptName : product.name}</strong>
                               {(product.collectionName || product.collection) && <small className="fs" data-no-translate>{product.collectionName || product.collection}</small>}
                             </span>
                           </LocalizedLink>

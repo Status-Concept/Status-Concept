@@ -1,3 +1,5 @@
+import { collectionOriginals, originalById } from './collectionOriginals'
+import { catalogueName } from '../utils/catalogueName'
 import { catalogProducts } from './catalogProducts'
 import { glatzProducts } from './glatzProducts'
 import { kitchenProducts } from './kitchenProducts'
@@ -38,13 +40,14 @@ const sourceProducts = [
   sicilyModularSet,
   ...glatzProducts,
   ...kitchenProducts,
-  ...catalogProducts.filter((product) => product.category !== 'kitchen'),
+  ...catalogProducts.filter((product) => product.category !== 'kitchen' && !originalById.has(product.id)),
 ]
 
 const catalogueProducts = sourceProducts.filter((product) => !isRattanProduct(product))
 const localProducts = publishedLocalProducts.filter((product) => !isRattanProduct(product) && !retiredBaliProductIds.has(product.id) && !retiredFloridaProductIds.has(product.id) && !retiredBerlinProductIds.has(product.id))
 
-const withCorrectionImage = (product) => {
+const withCorrectionImage = (record) => {
+  const product = { ...record, name: catalogueName(record.name) }
   const configuredProduct = getLocalColourProduct(product.id)
   if (configuredProduct) return { ...product, ...configuredProduct }
   if (product.id === 'macau-lounge') return {
@@ -71,7 +74,7 @@ export const publishedCorrectionProducts = [
   ...localProducts.map(withCorrectionImage),
 ]
 
-export const allProducts = [...catalogueProducts.map(withCorrectionImage), ...localProducts.map(withCorrectionImage)]
+export const allProducts = [...collectionOriginals, ...catalogueProducts.map(withCorrectionImage), ...localProducts.map(withCorrectionImage)]
 
 const correctedIds = new Set(publishedCorrectionProducts.map((product) => product.id))
 export const dunaProduct = {
@@ -88,6 +91,7 @@ export const routableProducts = [
   ...baliProducts,
   ...floridaProducts,
   ...berlinProducts,
+  ...collectionOriginals,
   ...Object.keys(localColourPages).filter(id => !demoProducts.some(product => product.id === id) && !publishedCorrectionProducts.some(product => product.id === id)).map(getLocalColourProduct),
 ]
 

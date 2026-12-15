@@ -1,9 +1,11 @@
+import { FilmPlayer } from "../components/CollectionFilm";
 import { useEffect, useMemo, useState } from "react";
 import { Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import Layout from "../components/Layout";
 import CatalogueToolbar from "../components/CatalogueToolbar";
 import LocalizedLink from "../components/LocalizedLink";
 import NoImagePlaceholder from "../components/NoImagePlaceholder";
+import { terraceItem } from "../utils/terrace";
 import FavoriteButton from "../FavoriteButton";
 import { productSrcSet } from "../utils/imageVariants";
 import { productThumbnail } from "../utils/productThumbnail";
@@ -33,12 +35,10 @@ import sicilyOttomanImg from "../assets/images/sicily-ottoman.jpg";
 
 const shadeChipImg = "/product-images/glatz/sombrano-s-plus/05.webp";
 const COLLECTION_VIDEOS = {
-  sicily: "sicily-collection-hero",
   ibiza: "ibiza-collection-hero",
   luanda: "luanda-collection-hero",
   miami: "miami-collection-hero",
   florida: "florida-collection-hero",
-  berlin: "berlin-collection-hero-20261105",
   maya: "maya-collection-hero",
   antigua: "antigua-collection-hero-20261105",
   oxford: "oxford-collection-hero-20261105",
@@ -125,7 +125,7 @@ export const refineProductResults = (products, { category, collection, subcatego
     ? expandProductCollection(expandProductCollection(products, "sicily"), "bermuda")
     : products;
   return candidates.filter((product) => (
-    (!category || getProductFacets(product).category === category || (collection === "bali" && product.collectionName === "Bali"))
+    (!category || getProductFacets(product).category === category || (collection === "bali" && product.collectionName === "Bali") || (category === "lounge" && collection === "berlin" && product.collectionName === "Berlin"))
     && (!collection || slug(product.collectionName || product.collection) === collection
       || slug(product.collectionName || product.collection).startsWith(`${collection}-`))
     && (!subcategory || matchesSubcategory(product, subcategory))
@@ -200,7 +200,7 @@ function CategoryGrid({ categories, label }) {
   return (
     <nav className="cat-strip landing" aria-label={label}>
       {categories.map(category => (
-        <LocalizedLink key={category.key} className="cat-chip" to={`/products?cat=${category.key}`} aria-label={category.title}>
+        <LocalizedLink key={category.key} className="cat-chip" to={`/products?cat=${category.key}`}>
           <span className="cat-chip-img"><img src={category.chip} alt="" loading="lazy" /></span>
           <span className="lbl">{category.label}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
         </LocalizedLink>
@@ -221,6 +221,7 @@ const PRODUCTS_PAGE = () => {
   const subcategoryParam = searchParams.get("subcat")?.trim().toLowerCase() || "";
   const kitchenModeParam = searchParams.get("mode")?.trim().toLowerCase() || "";
   const currentLang = getLangFromPath(location.pathname);
+  const pt = currentLang === "pt";
   const resolvedCategory = collectionParam === "florida" ? "dining"
     : catParam === "dining" && ["side", "side-table", "coffee", "coffee-table"].includes(typeParam) ? "tables"
     : CATEGORY_ALIASES[catParam] || catParam;
@@ -240,12 +241,12 @@ const PRODUCTS_PAGE = () => {
   const categories = [
     { key: "lounge", label: "Lounge", chip: "/photography/berlin-800.webp", banner: sicilyModularSetFullImg, title: "Lounge", copy: "Sofas, lounge sets and armchairs made for long Algarve afternoons." },
     { key: "dining", label: "Dining", chip: floridaCollectionCover, banner: catalogImg("dining"), title: "Dining", copy: "Outdoor dining sets, tables and chairs for terrace meals from breakfast to late dinner." },
-    { key: "tables", label: "Coffee & Side Tables", chip: catalogImg("tables"), banner: catalogImg("tables"), title: "Coffee & Side Tables", copy: "Coffee and side tables for outdoor living." },
+    { key: "tables", label: "Coffee & Side Tables", chip: "/product-images/collection-originals/berlin-coffee-table-1-w800.webp", banner: catalogImg("tables"), title: "Coffee & Side Tables", copy: "Coffee and side tables for outdoor living." },
     { key: "sunlounger", label: "Sun Loungers", chip: catalogImg("sunlounger"), banner: catalogImg("sunlounger"), title: "Sun Loungers & Day Beds", copy: "Poolside loungers and day beds built for Algarve summers." },
     { key: "shade", label: "Shade Solutions", chip: shadeChipImg, banner: shadeHeroLifestyleImg, bannerPosition: "center 34%", title: "Shade Solutions", copy: "Pergolas, parasols and awnings for gardens, terraces and outdoor rooms." },
     { key: "kitchen", label: "Outdoor Kitchens", chip: kitchenHeroImg, banner: kitchenHeroImg, title: "Modular Outdoor Kitchen", copy: "Modular kitchens, built-in kitchens, BBQs and the accessories that make outdoor cooking work." },
     { key: "carpets", label: "Carpets", chip: carpetsCategoryImg, banner: carpetsCategoryImg, title: "Carpets", copy: "Outdoor rugs that bring warmth, texture and definition to an open-air room." },
-    { key: "decor", label: "Decor", chip: decorCategoryImg, banner: decorCategoryImg, title: "Decor", copy: "Finishing pieces selected to give an outdoor space its character." },
+    { key: "decor", label: pt ? "Acessórios" : "Accessories", chip: decorCategoryImg, banner: decorCategoryImg, title: pt ? "Acessórios" : "Accessories", copy: pt ? "Confirme a compatibilidade das peças com a nossa equipa." : "Ask our team to check the fit of accessories for your furniture." },
     { key: "statues", label: "Statues", chip: statuesCategoryImg, banner: statuesCategoryImg, title: "Statues", copy: "Sculptural accents for gardens, terraces and considered outdoor settings." },
   ];
 
@@ -281,7 +282,7 @@ const PRODUCTS_PAGE = () => {
     ? null
     : unfilteredCollectionMatch;
   const searchCountProducts = expandProductCollection(
-    unfilteredCollectionMatch?.key === "bali" ? unfilteredCollectionMatch.products : searchMatches,
+    ["bali","berlin"].includes(unfilteredCollectionMatch?.key) ? unfilteredCollectionMatch.products : searchMatches,
     unfilteredCollectionMatch?.key || "",
   );
 
@@ -311,7 +312,13 @@ const PRODUCTS_PAGE = () => {
   })).filter((category) => category.count > 0);
 
   const productRoute = (product) => product.route || `/product/${product.id || slug(product.name)}`;
-  const favPayload = (product) => ({ id: product.id || slug(product.name), name: product.name, collection: product.collectionName || product.collection, img: productThumbnail(product), category: product.category, route: productRoute(product) });
+  const favPayload = (product) => product.finishes || product.photographedFrame || product.photographedFabric
+    ? terraceItem({
+        product, name: (pt && product.ptName) || product.name, image: productThumbnail(product),
+        finish: product.finishes?.[0]?.key, configuration: product.finishes?.[0]?.captions,
+        frame: product.photographedFrame, colour: product.photographedFabric && { name: product.photographedFabric },
+      })
+    : ({ sku: product.sku, id: product.id || slug(product.name), name: product.name, collection: product.collectionName || product.collection, img: productThumbnail(product), category: product.category, route: productRoute(product) });
   const goTo = (path, state) => navigate(withLang(path, currentLang), state ? { state } : undefined);
   const updateProductQuery = (changes) => {
     const params = new URLSearchParams(searchParams);
@@ -359,7 +366,7 @@ const PRODUCTS_PAGE = () => {
   })).values()]
     .map((collection) => ({
       ...collection,
-      count: (collection.key === "bali" ? allProducts : categoryCollectionProducts).filter((product) => slug(product.collectionName || product.collection) === collection.key
+      count: (["bali","berlin"].includes(collection.key) ? allProducts : categoryCollectionProducts).filter((product) => slug(product.collectionName || product.collection) === collection.key
         || slug(product.collectionName || product.collection).startsWith(`${collection.key}-`)).length
         + (activeCategory === "lounge" && ["sicily", "bermuda"].includes(collection.key) ? 2 : 0),
     }));
@@ -367,7 +374,6 @@ const PRODUCTS_PAGE = () => {
   const editorialCollections = collectionGroups.filter(collection => !collection.productId
     && EDITORIAL_COLLECTION_KEYS.has(collection.key));
 
-  const pt = currentLang === "pt";
   const categoryTypes = PRODUCT_CATEGORIES.find(category => category.key === activeCategory)?.types || [];
   const typeOptions = !isKitchenCategory && activeCategory !== "shade" ? categoryTypes : [];
   const familyOptions = collectionGroups
@@ -382,7 +388,7 @@ const PRODUCTS_PAGE = () => {
   const hasImage = productHasImage;
   const activeBanner = isKitchenCategory && activeKitchenCollection
     ? (kitchenCollectionHeroes[activeKitchenCollection] || selectedCategory.banner)
-    : collectionParam === "bali" ? baliCollectionHero : collectionParam === "florida" ? floridaCollectionHero : collectionParam === "berlin" ? berlinCollectionHero : selectedCategory?.banner;
+    : collectionParam === "sicily" ? "/product-images/collection-originals/sicily-chaise-1.webp" : collectionParam === "bali" ? baliCollectionHero : collectionParam === "florida" ? floridaCollectionHero : collectionParam === "berlin" ? berlinCollectionHero : selectedCategory?.banner;
   const collectionHeroVideo = (activeCategory === "lounge" || collectionParam === "florida") && !hasSearch
     ? COLLECTION_VIDEOS[collectionParam]
     : null;
@@ -435,12 +441,17 @@ const PRODUCTS_PAGE = () => {
 
   return (
     <Layout>
+      {!isLanding && !hasSearch && <nav className="terrace-categories" aria-label={pt ? 'Mudar de categoria' : 'Switch category'}>
+        {categories.map(category => <LocalizedLink key={category.key} aria-current={activeCategory === category.key ? 'page' : undefined} to={'/products?cat=' + category.key}>{category.label}</LocalizedLink>)}
+      </nav>}
       {isLanding ? (
         <main className="statvs-catalogue">
           <section className="statvs-catalogue-hero statvs-frame" aria-labelledby="catalogue-title">
             <div className="rd-page-head">
+              <span className="terrace-eyebrow">{pt ? 'Catálogo de exterior' : 'Outdoor catalogue'}</span>
               <h1 id="catalogue-title" className="rd-title ff">Products</h1>
-              <p className="rd-lede fs">Explore furniture, shade and outdoor kitchens selected for the Algarve lifestyle.</p>
+              <p className="rd-lede fs">{pt ? 'Encontre as peças para o seu espaço e guarde as favoritas no seu terraço.' : 'Find pieces for your space and save your favourites to My Terrace.'}</p>
+              <LocalizedLink to="/products?cat=lounge&browse=collections" className="statvs-text-link">{pt ? 'Explorar coleções' : 'Browse collections'} ↗</LocalizedLink>
             </div>
             <img src={productsOverviewImg} alt="" decoding="async" fetchPriority="high" />
           </section>
@@ -453,12 +464,14 @@ const PRODUCTS_PAGE = () => {
           <div className={compactCollection ? "collection-compact-intro statvs-frame" : undefined}>
           {!hasSearch && activeBanner && (isSpecificCollectionPage || isKitchenCategory || activeCategory === "statues") && (
             <section className={`prod-banner ${isSpecificCollectionPage ? "collection-hero-banner" : "catalogue-category-banner"} ${compactCollection ? "collection-hero-compact" : ""} ${collectionParam === "bali" ? "bali-collection-hero" : ""} ${collectionParam === "florida" ? "florida-collection-hero" : ""} ${collectionParam === "berlin" ? "berlin-collection-hero" : ""}`} style={collectionParam === "maya" ? { height: "auto", aspectRatio: "720 / 481" } : ["antigua", "oxford"].includes(collectionParam) ? { height: "auto", aspectRatio: "16 / 9" } : undefined}>
-              {collectionHeroVideo && !prefersReducedMotion ? (
+              {collectionHeroVideo && !prefersReducedMotion && ["antigua", "oxford"].includes(collectionParam) ? (
+                <FilmPlayer key={collectionHeroVideo} file={collectionHeroVideo} label={collectionParam === "antigua" ? "Antigua" : "Oxford"} />
+              ) : collectionHeroVideo && !prefersReducedMotion ? (
                 <video key={collectionHeroVideo} autoPlay loop muted playsInline preload="metadata" poster={collectionHeroPoster} aria-hidden="true">
                   <source src={`/videos/${collectionHeroVideo}.mp4`} type="video/mp4" />
                 </video>
               ) : (
-                <img src={collectionHeroPoster} alt="" decoding="async" fetchPriority="high" style={{ objectPosition: selectedCategory.bannerPosition || "center" }} />
+                <img src={collectionHeroPoster} alt="" decoding="async" fetchPriority="high" style={{ objectFit: collectionParam === "sicily" || ["antigua", "oxford"].includes(collectionParam) ? "contain" : undefined, objectPosition: selectedCategory.bannerPosition || "center" }} />
               )}
             </section>
           )}
@@ -586,6 +599,10 @@ const PRODUCTS_PAGE = () => {
                       : isBuiltInKitchen
                       ? "Built-in kitchen products are being curated. Contact the showroom for current options."
                       : "No pieces in this category yet. Contact the showroom."}
+                    <div className="catalogue-recovery">
+                      <LocalizedLink className="statvs-text-link" to={activeCategory === "tables" ? "/products?cat=lounge" : "/products"}>{pt ? "Explorar mobiliário" : "Explore furniture"} →</LocalizedLink>
+                      <LocalizedLink className="statvs-text-link" to={"/contact?enquiry=1&product=" + encodeURIComponent(selectedCategory?.label || "Outdoor furniture")}>{pt ? "Pedir informações" : "Ask the showroom"} ↗</LocalizedLink>
+                    </div>
                   </div>
                 )
               ) : viewMode === "grid" ? (
@@ -607,7 +624,7 @@ const PRODUCTS_PAGE = () => {
                       </div>
                       <div className="rd-product-info">
                         <span className="rd-product-cat fs">{productBrandLabel(product)}</span>
-                        <h3 className="ff"><LocalizedLink className="rd-card-link" data-no-translate to={productRoute(product)} state={{ product }}>{product.name}</LocalizedLink></h3>
+                        <h3 className="ff"><LocalizedLink className="rd-card-link" data-no-translate to={productRoute(product)} state={{ product }}>{pt && product.ptName ? product.ptName : product.name}</LocalizedLink></h3>
                       </div>
                     </article>
                     );
@@ -622,7 +639,7 @@ const PRODUCTS_PAGE = () => {
                         : <NoImagePlaceholder list />}
                       <div>
                         <span className="rd-kicker fs">{productBrandLabel(product)}</span>
-                        <h3 className="ff"><LocalizedLink className="rd-card-link" data-no-translate to={productRoute(product)} state={{ product }}>{product.name}</LocalizedLink></h3>
+                        <h3 className="ff"><LocalizedLink className="rd-card-link" data-no-translate to={productRoute(product)} state={{ product }}>{pt && product.ptName ? product.ptName : product.name}</LocalizedLink></h3>
                         {product.desc && <p className="rd-lede fs">{product.desc}</p>}
                       </div>
                       <FavoriteButton

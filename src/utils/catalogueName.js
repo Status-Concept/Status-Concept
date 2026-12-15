@@ -1,0 +1,11 @@
+// Keep catalogue IDs, routes and source records intact. Only trim import artefacts in display names.
+export function catalogueName(value) {
+  return value?.replace(/\s+[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i, '')
+    .replace(/\s+img-\d{8}-wa\d+$/i, '')
+    .replace(/\bArmchiar\b/gi, 'Armchair')
+    .replace(/\bBarchair\b/gi, 'Bar chair')
+    .replace(/^miami Sofa$/, 'Miami Sofa')
+    .replace(/\(aluminium Frame\)/g, '(Aluminium frame)')
+    .replace(/^Bar Table Reno2$/, 'Reno Bar Table · 2')
+    .replace(/^Castor$/, 'Castor wheel')
+}

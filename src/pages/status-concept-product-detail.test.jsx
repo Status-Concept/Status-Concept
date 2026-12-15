@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { FavoritesProvider } from '../FavoritesContext'
 import { AuthProvider } from '../context/AuthContext'
 import { publicSearchProducts } from '../data/productCatalog'
 import { getProductFacets } from '../data/productTaxonomy'
@@ -9,12 +10,12 @@ import ProductDetail from './status-concept-product-detail'
 
 const renderProduct = (id) => render(
   <MemoryRouter initialEntries={[`/en/product/${id}`]}>
-    <AuthProvider>
+    <AuthProvider><FavoritesProvider>
       <Routes>
         <Route path="/en/product/:id" element={<ProductDetail />} />
         <Route path="/en/products" element={<h1>Berlin collection destination</h1>} />
       </Routes>
-    </AuthProvider>
+    </FavoritesProvider></AuthProvider>
   </MemoryRouter>,
 )
 
@@ -126,4 +127,49 @@ describe('product recommendation filters', () => {
     })).toBe(true)
     expect(within(recommendations).getByRole('button', { name: 'Clear' })).toBeTruthy()
   })
+})
+
+it('switches the Antigua pair between verified galleries and carries the finish into the quote', () => {
+  renderProduct('antigua-sofa-pair')
+  const gallery = screen.getByRole('region', {name:'Product gallery'})
+  const selectedPhoto = () => gallery.querySelector('.rd-desktop-main-image img').getAttribute('src')
+  const thumbs = () => within(gallery).getAllByRole('button',{name:/View image/})
+  expect(thumbs()).toHaveLength(3)
+  fireEvent.click(thumbs()[2])
+  expect(selectedPhoto()).toContain('antigua-sofa-pair-3.webp')
+  fireEvent.click(screen.getByRole('button',{name:'Nature Grey'}))
+  expect(thumbs()).toHaveLength(2)
+  expect(selectedPhoto()).toContain('antigua-sofa-pair-4.webp')
+  expect(screen.getByRole('link',{name:/Explore bespoke finishes/}).getAttribute('href')).toContain('sample=Nature%20Grey')
+  fireEvent.click(thumbs()[1])
+  expect(selectedPhoto()).toContain('antigua-sofa-pair-5.webp')
+  fireEvent.click(screen.getByRole('button',{name:'Lead Chiné'}))
+  expect(selectedPhoto()).toContain('antigua-sofa-pair-1.webp')
+})
+
+it('keeps the photographed Tray frame and angles together in a bespoke request', () => {
+  renderProduct('side-table-tray?frame=Permateak')
+  const gallery = screen.getByRole('region', {name:'Product gallery'})
+  const selectedPhoto = () => gallery.querySelector('.rd-desktop-main-image img').getAttribute('src')
+  expect(selectedPhoto()).toContain('side-table-tray-5.webp')
+  for (const [index,finish] of ['White','Charcoal','Permateak'].entries()) {
+    fireEvent.click(screen.getByRole('button',{name:finish}))
+    expect(selectedPhoto()).toContain('side-table-tray-'+(2*index+1)+'.webp')
+    fireEvent.click(within(gallery).getByRole('button',{name:'View image 2'}))
+    expect(selectedPhoto()).toContain('side-table-tray-'+(2*index+2)+'.webp')
+    expect(screen.getByRole('link',{name:/Explore bespoke finishes/}).getAttribute('href')).toContain('frame='+finish)
+  }
+})
+
+it('offers only photographed Lisbon combinations and links to the selected finish', () => {
+  renderProduct('lisbon-dining-armchair')
+  const pick = (label,value) => fireEvent.change(screen.getByLabelText(label),{target:{value}})
+  pick('Frame','Permateak')
+  expect(within(screen.getByLabelText('Rope')).queryByText('Grey')).toBeNull()
+  pick('Rope','White')
+  pick('Cushion','White')
+  expect(document.querySelector('.rd-desktop-main-image img').getAttribute('src')).toContain('permateak-white-white-1.webp')
+  expect(document.querySelector('.bespoke-entry').getAttribute('href')).toContain('finish=permateak-white-white')
+  pick('Frame','Old Grey')
+  expect(within(screen.getByLabelText('Rope')).queryByText('Brown')).toBeNull()
 })

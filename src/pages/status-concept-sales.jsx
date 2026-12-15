@@ -56,7 +56,7 @@ export default function Sales() {
       <main className="sales-page" data-no-translate>
         <section className="sales-intro" aria-labelledby="sales-title">
           <div className="sales-intro-copy">
-            <h1 id="sales-title">Sales <span>2026</span></h1>
+            <h1 id="sales-title">{pt ? "Promoções" : "Sales"} <span>2026</span></h1>
             <p className="sales-lead">{pt ? 'Uma seleção de conjuntos e peças de showroom para viver o exterior.' : 'Selected showroom sets and pieces for outdoor living.'}</p>
             <p className="sales-date">{pt ? 'A partir de 26 de outubro de 2026' : 'From 26 October 2026'}</p>
             <div className="sales-intro-actions"><a className="sales-browse" href="#sales-catalogue" onClick={event => { event.preventDefault(); document.getElementById('sales-catalogue').scrollIntoView({ behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }) }}>{pt ? 'Explorar ofertas' : 'Explore the offers'}{arrow}</a>

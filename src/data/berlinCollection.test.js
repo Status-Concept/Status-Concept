@@ -5,14 +5,14 @@ import { allProducts, publicSearchProducts } from './productCatalog'
 import { findProductCollectionMatch } from '../utils/productSearch'
 
 describe('reference-based Berlin collection', () => {
-  it('shows only the two referenced products, retaining canonical IDs', () => {
+  it('shows three sets and five catalogue pieces, retaining canonical IDs', () => {
     expect(berlinProducts.map((p) => p.id)).toEqual(['berlin-modular-sofa', 'berlin'])
     for (const products of [allProducts, publicSearchProducts]) {
       expect(products.filter((p) => p.collectionName === 'Berlin').map((p) => p.id).sort())
-        .toEqual(['berlin', 'berlin-modular-sofa'])
+        .toEqual(['berlin', 'berlin-armchair', 'berlin-coffee-table', 'berlin-modular-sofa', 'berlin-nature-grey-set', 'berlin-side-table', 'berlin-sun-lounger', 'berlin-three-seater'])
       expect(products.some((p) => retiredBerlinProductIds.has(p.id))).toBe(false)
     }
-    expect(findProductCollectionMatch(publicSearchProducts, 'Berlin')).toMatchObject({ count: 2, category: 'lounge' })
+    expect(findProductCollectionMatch(publicSearchProducts, 'Berlin')).toMatchObject({ count: 8, category: 'lounge' })
   })
 
   it('keeps configurations in studio galleries and environments only on hover', () => {

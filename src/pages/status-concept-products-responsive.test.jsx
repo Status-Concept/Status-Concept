@@ -24,7 +24,7 @@ describe('responsive collection presentation', () => {
     expect(screen.queryByRole('heading', { name: 'Sicily Centre Module', exact: true })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Clear filters', exact: true }))
     expect(await screen.findByRole('heading', { name: 'Sicily Centre Module', exact: true })).toBeTruthy()
-    expect(screen.getAllByRole('article')).toHaveLength(3)
+    expect(screen.getAllByRole('article')).toHaveLength(4)
   })
   it('keeps Duna visible in Lounge and delists Macau', async () => {
     renderProductsAt('/en/products?cat=lounge')
@@ -51,7 +51,7 @@ describe('responsive collection presentation', () => {
     expect(screen.queryByRole('group', { name: 'Filter by product type or material' })).toBeNull()
     fireEvent.click(within(collections).getByRole('link', { name: /Sicily/ }))
     expect(await screen.findByRole('heading', { name: 'Sicily Centre Module', exact: true })).toBeTruthy()
-    expect(screen.getAllByRole('article')).toHaveLength(3)
+    expect(screen.getAllByRole('article')).toHaveLength(4)
   })
 
   it('shows applied filters separately and clears only the chosen filter', async () => {
@@ -85,7 +85,7 @@ describe('responsive collection presentation', () => {
   it('filters a collection on the category grid without navigating to its editorial page', async () => {
     renderProductsAt('/en/products?cat=lounge&family=berlin')
     expect(await screen.findByRole('button', { name: 'Remove filter: Berlin' })).toBeTruthy()
-    expect(screen.getAllByRole('article')).toHaveLength(2)
+    expect(screen.getAllByRole('article')).toHaveLength(8)
     expect(screen.getByRole('heading', { name: 'Lounge', level: 1 })).toBeTruthy()
   })
 
@@ -99,17 +99,12 @@ describe('responsive collection presentation', () => {
     expect(await screen.findByRole('heading', { name: 'Duna', exact: true })).toBeTruthy()
     expect(screen.queryByRole('region', { name: 'Matching collection' })).toBeNull()
   })
-  it.each(['berlin', 'berlin-modular'])('plays the tailored Berlin replacement, not the rejected film, for %s', async (collection) => {
+  it.each(['berlin', 'berlin-modular'])('keeps the original styled Berlin image for %s and omits the mismatched table video', async (collection) => {
     renderProductsAt(`/en/products?cat=lounge&collection=${collection}`)
     await screen.findByRole('heading', { name: 'Berlin Modular Sofa', exact: true }, { timeout: 5000 })
-    const video = document.querySelector('.berlin-collection-hero video')
-    expect(video).toBeTruthy()
-    expect(video.querySelector('source').getAttribute('src')).toBe('/videos/berlin-collection-hero-20261105.mp4')
-    expect(video.getAttribute('poster')).toBe('/videos/berlin-collection-hero-20261105-poster.jpg')
-    expect(video.autoplay && video.loop && video.muted).toBe(true)
-    expect(video.hasAttribute('playsinline')).toBe(true)
-    expect(video.hasAttribute('controls')).toBe(false)
-    expect(screen.getAllByRole('article')).toHaveLength(2)
+    expect(document.querySelector('.berlin-collection-hero video')).toBeNull()
+    expect(document.querySelector('.berlin-collection-hero img').getAttribute('src')).toBe('/product-images/berlin-catalogue/modular-styled.webp')
+    expect(screen.getAllByRole('article')).toHaveLength(8)
   })
 
   it('keeps the corrected Berlin still for reduced-motion visitors', async () => {
@@ -117,7 +112,7 @@ describe('responsive collection presentation', () => {
     renderProductsAt('/en/products?cat=lounge&collection=berlin')
     await screen.findByRole('heading', { name: 'Berlin Modular Sofa', exact: true }, { timeout: 5000 })
     expect(document.querySelector('.berlin-collection-hero video')).toBeNull()
-    expect(document.querySelector('.berlin-collection-hero img').getAttribute('src')).toBe('/videos/berlin-collection-hero-20261105-poster.jpg')
+    expect(document.querySelector('.berlin-collection-hero img').getAttribute('src')).toBe('/product-images/berlin-catalogue/modular-styled.webp')
   })
 
   it.each([

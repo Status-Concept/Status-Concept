@@ -138,6 +138,13 @@ export function FavoritesProvider({ children }) {
     }
   };
 
+  const setQuantity = (id, quantity) => {
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) return;
+    const update = item => ({ ...item, quantity });
+    setFavorites(prev => prev.map(item => favoriteId(item) === id ? update(item) : item));
+    setFavoriteDetails(prev => ({ ...prev, [id]: update(prev[id]) }));
+  };
+
   const clearFavorites = async () => {
     setFavorites([]);
     if (!user) return;
@@ -148,7 +155,7 @@ export function FavoritesProvider({ children }) {
   };
 
   return (
-    <FavoritesContext.Provider value={{ favorites, isFavorite, toggleFavorite, removeFavorite, clearFavorites, loading, refreshFavorites: loadSupabaseFavorites }}>
+    <FavoritesContext.Provider value={{ favorites, setQuantity, isFavorite, toggleFavorite, removeFavorite, clearFavorites, loading, refreshFavorites: loadSupabaseFavorites }}>
       {children}
     </FavoritesContext.Provider>
   );

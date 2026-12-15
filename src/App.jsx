@@ -11,6 +11,7 @@ import RouteMetadata from './components/RouteMetadata'
 import { SITE_FEATURES } from './config/sitePhase'
 
 // Route-level code splitting: only the homepage ships in the entry chunk.
+const Terrace = lazy(() => import('./pages/status-concept-favorites'))
 const Products = lazy(() => import('./pages/status-concept-products'))
 const Images = lazy(() => import('./pages/status-concept-images'))
 const Sales = lazy(() => import('./pages/status-concept-sales'))
@@ -44,6 +45,7 @@ const routesFor = (prefix = '') => (
     ) : null}
     <Route path={prefix || '/'} element={<Homepage />} />
     {SITE_FEATURES.products && <Route path={`${prefix}/products`} element={<Products />} />}
+    <Route path={`${prefix}/favorites`} element={<Terrace />} />
     <Route path={`${prefix}/images`} element={<Images />} />
     <Route path={`${prefix}/sales`} element={<Sales />} />
     <Route path={`${prefix}/fabric-library`} element={<FabricLibrary />} />

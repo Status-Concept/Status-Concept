@@ -94,13 +94,12 @@ describe('routing', () => {
     expect(screen.getByRole('button', { name: /Prepare email enquiry|Send enquiry/ }).disabled).toBe(false)
   })
 
-  it('resolves disabled future-phase links without a 404', async () => {
+  it('opens the terrace planning and care guides', async () => {
     renderAt('/en/projects')
-    expect(await screen.findByText('This feature is planned for a future phase.')).toBeTruthy()
-
+    expect(await screen.findByRole('heading', { name: 'Plan your terrace' })).toBeTruthy()
     cleanup()
     renderAt('/en/after-care')
-    expect(await screen.findByText('This feature is planned for a future phase.')).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'Furniture care' })).toBeTruthy()
   })
 
   it('keeps disabled accounts out of the public registration flow', async () => {
@@ -133,7 +132,7 @@ describe('routing', () => {
     expect(carousel).toBeTruthy()
     const categoryImages = []
     for (const name of ['Carpets', 'Decor', 'Statues']) {
-      const category = within(carousel).getByRole('link', { name })
+      const category = within(carousel).getByRole('link', { name: name === 'Decor' ? 'Accessories' : name })
       const image = category.querySelector('img')
       expect(image).toBeTruthy()
       expect(image.getAttribute('src')).toContain(`category-${name.toLowerCase()}-studio`)

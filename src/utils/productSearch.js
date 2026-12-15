@@ -51,6 +51,11 @@ function productDocument(product) {
   const secondary = normalizeSearchText([
     product.collectionName,
     product.collection,
+    product.ptName,
+    product.photographedFabric,
+    ...Object.keys(product.photosByFabric || {}),
+    ...Object.keys(product.photosByFrame || {}),
+    ...(product.finishes || []).map(f => f.key),
     product.categoryLabel,
     product.category,
     product.supplier,
@@ -137,7 +142,7 @@ export function findProductCollectionMatch(products, query) {
     const normalizedName = normalizeSearchText(name)
     if (!name || normalizedName !== normalizedQuery) return
 
-    const key = normalizedName === 'bali' ? normalizedName : `${product.category || ''}:${normalizedName}`
+    const key = ['bali', 'berlin'].includes(normalizedName) ? normalizedName : `${product.category || ''}:${normalizedName}`
     const group = groups.get(key) || { key: normalizedName.replace(/\s+/g, '-'), name, category: product.category, products: [] }
     if (!group.products.some((item) => item.id === product.id)) group.products.push(product)
     groups.set(key, group)
@@ -147,7 +152,7 @@ export function findProductCollectionMatch(products, query) {
   if (!match) return null
 
   const slug = match.key
-  const splitCount = ['sicily', 'bermuda'].includes(slug) ? 3 : match.products.length
+  const splitCount = ['sicily', 'bermuda'].includes(slug) ? match.products.length + 2 : match.products.length
   return {
     ...match,
     count: splitCount,

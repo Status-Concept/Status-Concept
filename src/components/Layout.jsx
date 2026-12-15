@@ -44,7 +44,7 @@ export default function Layout({ children }) {
         const content = document.getElementById('main')
         content?.focus({ preventScroll: true })
         content?.scrollIntoView({ block: 'start' })
-      }}>Skip to content</a>
+      }}>{getLangFromPath(location.pathname) === 'pt' ? 'Saltar para o conteúdo' : 'Skip to content'}</a>
       <Header overlayOnHome={isHome} onOpenMenu={() => setMenuOpen(true)} />
       <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
       {showHistoryBack && (

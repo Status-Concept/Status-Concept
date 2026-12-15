@@ -36,7 +36,7 @@ const NAV_ROUTES = {
   "Projects": "/projects",
   "Images": "/images",
   "Sales": "/sales",
-  "Fabric Library": "/fabric-library",
+  "Materials": "/fabric-library",
   "Why Us": "/about",
   "After Care": "/after-care",
   "Contact": "/contact",
@@ -91,8 +91,9 @@ export default function MobileMenu({ open, onClose }) {
         <nav style={{display:"flex",flexDirection:"column"}}>
           {[
             {l:"Products",s:[]},
+            {l:isPortuguese ? "O meu terraço" : "My Terrace",to:"/favorites",s:[]},
             {l:"Collections",to:"/products?cat=lounge&browse=collections",s:[]},
-            {l:"Fabric Library",s:[]},
+            {l:"Materials",s:[]},
             ...PRODUCT_MENU.map(category => ({l:category.label,to:category.to,s:category.items})),
             ...(SITE_FEATURES.projects ? [{l:"Projects",s:[]}] : []),
             {l:"Images",s:[]},

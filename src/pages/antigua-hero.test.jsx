@@ -15,7 +15,7 @@ it.each([['antigua', 'en'], ['antigua', 'pt'], ['oxford', 'en'], ['oxford', 'pt'
   expect(video?.querySelector('source').getAttribute('src')).toBe(`/videos/${collection}-collection-hero-20261105.mp4`)
   expect(video.getAttribute('poster')).toBe(`/videos/${collection}-collection-hero-20261105-poster.jpg`)
   expect(video.closest('section').style.aspectRatio).toBe('16 / 9')
-  expect(video.autoplay && video.loop && video.muted && video.hasAttribute('playsinline')).toBe(true)
+  expect(!video.loop && video.controls && video.muted && video.hasAttribute('playsinline')).toBe(true)
 })
 
 it('uses the Antigua poster for reduced motion', async () => {

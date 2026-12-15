@@ -3,29 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { getLangFromPath, stripLangFromPath } from '../utils/language'
 import { excludedRattanIds } from '../data/productExclusions'
 
-const PAGE_TITLES = {
-  '/products': ['Products', 'Produtos'],
-  '/images': ['Images', 'Imagens'],
-  '/sales': ['Sales 2026', 'Sales 2026'],
-  '/fabric-library': ['Fabric Library', 'Biblioteca de tecidos'],
-  '/glatz-parasols': ['Glatz Parasols', 'Chapéus de sol Glatz'],
-  '/projects': ['Projects', 'Projetos'],
-  '/after-care': ['After Care', 'After Care'],
-  '/about': ['About & Showrooms', 'Sobre nós e showrooms'],
-  '/contact': ['Contact & Showroom Visits', 'Contacto e visitas ao showroom'],
-  '/login': ['Login', 'Entrar'],
-  '/register': ['Register', 'Registar'],
-  '/registar': ['Register', 'Registar'],
-  '/privacy': ['Privacy Policy', 'Política de privacidade'],
-  '/privacidade': ['Privacy Policy', 'Política de privacidade'],
-  '/cookies': ['Cookie Policy', 'Política de cookies'],
-  '/terms': ['Terms', 'Termos'],
-}
-
-const DESCRIPTIONS = {
-  en: "Outdoor furniture, shade and outdoor kitchens for Algarve homes, with showrooms in Quinta do Lago and Almancil.",
-  pt: 'Mobiliário, sombra e cozinhas de exterior para casas no Algarve, com showrooms na Quinta do Lago e em Almancil.',
-}
+import { PAGE_TITLES, DESCRIPTIONS, alternatePaths, productDescription } from '../utils/siteMetadata'
 
 const titleizeSlug = (value) => value
   .split('-')
@@ -35,6 +13,7 @@ const titleizeSlug = (value) => value
 
 export default function RouteMetadata() {
   const location = useLocation()
+  // Keep the head in sync after a client-side navigation or language change.
 
   useEffect(() => {
     const lang = getLangFromPath(location.pathname)
@@ -52,13 +31,51 @@ export default function RouteMetadata() {
     else pageTitle = PAGE_TITLES[path]?.[lang === 'pt' ? 1 : 0]
 
     const title = `${pageTitle || (lang === 'pt' ? 'Página não encontrada' : 'Page Not Found')} | STATVS`
-    const description = DESCRIPTIONS[lang]
+    const description = path.startsWith('/product/') && pageTitle ? productDescription(pageTitle, lang === 'pt') : DESCRIPTIONS[lang]
+    const links = alternatePaths(path)
+    const hidden = !pageTitle || query || ['/favorites','/login','/register','/registar','/colour-preview'].includes(path)
+    const updateTag = (selector, tag, attributes) => {
+      const node = document.querySelector(selector) || document.createElement(tag)
+      Object.entries(attributes).forEach(([key, value]) => node.setAttribute(key, value))
+      if (!node.isConnected) document.head.appendChild(node)
+    }
+    updateTag('meta[name=robots]', 'meta', { name: 'robots', content: hidden ? 'noindex,follow' : 'index,follow' })
+    updateTag('link[rel=canonical]', 'link', { rel: 'canonical', href: links[lang] })
+    for (const [locale, href] of Object.entries(links)) {
+      const hreflang = locale === 'pt' ? 'pt-PT' : 'en'
+      updateTag('link[hreflang="' + hreflang + '"]', 'link', { rel: 'alternate', hreflang, href })
+    }
+    document.getElementById('product-json')?.remove()
+    let current = true
+    if (path.startsWith('/product/')) {
+      import('../data/productCatalog').then(({ publicSearchProducts }) => {
+        if (!current) return
+        const product = publicSearchProducts.find(item => item.id === path.slice(9))
+        if (!product) {
+          document.querySelector('meta[name=robots]').content = 'noindex,follow'
+          return
+        }
+        const name = lang === 'pt' && product.ptName ? product.ptName : product.name
+        const label = name + ' | STATVS'
+        document.title = label
+        document.querySelector('meta[property="og:title"]')?.setAttribute('content', label)
+        const copy = productDescription(name, lang === 'pt')
+        document.querySelector('meta[name="description"]')?.setAttribute('content', copy)
+        document.querySelector('meta[property="og:description"]')?.setAttribute('content', copy)
+        const schema = document.createElement('script')
+        schema.id = 'product-json'
+        schema.type = 'application/ld+json'
+        schema.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name, sku: product.sku || undefined, url: links[lang], image: product.img?.startsWith('/product-images/') ? new URL(product.img, links[lang]).href : undefined })
+        document.head.appendChild(schema)
+      })
+    }
     document.documentElement.lang = lang === 'pt' ? 'pt-PT' : 'en'
     document.title = title
     document.querySelector('meta[name="description"]')?.setAttribute('content', description)
     document.querySelector('meta[property="og:title"]')?.setAttribute('content', title)
     document.querySelector('meta[property="og:description"]')?.setAttribute('content', description)
     document.querySelector('meta[property="og:locale"]')?.setAttribute('content', lang === 'pt' ? 'pt_PT' : 'en')
+    return () => { current = false }
   }, [location.pathname, location.search])
 
   return null

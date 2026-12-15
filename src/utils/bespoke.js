@@ -1,0 +1,57 @@
+import { SHOWROOMS } from '../data/showrooms'
+import { finishLibrary } from '../data/fabrics'
+import { publicSearchProducts } from '../data/productCatalog'
+
+export const pieces = publicSearchProducts.filter(product =>
+  ['lounge', 'sunlounger', 'tables', 'dining'].includes(product.category)
+).sort((a, b) => a.name.localeCompare(b.name))
+
+export const labelsFor = pt => pt
+  ? { fabric: 'Tecidos', base: 'Alumínio', rope: 'Cordas' }
+  : { fabric: 'Fabrics', base: 'Aluminium', rope: 'Rope' }
+
+export const pieceName = (piece, pt) => (pt && piece.ptName) || piece.name
+export const finishName = name => name === 'Lead Chine' ? 'Lead Chiné' : name
+
+export function validateSelection(input) {
+  const clean = {}
+  const piece = pieces.find(p => p.id === input.piece)
+  if (piece) clean.piece = piece.id
+  if (piece?.finishes?.some(f => f.key === input.finish)) clean.finish = input.finish
+  for (const [kind, finishes] of Object.entries(finishLibrary)) {
+    if (finishes.some(f => f.name === input[kind])) clean[kind] = input[kind]
+  }
+  return clean
+}
+
+export function selectionFromProduct(params, saved) {
+  const piece = pieces.find(p => p.id === params.get('piece'))
+  if (!piece) return validateSelection(saved)
+  if (piece.finishes) return validateSelection({ piece: piece.id, finish: params.get('finish') })
+  const fabric = params.get('sample') || piece.photographedFabric
+  return validateSelection({ ...saved, piece: piece.id, fabric, base: params.get('frame') || piece.photographedFrame || saved.base })
+}
+
+export function bespokeMessage(params, pt) {
+  if (params.get('bespoke') !== '1') return ''
+  const choices = validateSelection(Object.fromEntries(params))
+  const piece = pieces.find(p => p.id === choices.piece)
+  const subject = piece ? pieceName(piece, pt) : (pt ? 'um projeto totalmente à medida' : 'a fully bespoke project')
+  const showroom = params.get('intent') === 'samples' && SHOWROOMS.find(s => s.key === params.get('showroom'))
+  const lines = showroom
+    ? [pt ? 'Gostaria de ver as amostras no showroom de ' + showroom.name + '. Podem confirmar a disponibilidade antes da visita?'
+      : 'I would like to see physical samples at the ' + showroom.name + ' showroom. Could you confirm availability before I visit?']
+    : [(pt ? 'Gostaria de uma proposta para ' : 'Please send me a quote for ') + subject + '.']
+  if (showroom && piece) lines.push(subject)
+  const finish = piece?.finishes?.find(f => f.key === choices.finish)
+  if (finish) {
+    lines.push((pt ? 'Referência fotografada · ' : 'Photographed reference · ') + finish.captions[pt ? 1 : 0])
+    if (choices.base || choices.fabric || choices.rope) lines.push(pt ? 'Alterações a confirmar' : 'Requested changes to confirm')
+  }
+  for (const [kind, label] of Object.entries(labelsFor(pt))) {
+    const sample = finishLibrary[kind].find(f => f.name === choices[kind])
+    if (sample) lines.push([label, finishName(sample.name), sample.code, sample.supplier || sample.manufacturer].filter(Boolean).join(' · '))
+  }
+  if (!showroom && lines.length > 1) lines.push(pt ? 'Podem confirmar a compatibilidade e a disponibilidade das amostras?' : 'Could you confirm compatibility and sample availability?')
+  return lines.join('\n')
+}

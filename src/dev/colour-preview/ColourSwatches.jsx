@@ -7,6 +7,8 @@ export default function ColourSwatches({ model, selected, onChange, pt }) {
         <span>{colour.name}</span>
       </button>)}
     </div>
-    <button type="button" className="colour-studio-original" aria-pressed={!selected} onClick={() => onChange(null)}>Original</button>
+    <button type="button" className="colour-studio-original" title={pt ? 'Ver fotografia original' : 'Show original photo'} aria-pressed={!selected} onClick={() => onChange(null)}>
+      {selected && <span aria-hidden="true">↺ </span>}Original
+    </button>
   </>
 }

@@ -12,14 +12,14 @@ function open(path) {
 }
 
 describe('combined catalogue search filters', () => {
-  it('counts and scopes the three separate Sicily pieces consistently', async () => {
+  it('counts and scopes the four separate Sicily pieces consistently', async () => {
     open('/en/products?q=Sicily')
     expect(await screen.findByRole('region', { name: 'Matching collection' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: /^All\s*3$/ })).toBeTruthy()
-    expect(screen.getAllByRole('article')).toHaveLength(3)
-    fireEvent.click(screen.getByRole('button', { name: /^Lounge\s*3$/ }))
-    expect(await screen.findByText('3 results')).toBeTruthy()
-    expect(screen.getAllByRole('article')).toHaveLength(3)
+    expect(screen.getByRole('button', { name: /^All\s*4$/ })).toBeTruthy()
+    expect(screen.getAllByRole('article')).toHaveLength(4)
+    fireEvent.click(screen.getByRole('button', { name: /^Lounge\s*4$/ }))
+    expect(await screen.findByText('4 results')).toBeTruthy()
+    expect(screen.getAllByRole('article')).toHaveLength(4)
     expect(screen.queryByRole('region', { name: 'Matching collection' })).toBeNull()
   })
 
@@ -55,7 +55,7 @@ describe('combined catalogue search filters', () => {
     open(`/en/products?${query}`)
     expect(await screen.findByRole('heading', { name, exact: true })).toBeTruthy()
     expect(screen.getAllByRole('article')).toHaveLength(1)
-    expect(screen.getByText('1 results')).toBeTruthy()
+    expect(screen.getByText('1 result')).toBeTruthy()
   })
 
   it('does not reintroduce discontinued Bermuda pieces through the pouf filter', async () => {
@@ -80,8 +80,8 @@ describe('combined catalogue search filters', () => {
       expect(screen.queryByRole('region', { name: 'Matching collection' })).toBeNull()
       expect(screen.queryAllByRole('article')).toHaveLength(0)
       fireEvent.click(screen.getByRole('button', { name: 'Clear filters', exact: true }))
-      expect(await screen.findByText('2 results')).toBeTruthy()
-      expect(screen.getAllByRole('article')).toHaveLength(2)
+      expect(await screen.findByText('5 results')).toBeTruthy()
+      expect(screen.getAllByRole('article')).toHaveLength(5)
     },
   )
 })

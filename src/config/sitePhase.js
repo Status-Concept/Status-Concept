@@ -12,14 +12,14 @@ export const SITE_FEATURES = Object.freeze({
   search: true,
   showrooms: true,
 
-  // Later phases stay off until they are separately approved.
+  // Public terrace planning, care guidance and guest selections.
+  afterCare: true,
+  projects: true,
+  favourites: true,
   newsletter: false,
-  afterCare: false,
-  projects: false,
   gallery: false,
   glatz: false,
   catalogue: false,
   accounts: false,
-  favourites: false,
   staffDeliveries: false,
 })

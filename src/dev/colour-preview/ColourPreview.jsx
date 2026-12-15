@@ -6,6 +6,7 @@ import { getLangFromPath } from '../../utils/language'
 import { colourModels } from './variants'
 import { localColourPages } from './targets'
 import ColourSwatches from './ColourSwatches'
+import FabricImage from './FabricImage'
 import './colour-preview.css'
 
 function Configurator({ model, pt }) {
@@ -21,7 +22,7 @@ function Configurator({ model, pt }) {
   const productId = Object.entries(localColourPages).find(([, page]) => page.key === model.key)?.[0]
   return <section className="colour-studio-layout" aria-labelledby="colour-model-name">
     <div className="colour-studio-picture" aria-busy={loading}>
-      <img src={selected?.image || model.original} alt={`${imageName} — ${name}`}
+      <FabricImage view={{ model, colour: selected }} src={selected?.image || model.original} alt={`${imageName} — ${name}`}
         onLoad={() => setLoading(false)} onError={() => { setSelected(null); setFailed(true); setLoading(false) }} />
       {loading && <span className="colour-studio-loading" role="status">{pt ? 'A carregar…' : 'Loading…'}</span>}
     </div>

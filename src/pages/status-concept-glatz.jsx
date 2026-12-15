@@ -1,3 +1,5 @@
+import { useLocation } from "react-router-dom";
+import { getLangFromPath } from "../utils/language";
 import { useState } from "react";
 import { useScrollAnimation } from "../hooks/useScrollAnimation";
 import Layout from "../components/Layout";
@@ -49,6 +51,7 @@ const FABRICS = [
 ];
 
 const STATUS_CONCEPT_GLATZ = () => {
+  const pt = getLangFromPath(useLocation().pathname) === "pt";
   const { S } = useScrollAnimation();
   const [activeCat, setActiveCat] = useState("sidemast");
   const current = CATEGORIES.find((c) => c.key === activeCat);
@@ -68,7 +71,8 @@ const STATUS_CONCEPT_GLATZ = () => {
       <div className="rd-page-head">
         <span className="rd-kicker fs">Official Glatz partner · Swiss made since 1895</span>
         <h1 className="rd-title ff">Glatz Parasols</h1>
-        <p className="rd-lede fs">The world's largest parasol range. Wind-tunnel tested Swiss shade engineering, supplied and cared for in the Algarve by Status Concept.</p>
+        <LocalizedLink className="statvs-text-link" to="/products?cat=shade">{pt ? 'Todas as soluções de sombra' : 'All shade solutions'} ↗</LocalizedLink>
+        <p className="rd-lede fs">{pt ? 'Compare formatos, dimensões e posições do mastro para dar sombra à mesa ou à zona de estar.' : 'Compare canopy sizes, shapes and mast positions for shade over a dining table or seating area.'}</p>
       </div>
 
       {/* INTRO STATEMENT */}

@@ -35,11 +35,12 @@ describe('Sales catalogue', () => {
 
   it.each(['/sales', '/en/sales', '/pt/sales'])('opens %s with the header link and complete catalogue', async (path) => {
     render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
-    await screen.findByRole('heading', { name: 'Sales 2026' }, { timeout: 5000 })
+    const label = path === '/pt/sales' ? 'Promoções' : 'Sales'
+    await screen.findByRole('heading', { name: label + ' 2026' }, { timeout: 5000 })
     expect(screen.getAllByRole('article')).toHaveLength(57)
-    expect(screen.getByRole('link', { name: 'Sales', exact: true }).getAttribute('href')).toContain('/sales')
+    expect(screen.getByRole('link', { name: label, exact: true }).getAttribute('href')).toContain('/sales')
     expect(screen.getByText(/26 (October|de outubro)/)).toBeTruthy()
-    expect(document.title).toBe('Sales 2026 | STATVS')
+    expect(document.title).toBe(label + ' 2026 | STATVS')
   })
 
   it('filters offers and carries the selected product and customer details into the enquiry', async () => {
@@ -66,7 +67,7 @@ describe('Sales catalogue', () => {
 
   it('prepares the availability email in Portuguese when the Portuguese route is used', async () => {
     render(<MemoryRouter initialEntries={['/pt/sales']}><App /></MemoryRouter>)
-    await screen.findByRole('heading', { name: 'Sales 2026' }, { timeout: 5000 })
+    await screen.findByRole('heading', { name: 'Promoções 2026' }, { timeout: 5000 })
     fireEvent.click(screen.getAllByRole('button', { name: 'Confirmar disponibilidade' })[0])
     const dialog = screen.getByRole('dialog', { name: 'Vamos confirmar.' })
     expect(within(dialog).getByRole('button', { name: 'Abrir email preparado' })).toBeTruthy()

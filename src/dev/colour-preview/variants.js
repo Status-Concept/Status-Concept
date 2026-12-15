@@ -12,6 +12,16 @@ export const colourConfigurations = colourTargets.map(target => ({
   })),
 }))
 
+const configurationsByKey = new Map(colourConfigurations.map(item => [item.key, item]))
+
+// Fabric photographs belong to a specific view. Never reuse the first
+// configuration's photo on another module or on an editorial setting.
+export function getFabricView(target, name) {
+  const model = configurationsByKey.get(target?.key)
+  const colour = model?.colours.find(item => item.name === name && item.image)
+  return { model, colour }
+}
+
 export const colourModels = Object.entries(modelNames).map(([key, name]) => {
   const configurations = colourConfigurations.filter(target => target.model === key)
   return { ...configurations[0], key, name, configurations }

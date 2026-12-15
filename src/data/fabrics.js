@@ -1,3 +1,5 @@
+import { traySideTable } from './traySideTable'
+
 // Model finishes confirmed by the user; stock is checked by the showroom team.
 // Cannes, Fiji and Ibiza are excluded from this revision at the user's request.
 export const fabricOptionsByModel = Object.fromEntries(Object.entries({
@@ -41,7 +43,8 @@ export const fabrics = [...new Set(Object.values(fabricOptionsByModel).flat())].
 export const ropes = ['Biscuit', 'Carbon Grey'].map(name => ({ name, kind: 'rope', supplier: 'Able' }))
 export const finishLibrary = {
   fabric: fabrics, rope: ropes,
-  base: ['White', 'Charcoal', 'Permateak'].map(name => ({
+  base: Object.keys(traySideTable.photosByFrame).map(name => ({
+    example: traySideTable.photosByFrame[name][0],
     name, kind: 'base', supplier: 'Divano', material: 'Aluminium', availableOn: 'All Divano models',
   })),
 }

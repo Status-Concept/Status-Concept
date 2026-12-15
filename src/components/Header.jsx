@@ -3,8 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { getLangFromPath, stripLangFromPath, withLang } from '../utils/language'
 import LocalizedLink from './LocalizedLink'
-import SocialLinks from './SocialIcons'
-import { CONTACT } from '../data/showrooms'
+import { useFavorites } from '../FavoritesContext'
 import { PRODUCT_MENU } from '../data/productMenu'
 import BrandLogo from './BrandLogo'
 import { SITE_FEATURES } from '../config/sitePhase'
@@ -12,6 +11,7 @@ import { SITE_FEATURES } from '../config/sitePhase'
 const SearchPanel = lazy(() => import('./SearchPanel'))
 
 export default function Header({ onOpenMenu, overlayOnHome }) {
+  const { favorites } = useFavorites()
   const navigate = useNavigate()
   const location = useLocation()
   const { isAuthenticated, profile, user } = useAuth()
@@ -57,47 +57,6 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
       background: overHero ? "transparent" : "var(--cream)",
       borderBottom: overHero ? "1px solid transparent" : "1px solid var(--light-grey)",
     }}>
-      <div className="fs header-top" style={{
-        display: "flex", justifyContent: "space-between", alignItems: "center",
-        fontSize: "11px", letterSpacing: "1px",
-        color: overHero ? "var(--white)" : "var(--text-grey)",
-        background: overHero ? "transparent" : "var(--light-grey)",
-      }}>
-        <div style={{ display: "flex", gap: "24px", alignItems: "center" }}>
-          <a href={CONTACT.phoneHref} data-no-translate style={{ color: "inherit", textDecoration: "none" }}>{CONTACT.phone}</a>
-          <span style={{ opacity: .4 }}>|</span>
-          <a href={CONTACT.emailHref} data-no-translate style={{ color: "inherit", textDecoration: "none" }}>{CONTACT.email}</a>
-        </div>
-        <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
-          {SITE_FEATURES.accounts && <LocalizedLink
-            className="fs"
-            data-no-translate={isAuthenticated ? true : undefined}
-            to={isAuthenticated ? "/cliente" : "/login"}
-            style={{
-              padding: "6px 16px",
-              border: "1px solid var(--mid-grey)",
-              background: "transparent",
-              color: overHero ? "var(--white)" : "var(--text-dark)",
-              textDecoration: "none",
-              borderRadius: 2, cursor: "pointer", fontSize: 12, letterSpacing: 1.5,
-              textTransform: "uppercase", transition: "color .3s, border-color .3s",
-            }}
-            onMouseEnter={e => {
-              e.currentTarget.style.borderColor = "var(--accent)"
-              e.currentTarget.style.color = "var(--accent)"
-            }}
-            onMouseLeave={e => {
-              e.currentTarget.style.borderColor = "var(--mid-grey)"
-              e.currentTarget.style.color = "var(--text-grey)"
-            }}
-          >
-            {isAuthenticated ? (firstName || "A Minha Conta") : "Login"}
-          </LocalizedLink>}
-          <div style={{ display: "flex", gap: "2px", alignItems: "center" }}>
-            <SocialLinks linkStyle={{ color: overHero ? "var(--white)" : "var(--text-dark)" }} />
-          </div>
-        </div>
-      </div>
       <div className="header-main">
         <LocalizedLink to="/" aria-label="STATVS home" className="brand-logo-link brand-logo-link--header">
           <BrandLogo variant={overHero ? "footer" : "default"} className="brand-logo--header" alt="" fetchPriority="high" />
@@ -167,11 +126,16 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
               </div>
             )}
           </div>
-          {[["Collections", "/products?cat=lounge&browse=collections"], ["Fabric Library", "/fabric-library"], ["Sales", "/sales"], ["Images", "/images"], ...(SITE_FEATURES.projects ? [["Projects", "/projects"]] : []), ["Showrooms", "/about"], ["Contact", "/contact"]].map(([label, path]) => (
-            <LocalizedLink key={label} className="nl" to={path}>{label}</LocalizedLink>
+          {[["Collections", "/products?cat=lounge&browse=collections"], ["Materials", "/fabric-library"], [currentLang === "pt" ? "Promoções" : "Sales", "/sales"], [currentLang === "pt" ? "Inspiração" : "Inspiration", "/images"], ["Showrooms", "/about"], ["Contact", "/contact"]].map(([label, path]) => (
+            <LocalizedLink key={label} className="nl" aria-current={stripLangFromPath(location.pathname) === path ? "page" : undefined} to={path}>{label}</LocalizedLink>
           ))}
         </nav>
         <div className="header-actions">
+          {SITE_FEATURES.accounts && <LocalizedLink to={isAuthenticated ? "/cliente" : "/login"}>{isAuthenticated ? firstName : "Login"}</LocalizedLink>}
+          <LocalizedLink className="terrace-nav" to="/favorites" aria-label={(currentLang === 'pt' ? 'O meu terraço' : 'My Terrace') + ' (' + favorites.length + ')'} title={currentLang === 'pt' ? 'O meu terraço' : 'My Terrace'}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" width="21" height="21" fill={favorites.length ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.5"><path d="M12 21 3.6 12.5C-2 6.4 6.3-1 12 5.4 17.7-1 26 6.4 20.4 12.5Z"/></svg>
+            {favorites.length > 0 && <span>{favorites.length}</span>}
+          </LocalizedLink>
           <button
             type="button"
             className="header-search-trigger fs"
@@ -191,7 +155,7 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
             <button
               type="button"
               className="fs header-language-trigger"
-              aria-label={currentLang === 'pt' ? 'Escolher idioma' : 'Choose language'}
+              aria-label={currentLang === 'pt' ? 'PT · Escolher idioma' : 'EN · Choose language'}
               aria-haspopup="menu"
               aria-expanded={langOpen}
               onClick={() => setLangOpen(!langOpen)}

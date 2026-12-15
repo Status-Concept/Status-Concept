@@ -188,10 +188,10 @@ describe("product catalogue helpers", () => {
     expect(outdoorKitchens?.items.find((item) => item.name === "Built-in Kitchens")?.to).toContain("mode=built-in");
   });
 
-  it("adds carpets, decor and statues as product categories", () => {
+  it("keeps the decor URL for the accessories category", () => {
     expect(PRODUCT_MENU.filter((item) => ["carpets", "decor", "statues"].includes(item.key)).map((item) => item.label)).toEqual([
       "Carpets",
-      "Decor",
+      "Accessories",
       "Statues",
     ]);
   });

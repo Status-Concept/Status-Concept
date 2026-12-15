@@ -30,11 +30,12 @@ export default function FavoriteButton({ product, size = 20, style = {} }) {
   return (
     <button
       type="button"
+      className="terrace-heart"
       onClick={handleClick}
       aria-pressed={active}
       aria-label={active
-        ? (isPortuguese ? "Remover dos favoritos" : "Remove from favorites")
-        : (isPortuguese ? "Adicionar aos favoritos" : "Add to favorites")}
+        ? (isPortuguese ? "Remover do meu terraço" : "Remove from My Terrace")
+        : (isPortuguese ? "Guardar no meu terraço" : "Save to My Terrace")}
       style={{
         background: "rgba(0,0,0,.35)",
         backdropFilter: "blur(4px)",

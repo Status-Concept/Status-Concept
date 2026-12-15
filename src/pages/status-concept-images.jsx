@@ -1,11 +1,15 @@
+import CollectionFilm from '../components/CollectionFilm'
 import { useMemo, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import Layout from '../components/Layout'
 import ImageDialog from '../components/ImageDialog'
 import LocalizedLink from '../components/LocalizedLink'
 import { getLangFromPath } from '../utils/language'
-import images from '../data/statusConceptPublicImages.json'
+import gallery from '../data/statusConceptPublicImages.json'
+import { catalogueName } from '../utils/catalogueName'
 import { publicSearchProducts } from '../data/productCatalog'
+
+const images = gallery.map(image => ({ ...image, productName: catalogueName(image.productName) }))
 
 const featured = [
   ['sicily-modular-set', '/photography/sicily-800.webp'],
@@ -78,10 +82,16 @@ export default function Images() {
   return (
     <Layout>
       <div className="rd-page-head images-page-head">
-        <h1 className="rd-title ff">{isPortuguese ? 'Galeria' : 'Gallery'}</h1>
+        <h1 className="rd-title ff">{isPortuguese ? 'Inspiração' : 'Inspiration'}</h1>
+        <p className="rd-lede">{isPortuguese ? 'Abra uma fotografia para conhecer a peça em destaque.' : 'Open a setting to explore the featured piece.'}</p>
+        <LocalizedLink className="statvs-text-link" to="/projects">{isPortuguese ? 'Planeie o seu terraço' : 'Plan your terrace'} ↗</LocalizedLink>
       </div>
 
       <main className="images-page">
+        <section className="collection-films" aria-label={isPortuguese ? 'Filmes' : 'Films'}>
+          <CollectionFilm berlin pt={isPortuguese} />
+          <CollectionFilm pt={isPortuguese} />
+        </section>
         <section className="images-featured" aria-label={isPortuguese ? 'Ambientes selecionados' : 'Selected settings'}>
           {featured.map(({ id, name, image }) => (
             <LocalizedLink className="collection-index-card" key={id} to={`/product/${id}`}>
