@@ -1,3 +1,4 @@
+import { archivePath } from '../utils/archivePath'
 import CollectionFilm from '../components/CollectionFilm'
 import { useMemo, useState } from 'react'
 import { useLocation } from 'react-router-dom'
@@ -9,7 +10,11 @@ import gallery from '../data/statusConceptPublicImages.json'
 import { catalogueName } from '../utils/catalogueName'
 import { publicSearchProducts } from '../data/productCatalog'
 
-const images = gallery.map(image => ({ ...image, productName: catalogueName(image.productName) }))
+const images = gallery.map(image => ({
+  ...image,
+  src: import.meta.env.PROD ? archivePath(image.id) : image.src,
+  productName: catalogueName(image.productName),
+}))
 
 const featured = [
   ['sicily-modular-set', '/photography/sicily-800.webp'],

@@ -1,8 +1,16 @@
+import { archivePath } from '../utils/archivePath'
 import { describe, expect, it } from 'vitest'
 import source from './statusConceptImages.json'
 import publicImages from './statusConceptPublicImages.json'
 
 describe('public image library', () => {
+  it('deploys an unambiguous WebP path for every archive entry', () => {
+    const paths = publicImages.map(record => archivePath(record.id).toLowerCase())
+    expect(new Set(paths).size).toBe(publicImages.length)
+    expect(archivePath('chair-01.png')).toBe('/status-concept-images/chair-01.webp')
+    expect(() => archivePath('../escape.png')).toThrow()
+  })
+
   it('preserves approved imagery without shipping local source metadata', () => {
     const approved = source.filter((record) => !/^04 - WHATSAPP/i.test(record.originalFolder || '') && !/^04 - WHATSAPP/i.test(record.sourceReferencePath || ''))
     expect(publicImages.map((record) => record.id)).toEqual(approved.map((record) => record.id))

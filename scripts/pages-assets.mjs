@@ -1,0 +1,43 @@
+import { cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
+import path from 'node:path'
+import sharp from 'sharp'
+import { archivePath } from '../src/utils/archivePath.js'
+
+// Keep the source PNGs in public for development. Only the deployed Inspiration
+// archive uses WebP. Product galleries, swatches and videos are copied verbatim.
+export function pagesAssets() {
+  let root
+  return {
+    name: 'statvs-pages-assets',
+    apply: 'build',
+    config: () => ({ build: { copyPublicDir: false } }),
+    configResolved(config) { root = config.root },
+    async writeBundle({ dir }) {
+      const source = path.join(root, 'public')
+      const archive = 'status-concept-images'
+      for (const entry of await readdir(source)) {
+        if (entry !== archive) {
+          await cp(path.join(source, entry), path.join(dir, entry), { recursive: true })
+        }
+      }
+      const records = JSON.parse(await readFile(path.join(root, 'src/data/statusConceptPublicImages.json'), 'utf8'))
+      const output = path.join(dir, archive)
+      await mkdir(output, { recursive: true })
+      const queue = [...records]
+      async function worker() {
+        while (queue.length) {
+          const record = queue.pop()
+          const input = path.resolve(source, '.' + decodeURIComponent(record.src))
+          if (!input.startsWith(path.join(source, archive) + path.sep)) throw new Error('Invalid archive path')
+          const image = sharp(await readFile(input))
+          const original = await image.metadata()
+          const { data, info } = await image.webp({ quality: 94, effort: 3 }).toBuffer({ resolveWithObject: true })
+          if (info.width !== original.width || info.height !== original.height) throw new Error(record.id)
+          await writeFile(path.join(dir, archivePath(record.id)), data)
+        }
+      }
+      await Promise.all(Array.from({ length: 3 }, worker))
+      console.log('Prepared ' + records.length + ' full-resolution archive images for Pages.')
+    },
+  }
+}
