@@ -2,12 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { existsSync } from 'node:fs'
 import { floridaProducts, retiredFloridaProductIds, floridaCollectionCover, floridaCollectionHero } from './floridaCollection'
 import { allProducts, publicSearchProducts, routableProducts } from './productCatalog'
-import { findProductCollectionMatch } from '../utils/productSearch'
 
 describe('reference-based Florida collection', () => {
-  it('keeps the five referenced Dining models routable but out of discovery', () => {
+  it('lists only the standalone Florida table in product discovery', () => {
     expect(floridaProducts.map((p) => p.name)).toEqual([
-      'Florida Dining', 'Florida Dining Armchair',
+      'Florida Dining Table', 'Florida Dining Armchair',
       'Florida Dining Table with Miami Dining Armchairs',
       'Florida Dining Table with Orlando Dining Armchairs', 'Florida Dining Set',
     ])
@@ -17,7 +16,7 @@ describe('reference-based Florida collection', () => {
       expect(products.some((p) => retiredFloridaProductIds.has(p.id))).toBe(false)
     }
     expect(floridaProducts.every((p) => p.category === 'dining')).toBe(true)
-    expect(findProductCollectionMatch(publicSearchProducts, 'Florida')).toBeNull()
+    expect(publicSearchProducts.filter(p => p.collectionName === 'Florida').map(p => p.id)).toEqual(['florida-dining'])
   })
 
   it('retains both Miami finishes as gallery photos, never the hover setting', () => {

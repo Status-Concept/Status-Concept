@@ -1,12 +1,13 @@
 const studioOriginals = import.meta.glob('./images/*-original-*.webp', { eager: true, query: '?url', import: 'default' })
 const catalogueOriginals = import.meta.glob('/src/assets/images/sicily-*.jpg', { eager: true, query: '?url', import: 'default' })
 export const colourTargets = [
-  { key: 'berlin', model: 'berlin', label: 'Modular sofa', ptLabel: 'Sofá modular', original: '/product-images/berlin-tailored-v3/modular-studio.webp' },
-  { key: 'berlin-set', model: 'berlin', label: 'Sofa set', ptLabel: 'Conjunto de sofás', original: '/product-images/berlin-tailored-v3/berlin-studio.webp' },
-  { key: 'berlin-l', model: 'berlin', label: 'L-shaped sofa & ottoman', ptLabel: 'Sofá em L e pufe', original: '/product-images/berlin-tailored-v3/modular-charcoal-l-studio.webp' },
-  { key: 'berlin-u', model: 'berlin', label: 'U-shaped sofa', ptLabel: 'Sofá em U', original: '/product-images/berlin-tailored-v3/modular-charcoal-u-studio.webp' },
-  { key: 'berlin-grey-set', model: 'berlin', label: 'Two sofas & armchairs', ptLabel: 'Dois sofás e poltronas', original: '/product-images/berlin-tailored-v3/modular-grey-set-studio.webp' },
-  { key: 'berlin-armchair', model: 'berlin', label: 'Armchair', ptLabel: 'Poltrona', original: '/product-images/berlin-tailored-v3/berlin-black-armchair-studio.webp' },
+  { key: 'berlin', model: 'berlin', label: 'Modular sofa', ptLabel: 'Sofá modular', original: '/product-images/berlin-catalogue/modular-studio.webp' },
+  { key: 'berlin-set', model: 'berlin', label: 'Sofa set', ptLabel: 'Conjunto de sofás', original: '/product-images/berlin-catalogue/berlin-studio.webp' },
+  { key: 'berlin-three-seat', model: 'berlin', label: 'Three-seater', ptLabel: 'Sofá de três lugares', original: '/product-images/berlin-catalogue/three-seat-studio.webp' },
+  { key: 'berlin-u', model: 'berlin', label: 'U-shaped sofa', ptLabel: 'Sofá em U', original: '/product-images/berlin-catalogue/modular-u-studio.webp' },
+  { key: 'berlin-front', model: 'berlin', label: 'Front view', ptLabel: 'Vista frontal', original: '/product-images/berlin-catalogue/modular-front-studio.webp' },
+  { key: 'berlin-side', model: 'berlin', label: 'Side view', ptLabel: 'Vista lateral', original: '/product-images/berlin-catalogue/modular-side-studio.webp' },
+  { key: 'berlin-armchair', model: 'berlin', label: 'Armchair', ptLabel: 'Poltrona', original: '/product-images/berlin-catalogue/armchair-studio.webp' },
   { key: 'sicily', model: 'sicily', label: 'Corner module', ptLabel: 'Módulo de canto', original: '/src/assets/images/sicily-corner.jpg' },
   { key: 'sicily-centre', model: 'sicily', label: 'Centre module', ptLabel: 'Módulo central', original: '/src/assets/images/sicily-centre.jpg' },
   { key: 'sicily-ottoman', model: 'sicily', label: 'Ottoman', ptLabel: 'Pufe', original: '/src/assets/images/sicily-ottoman.jpg' },
@@ -27,8 +28,8 @@ export const colourTargets = [
 
 // Fixed-colour catalogue records stay unchanged; prepared views are matched explicitly.
 export const productColourViews = {
-  'berlin-modular-sofa': ['berlin', 'berlin-l', 'berlin-u', 'berlin-grey-set'],
-  berlin: ['berlin-set', 'berlin', 'berlin-armchair'],
+  'berlin-modular-sofa': ['berlin', 'berlin-u', 'berlin-front', 'berlin-side'],
+  berlin: ['berlin-set', 'berlin-three-seat', 'berlin-armchair'],
   'sicily-modular-set': ['sicily', 'sicily-centre', 'sicily-ottoman'],
   'luanda-2': ['luanda'], luanda: ['luanda-lounge'],
   'local-product-79d24eb70f26': ['luanda-armchair'],

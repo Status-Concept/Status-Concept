@@ -1,3 +1,4 @@
+import { isWithdrawnSet } from '../src/data/productExclusions.js'
 import { cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import sharp from 'sharp'
@@ -16,14 +17,15 @@ export function pagesAssets() {
       const source = path.join(root, 'public')
       const archive = 'status-concept-images'
       for (const entry of await readdir(source)) {
+        if (entry === 'sales') continue
         if (entry !== archive) {
-          await cp(path.join(source, entry), path.join(dir, entry), { recursive: true })
+          await cp(path.join(source, entry), path.join(dir, entry), { recursive: true, filter: src => !isWithdrawnSet({ src: path.basename(src) }) })
         }
       }
       const records = JSON.parse(await readFile(path.join(root, 'src/data/statusConceptPublicImages.json'), 'utf8'))
       const output = path.join(dir, archive)
       await mkdir(output, { recursive: true })
-      const queue = [...records]
+      const queue = records.filter(record => !isWithdrawnSet(record))
       async function worker() {
         while (queue.length) {
           const record = queue.pop()

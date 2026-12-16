@@ -1,3 +1,6 @@
+import StudioImage from '../components/StudioImage'
+import { tableChoice } from '../data/tableFinishes'
+import TableFinishes from '../components/TableFinishes'
 import ChairFinishes from "../components/ChairFinishes";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
@@ -187,14 +190,17 @@ const PRODUCT_DETAIL = () => {
   const photographedFrame = Object.hasOwn(product.photosByFrame || {}, requestedFrame) ? requestedFrame : product.photographedFrame;
   const requestedFinish = new URLSearchParams(location.search).get('finish');
   const finish = product.finishes?.find(item => item.key === requestedFinish) || product.finishes?.[0];
-  const gallery = finish?.images || product.photosByFrame?.[photographedFrame] || product.photosByFabric?.[photographedFabric] || product.images;
+  const table = tableChoice(id, new URLSearchParams(location.search));
+  const gallery = table ? [table.image] : finish?.images || product.photosByFrame?.[photographedFrame] || product.photosByFabric?.[photographedFabric] || product.images;
   const switchFinish = (key, value) => {
     const query = new URLSearchParams(location.search);
     if (value === query.get(key)) return;
     query.set(key, value);
     setActiveImg(0);
     navigate({ search: '?' + query }, { replace: true });
-    if (window.innerWidth <= 1100) mainPhoto.current?.scrollIntoView?.({ block: 'start' });
+    if (window.innerWidth <= 1100 && (!table || mainPhoto.current?.getBoundingClientRect().bottom < 145)) {
+      mainPhoto.current?.scrollIntoView?.({ block: 'start', behavior: 'instant' });
+    }
   };
   const originals = limitPageImages(gallery?.length ? gallery : [product.image || sicilyCornerImg], product)
     .filter(image => !settingFailed || image !== product.settingImage);
@@ -245,12 +251,12 @@ const PRODUCT_DETAIL = () => {
   const INTEREST_BY_CATEGORY = { shade: "Shade Solutions", kitchen: "Outdoor Kitchens", lounge: "Outdoor Furniture", dining: "Outdoor Furniture", sunlounger: "Outdoor Furniture", decor: "Decor & Leisure", leisure: "Decor & Leisure" };
   const selectedSize = product.sizeOptions?.find((option) => option.sku === selectedSizeSku) || product.sizeOptions?.[0];
   const studioIndex = inSetting ? 0 : safeActiveImg;
-  const configuration = finish?.captions || product.captions?.[studioIndex] || (previewTarget ? [previewTarget.label, previewTarget.ptLabel] : null);
+  const configuration = table ? ['Ceramic top · ' + table.top.name, 'Tampo cerâmico · ' + table.top.pt] : finish?.captions || product.captions?.[studioIndex] || (previewTarget ? [previewTarget.label, previewTarget.ptLabel] : null);
   const photoFabric = product.photoFabrics?.[studioIndex];
   const selection = terraceItem({
-    product, name: displayName, image: finish?.images[0] || originals[studioIndex], configuration, finish: finish?.key, part: selectedPart,
+    product, name: displayName, image: finish?.images[0] || images[studioIndex], top: table?.top.code, configuration, finish: finish?.key, part: selectedPart,
     view: productColourViews[id] ? (id === 'berlin-modular-sofa' && studioIndex ? 1 : studioIndex) : 0,
-    colour: photographedFabric ? { name: photographedFabric } : previewColour || views[0].colour, frame: photographedFrame || (productColourViews[id] && frameFinish), size: selectedSize
+    colour: photographedFabric ? { name: photographedFabric } : previewColour || views[0].colour, frame: table?.frame.name || photographedFrame || (productColourViews[id] && frameFinish), size: selectedSize
   });
   const saved = isFavorite(selection.id);
   const enquiryName = selectionLine(selection, pt);
@@ -460,6 +466,7 @@ const PRODUCT_DETAIL = () => {
         <aside className="rd-product-panel">
           {!product.standalone && <span className="rd-kicker fs" data-no-translate>{currentLang === "pt" ? `Coleção ${product.collection}` : `${product.collection} Collection`}</span>}
           <h1 className="rd-title ff" data-no-translate style={{ color: "var(--text-dark)", fontSize: "clamp(32px, 4vw, 48px)", fontWeight: 400 }}>{displayName}</h1>
+          {table && <TableFinishes choice={table} pt={pt} onChange={switchFinish} />}
           {product.copy && <div className="catalogue-description" data-no-translate>
             <p>{product.copy[pt ? 1 : 0]}</p>
             {finish && <ChairFinishes fields={product.finishFields} options={product.finishes} selected={finish} pt={pt} onChange={switchFinish} />}
@@ -542,7 +549,7 @@ const PRODUCT_DETAIL = () => {
             </div>
           )}
 
-          {['lounge', 'sunlounger', 'tables', 'dining'].includes(product.category) && <LocalizedLink data-no-translate className="bespoke-entry" to={'/fabric-library?piece=' + encodeURIComponent(id) + (selection.fabric ? '&sample=' + encodeURIComponent(selection.fabric) : '') + (selection.frame ? '&frame=' + encodeURIComponent(selection.frame) : '') + (finish ? '&finish=' + finish.key + '&material=' + (product.sampleMaterial || 'rope') : '')}>
+          {['lounge', 'sunlounger', 'tables', 'dining'].includes(product.category) && <LocalizedLink data-no-translate className="bespoke-entry" to={'/fabric-library?piece=' + encodeURIComponent(id) + (selection.fabric ? '&sample=' + encodeURIComponent(selection.fabric) : '') + (table ? '&top=' + table.top.code + '&material=base' : '') + (selection.frame ? '&frame=' + encodeURIComponent(selection.frame) : '') + (finish ? '&finish=' + finish.key + '&material=' + (product.sampleMaterial || 'rope') : '')}>
             {pt ? 'Explorar acabamentos por medida' : 'Explore bespoke finishes'} ↗
           </LocalizedLink>}
           <div className="terrace-save" data-no-translate>
@@ -606,7 +613,7 @@ const PRODUCT_DETAIL = () => {
               data-no-translate
             >
               <div className="rd-product-media">
-                <img src={productThumbnail(item)} srcSet={productSrcSet(productThumbnail(item))} sizes="(max-width: 640px) 60vw, 280px" alt="" loading="lazy" decoding="async" />
+                <StudioImage src={productThumbnail(item)} srcSet={productSrcSet(productThumbnail(item))} sizes="(max-width: 640px) 60vw, 280px" alt="" loading="lazy" decoding="async" />
               </div>
               <div className="rd-product-info">
                 <span className="sr-only">{pt ? "Ver " : "View "}</span><h3 className="ff" data-no-translate>{item.name}</h3>

@@ -66,7 +66,6 @@ const translations = {
     'Lounge Armchairs': 'Poltronas lounge',
     'Poufs & Ottomans': 'Pufes e repousa-pés',
     'Coffee and side tables for outdoor living.': 'Mesas de centro e apoio para o exterior.',
-    Sales: 'Promoções',
     'My Terrace': 'O meu terraço',
     'Outdoor living / Algarve': 'Vida ao ar livre / Algarve',
     'Outdoor spaces,': 'Espaços exteriores,',

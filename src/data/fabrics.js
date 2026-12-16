@@ -1,4 +1,4 @@
-import { traySideTable } from './traySideTable'
+import { traySideTable } from './traySideTable.js'
 
 // Model finishes confirmed by the user; stock is checked by the showroom team.
 // Cannes, Fiji and Ibiza are excluded from this revision at the user's request.

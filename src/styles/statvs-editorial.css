@@ -25,11 +25,11 @@
       .catalogue-more:has(summary:focus-visible) .catalogue-more-panel,
       .rd-detail-layout:has(:focus-visible) .rd-desktop-main-image img) { transition: none; }
 
-  :is(.catalogue-filter-trigger, .colour-studio-swatches button, .contact-location-picker button, .sales-enquire, .statvs-product-actions .cb) {
+  :is(.catalogue-filter-trigger, .colour-studio-swatches button, .contact-location-picker button, .statvs-product-actions .cb) {
     transition: scale 120ms var(--ease-out-expo), color 160ms ease, background-color 160ms ease, border-color 160ms ease;
   }
 
-  :is(.catalogue-filter-trigger, .colour-studio-swatches button, .contact-location-picker button, .sales-enquire, .statvs-product-actions .cb):active:not(:disabled, :focus-visible) {
+  :is(.catalogue-filter-trigger, .colour-studio-swatches button, .contact-location-picker button, .statvs-product-actions .cb):active:not(:disabled, :focus-visible) {
     scale: .98;
   }
 }
@@ -50,7 +50,7 @@
 
 .statvs-showrooms h1,
 .statvs-showrooms h2,
-.statvs-content :is(.rd-page-head, .collection-index-intro, .contact-intro, .fabric-library-heading, .sales-intro) h1 {
+.statvs-content :is(.rd-page-head, .collection-index-intro, .contact-intro, .fabric-library-heading) h1 {
   font-family: var(--editorial-display);
   font-weight: 400;
   letter-spacing: -.035em;
@@ -185,13 +185,9 @@
 .statvs-product-actions .cb:not(:first-child) { border-color: transparent; padding-inline: 0; letter-spacing: .04em; text-decoration: underline; text-underline-offset: 4px; }
 .statvs-content .rd-detail-layout + .rd-section.alt { background: var(--off-white); }
 .statvs-content .rd-results-search,
-.statvs-content :is(.images-toolbar, .fabric-library-tools, .sales-toolbar) { background: var(--off-white); }
-.statvs-content :is(.images-toolbar, .fabric-library-tools, .sales-toolbar) { padding-inline: clamp(12px, 2vw, 22px); }
+.statvs-content :is(.images-toolbar, .fabric-library-tools) { background: var(--off-white); }
+.statvs-content :is(.images-toolbar, .fabric-library-tools) { padding-inline: clamp(12px, 2vw, 22px); }
 .statvs-content .fabric-library-heading { gap: 20px 40px; }
-.statvs-content .sales-intro { background: var(--editorial-paper); }
-.statvs-content .sales-catalogue-heading h2 { font-family: var(--editorial-display); font-weight: 400; }
-.statvs-content .sales-offer-body { padding-top: 16px; }
-.statvs-content .sales-offer { border-bottom: 1px solid var(--mid-grey); padding-bottom: 16px; }
 .statvs-content .contact-intro h1 { text-wrap: balance; }
 .statvs-content .contact-enquiry { background: var(--editorial-paper); }
 .statvs-content .contact-form-panel { background: var(--white); }

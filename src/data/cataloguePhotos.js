@@ -31,8 +31,8 @@ const records = [
     'Four charcoal Reno armchairs surround the round Laguna table.',
     'Quatro cadeiras Reno em antracite rodeiam a mesa redonda Laguna.'],
   ['local-product-2c87b088d9e8', 'Lisbon Dining Table', 'Mesa de jantar Lisbon', photos('lisbon-table'),
-    'A white ceramic top with fine veining sits on a slim aluminium frame in Permateak.',
-    'Tampo de cerâmica branca com veios finos sobre uma estrutura de alumínio com acabamento Permateak.'],
+    'Choose the aluminium finish and ceramic top for the Lisbon table. The original shows Permateak with white ceramic.',
+    'Escolha o acabamento do alumínio e o tampo da mesa Lisbon. A fotografia original mostra Permateak com cerâmica branca.'],
   ['local-product-6dd2e58eb56e', 'Oporto Bar Armchair', 'Cadeira alta Oporto', oporto.flatMap(item => item.images),
     'Light grey Textylene stretches across the seat and back. Choose a frame and armrests to see the matching photographs.',
     'O assento e o encosto são em Textylene cinzento-claro. Escolha a estrutura e os braços para ver as fotografias correspondentes.',
@@ -69,6 +69,5 @@ export const cataloguePhotos = new Map(records.map(([id, name, ptName, images, e
     curatedImages: true, originalPhotos: true, publishedCorrection: false, fit: 'contain', ...extra }]))
 
 export const distinctNames = new Map([
-  ['local-product-12dcc5bab655', { name: 'Rectangular Dining Table & Armchairs', ptName: 'Mesa retangular e cadeiras com braços' }],
   ['local-product-0de81c3d00cb', { name: 'Upholstered Dining Chair · Taupe', ptName: 'Cadeira de jantar estofada · Taupe' }],
 ])

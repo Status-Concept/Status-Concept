@@ -2,7 +2,6 @@ export const PAGE_TITLES = {
   '/favorites': ['My Terrace', 'O meu terraço'],
   '/products': ['Products', 'Produtos'],
   '/images': ['Inspiration', 'Inspiração'],
-  '/sales': ['Sales 2026', 'Promoções 2026'],
   '/fabric-library': ['Fabric & finish library', 'Biblioteca de tecidos e acabamentos'],
   '/glatz-parasols': ['Glatz Parasols', 'Chapéus de sol Glatz'],
   '/projects': ['Plan your terrace', 'Planeie o seu terraço'],

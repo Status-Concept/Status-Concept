@@ -122,9 +122,8 @@ describe('responsive collection presentation', () => {
     '/en/product/local-product-76d9292a9635',
   ])('redirects legacy Florida catalogue links to active Dining products from %s', async (path) => {
     renderProductsAt(path)
-    expect(await screen.findByRole('heading', { name: /^Lisbon Dining Table$/i })).toBeTruthy()
-    expect(screen.queryByRole('heading', { name: /Florida/i })).toBeNull()
-    expect(document.querySelector('.florida-collection-hero')).toBeNull()
+    expect(await screen.findByRole('heading', { name: /^Florida Dining Table$/i })).toBeTruthy()
+    expect(screen.queryByRole('heading', { name: /Florida Dining Armchair/ })).toBeNull()
   })
 
   it.each([

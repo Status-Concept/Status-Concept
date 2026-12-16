@@ -1,6 +1,6 @@
 import { it, expect } from 'vitest'
 import sharp from 'sharp'
-import { fabricDisplay, sampleRGB } from './fabricDisplay'
+import { sampleRGB } from './fabricDisplay'
 import { colourConfigurations } from './variants'
 import { fabrics } from '../../data/fabrics'
 
@@ -9,32 +9,52 @@ it.each(fabrics)('uses the channel means of the actual $name sample', async fabr
   expect(sampleRGB[fabric.name]).toEqual(channels.slice(0, 3).map(c => Math.round(c.mean)))
 })
 
-it('does not style unprepared views or an unknown finish', () => {
-  expect(fabricDisplay(undefined, { name: 'Sooty' })).toBeNull()
-  expect(fabricDisplay(colourConfigurations[0], null)).toBeNull()
-  expect(fabricDisplay(colourConfigurations[0], { name: 'Unknown' })).toBeNull()
+it.each(colourConfigurations)('preserves the original silhouette and resolution for $key', async model => {
+  if (model.sampleOnly) {
+    for (const colour of model.colours) {
+      expect(colour.image).toBe(model.original)
+      expect(colour.swatch).toBeTruthy()
+    }
+    return
+  }
+  const base = sharp('public/product-images/studio/base-' + model.key + '.webp')
+  const {width,height} = await base.metadata()
+  const alpha = file => file.extractChannel('alpha').raw().toBuffer()
+  const shape = await alpha(base)
+  for (const colour of model.colours) {
+    const layer = sharp('public' + colour.image)
+    const info = await layer.metadata()
+    expect([info.width,info.height]).toEqual([width,height])
+    const matte = await alpha(layer)
+    expect(matte.equals(shape), colour.image).toBe(true)
+    for(const size of [400,800]) {
+      const file = 'public' + colour.image.replace('.webp','-w'+size+'.webp')
+      expect((await sharp(file).metadata()).width).toBe(size)
+    }
+  }
 })
 
-it.each(colourConfigurations)('matches the $key midtones to all its swatches with a common frame', async model => {
-  const first = fabricDisplay(model, model.colours[0])
-  const read = url => sharp('src/dev/colour-preview/images/' + url.split('/').pop())
-    .resize(384, 240, { fit: 'fill' }).removeAlpha().raw().toBuffer()
-  const base = await read(first.neutral)
-  const light = await read(first.light)
-  const levels = []
-  for (let i = 0; i < base.length; i += 3) {
-    if (light[i + 1] - base[i + 1] > 34) levels.push(0.2126 * base[i] + 0.7152 * base[i + 1] + 0.0722 * base[i + 2])
-  }
-  expect(levels.length).toBeGreaterThan(3000)
-  for (const colour of model.colours) {
-    const { neutral, light: reference, curves } = fabricDisplay(model, colour)
-    expect(neutral).toBe(first.neutral)
-    expect(reference).toBe(first.light)
-    curves.forEach((curve, channel) => {
-      const table = curve.split(' ').map(Number)
-      expect(table.every((v, i) => v >= 0 && v <= 1 && (!i || v >= table[i - 1]))).toBe(true)
-      const mean = levels.reduce((sum, level) => sum + table[Math.round(level / 5)] * 255, 0) / levels.length
-      expect(Math.abs(mean - sampleRGB[colour.name][channel]), colour.name).toBeLessThan(5)
+it('keeps the Sicily base unchanged and reproduces the relative brightness of the three fabric samples', async () => {
+  const model = colourConfigurations.find(item => item.key === 'sicily')
+  const stats = async (file, region) => {
+    const data = await sharp('public' + file).extract(region).removeAlpha().raw().toBuffer()
+    return [0,1,2].map(c => {
+      let sum=0
+      for(let i=c; i<data.length; i+=3) sum+=data[i]
+      return sum/(data.length/3)
     })
+  }
+  const plinth={left:584,top:619,width:32,height:7}
+  const cloth={left:299,top:340,width:660,height:148}
+  const fixed = await stats('/product-images/studio/base-sicily.webp',plinth)
+  for(const colour of model.colours){
+    const base=await stats(colour.image,plinth)
+    const panel=await stats(colour.image,cloth)
+    const target=sampleRGB[colour.name]
+    for(const c of [0,1,2]){
+      expect(Math.abs(fixed[c]-base[c])).toBeLessThan(3)
+      expect(Math.abs(panel[c]-target[c]),colour.name).toBeLessThan(20)
+      expect(Math.abs(panel[c]-panel[1]-(target[c]-target[1]))).toBeLessThan(3)
+    }
   }
 })

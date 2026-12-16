@@ -10,6 +10,7 @@ export function productSrcSet(src) {
 
 // Supply smaller raster sizes for fine weaves to avoid aliasing on small screens.
 export function fabricSrcSet(src) {
+  if (src.startsWith('/materials/table/')) return undefined
   const full = src.includes('/divano/') ? 720 : 680
   return [...[64, 224, 400].map(width => src.replace('.webp','-w'+width+'.webp')+' '+width+'w'), src+' '+full+'w'].join(', ')
 }

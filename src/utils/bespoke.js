@@ -1,3 +1,4 @@
+import { tableChoice, tableModels, aluminium, ceramic } from '../data/tableFinishes'
 import { SHOWROOMS } from '../data/showrooms'
 import { finishLibrary } from '../data/fabrics'
 import { publicSearchProducts } from '../data/productCatalog'
@@ -21,12 +22,18 @@ export function validateSelection(input) {
   for (const [kind, finishes] of Object.entries(finishLibrary)) {
     if (finishes.some(f => f.name === input[kind])) clean[kind] = input[kind]
   }
+  if (tableModels.has(clean.piece)) {
+    if (aluminium.some(f => f.name === input.base)) clean.base = input.base
+    if (ceramic.some(t => t.code === input.top)) clean.top = input.top
+  }
   return clean
 }
 
 export function selectionFromProduct(params, saved) {
   const piece = pieces.find(p => p.id === params.get('piece'))
   if (!piece) return validateSelection(saved)
+  const table = tableChoice(piece.id, params)
+  if (table) return { piece: piece.id, base: table.frame.name, top: table.top.code }
   if (piece.finishes) return validateSelection({ piece: piece.id, finish: params.get('finish') })
   const fabric = params.get('sample') || piece.photographedFabric
   return validateSelection({ ...saved, piece: piece.id, fabric, base: params.get('frame') || piece.photographedFrame || saved.base })
@@ -48,7 +55,13 @@ export function bespokeMessage(params, pt) {
     lines.push((pt ? 'Referência fotografada · ' : 'Photographed reference · ') + finish.captions[pt ? 1 : 0])
     if (choices.base || choices.fabric || choices.rope) lines.push(pt ? 'Alterações a confirmar' : 'Requested changes to confirm')
   }
+  const table = tableChoice(choices.piece, new URLSearchParams({frame: choices.base, top: choices.top}))
+  if (table) {
+    if (choices.base) lines.push((pt ? 'Alumínio · ' + table.frame.pt : 'Aluminium · ' + table.frame.name) + ' · ' + table.frame.code)
+    if (choices.top) lines.push(pt ? 'Tampo cerâmico · ' + table.top.pt : 'Ceramic top · ' + table.top.name)
+  }
   for (const [kind, label] of Object.entries(labelsFor(pt))) {
+    if (kind === 'base' && table) continue
     const sample = finishLibrary[kind].find(f => f.name === choices[kind])
     if (sample) lines.push([label, finishName(sample.name), sample.code, sample.supplier || sample.manufacturer].filter(Boolean).join(' · '))
   }

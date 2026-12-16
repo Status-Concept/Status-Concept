@@ -3,18 +3,19 @@ import { fabrics } from '../data/fabrics'
 export const fabricCode = name => fabrics.find(f => f.name === name)?.code || (name === 'Lungo 002' ? '002' : '')
 export const fabricFor = code => code && fabrics.find(f => fabricCode(f.name) === code)
 
-export function terraceItem({ product, name, image, view, part, configuration, finish, colour, frame, size }) {
+export function terraceItem({ product, name, image, view, part, configuration, finish, colour, frame, top, size }) {
   const params = new URLSearchParams()
   if (finish) params.set('finish', finish)
   if (part) params.set('part', part)
   if (view) params.set('view', String(view))
   if (colour) params.set('fabric', fabricCode(colour.name))
+  if (top) params.set('top', top)
   if (frame) params.set('frame', frame)
   if (size?.sku) params.set('size', size.sku)
   const route = '/product/' + product.id + (params.size ? '?' + params : '')
   return {
     id: params.size ? route : product.id, productId: product.id, route, name, img: image,
-    sku: size?.sku || product.sku, size: size?.label, frame, fabric: colour?.name,
+    sku: size?.sku || product.sku, size: size?.label, frame, top, fabric: colour?.name,
     configuration, quantity: 1
   }
 }

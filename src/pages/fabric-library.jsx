@@ -1,3 +1,6 @@
+import StudioImage from '../components/StudioImage'
+import TableFinishes from '../components/TableFinishes'
+import { tableChoice, aluminium } from '../data/tableFinishes'
 import { lisbonDining, lisbonRopes } from '../data/lisbonDining'
 import { useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
@@ -52,9 +55,15 @@ const storageKey = 'statvs-material-plan-v1'
 function PalettePhoto({ choices, pt }) {
   const product = pieces.find(item => item.id === choices.piece)
   if (!product) return null
+  const params = new URLSearchParams({frame:choices.base,top:choices.top})
+  const table = tableChoice(product.id, params)
+  if (table) return <LocalizedLink className="palette-photo" to={'/product/' + product.id + '?' + params}>
+    <StudioImage src={table.image} sizes="110px" alt="" />
+    <span>{pt ? table.frame.pt + ' · ' + table.top.pt : table.frame.name + ' · ' + table.top.name} ↗</span>
+  </LocalizedLink>
   const reference = product.finishes?.find(f => f.key === choices.finish)
   if (reference) return <LocalizedLink className="palette-photo" to={'/product/' + product.id + '?finish=' + reference.key}>
-    <img alt="" src={reference.images[0]} srcSet={productSrcSet(reference.images[0])} sizes="100px" />
+    <StudioImage alt="" src={reference.images[0]} srcSet={productSrcSet(reference.images[0])} sizes="100px" />
     <span>{pt ? 'Referência fotografada' : 'Photographed reference'} ↗<br/>{reference.captions[pt ? 1 : 0]}</span>
   </LocalizedLink>
   const { base, fabric } = choices
@@ -66,7 +75,7 @@ function PalettePhoto({ choices, pt }) {
   const query = framePhoto ? 'frame=' + encodeURIComponent(base) : 'fabric=' + fabricCode(fabric)
   const label = framePhoto ? (pt ? 'Alumínio' : 'Aluminium') : (pt ? 'Tecido' : 'Fabric')
   return <LocalizedLink className="palette-photo" to={'/product/' + product.id + '?' + query}>
-    <img alt="" src={framePhoto || fabricPhoto} srcSet={productSrcSet(framePhoto || fabricPhoto)} sizes="100px" />
+    <StudioImage alt="" src={framePhoto || fabricPhoto} srcSet={productSrcSet(framePhoto || fabricPhoto)} sizes="100px" />
     <span>{label} · {finish}<br/>{pt ? 'Ver na peça' : 'View on piece'} <span aria-hidden="true">↗</span></span>
   </LocalizedLink>
 }
@@ -94,6 +103,7 @@ export default function FabricLibrary() {
   const labels = labelsFor(pt)
   const [choices, setChoices] = useState(() => selectionFromProduct(params, readJsonPreference(storageKey, {})))
   const keys = Object.keys(labels)
+  const table = tableChoice(choices.piece, new URLSearchParams({frame:choices.base, top:choices.top}))
   const count = keys.filter(key => choices[key]).length
   const change = next => {
     const clean = validateSelection(next)
@@ -110,7 +120,8 @@ export default function FabricLibrary() {
   }
   const search = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase()
   const ropeDetails = material === 'rope' ? lisbonRopes.filter(f => search('Lisbon ' + labels.rope + ' ' + f.name).includes(search(query))) : []
-  const shown = finishLibrary[material].filter(finish => search([finish.name, finish.code, finish.range, finish.manufacturer, finish.supplier, labels[material]].join(' ')).includes(search(query)))
+  const finishes = table && material === 'base' ? aluminium.map(f => ({...f, kind:'base'})) : finishLibrary[material]
+  const shown = finishes.filter(finish => search([finish.name, finish.code, finish.range, finish.manufacturer, finish.supplier, labels[material]].join(' ')).includes(search(query)))
   const compatible = selected?.kind === 'fabric' ? publicSearchProducts.filter(({ id, photographedFabric, photosByFabric }) => {
     const model = getColourTarget(id)?.model
     return photographedFabric === selected.name || photosByFabric?.[selected.name] || (model && fabricOptionsByModel[model]?.includes(selected.name))
@@ -136,7 +147,7 @@ export default function FabricLibrary() {
           <section aria-label={pt ? 'Amostras' : 'Samples'}>
             <div className="material-tabs" role="group" aria-label="Material">
               {keys.map(key => <button id={"tab-" + key} key={key} type="button" aria-pressed={material === key} onClick={() => chooseMaterial(key)}>
-                {labels[key]}<sup aria-hidden="true">{finishLibrary[key].length + (key === 'rope' ? lisbonRopes.length : 0)}</sup>
+                {labels[key]}<sup aria-hidden="true">{(key === 'base' && table ? aluminium.length : finishLibrary[key].length) + (key === 'rope' ? lisbonRopes.length : 0)}</sup>
               </button>)}
               <a href="#selection">{pt ? 'Seleção' : 'Palette'} ({count}) ↓</a>
             </div>
@@ -165,7 +176,7 @@ export default function FabricLibrary() {
                 <button type="button" className="fabric-library-sample" onClick={() => setSelected(f)}
                   aria-label={f.image || f.example ? (pt ? 'Ver ' : 'View ') + f.name : undefined} aria-haspopup="dialog">
                   {f.image ? <img src={f.image} srcSet={fabricSrcSet(f.image)} sizes="(max-width: 860px) 48vw, (max-width: 1120px) 30vw, 21vw" alt={f.name} decoding="async" width="600" height="600" />
-                    : f.example ? <img className="material-object" src={f.example} srcSet={productSrcSet(f.example)} sizes="(max-width: 860px) 48vw, 23vw" alt="" />
+                    : f.example ? <StudioImage className="material-object" src={f.example} srcSet={productSrcSet(f.example)} sizes="(max-width: 860px) 48vw, 23vw" alt="" />
                     : <span className="rope-reference">
                       <svg aria-hidden="true" viewBox="0 0 100 80" fill="none" stroke="currentColor" strokeWidth="1.2">
                         {Array.from({length:6}, (_, i) => <path key={i} transform={'translate(' + i*11 + ' 0)'} d="M18 10q16 8 0 16t0 16 0 16 0 16"/>)}
@@ -196,7 +207,11 @@ export default function FabricLibrary() {
             </label>
             <div aria-live="polite">
               <PalettePhoto choices={choices} pt={pt} />
-              {keys.map(kind => {
+              {table && <TableFinishes choice={table} pt={pt} onChange={(key,code) => change({
+                ...choices, base: key === 'frame' ? aluminium.find(f => f.code === code).name : table.frame.name,
+                top: key === 'top' ? code : table.top.code,
+              })} />}
+              {keys.filter(kind => !(table && kind === 'base')).map(kind => {
                 const f = finishLibrary[kind].find(entry => entry.name === choices[kind])
                 return <div key={kind} className="material-line">
                   <button type="button" onClick={() => {
@@ -228,7 +243,7 @@ export default function FabricLibrary() {
         <div className={`fabric-library-detail${selected.image || selected.example ? '' : ' fabric-library-detail--no-sample'}`} data-no-translate>
           <button type="button" className="fabric-library-close" aria-label={pt ? 'Fechar amostra' : 'Close sample'} onClick={() => setSelected(null)}>×</button>
           {selected.image && <img src={selected.image} alt={selected.name} />}
-          {selected.example && <img src={selected.example} alt={pieceName(traySideTable, pt) + ' · ' + selected.name} />}
+          {selected.example && <StudioImage src={selected.example} alt={pieceName(traySideTable, pt) + ' · ' + selected.name} />}
           <div>
             <p>{labels[selected.kind]}{selected.manufacturer || selected.supplier ? ` · ${selected.supplier || selected.manufacturer}` : ''}</p><h2>{finishName(selected.name)}</h2>
             {selected.code && <p>{selected.range} · {selected.code}</p>}

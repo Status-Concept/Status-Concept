@@ -1,3 +1,4 @@
+import { isWithdrawnSet } from '../data/productExclusions'
 import { uniquePhotos } from '../data/uniquePhotos'
 import { archivePath } from '../utils/archivePath'
 import CollectionFilm from '../components/CollectionFilm'
@@ -11,7 +12,7 @@ import gallery from '../data/statusConceptPublicImages.json'
 import { catalogueName } from '../utils/catalogueName'
 import { publicSearchProducts } from '../data/productCatalog'
 
-const images = gallery.map(image => ({
+const images = gallery.filter(image => !isWithdrawnSet(image)).map(image => ({
   ...image,
   src: import.meta.env.PROD ? archivePath(image.id) : image.src,
   productName: catalogueName(image.productName),

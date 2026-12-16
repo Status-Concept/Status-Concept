@@ -12,7 +12,7 @@ const root = '/product-images/florida-reference-v2'
 export const floridaCollectionCover = `${root}/collection-cover.webp`
 export const floridaCollectionHero = `${root}/set-minimal.webp`
 export const floridaProducts = [
-  { id: 'florida-dining', name: 'Florida Dining', key: 'table', productType: ['table'] },
+  { id: 'florida-dining', name: 'Florida Dining Table', ptName: 'Mesa de jantar Florida', key: 'table', originalPhotos: true, copy: ['Choose an aluminium frame and a ceramic top to preview a bespoke combination.', 'Escolha uma estrutura de alumínio e um tampo cerâmico para visualizar uma combinação por medida.'], productType: ['table'] },
   { id: 'florida-dining-armchair', name: 'Florida Dining Armchair', key: 'armchair', productType: ['armchair'] },
   { id: 'florida-dining-table-with-miami-dining-armchairs', name: 'Florida Dining Table with Miami Dining Armchairs', key: 'miami', studio: 'miami-charcoal', productType: ['dining-set'], finishes: ['miami-white'] },
   { id: 'florida-dining-table-with-orlando-dining-armchairs', name: 'Florida Dining Table with Orlando Dining Armchairs', key: 'orlando', productType: ['dining-set'] },
@@ -21,8 +21,8 @@ export const floridaProducts = [
   ...product,
   collection: 'florida', collectionName: 'Florida',
   category: 'dining', categoryLabel: 'Dining',
-  img: `${root}/${studio}-studio.webp`,
-  images: [studio, ...finishes].map((name) => `${root}/${name}-studio.webp`),
+  img: key === 'table' ? '/product-images/studio/table-florida-P1-white.webp' : `${root}/${studio}-studio.webp`,
+  images: key === 'table' ? ['/product-images/studio/table-florida-P1-white.webp'] : [studio, ...finishes].map((name) => `${root}/${name}-studio.webp`),
   heroImage: `${root}/${key}-minimal.webp`,
   curatedImages: true, hoverOnly: true, fit: 'contain',
 }))

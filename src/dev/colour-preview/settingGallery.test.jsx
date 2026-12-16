@@ -48,7 +48,8 @@ it.each(Object.keys(localColourPages))('keeps the %s setting separate from all s
     expect(sample.getAttribute('aria-pressed')).toBe('true')
     const colour = getFabricView(getColourTarget(id), sample.textContent).colour
     expect(src(photo)).toBe(colour.image)
-    expect(photo.style.filter).toMatch(/url\(.*#textile-/)
+    expect(photo.style.filter).toBe('')
+    expect(src(photo)).toContain('/product-images/studio/')
     expect(src(mobile.children[0].querySelector('img'))).toBe(colour.image)
     expect(decodeURIComponent(screen.getByRole('link', { name: 'WhatsApp us' }).href)).toContain(colour.name.replace('Lead Chine','Lead Chiné'))
     press('View image 2')
@@ -114,9 +115,9 @@ it('decodes all seven responsive settings and all prepared fabrics on disk', asy
       else expect(info.width).toBeGreaterThan(800)
     }
   }
-  for (const { colours } of colourConfigurations) {
+  for (const { colours } of colourConfigurations.filter(model => !model.sampleOnly)) {
     for (const { image } of colours) {
-      const buffer = await sharp('src/dev/colour-preview/images/' + image.split('/').pop()).resize(80).toBuffer()
+      const buffer = await sharp('public' + image).resize(80).toBuffer()
       expect(buffer.length).toBeGreaterThan(0)
     }
   }
@@ -160,10 +161,9 @@ it.each(Object.entries(productColourViews))('switches every prepared fabric on e
     for (const colour of model.colours) {
       fireEvent.click(buttons.getByRole('button', { name: colour.name }))
       expect(src(photo)).toBe(colour.image)
-      const filter = photo.closest('button').querySelector('filter')
-      expect(photo.style.filter).toContain('#' + filter.id)
-      expect(filter.querySelector('feImage').getAttribute('href')).toBe(model.colours.find(c => c.name === 'Lead Chine').image)
-      expect(track.children[index].querySelector('img').style.filter).toContain('#textile-')
+      expect(photo.style.filter).toBe('')
+      expect(photo.getAttribute('srcset')).toContain(colour.image)
+      expect(track.children[index].querySelector('img').getAttribute('srcset')).toContain('-w800.webp')
       expect(src(track.children[index].querySelector('img'))).toBe(colour.image)
     }
     press('Original')

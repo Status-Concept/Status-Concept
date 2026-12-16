@@ -7,7 +7,7 @@ import { glatzProducts } from './glatzProducts'
 import { kitchenProducts } from './kitchenProducts'
 import { demoProducts } from './demoProducts'
 import { publishedCorrectionImages, publishedLocalProducts } from './publishedCorrections.generated'
-import { isRattanProduct } from './productExclusions'
+import { isRattanProduct, isWithdrawnSet } from './productExclusions'
 import { discontinuedCatalogueProductIds } from './discontinuedCatalogueProducts'
 import { minimalProductHeroes } from './minimalProductHeroes.generated'
 import { baliProducts, baliProductById, retiredBaliProductIds } from './baliCollection'
@@ -75,9 +75,9 @@ const withCorrectionImage = (record) => {
 export const publishedCorrectionProducts = [
   ...catalogueProducts.filter((product) => publishedCorrectionImages[product.id]).map(withCorrectionImage),
   ...localProducts.map(withCorrectionImage),
-]
+].filter(item => !isWithdrawnSet(item))
 
-const isCanonical = product => !catalogueAliases.has(product.id)
+const isCanonical = product => !catalogueAliases.has(product.id) && !isWithdrawnSet(product)
 export const allProducts = [...collectionOriginals, ...catalogueProducts.map(withCorrectionImage), ...localProducts.map(withCorrectionImage)].filter(isCanonical)
 
 const correctedIds = new Set(publishedCorrectionProducts.map((product) => product.id))
@@ -103,7 +103,7 @@ export const routableProducts = [
 export const referenceOnlyIds = new Set(['local-product-72fcff5f1b7f', 'local-product-ab6eb75f4a18'])
 export const publicSearchProducts = routableProducts.filter(({ id }) => !discontinuedCatalogueProductIds.has(id) && !referenceOnlyIds.has(id))
 
-const expectedCorrectionCount = Object.keys(publishedCorrectionImages).filter((id) => !catalogueAliases.has(id) && !isRattanProduct({ id }) && !retiredBaliProductIds.has(id) && !retiredFloridaProductIds.has(id) && !retiredBerlinProductIds.has(id)).length
+const expectedCorrectionCount = Object.keys(publishedCorrectionImages).filter((id) => !isWithdrawnSet({ id }) && !catalogueAliases.has(id) && !isRattanProduct({ id }) && !retiredBaliProductIds.has(id) && !retiredFloridaProductIds.has(id) && !retiredBerlinProductIds.has(id)).length
 if (import.meta.env.DEV && correctedIds.size !== expectedCorrectionCount) {
   throw new Error(`Expected ${expectedCorrectionCount} corrected public products, found ${correctedIds.size}`)
 }

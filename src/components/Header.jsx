@@ -126,7 +126,7 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
               </div>
             )}
           </div>
-          {[["Collections", "/products?cat=lounge&browse=collections"], ["Materials", "/fabric-library"], [currentLang === "pt" ? "Promoções" : "Sales", "/sales"], [currentLang === "pt" ? "Inspiração" : "Inspiration", "/images"], ["Showrooms", "/about"], ["Contact", "/contact"]].map(([label, path]) => (
+          {[["Collections", "/products?cat=lounge&browse=collections"], ["Materials", "/fabric-library"], [currentLang === "pt" ? "Inspiração" : "Inspiration", "/images"], ["Showrooms", "/about"], ["Contact", "/contact"]].map(([label, path]) => (
             <LocalizedLink key={label} className="nl" aria-current={stripLangFromPath(location.pathname) === path ? "page" : undefined} to={path}>{label}</LocalizedLink>
           ))}
         </nav>

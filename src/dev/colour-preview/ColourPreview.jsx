@@ -15,7 +15,7 @@ function Configurator({ model, pt }) {
   const [loading, setLoading] = useState(false)
   const choose = colour => {
     if (colour && colour.name === selected?.name) return
-    setSelected(colour); setFailed(false); setLoading(Boolean(colour))
+    setSelected(colour); setFailed(false); setLoading(Boolean(colour && !model.sampleOnly))
   }
   const name = selected?.name || 'Original'
   const imageName = model.key === model.model ? model.name : `${model.name} · ${pt ? model.ptLabel : model.label}`
@@ -33,7 +33,9 @@ function Configurator({ model, pt }) {
       <ColourSwatches model={model} selected={selected} pt={pt} onChange={choose} />
       {productId && <p><LocalizedLink to={`/product/${productId}`}>{pt ? 'Ver página local do produto' : 'View local product page'}</LocalizedLink></p>}
       {failed && <p role="alert">{pt ? 'Não foi possível carregar esta cor. Mostramos o original.' : 'This colour could not load. Showing the original.'}</p>}
-      <p className="colour-studio-note">{pt
+      <p className="colour-studio-note">{model.sampleOnly
+        ? (pt ? 'Amostra de tecido. A fotografia mantém o acabamento original.' : 'Fabric sample only. The photograph keeps the original finish.')
+        : pt
         ? 'Pré-visualização local com cores aproximadas. Não substitui uma amostra oficial. As almofadas acompanham o tecido selecionado; estruturas, mesas e guarda-sóis mantêm o acabamento de referência.'
         : 'Local preview with approximate colours. Not a substitute for an official sample. Cushions follow the selected fabric; frames, tables and parasols retain their reference finish.'}</p>
     </div>

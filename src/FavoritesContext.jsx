@@ -1,3 +1,4 @@
+import { isWithdrawnSet } from './data/productExclusions';
 import { createContext, useCallback, useContext, useRef, useState, useEffect } from "react";
 import { useAuth } from "./context/AuthContext";
 import { getSupabase } from "./lib/supabase";
@@ -155,7 +156,7 @@ export function FavoritesProvider({ children }) {
   };
 
   return (
-    <FavoritesContext.Provider value={{ favorites, setQuantity, isFavorite, toggleFavorite, removeFavorite, clearFavorites, loading, refreshFavorites: loadSupabaseFavorites }}>
+    <FavoritesContext.Provider value={{ favorites: favorites.filter(item => !isWithdrawnSet(item)), setQuantity, isFavorite, toggleFavorite, removeFavorite, clearFavorites, loading, refreshFavorites: loadSupabaseFavorites }}>
       {children}
     </FavoritesContext.Provider>
   );

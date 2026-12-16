@@ -1,13 +1,13 @@
 import { expect, it } from 'vitest'
 import { discontinuedCatalogueProductIds } from './discontinuedCatalogueProducts'
 import { publicSearchProducts, routableProducts, referenceOnlyIds } from './productCatalog'
-import sales from './sales2026.json'
+import { isWithdrawnSet } from './productExclusions'
 
-it('delists the 47 approved records without dropping any other products or Sales offers', () => {
+it('restores only the Florida table and permanently excludes the withdrawn rectangular set', () => {
   const active = new Set(publicSearchProducts.map(({ id }) => id))
   expect(new Set(routableProducts.map(({ id }) => id).filter(id => !active.has(id))))
     .toEqual(new Set([...discontinuedCatalogueProductIds, ...referenceOnlyIds]))
-  expect(discontinuedCatalogueProductIds.size).toBe(47)
+  expect(discontinuedCatalogueProductIds.size).toBe(46)
   expect(publicSearchProducts).toHaveLength(106)
   expect(active.size).toBe(106)
   for (const id of [
@@ -15,6 +15,8 @@ it('delists the 47 approved records without dropping any other products or Sales
     'oxford', 'gibraltar', 'crete-lounger', 'local-product-d4a5fba0f1ba',
     'local-product-2c87b088d9e8',
   ]) expect(active.has(id), id).toBe(true)
-  expect(sales).toHaveLength(57)
-  expect(sales.some(({ name }) => name === 'CUBA')).toBe(true)
+  expect(active.has('florida-dining')).toBe(true)
+  expect(routableProducts.some(isWithdrawnSet)).toBe(false)
+  expect(isWithdrawnSet({ name: 'Mesa retangular e cadeiras com braços' })).toBe(true)
+  expect(isWithdrawnSet({ name: 'Dining Set Chair IMG-20210805-WA0027' })).toBe(true)
 })

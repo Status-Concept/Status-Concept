@@ -1,3 +1,4 @@
+import StudioImage from '../components/StudioImage'
 import { useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import Layout from '../components/Layout'
@@ -29,7 +30,7 @@ export default function Terrace() {
             const quantity = item.quantity || 1
             return <article className="terrace-line" key={item.id}>
               <LocalizedLink to={item.route || '/product/' + item.id} aria-label={item.name || item.id}>
-                {image && <img className="terrace-piece" src={image} alt="" />}
+                {image && <StudioImage className="terrace-piece" src={image} alt="" />}
               </LocalizedLink>
               <div>
                 <h2><LocalizedLink to={item.route || '/product/' + item.id}>{item.name || item.id}</LocalizedLink></h2>

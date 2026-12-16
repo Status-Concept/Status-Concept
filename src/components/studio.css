@@ -1,0 +1,17 @@
+/* The studio wall sits behind the transparent product, never over the upholstery. */
+img[data-studio="elevated"] { background-position: center bottom !important; background-size: 100% 185% !important; }
+img[data-studio][src*='/table-'], img[data-studio][src*='/lisbon-table-'] { background-position: center bottom !important; background-size: 100% 165% !important; }
+img[data-studio] {
+  background: #c9bbae url('/product-images/studio-wall.webp') center / 100% 100% no-repeat !important;
+  object-fit: contain !important;
+  padding: clamp(6px, 2.4%, 22px) !important;
+  box-sizing: border-box;
+}
+.rd-product-media:has(> img[data-studio]), .rd-main-photo:has(img[data-studio]) {
+  background: #c9bbae url('/product-images/studio-wall.webp') center / 100% 100% no-repeat;
+}
+.rd-lightbox img[data-studio] { width: min(94vw, 1820px); height: min(90dvh, 1180px); }
+.rd-thumb[data-studio] { padding: 2px !important; }
+@media (max-width: 760px) {
+  .rd-lightbox img[data-studio] { height: min(78dvh, 105vw); }
+}

@@ -85,8 +85,8 @@ it('uses only the requested models, excludes Cannes, Fiji and Ibiza, and include
     expect(model.colours.some(colour => colour.name === 'Lead Chine')).toBe(true)
     expect(model.colours.every(colour => colour.image)).toBe(true)
   }
-  expect(colourConfigurations).toHaveLength(22)
-  expect(colourConfigurations.flatMap(target => target.colours)).toHaveLength(56)
+  expect(colourConfigurations).toHaveLength(23)
+  expect(colourConfigurations.flatMap(target => target.colours)).toHaveLength(59)
   expect(colourConfigurations.every(target => target.colours.every(colour => colour.image))).toBe(true)
   for (const colour of colourConfigurations.flatMap(target => target.colours)) {
     expect(colour.swatch).toBe(fabrics.find(fabric => fabric.name === colour.name).image)
@@ -137,12 +137,12 @@ it.each([
 })
 
 it('does not apply the main image colours to unprepared views, excluded models or fixed colour combinations', () => {
-  expect(getColourTarget('berlin', null, 1)?.key).toBe('berlin')
+  expect(getColourTarget('berlin', null, 1)?.key).toBe('berlin-three-seat')
   expect(getColourTarget('berlin', null, 2)?.key).toBe('berlin-armchair')
   expect(getColourTarget('berlin', null, 3)).toBeNull()
-  expect(getColourTarget('berlin-modular-sofa', null, 1)?.key).toBe('berlin-l')
-  expect(getColourTarget('berlin-modular-sofa', null, 2)?.key).toBe('berlin-u')
-  expect(getColourTarget('berlin-modular-sofa', null, 3)?.key).toBe('berlin-grey-set')
+  expect(getColourTarget('berlin-modular-sofa', null, 1)?.key).toBe('berlin-u')
+  expect(getColourTarget('berlin-modular-sofa', null, 2)?.key).toBe('berlin-front')
+  expect(getColourTarget('berlin-modular-sofa', null, 3)?.key).toBe('berlin-side')
   expect(getColourTarget('sicily-modular-set', 'centre')?.key).toBe('sicily-centre')
   expect(getColourTarget('sicily-modular-set', 'unknown')).toBeNull()
   for (const id of ['ibiza-able', 'fiji-divano', 'cannes', 'local-product-7794651d9fa7']) expect(getColourTarget(id)).toBeNull()
@@ -167,13 +167,14 @@ it.each([
   expect(screen.getByRole('button', { name: `View image ${view}`, exact: true }).getAttribute('aria-pressed')).toBe('true')
 })
 
-it('switches the image without changing the product or original and can restore the original', async () => {
+it('keeps the original Berlin image when only a sample is verified', async () => {
   await openPreview()
   const original = screen.getByRole('img', { name: 'Berlin — Original' }).getAttribute('src')
   fireEvent.click(screen.getByRole('button', { name: 'Sooty', exact: true }))
   const image = await screen.findByRole('img', { name: 'Berlin — Sooty' })
   fireEvent.load(image)
-  expect(image.getAttribute('src')).not.toBe(original)
+  expect(image.getAttribute('src')).toBe(original)
+  expect(screen.getByText(/Fabric sample only/)).toBeTruthy()
   expect(screen.getByRole('button', { name: 'Sooty', exact: true }).getAttribute('aria-pressed')).toBe('true')
   expect(screen.getByRole('heading', { name: 'Berlin', exact: true })).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Original', exact: true }))

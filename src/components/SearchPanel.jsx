@@ -1,3 +1,4 @@
+import StudioImage from './StudioImage'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import LocalizedLink from './LocalizedLink'
@@ -268,7 +269,7 @@ export default function SearchPanel({ open, onClose }) {
                           <LocalizedLink key={key} to={productPath(product)} role="option" {...optionState} onClick={onClose}>
                             <span className="site-search-thumb">
                               {product.img
-                                ? <img src={productThumbnail(product)} alt="" loading="eager" decoding="async" />
+                                ? <StudioImage src={productThumbnail(product)} alt="" loading="eager" decoding="async" />
                                 : <span aria-hidden="true">S</span>}
                             </span>
                             <span className="site-search-product-copy">

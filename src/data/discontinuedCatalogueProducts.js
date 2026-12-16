@@ -1,4 +1,4 @@
-// Red entries in Catarina's 05-11-2026 catalogue notes. Sales is independent.
+// Red entries in Catarina's 05-11-2026 catalogue notes. The standalone Florida table was subsequently reinstated.
 export const discontinuedCatalogueProductIds = new Set([
   // lounge
   'barcelona-able',
@@ -40,7 +40,6 @@ export const discontinuedCatalogueProductIds = new Set([
   'local-product-a659e043bbe0', // Cuba Dining Table White Frame & Grey Top + Cuba Dining Armchairs White
   'local-product-14cae2899ffa', // Lisbon Dining Table + Eason Dining Armchairs
   'local-product-67dca0c3f0b3', // Triangular Dining Table
-  'florida-dining',
   'florida-dining-armchair',
   'florida-dining-table-with-miami-dining-armchairs',
   'florida-dining-table-with-orlando-dining-armchairs',

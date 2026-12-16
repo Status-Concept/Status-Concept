@@ -1,3 +1,4 @@
+import StudioImage from '../components/StudioImage'
 import { FilmPlayer } from "../components/CollectionFilm";
 import { useEffect, useMemo, useState } from "react";
 import { Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
@@ -423,7 +424,7 @@ const PRODUCTS_PAGE = () => {
           <section className="collection-index-grid statvs-frame" aria-label={pt ? "Conjuntos" : "Collections"}>
             {editorialCollections.map(({ key, name, image }, index) => (
               <LocalizedLink key={key} className="collection-index-card" to={`/products?${new URLSearchParams({ cat: activeCategory, collection: key })}`}>
-                {image && <img src={image} alt="" loading={index ? "lazy" : "eager"} decoding="async" />}
+                {image && <StudioImage src={image} alt="" loading={index ? "lazy" : "eager"} decoding="async" />}
                 <div className="collection-index-caption">
                   <h2>{key === "luanda" ? "Luanda" : name}</h2>
                   <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.25">
@@ -471,7 +472,7 @@ const PRODUCTS_PAGE = () => {
                   <source src={`/videos/${collectionHeroVideo}.mp4`} type="video/mp4" />
                 </video>
               ) : (
-                <img src={collectionHeroPoster} alt="" decoding="async" fetchPriority="high" style={{ objectFit: collectionParam === "sicily" || ["antigua", "oxford"].includes(collectionParam) ? "contain" : undefined, objectPosition: selectedCategory.bannerPosition || "center" }} />
+                <StudioImage src={collectionHeroPoster} alt="" decoding="async" fetchPriority="high" style={{ objectFit: collectionParam === "sicily" || ["antigua", "oxford"].includes(collectionParam) ? "contain" : undefined, objectPosition: selectedCategory.bannerPosition || "center" }} />
               )}
             </section>
           )}
@@ -568,7 +569,7 @@ const PRODUCTS_PAGE = () => {
                     className="rd-collection-choice-card"
                     onClick={() => goTo(collectionSearchMatch.path)}
                   >
-                    {collectionSearchMatch.image && <img src={collectionSearchMatch.image} alt="" loading="lazy" decoding="async" />}
+                    {collectionSearchMatch.image && <StudioImage src={collectionSearchMatch.image} alt="" loading="lazy" decoding="async" />}
                     <div>
                       <span className="rd-kicker fs">Collection</span>
                       <h3 className="ff">{collectionSearchMatch.name}</h3>
@@ -618,7 +619,7 @@ const PRODUCTS_PAGE = () => {
                           style={{ position: "absolute", top: 12, right: 12 }}
                         />
                         {hasImage(product)
-                          ? <img src={thumbnail} srcSet={productSrcSet(thumbnail)} sizes={compactCollection ? "(max-width: 760px) 90vw, 50vw" : "(max-width: 760px) calc(100vw - 48px), (max-width: 1100px) 50vw, 33vw"} alt={(pt && product.ptName) || product.name} loading={index < 3 ? "eager" : "lazy"} fetchPriority={index < 3 ? "high" : "auto"} decoding="async" />
+                          ? <StudioImage src={thumbnail} srcSet={productSrcSet(thumbnail)} sizes={compactCollection ? "(max-width: 760px) 90vw, 50vw" : "(max-width: 760px) calc(100vw - 48px), (max-width: 1100px) 50vw, 33vw"} alt={(pt && product.ptName) || product.name} loading={index < 3 ? "eager" : "lazy"} fetchPriority={index < 3 ? "high" : "auto"} decoding="async" />
                           : <NoImagePlaceholder />}
                         <span className="rd-product-view fs">View product <span aria-hidden="true">↗</span></span>
                       </div>
@@ -635,7 +636,7 @@ const PRODUCTS_PAGE = () => {
                   {displayedProducts.map((product) => (
                     <article key={product.id || product.name} className="rd-product-row studio-product product-white-card">
                       {hasImage(product)
-                        ? <img src={productThumbnail(product)} srcSet={productSrcSet(productThumbnail(product))} sizes="(max-width: 760px) calc(100vw - 48px), 220px" alt={(pt && product.ptName) || product.name} loading="lazy" decoding="async" />
+                        ? <StudioImage src={productThumbnail(product)} srcSet={productSrcSet(productThumbnail(product))} sizes="(max-width: 760px) calc(100vw - 48px), 220px" alt={(pt && product.ptName) || product.name} loading="lazy" decoding="async" />
                         : <NoImagePlaceholder list />}
                       <div>
                         <span className="rd-kicker fs">{productBrandLabel(product)}</span>

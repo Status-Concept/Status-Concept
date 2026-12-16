@@ -1,0 +1,30 @@
+import { aluminium, ceramic } from '../data/tableFinishes'
+import './table-finishes.css'
+
+export default function TableFinishes({ choice, pt, onChange }) {
+  const { model, frame, top } = choice
+  const label = item => pt ? item.pt : item.name
+  return <section className="table-finishes" data-no-translate>
+    {[
+      ['frame', pt ? 'Alumínio' : 'Aluminium', aluminium, frame],
+      ['top', pt ? 'Tampo cerâmico' : 'Ceramic top', ceramic, top],
+    ].map(([key, title, samples, selected]) => (
+      <fieldset key={key}>
+        <legend>{title} <span aria-live="polite">{label(selected)}{key === 'frame' && ' · ' + selected.code}</span></legend>
+        <div>
+          {samples.map(item => (
+            <button type="button" key={item.code}
+              aria-pressed={selected.code === item.code}
+              aria-label={label(item) + (key === 'frame' ? ' · ' + item.code : '')}
+              title={label(item)} onClick={() => onChange(key, item.code)}>
+              <img src={item.image} alt="" width="44" height="44" />
+            </button>
+          ))}
+        </div>
+      </fieldset>
+    ))}
+    <p>{model.key === 'florida'
+      ? (pt ? 'Simulação por medida. O showroom confirma se esta combinação está disponível para a Florida.' : 'Bespoke preview. The showroom will confirm whether this combination is available for Florida.')
+      : (pt ? 'Pré-visualização de cor. Confirme o tom e os veios nas amostras do showroom.' : 'Colour preview. Check the shade and grain against showroom samples.')}</p>
+  </section>
+}

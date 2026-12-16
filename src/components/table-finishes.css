@@ -1,0 +1,11 @@
+.table-finishes { margin: 20px 0; color: var(--text-dark); }
+.table-finishes fieldset { border: 0; margin: 0 0 18px; padding: 0; min-width: 0; }
+.table-finishes legend { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 0; margin: 0 0 8px; font-size: 15px; }
+.table-finishes legend span { color: #665e56; font-weight: 400; }
+.table-finishes fieldset > div { display: flex; gap: 5px; flex-wrap: wrap; }
+.table-finishes button { border: 1px solid transparent; padding: 3px; background: transparent; cursor: pointer; }
+.table-finishes button[aria-pressed=true] { border-color: #29241f; }
+.table-finishes button:hover { outline: 1px solid #948779; }
+.table-finishes button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.table-finishes img { display: block; width: clamp(38px, 3vw, 46px); height: auto; aspect-ratio: 1; }
+.table-finishes p { font-size: 13px; line-height: 1.55; color: #61594f; }
