@@ -1,5 +1,5 @@
 import { afterEach, expect, it } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../../App'
 import { publicSearchProducts } from '../../data/productCatalog'
@@ -17,7 +17,7 @@ it.each([
   const buttons = [...group.querySelectorAll('button')]
   expect(buttons).toHaveLength(3)
   for (const button of buttons) {
-    const fabric = fabrics.find(item => item.name === button.textContent.trim())
+    const fabric = fabrics.find(item => item.name === button.textContent.trim().replace('Lead Chiné', 'Lead Chine'))
     const sample = button.querySelector('img.colour-studio-chip')
     expect(sample, fabric.name).not.toBeNull()
     expect(sample.getAttribute('src')).toBe(fabric.image)
@@ -54,16 +54,20 @@ it('makes every approved configuration discoverable exactly once', () => {
 
 it('carries independently selected fabric and frame finishes into enquiries without recolouring the frame', async () => {
   render(<MemoryRouter initialEntries={['/en/product/gibraltar']}><App /></MemoryRouter>)
-  const base = await screen.findByRole('combobox', { name: 'Frame finish' })
-  expect([...base.options].map(option => option.value)).toEqual(['', 'White', 'Charcoal', 'Permateak'])
+  const base = await screen.findByRole('group', { name: 'Frame finish' })
+  expect(within(base).getAllByRole('button').map(button => button.textContent)).toEqual(['White', 'Charcoal', 'Permateak'])
   fireEvent.click(await screen.findByRole('button', { name: 'Nature Grey', exact: true }))
   const image = screen.getByRole('button', { name: 'Open full-size image' }).querySelector('img')
   const fabricImage = image.getAttribute('src')
-  fireEvent.change(base, { target: { value: 'Permateak' } })
+  const teak = within(base).getByRole('button', { name: 'Permateak' })
+  fireEvent.click(teak)
   expect(image.getAttribute('src')).toBe(fabricImage)
   expect(decodeURIComponent(screen.getByRole('link', { name: 'WhatsApp us' }).getAttribute('href'))).toContain('Fabric Nature Grey 10040 · Frame to confirm · Permateak')
-  expect(screen.getByText('Your frame preference goes to the showroom for confirmation. The photograph stays the same.')).toBeTruthy()
+  expect(screen.getByText('Photo unchanged. Finish subject to confirmation.')).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Original', exact: true }))
   expect(decodeURIComponent(screen.getByRole('link', { name: 'WhatsApp us' }).getAttribute('href'))).not.toContain('Nature Grey')
-  expect(base.value).toBe('Permateak')
+  expect(teak.getAttribute('aria-pressed')).toBe('true')
+  fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
+  expect(teak.getAttribute('aria-pressed')).toBe('false')
+  expect(screen.getByRole('link', { name: 'WhatsApp us' }).href).not.toContain('Permateak')
 })

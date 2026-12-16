@@ -18,7 +18,7 @@ const ROUTES = {
   "Materials": "/fabric-library",
   "After Care": "/after-care",
   "Why Us": "/about",
-  "Showroom Quinta do Lago": "/contact",
+  "Showroom Quinta do Lago": "/contact?showroom=quinta-do-lago",
   "Showroom Almancil": "/contact?showroom=almancil",
   [CONTACT.phone]: CONTACT.phoneHref,
   [CONTACT.email]: CONTACT.emailHref,
@@ -36,7 +36,7 @@ export default function Footer() {
               <BrandLogo variant="footer" className="brand-logo--footer" alt="" loading="lazy" />
             </LocalizedLink>
           </div>
-          <p className="fs" style={{fontSize:13,lineHeight:1.7,color:"rgba(255,255,255,.55)",fontWeight:300}}>Outdoor furniture specialists since 2013. Two Algarve showrooms and European makers, selected for life outside.</p>
+          <p className="fs">Outdoor furniture specialists since 2013. Two Algarve showrooms and European makers, selected for life outside.</p>
           <div style={{display:"flex",gap:"2px",marginTop:20}}>
             <SocialLinks linkStyle={{color:"rgba(255,255,255,.45)"}} />
           </div>
@@ -47,21 +47,16 @@ export default function Footer() {
           {t:"Contact",ls:["Showroom Quinta do Lago","Showroom Almancil",CONTACT.phone,CONTACT.email,"Why Us"]},
         ].map(c => (
           <div key={c.t}>
-            <h4 className="fs" style={{fontSize:11,letterSpacing:2.5,textTransform:"uppercase",color:"#fff",marginBottom:16,fontWeight:400}}>{c.t}</h4>
-            <div style={{display:"flex",flexDirection:"column",gap:8}}>
+            <h4 className="fs">{c.t}</h4>
+            <div className="footer-links">
               {c.ls.map(l => {
-                const linkStyle = {fontSize:13,color:"rgba(255,255,255,.55)",textDecoration:"none",fontWeight:300,transition:"color .2s",cursor:"pointer",padding:"6px 0"}
-                const hover = {
-                  onMouseEnter: e=>e.target.style.color="#fff",
-                  onMouseLeave: e=>e.target.style.color="rgba(255,255,255,.55)",
-                }
                 if (isExternal(ROUTES[l])) return (
-                  <a key={l} href={ROUTES[l]} className="fs" data-no-translate style={linkStyle} {...hover}>{l}</a>
+                  <a key={l} href={ROUTES[l]} className="fs" data-no-translate>{l}</a>
                 )
                 if (ROUTES[l]) return (
-                  <LocalizedLink key={l} to={ROUTES[l]} className="fs" style={linkStyle} {...hover}>{l}</LocalizedLink>
+                  <LocalizedLink key={l} to={ROUTES[l]} className="fs">{l}</LocalizedLink>
                 )
-                return <span key={l} className="fs" style={linkStyle} {...hover}>{l}</span>
+                return <span key={l} className="fs">{l}</span>
               })}
             </div>
           </div>

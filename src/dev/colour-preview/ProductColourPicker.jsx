@@ -5,24 +5,43 @@ import { fabrics } from '../../data/fabrics'
 import ColourSwatches from './ColourSwatches'
 import './colour-preview.css'
 
-export default function ProductColourPicker({ model, selected, onChange, pt, inSetting, sampleOnly }) {
+export default function ProductColourPicker({ model, selected, onChange, pt, inSetting, sampleOnly, photoFabric }) {
   const [comparing, setComparing] = useState(false)
   if (!model) return null
   const compareLabel = model.colours.length === 1
     ? (pt ? 'Ver tecido em detalhe' : 'View fabric detail')
     : (pt ? 'Comparar tecidos' : 'Compare fabrics')
   const close = () => setComparing(false)
+  const code = selected && fabricCode(selected.name)
+  const photographed = photoFabric?.replace('Lead Chine', 'Lead Chiné')
+  const mismatch = selected && selected.name !== photoFabric
   return <div className="colour-product-picker" data-no-translate>
-    <div className="colour-product-heading">
-      <span>{pt ? 'Tecido escolhido' : 'Selected fabric'}</span>
-      <strong role="status">{(selected && [selected.name.replace('Lead Chine','Lead Chiné'), selected.name === 'Lungo 002' ? '' : fabricCode(selected.name)].filter(Boolean).join(' · ')) || (pt ? 'Como na fotografia' : 'As photographed')}</strong>
+    <div className="finish-heading">
+      <strong>{pt ? 'Tecido' : 'Fabric'}{code && !selected.name.endsWith(code) && <small> · {code}</small>}</strong>
+      <button type="button" className="finish-action" aria-haspopup="dialog" onClick={() => setComparing(true)}>
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+          <rect x="2" y="3" width="16" height="14" rx="1"/><path d="M10 3v14"/>
+        </svg>
+        {compareLabel}
+      </button>
     </div>
-    {inSetting && <p className="colour-setting-note">
-      {pt ? 'A fotografia de ambiente mostra o tecido original. Escolha uma cor para a ver em estúdio.' : 'The setting shows the original fabric. Choose a swatch to see it on the studio photo.'}
-    </p>}
-    <ColourSwatches model={model} selected={selected} pt={pt} onChange={onChange} />
-    <button type="button" className="colour-compare-link" aria-haspopup="dialog" onClick={() => setComparing(true)}>{compareLabel}</button>
-    <p className="colour-studio-note">{pt ? 'A cor pode variar com a luz e o ecrã. Confirme o tom numa amostra física.' : 'Lighting and screens can affect colour. Check a fabric sample for the closest match.'}</p>
+    <ColourSwatches model={model} selected={selected} pt={pt} onChange={onChange} reset={false} />
+    <div className="finish-feedback">
+      <span role="status">
+        {inSetting ? (pt ? 'A foto de ambiente mostra o original. Escolha um tecido para ver a peça em estúdio.' : 'The setting shows the original fabric. Select a fabric to see the studio view.')
+          : sampleOnly ? <>
+            {mismatch && (pt ? 'Só amostra. ' : 'Fabric sample only. ')}
+            {photographed ? (pt ? 'Na foto: ' : 'Shown in: ') + photographed
+              : (pt ? 'Na foto: almofada azul-marinho' : 'Shown with the original navy cushion')}
+          </> : (pt ? 'Tons aproximados. Confirme com uma amostra.' : 'Colours are approximate. Check a physical sample.')}
+      </span>
+      {selected && <button className="finish-action" type="button" onClick={() => onChange(null)}>
+        <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+          <path d="M3 3v5h5M3 8a7 7 0 1 1 1 6"/>
+        </svg>
+        {pt ? 'Repor' : 'Original'}
+      </button>}
+    </div>
     {comparing && <ImageDialog className="colour-comparison" label={compareLabel} onClose={close}>
       <div>
         <header>
@@ -38,11 +57,12 @@ export default function ProductColourPicker({ model, selected, onChange, pt, inS
             return <button type="button" key={colour.name} disabled={!colour.image}
               aria-pressed={selected?.name === colour.name} onClick={() => { close(); onChange(colour) }}>
               <img src={colour.swatch} alt="" />
-              <strong>{colour.name}</strong>
+              <strong>{pt ? colour.name.replace('Lead Chine', 'Lead Chiné') : colour.name}</strong>
               <span>{[fabric?.supplier || fabric?.manufacturer, fabric?.range, fabric?.code].filter(Boolean).join(' · ')}</span>
             </button>
           })}
         </div>
+        <p className="comparison-note">{pt ? 'A luz e o ecrã podem alterar os tons. Confirme a cor numa amostra física.' : 'Lighting and screens affect colour. Check a physical sample before ordering.'}</p>
       </div>
     </ImageDialog>}
   </div>

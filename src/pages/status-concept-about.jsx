@@ -39,7 +39,6 @@ const ABOUT_PAGE = () => {
         <div className="statvs-section-heading">
           <div>
             <h1 id="statvs-showrooms-title">{pt ? "Showrooms no Algarve" : "Algarve showrooms"}</h1>
-            <p>{pt ? "Traga as medidas do terraço, experimente os sofás e compare tecidos à luz natural." : "Take a seat, compare fabrics in daylight and bring your terrace measurements."}</p>
           </div>
           <LocalizedLink to="/contact" className="statvs-text-link">{pt ? "Falar com a equipa" : "Talk to our team"}</LocalizedLink>
         </div>
@@ -135,12 +134,7 @@ const ABOUT_PAGE = () => {
       </section>
       </details>
 
-      <section className="rd-section" style={{ textAlign: "center" }}>
-        <span className="rd-kicker fs">Visit us</span>
-        <h2 className="ff" style={{ fontSize: "clamp(30px, 4vw, 44px)", fontWeight: 300, margin: "10px 0 18px" }}>Experience the materials in person</h2>
-        <p className="rd-lede fs" style={{ margin: "0 auto 30px" }}>The easiest way to choose outdoor furniture well is to sit in it, touch the materials and see the scale beside real settings.</p>
-        <LocalizedLink className="cb cg" to="/contact">Plan showroom visit</LocalizedLink>
-      </section>
+
     </Layout>
   );
 };

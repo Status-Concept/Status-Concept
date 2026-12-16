@@ -21,6 +21,10 @@ const CONTACT_PAGE = () => {
   const pt = getLangFromPath(location.pathname) === "pt";
   const { favorites } = useFavorites();
   const terrace = searchParams.has('terrace') && favorites.length ? terraceMessage(favorites, pt) : '';
+  const showroomKey = searchParams.get("showroom");
+  useEffect(() => {
+    if (showroomKey) document.getElementById("visit-heading")?.scrollIntoView?.({ block: "start" });
+  }, [showroomKey]);
   const directEnquiry = searchParams.get("enquiry") === "1";
   // A product enquiry can arrive via ?product= or router state (from a product page).
   const enquiryProduct = searchParams.get("product") || location.state?.product || "";
@@ -97,49 +101,15 @@ const CONTACT_PAGE = () => {
   return (
     <Layout>
       <div className={`contact-page${directEnquiry ? " contact-page--direct" : ""}`}>
-        {!directEnquiry && <>
-        <section className="contact-intro" aria-labelledby="contact-title">
-          <div className="contact-intro-copy">
-            <h1 id="contact-title" className="ff">{pt ? 'Visite os nossos showrooms' : 'Visit our showrooms'}</h1>
-            <button className="cb cd" type="button" onClick={() => document.getElementById("contact-enquiry").scrollIntoView({ behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" })}>Start an enquiry <span aria-hidden="true">↗</span></button>
-          </div>
-          <figure className="contact-hero-photo">
-            <img src={showroomQuintaImg} srcSet="/photography/showroom-quinta-800.webp 800w, /photography/showroom-quinta-1440.webp 1440w" sizes="(max-width: 760px) 100vw, 62vw" width="1440" height="808" fetchPriority="high" alt="Outdoor lounge, dining and shade displays at our Quinta do Lago showroom" />
-            <figcaption className="fs"><span>Visit us in the Algarve</span><span>Quinta do Lago · Almancil</span></figcaption>
-          </figure>
-        </section>
-
-        <section className="contact-visit" aria-labelledby="visit-heading">
-          <div className="contact-visit-details">
-            <h2 id="visit-heading" className="ff">Our showrooms</h2>
-            <div className="contact-location-picker" role="group" aria-label="Choose a showroom">
-              {showrooms.map((showroom, index) => (
-                <button key={showroom.name} type="button" aria-pressed={activeShowroom === index} aria-controls="contact-location" onClick={() => setActiveShowroom(index)}>{showroom.name}</button>
-              ))}
-            </div>
-            <div id="contact-location" className="contact-location" aria-live="polite" aria-atomic="true">
-              <h3 className="ff">{active.name}</h3>
-              <address className="fs" data-no-translate>{active.address}</address>
-              <a className="contact-text-link fs" href={active.maps} target="_blank" rel="noopener noreferrer">Get directions <span aria-hidden="true">↗</span></a>
-              <a className="contact-location-phone fs" href={telHref(active.phone)} data-no-translate>{active.phone}</a>
-            </div>
-            <dl className="contact-hours fs">{HOURS.map((hour) => <div key={hour.label}><dt>{hour.label}</dt><dd>{hour.value}</dd></div>)}</dl>
-          </div>
-          <figure className={`contact-visit-photo${activeShowroom === 1 ? " contact-visit-photo--almancil" : ""}`}>
-            <img src={activeShowroom === 0 ? "/photography/showroom-quinta-2-1440.webp" : active.img} srcSet={activeShowroom === 1 ? "/photography/showroom-almancil-original-clean-800.webp 800w, /photography/showroom-almancil-original-clean-1440.webp 1440w" : undefined} sizes="(max-width: 760px) 100vw, 55vw" alt={`Showroom ${active.name}`} loading="lazy" width="1440" height={activeShowroom === 1 ? "481" : "808"} />
-            <figcaption className="fs"><span>{active.name}</span>{activeShowroom === 1 && <span>AI-retouched photograph</span>}</figcaption>
-          </figure>
-        </section>
-
-        </>}
         <section id="contact-enquiry" className="contact-enquiry" aria-labelledby="enquiry-heading">
           {!directEnquiry && <div className="contact-enquiry-copy">
-            <h2 className="ff">Get in touch</h2>
+            <h1 className="ff">{pt ? "Fale connosco" : "Get in touch"}</h1>
             <div className="contact-direct fs">
               <a href={CONTACT.phoneHref}><span>Call the team</span><span data-no-translate>{CONTACT.phone}</span></a>
               <a href={CONTACT.emailHref}><span>Email us</span><span data-no-translate>{CONTACT.email}</span></a>
               <a href={whatsappUrl(formData.message || (pt ? "Olá STATVS, gostaria de ajuda com o meu espaço exterior." : "Hello STATVS, I'd like help with my outdoor space."))} target="_blank" rel="noopener noreferrer"><span>WhatsApp</span><span>Send a message ↗</span></a>
             </div>
+            <img className="contact-terrace" src="/photography/showroom-quinta-1440.webp" alt="Showroom Quinta do Lago" loading="lazy" />
           </div>}
         <div className="contact-form-panel">
           {enquiryProduct && <p className="contact-form-context fs" data-no-translate title={enquiryProduct}>{enquiryProduct}</p>}
@@ -194,7 +164,30 @@ const CONTACT_PAGE = () => {
           )}
         </div>
       </section>
+        {!directEnquiry && (
+        <section className="contact-visit" aria-labelledby="visit-heading">
+          <div className="contact-visit-details">
+            <h2 id="visit-heading" className="ff">Our showrooms</h2>
+            <div className="contact-location-picker" role="group" aria-label="Choose a showroom">
+              {showrooms.map((showroom, index) => (
+                <button key={showroom.name} type="button" aria-pressed={activeShowroom === index} aria-controls="contact-location" onClick={() => setActiveShowroom(index)}>{showroom.name}</button>
+              ))}
+            </div>
+            <div id="contact-location" className="contact-location" aria-live="polite" aria-atomic="true">
+              <h3 className="ff">{active.name}</h3>
+              <address className="fs" data-no-translate>{active.address}</address>
+              <a className="contact-text-link fs" href={active.maps} target="_blank" rel="noopener noreferrer">Get directions <span aria-hidden="true">↗</span></a>
+              <a className="contact-location-phone fs" href={telHref(active.phone)} data-no-translate>{active.phone}</a>
+            </div>
+            <dl className="contact-hours fs">{HOURS.map((hour) => <div key={hour.label}><dt>{hour.label}</dt><dd>{hour.value}</dd></div>)}</dl>
+          </div>
+          <figure className={`contact-visit-photo${activeShowroom === 1 ? " contact-visit-photo--almancil" : ""}`}>
+            <img src={activeShowroom === 0 ? "/photography/showroom-quinta-2-1440.webp" : active.img} srcSet={activeShowroom === 1 ? "/photography/showroom-almancil-original-clean-800.webp 800w, /photography/showroom-almancil-original-clean-1440.webp 1440w" : undefined} sizes="(max-width: 760px) 100vw, 55vw" alt={`Showroom ${active.name}`} loading="lazy" width="1440" height={activeShowroom === 1 ? "481" : "808"} />
+            <figcaption className="fs"><span>{active.name}</span>{activeShowroom === 1 && <span>AI-retouched photograph</span>}</figcaption>
+          </figure>
+        </section>
 
+        )}
       </div>
     </Layout>
   );

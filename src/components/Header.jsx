@@ -18,12 +18,16 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
   const firstName = (profile?.name || user?.email || "").split(/[\s@]/)[0]
   const [langOpen, setLangOpen] = useState(false)
   const [productsOpen, setProductsOpen] = useState(false)
-  const [hoverCat, setHoverCat] = useState(null)
   const [searchOpen, setSearchOpen] = useState(false)
   const [atTop, setAtTop] = useState(true)
   const overHero = overlayOnHome && atTop
-  const closeProducts = () => { setProductsOpen(false); setHoverCat(null) }
-  const activeSub = PRODUCT_MENU.find((category) => category.key === hoverCat)
+  const [activeCategory, setActiveCategory] = useState(null)
+  const closeProducts = () => {
+    setProductsOpen(false)
+    setActiveCategory(null)
+  }
+  const inProducts = stripLangFromPath(location.pathname) === '/products'
+  const inSets = inProducts && new URLSearchParams(location.search).get('browse') === 'collections'
   const currentLang = getLangFromPath(location.pathname)
 
   useLayoutEffect(() => {
@@ -52,27 +56,28 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
 
   return (
     <>
-    <header className={overHero ? "header-over-hero" : undefined} style={{
-      position: "fixed", top: 0, left: 0, right: 0, zIndex: 100,
-      background: overHero ? "transparent" : "var(--cream)",
-      borderBottom: overHero ? "1px solid transparent" : "1px solid var(--light-grey)",
-    }}>
+    <header className={overHero ? "site-nav header-over-hero" : "site-nav"}>
       <div className="header-main">
         <LocalizedLink to="/" aria-label="STATVS home" className="brand-logo-link brand-logo-link--header">
           <BrandLogo variant={overHero ? "footer" : "default"} className="brand-logo--header" alt="" fetchPriority="high" />
         </LocalizedLink>
         <nav className="fs nav-desktop">
           <div
-            style={{ position: "relative" }}
+            className="nav-products"
             onMouseEnter={() => setProductsOpen(true)}
             onMouseLeave={closeProducts}
             onFocus={() => setProductsOpen(true)}
             onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) closeProducts() }}
-            onKeyDown={(e) => { if (e.key === "Escape") closeProducts() }}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                e.currentTarget.querySelector(".nl").focus()
+                closeProducts()
+              }
+            }}
           >
             <LocalizedLink
               className="nl"
-              aria-haspopup="true"
+              aria-current={inProducts && !inSets ? "page" : undefined}
               aria-expanded={productsOpen}
               to="/products"
               onClick={closeProducts}
@@ -81,53 +86,35 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
               <Chevron />
             </LocalizedLink>
             {productsOpen && (
-              <div style={{ position: "absolute", top: "100%", left: 0, paddingTop: 8, zIndex: 120 }}>
-                <div className="header-products-popover" style={{ display: "flex", alignItems: "stretch", background: "var(--white)", border: "1px solid var(--mid-grey)", boxShadow: "var(--shadow-md)", borderRadius: 2 }}>
-                  {/* Level 1 — categories */}
-                  <div role="menu" aria-label="Products" style={{ padding: "10px 0", minWidth: 236, flex: "0 0 auto" }}>
-                    {PRODUCT_MENU.map((category) => {
-                      const hasSub = category.items?.length > 0
-                      const isActive = hoverCat === category.key
-                      return (
-                        <LocalizedLink
-                          key={category.key}
-                          role="menuitem"
-                          to={category.to}
-                          aria-haspopup={hasSub ? "true" : undefined}
-                          aria-expanded={hasSub ? isActive : undefined}
-                          onMouseEnter={() => setHoverCat(category.key)}
-                          onFocus={() => setHoverCat(category.key)}
-                          onClick={closeProducts}
-                          style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, textAlign: "left", font: "inherit", fontSize: 11, letterSpacing: "2px", textTransform: "uppercase", textDecoration: "none", color: isActive ? "var(--accent)" : "var(--text-body)", background: isActive ? "var(--light-grey)" : "none", padding: "11px 22px", cursor: "pointer", transition: "color .2s, background .2s" }}
-                        >
+              <div className="catalogue-flyout">
+                <div className="header-products-popover">
+                  {PRODUCT_MENU.map(category => {
+                    const hasItems = category.items.length > 0
+                    const expanded = hasItems && activeCategory === category.key
+                    return (
+                      <div key={category.key} onMouseEnter={() => setActiveCategory(category.key)}>
+                        <LocalizedLink className="menu-category" to={category.to}
+                          aria-expanded={hasItems ? expanded : undefined}
+                          onFocus={() => setActiveCategory(category.key)} onClick={closeProducts}>
                           <span>{category.label}</span>
-                          {hasSub && <span aria-hidden="true" style={{ fontSize: 11, opacity: isActive ? .9 : .4 }}>›</span>}
+                          {hasItems && <span aria-hidden="true">›</span>}
                         </LocalizedLink>
-                      )
-                    })}
-                  </div>
-                  {/* Level 2 — type sub-menu */}
-                  {activeSub?.items?.length > 0 && (
-                    <div role="menu" aria-label={activeSub.label} style={{ borderLeft: "1px solid var(--light-grey)", padding: "10px 0", minWidth: 220, alignSelf: "stretch" }}>
-                      {activeSub.items.map((item) => (
-                        <LocalizedLink
-                          key={item.to}
-                          role="menuitem"
-                          to={item.to}
-                          onClick={closeProducts}
-                          style={{ display: "block", font: "inherit", fontSize: 12, letterSpacing: ".3px", textTransform: "none", textDecoration: "none", color: "var(--text-body)", padding: "11px 24px", whiteSpace: "nowrap", cursor: "pointer", transition: "color .2s, background .2s" }}
-                          onMouseEnter={e => { e.currentTarget.style.color = "var(--accent)"; e.currentTarget.style.background = "var(--light-grey)" }}
-                          onMouseLeave={e => { e.currentTarget.style.color = "var(--text-body)"; e.currentTarget.style.background = "none" }}
-                        >{item.name}</LocalizedLink>
-                      ))}
-                    </div>
-                  )}
+                        {expanded && (
+                          <div className="menu-subcategories">
+                            {category.items.map(item => (
+                              <LocalizedLink key={item.to} to={item.to} onClick={closeProducts}>{item.name}</LocalizedLink>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )
+                  })}
                 </div>
               </div>
             )}
           </div>
           {[["Collections", "/products?cat=lounge&browse=collections"], ["Materials", "/fabric-library"], [currentLang === "pt" ? "Inspiração" : "Inspiration", "/images"], ["Showrooms", "/about"], ["Contact", "/contact"]].map(([label, path]) => (
-            <LocalizedLink key={label} className="nl" aria-current={stripLangFromPath(location.pathname) === path ? "page" : undefined} to={path}>{label}</LocalizedLink>
+            <LocalizedLink key={label} className="nl" aria-current={(label === "Collections" ? inSets : stripLangFromPath(location.pathname) === path) ? "page" : undefined} to={path}>{label}</LocalizedLink>
           ))}
         </nav>
         <div className="header-actions">

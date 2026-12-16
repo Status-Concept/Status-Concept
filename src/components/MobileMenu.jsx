@@ -1,44 +1,33 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import LocalizedLink from './LocalizedLink'
 import { getLangFromPath } from '../utils/language'
 import { SITE_FEATURES } from '../config/sitePhase'
 import { PRODUCT_MENU } from '../data/productMenu'
 
-const NAV_ROUTES = {
-  "Products": "/products",
-  "Furniture": "/products",
-  "Lounge": "/products?cat=lounge",
-  "Dining": "/products?cat=dining",
-  "Coffee & Side Tables": "/products?cat=tables",
-  "Sun Loungers": "/products?cat=sunlounger",
-  "Day Beds": "/products?cat=daybed",
-  "Coffee Tables": "/products?cat=tables&type=coffee-table",
-  "Bar & Patio": "/products?cat=dining&type=bar",
-  "Shade Solutions": "/products?cat=shade",
-  "Upholstered": "/products?cat=lounge&subcat=upholstered",
-  "Rope": "/products?cat=lounge&subcat=rope",
-  "Aluminium": "/products?cat=lounge&subcat=aluminium",
-  "Pergolas": "/products?cat=shade&subcat=pergolas",
-  "Glatz Parasols": "/glatz-parasols",
-  "Awnings": "/products?cat=shade&subcat=awnings",
-  "Outdoor Kitchens": "/products?cat=kitchen",
-  "Modular Kitchens": "/products?cat=kitchen",
-  "Built-in Kitchens": "/products?cat=kitchen&mode=built-in",
-  "Carpets": "/products?cat=carpets",
-  "Decor": "/products?cat=decor",
-  "Statues": "/products?cat=statues",
-  "Black Stainless Steel": "/products?cat=kitchen&collection=black-stainless-steel",
-  "Carbon Line Teak": "/products?cat=kitchen&collection=carbon-line-teak",
-  "Teak": "/products?cat=kitchen&collection=teak",
-  "Attachments & Accessories": "/products?cat=kitchen&subcat=accessories",
-  "BBQs": "/products?cat=kitchen&subcat=bbq",
-  "Projects": "/projects",
-  "Images": "/images",
-  "Materials": "/fabric-library",
-  "Why Us": "/about",
-  "After Care": "/after-care",
-  "Contact": "/contact",
+function MenuLinks({ close, pt }) {
+  const [expanded, setExpanded] = useState(false)
+  return <nav className="compact-menu">
+    <div>
+      <LocalizedLink to="/products" onClick={close}>Products</LocalizedLink>
+      <button type="button" aria-expanded={expanded} aria-controls="mobile-categories"
+        aria-label={pt ? 'Categorias de produtos' : 'Product categories'} onClick={() => setExpanded(!expanded)}>
+        {expanded ? '−' : '+'}
+      </button>
+    </div>
+    <section id="mobile-categories" hidden={!expanded}>
+      {PRODUCT_MENU.map(category => <LocalizedLink key={category.key} to={category.to} onClick={close}>{category.label}</LocalizedLink>)}
+    </section>
+    {[
+      ["Collections", "/products?cat=lounge&browse=collections"],
+      ["Materials", "/fabric-library"],
+      [pt ? "Inspiração" : "Inspiration", "/images"],
+      ["Showrooms", "/about"], ["Contact", "/contact"],
+      [pt ? "O meu terraço" : "My Terrace", "/favorites"],
+      ...(SITE_FEATURES.projects ? [["Projects", "/projects"]] : []),
+      ...(SITE_FEATURES.afterCare ? [["After Care", "/after-care"]] : []),
+    ].map(([label, path]) => <LocalizedLink key={path} to={path} onClick={close}>{label}</LocalizedLink>)}
+  </nav>
 }
 
 export default function MobileMenu({ open, onClose }) {
@@ -87,43 +76,7 @@ export default function MobileMenu({ open, onClose }) {
       <div className="moo op" onClick={onClose} aria-hidden="true" />
       <div ref={panelRef} className="mo op" role="dialog" aria-modal="true" aria-label={isPortuguese ? 'Menu de navegação' : 'Navigation menu'}>
         <button type="button" ref={closeRef} onClick={onClose} aria-label={isPortuguese ? 'Fechar menu' : 'Close menu'} style={{position:"absolute",top:28,right:28,background:"none",border:"none",fontSize:28,cursor:"pointer",color:"var(--stone)",fontWeight:300}}>×</button>
-        <nav style={{display:"flex",flexDirection:"column"}}>
-          {[
-            {l:"Products",s:[]},
-            {l:isPortuguese ? "O meu terraço" : "My Terrace",to:"/favorites",s:[]},
-            {l:"Collections",to:"/products?cat=lounge&browse=collections",s:[]},
-            {l:"Materials",s:[]},
-            ...PRODUCT_MENU.map(category => ({l:category.label,to:category.to,s:category.items})),
-            ...(SITE_FEATURES.projects ? [{l:"Projects",s:[]}] : []),
-            {l:"Images",s:[]},
-            {l:"Why Us",s:[]},
-            ...(SITE_FEATURES.afterCare ? [{l:"After Care",s:[]}] : []),
-            {l:"Contact",s:[]},
-          ].map(item => (
-            <div key={item.l} style={{borderBottom:"1px solid var(--sand-l)",padding:"16px 0"}}>
-              {item.to || NAV_ROUTES[item.l] ? (
-                <LocalizedLink className="ff" to={item.to || NAV_ROUTES[item.l]} onClick={onClose}
-                  style={{font:"inherit",fontSize:22,fontWeight:400,color:"var(--stone)",cursor:"pointer",textDecoration:"none",display:"inline-block"}}
-                >{item.l}</LocalizedLink>
-              ) : (
-                <span className="ff" style={{font:"inherit",fontSize:22,fontWeight:400,color:"var(--stone)"}}>{item.l}</span>
-              )}
-              {item.s.length > 0 && (
-                <div className="fs" style={{marginTop:10,display:"flex",flexDirection:"column",gap:6}}>
-                  {item.s.map(s => (
-                    <LocalizedLink key={s.name} to={s.to} onClick={onClose}
-                      style={{font:"inherit",fontSize:12,letterSpacing:1,color:"var(--sand-d)",cursor:"pointer",textDecoration:"none",padding:"8px 0 12px 12px"}}
-                    >{s.name}</LocalizedLink>
-                  ))}
-                </div>
-              )}
-            </div>
-          ))}
-        </nav>
-        <div style={{marginTop:32,display:"flex",gap:12}}>
-          <span className="mb">Sunbrella®</span>
-          <span className="mb">Glatz</span>
-        </div>
+        <MenuLinks close={onClose} pt={isPortuguese} />
       </div>
     </>
   )

@@ -1,0 +1,56 @@
+// A component is a view of a set, not a new SKU. Keep the parent route and
+// original photos for context, and never infer pricing or availability.
+const sets = new Map([
+  ['local-product-951bb7c63b93', ['bella', 'Bella', 'Bella', 'Bella', 'Bella']],
+  ['local-product-7bd1a805d19d', ['laguna', 'Laguna', 'Laguna', 'Reno', 'Reno']],
+  ['local-product-26644af809e8', ['round', 'Round', 'redonda', 'Lisbon · Old Grey', 'Lisbon · Old Grey']],
+  ['local-product-694810e0af53', ['oporto-white', 'Oporto · White', 'Oporto · Branco', 'Oporto · White', 'Oporto · Branco', true]],
+  ['local-product-4a1b5ebc7ca3', ['oporto-charcoal', 'Oporto · Charcoal', 'Oporto · Antracite', 'Oporto · Charcoal', 'Oporto · Antracite', true]],
+  ['local-product-c014dbcbcb5b', ['reno', 'Reno', 'Reno', 'Reno', 'Reno', true]],
+])
+
+// Match the finish in the set. Use the actual photograph wherever possible.
+const originals = {
+  'oporto-white-chair': 'oporto-white-1',
+  'oporto-charcoal-chair': 'oporto-charcoal-permateak',
+  'oporto-charcoal-table': 'oporto-bar-charcoal-teak',
+  'round-chair': 'lisbon-old-grey',
+  'reno-table': 'reno-bar-table-1',
+}
+const revisedIllustrations = new Set(['oporto-white-table', 'reno-chair'])
+
+export function diningPieces(id) {
+  if (!sets.has(id)) return []
+  const [key, table, mesa, chair, cadeira, bar] = sets.get(id)
+  return ['table', 'chair'].map(part => {
+    const asset = key + '-' + part
+    const photo = originals[asset]
+    const isTable = part === 'table'
+    const type = bar ? (isTable ? 'bar-table' : 'bar-stool') : part
+    const name = (isTable ? table : chair) + (bar ? ' Bar ' : ' Dining ') + (isTable ? 'Table' : 'Chair')
+    const ptName = isTable ? (bar ? 'Mesa alta ' : 'Mesa ') + mesa : (bar ? 'Cadeira alta ' : 'Cadeira ') + cadeira
+    return {
+      id: id + '-' + part, parentId: id, part, category: 'dining', productType: [type], name, ptName,
+      img: photo ? '/product-images/catalogue-photos/' + photo + '.webp'
+        : '/photography/dining/' + asset + (revisedIllustrations.has(asset) ? '-v2' : '') + '.webp',
+      curatedImages: true, originalPhotos: Boolean(photo),
+      route: '/product/' + id + '?part=' + part,
+    }
+  })
+}
+
+export function separateDining(products) {
+  const ids = new Set(products.map(product => product.id))
+  return products.flatMap(product => {
+    const parts = diningPieces(product.id)
+    if (!parts.length) return product
+    // These already have their own photographed catalogue entries.
+    return parts.filter(({part}) => {
+      if (product.id === 'local-product-c014dbcbcb5b' && part === 'table') return !ids.has('local-product-3bc4a92b4f03')
+      if (product.id === 'local-product-694810e0af53' && part === 'chair') return !ids.has('local-product-6dd2e58eb56e')
+      return true
+    }).map(piece => ({ ...piece, collectionName: product.collectionName || product.collection }))
+  })
+}
+
+export const isDiningSet = product => sets.has(product.id)

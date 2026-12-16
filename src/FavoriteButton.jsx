@@ -1,6 +1,4 @@
-﻿import { useState } from "react";
-import { useLocation } from "react-router-dom";
-import { useEffect, useRef } from "react";
+﻿import { useLocation } from "react-router-dom";
 import { useFavorites } from "./FavoritesContext";
 import { getLangFromPath } from "./utils/language";
 import { SITE_FEATURES } from "./config/sitePhase";
@@ -8,23 +6,17 @@ import { SITE_FEATURES } from "./config/sitePhase";
 export default function FavoriteButton({ product, size = 20, style = {} }) {
   const { isFavorite, toggleFavorite } = useFavorites();
   const location = useLocation();
-  const [animate, setAnimate] = useState(false);
-  const animationTimer = useRef(null);
   const active = isFavorite(product.id);
   const isPortuguese = getLangFromPath(location.pathname) === "pt";
   const buttonSize = Math.max(44, size + 16);
 
-  useEffect(() => () => clearTimeout(animationTimer.current), []);
 
   if (!SITE_FEATURES.favourites) return null;
 
   const handleClick = (e) => {
     e.stopPropagation();
     e.preventDefault();
-    setAnimate(true);
     toggleFavorite(product);
-    clearTimeout(animationTimer.current);
-    animationTimer.current = setTimeout(() => setAnimate(false), 400);
   };
 
   return (
@@ -47,13 +39,9 @@ export default function FavoriteButton({ product, size = 20, style = {} }) {
         alignItems: "center",
         justifyContent: "center",
         cursor: "pointer",
-        transition: "background .3s cubic-bezier(0.16, 1, 0.3, 1), transform .3s cubic-bezier(0.16, 1, 0.3, 1)",
-        transform: animate ? "scale(1.3)" : "scale(1)",
         zIndex: 5,
         ...style,
       }}
-      onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(0,0,0,.55)"; e.currentTarget.style.transform = "scale(1.1)"; }}
-      onMouseLeave={(e) => { e.currentTarget.style.background = "rgba(0,0,0,.35)"; e.currentTarget.style.transform = animate ? "scale(1.3)" : "scale(1)"; }}
     >
       <svg
         width={size}

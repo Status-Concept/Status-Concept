@@ -28,8 +28,8 @@ const records = [
     'A curved woven back wraps around the ivory seat and meets the white arms.',
     'O encosto curvo entrançado envolve o assento marfim e une-se aos braços brancos.'],
   ['local-product-7bd1a805d19d', 'Laguna Dining Table & Reno Armchairs', 'Mesa de jantar Laguna e cadeiras Reno', photos('laguna-reno'),
-    'Four charcoal Reno armchairs surround the round Laguna table.',
-    'Quatro cadeiras Reno em antracite rodeiam a mesa redonda Laguna.'],
+    'Six charcoal Reno armchairs surround the round Laguna table.',
+    'Seis cadeiras Reno em antracite rodeiam a mesa redonda Laguna.'],
   ['local-product-2c87b088d9e8', 'Lisbon Dining Table', 'Mesa de jantar Lisbon', photos('lisbon-table'),
     'Choose the aluminium finish and ceramic top for the Lisbon table. The original shows Permateak with white ceramic.',
     'Escolha o acabamento do alumínio e o tampo da mesa Lisbon. A fotografia original mostra Permateak com cerâmica branca.'],
@@ -69,5 +69,8 @@ export const cataloguePhotos = new Map(records.map(([id, name, ptName, images, e
     curatedImages: true, originalPhotos: true, publishedCorrection: false, fit: 'contain', ...extra }]))
 
 export const distinctNames = new Map([
+  ['local-product-4a1b5ebc7ca3', { name: 'Oporto Bar Table & Chairs · Charcoal', ptName: 'Mesa alta e cadeiras Oporto · Antracite' }],
+  ['local-product-694810e0af53', { name: 'Oporto Bar Table & Chairs · White', ptName: 'Mesa alta e cadeiras Oporto · Branco' }],
+  ['local-product-68a53f512473', { name: 'Oporto Dining Armchair · Charcoal', ptName: 'Cadeira Oporto com braços · Antracite' }],
   ['local-product-0de81c3d00cb', { name: 'Upholstered Dining Chair · Taupe', ptName: 'Cadeira de jantar estofada · Taupe' }],
 ])

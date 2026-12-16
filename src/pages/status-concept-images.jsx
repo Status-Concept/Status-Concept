@@ -5,7 +5,7 @@ import CollectionFilm from '../components/CollectionFilm'
 import { useMemo, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import Layout from '../components/Layout'
-import ImageDialog from '../components/ImageDialog'
+import PhotoViewer from '../components/PhotoViewer'
 import LocalizedLink from '../components/LocalizedLink'
 import { getLangFromPath } from '../utils/language'
 import gallery from '../data/statusConceptPublicImages.json'
@@ -70,10 +70,6 @@ export default function Images() {
   const visibleCount = page.key === filterKey ? page.count : 36
   const visibleImages = filteredImages.slice(0, visibleCount)
   const activeIndex = activeImage ? filteredImages.findIndex((image) => image.id === activeImage.id) : -1
-  const moveImage = (direction) => {
-    if (!filteredImages.length) return
-    setActiveImage(filteredImages[(activeIndex + direction + filteredImages.length) % filteredImages.length])
-  }
 
   const clearFilters = () => {
     setQuery('')
@@ -92,7 +88,6 @@ export default function Images() {
     <Layout>
       <div className="rd-page-head images-page-head">
         <h1 className="rd-title ff">{isPortuguese ? 'Inspiração' : 'Inspiration'}</h1>
-        <p className="rd-lede">{isPortuguese ? 'Abra uma fotografia para conhecer a peça em destaque.' : 'Open a setting to explore the featured piece.'}</p>
         <LocalizedLink className="statvs-text-link" to="/projects">{isPortuguese ? 'Planeie o seu terraço' : 'Plan your terrace'} ↗</LocalizedLink>
       </div>
 
@@ -175,14 +170,9 @@ export default function Images() {
               <article className="images-card" key={image.id}>
                 <button type="button" className="images-card-media" onClick={() => setActiveImage(image)} aria-label={`${isPortuguese ? 'Abrir' : 'Open'} ${image.productName}`}>
                   <img src={image.src} alt={image.productName} loading={index < 8 ? 'eager' : 'lazy'} decoding="async" />
-                  <span className="images-card-index fs" data-no-translate>{image.imageFile}</span>
                 </button>
                 <div className="images-card-copy">
                   <h2 className="ff" data-no-translate>{image.productName}</h2>
-                  <div className="images-card-meta fs">
-                    <span>{image.source}</span>
-                    <span data-no-translate>{image.imageFile}</span>
-                  </div>
                 </div>
               </article>
             ))}
@@ -204,26 +194,16 @@ export default function Images() {
       </main>
 
       {activeImage && (
-        <ImageDialog className="images-lightbox" label={activeImage.productName} onClose={() => setActiveImage(null)} onKeyDown={(event) => {
-          if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-            event.preventDefault()
-            moveImage(event.key === 'ArrowLeft' ? -1 : 1)
-          }
-        }}>
-          <button type="button" className="images-lightbox-close" onClick={() => setActiveImage(null)} aria-label={isPortuguese ? 'Fechar' : 'Close'}>×</button>
-          <figure>
-            <img src={activeImage.src} alt={activeImage.productName} />
-            <figcaption className="fs">
-              <strong data-no-translate>{activeImage.productName}</strong>
-              <span data-no-translate>{activeImage.imageFile} · {activeImage.source}</span>
-            </figcaption>
-          </figure>
-          {filteredImages.length > 1 && <div className="images-lightbox-navigation">
-            <button type="button" onClick={() => moveImage(-1)} aria-label={isPortuguese ? 'Imagem anterior' : 'Previous image'}>←</button>
-            <span role="status" className="fs">{activeIndex + 1} / {filteredImages.length}</span>
-            <button type="button" onClick={() => moveImage(1)} aria-label={isPortuguese ? 'Imagem seguinte' : 'Next image'}>→</button>
-          </div>}
-        </ImageDialog>
+        <PhotoViewer pt={isPortuguese} label={activeImage.productName}
+          index={activeIndex} count={filteredImages.length}
+          onSelect={index => setActiveImage(filteredImages[index])}
+          onClose={() => setActiveImage(null)}
+          caption={<div className="viewer-name">
+            <small>{activeImage.imageFile} · {activeImage.source}</small>
+            {activeImage.productName}
+          </div>}>
+          <img key={activeImage.id} src={activeImage.src} alt={activeImage.productName} />
+        </PhotoViewer>
       )}
     </Layout>
   )

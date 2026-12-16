@@ -134,9 +134,7 @@ export default function FabricLibrary() {
       <main className="fabric-library" data-no-translate>
         <header className="fabric-library-heading">
           <div>
-            <span className="terrace-eyebrow">{pt ? 'STATVS   /   Por medida' : 'STATVS   /   Bespoke'}</span>
             <h1>{pt ? 'Biblioteca de tecidos e acabamentos' : 'Fabric & finish library'}</h1>
-            <p>{pt ? 'Combine tecidos, alumínio e cordas para uma peça da coleção ou para um projeto totalmente à medida.' : 'Pair fabrics, aluminium and rope for a piece from the collection or a fully bespoke design.'}</p>
           </div>
           <img className="materials-terrace" alt="" width="2688" height="1520" fetchPriority="high"
             src="/photography/materials-terrace-1280.webp"
@@ -160,7 +158,6 @@ export default function FabricLibrary() {
             </div>
             {ropeDetails.length > 0 && <section className="rope-details">
               <h2>{pt ? 'Cordas da cadeira Lisbon' : 'Lisbon rope details'}</h2>
-              <p>{pt ? 'Escolha uma fotografia para ver a cadeira completa e as combinações disponíveis no catálogo.' : 'Choose a close-up to see the full chair and the combinations photographed for the catalogue.'}</p>
               <div>{ropeDetails.map(f => <LocalizedLink key={f.key} to={'/product/' + lisbonDining.id + '?finish=' + f.key}>
                 <img src={f.image} srcSet={productSrcSet(f.image)} sizes="(max-width: 860px) 28vw, 21vw" alt="" />
                 {f.name} <span aria-hidden="true">↗</span>

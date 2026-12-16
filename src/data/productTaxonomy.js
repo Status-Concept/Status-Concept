@@ -85,14 +85,6 @@ export const PRODUCT_CATEGORIES = [
     ],
   },
   {
-    key: 'carpets',
-    label: 'Carpets',
-    title: 'Carpets',
-    copy: 'Outdoor rugs that bring warmth, texture and definition to an open-air room.',
-    types: [],
-    materials: [],
-  },
-  {
     key: 'decor',
     label: 'Decor',
     title: 'Decor',
@@ -119,8 +111,6 @@ export const CATEGORY_ALIASES = {
   puffs: 'lounge',
   sofa: 'lounge',
   glatz: 'shade',
-  rug: 'carpets',
-  rugs: 'carpets',
   sculpture: 'statues',
   sculptures: 'statues',
   vases: 'decor',

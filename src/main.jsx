@@ -4,6 +4,8 @@ import { BrowserRouter } from 'react-router-dom'
 import './index.css'
 import './styles/statvs-editorial.css'
 import './styles/terrace.css'
+import './styles/browse.css'
+import './styles/finishes.css'
 import DevelopmentGate from './components/DevelopmentGate.jsx'
 import { legacyUrlTarget } from './utils/legacyUrl.js'
 

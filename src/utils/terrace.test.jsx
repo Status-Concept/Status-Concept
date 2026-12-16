@@ -22,7 +22,7 @@ it('restores guest variants and existing favourites before requesting a quotatio
   renderAt('/en/product/berlin-modular-sofa?fabric=3758')
   const save = () => fireEvent.click(screen.getByRole('button', { name: 'Save to My Terrace' }))
   expect(await screen.findByText(/Fabric sample only/, {}, { timeout: 5000 })).toBeTruthy()
-  fireEvent.change(screen.getByRole('combobox', { name: 'Frame finish' }), {target:{value:'White'}})
+  fireEvent.click(screen.getByRole('button', { name: 'White' }))
   save()
   fireEvent.click(await screen.findByRole('button', { name: 'Nature Grey' }))
   save()

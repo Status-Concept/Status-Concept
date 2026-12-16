@@ -87,7 +87,7 @@ describe('combined catalogue search filters', () => {
 })
 
 describe('filter intersection contract', () => {
-  const categories = ['lounge', 'dining', 'sunlounger', 'shade', 'kitchen', 'carpets', 'decor', 'statues']
+  const categories = ['lounge', 'dining', 'sunlounger', 'shade', 'kitchen', 'decor', 'statues']
   const fixtures = categories.flatMap((category) => ['alpha', 'beta'].flatMap((collection) => (
     ['upholstered', 'rope', 'aluminium'].flatMap((material) => ['sofa', 'armchair'].map((type) => ({
       id: `${category}-${collection}-${material}-${type}`,

@@ -199,3 +199,6 @@
   .contact-direct a { align-items: flex-start; flex-direction: column; }
   .contact-direct a span:last-child { text-align: left; }
 }
+
+.contact-terrace {display:block;width:100%;margin-top:32px;aspect-ratio:1.75;object-fit:cover}
+@media (max-width: 900px) { .contact-terrace {display:none} }

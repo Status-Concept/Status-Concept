@@ -8,7 +8,7 @@ import { isRattanProduct } from "../data/productExclusions";
 describe("product catalogue helpers", () => {
   it("organises menu furniture by use and keeps materials as filters", () => {
     expect(PRODUCT_MENU.find(category => category.key === 'lounge').items.map(item => item.name)).toEqual(['Sofas', 'Corner & Modular Sofas', 'Lounge Armchairs', 'Poufs & Ottomans']);
-    expect(PRODUCT_MENU.find(category => category.key === 'dining').items.map(item => item.name)).toEqual(['Dining Tables', 'Dining Chairs', 'Bar Stools']);
+    expect(PRODUCT_MENU.find(category => category.key === 'dining').items.map(item => item.name)).toEqual(['Dining Chairs', 'Dining Tables', 'Bar Stools', 'Bar Tables', 'Dining Sets']);
     expect(PRODUCT_MENU.find(category => category.key === 'tables').items.map(item => item.name)).toEqual(['Coffee Tables', 'Side Tables']);
   });
 
@@ -28,12 +28,14 @@ describe("product catalogue helpers", () => {
       { name: 'Dining Table with Dining Armchairs', category: 'dining' },
       { name: 'Dining Table Wood Detail', category: 'dining' },
       { name: 'Bar Table Reno', category: 'dining' },
+      { name: 'Oporto Bar Chair', category: 'dining', collectionName: 'Oporto Bar Table and Chairs' },
       { name: 'Dining Table', category: 'dining' },
       { name: 'Dining Armchair', category: 'dining' },
     ];
     expect(refineProductResults(products, { category: 'dining', type: 'table' }).map(p => p.name)).toEqual(['Dining Table']);
     expect(refineProductResults(products, { category: 'dining', type: 'chair' }).map(p => p.name)).toEqual(['Dining Armchair']);
-    expect(refineProductResults(products, { category: 'dining', type: 'bar' })).toEqual([]);
+    expect(refineProductResults(products, { category: 'dining', type: 'bar' }).map(p => p.name)).toEqual(['Oporto Bar Chair']);
+    expect(refineProductResults(products, { category: 'dining', type: 'bar-table' }).map(p => p.name)).toEqual(['Bar Table Reno']);
   });
 
   it("makes already published ottoman modules discoverable outside their collection", () => {
@@ -190,7 +192,6 @@ describe("product catalogue helpers", () => {
 
   it("keeps the decor URL for the accessories category", () => {
     expect(PRODUCT_MENU.filter((item) => ["carpets", "decor", "statues"].includes(item.key)).map((item) => item.label)).toEqual([
-      "Carpets",
       "Accessories",
       "Statues",
     ]);

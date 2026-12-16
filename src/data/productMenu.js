@@ -20,9 +20,11 @@ export const PRODUCT_MENU = [
     label: 'Dining',
     to: '/products?cat=dining',
     items: [
-      { name: 'Dining Tables', to: '/products?cat=dining&type=table' },
       { name: 'Dining Chairs', to: '/products?cat=dining&type=chair' },
+      { name: 'Dining Tables', to: '/products?cat=dining&type=table' },
       { name: 'Bar Stools', to: '/products?cat=dining&type=bar' },
+      { name: 'Bar Tables', to: '/products?cat=dining&type=bar-table' },
+      { name: 'Dining Sets', to: '/products?cat=dining&type=sets' },
     ],
   },
   {
@@ -61,12 +63,6 @@ export const PRODUCT_MENU = [
       { name: 'Modular Kitchens', to: '/products?cat=kitchen' },
       { name: 'Built-in Kitchens', to: '/products?cat=kitchen&mode=built-in' },
     ],
-  },
-  {
-    key: 'carpets',
-    label: 'Carpets',
-    to: '/products?cat=carpets',
-    items: [],
   },
   {
     key: 'decor',

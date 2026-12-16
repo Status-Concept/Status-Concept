@@ -1,15 +1,16 @@
 import StudioImage from '../components/StudioImage'
 import { tableChoice } from '../data/tableFinishes'
 import TableFinishes from '../components/TableFinishes'
+import { diningPieces } from '../data/diningPieces';
 import ChairFinishes from "../components/ChairFinishes";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import Layout from "../components/Layout";
 import LocalizedLink from "../components/LocalizedLink";
-import ImageDialog from "../components/ImageDialog";
+import PhotoViewer from "../components/PhotoViewer";
 import NotFound from "./NotFound";
 import { whatsappUrl } from "../utils/whatsapp";
-import { productSrcSet, fabricSrcSet } from "../utils/imageVariants";
+import { productSrcSet } from "../utils/imageVariants";
 import { productThumbnail } from "../utils/productThumbnail";
 import { productCollectionLabel } from "../utils/productLabels";
 import { glatzProductDetails } from "../data/glatzProducts";
@@ -45,18 +46,45 @@ const isStandaloneDiningTable = (product, facets) => facets.category === "dining
   && facets.productType.includes("table")
   && !/\b(bar|coffee|side|detail|chairs?|armchairs?|armchiars?)\b/i.test(product.name);
 
+function FrameOptions({ pt, names, selected, onChange, photographed = false }) {
+  const title = photographed ? (pt ? 'Acabamento de alumínio' : 'Aluminium finish')
+    : (pt ? 'Acabamento da estrutura' : 'Frame finish');
+  return <div className="frame-options" data-no-translate>
+    <div className="finish-heading">
+      <strong>{pt ? 'Estrutura' : 'Frame'}{!photographed && <small>{pt ? ' · a confirmar' : ' · to confirm'}</small>}</strong>
+      {!photographed && selected && <button className="finish-action" type="button" onClick={() => onChange('')}>
+        {pt ? 'Limpar' : 'Clear'}
+      </button>}
+    </div>
+    <div className="frame-choices" role="group" aria-label={title}>
+      {names.map(name => <button key={name} type="button" aria-pressed={selected === name} onClick={() => onChange(name)}>
+        <span className="frame-tone" data-tone={name} aria-hidden="true"/>
+        {pt ? ({ White:'Branco', Charcoal:'Antracite' }[name] || name) : name}
+      </button>)}
+    </div>
+    <div className="finish-feedback">
+      <span>{photographed ? (pt ? 'Acabamento na fotografia' : 'Photographed finish')
+        : (pt ? 'Cor indicativa. A foto mantém a estrutura original.' : 'Photo unchanged. Finish subject to confirmation.')}</span>
+    </div>
+  </div>;
+}
+
 const PRODUCT_DETAIL = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { id } = useParams();
   const { isFavorite, toggleFavorite } = useFavorites();
-  const selectedPart = new URLSearchParams(location.search).get("part");
+  const params = new URLSearchParams(location.search);
+  const selectedPart = params.get("part");
+  const requestedView = params.get('view');
+  const requestedSize = params.get('size');
+  const requestedFabric = fabricFor(params.get('fabric'))?.name;
+  const requestedFrame = params.get('frame');
+  const frameFinish = finishLibrary.base.find(item => item.name === requestedFrame)?.name || '';
   const currentLang = getLangFromPath(location.pathname);
   const [activeImg, setActiveImg] = useState(0);
-  const [fabricName, setFabricName] = useState(null);
   const [settingFailed, setSettingFailed] = useState(false);
   const [previewError, setPreviewError] = useState(false);
-  const [frameFinish, setFrameFinish] = useState('');
   const mobileGallery = useRef(null);
   const mainPhoto = useRef(null);
   const [activeTab, setActiveTab] = useState("specs");
@@ -67,21 +95,18 @@ const PRODUCT_DETAIL = () => {
     const partIndex = id === "sicily-modular-set"
       ? ({ corner: 0, centre: 1, ottoman: 2 }[selectedPart] ?? 0)
       : 0;
-    const query = new URLSearchParams(location.search);
-    const requestedView = Number(query.get('view'));
-    setActiveImg(query.has('view') && Number.isInteger(requestedView) && requestedView >= 0 && requestedView < (productColourViews[id]?.length || 0) ? requestedView : partIndex);
-    setFabricName(fabricFor(query.get('fabric'))?.name || null);
+    const index = Number(requestedView);
+    setActiveImg(requestedView !== null && Number.isInteger(index) && index >= 0 && index < (productColourViews[id]?.length || 0) ? index : partIndex);
     setSettingFailed(false);
     setPreviewError(false);
-    setFrameFinish(finishLibrary.base.find(item => item.name === query.get('frame'))?.name || '');
     setActiveTab("specs");
     setLightboxOpen(false);
-    setSelectedSizeSku(query.get('size'));
+    setSelectedSizeSku(requestedSize);
     setActiveRelatedFilter(null);
-  }, [id, selectedPart, location.search]);
+  }, [id, selectedPart, requestedView, requestedSize]);
 
   useEffect(() => {
-    if (!productColourViews[id] && !originalById.has(id) && !cataloguePhotos.has(id)) return;
+
     const alignSelectedImage = () => {
       const track = mobileGallery.current;
       const image = track?.children[activeImg] || track?.firstElementChild;
@@ -166,7 +191,7 @@ const PRODUCT_DETAIL = () => {
   const localColourProduct = getLocalColourProduct(id);
   const newProduct = id === dunaProduct.id ? dunaProduct : null;
   if (!demoProductIds.has(id) && !correction && !localColourProduct && !newProduct) return <NotFound />;
-  const product = correction
+  const baseProduct = correction
     ? {
         ...(allProducts[id] || {}),
         ...(curatedProduct || cataloguePhotos.get(id) || {}),
@@ -181,16 +206,27 @@ const PRODUCT_DETAIL = () => {
         publishedCorrection: !correction.originalPhotos,
       }
     : allProducts[id] || localColourProduct || newProduct;
-  if (!product) return <NotFound />;
+  if (!baseProduct) return <NotFound />;
+  const pieces = diningPieces(id);
+  const piece = pieces.find(item => item.part === selectedPart);
+  const product = piece ? {
+    id, category: 'dining', name: piece.name, ptName: piece.ptName, standalone: true,
+    images: [piece.img, ...baseProduct.images], image: piece.img, productType: piece.productType,
+    copy: piece.originalPhotos ? [
+      'Check finishes and individual availability.',
+      'Confirme acabamentos e venda em separado.',
+    ] : [
+      'AI illustration. Check finishes and individual availability.',
+      'Ilustração IA. Confirme acabamentos e venda em separado.',
+    ],
+  } : baseProduct;
   const pt = currentLang === 'pt';
   // A finish may have a different number of original camera angles.
-  const requestedFabric = fabricFor(new URLSearchParams(location.search).get('fabric'))?.name;
   const photographedFabric = product.photosByFabric?.[requestedFabric] ? requestedFabric : product.photographedFabric;
-  const requestedFrame = new URLSearchParams(location.search).get('frame');
   const photographedFrame = Object.hasOwn(product.photosByFrame || {}, requestedFrame) ? requestedFrame : product.photographedFrame;
-  const requestedFinish = new URLSearchParams(location.search).get('finish');
+  const requestedFinish = params.get('finish');
   const finish = product.finishes?.find(item => item.key === requestedFinish) || product.finishes?.[0];
-  const table = tableChoice(id, new URLSearchParams(location.search));
+  const table = tableChoice(id, params);
   const gallery = table ? [table.image] : finish?.images || product.photosByFrame?.[photographedFrame] || product.photosByFabric?.[photographedFabric] || product.images;
   const switchFinish = (key, value) => {
     const query = new URLSearchParams(location.search);
@@ -198,7 +234,7 @@ const PRODUCT_DETAIL = () => {
     query.set(key, value);
     setActiveImg(0);
     navigate({ search: '?' + query }, { replace: true });
-    if (window.innerWidth <= 1100 && (!table || mainPhoto.current?.getBoundingClientRect().bottom < 145)) {
+    if (window.innerWidth > 760 && window.innerWidth <= 1100 && (!table || mainPhoto.current?.getBoundingClientRect().bottom < 145)) {
       mainPhoto.current?.scrollIntoView?.({ block: 'start', behavior: 'instant' });
     }
   };
@@ -208,36 +244,41 @@ const PRODUCT_DETAIL = () => {
   const inSetting = Boolean(product.settingImage && originals[safeActiveImg] === product.settingImage);
   // Catalogue photographs take priority over older colour studies with different geometry.
   const views = originals.map((_, index) => {
-    const view = getFabricView(getColourTarget(id, null, index), fabricName);
+    const view = getFabricView(getColourTarget(id, null, index), requestedFabric);
     return product.photoFabrics || product.sampleOnly ? { ...view, referenceOnly: true } : view;
   });
   const { model: previewTarget, colour: previewColour } = views[inSetting ? 0 : safeActiveImg];
   const hasColourPreview = Boolean(previewTarget);
   const images = originals.map((image, index) => views[index].referenceOnly ? image : views[index].colour?.image || image);
+  // Lightbox, gallery and quote use the same choice, including after a refresh.
+  const updatePreference = (key, value) => {
+    const next = new URLSearchParams(location.search);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    if (!inSetting && (safeActiveImg || selectedPart || next.has('view'))) next.set('view', String(safeActiveImg));
+    if (inSetting && key === 'fabric') next.delete('view');
+    navigate({ search: next.toString(), hash: location.hash }, { replace: true, state: location.state });
+  };
   const chooseFabric = colour => {
     if (inSetting) setActiveImg(0);
-    setFabricName(colour?.name ?? null);
+    updatePreference('fabric', colour ? fabricCode(colour.name) : '');
     setPreviewError(false);
-    const photo = mainPhoto.current;
-    if (photo && window.innerWidth <= 1100 && photo.getBoundingClientRect().top < 70) {
-      photo.scrollIntoView?.({ block: 'start', behavior: 'instant' });
-    }
   };
   const previewImageError = index => {
     if (product.settingImage && originals[index] === product.settingImage) {
       setSettingFailed(true);
       if (inSetting) setActiveImg(0);
     } else if (index === safeActiveImg && views[index].colour) {
-      setFabricName(null);
+      updatePreference('fabric', '');
       setPreviewError(true);
     }
   };
-  const displayName = pt && product.ptName ? product.ptName : product.id === "sicily-modular-set"
+  const displayName = id === 'berlin' ? (pt ? 'Conjunto Berlin' : 'Berlin Lounge Set') : pt && product.ptName ? product.ptName : product.id === "sicily-modular-set"
     ? ({ corner: "Sicily Corner Module", centre: "Sicily Centre Module", ottoman: "Sicily Ottoman" }[selectedPart] || product.name)
     : product.id === "bermuda-divano"
       ? ({ left: "Bermuda Left Lounge Chair", center: "Bermuda Ottoman", right: "Bermuda Right Lounge Chair" }[selectedPart] || product.name)
     : product.name;
-  const imageAlt = index => [displayName, finish?.captions[pt ? 1 : 0], (pt ? 'Vista ' : 'View ') + (index + 1)].filter(Boolean).join(' · ');
+  const imageAlt = index => [piece && index ? (pt ? baseProduct.ptName || baseProduct.name : baseProduct.name) : displayName, finish?.captions[pt ? 1 : 0], (pt ? 'Vista ' : 'View ') + (index + 1)].filter(Boolean).join(' · ');
   const goTo = (path) => navigate(withLang(path, currentLang));
   const goBack = () => {
     if (window.history.state?.idx > 0) {
@@ -254,7 +295,7 @@ const PRODUCT_DETAIL = () => {
   const configuration = table ? ['Ceramic top · ' + table.top.name, 'Tampo cerâmico · ' + table.top.pt] : finish?.captions || product.captions?.[studioIndex] || (previewTarget ? [previewTarget.label, previewTarget.ptLabel] : null);
   const photoFabric = product.photoFabrics?.[studioIndex];
   const selection = terraceItem({
-    product, name: displayName, image: finish?.images[0] || images[studioIndex], top: table?.top.code, configuration, finish: finish?.key, part: selectedPart,
+    product, name: displayName, image: piece?.img || finish?.images[0] || images[studioIndex], top: table?.top.code, configuration, finish: finish?.key, part: selectedPart,
     view: productColourViews[id] ? (id === 'berlin-modular-sofa' && studioIndex ? 1 : studioIndex) : 0,
     colour: photographedFabric ? { name: photographedFabric } : previewColour || views[0].colour, frame: table?.frame.name || photographedFrame || (productColourViews[id] && frameFinish), size: selectedSize
   });
@@ -262,8 +303,9 @@ const PRODUCT_DETAIL = () => {
   const enquiryName = selectionLine(selection, pt);
   const proposalPath = `/contact?${new URLSearchParams({ enquiry: "1", product: enquiryName, interest: INTEREST_BY_CATEGORY[product.category] || "" })}`;
 
+  const kitchenRange = product.collectionSlug || passedProduct?.collection;
   const kitchenHero = product.category === "kitchen"
-    ? kitchenCollectionHeroes[product.collectionSlug || passedProduct?.collection]
+    ? kitchenCollectionHeroes[kitchenRange]
     : null;
 
   const availableTabs = [
@@ -404,7 +446,7 @@ const PRODUCT_DETAIL = () => {
           <div className="rd-kitchen-hero-content">
             <span className="rd-kicker fs">{product.collection} · Modular Outdoor Kitchen</span>
             <h2 className="ff">The complete {product.collection} kitchen</h2>
-            <p className="rd-lede fs">Every module in the {product.collection} range is engineered to lock together into a single outdoor kitchen. The {product.name} is one piece of it.</p>
+            <p className="rd-lede fs"><LocalizedLink to={"/products?cat=kitchen&collection=" + encodeURIComponent(kitchenRange)}>{pt ? "Ver módulos" : "View modules"} →</LocalizedLink></p>
           </div>
         </section>
       )}
@@ -418,7 +460,7 @@ const PRODUCT_DETAIL = () => {
 
       <main className="rd-detail-layout">
         <section className={`rd-gallery-sticky${product.copy ? ' catalogue-gallery' : hasColourPreview ? ' colour-preview-gallery' : ''}`} aria-label="Product gallery">
-          <div className="rd-thumbs">
+          <div className="rd-thumbs" hidden={images.length < 2}>
             {images.map((image, index) => (
               <button
                 key={originals[index]}
@@ -445,62 +487,66 @@ const PRODUCT_DETAIL = () => {
           </div>
           <div ref={mainPhoto} className="rd-main-photo">
             {product.tag && <span className={`tag ${product.tag === "New" ? "tag-new" : "tag-popular"}`} style={{ position: "absolute", top: 16, left: 16, zIndex: 3 }}>{product.tag}</span>}
-            <div ref={mobileGallery} className="rd-mobile-gallery-track" aria-label="Swipe through product images" onScroll={event => {
-              if (!productColourViews[id] && !originalById.has(id) && !cataloguePhotos.has(id)) return;
+            <div ref={mobileGallery} className="rd-mobile-gallery-track" aria-label={pt ? "Deslize para ver as imagens" : "Swipe through product images"} onScroll={event => {
+
               const track = event.currentTarget;
               const index = [...track.children].findIndex(image => Math.abs(image.offsetLeft - track.firstElementChild.offsetLeft - track.scrollLeft) < 2);
               if (index >= 0 && index !== activeImg) { setActiveImg(index); setPreviewError(false); }
             }}>
               {images.map((image, index) => (
-                <button key={originals[index]} type="button" onClick={() => { setActiveImg(index); setLightboxOpen(true) }} aria-label={`Open image ${index + 1}`}>
+                <button key={originals[index]} type="button" onClick={() => { setActiveImg(index); setLightboxOpen(true) }} aria-label={pt ? `Ampliar imagem ${index + 1}` : `Open image ${index + 1}`}>
                   <FabricImage view={views[index]} src={image} srcSet={productSrcSet(image)} sizes="88vw" alt={imageAlt(index)} loading={index === 0 ? "eager" : "lazy"} decoding="async" onError={() => previewImageError(index)} />
                 </button>
               ))}
             </div>
-            <button className="rd-desktop-main-image" type="button" aria-label="Open full-size image" onClick={() => setLightboxOpen(true)} style={{ padding: 0, border: "none", background: "none", cursor: "zoom-in", display: "block", width: "100%" }}>
-              <FabricImage view={views[safeActiveImg]} src={images[safeActiveImg]} alt={displayName} onError={() => previewImageError(safeActiveImg)} />
+            <button className="rd-desktop-main-image" type="button" aria-label={pt ? "Ampliar fotografia" : "Open full-size image"} onClick={() => setLightboxOpen(true)} style={{ padding: 0, border: "none", background: "none", cursor: "zoom-in", display: "block", width: "100%" }}>
+              <FabricImage view={views[safeActiveImg]} src={images[safeActiveImg]} alt={piece && safeActiveImg ? imageAlt(safeActiveImg) : id === 'berlin' ? (pt ? product.ptName : product.name) : displayName} onError={() => previewImageError(safeActiveImg)} />
             </button>
+            <span className="open-photo-mark" aria-hidden="true">
+              {images.length > 1 && <span>{safeActiveImg + 1} / {images.length}</span>}
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg>
+            </span>
           </div>
         </section>
 
         <aside className="rd-product-panel">
-          {!product.standalone && <span className="rd-kicker fs" data-no-translate>{currentLang === "pt" ? `Coleção ${product.collection}` : `${product.collection} Collection`}</span>}
+          {!product.standalone && !pieces.length && <span className="rd-kicker fs" data-no-translate>{currentLang === "pt" ? `Linha ${product.collection}` : `${product.collection} Collection`}</span>}
           <h1 className="rd-title ff" data-no-translate style={{ color: "var(--text-dark)", fontSize: "clamp(32px, 4vw, 48px)", fontWeight: 400 }}>{displayName}</h1>
           {table && <TableFinishes choice={table} pt={pt} onChange={switchFinish} />}
+          {pieces.length > 0 && <nav className="piece-picker" data-no-translate aria-label={pt ? 'Peças do conjunto' : 'Set components'}>
+            {pieces.map(item => <LocalizedLink key={item.part} to={item.route} aria-current={piece === item ? 'page' : undefined}>
+              {item.part === 'chair' ? (pt ? 'Cadeira' : 'Chair') : (pt ? 'Mesa' : 'Table')}
+            </LocalizedLink>)}
+            <LocalizedLink to={'/product/' + id} aria-current={!piece ? 'page' : undefined}>{pt ? 'Conjunto' : 'Full set'}</LocalizedLink>
+          </nav>}
           {product.copy && <div className="catalogue-description" data-no-translate>
             <p>{product.copy[pt ? 1 : 0]}</p>
             {finish && <ChairFinishes fields={product.finishFields} options={product.finishes} selected={finish} pt={pt} onChange={switchFinish} />}
-            {product.photosByFrame && <>
-              <div className="original-finishes original-frames" role="group" aria-label={pt ? 'Acabamento de alumínio' : 'Aluminium finish'}>
-                {Object.keys(product.photosByFrame).map(name => (
-                  <button type="button" key={name} aria-pressed={photographedFrame === name}
-                    onClick={() => switchFinish('frame', name)}>{name}</button>
+            {product.photosByFrame && <FrameOptions pt={pt} names={Object.keys(product.photosByFrame)}
+              selected={photographedFrame} photographed onChange={name => switchFinish('frame', name)} />}
+            {product.photosByFabric && <div className="photographed-options">
+              <div className="finish-heading"><strong>{pt ? 'Tecido' : 'Fabric'}</strong></div>
+              <div className="fabric-choices" role="group" aria-label={pt ? 'Tecidos fotografados' : 'Photographed fabrics'}>
+                {finishLibrary.fabric.filter(f => product.photosByFabric[f.name]).map(({name, image}) => (
+                  <button key={name} type="button" aria-pressed={photographedFabric === name} onClick={() => switchFinish('fabric', fabricCode(name))}>
+                    <span className="fabric-texture"><img src={image} alt="" /></span>
+                    {name.replace('Lead Chine','Lead Chiné')}
+                  </button>
                 ))}
               </div>
-              <span className="photographed-finish" role="status">{pt ? 'Alumínio na fotografia' : 'Photographed aluminium'} · {photographedFrame}</span>
-            </>}
-            {product.photosByFabric && <div className="original-finishes" role="group" aria-label={pt ? 'Tecidos fotografados' : 'Photographed fabrics'}>
-              {finishLibrary.fabric.filter(f => product.photosByFabric[f.name]).map(({name, image}) => (
-                <button key={name} type="button" aria-pressed={photographedFabric === name} onClick={() => switchFinish('fabric', fabricCode(name))}>
-                  <img src={image} srcSet={fabricSrcSet(image)} sizes="48px" alt="" width="34" height="34" />
-                  {name.replace('Lead Chine','Lead Chiné')}
-                </button>
-              ))}
             </div>}
             {photographedFabric && <span className="photographed-finish" role="status">
               {pt ? 'Tecido na fotografia' : 'Photographed fabric'} · {photographedFabric.replace('Lead Chine','Lead Chiné')} · {fabricCode(photographedFabric)}
             </span>}
           </div>}
-          {product.captions && <p className="configuration-caption" data-no-translate>{configuration[pt ? 1 : 0]} · {pt ? 'Fotografia em' : 'Shown in'} {photoFabric.replace('Lead Chine','Lead Chiné')}</p>}
+          {product.captions && <p className="configuration-caption" data-no-translate>{configuration[pt ? 1 : 0]}</p>}
           {product.tagline && !product.copy && !product.captions && <p className="rd-lede fs">{product.tagline}</p>}
           {product.publishedCorrection && <p className="rd-lede fs">{currentLang === "pt"
             ? "Imagem ilustrativa; confirme o modelo e os acabamentos com a nossa equipa."
             : "Illustrative image; please confirm the model and finishes with our team."}</p>}
 
-          {product.sampleOnly && previewColour && <p className="sample-warning" role="status" data-no-translate>{pt ? 'Amostra de tecido. A fotografia mantém a almofada azul-marinho.' : 'Fabric sample only. The photograph shows the original navy cushion.'}</p>}
-          {photoFabric && previewColour && photoFabric !== previewColour.name && <p className="sample-warning" role="status" data-no-translate>{pt ? 'Amostra de tecido. A fotografia original mantém a cor ' : 'Fabric sample only. The original photograph shows '}{photoFabric.replace('Lead Chine','Lead Chiné')}.</p>}
           {hasColourPreview ? <Suspense fallback={null}>
-            <ProductColourPicker sampleOnly={Boolean(product.sampleOnly || product.photoFabrics)} model={previewTarget} selected={previewColour} pt={pt} inSetting={inSetting} onChange={chooseFabric} />
+            <ProductColourPicker photoFabric={photoFabric} sampleOnly={Boolean(product.sampleOnly || product.photoFabrics)} model={previewTarget} selected={previewColour} pt={pt} inSetting={inSetting} onChange={chooseFabric} />
           </Suspense> : Boolean(product.colors?.length) && <div className="rd-swatch-row" role="group" aria-label={product.colorLabel || (pt ? "Cores" : "Colours")}>
             {(product.colors || []).map((colour) => (
               <div key={colour.name} title={colour.name}>
@@ -510,17 +556,8 @@ const PRODUCT_DETAIL = () => {
             ))}
           </div>}
           {productColourViews[id] && !hasColourPreview && <p className="colour-studio-note">{currentLang === 'pt' ? 'Esta vista ainda não tem pré-visualização de cor. Selecione uma vista preparada na galeria.' : 'Colour preview is not prepared for this view yet. Select a prepared gallery view.'}</p>}
-          {productColourViews[id] && <div className="colour-frame-picker" data-no-translate>
-            <label>{currentLang === 'pt' ? 'Acabamento da estrutura' : 'Frame finish'}
-              <select value={frameFinish} onChange={event => setFrameFinish(event.target.value)}>
-                <option value="">{currentLang === 'pt' ? 'Escolher acabamento' : 'Choose a finish'}</option>
-                {finishLibrary.base.map(finish => <option key={finish.name} value={finish.name}>{finish.name}</option>)}
-              </select>
-            </label>
-            <p className="colour-studio-note">{currentLang === 'pt'
-              ? 'A equipa confirma o acabamento pedido. A fotografia mantém a estrutura original.'
-              : 'Your frame preference goes to the showroom for confirmation. The photograph stays the same.'}</p>
-          </div>}
+          {productColourViews[id] && <FrameOptions pt={pt} names={finishLibrary.base.map(item => item.name)}
+            selected={frameFinish} onChange={name => updatePreference('frame', name)} />}
           {settingFailed && <p role="status" data-no-translate>{pt ? 'A fotografia de ambiente está indisponível.' : 'The setting photo is unavailable.'}</p>}
           {previewError && <p role="alert">{currentLang === 'pt' ? 'Não foi possível carregar esta cor. Mostramos o original.' : 'This colour could not load. Showing the original.'}</p>}
 
@@ -549,7 +586,7 @@ const PRODUCT_DETAIL = () => {
             </div>
           )}
 
-          {['lounge', 'sunlounger', 'tables', 'dining'].includes(product.category) && <LocalizedLink data-no-translate className="bespoke-entry" to={'/fabric-library?piece=' + encodeURIComponent(id) + (selection.fabric ? '&sample=' + encodeURIComponent(selection.fabric) : '') + (table ? '&top=' + table.top.code + '&material=base' : '') + (selection.frame ? '&frame=' + encodeURIComponent(selection.frame) : '') + (finish ? '&finish=' + finish.key + '&material=' + (product.sampleMaterial || 'rope') : '')}>
+          {!piece && ['lounge', 'sunlounger', 'tables', 'dining'].includes(product.category) && <LocalizedLink data-no-translate className="bespoke-entry" to={'/fabric-library?piece=' + encodeURIComponent(id) + (selection.fabric ? '&sample=' + encodeURIComponent(selection.fabric) : '') + (table ? '&top=' + table.top.code + '&material=base' : '') + (selection.frame ? '&frame=' + encodeURIComponent(selection.frame) : '') + (finish ? '&finish=' + finish.key + '&material=' + (product.sampleMaterial || 'rope') : '')}>
             {pt ? 'Explorar acabamentos por medida' : 'Explore bespoke finishes'} ↗
           </LocalizedLink>}
           <div className="terrace-save" data-no-translate>
@@ -565,7 +602,7 @@ const PRODUCT_DETAIL = () => {
             <a className="cb cd" href={whatsappUrl((pt ? 'Olá STATVS, gostaria de receber uma proposta. ' : 'Hello STATVS, please send me a quotation. ') + enquiryName)} target="_blank" rel="noopener noreferrer">WhatsApp us</a>
           </div>
 
-          {!availableTabs.some(tab => tab.key === 'dimensions') && <LocalizedLink data-no-translate className="dimension-request" to={proposalPath + '&dimensions=1'}>{pt ? 'Pedir as medidas desta peça' : 'Ask for dimensions'} ↗</LocalizedLink>}
+          {!availableTabs.some(tab => tab.key === 'dimensions') && <LocalizedLink data-no-translate className="dimension-request" to={proposalPath + '&dimensions=1'}>{pt ? 'Pedir medidas' : 'Ask for dimensions'} ↗</LocalizedLink>}
           {availableTabs.length > 0 && <div className="rd-tabs">
             {availableTabs.map((tab) => (
               <button key={tab.key} type="button" className={`rd-tab-btn ${effectiveActiveTab === tab.key ? "active" : ""}`} onClick={() => setActiveTab(tab.key)}>
@@ -580,7 +617,6 @@ const PRODUCT_DETAIL = () => {
       <section className="rd-section alt" aria-labelledby="related-products-heading">
         <div className="rd-section-head">
           <div>
-            <span className="rd-kicker fs">{isSameCollection ? "Related products" : "From the catalogue"}</span>
             <h2 id="related-products-heading" className="ff">{isSameCollection ? "Pieces that work together" : "You may also like"}</h2>
           </div>
           <button type="button" className="rd-back-link" onClick={() => goTo("/products")}>View all</button>
@@ -633,14 +669,20 @@ const PRODUCT_DETAIL = () => {
       </section>
 
       <div className="rd-mobile-cta">
+        {((hasColourPreview && !product.photoFabrics && !product.sampleOnly && !inSetting) || photographedFrame || photographedFabric || finish || table) &&
+          <button type="button" className="finish-preview" aria-label={pt ? 'Ampliar pré-visualização' : 'Enlarge preview'} onClick={() => setLightboxOpen(true)}>
+            <FabricImage view={views[safeActiveImg]} src={images[safeActiveImg]} alt="" />
+          </button>}
         <LocalizedLink className="cb cg" style={{ width: "100%", justifyContent: "center" }} to={proposalPath}>Request a proposal</LocalizedLink>
       </div>
 
       {lightboxOpen && (
-        <ImageDialog className="rd-lightbox" label={`${product.name} full-size image`} onClose={() => setLightboxOpen(false)}>
-          <button type="button" aria-label="Close" onClick={() => setLightboxOpen(false)}>×</button>
-          <FabricImage view={views[safeActiveImg]} src={images[safeActiveImg]} alt={displayName} onError={() => previewImageError(safeActiveImg)} />
-        </ImageDialog>
+        <PhotoViewer pt={pt} label={displayName} count={images.length} index={safeActiveImg}
+          onSelect={index => { setActiveImg(index); setPreviewError(false); }}
+          onClose={() => setLightboxOpen(false)}
+          caption={<div className="viewer-name">{displayName}</div>}>
+          <FabricImage key={safeActiveImg} view={views[safeActiveImg]} src={images[safeActiveImg]} alt={piece && safeActiveImg ? imageAlt(safeActiveImg) : id === 'berlin' ? (pt ? product.ptName : product.name) : displayName} onError={() => previewImageError(safeActiveImg)} />
+        </PhotoViewer>
       )}
     </Layout>
   );

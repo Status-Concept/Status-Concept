@@ -33,6 +33,22 @@ describe('homepage carousel', () => {
     expect(active(4)).toBe('true')
   })
 
+  it('ignores vertical scrolling and pauses when swiping horizontally', () => {
+    const { container } = mount()
+    const hero = container.querySelector('.home-hero')
+    const swipe = (clientX, clientY) => {
+      fireEvent.touchStart(hero, { touches: [{ clientX: 125, clientY: 200 }] })
+      fireEvent.touchEnd(hero, { changedTouches: [{ clientX, clientY }] })
+    }
+    swipe(190, 65)
+    expect(active(1)).toBe('true')
+    swipe(220, 198)
+    act(() => vi.advanceTimersByTime(6500))
+    expect(active(5)).toBe('true')
+    swipe(40, 200)
+    expect(active(1)).toBe('true')
+  })
+
   it('takes the visitor from the hero to the category links', () => {
     mount()
     const cue = screen.getByRole('link', { name: 'Scroll to see more' })

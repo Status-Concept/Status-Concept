@@ -1,0 +1,119 @@
+/* Catalogue controls and shared photo viewer */
+.photo-viewer[open] {
+  --edge:clamp(16px,4vw,70px);
+  display:grid; grid-template-rows:minmax(0,1fr) auto; gap:16px;
+  padding:var(--edge) var(--edge) max(20px,env(safe-area-inset-bottom));
+  overflow:hidden; background:#faf9f6; color:var(--ink);
+  overscroll-behavior:contain;
+}
+.photo-viewer::backdrop {background:#17181177}
+.viewer-photo {
+  display:grid; place-items:center; min-height:0; touch-action:pan-y pinch-zoom;
+  user-select:none; cursor:grab; mix-blend-mode:multiply;
+}
+.viewer-photo:active {cursor:grabbing}
+.viewer-photo img {width:100%;height:100%;min-height:0;object-fit:contain;position:absolute;inset:0}
+.viewer-photo {position:relative}
+.photo-viewer button:not(.terrace-heart), .quick-look {
+  display:grid; place-items:center; color:var(--ink); background:#ffffffed;
+  border:1px solid #342f231c; border-radius:50%; cursor:pointer;
+  width:44px; height:44px; font-size:22px; padding:0;
+}
+.viewer-close {position:absolute;top:20px;right:var(--edge);z-index:2}
+.viewer-footer,.viewer-actions,.viewer-steps,.viewer-link {display:flex;align-items:center;gap:14px}
+.viewer-footer {border-top:1px solid var(--mid-grey);padding-top:18px;justify-content:space-between}
+.viewer-steps {font-size:.92rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.viewer-name {font:400 clamp(1.3rem,2.1vw,2.1rem)/1.12 var(--display);letter-spacing:-.03em;text-align:center;margin:auto;text-wrap:balance}
+.viewer-name small {overflow-wrap:anywhere;display:block;font:400 .72rem/1.6 var(--font-body);letter-spacing:.1em;text-transform:uppercase}
+.viewer-link {background:var(--ink);color:white;min-height:48px;white-space:nowrap;text-decoration:none;padding:0 20px}
+.viewer-link span {font-size:1.25rem}
+.quick-look {position:absolute;bottom:12px;right:12px;z-index:3}
+.statvs-content .rd-product-card .rd-product-media {isolation:auto}
+.statvs-content .rd-product-card.full-scene .rd-product-media>img {padding:0;object-fit:cover;mix-blend-mode:normal}
+.statvs-content .rd-product-card .rd-product-info {padding-top:12px;display:flex;flex-direction:column;align-items:start}
+.statvs-content .rd-product-card .rd-product-info .rd-product-cat {order:1;margin:6px 0 0}
+.statvs-content .rd-product-grid .rd-product-info h3 {min-height:0;display:block;font-size:clamp(1.08rem,1.42vw,1.45rem);text-wrap:pretty;letter-spacing:-.025em}
+.statvs-content .rd-product-grid .rd-product-cat {color:var(--accent)}
+.statvs-content .rd-gallery-sticky .rd-thumbs[hidden] {display:none}
+.open-photo-mark {display:flex;align-items:center;gap:10px;position:absolute;right:12px;bottom:12px;background:#ffffffdf;padding:10px 12px;pointer-events:none;color:var(--ink);font:400 .84rem var(--font-body);font-variant-numeric:tabular-nums}
+.statvs-content .rd-main-photo .rd-desktop-main-image img {height:auto;max-height:68svh;padding:2%;aspect-ratio:1.36}
+.statvs-content .rd-product-panel h1 {text-wrap:pretty}
+.statvs-content .rd-product-panel .catalogue-description p {font-size:1rem;line-height:1.5}
+.terrace-heart[aria-pressed=true] {color:#755231!important;background:#fff!important}
+.terrace-heart[aria-pressed=true] svg {fill:currentColor}
+@media (hover:hover) and (pointer:fine) {
+  .quick-look {opacity:0}
+  .rd-product-card:is(:hover,:focus-within) .quick-look {opacity:1}
+  .photo-viewer button:hover,.quick-look:hover,.terrace-heart:hover {border-color:#756550!important}
+  .viewer-link:hover {background:#514937}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .photo-viewer[open],.viewer-photo img {transition:opacity .2s ease-out}
+  .viewer-photo:not(:active) {transition:translate .22s ease-out}
+  .quick-look,.terrace-heart,.viewer-footer button,.viewer-link {
+    transition:opacity .18s ease,scale .15s ease-out, background-color .18s, border-color .2s;
+  }
+  .quick-look:active,.terrace-heart:active,.viewer-footer button:active,.viewer-link:active {scale:.93}
+  .terrace-heart svg {transition:scale .18s ease-out}
+  .terrace-heart[aria-pressed=true] svg {scale:1.12}
+  @starting-style { .photo-viewer[open],.viewer-photo img {opacity:.45} }
+}
+@media(max-width:760px) {
+  .photo-viewer[open] {padding-top:76px}
+  .viewer-footer {flex-wrap:wrap;gap:16px 6px}
+  .viewer-name {order:-1;flex:0 0 100%;font-size:1.42rem}
+  .viewer-name {overflow-wrap:anywhere}
+  .viewer-steps {gap:6px;margin-inline:auto;font-size:.8rem}
+  .viewer-footer:has(.viewer-actions) .viewer-steps {margin-inline:0}
+  .viewer-actions {gap:6px;margin-inline-start:auto}
+  .viewer-link {font-size:.88rem;min-height:44px;gap:8px;padding:0 12px}
+  .quick-look {opacity:1;right:auto;left:1px;bottom:auto;top:2px;background:none;border:0}
+  .quick-look svg {width:17px}
+  .statvs-content .rd-product-grid .rd-product-info h3 {font-size:1.03rem}
+  .statvs-content .rd-product-grid .rd-product-media .terrace-heart {backdrop-filter:none!important}
+  .statvs-content .rd-product-grid .rd-product-media .terrace-heart svg,.full-scene .quick-look svg {filter:drop-shadow(0 0 3px #fff)}
+  .statvs-content .rd-product-card.product-white-card:not(.full-scene) .rd-product-media>img {padding:16% 1% 2%}
+  .statvs-content .rd-product-grid.editorial .rd-product-media {aspect-ratio:1/1.05}
+  .statvs-content .rd-main-photo .rd-mobile-gallery-track img {aspect-ratio:1.1}
+  .statvs-content .rd-gallery-sticky .rd-thumbs {gap:6px}
+  .statvs-content .rd-gallery-sticky .rd-thumbs .rd-thumb {width:64px;height:48px}
+  .open-photo-mark {bottom:6px;right:6px;padding:6px;font-size:.75rem}
+  .open-photo-mark svg {width:15px}
+  .statvs-content .rd-mobile-cta .cb {font-size:1rem;letter-spacing:0;text-transform:none}
+  .statvs-content .rd-mobile-cta {padding-bottom:max(12px,env(safe-area-inset-bottom))}
+  .statvs-content .rd-detail-layout {padding-bottom:32px}
+}
+@media(max-width:370px) {
+  .viewer-footer:has(.viewer-actions) :is(.viewer-steps,.viewer-actions) {margin:auto}
+}
+
+/* Let the active products reach the first viewport. */
+.statvs-content .catalogue-results-heading:not(.collection-page-head) {padding-top:22px}
+.statvs-content .catalogue-results-heading:not(.collection-page-head,.search-head) .rd-back-to-cats {display:none}
+.statvs-content .catalogue-results-layout {padding-top:14px}
+.catalogue-results-layout > section {min-width:0}
+.catalogue-results-layout .catalogue-controls {margin-bottom:14px}
+.catalogue-results-layout .catalogue-bar {min-height:48px}
+.dining-types {border-bottom:1px solid var(--mid-grey)}
+.dining-types+.catalogue-controls {margin-bottom:0;border-bottom:1px solid var(--mid-grey)}
+.catalogue-results-layout .dining-types~.rd-product-grid {margin-top:18px}
+.statvs-content .rd-kitchen-tabs {justify-content:start;gap:22px;margin:0 0 20px}
+.statvs-content .rd-kitchen-tabs button[role=tab] {font:400 1rem/1.3 var(--font-body);letter-spacing:0;text-transform:none;padding:10px 0;min-height:44px;background:transparent;color:var(--text-grey);border:0;border-bottom:2px solid transparent}
+.statvs-content .rd-kitchen-tabs button[aria-selected=true] {border-color:currentColor;color:var(--ink)}
+.statvs-content .rd-kitchen-tabs button:hover {color:var(--ink)}
+@media(max-width:1100px){
+  .catalogue-results-layout .dining-types+.catalogue-controls .catalogue-bar {border-top:none}
+  .dining-types,.terrace-categories {flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;scroll-padding-inline:6px;scroll-snap-type:x proximity}
+  .dining-types a,.terrace-categories a {scroll-snap-align:start}
+  .dining-types a:focus-visible,.terrace-categories a:focus-visible {outline-offset:-2px}
+}
+@media(max-width:760px){
+  .statvs-content .catalogue-results-heading:not(.collection-page-head) {padding-top:18px}
+  .statvs-content .catalogue-results-heading:not(.collection-page-head) h1 {font-size:clamp(2rem,8vw,2.4rem)}
+  .statvs-content .catalogue-results-layout {padding-top:10px}
+  .catalogue-results-layout .dining-types~.rd-product-grid {margin-top:12px}
+  .statvs-content .rd-kitchen-tabs {gap:16px}
+  .statvs-content .rd-kitchen-tabs button[role=tab] {font-size:.9rem}
+  .statvs-content .dining-types {margin-right:calc(-1 * var(--terrace-edge));padding-right:var(--terrace-edge)}
+  .catalogue-results-layout .catalogue-bar {min-height:44px}
+}

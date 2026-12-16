@@ -17,6 +17,34 @@ function renderProductsAt(path) {
 }
 
 describe('responsive collection presentation', () => {
+  it('keeps quick view within the filtered results and returns to the same selection', async () => {
+    const modal = HTMLDialogElement.prototype
+    const saved = Object.getOwnPropertyDescriptors(modal)
+    modal.showModal = function () { this.open = true }
+    modal.close = function () { this.open = false }
+    try {
+      renderProductsAt('/en/products?cat=lounge&type=sofa')
+      const buttons = await screen.findAllByRole('button', { name: /^Quick view: / }, { timeout: 5000 })
+      const cards = screen.getAllByRole('article')
+      const title = card => within(card).getByRole('heading').textContent
+      expect(buttons).toHaveLength(cards.length)
+      fireEvent.click(buttons[0])
+      const dialog = screen.getByRole('dialog')
+      expect(within(dialog).getByText(title(cards[0]))).toBeTruthy()
+      fireEvent.keyDown(dialog, { key: 'ArrowRight' })
+      expect(within(dialog).getByText(title(cards[1]))).toBeTruthy()
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }))
+      expect(screen.queryByRole('dialog')).toBeNull()
+      expect(screen.getAllByRole('article')).toHaveLength(cards.length)
+      expect(screen.getByRole('button', { name: 'Clear filters' })).toBeTruthy()
+    } finally {
+      for (const key of ['showModal', 'close']) {
+        if (saved[key]) Object.defineProperty(modal, key, saved[key])
+        else delete modal[key]
+      }
+    }
+  })
+
   it('filters the expanded Sicily pieces, not the parent modular set', async () => {
     renderProductsAt('/en/products?cat=lounge&collection=sicily&type=pouf')
     expect(await screen.findByRole('heading', { name: 'Sicily Ottoman', exact: true })).toBeTruthy()
@@ -133,7 +161,8 @@ describe('responsive collection presentation', () => {
   ])('keeps reference finishes, not hover settings, in the gallery for %s', async (id, count) => {
     renderProductsAt(`/en/product/${id}`)
     const gallery = await screen.findByRole('region', { name: 'Product gallery' })
-    expect(within(gallery).getAllByRole('button', { name: /^View image / })).toHaveLength(count)
+    expect(within(gallery).getAllByRole('button', { name: /^Open image / })).toHaveLength(count)
+    expect(within(gallery).queryAllByRole('button', { name: /^View image / })).toHaveLength(count > 1 ? count : 0)
     expect(gallery.querySelector('img[src$="-minimal.webp"]')).toBeNull()
   })
 
@@ -163,7 +192,9 @@ describe('responsive collection presentation', () => {
     renderProductsAt(`/en/product/${id}`)
     expect(await screen.findByRole('heading', { level: 1, name })).toBeTruthy()
     const gallery = screen.getByRole('region', { name: 'Product gallery' })
-    expect(within(gallery).getAllByRole('button', { name: /^View image / })).toHaveLength(1)
+    expect(within(gallery).getByRole('button', { name: 'Open full-size image' })).toBeTruthy()
+    expect(within(gallery).getAllByRole('button', { name: /^Open image / })).toHaveLength(1)
+    expect(within(gallery).queryByRole('button', { name: /^View image / })).toBeNull()
     expect(gallery.querySelector('img[src$="-minimal.webp"]')).toBeNull()
   })
 

@@ -125,21 +125,35 @@ describe('routing', () => {
     expect(await screen.findByText('This page does not exist.')).toBeTruthy()
   })
 
-  it('keeps carpets, decor and statues visible with their own category photos', async () => {
+  it('shows all modular kitchens before choosing a range', async () => {
+    renderAt('/en/products?cat=kitchen')
+    const ranges = await screen.findByRole('navigation', { name: 'Kitchen ranges' })
+    expect(within(ranges).getAllByRole('link')).toHaveLength(3)
+    expect(screen.getAllByRole('article')).toHaveLength(50)
+    for (const [name, count] of [['Black Stainless Steel', 13], ['Carbon Line Teak', 25], ['Teak', 12]]) {
+      fireEvent.click(within(ranges).getByText(name))
+      expect(screen.getAllByRole('article')).toHaveLength(count)
+    }
+    fireEvent.click(screen.getByRole('link', {name: /All ranges/}))
+    expect(screen.getAllByRole('article')).toHaveLength(50)
+  })
+
+  it('omits carpets but keeps decor and statues with their own category photos', async () => {
     const { container } = renderAt('/en/products')
     expect(await screen.findByRole('heading', { name: 'Products', level: 1 })).toBeTruthy()
 
     const carousel = within(container).getByRole('navigation', { name: 'Product categories' })
     expect(carousel).toBeTruthy()
     const categoryImages = []
-    for (const name of ['Carpets', 'Decor', 'Statues']) {
+    expect(within(carousel).queryByRole('link', { name: 'Carpets' })).toBeNull()
+    for (const name of ['Decor', 'Statues']) {
       const category = within(carousel).getByRole('link', { name: name === 'Decor' ? 'Accessories' : name })
       const image = category.querySelector('img')
       expect(image).toBeTruthy()
       expect(image.getAttribute('src')).toContain(`category-${name.toLowerCase()}-studio`)
       categoryImages.push(image.getAttribute('src'))
     }
-    expect(new Set(categoryImages).size).toBe(3)
+    expect(new Set(categoryImages).size).toBe(2)
     expect(within(carousel).getByRole('link', { name: 'Lounge' }).getAttribute('href')).toBe('/en/products?cat=lounge')
   })
 
