@@ -38,7 +38,7 @@ const pressPhoto = photo => {
 
 it.each(Object.keys(localColourPages))('keeps the %s setting separate from all studio finishes', async id => {
   const product = getLocalColourProduct(id)
-  const source = `/product-images/hero-minimal/${id}.webp`
+  const source = `/product-images/catalog/${id}/01.webp`
   expect(product.settingImage).toBe(source)
   expect(product.images).toEqual([product.img, source])
   await open(id)

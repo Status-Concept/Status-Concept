@@ -16,8 +16,9 @@ import { kitchenCollectionHeroes, kitchenCollectionMeta } from "../data/kitchenP
 import { catalogProducts } from "../data/catalogProducts";
 import { publicSearchProducts as allProducts, routableProducts } from "../data/productCatalog";
 import { discontinuedCatalogueProductIds } from "../data/discontinuedCatalogueProducts";
-import { baliCollectionCover, baliCollectionHero } from "../data/baliCollection";
-import { floridaCollectionCover, floridaCollectionHero } from "../data/floridaCollection";
+import { baliCollectionHero } from "../data/baliCollection";
+import { floridaProductById } from "../data/floridaCollection";
+import { approvedWhitePhoto, approvedExtraPhoto } from "../data/approvedWhitePhotos";
 import { berlinCollectionHero } from "../data/berlinCollection";
 import { noImageProducts } from "../data/productImageStatus";
 import { findProductCollectionMatch, searchProducts } from "../utils/productSearch";
@@ -46,10 +47,15 @@ const COLLECTION_VIDEOS = {
 };
 
 // Reviewed families with distinct published pieces/configurations, not colour/photo counts.
+const sicilySetPhoto = "/product-images/collection-originals/sicily-chaise-1.webp";
 const collectionCovers = new Map([
-  ["bali", baliCollectionCover],
-  ["florida", floridaCollectionCover],
-  ...["sicily", "luanda", "berlin", "antigua", "oxford"].map(key => [key, `/product-images/collection-studio/${key}.webp`]),
+  ["bali", approvedWhitePhoto("bali-lounge-2")],
+  ["florida", floridaProductById.get("florida-dining").img],
+  ["sicily", sicilySetPhoto],
+  ["luanda", "/product-images/catalogue-photos/luanda-corner-1.webp"],
+  ["berlin", approvedExtraPhoto("berlin-modular-sofa")],
+  ["antigua", approvedWhitePhoto("antigua-xl-lounge")],
+  ["oxford", approvedWhitePhoto("oxford-modular-sofa")],
 ]);
 const EDITORIAL_COLLECTION_KEYS = new Set(["sicily", "bermuda", "berlin", "bali", "luanda", "antigua", "oxford", "florida", "maya"]);
 const slug = (value) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
@@ -146,7 +152,6 @@ export const refineProductResults = (products, { category, collection, subcatego
 // not replace them with a showroom placeholder.
 export const productHasImage = (product) => product.curatedImages || product.publishedCorrection || product.category === "kitchen" || product.category === "shade" || !noImageProducts.has(product.id);
 
-const sicilySetPhoto = "/product-images/collection-originals/sicily-chaise-1.webp";
 const cataloguePhoto = product => product.id === "sicily-modular-set" && !product.part
   ? sicilySetPhoto
   : productThumbnail(product);
@@ -406,7 +411,7 @@ const PRODUCTS_PAGE = () => {
     const grouped = collectionPrefixes[prefix] > 1;
     const name = grouped ? prefix : originalName;
     const key = slug(name);
-    return [key, { key, name, productId: product.standalone ? product.id : null, image: product.standalone ? product.img : collectionCovers.get(key) || product.heroImage || product.img }];
+    return [key, { key, name, productId: product.standalone ? product.id : null, image: collectionCovers.get(key) || cataloguePhoto(product) }];
   })).values()]
     .map((collection) => ({
       ...collection,
@@ -430,7 +435,7 @@ const PRODUCTS_PAGE = () => {
     ...(isKitchenCategory && !isBuiltInKitchen && hasSearch ? [{ key: "collection", label: pt ? "Gama" : "Range", value: collectionParam, options: kitchenCollections.map(({ key, label }) => ({ value: key, label })) }] : []),
   ];
   const hasImage = productHasImage;
-  const activeBanner = collectionParam === "sicily" ? sicilySetPhoto : collectionParam === "bali" ? baliCollectionHero : collectionParam === "florida" ? floridaCollectionHero : collectionParam === "berlin" ? berlinCollectionHero : selectedCategory?.banner;
+  const activeBanner = collectionParam === "sicily" ? sicilySetPhoto : collectionParam === "bali" ? baliCollectionHero : collectionParam === "florida" ? collectionCovers.get("florida") : collectionParam === "berlin" ? berlinCollectionHero : selectedCategory?.banner;
   const collectionHeroVideo = (activeCategory === "lounge" || collectionParam === "florida") && !hasSearch
     ? COLLECTION_VIDEOS[collectionParam]
     : null;
@@ -470,7 +475,7 @@ const PRODUCTS_PAGE = () => {
           <section className="collection-index-grid statvs-frame" aria-label={pt ? "Conjuntos" : "Collections"}>
             {editorialCollections.map(({ key, name, image }, index) => (
               <LocalizedLink key={key} className="collection-index-card" to={`/products?${new URLSearchParams({ cat: activeCategory, collection: key })}`}>
-                {image && <StudioImage src={image} alt="" loading={index ? "lazy" : "eager"} decoding="async" />}
+                {image && <StudioImage src={image} srcSet={productSrcSet(image)} sizes="(max-width: 760px) 100vw, 50vw" alt="" loading={index ? "lazy" : "eager"} decoding="async" />}
                 <div className="collection-index-caption">
                   <h2>{key === "luanda" ? "Luanda" : name}</h2>
                   <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.25">
@@ -676,7 +681,7 @@ const PRODUCTS_PAGE = () => {
                   {displayedProducts.map((product, index) => {
                     const thumbnail = compactCollection && product.curatedImages ? product.img : cataloguePhoto(product);
                     return (
-                    <article key={product.id || product.name} className={"rd-product-card studio-product product-white-card" + (product.id === "duna" ? " full-scene" : "")}>
+                    <article key={product.id || product.name} className="rd-product-card studio-product product-white-card">
                       <div className="rd-product-media">
                         <FavoriteButton
                           product={favPayload(product)}

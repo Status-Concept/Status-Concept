@@ -657,7 +657,7 @@
 .rd-product-row img {
   width: 100%;
   aspect-ratio: 4 / 3;
-  object-fit: cover;
+  object-fit: contain;
   background: var(--white);
 }
 .rd-product-row.kitchen-product img {
@@ -923,7 +923,7 @@
   border: 2px solid transparent;
   opacity: .62;
   cursor: pointer;
-  background: var(--light-grey);
+  background: var(--white);
   transition: opacity .25s ease, border-color .25s ease;
 }
 .rd-thumb.active,
@@ -2068,7 +2068,7 @@
   .rd-desktop-main-image { display: none !important; }
   .rd-mobile-gallery-track { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 0; }
   .rd-mobile-gallery-track::-webkit-scrollbar { display: none; }
-  .rd-mobile-gallery-track button { flex: 0 0 100%; min-width: 0; padding: 0; border: 0; background: var(--light-grey); scroll-snap-align: start; cursor: zoom-in; }
+  .rd-mobile-gallery-track button { flex: 0 0 100%; min-width: 0; padding: 0; border: 0; background: var(--white); scroll-snap-align: start; cursor: zoom-in; }
   .rd-mobile-gallery-track img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: contain; }
   .home-section { padding-left: 24px; padding-right: 24px; }
   .home-hero, .home-hero > img { height: clamp(420px, 68vh, 560px); min-height: 0; }

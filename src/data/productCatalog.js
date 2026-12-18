@@ -84,8 +84,9 @@ export const allProducts = [...collectionOriginals, ...catalogueProducts.map(wit
 const correctedIds = new Set(publishedCorrectionProducts.map((product) => product.id))
 export const dunaProduct = {
   id: 'duna', name: 'Duna', category: 'lounge', collection: 'Duna', standalone: true,
-  img: '/videos/duna-collection-hero-20261105-poster.jpg',
-  images: ['/videos/duna-collection-hero-20261105-poster.jpg'],
+  img: '/product-images/catalogue-white/duna.webp',
+  images: ['/product-images/catalogue-white/duna.webp'],
+  heroPoster: '/videos/duna-collection-hero-20261105-poster.jpg',
   heroVideo: '/videos/duna-collection-hero-20261105.mp4',
 }
 

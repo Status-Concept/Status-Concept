@@ -26,8 +26,14 @@ it('uses the Antigua poster for reduced motion', async () => {
   expect(document.querySelector('.collection-hero-banner img').getAttribute('src')).toBe('/videos/antigua-collection-hero-20261105-poster.jpg')
 })
 
-it.each(['Sicily', 'Luanda', 'Berlin', 'Antigua', 'Oxford'])('uses the plaster-wall studio cover for the %s collection card', async (name) => {
+it.each([
+  ['Sicily', 'collection-originals/sicily-chaise-1'],
+  ['Luanda', 'catalogue-photos/luanda-corner-1'],
+  ['Berlin', 'catalogue-white/L08'],
+  ['Antigua', 'catalogue-white/L02'],
+  ['Oxford', 'catalogue-white/L21'],
+])('uses the white cover for the %s collection card', async (name, path) => {
   render(<MemoryRouter initialEntries={['/en/products?cat=lounge&browse=collections']}><App /></MemoryRouter>)
   const card = await screen.findByRole('link', { name: new RegExp(name) })
-  expect(card.querySelector('img').getAttribute('src')).toBe(`/product-images/collection-studio/${name.toLowerCase()}.webp`)
+  expect(card.querySelector('img').getAttribute('src')).toBe('/product-images/' + path + '.webp')
 })

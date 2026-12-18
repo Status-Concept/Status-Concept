@@ -166,11 +166,11 @@ describe('responsive collection presentation', () => {
     expect(gallery.querySelector('img[src$="-minimal.webp"]')).toBeNull()
   })
 
-  it.each(['lounge', 'sunlounger'])('uses the neutral Bali cover in the %s collection grid', async (category) => {
+  it.each(['lounge', 'sunlounger'])('uses the white Bali cover in the %s collection grid', async (category) => {
     renderProductsAt(`/en/products?cat=${category}&browse=collections`)
     const collections = await screen.findByRole('region', { name: 'Collections' })
     const cover = within(collections).getByRole('link', { name: 'Bali', exact: true })
-    expect(cover.querySelector('img').getAttribute('src')).toBe('/product-images/bali-reference-v2/collection-cover-neutral-v4.webp')
+    expect(cover.querySelector('img').getAttribute('src')).toBe('/product-images/catalogue-white/B01.webp')
   })
   it('keeps individual product cards on white without lifestyle swaps or shrinking transforms', async () => {
     renderProductsAt('/en/products?q=Miami%20Sofa&cat=lounge')

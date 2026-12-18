@@ -11,6 +11,5 @@ export default function StudioImage({ src, srcSet, sizes, ...props }) {
   const layer = layers.get(src) || (src?.startsWith('/product-images/studio/') && src)
   if (!layer) return <img {...props} src={src} srcSet={srcSet} sizes={sizes} />
   // Keep the original file as a fallback for clients without responsive image support.
-  const elevated = /studio\/(?:base-)?(?:luanda(?!-lounge)|photo-berlin-modular|photo-berlin-1|photo-local-product-(?:0b480|951bb|26644|2c87b)|photo-antigua-sofa-pair|photo-sicily-chaise)/.test(layer)
-  return <img {...props} data-studio={elevated ? 'elevated' : ''} src={src} srcSet={sizes ? productSrcSet(layer) : layer} sizes={sizes} />
+  return <img {...props} data-studio="" src={src} srcSet={sizes ? productSrcSet(layer) : layer} sizes={sizes} />
 }

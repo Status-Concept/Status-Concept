@@ -3,13 +3,13 @@
   --edge:clamp(16px,4vw,70px);
   display:grid; grid-template-rows:minmax(0,1fr) auto; gap:16px;
   padding:var(--edge) var(--edge) max(20px,env(safe-area-inset-bottom));
-  overflow:hidden; background:#faf9f6; color:var(--ink);
+  overflow:hidden; background:#fff; color:var(--ink);
   overscroll-behavior:contain;
 }
 .photo-viewer::backdrop {background:#17181177}
 .viewer-photo {
   display:grid; place-items:center; min-height:0; touch-action:pan-y pinch-zoom;
-  user-select:none; cursor:grab; mix-blend-mode:multiply;
+  user-select:none; cursor:grab;
 }
 .viewer-photo:active {cursor:grabbing}
 .viewer-photo img {width:100%;height:100%;min-height:0;object-fit:contain;position:absolute;inset:0}
@@ -29,7 +29,6 @@
 .viewer-link span {font-size:1.25rem}
 .quick-look {position:absolute;bottom:12px;right:12px;z-index:3}
 .statvs-content .rd-product-card .rd-product-media {isolation:auto}
-.statvs-content .rd-product-card.full-scene .rd-product-media>img {padding:0;object-fit:cover;mix-blend-mode:normal}
 .statvs-content .rd-product-card .rd-product-info {padding-top:12px;display:flex;flex-direction:column;align-items:start}
 .statvs-content .rd-product-card .rd-product-info .rd-product-cat {order:1;margin:6px 0 0}
 .statvs-content .rd-product-grid .rd-product-info h3 {min-height:0;display:block;font-size:clamp(1.08rem,1.42vw,1.45rem);text-wrap:pretty;letter-spacing:-.025em}
@@ -71,8 +70,8 @@
   .quick-look svg {width:17px}
   .statvs-content .rd-product-grid .rd-product-info h3 {font-size:1.03rem}
   .statvs-content .rd-product-grid .rd-product-media .terrace-heart {backdrop-filter:none!important}
-  .statvs-content .rd-product-grid .rd-product-media .terrace-heart svg,.full-scene .quick-look svg {filter:drop-shadow(0 0 3px #fff)}
-  .statvs-content .rd-product-card.product-white-card:not(.full-scene) .rd-product-media>img {padding:16% 1% 2%}
+  .statvs-content .rd-product-grid .rd-product-media .terrace-heart svg {filter:drop-shadow(0 0 3px #fff)}
+  .statvs-content .rd-product-card.product-white-card .rd-product-media>img {padding:16% 1% 2%}
   .statvs-content .rd-product-grid.editorial .rd-product-media {aspect-ratio:1/1.05}
   .statvs-content .rd-main-photo .rd-mobile-gallery-track img {aspect-ratio:1.1}
   .statvs-content .rd-gallery-sticky .rd-thumbs {gap:6px}
@@ -116,16 +115,4 @@
   .statvs-content .rd-kitchen-tabs button[role=tab] {font-size:.9rem}
   .statvs-content .dining-types {margin-right:calc(-1 * var(--terrace-edge));padding-right:var(--terrace-edge)}
   .catalogue-results-layout .catalogue-bar {min-height:44px}
-}
-
-/* Approved product photos retain pure white and show the full furniture silhouette. */
-.statvs-content .rd-gallery-sticky .rd-main-photo:has(img[src*="/catalogue-white/"]),
-.statvs-content .rd-product-media:has(> img[src*="/catalogue-white/"]) {background:#fff}
-.statvs-content .rd-main-photo img[src*="/catalogue-white/"],
-.statvs-content .rd-product-media img[src*="/catalogue-white/"],
-.statvs-content img[src*="/catalogue-white/"] {object-fit:contain;mix-blend-mode:normal}
-
-.statvs-content .viewer-photo:has(img[src*="/catalogue-white/"]) {
-  mix-blend-mode: normal;
-  background: #fff;
 }

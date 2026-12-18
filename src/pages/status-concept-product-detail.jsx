@@ -244,7 +244,8 @@ const PRODUCT_DETAIL = () => {
     .filter(image => !settingFailed || image !== product.settingImage);
   const usesDefaultPhotos = !selectedPart && !table && requestedView === null
     && !requestedFinish && !requestedFrame && !requestedFabric;
-  const approvedMain = usesDefaultPhotos ? approvedWhitePhoto(id) : undefined;
+  const whiteCover = approvedWhitePhoto(id) || (demoGlatzProductDetails[id] && productThumbnail({ id }));
+  const approvedMain = usesDefaultPhotos ? whiteCover : undefined;
   const approvedExtra = usesDefaultPhotos ? approvedExtraPhoto(id) : undefined;
   const originals = [...new Set([approvedMain, ...currentGallery, approvedExtra].filter(Boolean))];
   const studioPosition = index => Math.max(0, currentGallery.indexOf(originals[index]));
@@ -445,7 +446,7 @@ const PRODUCT_DETAIL = () => {
           {window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? (
             <img src={product.img} alt={product.name} />
           ) : (
-            <video autoPlay muted loop playsInline preload="metadata" poster={product.img} aria-hidden="true">
+            <video autoPlay muted loop playsInline preload="metadata" poster={product.heroPoster || product.img} aria-hidden="true">
               <source src={product.heroVideo} type="video/mp4" />
             </video>
           )}

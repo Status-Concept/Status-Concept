@@ -39,8 +39,16 @@ it('lists Duna and opens its product page with the supplied hero video', () => {
   expect(screen.getByRole('heading', { name: 'Duna', level: 1 })).toBeTruthy()
   const video = document.querySelector('.collection-hero-banner video')
   expect(video?.querySelector('source').getAttribute('src')).toBe('/videos/duna-collection-hero-20261105.mp4')
+  expect(document.querySelector('.rd-main-photo img')?.getAttribute('src')).toBe('/product-images/catalogue-white/duna.webp')
   expect(video.poster).toContain('/videos/duna-collection-hero-20261105-poster.jpg')
   expect(video.muted && video.loop && video.autoplay).toBe(true)
+})
+
+it('opens Glatz on white and keeps the original outdoor view available', () => {
+  renderProduct('glatz-alu-smart')
+  const gallery = document.querySelectorAll('.rd-mobile-gallery-track img')
+  expect(gallery[0].getAttribute('srcset')).toContain('/studio/photo-glatz-alu-smart-1')
+  expect(gallery[1].getAttribute('src')).toBe('/product-images/glatz/alu-smart/01.webp')
 })
 
 it('shows all four original Macau photos in one product gallery', () => {

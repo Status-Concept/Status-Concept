@@ -54,7 +54,7 @@ export function getLocalColourProduct(id) {
   if (!Object.hasOwn(localColourPages, id)) return null
   const page = localColourPages[id]
   const target = colourTargets.find(item => item.key === page.key)
-  const settingImage = `/product-images/hero-minimal/${id}.webp`
+  const settingImage = `/product-images/catalog/${id}/01.webp`
   return {
     id, name: page.name, ptName: page.ptName, category: page.category,
     collection: target.model, collectionSlug: target.model,

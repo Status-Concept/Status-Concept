@@ -1,3 +1,5 @@
+import { productThumbnail } from './productThumbnail'
+
 const synonymGroups = [
   ['sofa', 'sofas', 'couch', 'settee'],
   ['chair', 'chairs', 'cadeira', 'cadeiras', 'armchair', 'poltrona', 'poltronas'],
@@ -156,7 +158,7 @@ export function findProductCollectionMatch(products, query) {
   return {
     ...match,
     count: splitCount,
-    image: match.products[0].heroImage || match.products[0].img,
+    image: productThumbnail(match.products[0]),
     path: `/products?cat=${encodeURIComponent(match.category || 'lounge')}&collection=${encodeURIComponent(slug)}`,
   }
 }
