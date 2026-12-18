@@ -152,8 +152,8 @@ it.each([
   ['berlin-modular-sofa', 2, 'modular-u'],
   ['berlin-modular-sofa', 3, 'modular-front'],
   ['berlin-modular-sofa', 4, 'modular-side'],
-  ['berlin', 1, 'berlin'],
-  ['berlin', 3, 'armchair'],
+  ['berlin', 2, 'berlin'],
+  ['berlin', 4, 'armchair'],
 ])('retains the verified photo for %s while selecting a swatch on view %s', async (id, view, key) => {
   render(<MemoryRouter initialEntries={[`/en/product/${id}`]}><App /></MemoryRouter>)
   fireEvent.click(await screen.findByRole('button', { name: `View image ${view}`, exact: true }))
@@ -164,7 +164,7 @@ it.each([
   expect(screen.getByText(/Fabric sample only/)).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Original', exact: true }))
   expect(image.getAttribute('src')).toBe(original)
-  expect(screen.getByRole('button', { name: `View image ${view}`, exact: true }).getAttribute('aria-pressed')).toBe('true')
+  expect(document.querySelector('.rd-thumbs [aria-pressed="true"] img').getAttribute('src')).toBe(original)
 })
 
 it('keeps the original Berlin image when only a sample is verified', async () => {

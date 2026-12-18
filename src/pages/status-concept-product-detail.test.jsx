@@ -6,6 +6,7 @@ import { AuthProvider } from '../context/AuthContext'
 import { publicSearchProducts } from '../data/productCatalog'
 import { getProductFacets } from '../data/productTaxonomy'
 import { berlinProducts, retiredBerlinProductIds } from '../data/berlinCollection'
+import { approvedExtraPhoto, approvedWhitePhoto } from '../data/approvedWhitePhotos'
 import ProductDetail from './status-concept-product-detail'
 
 const renderProduct = (id) => render(
@@ -45,16 +46,23 @@ it('shows all four original Macau photos in one product gallery', () => {
 })
 
 describe('Berlin reference galleries and legacy links', () => {
-  it.each(berlinProducts)('shows only studio gallery images for $name', (product) => {
+  it.each(berlinProducts)('uses the approved white photo and retains all studio views for $name', (product) => {
     renderProduct(product.id)
     const gallery = screen.getByRole('region', { name: 'Product gallery' })
     const thumbnails = within(gallery).getAllByRole('button', { name: /View image/ })
-    expect(thumbnails).toHaveLength(product.images.length)
+    const photos = [approvedWhitePhoto(product.id), ...product.images, approvedExtraPhoto(product.id)].filter(Boolean)
+    expect(thumbnails).toHaveLength(photos.length)
     for (let index = 0; index < thumbnails.length; index++) {
       fireEvent.click(thumbnails[index])
-      expect(within(gallery).getByRole('img', { name: product.name, exact: true }).getAttribute('src')).toBe(product.images[index])
+      expect(within(gallery).getByRole('img', { name: product.name, exact: true }).getAttribute('src')).toBe(photos[index])
     }
     expect(gallery.querySelector(`img[src="${product.heroImage}"]`)).toBeNull()
+  })
+
+  it('preserves direct links to the original Berlin armchair view', async () => {
+    renderProduct('berlin?view=2&fabric=10040')
+    const gallery = await screen.findByRole('region', { name: 'Product gallery' })
+    expect(gallery.querySelector('.rd-desktop-main-image img').getAttribute('src')).toContain('/berlin-catalogue/armchair-studio.webp')
   })
 
   it.each([...retiredBerlinProductIds])('redirects retired product %s to its collection', async (id) => {
