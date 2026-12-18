@@ -8,6 +8,10 @@ export const colourTargets = [
   { key: 'berlin-front', model: 'berlin', label: 'Front view', ptLabel: 'Vista frontal', original: '/product-images/berlin-catalogue/modular-front-studio.webp' },
   { key: 'berlin-side', model: 'berlin', label: 'Side view', ptLabel: 'Vista lateral', original: '/product-images/berlin-catalogue/modular-side-studio.webp' },
   { key: 'berlin-armchair', model: 'berlin', label: 'Armchair', ptLabel: 'Poltrona', original: '/product-images/berlin-catalogue/armchair-studio.webp' },
+  { key: 'berlin-armchair-front', model: 'berlin', label: 'Armchair front', ptLabel: 'Poltrona de frente', original: '/product-images/collection-originals/berlin-armchair-2.webp' },
+  { key: 'berlin-armchair-side', model: 'berlin', label: 'Armchair side', ptLabel: 'Poltrona de lado', original: '/product-images/collection-originals/berlin-armchair-3.webp' },
+  { key: 'berlin-three-front', model: 'berlin', label: 'Three-seater front', ptLabel: 'Sofá de frente', original: '/product-images/collection-originals/berlin-three-seater-2.webp' },
+  { key: 'berlin-three-side', model: 'berlin', label: 'Three-seater side', ptLabel: 'Sofá de lado', original: '/product-images/collection-originals/berlin-three-seater-3.webp' },
   { key: 'sicily', model: 'sicily', label: 'Corner module', ptLabel: 'Módulo de canto', original: '/src/assets/images/sicily-corner.jpg' },
   { key: 'sicily-centre', model: 'sicily', label: 'Centre module', ptLabel: 'Módulo central', original: '/src/assets/images/sicily-centre.jpg' },
   { key: 'sicily-ottoman', model: 'sicily', label: 'Ottoman', ptLabel: 'Pufe', original: '/src/assets/images/sicily-ottoman.jpg' },
@@ -29,6 +33,8 @@ export const colourTargets = [
 // Fixed-colour catalogue records stay unchanged; prepared views are matched explicitly.
 export const productColourViews = {
   'berlin-modular-sofa': ['berlin', 'berlin-u', 'berlin-front', 'berlin-side'],
+  'berlin-armchair': ['berlin-armchair', 'berlin-armchair-front', 'berlin-armchair-side'],
+  'berlin-three-seater': ['berlin-three-seat', 'berlin-three-front', 'berlin-three-side'],
   berlin: ['berlin-set', 'berlin-three-seat', 'berlin-armchair'],
   'sicily-modular-set': ['sicily', 'sicily-centre', 'sicily-ottoman'],
   'luanda-2': ['luanda'], luanda: ['luanda-lounge'],

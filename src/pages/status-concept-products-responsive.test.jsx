@@ -194,9 +194,9 @@ describe('responsive collection presentation', () => {
     const gallery = screen.getByRole('region', { name: 'Product gallery' })
     expect(within(gallery).getByRole('button', { name: 'Open full-size image' })).toBeTruthy()
     expect(within(gallery).getAllByRole('button', { name: /^Open image / })).toHaveLength(2)
-    expect(gallery.querySelector('.rd-desktop-main-image img').getAttribute('src')).toContain('/catalogue-white/')
-    fireEvent.click(within(gallery).getByRole('button', { name: 'View image 2', exact: true }))
     expect(gallery.querySelector('.rd-desktop-main-image img').getAttribute('src')).toContain('/bali-reference-v2/')
+    fireEvent.click(within(gallery).getByRole('button', { name: 'View image 2', exact: true }))
+    expect(gallery.querySelector('.rd-desktop-main-image img').getAttribute('src')).toContain('/catalogue-white/')
     expect(gallery.querySelector('img[src$="-minimal.webp"]')).toBeNull()
   })
 

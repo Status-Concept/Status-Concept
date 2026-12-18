@@ -1,3 +1,4 @@
+import ExpandablePhoto from '../components/ExpandablePhoto'
 import StudioImage from '../components/StudioImage'
 import TableFinishes from '../components/TableFinishes'
 import { tableChoice, aluminium } from '../data/tableFinishes'
@@ -39,7 +40,9 @@ function CompareFabrics({ pt, current, onChoose, onClose }) {
             }}>
             {options.filter(f => f !== pair[1-index]).map(f => <option key={f.name} value={f.name}>{finishName(f.name)}</option>)}
           </select>
-          <img src={sample.image} srcSet={fabricSrcSet(sample.image)} sizes="(max-width: 1200px) 45vw, 520px" alt={finishName(sample.name)} />
+          <ExpandablePhoto pt={pt} label={finishName(sample.name)} fullImage={<img src={sample.image} alt={finishName(sample.name)} />}>
+            <img src={sample.image} srcSet={fabricSrcSet(sample.image)} sizes="(max-width: 1200px) 45vw, 520px" alt={finishName(sample.name)} />
+          </ExpandablePhoto>
           <p>{[sample.supplier || sample.manufacturer, sample.range, sample.code].filter(Boolean).join(' · ')}</p>
           <button type="button" className="material-select" onClick={() => onChoose(sample.name)}>
             {current === sample.name ? (pt ? '✓ Selecionado' : '✓ Selected') : (pt ? 'Escolher' : 'Select')}
@@ -239,8 +242,8 @@ export default function FabricLibrary() {
       {selected && <ImageDialog className="fabric-library-dialog" label={selected.name} onClose={() => setSelected(null)}>
         <div className={`fabric-library-detail${selected.image || selected.example ? '' : ' fabric-library-detail--no-sample'}`} data-no-translate>
           <button type="button" className="fabric-library-close" aria-label={pt ? 'Fechar amostra' : 'Close sample'} onClick={() => setSelected(null)}>×</button>
-          {selected.image && <img src={selected.image} alt={selected.name} />}
-          {selected.example && <StudioImage src={selected.example} alt={pieceName(traySideTable, pt) + ' · ' + selected.name} />}
+          {selected.image && <ExpandablePhoto pt={pt} label={selected.name}><img src={selected.image} alt={selected.name} /></ExpandablePhoto>}
+          {selected.example && <ExpandablePhoto pt={pt} label={selected.name}><StudioImage src={selected.example} alt={pieceName(traySideTable, pt) + ' · ' + selected.name} /></ExpandablePhoto>}
           <div>
             <p>{labels[selected.kind]}{selected.manufacturer || selected.supplier ? ` · ${selected.supplier || selected.manufacturer}` : ''}</p><h2>{finishName(selected.name)}</h2>
             {selected.code && <p>{selected.range} · {selected.code}</p>}

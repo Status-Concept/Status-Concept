@@ -21,7 +21,10 @@ export default function StudioImage({ src, srcSet, sizes, whiteCanvas = false, .
   }
   const layer = layers.get(src) || (src?.startsWith('/product-images/studio/') && src)
   if (useWhite && (layer || berlinOriginal)) {
-    const opaque = '/product-images/catalogue-opaque/' + (berlinOriginal ? src : layer).split('/').pop()
+    // The development server serves the source layers. Pages bakes them onto white at build time.
+    const opaque = import.meta.env.DEV && !import.meta.env.TEST
+      ? (berlinOriginal ? src : layer)
+      : '/product-images/catalogue-opaque/' + (berlinOriginal ? src : layer).split('/').pop()
     return <img {...props} data-product-white-reference="" src={src} srcSet={sizes ? productSrcSet(opaque) : opaque} sizes={sizes} />
   }
   if (berlinOriginal) return <img {...props} src={src} srcSet={srcSet} sizes={sizes} />

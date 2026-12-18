@@ -85,8 +85,8 @@ it('uses only the requested models, excludes Cannes, Fiji and Ibiza, and include
     expect(model.colours.some(colour => colour.name === 'Lead Chine')).toBe(true)
     expect(model.colours.every(colour => colour.image)).toBe(true)
   }
-  expect(colourConfigurations).toHaveLength(23)
-  expect(colourConfigurations.flatMap(target => target.colours)).toHaveLength(59)
+  expect(colourConfigurations).toHaveLength(27)
+  expect(colourConfigurations.flatMap(target => target.colours)).toHaveLength(71)
   expect(colourConfigurations.every(target => target.colours.every(colour => colour.image))).toBe(true)
   for (const colour of colourConfigurations.flatMap(target => target.colours)) {
     expect(colour.swatch).toBe(fabrics.find(fabric => fabric.name === colour.name).image)
@@ -149,32 +149,32 @@ it('does not apply the main image colours to unprepared views, excluded models o
 })
 
 it.each([
-  ['berlin-modular-sofa', 2, 'modular-u'],
-  ['berlin-modular-sofa', 3, 'modular-front'],
-  ['berlin-modular-sofa', 4, 'modular-side'],
-  ['berlin', 2, 'berlin'],
-  ['berlin', 4, 'armchair'],
-])('retains the verified photo for %s while selecting a swatch on view %s', async (id, view, key) => {
+  ['berlin-modular-sofa', 2, 'berlin-u'],
+  ['berlin-modular-sofa', 3, 'berlin-front'],
+  ['berlin-modular-sofa', 4, 'berlin-side'],
+  ['berlin', 1, 'berlin-set'],
+  ['berlin', 3, 'berlin-armchair'],
+])('previews the matching fabric for %s while selecting a swatch on view %s', async (id, view, key) => {
   render(<MemoryRouter initialEntries={[`/en/product/${id}`]}><App /></MemoryRouter>)
   fireEvent.click(await screen.findByRole('button', { name: `View image ${view}`, exact: true }))
   const image = screen.getByRole('button', { name: 'Open full-size image' }).querySelector('img')
   const original = image.getAttribute('src')
   fireEvent.click(await screen.findByRole('button', { name: 'Nature Grey', exact: true }))
-  expect(image.getAttribute('src')).toContain('/berlin-catalogue/' + key + '-studio.webp')
-  expect(screen.getByText(/Fabric sample only/)).toBeTruthy()
+  expect(image.getAttribute('src')).toContain('/studio/' + key + '-nature-grey.webp')
+  expect(screen.queryByText(/Fabric sample only/)).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: 'Original', exact: true }))
   expect(image.getAttribute('src')).toBe(original)
   expect(document.querySelector('.rd-thumbs [aria-pressed="true"] img').getAttribute('src')).toBe(original)
 })
 
-it('keeps the original Berlin image when only a sample is verified', async () => {
+it('changes the Berlin studio image and restores the original', async () => {
   await openPreview()
   const original = screen.getByRole('img', { name: 'Berlin — Original' }).getAttribute('src')
   fireEvent.click(screen.getByRole('button', { name: 'Sooty', exact: true }))
   const image = await screen.findByRole('img', { name: 'Berlin — Sooty' })
   fireEvent.load(image)
-  expect(image.getAttribute('src')).toBe(original)
-  expect(screen.getByText(/Fabric sample only/)).toBeTruthy()
+  expect(image.getAttribute('src')).toContain('/studio/berlin-sooty.webp')
+  expect(screen.queryByText(/Fabric sample only/)).toBeNull()
   expect(screen.getByRole('button', { name: 'Sooty', exact: true }).getAttribute('aria-pressed')).toBe('true')
   expect(screen.getByRole('heading', { name: 'Berlin', exact: true })).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Original', exact: true }))
@@ -192,14 +192,14 @@ it('resets the selected colour on model changes and handles a failed variant ima
   expect(screen.queryByRole('button', { name: 'Sooty', exact: true })).toBeNull()
 })
 
-it('keeps Berlin studio geometry and labels missing Sooty photography', async () => {
+it('shows the Sooty Berlin preview and resets the selection', async () => {
   render(<MemoryRouter initialEntries={['/en/product/berlin-modular-sofa']}><App /></MemoryRouter>)
   const button = await screen.findByRole('button', { name: 'Sooty', exact: true })
   const image = screen.getByRole('button', { name: 'Open full-size image' }).querySelector('img')
   const original = image.getAttribute('src')
   fireEvent.click(button)
-  expect(image.getAttribute('src')).toBe(original)
-  expect(screen.getByText(/Fabric sample only/)).toBeTruthy()
+  expect(image.getAttribute('src')).toContain('/studio/berlin-sooty.webp')
+  expect(screen.queryByText(/Fabric sample only/)).toBeNull()
   expect(button.getAttribute('aria-pressed')).toBe('true')
   fireEvent.click(screen.getByRole('button', { name: 'Original', exact: true }))
   await waitFor(() => expect(image.getAttribute('src')).toBe(original))

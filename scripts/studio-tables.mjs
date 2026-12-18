@@ -14,7 +14,7 @@ for (const [i,finish] of [...ceramic,...aluminium].entries()) {
   const data=await img.clone().blur(.75).raw().toBuffer()
   const {channels}=await img.stats()
   samples[finish.code]={data,mean:channels.map(c=>c.mean)}
-  await img.webp({quality:94}).toFile('public'+finish.image)
+  if (!process.argv[2]) await img.webp({quality:94}).toFile('public'+finish.image)
 }
 const tables=[
   {id:'lisbon',file:'public/product-images/catalogue-photos/lisbon-table-1.webp', corners:[[47,173],[521,51],[686,81],[314,286]], top:'M47 173 L521 51 L686 81 L314 286 Z',
@@ -27,6 +27,7 @@ const byte=x=>Math.round(clamp(x/255)*255)
 const grain=(sample,x,y,c)=>sample.data[3*((Math.floor(y)%473)*473+Math.floor(x)%473)+c]-sample.mean[c]
 
 for(const model of tables) {
+  if (process.argv[2] && process.argv[2] !== model.id) continue
   const {data:rgb,info:{width,height}}=await sharp(model.file).removeAlpha().raw().toBuffer({resolveWithObject:true})
   const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'"><path transform="scale(2)" fill="white" d="'+model.top+'"/></svg>'
   const mask=await sharp(Buffer.from(svg)).extractChannel(3).raw().toBuffer()
@@ -57,7 +58,20 @@ for(const model of tables) {
           u+=(ex*yy-ey*yx)/determinant
           v+=(ey*xx-ex*xy)/determinant
         }
-        top.push([4*j,blend,clamp(u)*469,clamp(v)*468, Math.max(-55,Math.min(17,light-230))])
+        // The Florida source has a cool, hard-edged outdoor shadow. Do not
+        // bake this shadow into the ceramic finish or transfer it to other tops.
+        // Match the diffuse part of the same slab, retaining subtle local detail.
+        if (!lisbon) {
+          const shade = clamp((231-light)/28)
+          const diffuse = [235,231,228]
+          for (let c=0;c<3;c++) {
+            const balanced = rgb[i+c] + shade*[35,34,25][c]
+            const tone = diffuse[c] + Math.max(-8,Math.min(8,balanced-diffuse[c]))*.55
+            base[4*j+c] = byte(tone*blend + rgb[i+c]*(1-blend))
+          }
+        }
+        const lighting = lisbon ? Math.max(-55,Math.min(17,light-230)) : (base[4*j+1]-231)*.55
+        top.push([4*j,blend,clamp(u)*469,clamp(v)*468,lighting])
       } else frame.push([4*j,x,y,light])
     } else {
       let shadow=clamp((251-light)/246)

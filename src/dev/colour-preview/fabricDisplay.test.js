@@ -1,3 +1,4 @@
+import { studioPhotos } from '../../data/studioPhotos.generated'
 import { it, expect } from 'vitest'
 import sharp from 'sharp'
 import { sampleRGB } from './fabricDisplay'
@@ -17,7 +18,7 @@ it.each(colourConfigurations)('preserves the original silhouette and resolution 
     }
     return
   }
-  const base = sharp('public/product-images/studio/base-' + model.key + '.webp')
+  const base = sharp('public/product-images/studio/' + (studioPhotos[model.original] || 'base-' + model.key) + '.webp')
   const {width,height} = await base.metadata()
   const alpha = file => file.extractChannel('alpha').raw().toBuffer()
   const shape = await alpha(base)
@@ -56,5 +57,28 @@ it('keeps the Sicily base unchanged and reproduces the relative brightness of th
       expect(Math.abs(panel[c]-target[c]),colour.name).toBeLessThan(20)
       expect(Math.abs(panel[c]-panel[1]-(target[c]-target[1]))).toBeLessThan(3)
     }
+  }
+})
+
+it('keeps Berlin upholstery near each sample and leaves the white legs unchanged', async () => {
+  const view = colourConfigurations.find(item => item.key === 'berlin-armchair')
+  const raw = file => sharp('public' + file).ensureAlpha().raw().toBuffer({resolveWithObject:true})
+  const base = await raw('/product-images/studio/' + studioPhotos[view.original] + '.webp')
+  for (const colour of view.colours) {
+    const {data,info} = await raw(colour.image)
+    const sum = [0,0,0]
+    let n=0
+    for (let y=0;y<info.height;y+=4) for (let x=0;x<info.width;x+=4) {
+      const i = (y*info.width + x)*4
+      if (base.data[i+3] < 250) continue
+      if (y < info.height*.58) {
+        for (let c=0;c<3;c++) sum[c] += data[i+c]
+        n++
+      }
+      if (y > info.height*.74)
+        for (let c=0;c<3;c++) expect(Math.abs(data[i+c]-base.data[i+c])).toBeLessThan(12)
+    }
+    expect(n).toBeGreaterThan(1000)
+    sum.forEach((v,c) => expect(Math.abs(v/n - sampleRGB[colour.name][c])).toBeLessThan(10))
   }
 })

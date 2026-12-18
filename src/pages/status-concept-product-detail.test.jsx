@@ -28,7 +28,7 @@ it.each(loungeSets)('opens %s with its own cover, gallery, copy and proposal', (
   expect(screen.getByRole('heading', { name, level: 1 })).toBeTruthy()
   expect(screen.getByText(en)).toBeTruthy()
   const photos = document.querySelectorAll('.rd-mobile-gallery-track img')
-  expect(Array.from(photos, photo => photo.getAttribute('src'))).toEqual([approvedWhitePhoto(id), ...images])
+  expect(Array.from(photos, photo => photo.getAttribute('src'))).toEqual(id === 'luanda' || id === 'luanda-2' ? [...images, approvedWhitePhoto(id)] : [approvedWhitePhoto(id), ...images])
   const link = document.querySelector('.statvs-product-actions a')
   expect(new URL(link.href).searchParams.get('product')).toContain(name)
 })
@@ -92,7 +92,7 @@ describe('Berlin reference galleries and legacy links', () => {
   it('preserves direct links to the original Berlin armchair view', async () => {
     renderProduct('berlin?view=2&fabric=10040')
     const gallery = await screen.findByRole('region', { name: 'Product gallery' })
-    expect(gallery.querySelector('.rd-desktop-main-image img').getAttribute('src')).toContain('/berlin-catalogue/armchair-studio.webp')
+    expect(gallery.querySelector('.rd-desktop-main-image img').getAttribute('src')).toContain('/studio/berlin-armchair-nature-grey.webp')
   })
 
   it.each([...retiredBerlinProductIds])('redirects retired product %s to its collection', async (id) => {

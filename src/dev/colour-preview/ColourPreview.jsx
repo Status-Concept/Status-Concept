@@ -1,3 +1,4 @@
+import ExpandablePhoto from '../../components/ExpandablePhoto'
 import { useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import Layout from '../../components/Layout'
@@ -21,11 +22,13 @@ function Configurator({ model, pt }) {
   const imageName = model.key === model.model ? model.name : `${model.name} · ${pt ? model.ptLabel : model.label}`
   const productId = Object.entries(localColourPages).find(([, page]) => page.key === model.key)?.[0]
   return <section className="colour-studio-layout" aria-labelledby="colour-model-name">
-    <div className="colour-studio-picture" aria-busy={loading}>
-      <FabricImage view={{ model, colour: selected }} src={selected?.image || model.original} alt={`${imageName} — ${name}`}
-        onLoad={() => setLoading(false)} onError={() => { setSelected(null); setFailed(true); setLoading(false) }} />
-      {loading && <span className="colour-studio-loading" role="status">{pt ? 'A carregar…' : 'Loading…'}</span>}
-    </div>
+    <ExpandablePhoto pt={pt} label={imageName + ' · ' + name} fullImage={<FabricImage view={{ model, colour: selected }} src={selected?.image || model.original} alt={imageName} />}>
+      <div className="colour-studio-picture" aria-busy={loading}>
+        <FabricImage view={{ model, colour: selected }} src={selected?.image || model.original} alt={`${imageName} — ${name}`}
+          onLoad={() => setLoading(false)} onError={() => { setSelected(null); setFailed(true); setLoading(false) }} />
+        {loading && <span className="colour-studio-loading" role="status">{pt ? 'A carregar…' : 'Loading…'}</span>}
+      </div>
+    </ExpandablePhoto>
     <div className="colour-studio-options">
       <p className="sl">{pt ? 'Estofos' : 'Upholstery'}</p>
       <h1 id="colour-model-name" className="ff">{model.name}</h1>

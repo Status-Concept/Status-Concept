@@ -21,7 +21,7 @@ it('restores guest variants and existing favourites before requesting a quotatio
   const renderAt = path => render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
   renderAt('/en/product/berlin-modular-sofa?fabric=3758')
   const save = () => fireEvent.click(screen.getByRole('button', { name: 'Save to My Terrace' }))
-  expect(await screen.findByText(/Fabric sample only/, {}, { timeout: 5000 })).toBeTruthy()
+  expect(await screen.findByText(/Colours are approximate/, {}, { timeout: 5000 })).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'White' }))
   save()
   fireEvent.click(await screen.findByRole('button', { name: 'Nature Grey' }))

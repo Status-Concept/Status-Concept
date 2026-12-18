@@ -3,7 +3,6 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { MemoryRouter } from 'react-router-dom'
 import sharp from 'sharp'
 import App from '../../App'
-import { approvedWhitePhoto } from '../../data/approvedWhitePhotos'
 import { publicSearchProducts } from '../../data/productCatalog'
 import { getColourTarget, getLocalColourProduct, localColourPages, productColourViews } from './targets'
 import { colourConfigurations, getFabricView } from './variants'
@@ -148,11 +147,10 @@ it.each(Object.entries(productColourViews))('switches every prepared fabric on e
   const photo = await open(id)
   const track = document.querySelector('.rd-mobile-gallery-track')
   for (const [index, key] of keys.entries()) {
-    const offset = approvedWhitePhoto(id) && src(track.children[0].querySelector('img')) === approvedWhitePhoto(id) ? 1 : 0
-    if (track.children.length > 1) press(`View image ${index + 1 + offset}`)
+    if (track.children.length > 1) press(`View image ${index + 1}`)
     else expect(index).toBe(0)
     const model = colourConfigurations.find(item => item.key === key)
-    if (model.model === 'berlin' || key === 'luanda-armchair') {
+    if (model.sampleOnly) {
       const original = src(photo)
       expect(original).toContain(key === 'luanda-armchair' ? '/catalogue-photos/luanda-chair-' : '/berlin-catalogue/')
       for (const colour of model.colours) {

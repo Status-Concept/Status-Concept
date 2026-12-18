@@ -8,7 +8,6 @@ const coverCodes = {
   "aruba-s-lounge": "L04",
   "bella-reclining-sofa-set": "L05",
   "bella-reclining-sofa-set-dining-set": "L06",
-  "berlin": "L07",
   "cairo-sofa-set": "L09",
   "dakkar": "L10",
   "dijon": "L11",

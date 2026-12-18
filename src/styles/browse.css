@@ -1,3 +1,4 @@
+.statvs-content .expand-photo {display:block;width:100%;padding:0;border:none;background:#fff;cursor:zoom-in;min-width:0}
 /* Catalogue controls and shared photo viewer */
 .photo-viewer[open] {
   --edge:clamp(16px,4vw,70px);
@@ -8,10 +9,15 @@
 }
 .photo-viewer::backdrop {background:#17181177}
 .viewer-photo {
-  display:grid; place-items:center; min-height:0; touch-action:pan-y pinch-zoom;
-  user-select:none; cursor:grab;
+  display:grid; place-items:center; min-height:0; touch-action:none; overflow:hidden; min-width:0;
+  user-select:none; cursor:zoom-in;
 }
-.viewer-photo:active {cursor:grabbing}
+.viewer-photo[data-zoomed=true] {cursor:grab}
+.viewer-photo[data-zoomed=true]:active {cursor:grabbing}
+.viewer-plane {position:absolute;inset:0;transform-origin:center}
+.viewer-zoom {display:flex;align-items:center;gap:4px;position:absolute;top:20px;left:var(--edge);z-index:2}
+.photo-viewer .viewer-zoom button.viewer-reset {font:500 14px/1 var(--font-body);font-variant-numeric:tabular-nums;width:58px;border-radius:22px}
+.viewer-zoom button:disabled {opacity:.45;cursor:default}
 .viewer-photo img {width:100%;height:100%;min-height:0;object-fit:contain;position:absolute;inset:0}
 .viewer-photo {position:relative}
 .photo-viewer button:not(.terrace-heart), .quick-look {
@@ -48,7 +54,6 @@
 }
 @media (prefers-reduced-motion:no-preference) {
   .photo-viewer[open],.viewer-photo img {transition:opacity .2s ease-out}
-  .viewer-photo:not(:active) {transition:translate .22s ease-out}
   .quick-look,.terrace-heart,.viewer-footer button,.viewer-link {
     transition:opacity .18s ease,scale .15s ease-out, background-color .18s, border-color .2s;
   }
