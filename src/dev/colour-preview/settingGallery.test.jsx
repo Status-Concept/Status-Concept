@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest'
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import sharp from 'sharp'
 import App from '../../App'
@@ -41,31 +41,32 @@ it.each(Object.keys(localColourPages))('keeps the %s setting separate from all s
   const source = `/product-images/hero-minimal/${id}.webp`
   expect(product.settingImage).toBe(source)
   expect(product.images).toEqual([product.img, source])
-  const photo = await open(id)
-  const studio = src(photo)
+  await open(id)
+  const photo = () => document.querySelector('.rd-desktop-main-image img')
+  const studio = src(photo())
   const mobile = document.querySelector('.rd-mobile-gallery-track')
   const samples = within(screen.getByRole('group', { name: 'Fabric colour' })).getAllByRole('button')
   for (const sample of samples) {
     pressPhoto(source)
-    expect(src(photo)).toBe(source)
-    expect(photo.style.filter).toBe('')
+    await waitFor(() => expect(src(photo())).toBe(source))
+    expect(photo().style.filter).toBe('')
     expect([...mobile.querySelectorAll('img')].some(item => src(item) === source)).toBe(true)
     fireEvent.click(sample)
     expect(sample.getAttribute('aria-pressed')).toBe('true')
     const colour = getFabricView(getColourTarget(id), sample.textContent).colour
-    expect(src(photo)).toBe(colour.image)
-    expect(photo.style.filter).toBe('')
-    expect(src(photo)).toContain('/product-images/studio/')
+    await waitFor(() => expect(src(photo())).toBe(colour.image))
+    expect(photo().style.filter).toBe('')
+    expect(src(photo())).toContain('/product-images/studio/')
     expect(src(mobile.children[0].querySelector('img'))).toBe(colour.image)
     expect(decodeURIComponent(screen.getByRole('link', { name: 'WhatsApp us' }).href)).toContain(colour.name.replace('Lead Chine','Lead Chiné'))
     pressPhoto(source)
-    expect(src(photo)).toBe(source)
+    await waitFor(() => expect(src(photo())).toBe(source))
     expect(screen.getByText(/setting shows the original/)).toBeTruthy()
     press('Open full-size image')
     expect(src(within(screen.getByRole('dialog')).getByRole('img'))).toBe(source)
     press('Close')
     press('Original')
-    expect(src(photo)).toBe(studio)
+    await waitFor(() => expect(src(photo())).toBe(studio))
   }
 }, 12000)
 
