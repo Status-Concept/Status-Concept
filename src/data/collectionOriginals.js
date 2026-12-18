@@ -40,7 +40,10 @@ const studioPieces = records.map(([id, name, ptName, type, fabric, count, en, pt
     id, name, ptName, collection, collectionName, category,
     categoryLabel: { lounge: 'Lounge', tables: 'Coffee & Side Tables', sunlounger: 'Sun Loungers' }[category],
     productType: [type], subcategories: category === 'lounge' ? ['upholstered'] : [],
-    photographedFabric: fabric, photosByFabric, copy: [en, pt], images, img: images[0],
+    photographedFabric: fabric, photosByFabric,
+    // These fabric sets show different camera angles and ottoman positions.
+    keepViewOnFabricChange: id === 'antigua-sofa-pair',
+    copy: [en, pt], images, img: images[0],
     curatedImages: true, originalPhotos: true, fit: 'contain',
   }
 })

@@ -86,7 +86,8 @@ export const dunaProduct = {
   id: 'duna', name: 'Duna', category: 'lounge', collection: 'Duna', standalone: true,
   img: '/product-images/catalogue-white/duna.webp',
   images: ['/product-images/catalogue-white/duna.webp'],
-  heroPoster: '/videos/duna-collection-hero-20261105-poster.jpg',
+  heroVideoPoster: '/videos/duna-collection-hero-20261105-poster.jpg',
+  curatedImages: true, fit: 'contain',
   heroVideo: '/videos/duna-collection-hero-20261105.mp4',
 }
 

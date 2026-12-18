@@ -1,6 +1,6 @@
 const defaultFields = ['frame', 'rope', 'cushion']
 
-export default function ChairFinishes({ fields = defaultFields, options, selected, pt, onChange }) {
+export default function ChairFinishes({ fields = defaultFields, options, selected, photographed = selected, pt, onChange }) {
   const labels = pt
     ? { frame: 'Estrutura', rope: 'Corda', cushion: 'Almofada', armrests: 'Braços', end: 'Módulo' }
     : { frame: 'Frame', rope: 'Rope', cushion: 'Cushion', armrests: 'Armrests', end: 'End' }
@@ -25,6 +25,6 @@ export default function ChairFinishes({ fields = defaultFields, options, selecte
         </select>
       </label>
     })}
-    <span className="photographed-finish" role="status">{selected.captions[pt ? 1 : 0]}</span>
+    <span className="photographed-finish" role="status">{photographed.captions[pt ? 1 : 0]}</span>
   </div>
 }

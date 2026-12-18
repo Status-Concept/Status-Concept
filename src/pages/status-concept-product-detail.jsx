@@ -39,6 +39,13 @@ import { finishLibrary } from '../data/fabrics';
 
 const ProductColourPicker = lazy(() => import('../dev/colour-preview/ProductColourPicker'));
 
+// These are exact existing catalogue cards of the named Glatz model, not
+// evidence of the finish of a particular frame or fabric selection.
+const glatzProductCovers = new Set([
+  'glatz-sombrano-s-plus', 'glatz-alu-smart', 'glatz-alu-twist',
+  'glatz-castello-pro', 'glatz-palazzo-noblesse',
+]);
+
 const displayDimension = (value) => /^(todo:|see source sheet)/i.test(String(value || '').trim())
   ? 'Available on request'
   : value;
@@ -224,17 +231,48 @@ const PRODUCT_DETAIL = () => {
   } : baseProduct;
   const pt = currentLang === 'pt';
   // A finish may have a different number of original camera angles.
-  const photographedFabric = product.photosByFabric?.[requestedFabric] ? requestedFabric : product.photographedFabric;
+  const selectedFabric = product.photosByFabric?.[requestedFabric] ? requestedFabric : product.photographedFabric;
+  const separateFabricPhotos = params.get('fabric-photos') === '1';
+  const keepFabricView = product.keepViewOnFabricChange && !separateFabricPhotos;
+  const photographedFabric = keepFabricView ? product.photographedFabric : selectedFabric;
+  const unmatchedFabricView = keepFabricView && selectedFabric !== photographedFabric;
   const photographedFrame = Object.hasOwn(product.photosByFrame || {}, requestedFrame) ? requestedFrame : product.photographedFrame;
   const requestedFinish = params.get('finish');
   const finish = product.finishes?.find(item => item.key === requestedFinish) || product.finishes?.[0];
+  const referenceFinish = id === 'lisbon-dining-armchair' && requestedFinish
+    ? product.finishes?.find(item => item.key === params.get('finish-reference')) : null;
+  const photographedFinish = referenceFinish || finish;
   const table = tableChoice(id, params);
-  const gallery = table ? [table.image] : finish?.images || product.photosByFrame?.[photographedFrame] || product.photosByFabric?.[photographedFabric] || product.images;
+  const isLisbonTable = table?.model.key === 'lisbon';
+  const alternateTableView = isLisbonTable && !table.original && params.get('variant-photo') === '1';
+  const stableTablePhoto = isLisbonTable && !alternateTableView ? approvedWhitePhoto(id) : undefined;
+  const gallery = table ? [stableTablePhoto || table.image] : photographedFinish?.images || product.photosByFrame?.[photographedFrame] || product.photosByFabric?.[photographedFabric] || product.images;
   const switchFinish = (key, value) => {
     const query = new URLSearchParams(location.search);
     if (value === query.get(key)) return;
     query.set(key, value);
-    setActiveImg(0);
+    if (key === 'finish' && id === 'lisbon-dining-armchair') {
+      query.delete('finish-reference');
+      const from = photographedFinish?.key;
+      const pair = from === 'white-brown-taupe' && value === 'white-brown-white';
+      const reverse = from === 'white-brown-white' && value === 'white-brown-taupe';
+      if ((pair && safeActiveImg === 1) || (reverse && safeActiveImg === 0)) {
+        setActiveImg(pair ? 0 : 1); // both are the verified rear three-quarter view
+      } else if (pair || reverse) {
+        query.set('finish-reference', from);
+        // These two finishes have no equivalent view for the current angle.
+      } else {
+        setActiveImg(0);
+      }
+    } else if (key === 'finish-reference') {
+      query.delete('finish-reference');
+      setActiveImg(0);
+    } else if (key === 'fabric' && product.keepViewOnFabricChange) {
+      query.delete('fabric-photos');
+      if (separateFabricPhotos) setActiveImg(0);
+    } else {
+      setActiveImg(0);
+    }
     navigate({ search: '?' + query }, { replace: true });
     if (window.innerWidth > 760 && window.innerWidth <= 1100 && (!table || mainPhoto.current?.getBoundingClientRect().bottom < 145)) {
       mainPhoto.current?.scrollIntoView?.({ block: 'start', behavior: 'instant' });
@@ -244,8 +282,9 @@ const PRODUCT_DETAIL = () => {
     .filter(image => !settingFailed || image !== product.settingImage);
   const usesDefaultPhotos = !selectedPart && !table && requestedView === null
     && !requestedFinish && !requestedFrame && !requestedFabric;
-  const whiteCover = approvedWhitePhoto(id) || (demoGlatzProductDetails[id] && productThumbnail({ id }));
-  const approvedMain = usesDefaultPhotos ? whiteCover : undefined;
+  const approvedMain = usesDefaultPhotos
+    ? approvedWhitePhoto(id) || (glatzProductCovers.has(id) && !requestedSize ? '/product-images/cards-white-v1/' + id + '.webp' : undefined)
+    : undefined;
   const approvedExtra = usesDefaultPhotos ? approvedExtraPhoto(id) : undefined;
   const originals = [...new Set([approvedMain, ...currentGallery, approvedExtra].filter(Boolean))];
   const studioPosition = index => Math.max(0, currentGallery.indexOf(originals[index]));
@@ -309,7 +348,7 @@ const PRODUCT_DETAIL = () => {
   const selection = terraceItem({
     product, name: displayName, image: piece?.img || finish?.images[0] || images[inSetting ? 0 : safeActiveImg], top: table?.top.code, configuration, finish: finish?.key, part: selectedPart,
     view: productColourViews[id] ? (id === 'berlin-modular-sofa' && studioIndex ? 1 : studioIndex) : 0,
-    colour: photographedFabric ? { name: photographedFabric } : previewColour || views[0].colour, frame: table?.frame.name || photographedFrame || (productColourViews[id] && frameFinish), size: selectedSize
+    colour: selectedFabric ? { name: selectedFabric } : previewColour || views[0].colour, frame: table?.frame.name || photographedFrame || (productColourViews[id] && frameFinish), size: selectedSize
   });
   const saved = isFavorite(selection.id);
   const enquiryName = selectionLine(selection, pt);
@@ -441,17 +480,6 @@ const PRODUCT_DETAIL = () => {
 
   return (
     <Layout>
-      {product.heroVideo && (
-        <section className="prod-banner collection-hero-banner" style={{ height: "auto", aspectRatio: "16 / 9" }}>
-          {window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? (
-            <img src={product.img} alt={product.name} />
-          ) : (
-            <video autoPlay muted loop playsInline preload="metadata" poster={product.heroPoster || product.img} aria-hidden="true">
-              <source src={product.heroVideo} type="video/mp4" />
-            </video>
-          )}
-        </section>
-      )}
       {kitchenHero && (
         <section className="rd-kitchen-hero" aria-label={`${product.collection} complete outdoor kitchen`}>
           <img src={kitchenHero} alt={`${product.collection} modular outdoor kitchen, fully assembled`} />
@@ -525,6 +553,14 @@ const PRODUCT_DETAIL = () => {
           {!product.standalone && !pieces.length && <span className="rd-kicker fs" data-no-translate>{currentLang === "pt" ? `Linha ${product.collection}` : `${product.collection} Collection`}</span>}
           <h1 className="rd-title ff" data-no-translate style={{ color: "var(--text-dark)", fontSize: "clamp(32px, 4vw, 48px)", fontWeight: 400 }}>{displayName}</h1>
           {table && <TableFinishes choice={table} pt={pt} onChange={switchFinish} />}
+          {isLisbonTable && !table.original && !alternateTableView && <div className="finish-feedback" data-no-translate>
+            <p>{pt
+              ? 'A fotografia continua a mostrar Permateak com cerâmica branca. O acabamento escolhido entra no pedido.'
+              : 'The photo still shows Permateak with white ceramic. Your selected finish is used in the enquiry.'}</p>
+            <button type="button" className="finish-action" onClick={() => switchFinish('variant-photo','1')}>
+              {pt ? 'Ver simulação de acabamento' : 'View the finish simulation'}
+            </button>
+          </div>}
           {pieces.length > 0 && <nav className="piece-picker" data-no-translate aria-label={pt ? 'Peças do conjunto' : 'Set components'}>
             {pieces.map(item => <LocalizedLink key={item.part} to={item.route} aria-current={piece === item ? 'page' : undefined}>
               {item.part === 'chair' ? (pt ? 'Cadeira' : 'Chair') : (pt ? 'Mesa' : 'Table')}
@@ -533,19 +569,35 @@ const PRODUCT_DETAIL = () => {
           </nav>}
           {product.copy && <div className="catalogue-description" data-no-translate>
             <p>{product.copy[pt ? 1 : 0]}</p>
-            {finish && <ChairFinishes fields={product.finishFields} options={product.finishes} selected={finish} pt={pt} onChange={switchFinish} />}
+            {finish && <ChairFinishes fields={product.finishFields} options={product.finishes} selected={finish} photographed={photographedFinish} pt={pt} onChange={switchFinish} />}
+            {referenceFinish && <div className="finish-feedback" data-no-translate>
+              <p>{pt
+                ? 'Não há uma foto do acabamento escolhido neste ângulo. A imagem continua a mostrar a combinação anterior.'
+                : 'The selected finish is not photographed from this angle. This photo still shows the previous finish.'}</p>
+              <button className="finish-action" type="button" onClick={() => switchFinish('finish-reference','')}>
+                {pt ? 'Ver fotos do acabamento escolhido' : 'View photos of the selected finish'}
+              </button>
+            </div>}
             {product.photosByFrame && <FrameOptions pt={pt} names={Object.keys(product.photosByFrame)}
               selected={photographedFrame} photographed onChange={name => switchFinish('frame', name)} />}
             {product.photosByFabric && <div className="photographed-options">
               <div className="finish-heading"><strong>{pt ? 'Tecido' : 'Fabric'}</strong></div>
               <div className="fabric-choices" role="group" aria-label={pt ? 'Tecidos fotografados' : 'Photographed fabrics'}>
                 {finishLibrary.fabric.filter(f => product.photosByFabric[f.name]).map(({name, image}) => (
-                  <button key={name} type="button" aria-pressed={photographedFabric === name} onClick={() => switchFinish('fabric', fabricCode(name))}>
+                  <button key={name} type="button" aria-pressed={selectedFabric === name} onClick={() => switchFinish('fabric', fabricCode(name))}>
                     <span className="fabric-texture"><img src={image} alt="" /></span>
                     {name.replace('Lead Chine','Lead Chiné')}
                   </button>
                 ))}
               </div>
+            </div>}
+            {unmatchedFabricView && <div className="finish-feedback" data-no-translate>
+              <p>{pt
+                ? 'Não há uma fotografia deste tecido no mesmo ângulo e com a mesma disposição.'
+                : 'This fabric is not photographed from the same angle and with the same layout.'}</p>
+              <button className="finish-action" type="button" onClick={() => switchFinish('fabric-photos', '1')}>
+                {pt ? 'Ver fotografias deste tecido' : 'View photos of this fabric'}
+              </button>
             </div>}
             {photographedFabric && <span className="photographed-finish" role="status">
               {pt ? 'Tecido na fotografia' : 'Photographed fabric'} · {photographedFabric.replace('Lead Chine','Lead Chiné')} · {fabricCode(photographedFabric)}
@@ -625,6 +677,15 @@ const PRODUCT_DETAIL = () => {
           {availableTabs.length > 0 && <div className="rd-tab-panel">{renderTab()}</div>}
         </aside>
       </main>
+
+      {product.heroVideo && (
+        <details className="catalogue-product-film">
+          <summary>{pt ? 'Ver vídeo de ambiente' : 'Watch the lifestyle video'}</summary>
+          <video controls playsInline preload="none" poster={product.heroVideoPoster}>
+            <source src={product.heroVideo} type="video/mp4" />
+          </video>
+        </details>
+      )}
 
       <section className="rd-section alt" aria-labelledby="related-products-heading">
         <div className="rd-section-head">

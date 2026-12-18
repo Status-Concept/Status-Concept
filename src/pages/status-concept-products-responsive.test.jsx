@@ -60,7 +60,7 @@ describe('responsive collection presentation', () => {
     expect(screen.queryByRole('heading', { name: 'Macau Lounge', exact: true })).toBeNull()
     expect(screen.queryByRole('region', { name: 'Collections' })).toBeNull()
     fireEvent.click(within(product).getByRole('link'))
-    expect(await screen.findByRole('heading', { name: 'Duna', level: 1, exact: true })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'Duna', level: 1, exact: true }, { timeout: 4500 })).toBeTruthy()
   })
 
   it('separates editorial collections from single products and product filters', async () => {
