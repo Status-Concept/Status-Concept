@@ -1,3 +1,4 @@
+import { generateCatalogueOpaque } from './generate-catalogue-opaque.mjs'
 import { isWithdrawnSet } from '../src/data/productExclusions.js'
 import { cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
@@ -19,9 +20,10 @@ export function pagesAssets() {
       for (const entry of await readdir(source)) {
         if (entry === 'sales') continue
         if (entry !== archive) {
-          await cp(path.join(source, entry), path.join(dir, entry), { recursive: true, filter: src => !isWithdrawnSet({ src: path.basename(src) }) })
+          await cp(path.join(source, entry), path.join(dir, entry), { recursive: true, filter: src => path.basename(src) !== 'catalogue-opaque' && !isWithdrawnSet({ src: path.basename(src) }) })
         }
       }
+      await generateCatalogueOpaque(source, dir)
       const records = JSON.parse(await readFile(path.join(root, 'src/data/statusConceptPublicImages.json'), 'utf8'))
       const output = path.join(dir, archive)
       await mkdir(output, { recursive: true })

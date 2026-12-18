@@ -7,6 +7,7 @@
     "node": ">=20.19"
   },
   "scripts": {
+    "predev": "node scripts/generate-catalogue-opaque.mjs",
     "dev": "vite",
     "build": "vite build && node scripts/build-route-pages.mjs",
     "generate:demo-products": "node scripts/generate-demo-products.mjs",

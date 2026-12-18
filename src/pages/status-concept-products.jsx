@@ -152,7 +152,8 @@ export const refineProductResults = (products, { category, collection, subcatego
 // not replace them with a showroom placeholder.
 export const productHasImage = (product) => product.curatedImages || product.publishedCorrection || product.category === "kitchen" || product.category === "shade" || !noImageProducts.has(product.id);
 
-const cataloguePhoto = product => product.id === "sicily-modular-set" && !product.part
+const isSicilySetCard = product => product.id === "sicily-modular-set" && !product.part
+const cataloguePhoto = product => isSicilySetCard(product)
   ? sicilySetPhoto
   : productThumbnail(product);
 
@@ -689,7 +690,7 @@ const PRODUCTS_PAGE = () => {
                           style={{ position: "absolute", top: 12, right: 12 }}
                         />
                         {hasImage(product)
-                          ? <StudioImage src={thumbnail} srcSet={productSrcSet(thumbnail)} sizes={compactCollection ? "(max-width: 760px) 90vw, 50vw" : "(max-width: 760px) calc(100vw - 48px), (max-width: 1100px) 50vw, 33vw"} alt={(pt && product.ptName) || product.name} loading={index < 3 ? "eager" : "lazy"} fetchPriority={index < 3 ? "high" : "auto"} decoding="async" />
+                          ? <StudioImage src={thumbnail} srcSet={productSrcSet(thumbnail)} whiteCanvas={isSicilySetCard(product)} sizes={compactCollection ? "(max-width: 760px) 90vw, 50vw" : "(max-width: 760px) calc(100vw - 48px), (max-width: 1100px) 50vw, 33vw"} alt={(pt && product.ptName) || product.name} loading={index < 3 ? "eager" : "lazy"} fetchPriority={index < 3 ? "high" : "auto"} decoding="async" />
                           : <NoImagePlaceholder />}
                         {hasImage(product) && <button className="quick-look" type="button" aria-haspopup="dialog"
                           aria-label={(pt ? "Vista rápida: " : "Quick view: ") + titleOf(product)}
@@ -712,7 +713,7 @@ const PRODUCTS_PAGE = () => {
                   {displayedProducts.map((product) => (
                     <article key={product.id || product.name} className="rd-product-row studio-product product-white-card">
                       {hasImage(product)
-                        ? <StudioImage src={cataloguePhoto(product)} srcSet={productSrcSet(cataloguePhoto(product))} sizes="(max-width: 760px) calc(100vw - 48px), 220px" alt={(pt && product.ptName) || product.name} loading="lazy" decoding="async" />
+                        ? <StudioImage src={cataloguePhoto(product)} srcSet={productSrcSet(cataloguePhoto(product))} whiteCanvas={isSicilySetCard(product)} sizes="(max-width: 760px) calc(100vw - 48px), 220px" alt={(pt && product.ptName) || product.name} loading="lazy" decoding="async" />
                         : <NoImagePlaceholder list />}
                       <div>
                         <span className="rd-kicker fs">{product.parentId && !product.originalPhotos ? (pt ? "Imagem IA" : "AI view") : isDiningSet(product) ? (pt ? "Conjunto" : "Set") : productBrandLabel(product)}</span>
@@ -744,7 +745,7 @@ const PRODUCTS_PAGE = () => {
                 </LocalizedLink>
               </div>
             </>}>
-            <StudioImage key={preview.id} src={cataloguePhoto(preview)} alt={titleOf(preview)} />
+            <StudioImage key={preview.id} src={cataloguePhoto(preview)} whiteCanvas={isSicilySetCard(preview)} alt={titleOf(preview)} />
           </PhotoViewer>}
         </>
       )}

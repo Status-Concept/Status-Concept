@@ -33,21 +33,32 @@ it.each(loungeSets)('opens %s with its own cover, gallery, copy and proposal', (
   expect(new URL(link.href).searchParams.get('product')).toContain(name)
 })
 
-it('lists Duna and opens its product page with the supplied hero video', () => {
+it('shows Duna on white by default and offers the supplied lifestyle video separately', () => {
   expect(publicSearchProducts.find(product => product.id === 'duna')?.category).toBe('lounge')
   renderProduct('duna')
   expect(screen.getByRole('heading', { name: 'Duna', level: 1 })).toBeTruthy()
-  const video = document.querySelector('.collection-hero-banner video')
-  expect(video?.querySelector('source').getAttribute('src')).toBe('/videos/duna-collection-hero-20261105.mp4')
-  expect(document.querySelector('.rd-main-photo img')?.getAttribute('src')).toBe('/product-images/catalogue-white/duna.webp')
+  expect(document.querySelector('.rd-desktop-main-image img').getAttribute('src')).toBe('/product-images/catalogue-white/duna.webp')
+  const film = document.querySelector('.catalogue-product-film')
+  expect(film.open).toBe(false)
+  const video = film.querySelector('video')
+  expect(video.querySelector('source').getAttribute('src')).toBe('/videos/duna-collection-hero-20261105.mp4')
   expect(video.poster).toContain('/videos/duna-collection-hero-20261105-poster.jpg')
-  expect(video.muted && video.loop && video.autoplay).toBe(true)
+  expect(video.controls && !video.autoplay).toBe(true)
+})
+
+it.each(['glatz-sombrano-s-plus','glatz-alu-smart','glatz-alu-twist','glatz-castello-pro','glatz-palazzo-noblesse'])('keeps the approved model cover and its original Glatz scenes for %s', (id) => {
+  renderProduct(id)
+  const gallery = screen.getByRole('region', {name:'Product gallery'})
+  const selectedPhoto = () => gallery.querySelector('.rd-desktop-main-image img').getAttribute('src')
+  expect(selectedPhoto()).toBe('/product-images/cards-white-v1/' + id + '.webp')
+  fireEvent.click(within(gallery).getByRole('button',{name:'View image 2',exact:true}))
+  expect(selectedPhoto()).toContain('/product-images/glatz/')
 })
 
 it('opens Glatz on white and keeps the original outdoor view available', () => {
   renderProduct('glatz-alu-smart')
   const gallery = document.querySelectorAll('.rd-mobile-gallery-track img')
-  expect(gallery[0].getAttribute('srcset')).toContain('/studio/photo-glatz-alu-smart-1')
+  expect(gallery[0].getAttribute('src')).toBe('/product-images/cards-white-v1/glatz-alu-smart.webp')
   expect(gallery[1].getAttribute('src')).toBe('/product-images/glatz/alu-smart/01.webp')
 })
 
@@ -156,7 +167,7 @@ describe('product recommendation filters', () => {
   })
 })
 
-it('switches the Antigua pair between verified galleries and carries the finish into the quote', () => {
+it('keeps the Antigua camera view when selecting an unmatched fabric and offers its separate photographs', () => {
   renderProduct('antigua-sofa-pair')
   const gallery = screen.getByRole('region', {name:'Product gallery'})
   const selectedPhoto = () => gallery.querySelector('.rd-desktop-main-image img').getAttribute('src')
@@ -165,6 +176,12 @@ it('switches the Antigua pair between verified galleries and carries the finish 
   fireEvent.click(thumbs()[2])
   expect(selectedPhoto()).toContain('antigua-sofa-pair-3.webp')
   fireEvent.click(screen.getByRole('button',{name:'Nature Grey'}))
+  expect(screen.getByRole('button',{name:'Nature Grey'}).getAttribute('aria-pressed')).toBe('true')
+  expect(thumbs()).toHaveLength(3)
+  expect(selectedPhoto()).toContain('antigua-sofa-pair-3.webp')
+  expect(screen.getByText('This fabric is not photographed from the same angle and with the same layout.')).toBeTruthy()
+  expect(new URL(document.querySelector('.statvs-product-actions a').href).searchParams.get('product')).toContain('Nature Grey')
+  fireEvent.click(screen.getByRole('button',{name:'View photos of this fabric'}))
   expect(thumbs()).toHaveLength(2)
   expect(selectedPhoto()).toContain('antigua-sofa-pair-4.webp')
   expect(screen.getByRole('link',{name:/Explore bespoke finishes/}).getAttribute('href')).toContain('sample=Nature%20Grey')
@@ -172,6 +189,43 @@ it('switches the Antigua pair between verified galleries and carries the finish 
   expect(selectedPhoto()).toContain('antigua-sofa-pair-5.webp')
   fireEvent.click(screen.getByRole('button',{name:'Lead Chiné'}))
   expect(selectedPhoto()).toContain('antigua-sofa-pair-1.webp')
+})
+
+it('uses the intact Berlin Nature Grey original instead of a damaged transparent overlay', () => {
+  renderProduct('berlin-nature-grey-set')
+  const images = document.querySelectorAll('.rd-mobile-gallery-track img')
+  expect(images).toHaveLength(3)
+  for (const [index, img] of images.entries()) {
+    expect(img.getAttribute('src')).toBe('/product-images/collection-originals/berlin-nature-grey-set-' + (index + 1) + '.webp')
+    expect(img.getAttribute('srcset')).not.toContain('/studio/')
+    expect(img.hasAttribute('data-product-white-reference')).toBe(true)
+  }
+})
+
+it('keeps the angle for the two matched Lisbon chair finishes and exposes unmatched fronts separately', () => {
+  renderProduct('lisbon-dining-armchair')
+  const image = () => document.querySelector('.rd-desktop-main-image img').getAttribute('src')
+  const pick = name => fireEvent.change(screen.getByLabelText('Cushion'), {target:{value:name}})
+  expect(image()).toContain('white-brown-taupe-1.webp')
+  pick('White')
+  expect(image()).toContain('white-brown-taupe-1.webp')
+  fireEvent.click(screen.getByRole('button',{name:'View photos of the selected finish'}))
+  expect(image()).toContain('white-brown-white-1.webp')
+  pick('Taupe')
+  expect(image()).toContain('white-brown-taupe-2.webp')
+  pick('White')
+  expect(image()).toContain('white-brown-white-1.webp')
+})
+
+it('uses the four-leg Lisbon reference without moving the default camera when picking finishes', () => {
+  renderProduct('local-product-2c87b088d9e8')
+  const src = () => document.querySelector('.rd-desktop-main-image img').getAttribute('src')
+  expect(src()).toContain('/catalogue-white/lisbon-dining-table-white.webp')
+  fireEvent.click(screen.getByRole('button', {name:'Dark',exact:true}))
+  expect(src()).toContain('/catalogue-white/lisbon-dining-table-white.webp')
+  expect(new URL(document.querySelector('.statvs-product-actions a').href).searchParams.get('product')).toContain('Dark')
+  fireEvent.click(screen.getByRole('button', {name:'View the finish simulation'}))
+  expect(src()).toContain('/studio/table-lisbon-PW1-dark.webp')
 })
 
 it('keeps the photographed Tray frame and angles together in a bespoke request', () => {

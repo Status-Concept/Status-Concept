@@ -9,3 +9,22 @@ img[data-studio] {
 @media (max-width: 760px) {
   .rd-lightbox img[data-studio] { height: min(78dvh, 105vw); }
 }
+
+.statvs-content :is(.rd-product-media, .rd-main-photo, .viewer-photo):has(img[data-product-white-reference]),
+.statvs-content img[data-product-white-reference] {
+  background: #fff;
+  mix-blend-mode: normal;
+  object-fit: contain;
+}
+
+/* Only the catalogue's product-photo displays change; hero videos, editorial
+   settings and gallery images without a studio cut-out keep their own pixels. */
+[data-catalogue-images="white"] :is(.rd-product-media, .rd-main-photo, .rd-thumbs, .rd-product-row, .viewer-photo, .finish-preview, .rd-collection-choice-card):has(img[data-studio]),
+[data-catalogue-images="white"] :is(.rd-product-media, .rd-main-photo, .rd-thumbs, .rd-product-row, .viewer-photo, .finish-preview, .rd-collection-choice-card) img[data-studio] {
+  background: #fff !important;
+  mix-blend-mode: normal;
+}
+
+.catalogue-product-film { margin: 0 auto clamp(28px, 5vw, 72px); max-width: min(100% - 48px, 1000px); }
+.catalogue-product-film > summary { cursor: pointer; margin-bottom: 16px; }
+.catalogue-product-film > video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #fff; }

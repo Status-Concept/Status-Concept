@@ -1,3 +1,4 @@
+import { CatalogueWhitePhotos } from '../utils/catalogueWhitePhotos'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import Header from './Header'
@@ -11,6 +12,7 @@ export default function Layout({ children }) {
   const navigate = useNavigate()
   const pagePath = stripLangFromPath(location.pathname)
   const isHome = pagePath === '/'
+  const whiteProductPhotos = pagePath === '/products' || pagePath.startsWith('/product/')
   const contentRef = useRef(null)
   const query = new URLSearchParams(location.search)
   const catalogueView = pagePath === '/products'
@@ -55,7 +57,7 @@ export default function Layout({ children }) {
           </button>
         </div>
       )}
-      <div ref={contentRef} id="main" className="statvs-content" tabIndex={-1} style={{ scrollMarginTop: 'var(--header-h)' }}>{children}</div>
+      <div ref={contentRef} id="main" className="statvs-content" data-catalogue-images={whiteProductPhotos ? "white" : undefined} tabIndex={-1} style={{ scrollMarginTop: 'var(--header-h)' }}><CatalogueWhitePhotos.Provider value={whiteProductPhotos}>{children}</CatalogueWhitePhotos.Provider></div>
       <Footer />
     </div>
   )

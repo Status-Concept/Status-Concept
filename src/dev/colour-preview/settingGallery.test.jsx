@@ -171,8 +171,10 @@ it.each(Object.entries(productColourViews))('switches every prepared fabric on e
       fireEvent.click(buttons.getByRole('button', { name: colour.name }))
       expect(src(photo)).toBe(colour.image)
       expect(photo.style.filter).toBe('')
-      expect(photo.getAttribute('srcset')).toContain(colour.image)
-      expect(track.children[index].querySelector('img').getAttribute('srcset')).toContain('-w800.webp')
+      const opaqueImage = colour.image.replace('/product-images/studio/', '/product-images/catalogue-opaque/')
+      expect(photo.getAttribute('srcset')).toContain(opaqueImage)
+      expect(track.children[index].querySelector('img').getAttribute('srcset'))
+        .toContain(opaqueImage.replace('.webp', '-w800.webp'))
       expect(src(track.children[index].querySelector('img'))).toBe(colour.image)
     }
     press('Original')
