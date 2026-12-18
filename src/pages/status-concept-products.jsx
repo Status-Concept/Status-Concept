@@ -712,7 +712,7 @@ const PRODUCTS_PAGE = () => {
                       <div>
                         <span className="rd-kicker fs">{product.parentId && !product.originalPhotos ? (pt ? "Imagem IA" : "AI view") : isDiningSet(product) ? (pt ? "Conjunto" : "Set") : productBrandLabel(product)}</span>
                         <h3 className="ff"><LocalizedLink className="rd-card-link" data-no-translate to={productRoute(product)} state={{ product }}>{pt && product.ptName ? product.ptName : product.name}</LocalizedLink></h3>
-                        {product.desc && <p className="rd-lede fs">{product.desc}</p>}
+                        {product.desc && <p className="rd-lede fs">{product.copy?.[pt ? 1 : 0] || product.desc}</p>}
                       </div>
                       <FavoriteButton
                         product={favPayload(product)}

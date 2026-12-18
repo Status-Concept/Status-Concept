@@ -1,3 +1,5 @@
+import { loungeSets } from './loungeSets'
+
 // Full-size WebPs preserve the pixels in the original STATVS catalogue files.
 // Related views share one product. Only photographed combinations are selectable.
 const photos = (slug, count = 1) => Array.from({ length: count }, (_, i) =>
@@ -18,6 +20,7 @@ const bali = [
 ]
 
 const records = [
+  ...loungeSets,
   ['local-product-3bc4a92b4f03', 'Reno Bar Table', 'Mesa alta Reno', photos('reno-bar-table', 2),
     'A slim rectangular top rests on two uprights joined by a flat base.',
     'Duas colunas unidas por uma base plana sustentam o tampo retangular fino.'],

@@ -114,6 +114,7 @@ export const selectedCatalogueProducts = [
   collection: p.collection, collectionName: p.collectionName,
   img: p.img, images: p.images,
   curatedImages: true, standalone: true, fit: 'contain',
+  ...cataloguePhotos.get(p.id),
 }))
 const selectedCatalogueById = new Map(selectedCatalogueProducts.map(p => [p.id, p]))
 export const selectedCatalogueProduct = id => selectedCatalogueById.get(id)

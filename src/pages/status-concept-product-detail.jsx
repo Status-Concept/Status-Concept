@@ -268,7 +268,10 @@ const PRODUCT_DETAIL = () => {
     navigate({ search: next.toString(), hash: location.hash }, { replace: true, state: location.state });
   };
   const chooseFabric = colour => {
+    // Selecting a finish drops the white cover from the gallery. Move to
+    // the corresponding studio slot in the same render to keep controls mounted.
     if (inSetting) setActiveImg(0);
+    else if (approvedMain && colour) setActiveImg(studioPosition(safeActiveImg));
     updatePreference('fabric', colour ? fabricCode(colour.name) : '');
     setPreviewError(false);
   };

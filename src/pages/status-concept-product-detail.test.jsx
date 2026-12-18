@@ -7,6 +7,7 @@ import { publicSearchProducts } from '../data/productCatalog'
 import { getProductFacets } from '../data/productTaxonomy'
 import { berlinProducts, retiredBerlinProductIds } from '../data/berlinCollection'
 import { approvedExtraPhoto, approvedWhitePhoto } from '../data/approvedWhitePhotos'
+import { loungeSets } from '../data/loungeSets'
 import ProductDetail from './status-concept-product-detail'
 
 const renderProduct = (id) => render(
@@ -21,6 +22,16 @@ const renderProduct = (id) => render(
 )
 
 afterEach(cleanup)
+
+it.each(loungeSets)('opens %s with its own cover, gallery, copy and proposal', (id, name, _pt, images, en) => {
+  renderProduct(id)
+  expect(screen.getByRole('heading', { name, level: 1 })).toBeTruthy()
+  expect(screen.getByText(en)).toBeTruthy()
+  const photos = document.querySelectorAll('.rd-mobile-gallery-track img')
+  expect(Array.from(photos, photo => photo.getAttribute('src'))).toEqual([approvedWhitePhoto(id), ...images])
+  const link = document.querySelector('.statvs-product-actions a')
+  expect(new URL(link.href).searchParams.get('product')).toContain(name)
+})
 
 it('lists Duna and opens its product page with the supplied hero video', () => {
   expect(publicSearchProducts.find(product => product.id === 'duna')?.category).toBe('lounge')

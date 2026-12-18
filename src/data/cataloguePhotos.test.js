@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
 import { catalogueAliases, catalogueRedirect } from './catalogueAliases'
+import { approvedWhitePhoto } from './approvedWhitePhotos'
 import { cataloguePhotos } from './cataloguePhotos'
 import { publicSearchProducts } from './productCatalog'
 import { fabricFor } from '../utils/terrace'
@@ -23,15 +24,16 @@ it('keeps one public product per listing and resolves old links to photographed 
   }
 })
 
-it('uses the original catalogue shots for both cards and galleries', () => {
+it('keeps the original galleries behind the approved catalogue covers', () => {
   const photos = []
   for (const [id, record] of cataloguePhotos) {
     const product = publicSearchProducts.find(p => p.id === id)
-    expect(productThumbnail(product)).toBe(record.images[0])
+    expect(productThumbnail(product)).toBe(approvedWhitePhoto(id) || record.images[0])
+    expect(product.images).toEqual(record.images)
     expect(product.originalPhotos).toBe(true)
     if (record.finishes) expect(record.finishes.flatMap(f => f.images)).toEqual(record.images)
     photos.push(...product.images)
   }
-  expect(photos).toHaveLength(33)
-  expect(new Set(photos).size).toBe(33)
+  expect(photos).toHaveLength(59)
+  expect(new Set(photos).size).toBe(59)
 })
