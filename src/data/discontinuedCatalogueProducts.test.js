@@ -8,8 +8,8 @@ it('restores only the Florida table and permanently excludes the withdrawn recta
   expect(new Set(routableProducts.map(({ id }) => id).filter(id => !active.has(id))))
     .toEqual(new Set([...discontinuedCatalogueProductIds, ...referenceOnlyIds]))
   expect(discontinuedCatalogueProductIds.size).toBe(46)
-  expect(publicSearchProducts).toHaveLength(106)
-  expect(active.size).toBe(106)
+  expect(publicSearchProducts).toHaveLength(136)
+  expect(active.size).toBe(136)
   for (const id of [
     'duna', 'antigua-lounge', 'antigua-xl-lounge', 'oxford-2', 'oxford-modular-sofa',
     'oxford', 'gibraltar', 'crete-lounger', 'local-product-d4a5fba0f1ba',

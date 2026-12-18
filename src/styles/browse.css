@@ -117,3 +117,15 @@
   .statvs-content .dining-types {margin-right:calc(-1 * var(--terrace-edge));padding-right:var(--terrace-edge)}
   .catalogue-results-layout .catalogue-bar {min-height:44px}
 }
+
+/* Approved product photos retain pure white and show the full furniture silhouette. */
+.statvs-content .rd-gallery-sticky .rd-main-photo:has(img[src*="/catalogue-white/"]),
+.statvs-content .rd-product-media:has(> img[src*="/catalogue-white/"]) {background:#fff}
+.statvs-content .rd-main-photo img[src*="/catalogue-white/"],
+.statvs-content .rd-product-media img[src*="/catalogue-white/"],
+.statvs-content img[src*="/catalogue-white/"] {object-fit:contain;mix-blend-mode:normal}
+
+.statvs-content .viewer-photo:has(img[src*="/catalogue-white/"]) {
+  mix-blend-mode: normal;
+  background: #fff;
+}

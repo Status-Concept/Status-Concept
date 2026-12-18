@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { MemoryRouter } from 'react-router-dom'
 import sharp from 'sharp'
 import App from '../../App'
+import { approvedWhitePhoto } from '../../data/approvedWhitePhotos'
 import { publicSearchProducts } from '../../data/productCatalog'
 import { getColourTarget, getLocalColourProduct, localColourPages, productColourViews } from './targets'
 import { colourConfigurations, getFabricView } from './variants'
@@ -29,6 +30,11 @@ const open = async (id, lang = 'en') => {
 }
 const press = name => fireEvent.click(screen.getByRole('button', { name, exact: true }))
 const src = node => node.getAttribute('src')
+const pressPhoto = photo => {
+  const button = [...document.querySelectorAll('.rd-thumbs button')].find(item => src(item.querySelector('img')) === photo)
+  expect(button, photo).toBeTruthy()
+  fireEvent.click(button)
+}
 
 it.each(Object.keys(localColourPages))('keeps the %s setting separate from all studio finishes', async id => {
   const product = getLocalColourProduct(id)
@@ -40,10 +46,10 @@ it.each(Object.keys(localColourPages))('keeps the %s setting separate from all s
   const mobile = document.querySelector('.rd-mobile-gallery-track')
   const samples = within(screen.getByRole('group', { name: 'Fabric colour' })).getAllByRole('button')
   for (const sample of samples) {
-    press('View image 2')
+    pressPhoto(source)
     expect(src(photo)).toBe(source)
     expect(photo.style.filter).toBe('')
-    expect(src(mobile.children[1].querySelector('img'))).toBe(source)
+    expect([...mobile.querySelectorAll('img')].some(item => src(item) === source)).toBe(true)
     fireEvent.click(sample)
     expect(sample.getAttribute('aria-pressed')).toBe('true')
     const colour = getFabricView(getColourTarget(id), sample.textContent).colour
@@ -52,7 +58,7 @@ it.each(Object.keys(localColourPages))('keeps the %s setting separate from all s
     expect(src(photo)).toContain('/product-images/studio/')
     expect(src(mobile.children[0].querySelector('img'))).toBe(colour.image)
     expect(decodeURIComponent(screen.getByRole('link', { name: 'WhatsApp us' }).href)).toContain(colour.name.replace('Lead Chine','Lead Chiné'))
-    press('View image 2')
+    pressPhoto(source)
     expect(src(photo)).toBe(source)
     expect(screen.getByText(/setting shows the original/)).toBeTruthy()
     press('Open full-size image')
@@ -141,7 +147,8 @@ it.each(Object.entries(productColourViews))('switches every prepared fabric on e
   const photo = await open(id)
   const track = document.querySelector('.rd-mobile-gallery-track')
   for (const [index, key] of keys.entries()) {
-    if (track.children.length > 1) press(`View image ${index + 1}`)
+    const offset = approvedWhitePhoto(id) && src(track.children[0].querySelector('img')) === approvedWhitePhoto(id) ? 1 : 0
+    if (track.children.length > 1) press(`View image ${index + 1 + offset}`)
     else expect(index).toBe(0)
     const model = colourConfigurations.find(item => item.key === key)
     if (model.model === 'berlin' || key === 'luanda-armchair') {

@@ -1,3 +1,4 @@
+import { approvedWhitePhoto, selectedCatalogueIds } from './approvedWhitePhotos'
 import { catalogueAliases } from './catalogueAliases'
 import { cataloguePhotos, distinctNames } from './cataloguePhotos'
 import { collectionOriginals, originalById } from './collectionOriginals'
@@ -88,6 +89,39 @@ export const dunaProduct = {
   heroVideo: '/videos/duna-collection-hero-20261105.mp4',
 }
 
+// Only the specifically reviewed public legacy models are reintroduced.
+const selectedCatalogueNames = {
+  'tahiti-2': 'Tahiti Lounge',
+  tahiti: 'Tahiti Sun Lounger',
+}
+const selectedCataloguePtNames = {
+  'tahiti-2': 'Conjunto lounge Tahiti',
+  tahiti: 'Espreguiçadeira Tahiti',
+}
+const originalPanamaPhoto = '/product-images/catalogue-white/P07-original.jpg'
+export const selectedCatalogueProducts = [
+  ...catalogProducts.filter(p => selectedCatalogueIds.has(p.id) && !discontinuedCatalogueProductIds.has(p.id) && !isRattanProduct(p)),
+  {
+    id: 'panama-sun-lounger', name: 'Panama Sun Lounger', ptName: 'Espreguicadeira Panama',
+    category: 'sunlounger', collection: 'panama', collectionName: 'Panama',
+    img: originalPanamaPhoto, images: [originalPanamaPhoto], fit: 'contain',
+  },
+].filter(isCanonical).map(p => ({
+  // Public product identity and photos only; the import's truncated copy,
+  // historical specifications and any commercial fields stay unpublished.
+  id: p.id, name: selectedCatalogueNames[p.id] || p.name, ptName: selectedCataloguePtNames[p.id] || p.ptName,
+  category: p.category, categoryLabel: p.categoryLabel,
+  collection: p.collection, collectionName: p.collectionName,
+  img: p.img, images: p.images,
+  curatedImages: true, standalone: true, fit: 'contain',
+}))
+const selectedCatalogueById = new Map(selectedCatalogueProducts.map(p => [p.id, p]))
+export const selectedCatalogueProduct = id => selectedCatalogueById.get(id)
+const withPrimaryPhoto = product => {
+  const img = approvedWhitePhoto(product.id)
+  return img ? { ...product, img } : product
+}
+
 export const routableProducts = [
   dunaProduct,
   ...demoProducts.filter((product) => !isRattanProduct(product) && !retiredBaliProductIds.has(product.id) && !baliProductById.has(product.id) && !retiredFloridaProductIds.has(product.id) && !floridaProductById.has(product.id) && !retiredBerlinProductIds.has(product.id) && !berlinProductById.has(product.id)).map(withCorrectionImage),
@@ -97,7 +131,8 @@ export const routableProducts = [
   ...berlinProducts,
   ...collectionOriginals,
   ...Object.keys(localColourPages).filter(id => !demoProducts.some(product => product.id === id) && !publishedCorrectionProducts.some(product => product.id === id)).map(getLocalColourProduct),
-].filter(isCanonical)
+  ...selectedCatalogueProducts.filter(p => !publishedCorrectionProducts.some(item => item.id === p.id)),
+].filter(isCanonical).map(withPrimaryPhoto)
 
 // A spare castor and a tabletop close-up are archive references. Keep old links working.
 export const referenceOnlyIds = new Set(['local-product-72fcff5f1b7f', 'local-product-ab6eb75f4a18'])

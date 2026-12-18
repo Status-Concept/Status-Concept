@@ -16,7 +16,8 @@ import { productCollectionLabel } from "../utils/productLabels";
 import { glatzProductDetails } from "../data/glatzProducts";
 import { kitchenProductDetails, kitchenCollectionHeroes } from "../data/kitchenProducts";
 import { demoProducts, demoProductIds } from "../data/demoProducts";
-import { dunaProduct, publishedCorrectionProducts, publicSearchProducts } from "../data/productCatalog";
+import { approvedExtraPhoto, approvedWhitePhoto, isApprovedWhitePhoto } from '../data/approvedWhitePhotos'
+import { dunaProduct, publishedCorrectionProducts, publicSearchProducts, selectedCatalogueProduct } from "../data/productCatalog";
 import { baliProductById, retiredBaliProductIds } from "../data/baliCollection";
 import { floridaProductById, retiredFloridaProductIds } from "../data/floridaCollection";
 import { berlinProductById, retiredBerlinProductIds } from "../data/berlinCollection";
@@ -117,7 +118,8 @@ const PRODUCT_DETAIL = () => {
     return () => window.removeEventListener('resize', alignSelectedImage);
   }, [id, selectedPart, activeImg]);
 
-  const demoCatalogProducts = demoProducts.filter((rawProduct) => rawProduct.category !== "kitchen" && rawProduct.category !== "shade");
+  const selectedCatalogItem = selectedCatalogueProduct(id);
+  const demoCatalogProducts = (selectedCatalogItem ? [...demoProducts, selectedCatalogItem] : demoProducts).filter((rawProduct) => rawProduct.category !== "kitchen" && rawProduct.category !== "shade");
   const demoKitchenProducts = demoProducts.filter((rawProduct) => rawProduct.category === "kitchen");
   const demoGlatzProducts = demoProducts.filter((rawProduct) => rawProduct.category === "shade");
   const catalogProductDetails = Object.fromEntries(demoCatalogProducts.map((rawProduct) => {
@@ -190,7 +192,7 @@ const PRODUCT_DETAIL = () => {
   const correction = curatedProduct || publishedCorrectionProducts.find((item) => item.id === id);
   const localColourProduct = getLocalColourProduct(id);
   const newProduct = id === dunaProduct.id ? dunaProduct : null;
-  if (!demoProductIds.has(id) && !correction && !localColourProduct && !newProduct) return <NotFound />;
+  if (!demoProductIds.has(id) && !correction && !localColourProduct && !newProduct && !selectedCatalogItem) return <NotFound />;
   const baseProduct = correction
     ? {
         ...(allProducts[id] || {}),
@@ -238,14 +240,20 @@ const PRODUCT_DETAIL = () => {
       mainPhoto.current?.scrollIntoView?.({ block: 'start', behavior: 'instant' });
     }
   };
-  const originals = limitPageImages(gallery?.length ? gallery : [product.image || sicilyCornerImg], product)
+  const currentGallery = limitPageImages(gallery?.length ? gallery : [product.image || sicilyCornerImg], product)
     .filter(image => !settingFailed || image !== product.settingImage);
+  const usesDefaultPhotos = !selectedPart && !table && requestedView === null
+    && !requestedFinish && !requestedFrame && !requestedFabric;
+  const approvedMain = usesDefaultPhotos ? approvedWhitePhoto(id) : undefined;
+  const approvedExtra = usesDefaultPhotos ? approvedExtraPhoto(id) : undefined;
+  const originals = [...new Set([approvedMain, ...currentGallery, approvedExtra].filter(Boolean))];
+  const studioPosition = index => Math.max(0, currentGallery.indexOf(originals[index]));
   const safeActiveImg = activeImg < originals.length ? activeImg : 0;
   const inSetting = Boolean(product.settingImage && originals[safeActiveImg] === product.settingImage);
   // Catalogue photographs take priority over older colour studies with different geometry.
-  const views = originals.map((_, index) => {
-    const view = getFabricView(getColourTarget(id, null, index), requestedFabric);
-    return product.photoFabrics || product.sampleOnly ? { ...view, referenceOnly: true } : view;
+  const views = originals.map((image, index) => {
+    const view = getFabricView(getColourTarget(id, null, studioPosition(index)), requestedFabric);
+    return isApprovedWhitePhoto(image) || product.photoFabrics || product.sampleOnly ? { ...view, referenceOnly: true } : view;
   });
   const { model: previewTarget, colour: previewColour } = views[inSetting ? 0 : safeActiveImg];
   const hasColourPreview = Boolean(previewTarget);
@@ -255,7 +263,7 @@ const PRODUCT_DETAIL = () => {
     const next = new URLSearchParams(location.search);
     if (value) next.set(key, value);
     else next.delete(key);
-    if (!inSetting && (safeActiveImg || selectedPart || next.has('view'))) next.set('view', String(safeActiveImg));
+    if (!inSetting && (safeActiveImg || selectedPart || next.has('view'))) next.set('view', String(studioPosition(safeActiveImg)));
     if (inSetting && key === 'fabric') next.delete('view');
     navigate({ search: next.toString(), hash: location.hash }, { replace: true, state: location.state });
   };
@@ -291,11 +299,11 @@ const PRODUCT_DETAIL = () => {
   // Carry the product (and a sensible interest) into the enquiry form.
   const INTEREST_BY_CATEGORY = { shade: "Shade Solutions", kitchen: "Outdoor Kitchens", lounge: "Outdoor Furniture", dining: "Outdoor Furniture", sunlounger: "Outdoor Furniture", decor: "Decor & Leisure", leisure: "Decor & Leisure" };
   const selectedSize = product.sizeOptions?.find((option) => option.sku === selectedSizeSku) || product.sizeOptions?.[0];
-  const studioIndex = inSetting ? 0 : safeActiveImg;
+  const studioIndex = inSetting ? 0 : studioPosition(safeActiveImg);
   const configuration = table ? ['Ceramic top · ' + table.top.name, 'Tampo cerâmico · ' + table.top.pt] : finish?.captions || product.captions?.[studioIndex] || (previewTarget ? [previewTarget.label, previewTarget.ptLabel] : null);
   const photoFabric = product.photoFabrics?.[studioIndex];
   const selection = terraceItem({
-    product, name: displayName, image: piece?.img || finish?.images[0] || images[studioIndex], top: table?.top.code, configuration, finish: finish?.key, part: selectedPart,
+    product, name: displayName, image: piece?.img || finish?.images[0] || images[inSetting ? 0 : safeActiveImg], top: table?.top.code, configuration, finish: finish?.key, part: selectedPart,
     view: productColourViews[id] ? (id === 'berlin-modular-sofa' && studioIndex ? 1 : studioIndex) : 0,
     colour: photographedFabric ? { name: photographedFabric } : previewColour || views[0].colour, frame: table?.frame.name || photographedFrame || (productColourViews[id] && frameFinish), size: selectedSize
   });
