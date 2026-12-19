@@ -68,7 +68,7 @@ it.each([
   expect(screen.queryByRole('button', { name: 'Dimensions', exact: true })).toBeNull()
   const image = screen.getByRole('button', { name: 'Open full-size image' }).querySelector('img')
   const original = image.getAttribute('src')
-  fireEvent.click(await screen.findByRole('button', { name: 'Lead Chine', exact: true }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Lead Chiné', exact: true }))
   await waitFor(() => expect(image.getAttribute('src')).toContain(`${key}-lead-chine-${key === 'gibraltar' ? 'v4' : 'v3'}.webp`))
   fireEvent.click(screen.getByRole('button', { name: 'Original', exact: true }))
   expect(image.getAttribute('src')).toBe(original)
@@ -110,7 +110,7 @@ it.each([
 ])('previews the source-catalogue configuration %s/%s without publishing a product route', async (model, key, name) => {
   await openPreview(`?model=${model}&configuration=${key}`)
   const original = screen.getByRole('img', { name: `${name} — Original` }).getAttribute('src')
-  fireEvent.click(screen.getByRole('button', { name: 'Lead Chine', exact: true }))
+  fireEvent.click(screen.getByRole('button', { name: 'Lead Chiné', exact: true }))
   expect(screen.getByRole('img', { name: `${name} — Lead Chine` }).getAttribute('src')).toContain(`${key}-lead-chine-v3.webp`)
   fireEvent.click(screen.getByRole('button', { name: 'Original', exact: true }))
   expect(screen.getByRole('img', { name: `${name} — Original` }).getAttribute('src')).toBe(original)
@@ -119,7 +119,7 @@ it.each([
 
 it('keeps the Sicily centre module instead of substituting a corner module on colour selection', async () => {
   render(<MemoryRouter initialEntries={['/en/product/sicily-modular-set?part=centre']}><App /></MemoryRouter>)
-  const button = await screen.findByRole('button', { name: 'Lead Chine', exact: true })
+  const button = await screen.findByRole('button', { name: 'Lead Chiné', exact: true })
   const image = screen.getByRole('button', { name: 'Open full-size image' }).querySelector('img')
   expect(image.getAttribute('src')).toContain('/sicily-centre.jpg')
   fireEvent.click(button)
@@ -132,7 +132,7 @@ it.each([
   ['luanda', 'luanda-lounge'], ['bali', 'bali-single'], ['bali-double-sun-lounger', 'bali-double'],
 ])('uses its own matching image for product %s', async (productId, prefix) => {
   render(<MemoryRouter initialEntries={[`/en/product/${productId}`]}><App /></MemoryRouter>)
-  fireEvent.click(await screen.findByRole('button', { name: 'Lead Chine', exact: true }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Lead Chiné', exact: true }))
   await waitFor(() => expect(screen.getByRole('button', { name: 'Open full-size image' }).querySelector('img').getAttribute('src')).toContain(`${prefix}-lead-chine${prefix === 'luanda-lounge' ? '-v3' : ''}.webp`))
 })
 

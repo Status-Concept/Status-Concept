@@ -11,7 +11,7 @@ it.each(Object.keys(localColourPages))('offers the approved %s configuration out
   vi.stubEnv('DEV', false)
   render(<MemoryRouter initialEntries={[`/en/product/${id}`]}><App /></MemoryRouter>)
   expect(await screen.findByRole('heading', { name: localColourPages[id].name, level: 1 }, { timeout: 5000 })).toBeTruthy()
-  fireEvent.click(await screen.findByRole('button', { name: 'Lead Chine', exact: true }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Lead Chiné', exact: true }))
   await waitFor(() => expect(screen.getByRole('button', { name: 'Open full-size image' }).querySelector('img').getAttribute('src')).toContain('-lead-chine-'))
   const frames = screen.getByRole('group', { name: 'Frame finish' })
   expect(frames.querySelectorAll('button')).toHaveLength(3)

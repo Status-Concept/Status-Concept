@@ -52,7 +52,7 @@ it.each(Object.keys(localColourPages))('keeps the %s setting separate from all s
     expect([...mobile.querySelectorAll('img')].some(item => src(item) === source)).toBe(true)
     fireEvent.click(sample)
     expect(sample.getAttribute('aria-pressed')).toBe('true')
-    const colour = getFabricView(getColourTarget(id), sample.textContent).colour
+    const colour = getFabricView(getColourTarget(id), sample.textContent.replace('Lead Chiné', 'Lead Chine')).colour
     await waitFor(() => expect(src(photo())).toBe(colour.image))
     expect(photo().style.filter).toBe('')
     expect(src(photo())).toContain('/product-images/studio/')
@@ -100,7 +100,7 @@ it('preserves the selected fabric and frame if the setting fails in Portuguese',
 it('ignores a failed hidden variant and keeps the selected module in the lightbox', async () => {
   const photo = await open('sicily-modular-set')
   press('View image 3')
-  press('Lead Chine')
+  press('Lead Chiné')
   fireEvent.error(document.querySelector('.rd-mobile-gallery-track img'))
   expect(src(photo)).toContain('sicily-ottoman-lead-chine')
   press('Open full-size image')
@@ -154,7 +154,7 @@ it.each(Object.entries(productColourViews))('switches every prepared fabric on e
       const original = src(photo)
       expect(original).toContain(key === 'luanda-armchair' ? '/catalogue-photos/luanda-chair-' : '/berlin-catalogue/')
       for (const colour of model.colours) {
-        press(colour.name)
+        press(colour.name.replace('Lead Chine', 'Lead Chiné'))
         expect(src(photo)).toBe(original)
         expect(photo.style.filter).toBe('')
         expect(src(track.children[index].querySelector('img'))).toBe(original)
@@ -166,7 +166,7 @@ it.each(Object.entries(productColourViews))('switches every prepared fabric on e
     expect(src(photo)).toBe(model.original)
     const buttons = within(screen.getByRole('group', { name: 'Fabric colour' }))
     for (const colour of model.colours) {
-      fireEvent.click(buttons.getByRole('button', { name: colour.name }))
+      fireEvent.click(buttons.getByRole('button', { name: colour.name.replace('Lead Chine', 'Lead Chiné') }))
       expect(src(photo)).toBe(colour.image)
       expect(photo.style.filter).toBe('')
       const opaqueImage = colour.image.replace('/product-images/studio/', '/product-images/catalogue-opaque/')

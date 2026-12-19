@@ -97,10 +97,10 @@ it.each([
   await screen.findByRole('heading', { name: 'Fabric & finish library', exact: true })
   fireEvent.change(screen.getByLabelText('Search finishes'), { target: { value: code } })
   expect(screen.getAllByRole('article')).toHaveLength(1)
-  fireEvent.click(screen.getByRole('button', { name: `View ${name}` }))
+  fireEvent.click(screen.getByRole('button', { name: `View ${name.replace('Lead Chine', 'Lead Chiné')}` }))
   const dialog = screen.getByRole('dialog')
   expect(within(dialog).getByText(`${range} · ${code}`)).toBeTruthy()
-  expect(within(dialog).getByRole('img', { name, exact: true }).getAttribute('src')).toBe(`/materials/sunbrella/${image}.webp`)
+  expect(within(dialog).getByRole('img', { name: name.replace('Lead Chine', 'Lead Chiné'), exact: true }).getAttribute('src')).toBe(`/materials/sunbrella/${image}.webp`)
   expect(within(dialog).getByRole('link', { name: 'Supplier reference' }).getAttribute('href')).toContain('sunbrella.dickson-constant.com/')
 })
 
