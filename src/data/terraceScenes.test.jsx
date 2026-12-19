@@ -25,7 +25,6 @@ it('shows the illustration last, labels it and keeps fabric previews on the stud
   expect(thumbs.at(-1).querySelector('img').getAttribute('src')).toContain('/product-images/terrace/athens')
   expect(screen.queryByText(/Digital illustration of a setting/)).toBeNull()
   fireEvent.click(thumbs.at(-1))
-  console.log('DIAG pressed', screen.getAllByRole('button', { name: /^View image \d+$/ }).map(b => b.getAttribute('aria-pressed')).join(','), '| status', [...document.querySelectorAll('[role=status]')].map(n => n.textContent.slice(0, 60)).join(' / '), '| lede', [...document.querySelectorAll('.rd-lede')].map(n => n.textContent.slice(0, 50)).join(' / '), '| h1', document.querySelector('h1')?.textContent)
   expect(await screen.findByText(/Digital illustration of a setting, made from the product photograph/, {}, { timeout: 3000 })).toBeTruthy()
   const main = () => screen.getByRole('button', { name: 'Open full-size image' }).querySelector('img')
   expect(main().getAttribute('src')).toContain('/product-images/terrace/athens')
