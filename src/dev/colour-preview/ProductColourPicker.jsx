@@ -58,7 +58,7 @@ export default function ProductColourPicker({ model, selected, onChange, pt, inS
             return <button type="button" key={colour.name} disabled={!colour.image}
               aria-pressed={selected?.name === colour.name} onClick={() => { close(); onChange(colour) }}>
               <img src={colour.swatch} alt="" />
-              <strong>{pt ? colour.name.replace('Lead Chine', 'Lead Chiné') : colour.name}</strong>
+              <strong>{colour.name.replace('Lead Chine', 'Lead Chiné')}</strong>
               <span>{[fabric?.supplier || fabric?.manufacturer, fabric?.range, fabric?.code].filter(Boolean).join(' · ')}</span>
             </button>
           })}

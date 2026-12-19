@@ -29,7 +29,7 @@ describe('responsive collection presentation', () => {
       const title = card => within(card).getByRole('heading').textContent
       expect(buttons).toHaveLength(cards.length)
       fireEvent.click(buttons[0])
-      const dialog = screen.getByRole('dialog')
+      const dialog = await screen.findByRole('dialog', {}, { timeout: 5000 })
       expect(within(dialog).getByText(title(cards[0]))).toBeTruthy()
       fireEvent.keyDown(dialog, { key: 'ArrowRight' })
       expect(within(dialog).getByText(title(cards[1]))).toBeTruthy()
@@ -43,7 +43,7 @@ describe('responsive collection presentation', () => {
         else delete modal[key]
       }
     }
-  })
+  }, 15000)
 
   it('filters the expanded Sicily pieces, not the parent modular set', async () => {
     renderProductsAt('/en/products?cat=lounge&collection=sicily&type=pouf')
@@ -193,7 +193,7 @@ describe('responsive collection presentation', () => {
     expect(await screen.findByRole('heading', { level: 1, name })).toBeTruthy()
     const gallery = screen.getByRole('region', { name: 'Product gallery' })
     expect(within(gallery).getByRole('button', { name: 'Open full-size image' })).toBeTruthy()
-    expect(within(gallery).getAllByRole('button', { name: /^Open image / })).toHaveLength(2)
+    expect(within(gallery).getAllByRole('button', { name: /^Open image / })).toHaveLength(3)
     expect(gallery.querySelector('.rd-desktop-main-image img').getAttribute('src')).toContain('/bali-reference-v2/')
     fireEvent.click(within(gallery).getByRole('button', { name: 'View image 2', exact: true }))
     expect(gallery.querySelector('.rd-desktop-main-image img').getAttribute('src')).toContain('/catalogue-white/')

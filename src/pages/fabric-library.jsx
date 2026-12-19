@@ -174,12 +174,12 @@ export default function FabricLibrary() {
             <div className="fabric-library-grid">
               {shown.map(f => <article key={f.name}>
                 <button type="button" className="fabric-library-sample" onClick={() => setSelected(f)}
-                  aria-label={f.image || f.example ? (pt ? 'Ver ' : 'View ') + f.name : undefined} aria-haspopup="dialog">
+                  aria-label={f.image || f.example ? (pt ? 'Ver ' : 'View ') + finishName(f.name) : undefined} aria-haspopup="dialog">
                   {f.sizes ? <>
-                      {f.sizes.map(size => <img key={size.mm} className="rope-size" src={size.image} srcSet={fabricSrcSet(size.image)} sizes="(max-width: 860px) 24vw, (max-width: 1120px) 15vw, 11vw" alt={f.name + ' ' + size.mm + ' mm'} decoding="async" width="340" height="480" />)}
+                      {f.sizes.map(size => <img key={size.mm} className="rope-size" src={size.image} srcSet={fabricSrcSet(size.image)} sizes="(max-width: 860px) 24vw, (max-width: 1120px) 15vw, 11vw" alt={finishName(f.name) + ' ' + size.mm + ' mm'} decoding="async" width="340" height="480" />)}
                       <span className="rope-size-labels" aria-hidden="true">{f.sizes.map(size => <span key={size.mm}>{size.mm} mm</span>)}</span>
                     </>
-                    : f.image ? <img src={f.image} srcSet={fabricSrcSet(f.image)} sizes="(max-width: 860px) 48vw, (max-width: 1120px) 30vw, 21vw" alt={f.name} decoding="async" width="600" height="600" />
+                    : f.image ? <img src={f.image} srcSet={fabricSrcSet(f.image)} sizes="(max-width: 860px) 48vw, (max-width: 1120px) 30vw, 21vw" alt={finishName(f.name)} decoding="async" width="600" height="600" />
                     : f.example ? <StudioImage className="material-object" src={f.example} srcSet={productSrcSet(f.example)} sizes="(max-width: 860px) 48vw, 23vw" alt="" />
                     : <span className="rope-reference">
                       <svg aria-hidden="true" viewBox="0 0 100 80" fill="none" stroke="currentColor" strokeWidth="1.2">
@@ -193,7 +193,7 @@ export default function FabricLibrary() {
                   <h2>{finishName(f.name)}</h2><span>{[f.supplier || f.manufacturer, f.code, f.sizes?.map(size => size.mm + ' mm').join(' / ')].filter(Boolean).join(' · ')}</span>
                 </div>
                 <button type="button" className="material-select" aria-pressed={choices[f.kind] === f.name} onClick={() => toggle(f)}
-                  aria-label={(choices[f.kind] === f.name ? (pt ? 'Selecionado' : 'Selected') : addLabel) + ' ' + f.name}>
+                  aria-label={(choices[f.kind] === f.name ? (pt ? 'Selecionado' : 'Selected') : addLabel) + ' ' + finishName(f.name)}>
                   {choices[f.kind] === f.name ? '✓ ' + (pt ? 'Selecionado' : 'Selected') : '+ ' + addLabel}
                 </button>
               </article>)}
@@ -227,7 +227,7 @@ export default function FabricLibrary() {
                     {f?.image ? <img src={f.image} srcSet={fabricSrcSet(f.image)} sizes="60px" width="44" height="44" alt=""/> : <span aria-hidden="true">{f ? '✓' : '+'}</span>}
                     <span>{labels[kind]}<strong>{f ? [finishName(f.name),f.code].filter(Boolean).join(' · ') : (pt ? 'Escolher' : 'Choose a finish')}</strong></span>
                   </button>
-                  {f && <button type="button" aria-label={(pt ? 'Retirar da seleção ' : 'Clear ') + f.name} onClick={() => toggle(f)}>×</button>}
+                  {f && <button type="button" aria-label={(pt ? 'Retirar da seleção ' : 'Clear ') + finishName(f.name)} onClick={() => toggle(f)}>×</button>}
                 </div>
               })}
             </div>
@@ -247,11 +247,11 @@ export default function FabricLibrary() {
         <div className={`fabric-library-detail${selected.image || selected.example ? '' : ' fabric-library-detail--no-sample'}`} data-no-translate>
           <button type="button" className="fabric-library-close" aria-label={pt ? 'Fechar amostra' : 'Close sample'} onClick={() => setSelected(null)}>×</button>
           {selected.sizes && <div className="rope-size-photos">{selected.sizes.map(size => <figure key={size.mm}>
-            <ExpandablePhoto pt={pt} label={selected.name + ' · ' + size.mm + ' mm'}><img src={size.image} alt={selected.name + ' ' + size.mm + ' mm'} /></ExpandablePhoto>
+            <ExpandablePhoto pt={pt} label={finishName(selected.name) + ' · ' + size.mm + ' mm'}><img src={size.image} alt={finishName(selected.name) + ' ' + size.mm + ' mm'} /></ExpandablePhoto>
             <figcaption>{size.mm} mm</figcaption>
           </figure>)}</div>}
-          {selected.image && !selected.sizes && <ExpandablePhoto pt={pt} label={selected.name}><img src={selected.image} alt={selected.name} /></ExpandablePhoto>}
-          {selected.example && <ExpandablePhoto pt={pt} label={selected.name}><StudioImage src={selected.example} alt={pieceName(traySideTable, pt) + ' · ' + selected.name} /></ExpandablePhoto>}
+          {selected.image && !selected.sizes && <ExpandablePhoto pt={pt} label={finishName(selected.name)}><img src={selected.image} alt={finishName(selected.name)} /></ExpandablePhoto>}
+          {selected.example && <ExpandablePhoto pt={pt} label={finishName(selected.name)}><StudioImage src={selected.example} alt={pieceName(traySideTable, pt) + ' · ' + finishName(selected.name)} /></ExpandablePhoto>}
           <div>
             <p>{labels[selected.kind]}{selected.manufacturer || selected.supplier ? ` · ${selected.supplier || selected.manufacturer}` : ''}</p><h2>{finishName(selected.name)}</h2>
             {selected.code && <p>{selected.range} · {selected.code}</p>}

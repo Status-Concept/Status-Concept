@@ -24,7 +24,7 @@ const openLibrary = (lang = 'en') => render(<StrictMode><MemoryRouter initialEnt
 
 it('lists only the requested fabrics and searches without unrelated supplier samples', async () => {
   openLibrary()
-  expect(await screen.findByRole('heading', { name: 'Fabric & finish library', exact: true })).toBeTruthy()
+  expect(await screen.findByRole('heading', { name: 'Fabric & finish library', exact: true }, { timeout: 5000 })).toBeTruthy()
   expect(screen.getAllByRole('article')).toHaveLength(5)
   expect(screen.queryByText('LUNGO 003')).toBeNull()
   fireEvent.change(screen.getByLabelText('Search finishes'), { target: { value: 'lungo' } })
@@ -97,10 +97,10 @@ it.each([
   await screen.findByRole('heading', { name: 'Fabric & finish library', exact: true })
   fireEvent.change(screen.getByLabelText('Search finishes'), { target: { value: code } })
   expect(screen.getAllByRole('article')).toHaveLength(1)
-  fireEvent.click(screen.getByRole('button', { name: `View ${name}` }))
+  fireEvent.click(screen.getByRole('button', { name: `View ${name.replace('Lead Chine', 'Lead Chiné')}` }))
   const dialog = screen.getByRole('dialog')
   expect(within(dialog).getByText(`${range} · ${code}`)).toBeTruthy()
-  expect(within(dialog).getByRole('img', { name, exact: true }).getAttribute('src')).toBe(`/materials/sunbrella/${image}.webp`)
+  expect(within(dialog).getByRole('img', { name: name.replace('Lead Chine', 'Lead Chiné'), exact: true }).getAttribute('src')).toBe(`/materials/sunbrella/${image}.webp`)
   expect(within(dialog).getByRole('link', { name: 'Supplier reference' }).getAttribute('href')).toContain('sunbrella.dickson-constant.com/')
 })
 

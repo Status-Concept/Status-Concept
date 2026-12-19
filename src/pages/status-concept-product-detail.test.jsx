@@ -81,7 +81,7 @@ describe('Berlin reference galleries and legacy links', () => {
     renderProduct(product.id)
     const gallery = screen.getByRole('region', { name: 'Product gallery' })
     const thumbnails = within(gallery).getAllByRole('button', { name: /View image/ })
-    const photos = [approvedWhitePhoto(product.id), ...product.images, approvedExtraPhoto(product.id)].filter(Boolean)
+    const photos = [approvedWhitePhoto(product.id), ...product.images, approvedExtraPhoto(product.id), terraceScene(product.id)].filter(Boolean)
     expect(thumbnails).toHaveLength(photos.length)
     for (let index = 0; index < thumbnails.length; index++) {
       fireEvent.click(thumbnails[index])
@@ -173,12 +173,13 @@ it('keeps the Antigua camera view when selecting an unmatched fabric and offers 
   const gallery = screen.getByRole('region', {name:'Product gallery'})
   const selectedPhoto = () => gallery.querySelector('.rd-desktop-main-image img').getAttribute('src')
   const thumbs = () => within(gallery).getAllByRole('button',{name:/View image/})
-  expect(thumbs()).toHaveLength(3)
+  // Three photographs, then the labelled terrace illustration.
+  expect(thumbs()).toHaveLength(4)
   fireEvent.click(thumbs()[2])
   expect(selectedPhoto()).toContain('antigua-sofa-pair-3.webp')
   fireEvent.click(screen.getByRole('button',{name:'Nature Grey'}))
   expect(screen.getByRole('button',{name:'Nature Grey'}).getAttribute('aria-pressed')).toBe('true')
-  expect(thumbs()).toHaveLength(3)
+  expect(thumbs()).toHaveLength(4)
   expect(selectedPhoto()).toContain('antigua-sofa-pair-3.webp')
   expect(screen.getByText('This fabric is not photographed from the same angle and with the same layout.')).toBeTruthy()
   expect(new URL(document.querySelector('.statvs-product-actions a').href).searchParams.get('product')).toContain('Nature Grey')
@@ -194,8 +195,10 @@ it('keeps the Antigua camera view when selecting an unmatched fabric and offers 
 
 it('uses the intact Berlin Nature Grey original instead of a damaged transparent overlay', () => {
   renderProduct('berlin-nature-grey-set')
-  const images = document.querySelectorAll('.rd-mobile-gallery-track img')
-  expect(images).toHaveLength(3)
+  const all = [...document.querySelectorAll('.rd-mobile-gallery-track img')]
+  expect(all).toHaveLength(4)
+  expect(all[3].getAttribute('src')).toBe(terraceScene('berlin-nature-grey-set'))
+  const images = all.slice(0, 3)
   for (const [index, img] of images.entries()) {
     expect(img.getAttribute('src')).toBe('/product-images/collection-originals/berlin-nature-grey-set-' + (index + 1) + '.webp')
     expect(img.getAttribute('srcset')).not.toContain('/studio/')

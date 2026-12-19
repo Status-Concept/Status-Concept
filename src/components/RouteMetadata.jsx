@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { getLangFromPath, stripLangFromPath } from '../utils/language'
 import { excludedRattanIds } from '../data/productExclusions'
 
-import { PAGE_TITLES, DESCRIPTIONS, alternatePaths, productDescription } from '../utils/siteMetadata'
+import { PAGE_TITLES, CATEGORY_TITLES, DESCRIPTIONS, alternatePaths, productDescription } from '../utils/siteMetadata'
 
 const titleizeSlug = (value) => value
   .split('-')
@@ -18,11 +18,14 @@ export default function RouteMetadata() {
   useEffect(() => {
     const lang = getLangFromPath(location.pathname)
     const path = stripLangFromPath(location.pathname).replace(/\/$/, '') || '/'
-    const query = new URLSearchParams(location.search).get('q')
+    const params = new URLSearchParams(location.search)
+    const query = params.get('q')
+    const category = params.get('cat')
     let pageTitle
 
     if (path === '/') pageTitle = lang === 'pt' ? 'Especialistas em mobiliário de exterior no Algarve' : 'Outdoor Furniture Specialists · Algarve'
     else if (path === '/products' && query) pageTitle = lang === 'pt' ? `Pesquisa: ${query}` : `Search: ${query}`
+    else if (path === '/products' && Object.hasOwn(CATEGORY_TITLES, category)) pageTitle = CATEGORY_TITLES[category][lang === 'pt' ? 1 : 0]
     else if (import.meta.env.DEV && path === '/colour-preview') pageTitle = lang === 'pt' ? 'Pré-visualização de cores' : 'Colour Preview'
     else if (path.startsWith('/product/')) {
       const productId = path.slice('/product/'.length)

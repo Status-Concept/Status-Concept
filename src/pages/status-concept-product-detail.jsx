@@ -30,6 +30,7 @@ import sicilyOttomanImg from "../assets/images/sicily-ottoman.jpg";
 import { getColourTarget, getLocalColourProduct, productColourViews } from '../dev/colour-preview/targets';
 import { getFabricView, getStudyView } from '../dev/colour-preview/variants';
 import { terraceScene } from '../data/terraceScenes';
+import { ptTaglines, ptSpecValues } from '../data/productCopyPt';
 import FabricImage from '../dev/colour-preview/FabricImage';
 import { catalogueRedirect } from '../data/catalogueAliases';
 import { cataloguePhotos } from '../data/cataloguePhotos';
@@ -295,8 +296,9 @@ const PRODUCT_DETAIL = () => {
   const galleryOrder = productColourViews[id]
     ? [...currentGallery, approvedMain, approvedExtra]
     : [approvedMain, ...currentGallery, approvedExtra];
-  // A labelled digital terrace illustration closes the standard gallery.
-  const sceneImage = !selectedPart && !table && !requestedFinish && !requestedFrame ? terraceScene(id) : undefined;
+  // A labelled digital terrace illustration closes the standard gallery. It shows the
+  // catalogue fabric, so it is left out while another fabric's own photographs are open.
+  const sceneImage = !selectedPart && !table && !requestedFinish && !requestedFrame && !separateFabricPhotos ? terraceScene(id) : undefined;
   const originals = [...new Set([...galleryOrder, sceneImage].filter(Boolean))];
   const studioPosition = index => Math.max(0, currentGallery.indexOf(originals[index]));
   const safeActiveImg = activeImg < originals.length ? activeImg : 0;
@@ -471,7 +473,7 @@ const PRODUCT_DETAIL = () => {
         <div className="rd-spec-list fs">
           {(product.materials || []).map((material) => (
             <div key={material}>
-              <span data-no-translate>{material}</span>
+              <span data-no-translate>{(pt && ptSpecValues[material]) || material}</span>
               <strong>Included</strong>
             </div>
           ))}
@@ -484,7 +486,7 @@ const PRODUCT_DETAIL = () => {
         {(product.specs || []).map((spec) => (
           <div key={spec.label}>
             <span>{spec.label}</span>
-            <strong data-no-translate>{spec.value}</strong>
+            <strong data-no-translate>{(pt && ptSpecValues[spec.value]) || spec.value}</strong>
           </div>
         ))}
       </div>
@@ -617,7 +619,9 @@ const PRODUCT_DETAIL = () => {
             </span>}
           </div>}
           {product.captions && <p className="configuration-caption" data-no-translate>{configuration[pt ? 1 : 0]}</p>}
-          {product.tagline && !product.copy && !product.captions && <p className="rd-lede fs">{product.tagline}</p>}
+          {product.tagline && !product.copy && !product.captions && (pt && ptTaglines[product.id]
+            ? <p className="rd-lede fs" data-no-translate>{ptTaglines[product.id]}</p>
+            : <p className="rd-lede fs">{product.tagline}</p>)}
           {onScene && <p className="rd-lede fs" role="status" data-no-translate>{pt
             ? 'Ilustração digital de ambiente, criada a partir da fotografia do produto. Confirme a peça e os acabamentos no showroom.'
             : 'Digital illustration of a setting, made from the product photograph. Check the piece and finishes in the showroom.'}</p>}

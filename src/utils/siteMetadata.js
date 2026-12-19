@@ -17,6 +17,16 @@ export const PAGE_TITLES = {
   '/terms': ['Terms', 'Termos'],
 }
 
+// Listing pages share one route; the category in the query names the page.
+export const CATEGORY_TITLES = {
+  lounge: ['Lounge', 'Lounge'],
+  dining: ['Dining', 'Refeições'],
+  tables: ['Coffee & Side Tables', 'Mesas de centro e apoio'],
+  sunlounger: ['Sun Loungers & Day Beds', 'Espreguiçadeiras e daybeds'],
+  shade: ['Shade Solutions', 'Soluções de sombra'],
+  kitchen: ['Outdoor Kitchens', 'Cozinhas exteriores'],
+}
+
 export const DESCRIPTIONS = {
   en: "Outdoor furniture, shade and outdoor kitchens for Algarve homes, with showrooms in Quinta do Lago and Almancil.",
   pt: 'Mobiliário, sombra e cozinhas de exterior para casas no Algarve, com showrooms na Quinta do Lago e em Almancil.',

@@ -29,7 +29,7 @@ it.each([
 it('offers both fabric finishes on the identified Luanda armchair without changing fixed Luanda combinations', async () => {
   for (const id of ['local-product-0b480251a4ef', 'local-product-7794651d9fa7', 'local-product-cca8c97d28dc', 'local-product-2b4c98b554df']) expect(getColourTarget(id)).toBeNull()
   render(<MemoryRouter initialEntries={['/en/product/local-product-79d24eb70f26']}><App /></MemoryRouter>)
-  const lead = await screen.findByRole('button', { name: 'Lead Chine', exact: true })
+  const lead = await screen.findByRole('button', { name: 'Lead Chiné', exact: true })
   const image = screen.getByRole('button', { name: 'Open full-size image' }).querySelector('img')
   const original = image.getAttribute('src')
   expect(original).toContain('/catalogue-photos/luanda-chair-1.webp')
