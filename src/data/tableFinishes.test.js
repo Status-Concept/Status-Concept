@@ -29,7 +29,7 @@ it.each([...tableModels.keys()])('keeps frame and ceramic choices for %s across 
       }
     }
   }
-  expect(images.size).toBe(15)
+  expect(images.size).toBe(20)
 })
 
 it('offers the five confirmed aluminium finishes in the confirmed order', () => {
@@ -37,6 +37,7 @@ it('offers the five confirmed aluminium finishes in the confirmed order', () => 
     ['PW1', 'Permateak', 'Permateak'], ['P1', 'Charcoal', 'Antracite'], ['P2', 'White', 'Branco'],
     ['P3', 'Matte Black', 'Preto mate'], ['P4', 'Beige', 'Bege'],
   ])
+  expect(ceramic.map(top => top.name)).toEqual(['Snow Mountain', 'Armani Grey', 'Australia Sandstone', 'Beige Cement'])
   for (const id of tableModels.keys()) {
     expect(tableChoice(id, new URLSearchParams('frame=Black')).frame.code).toBe('P3')
     expect(tableChoice(id, new URLSearchParams('frame=P10')).frame.code).toBe(tableModels.get(id).frame)

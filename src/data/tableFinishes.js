@@ -4,9 +4,11 @@ export const aluminium = [
   ['PW1','Permateak','Permateak'], ['P1','Charcoal','Antracite'], ['P2','White','Branco'],
   ['P3','Matte Black','Preto mate'], ['P4','Beige','Bege'],
 ].map(([code,name,pt]) => ({code,name,pt,image:'/materials/table/'+code+'.webp'}))
+// Ceramic tops photographed from the showroom samples and confirmed by the user. More will follow.
 export const ceramic = [
-  ['white','White','Branco'],['dark','Dark','Escuro'],['brown','Brown','Castanho'],
-].map(([code,name,pt]) => ({code,name,pt,image:'/materials/table/'+code+'.webp'}))
+  ['snow-mountain','Snow Mountain'],['armani-grey','Armani Grey'],
+  ['australia-sandstone','Australia Sandstone'],['beige-cement','Beige Cement'],
+].map(([code,name,pt=name]) => ({code,name,pt,image:'/materials/table/'+code+'.webp'}))
 
 export const tableModels = new Map([
   ['local-product-2c87b088d9e8',{key:'lisbon', frame:'PW1'}],

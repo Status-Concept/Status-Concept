@@ -222,11 +222,11 @@ it('uses the four-leg Lisbon reference without moving the default camera when pi
   renderProduct('local-product-2c87b088d9e8')
   const src = () => document.querySelector('.rd-desktop-main-image img').getAttribute('src')
   expect(src()).toContain('/catalogue-white/lisbon-dining-table-white.webp')
-  fireEvent.click(screen.getByRole('button', {name:'Dark',exact:true}))
+  fireEvent.click(screen.getByRole('button', {name:'Armani Grey',exact:true}))
   expect(src()).toContain('/catalogue-white/lisbon-dining-table-white.webp')
-  expect(new URL(document.querySelector('.statvs-product-actions a').href).searchParams.get('product')).toContain('Dark')
+  expect(new URL(document.querySelector('.statvs-product-actions a').href).searchParams.get('product')).toContain('Armani Grey')
   fireEvent.click(screen.getByRole('button', {name:'View the finish simulation'}))
-  expect(src()).toContain('/studio/table-lisbon-PW1-dark.webp')
+  expect(src()).toContain('/studio/table-lisbon-PW1-armani-grey.webp')
 })
 
 it('keeps the photographed Tray frame and angles together in a bespoke request', () => {

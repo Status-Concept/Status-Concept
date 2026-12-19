@@ -10,7 +10,7 @@ const files=(await fs.readFile(source+'sources.txt','utf8')).trim().split(/\r?\n
 const samples={}
 await fs.mkdir('public/materials/table',{recursive:true})
 // Samples are matched by finish code, so the offered list can change without shifting them.
-const sampleFile={white:'Ceramic_0000_White',dark:'Ceramic_0001_Dark',brown:'Ceramic_0002_Brown',P2:'Aluminium-Frame_0013_Matte-White',
+const sampleFile={'snow-mountain':'Ceramic_0003_Snow-Mountain','armani-grey':'Ceramic_0004_Armani-Grey','australia-sandstone':'Ceramic_0005_Australia-Sandstone','beige-cement':'Ceramic_0006_Beige-Cement',P2:'Aluminium-Frame_0013_Matte-White',
   P1:'Aluminium-Frame_0014_Matte-Charcoal',PW1:'Aluminium-Frame_0016_Perma-Teak',P3:'Aluminium-Frame_0012_Matte-Black',P4:'Aluminium-Frame_0011_Matte-Beige'}
 for (const finish of [...ceramic,...aluminium]) {
   const img=sharp(source+sampleFile[finish.code]+'.jpg').removeAlpha()
@@ -27,6 +27,10 @@ const tables=[
 ]
 const clamp=x=>Math.min(1,Math.max(0,x))
 const byte=x=>Math.round(clamp(x/255)*255)
+// The showroom samples are small. Each top repeats its sample at a believable scale, mirrored so the
+// repeats show no seam: [scale across the short side, share of the sample's own variation kept].
+const tile={'snow-mountain':[.45,.9],'armani-grey':[.45,.9],'australia-sandstone':[2.4,.7],'beige-cement':[2,.7]}
+const mirror=t=>{const m=((t%928)+928)%928;return 4+(m<464?m:927-m)}
 const grain=(sample,x,y,c)=>sample.data[3*((Math.floor(y)%473)*473+Math.floor(x)%473)+c]-sample.mean[c]
 
 for(const model of tables) {
@@ -34,6 +38,8 @@ for(const model of tables) {
   const {data:rgb,info:{width,height}}=await sharp(model.file).removeAlpha().raw().toBuffer({resolveWithObject:true})
   const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'"><path transform="scale(2)" fill="white" d="'+model.top+'"/></svg>'
   const mask=await sharp(Buffer.from(svg)).extractChannel(3).raw().toBuffer()
+  // The photographed Lisbon top has its own veining. Only its broad lighting is kept for other tops.
+  const soft=await sharp(rgb,{raw:{width,height,channels:3}}).greyscale().blur(14).raw().toBuffer()
   const base=Buffer.alloc(width*height*4)
   const frame=[],top=[]
   const lisbon=model.id==='lisbon'
@@ -73,7 +79,7 @@ for(const model of tables) {
             base[4*j+c] = byte(tone*blend + rgb[i+c]*(1-blend))
           }
         }
-        const lighting = lisbon ? Math.max(-55,Math.min(17,light-230)) : (base[4*j+1]-231)*.55
+        const lighting = lisbon ? Math.max(-55,Math.min(17,soft[j]-230)) : (base[4*j+1]-231)*.55
         top.push([4*j,blend,clamp(u)*469,clamp(v)*468,lighting])
       } else frame.push([4*j,x,y,light])
     } else {
@@ -97,9 +103,11 @@ for(const model of tables) {
     }
     for(const t of ceramic) {
       const out=Buffer.from(layer), finish=samples[t.code]
-      if(t.code!=='white')for(const [i,weight,x,y,light] of top){
+      const [scale,strength]=tile[t.code]||[1,.52]
+      for(const [i,weight,x,y,light] of top){
+        const sx=mirror(x*scale*(lisbon?2.2:1)), sy=mirror(y*scale*(lisbon?1:2.2))
         for(let c=0;c<3;c++) {
-          const pixel=finish.mean[c]*(1+light/245)+grain(finish,x,y,c)*.52
+          const pixel=finish.mean[c]*(1+light/245)+grain(finish,sx,sy,c)*strength
           out[i+c]=byte(pixel*weight+layer[i+c]*(1-weight))
         }
       }
