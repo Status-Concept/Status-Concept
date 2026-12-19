@@ -1,7 +1,7 @@
 import { studioPhotos } from '../../data/studioPhotos.generated'
 import { it, expect } from 'vitest'
 import sharp from 'sharp'
-import { sampleRGB } from './fabricDisplay'
+import { sampleRGB, upholsteryRGB } from './fabricDisplay'
 import { colourConfigurations } from './variants'
 import { fabrics } from '../../data/fabrics'
 
@@ -35,7 +35,7 @@ it.each(colourConfigurations)('preserves the original silhouette and resolution 
   }
 })
 
-it('keeps the Sicily base unchanged and reproduces the relative brightness of the three fabric samples', async () => {
+it('keeps the Sicily base unchanged and draws each fabric in its confirmed upholstery tone', async () => {
   const model = colourConfigurations.find(item => item.key === 'sicily')
   const stats = async (file, region) => {
     const data = await sharp('public' + file).extract(region).removeAlpha().raw().toBuffer()
@@ -51,7 +51,7 @@ it('keeps the Sicily base unchanged and reproduces the relative brightness of th
   for(const colour of model.colours){
     const base=await stats(colour.image,plinth)
     const panel=await stats(colour.image,cloth)
-    const target=sampleRGB[colour.name]
+    const target=upholsteryRGB[colour.name]
     for(const c of [0,1,2]){
       expect(Math.abs(fixed[c]-base[c])).toBeLessThan(3)
       expect(Math.abs(panel[c]-target[c]),colour.name).toBeLessThan(20)
@@ -60,7 +60,7 @@ it('keeps the Sicily base unchanged and reproduces the relative brightness of th
   }
 })
 
-it('keeps Berlin upholstery near each sample and leaves the white legs unchanged', async () => {
+it('keeps Berlin upholstery near each confirmed tone and leaves the white legs unchanged', async () => {
   const view = colourConfigurations.find(item => item.key === 'berlin-armchair')
   const raw = file => sharp('public' + file).ensureAlpha().raw().toBuffer({resolveWithObject:true})
   const base = await raw('/product-images/studio/' + studioPhotos[view.original] + '.webp')
@@ -79,6 +79,6 @@ it('keeps Berlin upholstery near each sample and leaves the white legs unchanged
         for (let c=0;c<3;c++) expect(Math.abs(data[i+c]-base.data[i+c])).toBeLessThan(12)
     }
     expect(n).toBeGreaterThan(1000)
-    sum.forEach((v,c) => expect(Math.abs(v/n - sampleRGB[colour.name][c])).toBeLessThan(10))
+    sum.forEach((v,c) => expect(Math.abs(v/n - upholsteryRGB[colour.name][c])).toBeLessThan(10))
   }
 })

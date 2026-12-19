@@ -7,3 +7,14 @@ export const sampleRGB = {
   'Savane Whisper': [164, 169, 168],
   'Lungo 002': [200, 199, 191],
 }
+
+// Upholstery tone of each fabric in the product photographs the owner confirmed as
+// accurate. A sofa in daylight reads lighter than the flat sample, so the fabric
+// previews follow these tones. Kept in step with scripts/correct-fabric-colours.py.
+export const upholsteryRGB = {
+  'Lead Chine': [167, 166, 169],
+  'Nature Grey': [132, 124, 118],
+  Sooty: [51, 51, 53],
+  'Savane Whisper': [161, 164, 162],
+  'Lungo 002': [192, 188, 179],
+}
