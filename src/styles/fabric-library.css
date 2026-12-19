@@ -101,6 +101,14 @@
 .fabric-library-sample:has(.material-object) {aspect-ratio:1.45}
 .fabric-library-sample .rope-reference {display:grid;place-items:center;gap:6px;color:var(--text-grey);font-size:13px}
 .fabric-library-sample .rope-reference svg {width:clamp(54px,7vw,114px)}
+.fabric-library-sample img.rope-size {width:50%}
+.fabric-library-sample img.rope-size + img.rope-size {left:50%;border-left:2px solid var(--paper)}
+.rope-size-labels {position:absolute;inset:auto 0 0 0;display:grid;grid-template-columns:1fr 1fr;pointer-events:none}
+.rope-size-labels span {justify-self:start;margin:0 0 10px 10px;padding:2px 8px;background:#fffd;color:var(--ink);font-size:12px;line-height:1.5}
+.rope-size-photos {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rope-size-photos figure {margin:0}
+.rope-size-photos img {display:block;width:100%;max-height:70dvh;object-fit:cover}
+.rope-size-photos figcaption {margin-top:8px;font-size:13px;color:var(--text-grey)}
 .sample-request {margin-top:14px;border-bottom:1px solid #d5d3cd}
 .sample-request summary {font-size:15px;cursor:pointer;padding:14px 0}
 .sample-request p {margin:0 0 8px}

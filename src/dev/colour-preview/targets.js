@@ -45,6 +45,26 @@ export const productColourViews = {
   gibraltar: ['gibraltar'], 'crete-lounger': ['crete'],
 }
 
+// Fabric studies made from one exact catalogue photograph of the product (digital estimates).
+// A study replaces only that photograph; frames, tables and accent cushions stay as photographed.
+const studyFabrics = ['Lead Chine', 'Sooty', 'Nature Grey']
+const whitePhoto = code => `/product-images/catalogue-white/${code}.webp`
+export const fabricStudies = Object.fromEntries(Object.entries({
+  'antalya-daybed': whitePhoto('P01'), athens: whitePhoto('S01'), 'bora-bora-slim': whitePhoto('B03'), zagreb: whitePhoto('B08'),
+  'bella-reclining-sofa-set': whitePhoto('L05'), 'bella-reclining-sofa-set-dining-set': whitePhoto('L06'),
+  dakkar: whitePhoto('L10'), dijon: whitePhoto('L11'), 'tahiti-2': whitePhoto('L26'), tahiti: whitePhoto('S08'),
+  'aruba-s-lounge': whitePhoto('L04'), 'armona-lounge': whitePhoto('L03'), 'dunbar-lounge': whitePhoto('L12'),
+  'santorini-lounge': whitePhoto('L24'), 'tokyo-lounge': whitePhoto('L27'), 'versailles-lounge': whitePhoto('L28'),
+  'orland-dining-set': whitePhoto('D06'), 'lisbon-dining-table-lisbon-armchair': whitePhoto('D10'), 'zanzibar-dinning': whitePhoto('D16'),
+  'local-product-951bb7c63b93': '/product-images/catalogue-photos/bella-dining-1.webp',
+  'local-product-26644af809e8': '/product-images/catalogue-photos/lisbon-round-1.webp',
+  'local-product-0de81c3d00cb': '/product-images/corrections/30-local-product-0de81c3d00cb.webp',
+  'crete-sun-lounger': [whitePhoto('S05'), ['Lead Chine']],
+}).map(([id, value]) => {
+  const [original, colours = studyFabrics] = [].concat(value)
+  return [id, { key: 'study-' + id, original, colours }]
+}))
+
 // Configurations approved for publication; no dimensions or specifications inferred from photographs.
 export const localColourPages = {
   'antigua-lounge': { key: 'antigua', name: 'Antigua Sofa Set', category: 'lounge' },

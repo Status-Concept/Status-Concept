@@ -15,7 +15,7 @@ import { SHOWROOMS } from '../data/showrooms'
 import { traySideTable } from '../data/traySideTable'
 import { productSrcSet, fabricSrcSet } from '../utils/imageVariants'
 import { fabricCode } from '../utils/terrace'
-import { getColourTarget } from '../dev/colour-preview/targets'
+import { fabricStudies, getColourTarget } from '../dev/colour-preview/targets'
 import '../styles/fabric-library.css'
 
 import { labelsFor, pieceName, pieces, finishName, validateSelection, selectionFromProduct, bespokeMessage } from '../utils/bespoke'
@@ -127,7 +127,7 @@ export default function FabricLibrary() {
   const shown = finishes.filter(finish => search([finish.name, finish.code, finish.range, finish.manufacturer, finish.supplier, labels[material]].join(' ')).includes(search(query)))
   const compatible = selected?.kind === 'fabric' ? publicSearchProducts.filter(({ id, photographedFabric, photosByFabric }) => {
     const model = getColourTarget(id)?.model
-    return photographedFabric === selected.name || photosByFabric?.[selected.name] || (model && fabricOptionsByModel[model]?.includes(selected.name))
+    return photographedFabric === selected.name || photosByFabric?.[selected.name] || (model && fabricOptionsByModel[model]?.includes(selected.name)) || fabricStudies[id]?.colours.includes(selected.name)
   }) : []
   const brief = new URLSearchParams({ enquiry: '1', bespoke: '1', interest: 'Outdoor Furniture', ...choices })
   const addLabel = pt ? 'Escolher' : 'Select'
@@ -166,7 +166,7 @@ export default function FabricLibrary() {
                 {f.name} <span aria-hidden="true">↗</span>
               </LocalizedLink>)}</div>
             </section>}
-            {material === 'rope' && shown.length > 0 && <h2 className="able-title">{pt ? 'Cordas Able' : 'Able rope finishes'}</h2>}
+            {material === 'rope' && shown.length > 0 && <h2 className="able-title">{pt ? 'Cordas' : 'Rope finishes'}</h2>}
             {material !== 'fabric' && shown.length > 0 && <p className="sample-note">{material === 'rope'
               ? (pt ? 'Confirme o modelo e a referência com a equipa.' : 'Check the model and rope reference with the showroom.')
               : (pt ? 'Fotografias da mesa de apoio Tray em três acabamentos de alumínio.' : 'The Tray side table shows each aluminium finish in the original catalogue photographs.')}
@@ -175,7 +175,11 @@ export default function FabricLibrary() {
               {shown.map(f => <article key={f.name}>
                 <button type="button" className="fabric-library-sample" onClick={() => setSelected(f)}
                   aria-label={f.image || f.example ? (pt ? 'Ver ' : 'View ') + f.name : undefined} aria-haspopup="dialog">
-                  {f.image ? <img src={f.image} srcSet={fabricSrcSet(f.image)} sizes="(max-width: 860px) 48vw, (max-width: 1120px) 30vw, 21vw" alt={f.name} decoding="async" width="600" height="600" />
+                  {f.sizes ? <>
+                      {f.sizes.map(size => <img key={size.mm} className="rope-size" src={size.image} srcSet={fabricSrcSet(size.image)} sizes="(max-width: 860px) 24vw, (max-width: 1120px) 15vw, 11vw" alt={f.name + ' ' + size.mm + ' mm'} decoding="async" width="340" height="480" />)}
+                      <span className="rope-size-labels" aria-hidden="true">{f.sizes.map(size => <span key={size.mm}>{size.mm} mm</span>)}</span>
+                    </>
+                    : f.image ? <img src={f.image} srcSet={fabricSrcSet(f.image)} sizes="(max-width: 860px) 48vw, (max-width: 1120px) 30vw, 21vw" alt={f.name} decoding="async" width="600" height="600" />
                     : f.example ? <StudioImage className="material-object" src={f.example} srcSet={productSrcSet(f.example)} sizes="(max-width: 860px) 48vw, 23vw" alt="" />
                     : <span className="rope-reference">
                       <svg aria-hidden="true" viewBox="0 0 100 80" fill="none" stroke="currentColor" strokeWidth="1.2">
@@ -186,7 +190,7 @@ export default function FabricLibrary() {
                   {(f.image || f.example) && <span className="fabric-library-expand" aria-hidden="true">+</span>}
                 </button>
                 <div className="fabric-library-caption">
-                  <h2>{finishName(f.name)}</h2><span>{[f.supplier || f.manufacturer, f.code].filter(Boolean).join(' · ')}</span>
+                  <h2>{finishName(f.name)}</h2><span>{[f.supplier || f.manufacturer, f.code, f.sizes?.map(size => size.mm + ' mm').join(' / ')].filter(Boolean).join(' · ')}</span>
                 </div>
                 <button type="button" className="material-select" aria-pressed={choices[f.kind] === f.name} onClick={() => toggle(f)}
                   aria-label={(choices[f.kind] === f.name ? (pt ? 'Selecionado' : 'Selected') : addLabel) + ' ' + f.name}>
@@ -242,7 +246,11 @@ export default function FabricLibrary() {
       {selected && <ImageDialog className="fabric-library-dialog" label={selected.name} onClose={() => setSelected(null)}>
         <div className={`fabric-library-detail${selected.image || selected.example ? '' : ' fabric-library-detail--no-sample'}`} data-no-translate>
           <button type="button" className="fabric-library-close" aria-label={pt ? 'Fechar amostra' : 'Close sample'} onClick={() => setSelected(null)}>×</button>
-          {selected.image && <ExpandablePhoto pt={pt} label={selected.name}><img src={selected.image} alt={selected.name} /></ExpandablePhoto>}
+          {selected.sizes && <div className="rope-size-photos">{selected.sizes.map(size => <figure key={size.mm}>
+            <ExpandablePhoto pt={pt} label={selected.name + ' · ' + size.mm + ' mm'}><img src={size.image} alt={selected.name + ' ' + size.mm + ' mm'} /></ExpandablePhoto>
+            <figcaption>{size.mm} mm</figcaption>
+          </figure>)}</div>}
+          {selected.image && !selected.sizes && <ExpandablePhoto pt={pt} label={selected.name}><img src={selected.image} alt={selected.name} /></ExpandablePhoto>}
           {selected.example && <ExpandablePhoto pt={pt} label={selected.name}><StudioImage src={selected.example} alt={pieceName(traySideTable, pt) + ' · ' + selected.name} /></ExpandablePhoto>}
           <div>
             <p>{labels[selected.kind]}{selected.manufacturer || selected.supplier ? ` · ${selected.supplier || selected.manufacturer}` : ''}</p><h2>{finishName(selected.name)}</h2>
@@ -253,7 +261,8 @@ export default function FabricLibrary() {
             {selected.availableOn && <p>{pt ? 'Disponível em todos os modelos Divano.' : 'Available on all Divano models.'}</p>}
             {selected.grade && <p>{pt ? 'Nível do fornecedor' : 'Supplier grade'} {selected.grade}</p>}
             {selected.example && <p>{pt ? 'Fotografia da peça. Confirme a cor com uma amostra física.' : 'This is a product photograph. Check the colour against a physical sample.'}</p>}
-            {selected.kind === 'rope' && <p>{pt ? 'Modelo Able e referência da corda ainda por confirmar.' : 'Able model and rope reference still to be confirmed.'}</p>}
+            {selected.supplier === 'Able' && <p>{pt ? 'Modelo Able e referência da corda ainda por confirmar.' : 'Able model and rope reference still to be confirmed.'}</p>}
+            {selected.sizes && <p>{pt ? 'Disponível em corda de 10 mm e de 30 mm. As imagens são estudos digitais de cor: confirme com a amostra física.' : 'Available in 10 mm and 30 mm rope. The swatches are digital colour studies: check the physical rope sample.'}</p>}
             <p>{pt ? 'Confirme as amostras disponíveis com a nossa equipa antes de escolher. A compatibilidade depende do modelo.' : 'Confirm available samples with our team before choosing. Compatibility depends on the model.'}</p>
             {selected.source && <p><a href={selected.source} target="_blank" rel="noopener noreferrer">{pt ? 'Referência do fornecedor' : 'Supplier reference'}</a></p>}
             {compatible.length > 0 && <details className="fabric-compatible">

@@ -4,7 +4,7 @@ import { fabricOptionsByModel, fabrics, ropes, finishLibrary } from './fabrics'
 
 it('keeps the approved brief separate from unrelated supplier finishes', () => {
   expect(fabrics.map(finish => finish.name).sort()).toEqual(['Lead Chine', 'Lungo 002', 'Nature Grey', 'Savane Whisper', 'Sooty'].sort())
-  expect(ropes.map(finish => finish.name)).toEqual(['Biscuit', 'Carbon Grey'])
+  expect(ropes.map(finish => finish.name)).toEqual(['Biscuit', 'Carbon Grey', 'Ivory White', 'Cookie', 'Light Grey', 'Sooty'])
   expect(finishLibrary.base.map(finish => finish.name)).toEqual(['White', 'Charcoal', 'Permateak'])
   expect(finishLibrary.base.every(finish => finish.supplier === 'Divano' && finish.material === 'Aluminium' && !finish.image && !finish.models)).toBe(true)
   expect(finishLibrary.base.every(finish => finish.availableOn === 'All Divano models')).toBe(true)
@@ -14,7 +14,21 @@ it('keeps the approved brief separate from unrelated supplier finishes', () => {
   expect(fabrics.filter(finish => finish.image).map(finish => finish.name)).toEqual(['Lead Chine', 'Sooty', 'Nature Grey', 'Savane Whisper', 'Lungo 002'])
   for (const finish of fabrics.filter(finish => finish.image)) expect(existsSync(`public${finish.image}`), finish.name).toBe(true)
   expect(fabrics.find(finish => finish.name === 'Nature Grey')).toMatchObject({ range: 'Natté', code: '10040', image: '/materials/sunbrella/nature-grey-10040.webp', source: 'https://sunbrella.dickson-constant.com/en/natte-nature-grey-10040.html' })
-  expect(ropes.every(finish => !finish.image && !finish.grade)).toBe(true)
+  expect(ropes.filter(finish => finish.supplier === 'Able').map(finish => finish.name)).toEqual(['Biscuit', 'Carbon Grey'])
+  expect(ropes.every(finish => !finish.grade && (finish.supplier === 'Able' ? !finish.image && !finish.sizes : !finish.supplier))).toBe(true)
+})
+
+it('shows each photographed rope colour in 10 mm and 30 mm with responsive swatches', () => {
+  const sized = ropes.filter(finish => finish.sizes)
+  expect(sized.map(finish => finish.name)).toEqual(['Ivory White', 'Cookie', 'Light Grey', 'Sooty'])
+  for (const finish of sized) {
+    expect(finish.sizes.map(size => size.mm)).toEqual([10, 30])
+    expect(finish.image).toBe(finish.sizes[0].image)
+    for (const { image } of finish.sizes) {
+      expect(image).toMatch(/^\/materials\/rope\/[a-z-]+-rope-(10|30)mm\.webp$/)
+      for (const file of [image, ...[400, 224, 64].map(width => image.replace('.webp', `-w${width}.webp`))]) expect(existsSync(`public${file}`), file).toBe(true)
+    }
+  }
 })
 
 it('preserves every specified fabric combination plus universal Lead Chine without adding excluded models', () => {
