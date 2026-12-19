@@ -29,7 +29,18 @@ it.each([...tableModels.keys()])('keeps frame and ceramic choices for %s across 
       }
     }
   }
-  expect(images.size).toBe(33)
+  expect(images.size).toBe(15)
+})
+
+it('offers the five confirmed aluminium finishes in the confirmed order', () => {
+  expect(aluminium.map(finish => [finish.code, finish.name, finish.pt])).toEqual([
+    ['PW1', 'Permateak', 'Permateak'], ['P1', 'Charcoal', 'Antracite'], ['P2', 'White', 'Branco'],
+    ['P3', 'Matte Black', 'Preto mate'], ['P4', 'Beige', 'Bege'],
+  ])
+  for (const id of tableModels.keys()) {
+    expect(tableChoice(id, new URLSearchParams('frame=Black')).frame.code).toBe('P3')
+    expect(tableChoice(id, new URLSearchParams('frame=P10')).frame.code).toBe(tableModels.get(id).frame)
+  }
 })
 
 it('rejects unknown finish codes and limits the configurator to Lisbon and Florida dining tables', () => {

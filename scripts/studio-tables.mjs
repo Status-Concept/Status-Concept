@@ -9,8 +9,11 @@ const source='docs/photography/table-samples/'
 const files=(await fs.readFile(source+'sources.txt','utf8')).trim().split(/\r?\n/).map(s=>source+s.split('/').pop())
 const samples={}
 await fs.mkdir('public/materials/table',{recursive:true})
-for (const [i,finish] of [...ceramic,...aluminium].entries()) {
-  const img=sharp(files[i]).removeAlpha()
+// Samples are matched by finish code, so the offered list can change without shifting them.
+const sampleFile={white:'Ceramic_0000_White',dark:'Ceramic_0001_Dark',brown:'Ceramic_0002_Brown',P2:'Aluminium-Frame_0013_Matte-White',
+  P1:'Aluminium-Frame_0014_Matte-Charcoal',PW1:'Aluminium-Frame_0016_Perma-Teak',P3:'Aluminium-Frame_0012_Matte-Black',P4:'Aluminium-Frame_0011_Matte-Beige'}
+for (const finish of [...ceramic,...aluminium]) {
+  const img=sharp(source+sampleFile[finish.code]+'.jpg').removeAlpha()
   const data=await img.clone().blur(.75).raw().toBuffer()
   const {channels}=await img.stats()
   samples[finish.code]={data,mean:channels.map(c=>c.mean)}

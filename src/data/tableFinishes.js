@@ -1,9 +1,8 @@
-// Original Status Concept Lisbon swatch codes. Florida requests require showroom confirmation.
+// Aluminium finishes offered on the Lisbon and Florida tables, in the order confirmed by the user.
+// Codes are the original Status Concept swatch codes. Florida requests require showroom confirmation.
 export const aluminium = [
-  ['P2','White','Branco'], ['P1','Charcoal','Antracite'], ['PW1','Permateak','Permateak'],
-  ['PW2','Old Grey','Old Grey'], ['P3','Black','Preto'], ['P4','Beige','Bege'],
-  ['P6','Light Grey','Cinzento-claro'], ['P7','Coffee','Café'], ['P8','Taupe','Taupe'],
-  ['P9','Cold Grey','Cinzento frio'], ['P10','Baby Blue','Azul bebé'],
+  ['PW1','Permateak','Permateak'], ['P1','Charcoal','Antracite'], ['P2','White','Branco'],
+  ['P3','Matte Black','Preto mate'], ['P4','Beige','Bege'],
 ].map(([code,name,pt]) => ({code,name,pt,image:'/materials/table/'+code+'.webp'}))
 export const ceramic = [
   ['white','White','Branco'],['dark','Dark','Escuro'],['brown','Brown','Castanho'],
@@ -17,7 +16,9 @@ export const tableModels = new Map([
 export function tableChoice(id, params) {
   const model = tableModels.get(id)
   if (!model) return null
-  const frame = aluminium.find(f => f.code === params.get('frame') || f.name === params.get('frame'))
+  // Links saved before the finish was renamed still ask for "Black".
+  const requested = params.get('frame') === 'Black' ? 'P3' : params.get('frame')
+  const frame = aluminium.find(f => f.code === requested || f.name === requested)
     || aluminium.find(f => f.code === model.frame)
   const top = ceramic.find(f => f.code === params.get('top')) || ceramic[0]
   const image = '/product-images/studio/table-' + model.key + '-' + frame.code + '-' + top.code + '.webp'
