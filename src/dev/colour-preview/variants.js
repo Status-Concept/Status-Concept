@@ -1,5 +1,5 @@
 import { fabricOptionsByModel, fabrics } from '../../data/fabrics'
-import { colourTargets } from './targets'
+import { colourTargets, fabricStudies } from './targets'
 
 const revisedConfigurations = new Set(['antigua', 'antigua-xl', 'oxford', 'oxford-modular', 'oxford-daybed', 'gibraltar', 'crete', 'luanda', 'luanda-lounge', 'sicily', 'sicily-centre'])
 const modelNames = { berlin: 'Berlin', sicily: 'Sicily', luanda: 'Luanda', antigua: 'Antigua', oxford: 'Oxford', bali: 'Bali', gibraltar: 'Gibraltar', crete: 'Crete Daybed' }
@@ -19,6 +19,20 @@ export function getFabricView(target, name) {
   const model = configurationsByKey.get(target?.key)
   const colour = model?.colours.find(item => item.name === name && item.image)
   return { model, colour }
+}
+
+const studyModels = new Map(Object.entries(fabricStudies).map(([id, study]) => [id, {
+  key: study.key, original: study.original,
+  colours: study.colours.map(name => ({
+    name, swatch: fabrics.find(fabric => fabric.name === name)?.image,
+    image: `/product-images/studio/${study.key}-${name.toLowerCase().replaceAll(' ', '-')}.webp`,
+  })),
+}]))
+
+// A study belongs to one photograph of one product. Every other gallery view keeps its original.
+export function getStudyView(productId, name) {
+  const model = studyModels.get(productId)
+  return model ? { model, colour: model.colours.find(item => item.name === name) } : null
 }
 
 export const colourModels = Object.entries(modelNames).map(([key, name]) => {

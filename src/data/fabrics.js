@@ -40,7 +40,16 @@ export const fabrics = [...new Set(Object.values(fabricOptionsByModel).flat())].
     source: 'https://divanolounge.online/', supplier: 'Divano',
   } : {}),
 }))
-export const ropes = ['Biscuit', 'Carbon Grey'].map(name => ({ name, kind: 'rope', supplier: 'Able' }))
+// Rope colours confirmed by the user. Every colour is made in 10 mm and 30 mm rope.
+// The swatches are digital colour studies, one weave per size; check the physical rope.
+const ropeSwatch = (name, mm) => `/materials/rope/${name.toLowerCase().replaceAll(' ', '-')}-rope-${mm}mm.webp`
+export const ropes = [
+  ...['Biscuit', 'Carbon Grey'].map(name => ({ name, kind: 'rope', supplier: 'Able' })),
+  ...['Ivory White', 'Cookie', 'Light Grey', 'Sooty'].map(name => ({
+    name, kind: 'rope', image: ropeSwatch(name, 10),
+    sizes: [10, 30].map(mm => ({ mm, image: ropeSwatch(name, mm) })),
+  })),
+]
 export const finishLibrary = {
   fabric: fabrics, rope: ropes,
   base: Object.keys(traySideTable.photosByFrame).map(name => ({

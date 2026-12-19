@@ -28,7 +28,8 @@ import sicilyCornerImg from "../assets/images/sicily-corner.jpg";
 import sicilyCentreImg from "../assets/images/sicily-centre.jpg";
 import sicilyOttomanImg from "../assets/images/sicily-ottoman.jpg";
 import { getColourTarget, getLocalColourProduct, productColourViews } from '../dev/colour-preview/targets';
-import { getFabricView } from '../dev/colour-preview/variants';
+import { getFabricView, getStudyView } from '../dev/colour-preview/variants';
+import { terraceScene } from '../data/terraceScenes';
 import FabricImage from '../dev/colour-preview/FabricImage';
 import { catalogueRedirect } from '../data/catalogueAliases';
 import { cataloguePhotos } from '../data/cataloguePhotos';
@@ -280,8 +281,11 @@ const PRODUCT_DETAIL = () => {
   };
   const currentGallery = limitPageImages(gallery?.length ? gallery : [product.image || sicilyCornerImg], product)
     .filter(image => !settingFailed || image !== product.settingImage);
+  // A fabric study is made from one exact photograph, usually the approved white cover,
+  // so that photograph stays in the gallery while a study fabric is selected.
+  const studyView = productColourViews[id] ? null : getStudyView(id, requestedFabric);
   const usesDefaultPhotos = !selectedPart && !table && requestedView === null
-    && !requestedFinish && !requestedFrame && !requestedFabric;
+    && !requestedFinish && !requestedFrame && (!requestedFabric || Boolean(studyView));
   const approvedMain = usesDefaultPhotos
     ? approvedWhitePhoto(id) || (glatzProductCovers.has(id) && !requestedSize ? '/product-images/cards-white-v1/' + id + '.webp' : undefined)
     : undefined;
@@ -291,16 +295,22 @@ const PRODUCT_DETAIL = () => {
   const galleryOrder = productColourViews[id]
     ? [...currentGallery, approvedMain, approvedExtra]
     : [approvedMain, ...currentGallery, approvedExtra];
-  const originals = [...new Set(galleryOrder.filter(Boolean))];
+  // A labelled digital terrace illustration closes the standard gallery.
+  const sceneImage = !selectedPart && !table && !requestedFinish && !requestedFrame ? terraceScene(id) : undefined;
+  const originals = [...new Set([...galleryOrder, sceneImage].filter(Boolean))];
   const studioPosition = index => Math.max(0, currentGallery.indexOf(originals[index]));
   const safeActiveImg = activeImg < originals.length ? activeImg : 0;
-  const inSetting = Boolean(product.settingImage && originals[safeActiveImg] === product.settingImage);
+  const onScene = Boolean(sceneImage) && originals[safeActiveImg] === sceneImage;
+  const inSetting = onScene || Boolean(product.settingImage && originals[safeActiveImg] === product.settingImage);
   // Catalogue photographs take priority over older colour studies with different geometry.
   const views = originals.map((image, index) => {
+    if (image === sceneImage) return {};
+    if (studyView) return image === studyView.model.original ? studyView : {};
     const view = getFabricView(getColourTarget(id, null, studioPosition(index)), requestedFabric);
     return isApprovedWhitePhoto(image) || view.model?.sampleOnly || product.sampleOnly ? { ...view, referenceOnly: true } : view;
   });
-  const { model: previewTarget, colour: previewColour } = views[inSetting ? 0 : safeActiveImg];
+  const onStudyPhoto = Boolean(studyView) && originals[safeActiveImg] === studyView.model.original;
+  const { model: previewTarget, colour: previewColour } = studyView || views[inSetting ? 0 : safeActiveImg];
   const hasColourPreview = Boolean(previewTarget);
   const images = originals.map((image, index) => views[index].referenceOnly ? image : views[index].colour?.image || image);
   // Lightbox, gallery and quote use the same choice, including after a refresh.
@@ -308,12 +318,13 @@ const PRODUCT_DETAIL = () => {
     const next = new URLSearchParams(location.search);
     if (value) next.set(key, value);
     else next.delete(key);
-    if (!inSetting && (safeActiveImg || selectedPart || next.has('view'))) next.set('view', String(studioPosition(safeActiveImg)));
+    if (!studyView && !inSetting && (safeActiveImg || selectedPart || next.has('view'))) next.set('view', String(studioPosition(safeActiveImg)));
     if (inSetting && key === 'fabric') next.delete('view');
     navigate({ search: next.toString(), hash: location.hash }, { replace: true, state: location.state });
   };
   const chooseFabric = colour => {
-    if (inSetting || !currentGallery.includes(originals[safeActiveImg])) setActiveImg(0);
+    if (studyView) setActiveImg(Math.max(0, originals.indexOf(studyView.model.original)));
+    else if (inSetting || !currentGallery.includes(originals[safeActiveImg])) setActiveImg(0);
     updatePreference('fabric', colour ? fabricCode(colour.name) : '');
     setPreviewError(false);
   };
@@ -345,7 +356,7 @@ const PRODUCT_DETAIL = () => {
   const INTEREST_BY_CATEGORY = { shade: "Shade Solutions", kitchen: "Outdoor Kitchens", lounge: "Outdoor Furniture", dining: "Outdoor Furniture", sunlounger: "Outdoor Furniture", decor: "Decor & Leisure", leisure: "Decor & Leisure" };
   const selectedSize = product.sizeOptions?.find((option) => option.sku === selectedSizeSku) || product.sizeOptions?.[0];
   const studioIndex = inSetting ? 0 : studioPosition(safeActiveImg);
-  const configuration = table ? ['Ceramic top · ' + table.top.name, 'Tampo cerâmico · ' + table.top.pt] : finish?.captions || product.captions?.[studioIndex] || (previewTarget ? [previewTarget.label, previewTarget.ptLabel] : null);
+  const configuration = table ? ['Ceramic top · ' + table.top.name, 'Tampo cerâmico · ' + table.top.pt] : finish?.captions || product.captions?.[studioIndex] || (previewTarget?.label ? [previewTarget.label, previewTarget.ptLabel] : null);
   const photoFabric = product.photoFabrics?.[studioIndex];
   const selection = terraceItem({
     product, name: displayName, image: piece?.img || finish?.images[0] || images[inSetting ? 0 : safeActiveImg], top: table?.top.code, configuration, finish: finish?.key, part: selectedPart,
@@ -501,7 +512,7 @@ const PRODUCT_DETAIL = () => {
       </div>
 
       <main className="rd-detail-layout">
-        <section className={`rd-gallery-sticky${product.copy ? ' catalogue-gallery' : hasColourPreview ? ' colour-preview-gallery' : ''}`} aria-label="Product gallery">
+        <section className={`rd-gallery-sticky${product.copy ? ' catalogue-gallery' : hasColourPreview && !studyView ? ' colour-preview-gallery' : ''}`} aria-label="Product gallery">
           <div className="rd-thumbs" hidden={images.length < 2}>
             {images.map((image, index) => (
               <button
@@ -522,7 +533,7 @@ const PRODUCT_DETAIL = () => {
                   decoding="async"
                 />
                 {product.settingImage && <span className="colour-view-label" data-no-translate>
-                  {image === product.settingImage ? (pt ? 'Ambiente' : 'In setting') : (pt ? 'Estúdio' : 'Studio')}
+                  {image === product.settingImage ? (pt ? 'Ambiente' : 'In setting') : image === sceneImage ? (pt ? 'Ilustração' : 'Illustration') : (pt ? 'Estúdio' : 'Studio')}
                 </span>}
               </button>
             ))}
@@ -607,12 +618,15 @@ const PRODUCT_DETAIL = () => {
           </div>}
           {product.captions && <p className="configuration-caption" data-no-translate>{configuration[pt ? 1 : 0]}</p>}
           {product.tagline && !product.copy && !product.captions && <p className="rd-lede fs">{product.tagline}</p>}
+          {onScene && <p className="rd-lede fs" role="status" data-no-translate>{pt
+            ? 'Ilustração digital de ambiente, criada a partir da fotografia do produto. Confirme a peça e os acabamentos no showroom.'
+            : 'Digital illustration of a setting, made from the product photograph. Check the piece and finishes in the showroom.'}</p>}
           {product.publishedCorrection && <p className="rd-lede fs">{currentLang === "pt"
             ? "Imagem ilustrativa; confirme o modelo e os acabamentos com a nossa equipa."
             : "Illustrative image; please confirm the model and finishes with our team."}</p>}
 
           {hasColourPreview ? <Suspense fallback={null}>
-            <ProductColourPicker photoFabric={photoFabric} sampleOnly={Boolean(product.sampleOnly || previewTarget.sampleOnly)} model={previewTarget} selected={previewColour} pt={pt} inSetting={inSetting} onChange={chooseFabric} />
+            <ProductColourPicker photoFabric={photoFabric} sampleOnly={!studyView && Boolean(product.sampleOnly || previewTarget.sampleOnly)} otherView={Boolean(studyView) && !onStudyPhoto} model={previewTarget} selected={previewColour} pt={pt} inSetting={inSetting} onChange={chooseFabric} />
           </Suspense> : Boolean(product.colors?.length) && <div className="rd-swatch-row" role="group" aria-label={product.colorLabel || (pt ? "Cores" : "Colours")}>
             {(product.colors || []).map((colour) => (
               <div key={colour.name} title={colour.name}>
@@ -744,7 +758,7 @@ const PRODUCT_DETAIL = () => {
       </section>
 
       <div className="rd-mobile-cta">
-        {((hasColourPreview && !previewTarget.sampleOnly && !product.sampleOnly && !inSetting) || photographedFrame || photographedFabric || finish || table) &&
+        {((hasColourPreview && (studyView ? onStudyPhoto && Boolean(previewColour) : !previewTarget.sampleOnly && !product.sampleOnly && !inSetting)) || photographedFrame || photographedFabric || finish || table) &&
           <button type="button" className="finish-preview" aria-label={pt ? 'Ampliar pré-visualização' : 'Enlarge preview'} onClick={() => setLightboxOpen(true)}>
             <FabricImage view={views[safeActiveImg]} src={images[safeActiveImg]} alt="" />
           </button>}

@@ -8,6 +8,7 @@ import { getProductFacets } from '../data/productTaxonomy'
 import { berlinProducts, retiredBerlinProductIds } from '../data/berlinCollection'
 import { approvedExtraPhoto, approvedWhitePhoto } from '../data/approvedWhitePhotos'
 import { loungeSets } from '../data/loungeSets'
+import { terraceScene } from '../data/terraceScenes'
 import ProductDetail from './status-concept-product-detail'
 
 const renderProduct = (id) => render(
@@ -28,7 +29,7 @@ it.each(loungeSets)('opens %s with its own cover, gallery, copy and proposal', (
   expect(screen.getByRole('heading', { name, level: 1 })).toBeTruthy()
   expect(screen.getByText(en)).toBeTruthy()
   const photos = document.querySelectorAll('.rd-mobile-gallery-track img')
-  expect(Array.from(photos, photo => photo.getAttribute('src'))).toEqual(id === 'luanda' || id === 'luanda-2' ? [...images, approvedWhitePhoto(id)] : [approvedWhitePhoto(id), ...images])
+  expect(Array.from(photos, photo => photo.getAttribute('src'))).toEqual((id === 'luanda' || id === 'luanda-2' ? [...images, approvedWhitePhoto(id)] : [approvedWhitePhoto(id), ...images]).concat(terraceScene(id) || []))
   const link = document.querySelector('.statvs-product-actions a')
   expect(new URL(link.href).searchParams.get('product')).toContain(name)
 })

@@ -5,7 +5,7 @@ import { fabrics } from '../../data/fabrics'
 import ColourSwatches from './ColourSwatches'
 import './colour-preview.css'
 
-export default function ProductColourPicker({ model, selected, onChange, pt, inSetting, sampleOnly, photoFabric }) {
+export default function ProductColourPicker({ model, selected, onChange, pt, inSetting, otherView, sampleOnly, photoFabric }) {
   const [comparing, setComparing] = useState(false)
   if (!model) return null
   const compareLabel = model.colours.length === 1
@@ -29,6 +29,7 @@ export default function ProductColourPicker({ model, selected, onChange, pt, inS
     <div className="finish-feedback">
       <span role="status">
         {inSetting ? (pt ? 'A foto de ambiente mostra o original. Escolha um tecido para ver a peça em estúdio.' : 'The setting shows the original fabric. Select a fabric to see the studio view.')
+          : otherView ? (pt ? 'Esta fotografia mostra o tecido original. Escolha um tecido para o ver na fotografia de estúdio.' : 'This photo shows the original fabric. Select a fabric to see it on the studio photo.')
           : sampleOnly ? <>
             {mismatch && (pt ? 'Só amostra. ' : 'Fabric sample only. ')}
             {photographed ? (pt ? 'Na foto: ' : 'Shown in: ') + photographed
