@@ -49,6 +49,8 @@ export const productColourViews = {
 // A study replaces only that photograph; frames, tables and accent cushions stay as photographed.
 const studyFabrics = ['Lead Chine', 'Sooty', 'Nature Grey']
 const whitePhoto = code => `/product-images/catalogue-white/${code}.webp`
+const originalPhoto = name => `/product-images/collection-originals/${name}.webp`
+const antiguaFabrics = ['Lead Chine', 'Nature Grey']
 export const fabricStudies = Object.fromEntries(Object.entries({
   'antalya-daybed': whitePhoto('P01'), athens: whitePhoto('S01'), 'bora-bora-slim': whitePhoto('B03'), zagreb: whitePhoto('B08'),
   'bella-reclining-sofa-set': whitePhoto('L05'), 'bella-reclining-sofa-set-dining-set': whitePhoto('L06'),
@@ -60,6 +62,13 @@ export const fabricStudies = Object.fromEntries(Object.entries({
   'local-product-26644af809e8': '/product-images/catalogue-photos/lisbon-round-1.webp',
   'local-product-0de81c3d00cb': '/product-images/corrections/30-local-product-0de81c3d00cb.webp',
   'crete-sun-lounger': [whitePhoto('S05'), ['Lead Chine']],
+  // Recoloured from the photograph itself; a generated recolour only marks the fabric.
+  // Only fabrics without a real photograph: the photographed fabric keeps its own photos.
+  'antigua-two-seater': [originalPhoto('antigua-two-seater-1'), ['Nature Grey']],
+  'antigua-open-frame': [originalPhoto('antigua-open-frame-1'), ['Lead Chine']],
+  'antigua-lisbon': [originalPhoto('antigua-lisbon-1'), antiguaFabrics],
+  'berlin-sun-lounger': originalPhoto('berlin-sun-lounger-1'),
+  'sicily-chaise': [originalPhoto('sicily-chaise-1'), ['Savane Whisper', 'Lungo 002', 'Lead Chine']],
 }).map(([id, value]) => {
   const [original, colours = studyFabrics] = [].concat(value)
   return [id, { key: 'study-' + id, original, colours }]

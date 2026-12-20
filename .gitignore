@@ -50,3 +50,5 @@ env
 
 # Generated white catalogue photographs (also generated in Pages build).
 public/product-images/catalogue-opaque/
+
+__pycache__/
