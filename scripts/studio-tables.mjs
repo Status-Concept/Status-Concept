@@ -17,7 +17,13 @@ for (const finish of [...ceramic,...aluminium]) {
   const data=await img.clone().blur(.75).raw().toBuffer()
   const {channels}=await img.stats()
   samples[finish.code]={data,mean:channels.map(c=>c.mean)}
-  if (!process.argv[2]) await img.webp({quality:94}).toFile('public'+finish.image)
+  if (!process.argv.slice(2).some(a=>a!=='--legacy')) await img.webp({quality:94}).toFile('public'+finish.image)
+}
+// The table photographs themselves now come from scripts/render-table-angles.py, which works from
+// sharper sources. Only the swatches above are written, unless the old renders are asked for.
+if (!process.argv.includes('--legacy')) {
+  console.log('Swatches written. Table renders: python scripts/render-table-angles.py')
+  process.exit(0)
 }
 const tables=[
   {id:'lisbon',file:'public/product-images/catalogue-photos/lisbon-table-1.webp', corners:[[47,173],[521,51],[686,81],[314,286]], top:'M47 173 L521 51 L686 81 L314 286 Z',
@@ -34,7 +40,8 @@ const mirror=t=>{const m=((t%928)+928)%928;return 4+(m<464?m:927-m)}
 const grain=(sample,x,y,c)=>sample.data[3*((Math.floor(y)%473)*473+Math.floor(x)%473)+c]-sample.mean[c]
 
 for(const model of tables) {
-  if (process.argv[2] && process.argv[2] !== model.id) continue
+  const only=process.argv.slice(2).find(a=>a!=='--legacy')
+  if (only && only !== model.id) continue
   const {data:rgb,info:{width,height}}=await sharp(model.file).removeAlpha().raw().toBuffer({resolveWithObject:true})
   const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'"><path transform="scale(2)" fill="white" d="'+model.top+'"/></svg>'
   const mask=await sharp(Buffer.from(svg)).extractChannel(3).raw().toBuffer()

@@ -23,8 +23,8 @@ export default function TableFinishes({ choice, pt, onChange }) {
         </div>
       </fieldset>
     ))}
-    <p>{model.key === 'florida'
-      ? (pt ? 'Simulação por medida. O showroom confirma se esta combinação está disponível para a Florida.' : 'Bespoke preview. The showroom will confirm whether this combination is available for Florida.')
+    <p>{model.bespoke
+      ? (pt ? 'Simulação por medida. O showroom confirma se esta combinação está disponível para a ' + (model.key === 'laguna' ? 'Laguna' : 'Florida') + '.' : 'Bespoke preview. The showroom will confirm whether this combination is available for ' + (model.key === 'laguna' ? 'Laguna' : 'Florida') + '.')
       : (pt ? 'Pré-visualização de cor. Confirme o tom e os veios nas amostras do showroom.' : 'Colour preview. Check the shade and grain against showroom samples.')}</p>
   </section>
 }

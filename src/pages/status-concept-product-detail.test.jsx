@@ -232,6 +232,21 @@ it('uses the four-leg Lisbon reference without moving the default camera when pi
   expect(src()).toContain('/studio/table-lisbon-PW1-armani-grey.webp')
 })
 
+it('offers Laguna finishes on the set\'s table view only, keeping its picture until one is chosen', () => {
+  renderProduct('local-product-7bd1a805d19d')
+  expect(screen.queryByRole('button', {name:'Armani Grey',exact:true})).toBeNull()
+  cleanup()
+  renderProduct('local-product-7bd1a805d19d?part=table')
+  const src = () => document.querySelector('.rd-desktop-main-image img').getAttribute('src')
+  expect(src()).toContain('/photography/dining/laguna-table.webp')
+  expect(screen.getByText(/Choose an aluminium and a ceramic top to see the preview/)).toBeTruthy()
+  expect(new URL(document.querySelector('.statvs-product-actions a').href).searchParams.get('product')).not.toContain('Ceramic top')
+  fireEvent.click(screen.getByRole('button', {name:'Armani Grey',exact:true}))
+  expect(src()).toContain('/studio/table-laguna-P1-armani-grey.webp')
+  expect(screen.queryByText(/Choose an aluminium and a ceramic top to see the preview/)).toBeNull()
+  expect(new URL(document.querySelector('.statvs-product-actions a').href).searchParams.get('product')).toContain('Armani Grey')
+})
+
 it('keeps the photographed Tray frame and angles together in a bespoke request', () => {
   renderProduct('side-table-tray?frame=Permateak')
   const gallery = screen.getByRole('region', {name:'Product gallery'})

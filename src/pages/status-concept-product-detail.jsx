@@ -248,7 +248,10 @@ const PRODUCT_DETAIL = () => {
   const isLisbonTable = table?.model.key === 'lisbon';
   const alternateTableView = isLisbonTable && !table.original && params.get('variant-photo') === '1';
   const stableTablePhoto = isLisbonTable && !alternateTableView ? approvedWhitePhoto(id) : undefined;
-  const gallery = table ? [stableTablePhoto || table.image] : photographedFinish?.images || product.photosByFrame?.[photographedFrame] || product.photosByFabric?.[photographedFabric] || product.images;
+  // A set's table keeps its own picture until a finish is chosen; then the preview leads.
+  const tableSelection = table && (!table.model.part || table.chosen) ? table : null;
+  const tablePhotos = table?.model.part ? (table.chosen ? [table.image, ...product.images] : product.images) : [stableTablePhoto || table?.image];
+  const gallery = table ? tablePhotos : photographedFinish?.images || product.photosByFrame?.[photographedFrame] || product.photosByFabric?.[photographedFabric] || product.images;
   const switchFinish = (key, value) => {
     const query = new URLSearchParams(location.search);
     if (value === query.get(key)) return;
@@ -358,12 +361,12 @@ const PRODUCT_DETAIL = () => {
   const INTEREST_BY_CATEGORY = { shade: "Shade Solutions", kitchen: "Outdoor Kitchens", lounge: "Outdoor Furniture", dining: "Outdoor Furniture", sunlounger: "Outdoor Furniture", decor: "Decor & Leisure", leisure: "Decor & Leisure" };
   const selectedSize = product.sizeOptions?.find((option) => option.sku === selectedSizeSku) || product.sizeOptions?.[0];
   const studioIndex = inSetting ? 0 : studioPosition(safeActiveImg);
-  const configuration = table ? ['Ceramic top · ' + table.top.name, 'Tampo cerâmico · ' + table.top.pt] : finish?.captions || product.captions?.[studioIndex] || (previewTarget?.label ? [previewTarget.label, previewTarget.ptLabel] : null);
+  const configuration = tableSelection ? ['Ceramic top · ' + tableSelection.top.name, 'Tampo cerâmico · ' + tableSelection.top.pt] : finish?.captions || product.captions?.[studioIndex] || (previewTarget?.label ? [previewTarget.label, previewTarget.ptLabel] : null);
   const photoFabric = product.photoFabrics?.[studioIndex];
   const selection = terraceItem({
-    product, name: displayName, image: piece?.img || finish?.images[0] || images[inSetting ? 0 : safeActiveImg], top: table?.top.code, configuration, finish: finish?.key, part: selectedPart,
+    product, name: displayName, image: (tableSelection?.model.part && tableSelection.image) || piece?.img || finish?.images[0] || images[inSetting ? 0 : safeActiveImg], top: tableSelection?.top.code, configuration, finish: finish?.key, part: selectedPart,
     view: productColourViews[id] ? studioIndex : 0,
-    colour: previewColour || views[0].colour || (selectedFabric ? { name: selectedFabric } : undefined), frame: table?.frame.name || photographedFrame || (productColourViews[id] && frameFinish), size: selectedSize
+    colour: previewColour || views[0].colour || (selectedFabric ? { name: selectedFabric } : undefined), frame: tableSelection?.frame.name || photographedFrame || (productColourViews[id] && frameFinish), size: selectedSize
   });
   const saved = isFavorite(selection.id);
   const enquiryName = selectionLine(selection, pt);
@@ -568,6 +571,11 @@ const PRODUCT_DETAIL = () => {
           {!product.standalone && !pieces.length && <span className="rd-kicker fs" data-no-translate>{currentLang === "pt" ? `Linha ${product.collection}` : `${product.collection} Collection`}</span>}
           <h1 className="rd-title ff" data-no-translate style={{ color: "var(--text-dark)", fontSize: "clamp(32px, 4vw, 48px)", fontWeight: 400 }}>{displayName}</h1>
           {table && <TableFinishes choice={table} pt={pt} onChange={switchFinish} />}
+          {table?.model.part && !table.chosen && <div className="finish-feedback" data-no-translate>
+            <p>{pt
+              ? 'A imagem mostra o tampo do conjunto fotografado. Escolha um alumínio e um tampo cerâmico para ver a simulação.'
+              : 'The image shows the top of the photographed set. Choose an aluminium and a ceramic top to see the preview.'}</p>
+          </div>}
           {isLisbonTable && !table.original && !alternateTableView && <div className="finish-feedback" data-no-translate>
             <p>{pt
               ? 'A fotografia continua a mostrar Permateak com cerâmica branca. O acabamento escolhido entra no pedido.'
