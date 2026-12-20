@@ -8,19 +8,20 @@ it.each([...tableModels.keys()])('keeps frame and ceramic choices for %s across 
   const images = new Set()
   for (const frame of aluminium) {
     for (const top of ceramic) {
-      const params = new URLSearchParams({ piece: id, frame: frame.code, top: top.code })
+      const part = tableModels.get(id).part
+      const params = new URLSearchParams({ piece: id, ...(part && { part }), frame: frame.code, top: top.code })
       const choice = tableChoice(id, params)
       images.add(choice.image)
       for (const path of [frame.image, top.image, choice.image, ...[400,800].map(w => choice.image.replace('.webp','-w'+w+'.webp'))]) {
         expect(existsSync('public' + path), path).toBe(true)
       }
       const saved = terraceItem({
-        product: { id }, frame: frame.name, top: top.code, image: choice.image,
+        product: { id }, part, frame: frame.name, top: top.code, image: choice.image,
         configuration: [top.name, top.pt]
       })
       expect(tableChoice(id, new URL(saved.route, 'https://statusconcept.site').searchParams)).toEqual(choice)
       const selection = selectionFromProduct(params, {})
-      expect(selection).toEqual({ piece: id, base: frame.name, top: top.code })
+      expect(selection).toEqual({ piece: id, ...(part && { part }), base: frame.name, top: top.code })
       for (const pt of [false,true]) {
         const message = bespokeMessage(new URLSearchParams({ bespoke: '1', ...selection }), pt)
         expect(message).toContain(frame.code)
@@ -39,14 +40,20 @@ it('offers the five confirmed aluminium finishes in the confirmed order', () => 
   ])
   expect(ceramic.map(top => top.name)).toEqual(['Snow Mountain', 'Armani Grey', 'Australia Sandstone', 'Beige Cement'])
   for (const id of tableModels.keys()) {
-    expect(tableChoice(id, new URLSearchParams('frame=Black')).frame.code).toBe('P3')
-    expect(tableChoice(id, new URLSearchParams('frame=P10')).frame.code).toBe(tableModels.get(id).frame)
+    const part = tableModels.get(id).part ? '&part=table' : ''
+    expect(tableChoice(id, new URLSearchParams('frame=Black' + part)).frame.code).toBe('P3')
+    expect(tableChoice(id, new URLSearchParams('frame=P10' + part)).frame.code).toBe(tableModels.get(id).frame)
   }
 })
 
-it('rejects unknown finish codes and limits the configurator to Lisbon and Florida dining tables', () => {
+it('rejects unknown finish codes and limits the configurator to the Lisbon, Florida and Laguna dining tables', () => {
   const params = new URLSearchParams('frame=red&top=glass')
-  expect([...tableModels.keys()]).toEqual(['local-product-2c87b088d9e8','florida-dining'])
-  for (const id of tableModels.keys()) expect(tableChoice(id, params).original).toBe(true)
+  expect([...tableModels.keys()]).toEqual(['local-product-2c87b088d9e8','florida-dining','local-product-7bd1a805d19d'])
+  for (const id of tableModels.keys()) {
+    if (tableModels.get(id).part) params.set('part', 'table')
+    expect(tableChoice(id, params).original).toBe(true)
+  }
+  // The Laguna set keeps its own page: only its table view offers the finishes.
+  expect(tableChoice('local-product-7bd1a805d19d', new URLSearchParams('frame=P2'))).toBeNull()
   expect(tableChoice('berlin', params)).toBeNull()
 })
