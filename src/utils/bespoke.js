@@ -27,6 +27,7 @@ export function validateSelection(input) {
     if (part && part === input.part) clean.part = part
     if (aluminium.some(f => f.name === input.base)) clean.base = input.base
     if (ceramic.some(t => t.code === input.top)) clean.top = input.top
+    if (tableModels.get(clean.piece).sizes?.some(s => s.sku === input.size)) clean.size = input.size
   }
   return clean
 }
@@ -36,7 +37,7 @@ export function selectionFromProduct(params, saved) {
   if (!piece) return validateSelection(saved)
   const table = tableChoice(piece.id, params)
   if (table?.model.part && table.chosen) return { piece: piece.id, part: table.model.part, base: table.frame.name, top: table.top.code }
-  if (table && !table.model.part) return { piece: piece.id, base: table.frame.name, top: table.top.code }
+  if (table && !table.model.part) return { piece: piece.id, base: table.frame.name, top: table.top.code, ...(table.size && { size: table.size.sku }) }
   if (piece.finishes) return validateSelection({ piece: piece.id, finish: params.get('finish') })
   const fabric = params.get('sample') || piece.photographedFabric
   return validateSelection({ ...saved, piece: piece.id, fabric, base: params.get('frame') || piece.photographedFrame || saved.base })
@@ -58,8 +59,9 @@ export function bespokeMessage(params, pt) {
     lines.push((pt ? 'Referência fotografada · ' : 'Photographed reference · ') + finish.captions[pt ? 1 : 0])
     if (choices.base || choices.fabric || choices.rope) lines.push(pt ? 'Alterações a confirmar' : 'Requested changes to confirm')
   }
-  const table = tableChoice(choices.piece, new URLSearchParams({frame: choices.base, top: choices.top, ...(choices.part && { part: choices.part })}))
+  const table = tableChoice(choices.piece, new URLSearchParams({frame: choices.base, top: choices.top, ...(choices.part && { part: choices.part }), ...(choices.size && { size: choices.size })}))
   if (table) {
+    if (choices.size) lines.push((pt ? 'Comprimento · ' : 'Length · ') + table.size.label + ' · ' + table.size.sku)
     if (choices.base) lines.push((pt ? 'Alumínio · ' + table.frame.pt : 'Aluminium · ' + table.frame.name) + ' · ' + table.frame.code)
     if (choices.top) lines.push(pt ? 'Tampo cerâmico · ' + table.top.pt : 'Ceramic top · ' + table.top.name)
   }

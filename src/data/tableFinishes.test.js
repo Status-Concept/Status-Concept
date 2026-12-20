@@ -4,33 +4,52 @@ import { aluminium, ceramic, tableChoice, tableModels } from './tableFinishes'
 import { bespokeMessage, selectionFromProduct } from '../utils/bespoke'
 import { selectionLine, terraceItem } from '../utils/terrace'
 
-it.each([...tableModels.keys()])('keeps frame and ceramic choices for %s across saved items and enquiries', id => {
+it.each([...tableModels.keys()])('keeps frame, ceramic and length choices for %s across saved items and enquiries', id => {
   const images = new Set()
-  for (const frame of aluminium) {
-    for (const top of ceramic) {
-      const part = tableModels.get(id).part
-      const params = new URLSearchParams({ piece: id, ...(part && { part }), frame: frame.code, top: top.code })
-      const choice = tableChoice(id, params)
-      images.add(choice.image)
-      for (const path of [frame.image, top.image, choice.image, ...[400,800].map(w => choice.image.replace('.webp','-w'+w+'.webp'))]) {
-        expect(existsSync('public' + path), path).toBe(true)
-      }
-      const saved = terraceItem({
-        product: { id }, part, frame: frame.name, top: top.code, image: choice.image,
-        configuration: [top.name, top.pt]
-      })
-      expect(tableChoice(id, new URL(saved.route, 'https://statusconcept.site').searchParams)).toEqual(choice)
-      const selection = selectionFromProduct(params, {})
-      expect(selection).toEqual({ piece: id, ...(part && { part }), base: frame.name, top: top.code })
-      for (const pt of [false,true]) {
-        const message = bespokeMessage(new URLSearchParams({ bespoke: '1', ...selection }), pt)
-        expect(message).toContain(frame.code)
-        expect(message).toContain(pt ? top.pt : top.name)
-        expect(selectionLine(saved, pt)).toContain(pt ? top.pt : top.name)
+  const { part, sizes } = tableModels.get(id)
+  for (const size of sizes || [undefined]) {
+    for (const frame of aluminium) {
+      for (const top of ceramic) {
+        const params = new URLSearchParams({ piece: id, ...(part && { part }), frame: frame.code, top: top.code, ...(size && { size: size.sku }) })
+        const choice = tableChoice(id, params)
+        expect(choice.size).toEqual(size)
+        images.add(choice.image)
+        for (const path of [frame.image, top.image, choice.image, ...[400,800].map(w => choice.image.replace('.webp','-w'+w+'.webp'))]) {
+          expect(existsSync('public' + path), path).toBe(true)
+        }
+        const saved = terraceItem({
+          product: { id }, part, frame: frame.name, top: top.code, image: choice.image,
+          configuration: [top.name, top.pt], size: choice.size
+        })
+        expect(tableChoice(id, new URL(saved.route, 'https://statusconcept.site').searchParams)).toEqual(choice)
+        const selection = selectionFromProduct(params, {})
+        expect(selection).toEqual({ piece: id, ...(part && { part }), base: frame.name, top: top.code, ...(size && { size: size.sku }) })
+        for (const pt of [false,true]) {
+          const message = bespokeMessage(new URLSearchParams({ bespoke: '1', ...selection }), pt)
+          expect(message).toContain(frame.code)
+          expect(message).toContain(pt ? top.pt : top.name)
+          expect(selectionLine(saved, pt)).toContain(pt ? top.pt : top.name)
+          if (size) {
+            expect(message).toContain(size.label + ' · ' + size.sku)
+            expect(selectionLine(saved, pt)).toContain(size.label)
+          }
+        }
       }
     }
   }
-  expect(images.size).toBe(20)
+  expect(images.size).toBe(20 * (sizes?.length || 1))
+})
+
+it('offers each length of the Lisbon and Florida tables, starting with the photographed one', () => {
+  const lengths = id => tableModels.get(id).sizes.map(size => [size.cm, size.sku])
+  expect(lengths('local-product-2c87b088d9e8')).toEqual([[166, 'ABA09.0002'], [226, 'ABA09.0003'], [284, 'ABA09.0004']])
+  expect(lengths('florida-dining')).toEqual([[240, 'ABA21.0003'], [300, 'ABA21.0004']])
+  expect(tableChoice('local-product-2c87b088d9e8', new URLSearchParams()).size.cm).toBe(284)
+  expect(tableChoice('florida-dining', new URLSearchParams()).size.cm).toBe(240)
+  expect(tableChoice('florida-dining', new URLSearchParams('size=300')).size.sku).toBe('ABA21.0004')
+  expect(tableChoice('florida-dining', new URLSearchParams('size=ABA09.0002')).size.cm).toBe(240)
+  expect(tableChoice('local-product-2c87b088d9e8', new URLSearchParams('size=ABA09.0002')).original).toBe(false)
+  expect(tableChoice('local-product-7bd1a805d19d', new URLSearchParams('part=table')).size).toBeUndefined()
 })
 
 it('offers the five confirmed aluminium finishes in the confirmed order', () => {

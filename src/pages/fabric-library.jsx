@@ -58,11 +58,11 @@ const storageKey = 'statvs-material-plan-v1'
 function PalettePhoto({ choices, pt }) {
   const product = pieces.find(item => item.id === choices.piece)
   if (!product) return null
-  const params = new URLSearchParams({frame:choices.base,top:choices.top})
+  const params = new URLSearchParams({frame:choices.base,top:choices.top,...(choices.size && {size:choices.size})})
   const table = tableChoice(product.id, params)
   if (table) return <LocalizedLink className="palette-photo" to={'/product/' + product.id + '?' + params}>
     <StudioImage src={table.image} sizes="110px" alt="" />
-    <span>{pt ? table.frame.pt + ' · ' + table.top.pt : table.frame.name + ' · ' + table.top.name} ↗</span>
+    <span>{[table.size?.label, pt ? table.frame.pt : table.frame.name, pt ? table.top.pt : table.top.name].filter(Boolean).join(' · ')} ↗</span>
   </LocalizedLink>
   const reference = product.finishes?.find(f => f.key === choices.finish)
   if (reference) return <LocalizedLink className="palette-photo" to={'/product/' + product.id + '?finish=' + reference.key}>
@@ -106,7 +106,7 @@ export default function FabricLibrary() {
   const labels = labelsFor(pt)
   const [choices, setChoices] = useState(() => selectionFromProduct(params, readJsonPreference(storageKey, {})))
   const keys = Object.keys(labels)
-  const table = tableChoice(choices.piece, new URLSearchParams({frame:choices.base, top:choices.top}))
+  const table = tableChoice(choices.piece, new URLSearchParams({frame:choices.base, top:choices.top, ...(choices.size && {size:choices.size})}))
   const count = keys.filter(key => choices[key]).length
   const change = next => {
     const clean = validateSelection(next)
@@ -214,6 +214,7 @@ export default function FabricLibrary() {
               {table && <TableFinishes choice={table} pt={pt} onChange={(key,code) => change({
                 ...choices, base: key === 'frame' ? aluminium.find(f => f.code === code).name : table.frame.name,
                 top: key === 'top' ? code : table.top.code,
+                ...(table.size && { size: key === 'size' ? code : table.size.sku }),
               })} />}
               {keys.filter(kind => !(table && kind === 'base')).map(kind => {
                 const f = finishLibrary[kind].find(entry => entry.name === choices[kind])

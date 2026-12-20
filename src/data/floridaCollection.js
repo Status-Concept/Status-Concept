@@ -21,8 +21,8 @@ export const floridaProducts = [
   ...product,
   collection: 'florida', collectionName: 'Florida',
   category: 'dining', categoryLabel: 'Dining',
-  img: key === 'table' ? '/product-images/studio/table-florida-P1-snow-mountain.webp' : `${root}/${studio}-studio.webp`,
-  images: key === 'table' ? ['/product-images/studio/table-florida-P1-snow-mountain.webp'] : [studio, ...finishes].map((name) => `${root}/${name}-studio.webp`),
+  img: key === 'table' ? '/product-images/studio/table-florida-240-P1-snow-mountain.webp' : `${root}/${studio}-studio.webp`,
+  images: key === 'table' ? ['/product-images/studio/table-florida-240-P1-snow-mountain.webp'] : [studio, ...finishes].map((name) => `${root}/${name}-studio.webp`),
   heroImage: `${root}/${key}-minimal.webp`,
   curatedImages: true, hoverOnly: true, fit: 'contain',
 }))

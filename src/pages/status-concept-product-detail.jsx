@@ -246,7 +246,8 @@ const PRODUCT_DETAIL = () => {
   const photographedFinish = referenceFinish || finish;
   const table = tableChoice(id, params);
   const isLisbonTable = table?.model.key === 'lisbon';
-  const alternateTableView = isLisbonTable && !table.original && params.get('variant-photo') === '1';
+  // The approved photograph shows the 284 cm table: another length always shows its own preview.
+  const alternateTableView = isLisbonTable && !table.original && (params.get('variant-photo') === '1' || !table.photographed);
   const stableTablePhoto = isLisbonTable && !alternateTableView ? approvedWhitePhoto(id) : undefined;
   // A set's table keeps its own picture until a finish is chosen; then the preview leads.
   const tableSelection = table && (!table.model.part || table.chosen) ? table : null;
@@ -366,7 +367,7 @@ const PRODUCT_DETAIL = () => {
   const selection = terraceItem({
     product, name: displayName, image: (tableSelection?.model.part && tableSelection.image) || piece?.img || finish?.images[0] || images[inSetting ? 0 : safeActiveImg], top: tableSelection?.top.code, configuration, finish: finish?.key, part: selectedPart,
     view: productColourViews[id] ? studioIndex : 0,
-    colour: previewColour || views[0].colour || (selectedFabric ? { name: selectedFabric } : undefined), frame: tableSelection?.frame.name || photographedFrame || (productColourViews[id] && frameFinish), size: selectedSize
+    colour: previewColour || views[0].colour || (selectedFabric ? { name: selectedFabric } : undefined), frame: tableSelection?.frame.name || photographedFrame || (productColourViews[id] && frameFinish), size: tableSelection?.size || selectedSize
   });
   const saved = isFavorite(selection.id);
   const enquiryName = selectionLine(selection, pt);

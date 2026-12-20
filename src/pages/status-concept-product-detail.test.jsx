@@ -229,7 +229,11 @@ it('uses the four-leg Lisbon reference without moving the default camera when pi
   expect(src()).toContain('/catalogue-white/lisbon-dining-table-white.webp')
   expect(new URL(document.querySelector('.statvs-product-actions a').href).searchParams.get('product')).toContain('Armani Grey')
   fireEvent.click(screen.getByRole('button', {name:'View the finish simulation'}))
-  expect(src()).toContain('/studio/table-lisbon-PW1-armani-grey.webp')
+  expect(src()).toContain('/studio/table-lisbon-284-PW1-armani-grey.webp')
+  // Another length is not in the photograph, so its own preview shows at once.
+  fireEvent.click(screen.getByRole('button', {name:'166 cm · ABA09.0002'}))
+  expect(src()).toContain('/studio/table-lisbon-166-PW1-armani-grey.webp')
+  expect(new URL(document.querySelector('.statvs-product-actions a').href).searchParams.get('product')).toContain('166 cm')
 })
 
 it('offers Laguna finishes on the set\'s table view only, keeping its picture until one is chosen', () => {
