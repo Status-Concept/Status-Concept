@@ -13,7 +13,7 @@ afterEach(cleanup)
 const mainImage = () => screen.getByRole('button', { name: 'Open full-size image' }).querySelector('img')
 
 it('ties every fabric study to one public product and to the exact photograph it was made from', async () => {
-  expect(Object.keys(fabricStudies)).toHaveLength(23)
+  expect(Object.keys(fabricStudies)).toHaveLength(28)
   for (const [id, study] of Object.entries(fabricStudies)) {
     const products = publicSearchProducts.filter(product => product.id === id)
     expect(products, id).toHaveLength(1)
@@ -23,7 +23,7 @@ it('ties every fabric study to one public product and to the exact photograph it
     const { model } = getStudyView(id)
     expect(model.colours.map(colour => colour.name)).toEqual(study.colours)
     for (const colour of model.colours) {
-      expect(colour.swatch, colour.name).toMatch(/^\/materials\/sunbrella\//)
+      expect(colour.swatch, colour.name).toMatch(/^\/materials\/(sunbrella|divano)\//)
       expect(colour.image).toBe(`/product-images/studio/study-${id}-${colour.name.toLowerCase().replaceAll(' ', '-')}.webp`)
       for (const width of [400, 800]) expect(existsSync('public' + colour.image.replace('.webp', `-w${width}.webp`)), colour.image).toBe(true)
       const preview = await sharp('public' + colour.image).metadata()
