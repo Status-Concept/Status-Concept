@@ -22,6 +22,7 @@ import { baliProductById, retiredBaliProductIds } from "../data/baliCollection";
 import { floridaProductById, retiredFloridaProductIds } from "../data/floridaCollection";
 import { berlinProductById, retiredBerlinProductIds } from "../data/berlinCollection";
 import { limitPageImages } from "../config/contentLimits";
+import { withoutMaterialSwatches } from "../data/materialSwatchImages";
 import { formatFacetLabel, getProductFacets, normalizeProduct } from "../data/productTaxonomy";
 import { getLangFromPath, withLang } from "../utils/language";
 import sicilyCornerImg from "../assets/images/sicily-corner.jpg";
@@ -280,7 +281,8 @@ const PRODUCT_DETAIL = () => {
       mainPhoto.current?.scrollIntoView?.({ block: 'start', behavior: 'instant' });
     }
   };
-  const currentGallery = limitPageImages(gallery?.length ? gallery : [product.image || sicilyCornerImg], product)
+  const photoGallery = withoutMaterialSwatches(gallery);
+  const currentGallery = limitPageImages(photoGallery.length ? photoGallery : [product.image || sicilyCornerImg], product)
     .filter(image => !settingFailed || image !== product.settingImage);
   // A fabric study is made from one exact photograph, usually the approved white cover,
   // so that photograph stays in the gallery while a study fabric is selected.
