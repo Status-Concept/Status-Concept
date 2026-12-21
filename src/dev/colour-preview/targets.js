@@ -61,7 +61,12 @@ export const fabricStudies = Object.fromEntries(Object.entries({
   'local-product-951bb7c63b93': '/product-images/catalogue-photos/bella-dining-1.webp',
   'local-product-26644af809e8': '/product-images/catalogue-photos/lisbon-round-1.webp',
   'local-product-0de81c3d00cb': '/product-images/corrections/30-local-product-0de81c3d00cb.webp',
-  'crete-sun-lounger': [whitePhoto('S05'), ['Lead Chine']],
+  'crete-sun-lounger': whitePhoto('S05'),
+  // Recoloured by scripts/fabric-studies-from-guides.py, clipped to the photograph's own outline.
+  seville: whitePhoto('B07'),
+  'local-product-curated-celia-dining-armchair-artie-ivory-white-dune': '/product-images/catalogue-photos/celia-dining-1.webp',
+  'local-product-curated-celia-living-armchair-artie-ivory-white-dune': '/product-images/catalogue-photos/celia-living-1.webp',
+  'local-product-c014dbcbcb5b': '/product-images/catalogue-photos/reno-bar-set-1.webp',
   // Recoloured from the photograph itself; a generated recolour only marks the fabric.
   // Only fabrics without a real photograph: the photographed fabric keeps its own photos.
   'antigua-two-seater': [originalPhoto('antigua-two-seater-1'), ['Nature Grey']],
