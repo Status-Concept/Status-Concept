@@ -40,11 +40,8 @@ import sicilyOttomanImg from "../assets/images/sicily-ottoman.jpg";
 
 const shadeChipImg = "/product-images/glatz/sombrano-s-plus/05.webp";
 const COLLECTION_VIDEOS = {
-  ibiza: "ibiza-collection-hero",
   luanda: "luanda-collection-hero",
-  miami: "miami-collection-hero",
   florida: "florida-collection-hero",
-  maya: "maya-collection-hero",
   antigua: "antigua-collection-hero-20261105",
   oxford: "oxford-collection-hero-20261105",
 };
@@ -523,7 +520,7 @@ const PRODUCTS_PAGE = () => {
         <>
           <div className={compactCollection ? "collection-compact-intro statvs-frame" : undefined}>
           {!hasSearch && activeBanner && (isSpecificCollectionPage || isBuiltInKitchen || activeCategory === "statues") && (
-            <section className={`prod-banner ${isSpecificCollectionPage ? "collection-hero-banner" : "catalogue-category-banner"} ${compactCollection ? "collection-hero-compact" : ""} ${collectionParam === "bali" ? "bali-collection-hero" : ""} ${collectionParam === "florida" ? "florida-collection-hero" : ""} ${collectionParam === "berlin" ? "berlin-collection-hero" : ""}`} style={collectionParam === "maya" ? { height: "auto", aspectRatio: "720 / 481" } : ["antigua", "oxford"].includes(collectionParam) ? { height: "auto", aspectRatio: "16 / 9" } : undefined}>
+            <section className={`prod-banner ${isSpecificCollectionPage ? "collection-hero-banner" : "catalogue-category-banner"} ${compactCollection ? "collection-hero-compact" : ""} ${collectionParam === "bali" ? "bali-collection-hero" : ""} ${collectionParam === "florida" ? "florida-collection-hero" : ""} ${collectionParam === "berlin" ? "berlin-collection-hero" : ""}`} style={["antigua", "oxford"].includes(collectionParam) ? { height: "auto", aspectRatio: "16 / 9" } : undefined}>
               {collectionHeroVideo && !prefersReducedMotion && ["antigua", "oxford"].includes(collectionParam) ? (
                 <FilmPlayer key={collectionHeroVideo} file={collectionHeroVideo} label={collectionParam === "antigua" ? "Antigua" : "Oxford"} />
               ) : collectionHeroVideo && !prefersReducedMotion ? (
