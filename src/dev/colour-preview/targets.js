@@ -40,7 +40,7 @@ export const productColourViews = {
   'luanda-2': ['luanda'], luanda: ['luanda-lounge'],
   'local-product-79d24eb70f26': ['luanda-armchair'],
   'bali-lounge-2': ['bali'], bali: ['bali-single'], 'bali-double-sun-lounger': ['bali-double'],
-  'antigua-lounge': ['antigua'], 'antigua-xl-lounge': ['antigua-xl'],
+  'antigua-xl-lounge': ['antigua-xl'],
   'oxford-2': ['oxford'], 'oxford-modular-sofa': ['oxford-modular'], oxford: ['oxford-daybed'],
   gibraltar: ['gibraltar'], 'crete-lounger': ['crete'],
 }
@@ -50,7 +50,6 @@ export const productColourViews = {
 const studyFabrics = ['Lead Chine', 'Sooty', 'Nature Grey']
 const whitePhoto = code => `/product-images/catalogue-white/${code}.webp`
 const originalPhoto = name => `/product-images/collection-originals/${name}.webp`
-const antiguaFabrics = ['Lead Chine', 'Nature Grey']
 export const fabricStudies = Object.fromEntries(Object.entries({
   'antalya-daybed': whitePhoto('P01'), athens: whitePhoto('S01'), 'bora-bora-slim': whitePhoto('B03'), zagreb: whitePhoto('B08'),
   'bella-reclining-sofa-set': whitePhoto('L05'), 'bella-reclining-sofa-set-dining-set': whitePhoto('L06'),
@@ -71,7 +70,6 @@ export const fabricStudies = Object.fromEntries(Object.entries({
   // Only fabrics without a real photograph: the photographed fabric keeps its own photos.
   'antigua-two-seater': [originalPhoto('antigua-two-seater-1'), ['Nature Grey']],
   'antigua-open-frame': [originalPhoto('antigua-open-frame-1'), ['Lead Chine']],
-  'antigua-lisbon': [originalPhoto('antigua-lisbon-1'), antiguaFabrics],
   'berlin-sun-lounger': originalPhoto('berlin-sun-lounger-1'),
   'sicily-chaise': [originalPhoto('sicily-chaise-1'), ['Savane Whisper', 'Lungo 002', 'Lead Chine']],
 }).map(([id, value]) => {
@@ -81,7 +79,6 @@ export const fabricStudies = Object.fromEntries(Object.entries({
 
 // Configurations approved for publication; no dimensions or specifications inferred from photographs.
 export const localColourPages = {
-  'antigua-lounge': { key: 'antigua', name: 'Antigua Sofa Set', category: 'lounge' },
   'antigua-xl-lounge': { key: 'antigua-xl', name: 'Antigua Corner Sofa', category: 'lounge' },
   'oxford-2': { key: 'oxford', name: 'Oxford Lounge Set', ptName: 'Conjunto Oxford', category: 'lounge' },
   'oxford-modular-sofa': { key: 'oxford-modular', name: 'Oxford Modular Sofa', category: 'lounge' },
