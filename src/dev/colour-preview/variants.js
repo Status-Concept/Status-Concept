@@ -4,10 +4,10 @@ import { colourTargets, fabricStudies } from './targets'
 const revisedConfigurations = new Set(['antigua', 'antigua-xl', 'oxford', 'oxford-modular', 'oxford-daybed', 'gibraltar', 'crete', 'luanda', 'luanda-lounge', 'sicily', 'sicily-centre'])
 const modelNames = { berlin: 'Berlin', sicily: 'Sicily', luanda: 'Luanda', antigua: 'Antigua', oxford: 'Oxford', bali: 'Bali', gibraltar: 'Gibraltar', crete: 'Crete Daybed' }
 export const colourConfigurations = colourTargets.map(target => ({
-  ...target, sampleOnly: target.key === 'luanda-armchair', name: modelNames[target.model],
+  ...target, name: modelNames[target.model],
   colours: fabricOptionsByModel[target.model].map(name => ({
     name, swatch: fabrics.find(fabric => fabric.name === name)?.image,
-    image: target.key === 'luanda-armchair' ? target.original : `/product-images/studio/${target.key}-${(name === 'Savane Whisper' ? 'Savanna Whisper' : name).toLowerCase().replaceAll(' ', '-')}${target.key === 'gibraltar' ? '-v4' : revisedConfigurations.has(target.key) ? '-v3' : ''}.webp`,
+    image: `/product-images/studio/${target.key}-${(name === 'Savane Whisper' ? 'Savanna Whisper' : name).toLowerCase().replaceAll(' ', '-')}${target.key === 'gibraltar' ? '-v4' : revisedConfigurations.has(target.key) ? '-v3' : ''}.webp`,
   })),
 }))
 
