@@ -1,7 +1,7 @@
 import StudioImage from '../components/StudioImage'
 import { separateDining, isDiningSet } from "../data/diningPieces";
 import { FilmPlayer } from "../components/CollectionFilm";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import PhotoViewer from "../components/PhotoViewer";
 import Layout from "../components/Layout";
@@ -264,12 +264,15 @@ const PRODUCTS_PAGE = () => {
   const collectionView = searchParams.get("browse") === "collections";
   const [previewId, setPreviewId] = useState(null);
   const [searchInput, setSearchInput] = useState(queryParam);
+  const [shownSearch, setShownSearch] = useState(location.search);
 
-
-  useEffect(() => {
+  // Close the quick view when the filters change, but not on first load: a reset
+  // in an effect could land after an early click and close what it just opened.
+  if (shownSearch !== location.search) {
+    setShownSearch(location.search);
     setPreviewId(null);
     setSearchInput(queryParam);
-  }, [queryParam, location.search]);
+  }
 
   const catalogImg = (category) => catalogProducts.find((product) => !discontinuedCatalogueProductIds.has(product.id) && getProductFacets(product).category === category)?.img || furnitureSeriesImg;
 
