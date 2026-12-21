@@ -6,10 +6,9 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { fabrics } from '../src/data/fabrics.js'
 
+// The Sicily modules (base-sicily* and their three fabrics) now come from
+// scripts/sicily-from-higgsfield.py; the outlines below are kept for the older catalogue views.
 const sources = [
-  ["sicily","./src/assets/images/sicily-corner.jpg",{"Savane Whisper":"sicily-savanna-whisper-v3.webp","Lungo 002":"sicily-lungo-002-v3.webp","Lead Chine":"sicily-lead-chine-v3.webp"}],
-  ["sicily-centre","./src/assets/images/sicily-centre.jpg",{"Savane Whisper":"sicily-centre-savanna-whisper-v3.webp","Lungo 002":"sicily-centre-lungo-002-v3.webp","Lead Chine":"sicily-centre-lead-chine-v3.webp"}],
-  ["sicily-ottoman","./src/assets/images/sicily-ottoman.jpg",{"Savane Whisper":"sicily-ottoman-savanna-whisper.webp","Lungo 002":"sicily-ottoman-lungo-002.webp","Lead Chine":"sicily-ottoman-lead-chine.webp"}],
   ["luanda","public/product-images/corrections/264-luanda-2.webp",{"Lead Chine":"luanda-lead-chine-v3.webp","Nature Grey":"luanda-nature-grey-v3.webp"}],
   ["luanda-lounge","public/product-images/corrections/270-luanda.webp",{"Lead Chine":"luanda-lounge-lead-chine-v3.webp","Nature Grey":"luanda-lounge-nature-grey-v3.webp"}],
   ["antigua","./src/dev/colour-preview/images/antigua-original-v3.webp",{"Lead Chine":"antigua-lead-chine-v3.webp","Nature Grey":"antigua-nature-grey-v3.webp"}],
