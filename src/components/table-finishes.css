@@ -7,5 +7,7 @@
 .table-finishes button[aria-pressed=true] { border-color: #29241f; }
 .table-finishes button:hover { outline: 1px solid #948779; }
 .table-finishes button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.table-sizes button { min-width: 72px; padding: 9px 12px; border-color: #d8d0c6; font: inherit; font-size: 14px; color: inherit; }
+.table-sizes button[aria-pressed=true] { border-color: #29241f; }
 .table-finishes img { display: block; width: clamp(38px, 3vw, 46px); height: auto; aspect-ratio: 1; }
 .table-finishes p { font-size: 13px; line-height: 1.55; color: #61594f; }

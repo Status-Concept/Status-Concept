@@ -2,9 +2,20 @@ import { aluminium, ceramic } from '../data/tableFinishes'
 import './table-finishes.css'
 
 export default function TableFinishes({ choice, pt, onChange }) {
-  const { model, frame, top } = choice
+  const { model, frame, top, size } = choice
   const label = item => pt ? item.pt : item.name
   return <section className="table-finishes" data-no-translate>
+    {model.sizes && <fieldset className="table-sizes">
+      <legend>{pt ? 'Comprimento' : 'Length'} <span aria-live="polite">{size.label} · {size.sku}</span></legend>
+      <div>
+        {model.sizes.map(item => (
+          <button type="button" key={item.sku} aria-pressed={size.sku === item.sku}
+            aria-label={item.label + ' · ' + item.sku} onClick={() => onChange('size', item.sku)}>
+            {item.label}
+          </button>
+        ))}
+      </div>
+    </fieldset>}
     {[
       ['frame', pt ? 'Alumínio' : 'Aluminium', aluminium, frame],
       ['top', pt ? 'Tampo cerâmico' : 'Ceramic top', ceramic, top],
@@ -25,6 +36,7 @@ export default function TableFinishes({ choice, pt, onChange }) {
     ))}
     <p>{model.bespoke
       ? (pt ? 'Simulação por medida. O showroom confirma se esta combinação está disponível para a ' + (model.key === 'laguna' ? 'Laguna' : 'Florida') + '.' : 'Bespoke preview. The showroom will confirm whether this combination is available for ' + (model.key === 'laguna' ? 'Laguna' : 'Florida') + '.')
-      : (pt ? 'Pré-visualização de cor. Confirme o tom e os veios nas amostras do showroom.' : 'Colour preview. Check the shade and grain against showroom samples.')}</p>
+      : (pt ? 'Pré-visualização de cor. Confirme o tom e os veios nas amostras do showroom.' : 'Colour preview. Check the shade and grain against showroom samples.')}
+      {model.sizes && (pt ? ' A largura de cada comprimento é confirmada pelo showroom.' : ' The showroom confirms the width of each length.')}</p>
   </section>
 }

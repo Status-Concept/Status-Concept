@@ -66,7 +66,10 @@ export async function generateCatalogueOpaque(sourcePublic, outputPublic) {
         if(width) out.resize({width,withoutEnlargement:true})
         const name=width?item.name.replace('.webp','-w'+width+'.webp'):item.name
         const destination=path.join(target,name)
-        const result=await out.webp({lossless:true,effort:2}).toFile(destination)
+        // Renders made for zooming (the dining tables, 3200 px) and their smaller copies would be
+        // tens of megabytes lossless: quality 90 keeps their grain and veins.
+        const zoom=size.width>2000
+        const result=await out.webp(zoom?{quality:90,effort:4,smartSubsample:true}:{lossless:true,effort:2}).toFile(destination)
         if(result.width!==Math.min(size.width,width||size.width) || (!width && result.height!==size.height))
           throw new Error('Catalogue photo extent changed: '+name)
         const verified=await sharp(destination).metadata()
