@@ -16,7 +16,6 @@ test('the verified white catalogue assets resolve without changing withdrawn var
     expect(byId.has(id)).toBe(false)
     expect(approvedWhitePhoto(id)).toBeUndefined()
   }
-  expect(byId.get('local-product-4a1b5ebc7ca3')?.img).not.toBe(approvedWhitePhoto('oporto-bar'))
   expect(byId.get('local-product-951bb7c63b93')?.img).not.toBe(approvedWhitePhoto('bella-reclining-dining-set'))
   expect(byId.get('berlin-modular-sofa')?.img).not.toBe(approvedExtraPhoto('berlin-modular-sofa'))
   const assets = []
@@ -28,5 +27,5 @@ test('the verified white catalogue assets resolve without changing withdrawn var
     for (const variant of [path, path.replace('.webp','-w400.webp'),path.replace('.webp','-w800.webp')])
       expect(existsSync('public' + variant), variant).toBe(true)
   }
-  expect(assets).toHaveLength(44)
+  expect(assets).toHaveLength(43)
 })

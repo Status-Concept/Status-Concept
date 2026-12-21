@@ -40,15 +40,17 @@ it.each([...tableModels.keys()])('keeps frame, ceramic and length choices for %s
   expect(images.size).toBe(20 * (sizes?.length || 1))
 })
 
-it('offers each length of the Lisbon and Florida tables, starting with the photographed one', () => {
+it('offers the Lisbon table in 226 cm only and both Florida lengths', () => {
   const lengths = id => tableModels.get(id).sizes.map(size => [size.cm, size.sku])
-  expect(lengths('local-product-2c87b088d9e8')).toEqual([[166, 'ABA09.0002'], [226, 'ABA09.0003'], [284, 'ABA09.0004']])
+  expect(lengths('local-product-2c87b088d9e8')).toEqual([[226, 'ABA09.0003']])
   expect(lengths('florida-dining')).toEqual([[240, 'ABA21.0003'], [300, 'ABA21.0004']])
-  expect(tableChoice('local-product-2c87b088d9e8', new URLSearchParams()).size.cm).toBe(284)
+  expect(tableChoice('local-product-2c87b088d9e8', new URLSearchParams()).size.cm).toBe(226)
+  // Links saved for a withdrawn length open the 226 cm table.
+  expect(tableChoice('local-product-2c87b088d9e8', new URLSearchParams('size=ABA09.0004')).image)
+    .toBe('/product-images/studio/table-lisbon-226-PW1-snow-mountain.webp')
   expect(tableChoice('florida-dining', new URLSearchParams()).size.cm).toBe(240)
   expect(tableChoice('florida-dining', new URLSearchParams('size=300')).size.sku).toBe('ABA21.0004')
   expect(tableChoice('florida-dining', new URLSearchParams('size=ABA09.0002')).size.cm).toBe(240)
-  expect(tableChoice('local-product-2c87b088d9e8', new URLSearchParams('size=ABA09.0002')).original).toBe(false)
   expect(tableChoice('local-product-7bd1a805d19d', new URLSearchParams('part=table')).size).toBeUndefined()
 })
 

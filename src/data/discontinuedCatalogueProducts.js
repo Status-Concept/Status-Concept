@@ -44,6 +44,13 @@ export const discontinuedCatalogueProductIds = new Set([
   'florida-dining-table-with-miami-dining-armchairs',
   'florida-dining-table-with-orlando-dining-armchairs',
   'florida-dining-set',
+  // Oporto, removed at the owner's request on 21-12-2026 (oporto-bar left the approved selection).
+  'local-product-694810e0af53', // Oporto Bar Table & Chairs · White
+  'local-product-6dd2e58eb56e', // Oporto Bar Armchair
+  'local-product-4a1b5ebc7ca3', // Oporto Bar Table & Chairs · Charcoal
+  'local-product-68a53f512473', // Oporto Dining Armchair · Charcoal
+  'local-product-1bf503a491a7', // Oporto Bar Chair Charcoal
+  'local-product-6a8edd6b2635', // Oporto Bar Chair White
   // sunlounger
   'havana-deka',
   'jamaica-deka',
