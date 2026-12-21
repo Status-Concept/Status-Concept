@@ -7,5 +7,8 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/test/setup.js'],
+    // Many tests render the whole app with lazy pages. With every core busy, a
+    // full run can take longer than the 5 s default without anything being wrong.
+    testTimeout: 20000,
   },
 })

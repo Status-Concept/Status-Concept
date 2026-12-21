@@ -16,4 +16,8 @@ describe('productSrcSet', () => {
     expect(productSrcSet(undefined)).toBeUndefined()
     expect(productSrcSet(null)).toBeUndefined()
   })
+  it('returns undefined for a file that is already a sized variant', () => {
+    expect(productSrcSet('/product-images/x/01-w800.webp')).toBeUndefined()
+    expect(productSrcSet('/product-images/x/01-w400.webp')).toBeUndefined()
+  })
 })

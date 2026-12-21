@@ -18,7 +18,9 @@ export function stripLangFromPath(pathname) {
 export function withLang(path, lang) {
   const safeLang = SUPPORTED_LANGS.includes(lang) ? lang : DEFAULT_LANG
   const [pathname, search = ''] = path.split('?')
-  const cleanPath = stripLangFromPath(pathname)
+  let cleanPath = stripLangFromPath(pathname)
+  // The privacy policy has a slug in each language (see alternatePaths in siteMetadata).
+  if (cleanPath === '/privacy' || cleanPath === '/privacidade') cleanPath = safeLang === 'pt' ? '/privacidade' : '/privacy'
   const prefixed = cleanPath === '/' ? `/${safeLang}` : `/${safeLang}${cleanPath}`
   return search ? `${prefixed}?${search}` : prefixed
 }

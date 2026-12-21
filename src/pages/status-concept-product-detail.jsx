@@ -452,6 +452,7 @@ const PRODUCT_DETAIL = () => {
     if (activeRelatedFilter.startsWith("material:")) return facets.materialFamilies.includes(activeRelatedFilter.slice(9));
     return true;
   }).slice(0, 6);
+  const dimensionText = (value) => { const text = displayDimension(value); return (pt && ptSpecValues[text]) || text }
   const renderTab = () => {
     if (effectiveActiveTab === "dimensions") {
       return (
@@ -465,10 +466,10 @@ const PRODUCT_DETAIL = () => {
             {(product.dims || product.dimensions || []).map((row) => (
               <tr key={row.piece}>
                 <td>{row.piece}</td>
-                <td>{displayDimension(row.w)}</td>
-                <td>{displayDimension(row.d)}</td>
-                <td>{displayDimension(row.h)}</td>
-                <td>{displayDimension(row.sh)}</td>
+                <td>{dimensionText(row.w)}</td>
+                <td>{dimensionText(row.d)}</td>
+                <td>{dimensionText(row.h)}</td>
+                <td>{dimensionText(row.sh)}</td>
               </tr>
             ))}
           </tbody>
@@ -674,7 +675,7 @@ const PRODUCT_DETAIL = () => {
                   >
                     <div>
                       <span style={{ fontSize: 14, fontWeight: 500, color: "var(--text-dark)", display: "block" }}>{opt.label}</span>
-                      <span style={{ fontSize: 11, color: "var(--text-grey)", marginTop: 2, display: "block" }}>{displayDimension(opt.dimensions)}</span>
+                      <span style={{ fontSize: 11, color: "var(--text-grey)", marginTop: 2, display: "block" }}>{dimensionText(opt.dimensions)}</span>
                     </div>
                     <span style={{ fontSize: 10, letterSpacing: 1.5, textTransform: "uppercase", color: "var(--text-grey)", whiteSpace: "nowrap" }}>SKU: {opt.sku}</span>
                   </button>

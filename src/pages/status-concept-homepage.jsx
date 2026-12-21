@@ -4,7 +4,7 @@ import { useLocation } from "react-router-dom";
 import Layout from "../components/Layout";
 import LocalizedLink from "../components/LocalizedLink";
 import { getLangFromPath } from "../utils/language";
-import { fabricSrcSet } from "../utils/imageVariants";
+import { fabricSrcSet, productSrcSet } from "../utils/imageVariants";
 import { SHOWROOMS } from "../data/showrooms";
 import { fabrics } from "../data/fabrics";
 import photography from "../data/homepagePhotography.json";
@@ -151,7 +151,7 @@ export default function Homepage() {
           <div className="home-category-grid">
             {categories.map((category) => (
               <LocalizedLink key={category.key} className="home-category" to={`/products?cat=${category.key}`}>
-                <span className="home-category-image"><img src={category.image} srcSet={category.photo?.srcSet} sizes="(max-width: 700px) 100vw, 56vw" alt="" loading="lazy" decoding="async" /></span>
+                <span className="home-category-image"><img src={category.image} srcSet={category.photo?.srcSet || productSrcSet(category.image)} sizes="(max-width: 700px) 100vw, 56vw" alt="" loading="lazy" decoding="async" /></span>
                 <span className="home-category-name">{category.title}<span aria-hidden="true">↗</span></span>
               </LocalizedLink>
             ))}
