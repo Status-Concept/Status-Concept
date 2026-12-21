@@ -45,8 +45,9 @@ it('keeps the Sicily base unchanged and draws each fabric in its confirmed uphol
       return sum/(data.length/3)
     })
   }
-  const plinth={left:584,top:619,width:32,height:7}
-  const cloth={left:299,top:340,width:660,height:148}
+  // The 2336 x 1744 corner view from scripts/sicily-from-higgsfield.py: the plinth front and the seat front.
+  const plinth={left:1140,top:1570,width:56,height:30}
+  const cloth={left:934,top:1081,width:467,height:174}
   const fixed = await stats('/product-images/studio/base-sicily.webp',plinth)
   for(const colour of model.colours){
     const base=await stats(colour.image,plinth)
