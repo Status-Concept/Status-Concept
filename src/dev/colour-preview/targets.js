@@ -52,7 +52,6 @@ const whitePhoto = code => `/product-images/catalogue-white/${code}.webp`
 const originalPhoto = name => `/product-images/collection-originals/${name}.webp`
 export const fabricStudies = Object.fromEntries(Object.entries({
   'antalya-daybed': whitePhoto('P01'), athens: whitePhoto('S01'), 'bora-bora-slim': whitePhoto('B03'), zagreb: whitePhoto('B08'),
-  'bella-reclining-sofa-set': whitePhoto('L05'), 'bella-reclining-sofa-set-dining-set': whitePhoto('L06'),
   dakkar: whitePhoto('L10'), dijon: whitePhoto('L11'), 'tahiti-2': whitePhoto('L26'), tahiti: whitePhoto('S08'),
   'aruba-s-lounge': whitePhoto('L04'), 'armona-lounge': whitePhoto('L03'), 'dunbar-lounge': whitePhoto('L12'),
   'santorini-lounge': whitePhoto('L24'), 'tokyo-lounge': whitePhoto('L27'), 'versailles-lounge': whitePhoto('L28'),

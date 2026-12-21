@@ -13,7 +13,7 @@ afterEach(cleanup)
 const mainImage = () => screen.getByRole('button', { name: 'Open full-size image' }).querySelector('img')
 
 it('ties every fabric study to one public product and to the exact photograph it was made from', async () => {
-  expect(Object.keys(fabricStudies)).toHaveLength(31)
+  expect(Object.keys(fabricStudies)).toHaveLength(29)
   for (const [id, study] of Object.entries(fabricStudies)) {
     const products = publicSearchProducts.filter(product => product.id === id)
     expect(products, id).toHaveLength(1)

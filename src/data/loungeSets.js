@@ -11,6 +11,27 @@ function lounge(id, name, ptName, views, en, pt, extra = {}) {
   }]
 }
 
+// Bella comes with dark or beige cushions and a dark or beige ceramic top, chosen
+// separately. Dark with dark is the photograph; the other three are edits of that
+// photograph (Higgsfield, 21 December 2026) coloured from the supplier's photos of
+// the beige set, with the cushion tone matched to them.
+const bellaOptions = (id, cover) => [['dark', 'dark'], ['dark', 'beige'], ['beige', 'dark'], ['beige', 'beige']]
+  .map(([cushion, top]) => {
+    const words = { dark: ['Dark', 'Escuro', 'dark', 'escuras', 'escuro'], beige: ['Beige', 'Bege', 'beige', 'bege', 'bege'] }
+    const photographed = cushion === 'dark' && top === 'dark'
+    const en = words[cushion][0] + ' cushions with a ' + words[top][2] + ' ceramic top' + (photographed ? '' : ' · digital preview')
+    const pt = 'Almofadas ' + words[cushion][3] + ' com tampo cerâmico ' + words[top][4] + (photographed ? '' : ' · pré-visualização digital')
+    return {
+      key: cushion + '-' + top, cushion: words[cushion][0], top: words[top][0], captions: [en, pt],
+      // The dark set's own terrace photograph follows its white cover.
+      images: photographed ? [cover, '/product-images/catalog/' + id + '/01.webp'] : ['/product-images/studio/' + id + '-' + cushion + '-' + top + '.webp'],
+    }
+  })
+const bella = (id, cover) => {
+  const finishes = bellaOptions(id, cover)
+  return { finishes, finishFields: ['cushion', 'top'], fixedFinishes: true, sampleOnly: false }
+}
+
 export const loungeSets = [
   lounge('aruba-s-lounge', 'Aruba S Corner Sofa', 'Sofá de canto Aruba S', [1],
     'Six loose back cushions follow the corner of the Aruba S. Broad upholstered arms frame the seats above slim white supports.',
@@ -18,12 +39,16 @@ export const loungeSets = [
   lounge('armona-lounge', 'Armona Corner Sofa', 'Sofá de canto Armona', [5, 2, 3, 4, 1],
     'A fine horizontal detail runs across each back cushion. The long seats meet at the corner, with angled dark feet visible beneath the arms.',
     'Um detalhe horizontal marca cada almofada de encosto. Os assentos compridos encontram-se no canto e os pés escuros inclinados ficam à vista sob os braços.'),
-  lounge('bella-reclining-sofa-set', 'Bella Reclining Sofa Set', 'Conjunto de sofás reclináveis Bella', [1],
+  lounge('bella-reclining-sofa-set', 'Bella Reclining Sofa Set', 'Conjunto de sofás reclináveis Bella',
+    bellaOptions('bella-reclining-sofa-set', '/product-images/catalogue-white/L05.webp').flatMap(f => f.images),
     'The three backrests recline independently. Two matching armchairs face the sofa across a low table with a dark top.',
-    'Os três encostos reclinam de forma independente. Duas poltronas a condizer ficam de frente para o sofá, em redor de uma mesa baixa de tampo escuro.'),
-  lounge('bella-reclining-sofa-set-dining-set', 'Bella Two-Seater Set with Adjustable Table', 'Conjunto Bella de dois lugares com mesa regulável', [1],
+    'Os três encostos reclinam de forma independente. Duas poltronas a condizer ficam de frente para o sofá, em redor de uma mesa baixa de tampo escuro.',
+    bella('bella-reclining-sofa-set', '/product-images/catalogue-white/L05.webp')),
+  lounge('bella-reclining-sofa-set-dining-set', 'Bella Two-Seater Set with Adjustable Table', 'Conjunto Bella de dois lugares com mesa regulável',
+    bellaOptions('bella-reclining-sofa-set-dining-set', '/product-images/catalogue-white/L06.webp').flatMap(f => f.images),
     'Two reclining armchairs flank the compact two-seat sofa. The adjustable table has a dark rectangular top with rounded corners.',
-    'Duas poltronas reclináveis ladeiam o sofá compacto de dois lugares. A mesa regulável tem um tampo escuro retangular com cantos arredondados.'),
+    'Duas poltronas reclináveis ladeiam o sofá compacto de dois lugares. A mesa regulável tem um tampo escuro retangular com cantos arredondados.',
+    bella('bella-reclining-sofa-set-dining-set', '/product-images/catalogue-white/L06.webp')),
   lounge('cairo-sofa-set', 'Cairo Sofa Set', 'Conjunto de sofás Cairo', [1],
     'Rounded seats in ivory, cinnamon and ochre face a central ottoman. Low cylindrical backrests follow the curves of the sofas.',
     'Assentos arredondados em marfim, canela e ocre rodeiam um pufe central. Os encostos cilíndricos baixos acompanham as curvas dos sofás.'),
