@@ -176,7 +176,7 @@ describe('responsive collection presentation', () => {
     const cover = within(collections).getByRole('link', { name: 'Bali', exact: true })
     expect(cover.querySelector('img').getAttribute('src')).toBe('/product-images/catalogue-white/B01.webp')
   })
-  it('keeps individual product cards on white without lifestyle swaps or shrinking transforms', async () => {
+  it('keeps individual product cards on white without old lifestyle swaps or shrinking transforms', async () => {
     renderProductsAt('/en/products?q=Miami%20Sofa&cat=lounge')
     const cards = await screen.findAllByRole('article')
     expect(screen.queryByRole('button', { name: 'View in setting' })).toBeNull()
@@ -204,7 +204,20 @@ describe('responsive collection presentation', () => {
     expect(gallery.querySelector('img[src$="-minimal.webp"]')).toBeNull()
   })
 
-  it('keeps Bali product cards on white rather than swapping to scenery', async () => {
+  it('shows the product in its setting only after the pointer reaches a white card', async () => {
+    renderProductsAt('/en/products?cat=lounge')
+    const title = await screen.findByRole('heading', { name: 'Berlin Armchair · White Frame' }, { timeout: 5000 })
+    const card = title.closest('article')
+    expect(card.querySelector('.rd-product-media img').getAttribute('src')).not.toContain('/terrace/')
+    expect(card.querySelector('.rd-product-ambient img')).toBeNull()
+    fireEvent.pointerEnter(card)
+    const ambient = card.querySelector('.rd-product-ambient img')
+    expect(ambient.getAttribute('src')).toBe('/product-images/terrace/berlin-armchair.webp')
+    expect(ambient.getAttribute('alt')).toBe('')
+    expect(card.querySelector('.rd-product-ambient').getAttribute('aria-hidden')).toBe('true')
+  })
+
+  it('keeps Bali product cards on white until the pointer reaches them', async () => {
     renderProductsAt('/en/products?cat=lounge&collection=bali')
     await screen.findByRole('heading', { name: 'Bali Sun Lounger' })
     for (const card of screen.getAllByRole('article')) {

@@ -1,4 +1,6 @@
 import StudioImage from '../components/StudioImage'
+import AmbientPhoto from "../components/AmbientPhoto";
+import { terraceScene } from "../data/terraceScenes";
 import { separateDining, isDiningSet } from "../data/diningPieces";
 import { FilmPlayer } from "../components/CollectionFilm";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -157,6 +159,9 @@ const isSicilySetCard = product => product.id === "sicily-modular-set" && !produ
 const cataloguePhoto = product => isSicilySetCard(product)
   ? sicilySetPhoto
   : productThumbnail(product);
+
+// The same product in a setting, shown when the pointer is on its white card.
+const ambientPhoto = product => terraceScene(product.id) || product.settingImage;
 
 const SICILY_MODULES = [
   { id: "sicily-corner-module", name: "Sicily Corner Module", part: "corner", img: sicilyCornerImg, productType: ["modular", "corner"] },
@@ -685,8 +690,10 @@ const PRODUCTS_PAGE = () => {
                 <div className={`rd-product-grid editorial${compactCollection && displayedProducts.length === 2 ? " collection-pair" : ""}`}>
                   {displayedProducts.map((product, index) => {
                     const thumbnail = compactCollection && product.curatedImages ? product.img : cataloguePhoto(product);
+                    const ambient = hasImage(product) ? ambientPhoto(product) : undefined;
+                    const cardSizes = compactCollection ? "(max-width: 760px) 90vw, 50vw" : "(max-width: 760px) calc(100vw - 48px), (max-width: 1100px) 50vw, 33vw";
                     return (
-                    <article key={product.id || product.name} className="rd-product-card studio-product product-white-card">
+                    <article key={product.id || product.name} className={`rd-product-card studio-product product-white-card${ambient && ambient !== thumbnail ? " has-ambient" : ""}`}>
                       <div className="rd-product-media">
                         <FavoriteButton
                           product={favPayload(product)}
@@ -694,8 +701,9 @@ const PRODUCTS_PAGE = () => {
                           style={{ position: "absolute", top: 12, right: 12 }}
                         />
                         {hasImage(product)
-                          ? <StudioImage src={thumbnail} srcSet={productSrcSet(thumbnail)} whiteCanvas={isSicilySetCard(product)} sizes={compactCollection ? "(max-width: 760px) 90vw, 50vw" : "(max-width: 760px) calc(100vw - 48px), (max-width: 1100px) 50vw, 33vw"} alt={(pt && product.ptName) || product.name} loading={index < 3 ? "eager" : "lazy"} fetchPriority={index < 3 ? "high" : "auto"} decoding="async" />
+                          ? <StudioImage src={thumbnail} srcSet={productSrcSet(thumbnail)} whiteCanvas={isSicilySetCard(product)} sizes={cardSizes} alt={(pt && product.ptName) || product.name} loading={index < 3 ? "eager" : "lazy"} fetchPriority={index < 3 ? "high" : "auto"} decoding="async" />
                           : <NoImagePlaceholder />}
+                        {ambient && ambient !== thumbnail && <AmbientPhoto src={ambient} sizes={cardSizes} />}
                         {hasImage(product) && <button className="quick-look" type="button" aria-haspopup="dialog"
                           aria-label={(pt ? "Vista rápida: " : "Quick view: ") + titleOf(product)}
                           onClick={() => setPreviewId(product.id)}>
