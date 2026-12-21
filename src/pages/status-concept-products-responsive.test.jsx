@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../App'
 
@@ -37,6 +37,10 @@ describe('responsive collection presentation', () => {
       expect(screen.queryByRole('dialog')).toBeNull()
       expect(screen.getAllByRole('article')).toHaveLength(cards.length)
       expect(screen.getByRole('button', { name: 'Clear filters' })).toBeTruthy()
+      fireEvent.click(screen.getAllByRole('button', { name: /^Quick view: / })[0])
+      expect(await screen.findByRole('dialog')).toBeTruthy()
+      fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     } finally {
       for (const key of ['showModal', 'close']) {
         if (saved[key]) Object.defineProperty(modal, key, saved[key])
