@@ -1,4 +1,8 @@
-"""Render every aluminium frame and ceramic top on the Lisbon, Florida and Laguna tables.
+"""Render every aluminium frame and ceramic top on the Laguna table.
+
+Lisbon and Florida are no longer drawn here: their finishes are Higgsfield edits of their own
+photographs, put on the site by scripts/process-table-photos.py. The old redraw of those two is
+kept behind --legacy.
 
 The sources in docs/photography/table-angles are sharp studio views of each table alone on
 white (Higgsfield, 20 December 2026, each checked against the product's own photographs).
@@ -638,5 +642,9 @@ def draw(stem, rgb, found, length, model, check):
 if __name__ == '__main__':
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     check = os.environ.get('TABLE_CHECK_DIR') if '--check' in sys.argv else None
-    for key in args or MODELS:
+    for key in args or ['laguna']:
+        if key in ('lisbon', 'florida') and '--legacy' not in sys.argv:
+            # These now come from Higgsfield edits of their photographs: scripts/process-table-photos.py.
+            print(key, 'skipped: its photographs come from scripts/process-table-photos.py (pass --legacy to redraw)')
+            continue
         render(key, check)
