@@ -1,10 +1,11 @@
-"""Put the Lisbon and Florida finish photographs on the site.
+"""Put the Lisbon, Florida and Laguna finish photographs on the site.
 
 Every frame and top of every length is a Higgsfield edit of one checked photograph of that
-length: only the materials change, so the table stands in the same place in all of them.
+length (Laguna has one size): only the materials change, so the table stands in the same place in all of them.
 docs/photography/table-angles/table-finish-jobs.json records the job behind each image, its
 source and the length each was measured at. The 4K downloads are too large to keep in Git:
-fetch them again from those jobs into one folder, named <model>-<cm>-<frame>-<top>.png.
+fetch them again from those jobs into one folder, named <model>-<cm>-<frame>-<top>.png
+(laguna-<frame>-<top>.png for Laguna).
 
 Each image gets a pure white background (the soft floor shadow is kept) and is cut with one
 box per length, the box that holds the table in all twenty finishes, so switching finish never
@@ -23,7 +24,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 STUDIO = os.path.join(ROOT, 'public', 'product-images', 'studio')
 
 # Keep in step with src/data/tableFinishes.js.
-LENGTHS = ['lisbon-166', 'lisbon-226', 'lisbon-284', 'florida-240', 'florida-300']
+LENGTHS = ['lisbon-166', 'lisbon-226', 'lisbon-284', 'florida-240', 'florida-300', 'laguna']
 ALUMINIUM = ['PW1', 'P1', 'P2', 'P3', 'P4']
 CERAMIC = ['snow-mountain', 'armani-grey', 'australia-sandstone', 'beige-cement']
 
