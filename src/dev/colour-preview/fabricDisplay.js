@@ -13,7 +13,7 @@ export const sampleRGB = {
 // previews follow these tones. Kept in step with scripts/correct-fabric-colours.py.
 export const upholsteryRGB = {
   'Lead Chine': [167, 166, 169],
-  'Nature Grey': [132, 124, 118],
+  'Nature Grey': [153, 146, 142], // owner's daylight photo, 21-12-2026
   Sooty: [51, 51, 53],
   'Savane Whisper': [161, 164, 162],
   'Lungo 002': [192, 188, 179],

@@ -2,8 +2,6 @@
 export const catalogueAliases = new Map([
   ['local-product-c2e35caa3462', { id: 'local-product-3bc4a92b4f03' }],
   ['local-product-762049aaaf37', { id: 'local-product-7bd1a805d19d' }],
-  ['local-product-1bf503a491a7', { id: 'local-product-6dd2e58eb56e', query: 'finish=charcoal' }],
-  ['local-product-6a8edd6b2635', { id: 'local-product-6dd2e58eb56e', query: 'finish=permateak' }],
   ['antigua-white-frame-sofa', { id: 'antigua-sofa-pair', query: 'fabric=10040' }],
   // Withdrawn Antigua listings: the Antigua Sofa Set (antigua-sofa-pair) replaces them.
   ['antigua-lounge', { id: 'antigua-sofa-pair' }],

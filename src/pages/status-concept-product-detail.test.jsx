@@ -244,33 +244,36 @@ it('keeps the angle for the two matched Lisbon chair finishes and exposes unmatc
   expect(image()).toContain('white-brown-white-1.webp')
 })
 
-it('uses the four-leg Lisbon reference without moving the default camera when picking finishes', () => {
+it('offers every Lisbon length while the picture stays on the 226 cm preview of the chosen finish', () => {
   renderProduct('local-product-2c87b088d9e8')
   const src = () => document.querySelector('.rd-desktop-main-image img').getAttribute('src')
-  expect(src()).toContain('/catalogue-white/lisbon-dining-table-white.webp')
+  const product = () => new URL(document.querySelector('.statvs-product-actions a').href).searchParams.get('product')
+  expect(src()).toContain('/studio/table-lisbon-226-PW1-snow-mountain.webp')
   fireEvent.click(screen.getByRole('button', {name:'Armani Grey',exact:true}))
-  expect(src()).toContain('/catalogue-white/lisbon-dining-table-white.webp')
-  expect(new URL(document.querySelector('.statvs-product-actions a').href).searchParams.get('product')).toContain('Armani Grey')
-  fireEvent.click(screen.getByRole('button', {name:'View the finish simulation'}))
-  expect(src()).toContain('/studio/table-lisbon-284-PW1-armani-grey.webp')
-  // Another length is not in the photograph, so its own preview shows at once.
-  fireEvent.click(screen.getByRole('button', {name:'166 cm · ABA09.0002'}))
-  expect(src()).toContain('/studio/table-lisbon-166-PW1-armani-grey.webp')
-  expect(new URL(document.querySelector('.statvs-product-actions a').href).searchParams.get('product')).toContain('166 cm')
+  expect(src()).toContain('/studio/table-lisbon-226-PW1-armani-grey.webp')
+  for (const length of ['166 cm · ABA09.0002', '284 cm · ABA09.0004', '226 cm · ABA09.0003']) {
+    fireEvent.click(screen.getByRole('button', {name:length}))
+    expect(src()).toContain('/studio/table-lisbon-226-PW1-armani-grey.webp')
+    expect(product()).toContain(length.split(' · ')[0])
+  }
+  fireEvent.click(screen.getByRole('button', {name:'White · P2',exact:true}))
+  expect(src()).toContain('/studio/table-lisbon-226-P2-armani-grey.webp')
+  expect(product()).toContain('Armani Grey')
 })
 
-it('offers Laguna finishes on the set\'s table view only, keeping its picture until one is chosen', () => {
+it('offers Laguna finishes on the set\'s table view only, always showing the finish preview', () => {
   renderProduct('local-product-7bd1a805d19d')
   expect(screen.queryByRole('button', {name:'Armani Grey',exact:true})).toBeNull()
   cleanup()
   renderProduct('local-product-7bd1a805d19d?part=table')
   const src = () => document.querySelector('.rd-desktop-main-image img').getAttribute('src')
-  expect(src()).toContain('/photography/dining/laguna-table.webp')
-  expect(screen.getByText(/Choose an aluminium and a ceramic top to see the preview/)).toBeTruthy()
-  expect(new URL(document.querySelector('.statvs-product-actions a').href).searchParams.get('product')).not.toContain('Ceramic top')
+  expect(src()).toContain('/studio/table-laguna-P1-snow-mountain.webp')
+  // The illustration's dark top is not one of the ceramic options.
+  expect([...document.querySelectorAll('img')].some(img => img.getAttribute('src')?.includes('/photography/dining/laguna-table'))).toBe(false)
   fireEvent.click(screen.getByRole('button', {name:'Armani Grey',exact:true}))
   expect(src()).toContain('/studio/table-laguna-P1-armani-grey.webp')
-  expect(screen.queryByText(/Choose an aluminium and a ceramic top to see the preview/)).toBeNull()
+  fireEvent.click(screen.getByRole('button', {name:'Permateak · PW1',exact:true}))
+  expect(src()).toContain('/studio/table-laguna-PW1-armani-grey.webp')
   expect(new URL(document.querySelector('.statvs-product-actions a').href).searchParams.get('product')).toContain('Armani Grey')
 })
 

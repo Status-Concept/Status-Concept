@@ -8,7 +8,7 @@ import { productThumbnail } from '../utils/productThumbnail'
 
 it('keeps one public product per listing and resolves old links to photographed options', () => {
   const active = new Map(publicSearchProducts.map(p => [p.id, p]))
-  expect(catalogueAliases.size).toBe(12)
+  expect(catalogueAliases.size).toBe(10)
   for (const [old, target] of catalogueAliases) {
     expect(active.has(old)).toBe(false)
     const product = active.get(target.id)
@@ -34,6 +34,6 @@ it('keeps the original galleries behind the approved catalogue covers', () => {
     if (record.finishes) expect(record.finishes.flatMap(f => f.images)).toEqual(record.images)
     photos.push(...product.images)
   }
-  expect(photos).toHaveLength(67)
-  expect(new Set(photos).size).toBe(67)
+  expect(photos).toHaveLength(56)
+  expect(new Set(photos).size).toBe(56)
 })

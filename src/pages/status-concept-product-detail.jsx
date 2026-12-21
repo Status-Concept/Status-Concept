@@ -248,13 +248,10 @@ const PRODUCT_DETAIL = () => {
     ? product.finishes?.find(item => item.key === params.get('finish-reference')) : null;
   const photographedFinish = referenceFinish || finish;
   const table = tableChoice(id, params);
-  const isLisbonTable = table?.model.key === 'lisbon';
-  // The approved photograph shows the 284 cm table: another length always shows its own preview.
-  const alternateTableView = isLisbonTable && !table.original && (params.get('variant-photo') === '1' || !table.photographed);
-  const stableTablePhoto = isLisbonTable && !alternateTableView ? approvedWhitePhoto(id) : undefined;
-  // A set's table keeps its own picture until a finish is chosen; then the preview leads.
-  const tableSelection = table && (!table.model.part || table.chosen) ? table : null;
-  const tablePhotos = table?.model.part ? (table.chosen ? [table.image, ...product.images] : product.images) : [stableTablePhoto || table?.image];
+  // Every table opens on the preview of the chosen finishes, all at the same scale. A set's table
+  // follows it with the set photographs, not the illustration whose top is not one of the options.
+  const tableSelection = table || null;
+  const tablePhotos = table?.model.part ? [table.image, ...baseProduct.images] : [table?.image];
   const gallery = table ? tablePhotos : photographedFinish?.images || product.photosByFrame?.[photographedFrame] || product.photosByFabric?.[photographedFabric] || product.images;
   const switchFinish = (key, value) => {
     const query = new URLSearchParams(location.search);
@@ -577,19 +574,6 @@ const PRODUCT_DETAIL = () => {
           {!product.standalone && !pieces.length && <span className="rd-kicker fs" data-no-translate>{currentLang === "pt" ? `Linha ${product.collection}` : `${product.collection} Collection`}</span>}
           <h1 className="rd-title ff" data-no-translate style={{ color: "var(--text-dark)", fontSize: "clamp(32px, 4vw, 48px)", fontWeight: 400 }}>{displayName}</h1>
           {table && <TableFinishes choice={table} pt={pt} onChange={switchFinish} />}
-          {table?.model.part && !table.chosen && <div className="finish-feedback" data-no-translate>
-            <p>{pt
-              ? 'A imagem mostra o tampo do conjunto fotografado. Escolha um alumínio e um tampo cerâmico para ver a simulação.'
-              : 'The image shows the top of the photographed set. Choose an aluminium and a ceramic top to see the preview.'}</p>
-          </div>}
-          {isLisbonTable && !table.original && !alternateTableView && <div className="finish-feedback" data-no-translate>
-            <p>{pt
-              ? 'A fotografia continua a mostrar Permateak com cerâmica branca. O acabamento escolhido entra no pedido.'
-              : 'The photo still shows Permateak with white ceramic. Your selected finish is used in the enquiry.'}</p>
-            <button type="button" className="finish-action" onClick={() => switchFinish('variant-photo','1')}>
-              {pt ? 'Ver simulação de acabamento' : 'View the finish simulation'}
-            </button>
-          </div>}
           {pieces.length > 0 && <nav className="piece-picker" data-no-translate aria-label={pt ? 'Peças do conjunto' : 'Set components'}>
             {pieces.map(item => <LocalizedLink key={item.part} to={item.route} aria-current={piece === item ? 'page' : undefined}>
               {item.part === 'chair' ? (pt ? 'Cadeira' : 'Chair') : (pt ? 'Mesa' : 'Table')}

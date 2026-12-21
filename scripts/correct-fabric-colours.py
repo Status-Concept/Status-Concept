@@ -7,6 +7,7 @@ Run again after scripts/studio-fabrics.mjs, which writes the uncorrected tones.
 
   python scripts/correct-fabric-colours.py            report only
   python scripts/correct-fabric-colours.py --write    rewrite the photographs and their -w400/-w800 copies
+  python scripts/correct-fabric-colours.py --write --only nature-grey    one fabric only
 """
 import os
 import re
@@ -18,7 +19,7 @@ from PIL import Image, ImageFilter
 STUDIO = os.path.join(os.path.dirname(__file__), '..', 'public', 'product-images', 'studio')
 REFERENCE = {
     'lead-chine': (167, 166, 169),
-    'nature-grey': (132, 124, 118),
+    'nature-grey': (153, 146, 142),  # owner's daylight photo of the fabric, 21-12-2026
     'sooty': (51, 51, 53),
     'savanna-whisper': (161, 164, 162),
     'lungo-002': (192, 188, 179),
@@ -70,7 +71,7 @@ def recolour(rgb, core, fabric):
     return np.where(tone > 228, 255 - 27 * np.exp((228 - tone) / 27), tone)
 
 
-def main(write):
+def main(write, only=None):
     changed = skipped = 0
     for group, files in groups().items():
         study = group.startswith('study-')
@@ -92,6 +93,8 @@ def main(write):
             skipped += len(files)
             continue
         for fabric, name in files.items():
+            if only and fabric != only:
+                continue
             rgb = arrays[fabric]
             before = np.median(rgb[core], axis=0)
             target = np.array(REFERENCE[fabric], dtype=float)
@@ -124,4 +127,4 @@ def main(write):
 
 
 if __name__ == '__main__':
-    main('--write' in sys.argv)
+    main('--write' in sys.argv, sys.argv[sys.argv.index('--only') + 1] if '--only' in sys.argv else None)

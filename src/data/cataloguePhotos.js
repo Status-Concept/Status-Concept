@@ -5,15 +5,6 @@ import { loungeSets } from './loungeSets'
 const photos = (slug, count = 1) => Array.from({ length: count }, (_, i) =>
   '/product-images/catalogue-photos/' + slug + '-' + (i + 1) + '.webp')
 
-const oporto = [
-  { key: 'white', frame: 'White', armrests: 'White', images: photos('oporto-white', 3),
-    captions: ['White frame and armrests', 'Estrutura e braços brancos'] },
-  { key: 'permateak', frame: 'White', armrests: 'Permateak', images: photos('oporto-permateak', 4),
-    captions: ['White frame with Permateak armrests', 'Estrutura branca com braços em Permateak'] },
-  { key: 'charcoal', frame: 'Charcoal', armrests: 'Charcoal', images: photos('oporto-charcoal', 4),
-    captions: ['Charcoal frame and armrests', 'Estrutura e braços em antracite'] },
-]
-
 const bali = [
   { key: 'left', end: 'Left', images: photos('bali-left'), captions: ['Left end', 'Módulo esquerdo'] },
   { key: 'right', end: 'Right', images: photos('bali-right'), captions: ['Right end', 'Módulo direito'] },
@@ -34,12 +25,8 @@ const records = [
     'Six charcoal Reno armchairs surround the round Laguna table.',
     'Seis cadeiras Reno em antracite rodeiam a mesa redonda Laguna.'],
   ['local-product-2c87b088d9e8', 'Lisbon Dining Table', 'Mesa de jantar Lisbon', photos('lisbon-table'),
-    'Choose the aluminium finish and ceramic top for the Lisbon table. The original shows Permateak with white ceramic.',
-    'Escolha o acabamento do alumínio e o tampo da mesa Lisbon. A fotografia original mostra Permateak com cerâmica branca.'],
-  ['local-product-6dd2e58eb56e', 'Oporto Bar Armchair', 'Cadeira alta Oporto', oporto.flatMap(item => item.images),
-    'Light grey Textylene stretches across the seat and back. Choose a frame and armrests to see the matching photographs.',
-    'O assento e o encosto são em Textylene cinzento-claro. Escolha a estrutura e os braços para ver as fotografias correspondentes.',
-    { finishes: oporto, finishFields: ['frame', 'armrests'], sampleMaterial: 'base', materialFamilies: ['aluminium'] }],
+    'Choose the aluminium finish and ceramic top for the Lisbon table, in 166, 226 or 284 cm.',
+    'Escolha o acabamento do alumínio e o tampo da mesa Lisbon, com 166, 226 ou 284 cm.'],
   ['local-product-c014dbcbcb5b', 'Reno Bar Table & Chairs', 'Mesa alta e cadeiras Reno', photos('reno-bar-set', 3),
     'Four woven bar chairs flank the charcoal table. The close-up shows the fine veins in the dark top.',
     'Quatro cadeiras altas entrançadas acompanham a mesa em antracite. O pormenor mostra os veios finos do tampo escuro.'],
