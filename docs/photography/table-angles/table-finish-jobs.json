@@ -1,5 +1,5 @@
 {
-  "note": "Higgsfield (nano_banana_3, 4K) edits, 21 December 2026. Each finish changes only the frame and top of its length's base; ratio is the measured long side over the short side of the top (Lisbon) or between the feet (Florida).",
+  "note": "Higgsfield (nano_banana_3, 4K) edits, 21 December 2026. Each finish changes only the frame and top of its length's base; ratio is the measured long side over the short side of the top (Lisbon) or between the feet (Florida). Laguna: edits of 21 December 2026 from its own studio photograph (public/photography/dining/laguna-table.webp), one size.",
   "bases": {
     "lisbon-284": {
       "source": "public/product-images/catalogue-photos/lisbon-table-1.webp",
@@ -23,6 +23,9 @@
       "job": "120e7a4a-ecfb-4cb8-9b27-ae8fdbb7dbf7",
       "from": "florida-240 view, lengthened",
       "ratio": 3.2
+    },
+    "laguna": {
+      "source": "public/photography/dining/laguna-table.webp"
     }
   },
   "finishes": {
@@ -125,6 +128,26 @@
     "florida-300-P4-snow-mountain": "d462fe22-ab6b-47b0-b640-6dd0f0d2f6eb",
     "florida-300-P4-armani-grey": "bc3e33e6-0b07-440c-9c76-b51fe1215993",
     "florida-300-P4-australia-sandstone": "28416e9e-1d97-4a60-bc8e-638a98ee524f",
-    "florida-300-P4-beige-cement": "c8d8aabb-fd48-4898-8e35-9429f5c26cb0"
+    "florida-300-P4-beige-cement": "c8d8aabb-fd48-4898-8e35-9429f5c26cb0",
+    "laguna-PW1-snow-mountain": "55b0467a-1076-419f-a772-dc64da5874cc",
+    "laguna-PW1-armani-grey": "8e88c7b0-4986-4ef2-98e0-bb72045d4743",
+    "laguna-PW1-australia-sandstone": "50e70f59-16eb-4347-b972-2b10101c1628",
+    "laguna-PW1-beige-cement": "1af14d50-d56d-4ad6-8c71-b6bbc5fc27a7",
+    "laguna-P1-snow-mountain": "4b2b49e3-7cf4-4353-8756-9d7c7b40c571",
+    "laguna-P1-armani-grey": "0a5bd338-2918-42a1-86cc-a913dced1904",
+    "laguna-P1-australia-sandstone": "7676bcf7-cec2-4c3a-9903-f56b217e4af0",
+    "laguna-P1-beige-cement": "9746b9b6-554d-4af8-a4bc-7817011ed841",
+    "laguna-P2-snow-mountain": "adf6cc6b-d934-4357-a272-53c063680d8b",
+    "laguna-P2-armani-grey": "4a4a6043-75be-40d3-980c-300e36e887be",
+    "laguna-P2-australia-sandstone": "ba6754e6-c582-4943-94ed-0124ebba9f96",
+    "laguna-P2-beige-cement": "eede8603-f1ec-4569-ba5a-2207de952256",
+    "laguna-P3-snow-mountain": "0b06810c-ad77-4e52-bc64-be6dfffeee18",
+    "laguna-P3-armani-grey": "9daa5fb5-2966-44bc-8613-d18d5321c034",
+    "laguna-P3-australia-sandstone": "6660c5e4-e1f8-4dca-a495-8238754c4a34",
+    "laguna-P3-beige-cement": "ac5c0e63-7e3a-47ce-9575-34593acf16ed",
+    "laguna-P4-snow-mountain": "33b5e65e-c76d-4ba7-adca-f724dbd159e3",
+    "laguna-P4-armani-grey": "40745278-fd01-4e79-beee-75bf91016cd8",
+    "laguna-P4-australia-sandstone": "3858c32c-923e-44d2-ab69-1df11d3b87ac",
+    "laguna-P4-beige-cement": "58decafe-a6cb-4a94-b408-75cd7e9fd0bd"
   }
 }

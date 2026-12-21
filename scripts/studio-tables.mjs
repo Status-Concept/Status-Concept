@@ -19,11 +19,10 @@ for (const finish of [...ceramic,...aluminium]) {
   samples[finish.code]={data,mean:channels.map(c=>c.mean)}
   if (!process.argv.slice(2).some(a=>a!=='--legacy')) await img.webp({quality:94}).toFile('public'+finish.image)
 }
-// Lisbon and Florida photographs come from scripts/process-table-photos.py, Laguna's from
-// scripts/render-table-angles.py, which works from
-// sharper sources. Only the swatches above are written, unless the old renders are asked for.
+// The Lisbon, Florida and Laguna photographs come from scripts/process-table-photos.py, which works
+// from Higgsfield edits of each table's own photograph. Only the swatches above are written, unless the old renders are asked for.
 if (!process.argv.includes('--legacy')) {
-  console.log('Swatches written. Table photos: python scripts/process-table-photos.py <downloads> (Lisbon, Florida), python scripts/render-table-angles.py (Laguna)')
+  console.log('Swatches written. Table photos: python scripts/process-table-photos.py <downloads>')
   process.exit(0)
 }
 const tables=[
