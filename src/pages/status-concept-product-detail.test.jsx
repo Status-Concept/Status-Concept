@@ -24,14 +24,37 @@ const renderProduct = (id) => render(
 
 afterEach(cleanup)
 
-it.each(loungeSets)('opens %s with its own cover, gallery, copy and proposal', (id, name, _pt, images, en) => {
+it.each(loungeSets)('opens %s with its own cover, gallery, copy and proposal', (id, name, _pt, images, en, _ptCopy, extra) => {
   renderProduct(id)
   expect(screen.getByRole('heading', { name, level: 1 })).toBeTruthy()
   expect(screen.getByText(en)).toBeTruthy()
   const photos = document.querySelectorAll('.rd-mobile-gallery-track img')
-  expect(Array.from(photos, photo => photo.getAttribute('src'))).toEqual((id === 'luanda' || id === 'luanda-2' ? [...images, approvedWhitePhoto(id)] : [approvedWhitePhoto(id), ...images]).concat(terraceScene(id) || []))
+  // A set with options opens on its first option, the photographed one.
+  const gallery = extra.finishes ? extra.finishes[0].images
+    : id === 'luanda' || id === 'luanda-2' ? [...images, approvedWhitePhoto(id)] : [approvedWhitePhoto(id), ...images]
+  expect(Array.from(photos, photo => photo.getAttribute('src'))).toEqual(gallery.concat(terraceScene(id) || []))
   const link = document.querySelector('.statvs-product-actions a')
   expect(new URL(link.href).searchParams.get('product')).toContain(name)
+})
+
+it.each([
+  ['bella-reclining-sofa-set', 'L05'],
+  ['bella-reclining-sofa-set-dining-set', 'L06'],
+])('offers %s only with dark or beige cushions and a dark or beige top', (id, cover) => {
+  renderProduct(id)
+  const main = () => document.querySelector('.rd-desktop-main-image img').getAttribute('src')
+  expect(main()).toBe('/product-images/catalogue-white/' + cover + '.webp')
+  const cushion = screen.getByLabelText('Cushion'), top = screen.getByLabelText('Table top')
+  for (const select of [cushion, top]) expect(Array.from(select.options, o => o.value)).toEqual(['Dark', 'Beige'])
+  expect(screen.queryByRole('group', { name: 'Fabric' })).toBeNull()
+  expect(document.querySelector('.bespoke-entry')).toBeNull()
+  fireEvent.change(top, { target: { value: 'Beige' } })
+  expect(main()).toBe('/product-images/studio/' + id + '-dark-beige.webp')
+  fireEvent.change(screen.getByLabelText('Cushion'), { target: { value: 'Beige' } })
+  expect(main()).toBe('/product-images/studio/' + id + '-beige-beige.webp')
+  expect(screen.getByRole('status').textContent).toBe('Beige cushions with a beige ceramic top · digital preview')
+  fireEvent.change(screen.getByLabelText('Table top'), { target: { value: 'Dark' } })
+  expect(main()).toBe('/product-images/studio/' + id + '-beige-dark.webp')
 })
 
 it('shows Duna on white by default and offers the supplied lifestyle video separately', () => {

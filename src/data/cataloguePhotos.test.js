@@ -34,6 +34,6 @@ it('keeps the original galleries behind the approved catalogue covers', () => {
     if (record.finishes) expect(record.finishes.flatMap(f => f.images)).toEqual(record.images)
     photos.push(...product.images)
   }
-  expect(photos).toHaveLength(59)
-  expect(new Set(photos).size).toBe(59)
+  expect(photos).toHaveLength(67)
+  expect(new Set(photos).size).toBe(67)
 })
