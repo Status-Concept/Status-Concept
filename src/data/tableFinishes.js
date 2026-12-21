@@ -15,12 +15,13 @@ const lengths = (...sizes) => sizes.map(([sku, cm]) => ({ sku, cm, label: cm + '
 
 // bespoke: the showroom confirms whether a combination is made for this model.
 // part: the table is one view of a set (?part=table); the set's own pages are left alone.
-// size: the length in the photograph, shown until another is chosen.
+// size: the length selected until another is chosen.
+// view: the length every preview shows. The picture stays the same whatever length is chosen
+// (owner, 21-12-2026), so changing the size never moves or rescales the table.
 export const tableModels = new Map([
-  // Lisbon is offered in 226 cm only (owner, 21-12-2026); 166 and 284 cm were withdrawn.
-  ['local-product-2c87b088d9e8',{key:'lisbon', frame:'PW1', size:'ABA09.0003',
-    sizes: lengths(['ABA09.0003',226])}],
-  ['florida-dining',{key:'florida', frame:'P1', bespoke:true, size:'ABA21.0003',
+  ['local-product-2c87b088d9e8',{key:'lisbon', frame:'PW1', size:'ABA09.0003', view:226,
+    sizes: lengths(['ABA09.0002',166], ['ABA09.0003',226], ['ABA09.0004',284])}],
+  ['florida-dining',{key:'florida', frame:'P1', bespoke:true, size:'ABA21.0003', view:240,
     sizes: lengths(['ABA21.0003',240], ['ABA21.0004',300])}],
   ['local-product-7bd1a805d19d',{key:'laguna', frame:'P1', bespoke:true, part:'table'}],
 ])
@@ -35,7 +36,7 @@ export function tableChoice(id, params) {
   const top = ceramic.find(f => f.code === params.get('top')) || ceramic[0]
   const size = model.sizes && (model.sizes.find(s => s.sku === params.get('size') || String(s.cm) === params.get('size'))
     || model.sizes.find(s => s.sku === model.size))
-  const image = '/product-images/studio/table-' + model.key + (size ? '-' + size.cm : '') + '-' + frame.code + '-' + top.code + '.webp'
+  const image = '/product-images/studio/table-' + model.key + (model.view ? '-' + model.view : '') + '-' + frame.code + '-' + top.code + '.webp'
   const chosen = params.has('frame') || params.has('top') || Boolean(size && params.has('size'))
   const photographed = !size || size.sku === model.size
   return { model, frame, top, size, image, chosen, photographed,

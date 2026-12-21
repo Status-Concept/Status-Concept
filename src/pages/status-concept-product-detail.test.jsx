@@ -244,19 +244,21 @@ it('keeps the angle for the two matched Lisbon chair finishes and exposes unmatc
   expect(image()).toContain('white-brown-white-1.webp')
 })
 
-it('shows the 226 cm Lisbon table in every finish from the same camera', () => {
+it('offers every Lisbon length while the picture stays on the 226 cm preview of the chosen finish', () => {
   renderProduct('local-product-2c87b088d9e8')
   const src = () => document.querySelector('.rd-desktop-main-image img').getAttribute('src')
+  const product = () => new URL(document.querySelector('.statvs-product-actions a').href).searchParams.get('product')
   expect(src()).toContain('/studio/table-lisbon-226-PW1-snow-mountain.webp')
-  expect(screen.getByText('226 cm · ABA09.0003')).toBeTruthy()
-  expect(screen.queryByRole('button', {name:/166 cm|284 cm/})).toBeNull()
   fireEvent.click(screen.getByRole('button', {name:'Armani Grey',exact:true}))
   expect(src()).toContain('/studio/table-lisbon-226-PW1-armani-grey.webp')
+  for (const length of ['166 cm · ABA09.0002', '284 cm · ABA09.0004', '226 cm · ABA09.0003']) {
+    fireEvent.click(screen.getByRole('button', {name:length}))
+    expect(src()).toContain('/studio/table-lisbon-226-PW1-armani-grey.webp')
+    expect(product()).toContain(length.split(' · ')[0])
+  }
   fireEvent.click(screen.getByRole('button', {name:'White · P2',exact:true}))
   expect(src()).toContain('/studio/table-lisbon-226-P2-armani-grey.webp')
-  const product = new URL(document.querySelector('.statvs-product-actions a').href).searchParams.get('product')
-  expect(product).toContain('Armani Grey')
-  expect(product).toContain('226 cm')
+  expect(product()).toContain('Armani Grey')
 })
 
 it('offers Laguna finishes on the set\'s table view only, always showing the finish preview', () => {
