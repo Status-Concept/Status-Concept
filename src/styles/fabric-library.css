@@ -113,6 +113,7 @@
 .sample-request summary {font-size:15px;cursor:pointer;padding:14px 0}
 .sample-request p {margin:0 0 8px}
 .sample-request a,.tray-example {display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-size:15px;text-underline-offset:4px;gap:4px}
+.top-tables {display:flex;flex-wrap:wrap;column-gap:24px}
 .sample-request a {margin-right:16px}
 @media(max-width:600px){.fabric-library-sample:has(.material-object) {aspect-ratio:1.15}}
 

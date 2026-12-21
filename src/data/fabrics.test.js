@@ -5,9 +5,18 @@ import { fabricOptionsByModel, fabrics, ropes, finishLibrary } from './fabrics'
 it('keeps the approved brief separate from unrelated supplier finishes', () => {
   expect(fabrics.map(finish => finish.name).sort()).toEqual(['Lead Chine', 'Lungo 002', 'Nature Grey', 'Savane Whisper', 'Sooty'].sort())
   expect(ropes.map(finish => finish.name)).toEqual(['Biscuit', 'Carbon Grey', 'Ivory White', 'Cookie', 'Light Grey', 'Sooty'])
-  expect(finishLibrary.base.map(finish => finish.name)).toEqual(['White', 'Charcoal', 'Permateak'])
+  expect(finishLibrary.base.map(finish => finish.name)).toEqual(['White', 'Charcoal', 'Permateak', 'Beige'])
+  expect(finishLibrary.base.filter(finish => finish.study).map(finish => finish.name)).toEqual(['Beige'])
+  for (const { example } of finishLibrary.base) {
+    for (const file of [example, ...[400, 800].map(width => example.replace('.webp', `-w${width}.webp`))]) expect(existsSync(`public${file}`), file).toBe(true)
+  }
+  expect(finishLibrary.top.map(finish => [finish.name, finish.key])).toEqual([
+    ['Snow Mountain', 'snow-mountain'], ['Armani Grey', 'armani-grey'],
+    ['Australia Sandstone', 'australia-sandstone'], ['Beige Cement', 'beige-cement'],
+  ])
+  for (const finish of finishLibrary.top) expect(existsSync(`public${finish.image}`), finish.name).toBe(true)
   expect(finishLibrary.base.every(finish => finish.supplier === 'Divano' && finish.material === 'Aluminium' && !finish.image && !finish.models)).toBe(true)
-  expect(finishLibrary.base.every(finish => finish.availableOn === 'All Divano models')).toBe(true)
+  expect(finishLibrary.base.every(finish => finish.availableOn === (finish.study ? 'Tray side table' : 'All Divano models'))).toBe(true)
   expect(fabrics.find(finish => finish.name === 'Lead Chine')).toMatchObject({ manufacturer: 'Sunbrella', range: 'Solids', code: '3756', source: 'https://sunbrella.dickson-constant.com/en/solids-lead-chine-3756.html' })
   expect(fabrics.find(finish => finish.name === 'Sooty')).toMatchObject({ manufacturer: 'Sunbrella', range: 'Solids', code: '3758' })
   expect(fabrics.find(finish => finish.name === 'Savane Whisper')).toMatchObject({ manufacturer: 'Sunbrella', range: 'Savane', code: 'J349' })

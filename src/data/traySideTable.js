@@ -2,6 +2,9 @@
 // Keep the ceramic tops separate from these all-aluminium examples.
 const photos = Array.from({ length: 6 }, (_, index) =>
   '/product-images/collection-originals/side-table-tray-' + (index + 1) + '.webp')
+// Beige (P4) has one archive photograph, on a grey backdrop. scripts/tray-beige-study.py
+// repaints the two charcoal views in the beige measured against it: a colour study, not a photograph.
+const beigeStudy = [1, 2].map(n => '/product-images/studio/study-side-table-tray-beige-' + n + '.webp')
 
 export const traySideTable = {
   id: 'side-table-tray', name: 'Tray Side Table', ptName: 'Mesa de apoio Tray',
@@ -13,7 +16,9 @@ export const traySideTable = {
     White: photos.slice(0, 2),
     Charcoal: photos.slice(2, 4),
     Permateak: photos.slice(4, 6),
+    Beige: beigeStudy,
   },
+  studyFrames: ['Beige'],
   copy: [
     'Two slim uprights support the rectangular top. Choose an aluminium finish to see the table from two angles.',
     'Dois apoios finos sustentam o tampo retangular. Escolha um acabamento de alumínio para ver a mesa de dois ângulos.',

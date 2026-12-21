@@ -262,7 +262,12 @@ it('keeps the photographed Tray frame and angles together in a bespoke request',
     fireEvent.click(within(gallery).getByRole('button',{name:'View image 2'}))
     expect(selectedPhoto()).toContain('side-table-tray-'+(2*index+2)+'.webp')
     expect(screen.getByRole('link',{name:/Explore bespoke finishes/}).getAttribute('href')).toContain('frame='+finish)
+    expect(screen.getByText('Photographed finish')).toBeTruthy()
   }
+  fireEvent.click(screen.getByRole('button',{name:'Beige'}))
+  expect(selectedPhoto()).toContain('/studio/study-side-table-tray-beige-1.webp')
+  expect(screen.getByText('Colour study made from the photographs. Check it against a physical sample.')).toBeTruthy()
+  expect(screen.queryByText('Photographed finish')).toBeNull()
 })
 
 it('offers only photographed Lisbon combinations and links to the selected finish', () => {

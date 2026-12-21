@@ -13,7 +13,7 @@ afterEach(cleanup)
 const mainImage = () => screen.getByRole('button', { name: 'Open full-size image' }).querySelector('img')
 
 it('ties every fabric study to one public product and to the exact photograph it was made from', async () => {
-  expect(Object.keys(fabricStudies)).toHaveLength(28)
+  expect(Object.keys(fabricStudies)).toHaveLength(32)
   for (const [id, study] of Object.entries(fabricStudies)) {
     const products = publicSearchProducts.filter(product => product.id === id)
     expect(products, id).toHaveLength(1)
@@ -30,8 +30,22 @@ it('ties every fabric study to one public product and to the exact photograph it
       expect([preview.width, preview.height], colour.image).toEqual([original.width, original.height])
     }
   }
-  expect(fabricStudies['crete-sun-lounger'].colours).toEqual(['Lead Chine'])
+  expect(fabricStudies['crete-sun-lounger'].colours).toEqual(['Lead Chine', 'Sooty', 'Nature Grey'])
   expect(getStudyView('berlin', 'Sooty')).toBeNull()
+  // Every study is in a base colour: nothing outside the confirmed fabrics.
+  const base = ['Lead Chine', 'Sooty', 'Nature Grey', 'Savane Whisper', 'Lungo 002']
+  for (const study of Object.values(fabricStudies)) for (const name of study.colours) expect(base).toContain(name)
+}, 30000)
+
+it('shows a Seville study with the white frame left as photographed', async () => {
+  render(<MemoryRouter initialEntries={['/en/product/seville']}><App /></MemoryRouter>)
+  fireEvent.click(await screen.findByRole('button', { name: 'Sooty', exact: true }, { timeout: 5000 }))
+  expect(mainImage().getAttribute('src')).toContain('study-seville-sooty')
+  // The arm frames stay white: sample the left armrest's upright in the study.
+  const { data, info } = await sharp('public/product-images/studio/study-seville-sooty.webp').raw().toBuffer({ resolveWithObject: true })
+  const at = (x, y) => [0, 1, 2].map(c => data[(y * info.width + x) * info.channels + c])
+  const frame = at(325, 420)
+  expect(Math.min(...frame), String(frame)).toBeGreaterThan(200)
 })
 
 it('swaps only the studied photograph and carries the fabric into the enquiry', async () => {

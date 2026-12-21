@@ -9,7 +9,7 @@ import Layout from '../components/Layout'
 import LocalizedLink from '../components/LocalizedLink'
 import ImageDialog from '../components/ImageDialog'
 import { getLangFromPath } from '../utils/language'
-import { fabricOptionsByModel, finishLibrary } from '../data/fabrics'
+import { fabricOptionsByModel, finishLibrary, finishValue } from '../data/fabrics'
 import { publicSearchProducts } from '../data/productCatalog'
 import { SHOWROOMS } from '../data/showrooms'
 import { traySideTable } from '../data/traySideTable'
@@ -114,7 +114,8 @@ export default function FabricLibrary() {
     savePreference(storageKey, JSON.stringify(clean))
     if (params.has('piece') || params.has('sample') || params.has('frame')) setParams({ material }, { replace: true })
   }
-  const toggle = ({kind, name}) => change({ ...choices, [kind]: choices[kind] === name ? undefined : name })
+  const chosen = f => choices[f.kind] === finishValue(f)
+  const toggle = f => change({ ...choices, [f.kind]: chosen(f) ? undefined : finishValue(f) })
   const chooseMaterial = kind => {
     const next = new URLSearchParams(params)
     next.set('material', kind)
@@ -169,7 +170,9 @@ export default function FabricLibrary() {
             {material === 'rope' && shown.length > 0 && <h2 className="able-title">{pt ? 'Cordas' : 'Rope finishes'}</h2>}
             {material !== 'fabric' && shown.length > 0 && <p className="sample-note">{material === 'rope'
               ? (pt ? 'Confirme o modelo e a referência com a equipa.' : 'Check the model and rope reference with the showroom.')
-              : (pt ? 'Fotografias da mesa de apoio Tray em três acabamentos de alumínio.' : 'The Tray side table shows each aluminium finish in the original catalogue photographs.')}
+              : material === 'top'
+              ? (pt ? 'Tampos cerâmicos fotografados a partir das amostras do showroom, para as mesas Lisbon e Florida.' : 'Ceramic tops photographed from the showroom samples, for the Lisbon and Florida tables.')
+              : (pt ? 'A mesa de apoio Tray mostra cada acabamento de alumínio nas fotografias do catálogo. O bege é um estudo de cor feito a partir dessas fotografias.' : 'The Tray side table shows each aluminium finish in the catalogue photographs. Beige is a colour study made from those photographs.')}
               {' '}{pt ? 'Peça uma amostra física para ver a cor.' : 'Request a physical sample to see the colour.'}</p>}
             <div className="fabric-library-grid">
               {shown.map(f => <article key={f.name}>
@@ -192,9 +195,9 @@ export default function FabricLibrary() {
                 <div className="fabric-library-caption">
                   <h2>{finishName(f.name)}</h2><span>{[f.supplier || f.manufacturer, f.code, f.sizes?.map(size => size.mm + ' mm').join(' / ')].filter(Boolean).join(' · ')}</span>
                 </div>
-                <button type="button" className="material-select" aria-pressed={choices[f.kind] === f.name} onClick={() => toggle(f)}
-                  aria-label={(choices[f.kind] === f.name ? (pt ? 'Selecionado' : 'Selected') : addLabel) + ' ' + finishName(f.name)}>
-                  {choices[f.kind] === f.name ? '✓ ' + (pt ? 'Selecionado' : 'Selected') : '+ ' + addLabel}
+                <button type="button" className="material-select" aria-pressed={chosen(f)} onClick={() => toggle(f)}
+                  aria-label={(chosen(f) ? (pt ? 'Selecionado' : 'Selected') : addLabel) + ' ' + finishName(f.name)}>
+                  {chosen(f) ? '✓ ' + (pt ? 'Selecionado' : 'Selected') : '+ ' + addLabel}
                 </button>
               </article>)}
             </div>
@@ -216,8 +219,8 @@ export default function FabricLibrary() {
                 top: key === 'top' ? code : table.top.code,
                 ...(table.size && { size: key === 'size' ? code : table.size.sku }),
               })} />}
-              {keys.filter(kind => !(table && kind === 'base')).map(kind => {
-                const f = finishLibrary[kind].find(entry => entry.name === choices[kind])
+              {keys.filter(kind => !(table && ['base', 'top'].includes(kind))).map(kind => {
+                const f = finishLibrary[kind].find(entry => finishValue(entry) === choices[kind])
                 return <div key={kind} className="material-line">
                   <button type="button" onClick={() => {
                     chooseMaterial(kind)
@@ -259,9 +262,18 @@ export default function FabricLibrary() {
             {selected.example && <p><LocalizedLink className="tray-example" to={'/product/' + traySideTable.id + '?frame=' + selected.name}>
               {pt ? 'Ver a mesa de apoio Tray' : 'View the Tray Side Table'} <span aria-hidden="true">↗</span>
             </LocalizedLink></p>}
-            {selected.availableOn && <p>{pt ? 'Disponível em todos os modelos Divano.' : 'Available on all Divano models.'}</p>}
+            {selected.availableOn && <p>{selected.study
+              ? (pt ? 'Mostrado na mesa de apoio Tray. O showroom confirma a disponibilidade noutros modelos.' : 'Shown on the Tray side table. The showroom confirms it for other models.')
+              : (pt ? 'Disponível em todos os modelos Divano.' : 'Available on all Divano models.')}</p>}
             {selected.grade && <p>{pt ? 'Nível do fornecedor' : 'Supplier grade'} {selected.grade}</p>}
-            {selected.example && <p>{pt ? 'Fotografia da peça. Confirme a cor com uma amostra física.' : 'This is a product photograph. Check the colour against a physical sample.'}</p>}
+            {selected.example && <p>{selected.study
+              ? (pt ? 'Estudo de cor: as fotografias da mesa em antracite, pintadas no bege medido numa fotografia da mesa bege. Confirme a cor com uma amostra física.' : 'Colour study: the charcoal table photographs, repainted in the beige measured from a photograph of the beige table. Check the colour against a physical sample.')
+              : (pt ? 'Fotografia da peça. Confirme a cor com uma amostra física.' : 'This is a product photograph. Check the colour against a physical sample.')}</p>}
+            {selected.tables && <p className="top-tables">{selected.tables.map(t =>
+              <LocalizedLink key={t.id} className="tray-example" to={'/product/' + t.id + '?top=' + selected.key}>
+                {pt ? 'Ver na mesa ' + t.name : 'View on the ' + t.name + ' table'} <span aria-hidden="true">↗</span>
+              </LocalizedLink>)}</p>}
+            {selected.tables && <p>{pt ? 'Fotografado a partir da amostra do showroom.' : 'Photographed from the showroom sample.'}</p>}
             {selected.supplier === 'Able' && <p>{pt ? 'Modelo Able e referência da corda ainda por confirmar.' : 'Able model and rope reference still to be confirmed.'}</p>}
             {selected.sizes && <p>{pt ? 'Disponível em corda de 10 mm e de 30 mm. As imagens são estudos digitais de cor: confirme com a amostra física.' : 'Available in 10 mm and 30 mm rope. The swatches are digital colour studies: check the physical rope sample.'}</p>}
             <p>{pt ? 'Confirme as amostras disponíveis com a nossa equipa antes de escolher. A compatibilidade depende do modelo.' : 'Confirm available samples with our team before choosing. Compatibility depends on the model.'}</p>
@@ -270,9 +282,9 @@ export default function FabricLibrary() {
               <summary>{pt ? 'Peças compatíveis' : 'Compatible pieces'} ({compatible.length})</summary>
               <ul>{compatible.map(({ id, name, ptName }) => <li key={id}><LocalizedLink to={`/product/${id}?fabric=${fabricCode(selected.name)}`}>{(pt && ptName) || name}</LocalizedLink></li>)}</ul>
             </details>}
-            <button className="material-select" type="button" onClick={() => { toggle(selected); setSelected(null) }}>{choices[selected.kind] === selected.name ? removeLabel : addLabel} · {finishName(selected.name)}</button>
-            <SampleRequest pt={pt} choices={{[selected.kind]: selected.name}} />
-            <LocalizedLink className="cb cd" to={`/contact?enquiry=1&product=${encodeURIComponent(`${pt ? labels[selected.kind] : { rope: 'Rope', base: 'Base', fabric: 'Fabric' }[selected.kind]} — ${selected.name}`)}`}>
+            <button className="material-select" type="button" onClick={() => { toggle(selected); setSelected(null) }}>{chosen(selected) ? removeLabel : addLabel} · {finishName(selected.name)}</button>
+            <SampleRequest pt={pt} choices={{[selected.kind]: finishValue(selected)}} />
+            <LocalizedLink className="cb cd" to={`/contact?enquiry=1&product=${encodeURIComponent(`${pt ? labels[selected.kind] : { rope: 'Rope', base: 'Base', fabric: 'Fabric', top: 'Ceramic top' }[selected.kind]} — ${selected.name}`)}`}>
               {pt ? 'Pedir informações sobre este acabamento' : 'Ask about this finish'}
             </LocalizedLink>
           </div>

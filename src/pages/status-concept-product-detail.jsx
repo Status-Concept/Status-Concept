@@ -57,7 +57,8 @@ const isStandaloneDiningTable = (product, facets) => facets.category === "dining
   && facets.productType.includes("table")
   && !/\b(bar|coffee|side|detail|chairs?|armchairs?|armchiars?)\b/i.test(product.name);
 
-function FrameOptions({ pt, names, selected, onChange, photographed = false }) {
+function FrameOptions({ pt, names, selected, onChange, photographed = false, studies = [] }) {
+  const study = studies.includes(selected);
   const title = photographed ? (pt ? 'Acabamento de alumínio' : 'Aluminium finish')
     : (pt ? 'Acabamento da estrutura' : 'Frame finish');
   return <div className="frame-options" data-no-translate>
@@ -70,11 +71,12 @@ function FrameOptions({ pt, names, selected, onChange, photographed = false }) {
     <div className="frame-choices" role="group" aria-label={title}>
       {names.map(name => <button key={name} type="button" aria-pressed={selected === name} onClick={() => onChange(name)}>
         <span className="frame-tone" data-tone={name} aria-hidden="true"/>
-        {pt ? ({ White:'Branco', Charcoal:'Antracite' }[name] || name) : name}
+        {pt ? ({ White:'Branco', Charcoal:'Antracite', Beige:'Bege' }[name] || name) : name}
       </button>)}
     </div>
     <div className="finish-feedback">
-      <span>{photographed ? (pt ? 'Acabamento na fotografia' : 'Photographed finish')
+      <span>{study ? (pt ? 'Estudo de cor feito a partir das fotografias. Confirme com uma amostra física.' : 'Colour study made from the photographs. Check it against a physical sample.')
+        : photographed ? (pt ? 'Acabamento na fotografia' : 'Photographed finish')
         : (pt ? 'Cor indicativa. A foto mantém a estrutura original.' : 'Photo unchanged. Finish subject to confirmation.')}</span>
     </div>
   </div>;
@@ -91,7 +93,7 @@ const PRODUCT_DETAIL = () => {
   const requestedSize = params.get('size');
   const requestedFabric = fabricFor(params.get('fabric'))?.name;
   const requestedFrame = params.get('frame');
-  const frameFinish = finishLibrary.base.find(item => item.name === requestedFrame)?.name || '';
+  const frameFinish = finishLibrary.base.find(item => item.name === requestedFrame && !item.study)?.name || '';
   const currentLang = getLangFromPath(location.pathname);
   const [activeImg, setActiveImg] = useState(0);
   const [settingFailed, setSettingFailed] = useState(false);
@@ -605,7 +607,7 @@ const PRODUCT_DETAIL = () => {
               </button>
             </div>}
             {product.photosByFrame && <FrameOptions pt={pt} names={Object.keys(product.photosByFrame)}
-              selected={photographedFrame} photographed onChange={name => switchFinish('frame', name)} />}
+              selected={photographedFrame} photographed studies={product.studyFrames} onChange={name => switchFinish('frame', name)} />}
             {product.photosByFabric && <div className="photographed-options">
               <div className="finish-heading"><strong>{pt ? 'Tecido' : 'Fabric'}</strong></div>
               <div className="fabric-choices" role="group" aria-label={pt ? 'Tecidos fotografados' : 'Photographed fabrics'}>
@@ -651,7 +653,7 @@ const PRODUCT_DETAIL = () => {
             ))}
           </div>}
           {productColourViews[id] && !hasColourPreview && <p className="colour-studio-note">{currentLang === 'pt' ? 'Esta vista ainda não tem pré-visualização de cor. Selecione uma vista preparada na galeria.' : 'Colour preview is not prepared for this view yet. Select a prepared gallery view.'}</p>}
-          {productColourViews[id] && <FrameOptions pt={pt} names={finishLibrary.base.map(item => item.name)}
+          {productColourViews[id] && <FrameOptions pt={pt} names={finishLibrary.base.filter(item => !item.study).map(item => item.name)}
             selected={frameFinish} onChange={name => updatePreference('frame', name)} />}
           {settingFailed && <p role="status" data-no-translate>{pt ? 'A fotografia de ambiente está indisponível.' : 'The setting photo is unavailable.'}</p>}
           {previewError && <p role="alert">{currentLang === 'pt' ? 'Não foi possível carregar esta cor. Mostramos o original.' : 'This colour could not load. Showing the original.'}</p>}

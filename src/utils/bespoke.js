@@ -1,6 +1,6 @@
 import { tableChoice, tableModels, aluminium, ceramic } from '../data/tableFinishes'
 import { SHOWROOMS } from '../data/showrooms'
-import { finishLibrary } from '../data/fabrics'
+import { finishLibrary, finishValue } from '../data/fabrics'
 import { publicSearchProducts } from '../data/productCatalog'
 
 export const pieces = publicSearchProducts.filter(product =>
@@ -8,8 +8,8 @@ export const pieces = publicSearchProducts.filter(product =>
 ).sort((a, b) => a.name.localeCompare(b.name))
 
 export const labelsFor = pt => pt
-  ? { fabric: 'Tecidos', base: 'Alumínio', rope: 'Cordas' }
-  : { fabric: 'Fabrics', base: 'Aluminium', rope: 'Rope' }
+  ? { fabric: 'Tecidos', base: 'Alumínio', top: 'Tampos cerâmicos', rope: 'Cordas' }
+  : { fabric: 'Fabrics', base: 'Aluminium', top: 'Ceramic tops', rope: 'Rope' }
 
 export const pieceName = (piece, pt) => (pt && piece.ptName) || piece.name
 export const finishName = name => name === 'Lead Chine' ? 'Lead Chiné' : name
@@ -20,7 +20,7 @@ export function validateSelection(input) {
   if (piece) clean.piece = piece.id
   if (piece?.finishes?.some(f => f.key === input.finish)) clean.finish = input.finish
   for (const [kind, finishes] of Object.entries(finishLibrary)) {
-    if (finishes.some(f => f.name === input[kind])) clean[kind] = input[kind]
+    if (finishes.some(f => finishValue(f) === input[kind])) clean[kind] = input[kind]
   }
   if (tableModels.has(clean.piece)) {
     const { part } = tableModels.get(clean.piece)
@@ -66,8 +66,8 @@ export function bespokeMessage(params, pt) {
     if (choices.top) lines.push(pt ? 'Tampo cerâmico · ' + table.top.pt : 'Ceramic top · ' + table.top.name)
   }
   for (const [kind, label] of Object.entries(labelsFor(pt))) {
-    if (kind === 'base' && table) continue
-    const sample = finishLibrary[kind].find(f => f.name === choices[kind])
+    if ((kind === 'base' || kind === 'top') && table) continue
+    const sample = finishLibrary[kind].find(f => finishValue(f) === choices[kind])
     if (sample) lines.push([label, finishName(sample.name), sample.code, sample.supplier || sample.manufacturer].filter(Boolean).join(' · '))
   }
   if (!showroom && lines.length > 1) lines.push(pt ? 'Podem confirmar a compatibilidade e a disponibilidade das amostras?' : 'Could you confirm compatibility and sample availability?')

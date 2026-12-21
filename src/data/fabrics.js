@@ -1,4 +1,5 @@
 import { traySideTable } from './traySideTable.js'
+import { ceramic } from './tableFinishes.js'
 
 // Model finishes confirmed by the user; stock is checked by the showroom team.
 // Cannes, Fiji and Ibiza are excluded from this revision at the user's request.
@@ -50,10 +51,23 @@ export const ropes = [
     sizes: [10, 30].map(mm => ({ mm, image: ropeSwatch(name, mm) })),
   })),
 ]
+// Ceramic table tops photographed from the showroom samples. A palette keeps the code
+// (the same value the table pages use in ?top=), so `key` is what a selection stores.
+const topTables = [
+  { id: 'local-product-2c87b088d9e8', name: 'Lisbon' },
+  { id: 'florida-dining', name: 'Florida' },
+]
 export const finishLibrary = {
   fabric: fabrics, rope: ropes,
   base: Object.keys(traySideTable.photosByFrame).map(name => ({
     example: traySideTable.photosByFrame[name][0],
-    name, kind: 'base', supplier: 'Divano', material: 'Aluminium', availableOn: 'All Divano models',
+    name, kind: 'base', supplier: 'Divano', material: 'Aluminium',
+    // Beige is only shown on the Tray: the showroom confirms it for other models.
+    ...(traySideTable.studyFrames.includes(name) ? { study: true, availableOn: 'Tray side table' } : { availableOn: 'All Divano models' }),
+  })),
+  top: ceramic.map(({ code, name, image }) => ({
+    name, key: code, image, kind: 'top', material: 'Ceramic', tables: topTables,
   })),
 }
+// The value a palette stores for a finish.
+export const finishValue = finish => finish.key || finish.name
