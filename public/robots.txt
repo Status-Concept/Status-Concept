@@ -1,4 +1,4 @@
-# STATVS — statusconcept.com
+# STATVS — statusconcept.site
 # Search and AI crawlers are welcome. Do not block these without reason.
 
 User-agent: *

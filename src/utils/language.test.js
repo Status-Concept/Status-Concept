@@ -41,4 +41,9 @@ describe('withLang', () => {
   it('falls back to en for an unknown lang', () => {
     expect(withLang('/products', 'de')).toBe('/en/products')
   })
+  it('uses each language\'s own privacy policy address', () => {
+    expect(withLang('/privacidade', 'en')).toBe('/en/privacy')
+    expect(withLang('/privacy', 'pt')).toBe('/pt/privacidade')
+    expect(withLang('/pt/privacidade', 'en')).toBe('/en/privacy')
+  })
 })

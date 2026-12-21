@@ -34,9 +34,11 @@ export const DESCRIPTIONS = {
 
 export const origin = 'https://statusconcept.site'
 
+// GitHub Pages serves each route from its folder and redirects the address without
+// a trailing slash, so canonical, hreflang and sitemap addresses end in a slash.
 export function alternatePaths(path) {
-  const relative = path === '/' ? '' : path === '/privacidade' ? '/privacy' : path
-  return { en: origin + '/en' + relative, pt: origin + '/pt' + (relative === '/privacy' ? '/privacidade' : relative) }
+  const relative = path === '/' ? '' : path === '/privacidade' ? '/privacy' : path.replace(/\/$/, '')
+  return { en: origin + '/en' + relative + '/', pt: origin + '/pt' + (relative === '/privacy' ? '/privacidade' : relative) + '/' }
 }
 
 export function productDescription(name, pt) {

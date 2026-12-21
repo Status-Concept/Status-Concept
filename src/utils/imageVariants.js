@@ -4,6 +4,8 @@
 // return undefined so the caller renders the plain src unchanged.
 export function productSrcSet(src) {
   if (typeof src !== 'string' || !src.startsWith('/product-images/') || !src.endsWith('.webp')) return undefined
+  // Already a sized variant: it has no variants of its own.
+  if (/-w\d+\.webp$/.test(src)) return undefined
   const base = src.slice(0, -'.webp'.length)
   return `${base}-w400.webp 400w, ${base}-w800.webp 800w, ${src} 1600w`
 }

@@ -236,7 +236,7 @@ function CategoryGrid({ categories, label }) {
     <nav className="cat-strip landing" aria-label={label}>
       {categories.map(category => (
         <LocalizedLink key={category.key} className="cat-chip" to={`/products?cat=${category.key}`}>
-          <span className="cat-chip-img"><img src={category.chip} alt="" loading="lazy" /></span>
+          <span className="cat-chip-img"><img src={category.chip} srcSet={productSrcSet(category.chip)} sizes="(max-width: 760px) 50vw, 25vw" alt="" loading="lazy" /></span>
           <span className="lbl">{category.label}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
         </LocalizedLink>
       ))}
@@ -528,7 +528,7 @@ const PRODUCTS_PAGE = () => {
                   <source src={`/videos/${collectionHeroVideo}.mp4`} type="video/mp4" />
                 </video>
               ) : (
-                <StudioImage src={collectionHeroPoster} alt="" decoding="async" fetchPriority="high" style={{ objectFit: collectionParam === "sicily" || ["antigua", "oxford"].includes(collectionParam) ? "contain" : undefined, objectPosition: selectedCategory.bannerPosition || "center" }} />
+                <StudioImage src={collectionHeroPoster} srcSet={productSrcSet(collectionHeroPoster)} sizes="100vw" alt="" decoding="async" fetchPriority="high" style={{ objectFit: collectionParam === "sicily" || ["antigua", "oxford"].includes(collectionParam) ? "contain" : undefined, objectPosition: selectedCategory.bannerPosition || "center" }} />
               )}
             </section>
           )}
@@ -646,7 +646,7 @@ const PRODUCTS_PAGE = () => {
                     className="rd-collection-choice-card"
                     onClick={() => goTo(collectionSearchMatch.path)}
                   >
-                    {collectionSearchMatch.image && <StudioImage src={collectionSearchMatch.image} alt="" loading="lazy" decoding="async" />}
+                    {collectionSearchMatch.image && <StudioImage src={collectionSearchMatch.image} srcSet={productSrcSet(collectionSearchMatch.image)} sizes="(max-width: 760px) 100vw, 40vw" alt="" loading="lazy" decoding="async" />}
                     <div>
                       <span className="rd-kicker fs">Collection</span>
                       <h3 className="ff">{collectionSearchMatch.name}</h3>
