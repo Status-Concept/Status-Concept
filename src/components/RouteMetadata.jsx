@@ -82,7 +82,8 @@ export default function RouteMetadata() {
     document.querySelector('meta[name="description"]')?.setAttribute('content', description)
     document.querySelector('meta[property="og:title"]')?.setAttribute('content', title)
     document.querySelector('meta[property="og:description"]')?.setAttribute('content', description)
-    document.querySelector('meta[property="og:locale"]')?.setAttribute('content', lang === 'pt' ? 'pt_PT' : 'en')
+    document.querySelector('meta[property="og:locale"]')?.setAttribute('content', lang === 'pt' ? 'pt_PT' : 'en_GB')
+    document.querySelector('meta[property="og:locale:alternate"]')?.setAttribute('content', lang === 'pt' ? 'en_GB' : 'pt_PT')
     return () => { current = false }
   }, [location.pathname, location.search])
 

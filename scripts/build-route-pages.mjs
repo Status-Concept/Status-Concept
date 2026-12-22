@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import sharp from 'sharp'
 import { createServer } from 'vite'
 import { PAGE_TITLES, DESCRIPTIONS, alternatePaths, productDescription, origin } from '../src/utils/siteMetadata.js'
 
@@ -29,6 +30,20 @@ try {
   await server.close()
 }
 
+// Link previews need a JPEG of a known size. Products keep their whole photograph on white.
+const social = path.join(dist, 'social')
+await mkdir(social, { recursive: true })
+await sharp(path.join(root, 'public/photography/showroom-quinta-1440.webp'))
+  .resize(1200, 630, { fit: 'cover' }).jpeg({ quality: 82 }).toFile(path.join(social, 'default.jpg'))
+const socialImages = new Map()
+for (const product of publicProducts.values()) {
+  if (!product.img?.startsWith('/product-images/')) continue
+  const file = encodeURIComponent(product.id) + '.jpg'
+  await sharp(path.join(root, 'public', product.img)).flatten({ background: '#ffffff' })
+    .resize(1200, 630, { fit: 'contain', background: '#ffffff' }).jpeg({ quality: 82 }).toFile(path.join(social, file))
+  socialImages.set(product.id, '/social/' + file)
+}
+
 // Keep these entry pages aligned with routesFor in App.jsx. Query strings share
 // the same shell. Real files let GitHub Pages serve deep links with HTTP 200.
 const pages = ['', 'products', 'images', 'glatz-parasols', 'projects',
@@ -53,6 +68,12 @@ function renderPage(page, locale) {
     '<link rel="canonical" href="' + escape(links[lang]) + '" />',
     '<link rel="alternate" hreflang="en" href="' + escape(links.en) + '" />',
     '<link rel="alternate" hreflang="pt-PT" href="' + escape(links.pt) + '" />',
+    '<meta property="og:url" content="' + escape(links[lang]) + '" />',
+    '<meta property="og:image" content="' + origin + escape(socialImages.get(product?.id) || '/social/default.jpg') + '" />',
+    '<meta property="og:image:width" content="1200" />',
+    '<meta property="og:image:height" content="630" />',
+    '<meta property="og:image:alt" content="' + escape(label) + '" />',
+    '<meta name="twitter:card" content="summary_large_image" />',
     hidden ? '<meta name="robots" content="noindex,follow" />' : '',
     product ? '<script id="product-json" type="application/ld+json">' + JSON.stringify({'@context':'https://schema.org','@type':'Product',name:label,url:links[lang],sku:product.sku || undefined,image:product.img?.startsWith('/product-images/') ? origin+product.img : undefined}).replaceAll('<','\\u003c') + '</script>' : ''
   ]
@@ -60,6 +81,8 @@ function renderPage(page, locale) {
     .replace(/<title>.*?<\/title>/, () => '<title>' + title + '</title>')
     .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*/g, (_,prefix) => prefix + escape(description))
     .replace(/(<meta property="og:title" content=")[^"]*/, (_,prefix) => prefix + title)
+    .replace(/(<meta property="og:locale" content=")[^"]*/, (_, prefix) => prefix + (pt ? 'pt_PT' : 'en_GB'))
+    .replace(/(<meta property="og:locale:alternate" content=")[^"]*/, (_, prefix) => prefix + (pt ? 'en_GB' : 'pt_PT'))
     .replace('</head>', () => tags.join('\n') + '</head>')
 }
 let count = 0
