@@ -1,7 +1,7 @@
 import { fabricOptionsByModel, fabrics } from '../../data/fabrics'
 import { colourTargets, fabricStudies } from './targets'
 
-const revisedConfigurations = new Set(['antigua', 'antigua-xl', 'oxford', 'oxford-modular', 'oxford-daybed', 'gibraltar', 'crete', 'luanda', 'luanda-lounge', 'sicily', 'sicily-centre'])
+const revisedConfigurations = new Set(['antigua-xl', 'oxford', 'oxford-modular', 'oxford-daybed', 'gibraltar', 'crete', 'luanda', 'luanda-lounge', 'sicily', 'sicily-centre'])
 const modelNames = { berlin: 'Berlin', sicily: 'Sicily', luanda: 'Luanda', antigua: 'Antigua', oxford: 'Oxford', bali: 'Bali', gibraltar: 'Gibraltar', crete: 'Crete Daybed' }
 export const colourConfigurations = colourTargets.map(target => ({
   ...target, name: modelNames[target.model],

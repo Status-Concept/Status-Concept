@@ -144,7 +144,6 @@ export const productThumbnails = {
   "florida-dining-set": "/product-images/cards-white-v1/florida-dining-set.webp",
   "berlin-modular-sofa": "/product-images/cards-white-v1/berlin-modular-sofa.webp",
   "berlin": "/product-images/cards-white-v1/berlin.webp",
-  "antigua-lounge": "/product-images/cards-white-v1/antigua-lounge.webp",
   "antigua-xl-lounge": "/product-images/cards-white-v1/antigua-xl-lounge.webp",
   "oxford-2": "/product-images/cards-white-v1/oxford-2.webp",
   "oxford-modular-sofa": "/product-images/cards-white-v1/oxford-modular-sofa.webp",

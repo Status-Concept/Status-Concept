@@ -2,7 +2,6 @@
 const root = '/product-images/catalogue-white'
 const coverCodes = {
   "local-product-2c87b088d9e8": "lisbon-dining-table-white",
-  "antigua-lounge": "L01",
   "antigua-xl-lounge": "L02",
   "armona-lounge": "L03",
   "aruba-s-lounge": "L04",
