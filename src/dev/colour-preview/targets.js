@@ -55,7 +55,6 @@ export const fabricStudies = Object.fromEntries(Object.entries({
   'aruba-s-lounge': whitePhoto('L04'), 'armona-lounge': whitePhoto('L03'), 'dunbar-lounge': whitePhoto('L12'),
   'santorini-lounge': whitePhoto('L24'), 'tokyo-lounge': whitePhoto('L27'), 'versailles-lounge': whitePhoto('L28'),
   'orland-dining-set': whitePhoto('D06'), 'lisbon-dining-table-lisbon-armchair': whitePhoto('D10'), 'zanzibar-dinning': whitePhoto('D16'),
-  'local-product-951bb7c63b93': '/product-images/catalogue-photos/bella-dining-1.webp',
   'local-product-26644af809e8': '/product-images/catalogue-photos/lisbon-round-1.webp',
   'local-product-0de81c3d00cb': '/product-images/corrections/30-local-product-0de81c3d00cb.webp',
   'crete-sun-lounger': whitePhoto('S05'),

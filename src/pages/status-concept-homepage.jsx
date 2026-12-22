@@ -9,7 +9,7 @@ import { SHOWROOMS } from "../data/showrooms";
 import { fabrics } from "../data/fabrics";
 import photography from "../data/homepagePhotography.json";
 import terrace from "../assets/images/enhanced/products-overview-algarve-v1.webp";
-import kitchenImg from "../assets/images/kitchen/kitchen-hero.webp";
+import { kitchenHero } from "../data/kitchenHero";
 
 function photograph(name) {
   const photo = photography.find((entry) => entry.name === name);
@@ -24,13 +24,17 @@ function photograph(name) {
 const berlin = photograph("berlin");
 const dining = photograph("florida-orlando");
 const showroom = photograph("showroom-quinta");
+const almancil = {
+  src: "/photography/showroom-almancil-original-clean-1440.webp",
+  srcSet: "/photography/showroom-almancil-original-clean-800.webp 800w, /photography/showroom-almancil-original-clean-1440.webp 1440w",
+};
 
 
 const categories = [
   { key: "lounge", title: "Lounge", image: berlin.src, photo: berlin },
   { key: "dining", title: "Dining", image: dining.src, photo: dining },
   { key: "shade", title: "Shade Solutions", image: "/product-images/glatz/sombrano-s-plus/05.webp" },
-  { key: "kitchen", title: "Outdoor Kitchens", image: kitchenImg },
+  { key: "kitchen", title: "Outdoor Kitchens", image: kitchenHero.src, photo: kitchenHero },
 ];
 
 const heroImages = [
@@ -179,8 +183,8 @@ export default function Homepage() {
                 <a className="home-category" key={room.key} href={room.maps} target="_blank" rel="noopener noreferrer"
                   aria-label={(pt ? "Obter direções para " : "Directions to ") + room.name}>
                   <span className="home-category-image">
-                    <img src={quinta ? showroom.src : "/photography/showroom-almancil-original-clean-1440.webp"}
-                      srcSet={quinta ? showroom.srcSet : undefined} sizes="(max-width: 700px) 100vw, 48vw" alt="" loading="lazy" decoding="async" />
+                    <img src={(quinta ? showroom : almancil).src}
+                      srcSet={(quinta ? showroom : almancil).srcSet} sizes="(max-width: 700px) 100vw, 48vw" alt="" loading="lazy" decoding="async" />
                   </span>
                   <span className="home-category-name">{room.name}<span aria-hidden="true">↗</span></span>
                 </a>

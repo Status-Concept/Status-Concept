@@ -1,4 +1,4 @@
-import { loungeSets } from './loungeSets'
+import { bella, loungeSets } from './loungeSets'
 
 // Full-size WebPs preserve the pixels in the original STATVS catalogue files.
 // Related views share one product. Only photographed combinations are selectable.
@@ -10,14 +10,17 @@ const bali = [
   { key: 'right', end: 'Right', images: photos('bali-right'), captions: ['Right end', 'Módulo direito'] },
 ]
 
+const bellaDining = bella('local-product-951bb7c63b93', photos('bella-dining'), 'beige')
+
 const records = [
   ...loungeSets,
   ['local-product-3bc4a92b4f03', 'Reno Bar Table', 'Mesa alta Reno', photos('reno-bar-table', 2),
     'A slim rectangular top rests on two uprights joined by a flat base.',
     'Duas colunas unidas por uma base plana sustentam o tampo retangular fino.'],
-  ['local-product-951bb7c63b93', 'Bella Dining Table & Armchairs', 'Mesa de jantar e cadeiras com braços Bella', photos('bella-dining'),
-    'A beige ceramic top and warm-toned frames complement the high backs of the dining chairs.',
-    'O tampo em cerâmica bege combina com os tons quentes das estruturas das cadeiras de encosto alto.'],
+  ['local-product-951bb7c63b93', 'Bella Dining Table & Armchairs', 'Mesa de jantar e cadeiras com braços Bella', bellaDining.finishes.flatMap(f => f.images),
+    'Warm-toned frames complement the high backs of the dining chairs. Choose beige or dark for the cushions and the ceramic top.',
+    'Os tons quentes das estruturas acompanham as cadeiras de encosto alto. Escolha bege ou escuro para as almofadas e para o tampo cerâmico.',
+    bellaDining],
   ['local-product-curated-celia-dining-armchair-artie-ivory-white-dune', 'Celia Dining Armchair', 'Cadeira de jantar Celia', photos('celia-dining', 3),
     'A curved woven back wraps around the ivory seat and meets the white arms.',
     'O encosto curvo entrançado envolve o assento marfim e une-se aos braços brancos.'],
