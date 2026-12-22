@@ -11,7 +11,7 @@ import { fabrics } from '../../data/fabrics'
 afterEach(cleanup)
 
 it('uses revised studio originals and full-upholstery corrections for the affected configurations', () => {
-  for (const key of ['antigua', 'antigua-xl', 'oxford', 'oxford-modular', 'oxford-daybed', 'gibraltar', 'crete']) {
+  for (const key of ['antigua-xl', 'oxford', 'oxford-modular', 'oxford-daybed', 'gibraltar', 'crete']) {
     const configuration = colourConfigurations.find(item => item.key === key)
     const revision = key === 'gibraltar' ? 'v4' : 'v3'
     expect(configuration.original).toBe(`/src/dev/colour-preview/images/${key}-original-${revision}.webp`)
@@ -84,8 +84,8 @@ it('uses only the requested models, excludes Cannes, Fiji and Ibiza, and include
     expect(model.colours.some(colour => colour.name === 'Lead Chine')).toBe(true)
     expect(model.colours.every(colour => colour.image)).toBe(true)
   }
-  expect(colourConfigurations).toHaveLength(27)
-  expect(colourConfigurations.flatMap(target => target.colours)).toHaveLength(71)
+  expect(colourConfigurations).toHaveLength(26)
+  expect(colourConfigurations.flatMap(target => target.colours)).toHaveLength(69)
   expect(colourConfigurations.every(target => target.colours.every(colour => colour.image))).toBe(true)
   for (const colour of colourConfigurations.flatMap(target => target.colours)) {
     expect(colour.swatch).toBe(fabrics.find(fabric => fabric.name === colour.name).image)

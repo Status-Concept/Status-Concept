@@ -18,7 +18,6 @@ export const colourTargets = [
   { key: 'luanda', model: 'luanda', label: 'Lounge set', ptLabel: 'Conjunto lounge', original: '/product-images/corrections/264-luanda-2.webp' },
   { key: 'luanda-lounge', model: 'luanda', label: 'Corner sofa', ptLabel: 'Sofá de canto', original: '/product-images/corrections/270-luanda.webp' },
   { key: 'luanda-armchair', model: 'luanda', label: 'Armchair', ptLabel: 'Poltrona', original: '/product-images/catalogue-photos/luanda-chair-1.webp' },
-  { key: 'antigua', model: 'antigua', label: 'Sofa set', ptLabel: 'Conjunto de sofás', original: '/src/dev/colour-preview/images/antigua-original-v3.webp' },
   { key: 'antigua-xl', model: 'antigua', label: 'XL corner sofa', ptLabel: 'Sofá de canto XL', original: '/src/dev/colour-preview/images/antigua-xl-original-v3.webp' },
   { key: 'oxford', model: 'oxford', label: 'Sofa set', ptLabel: 'Conjunto de sofás', original: '/src/dev/colour-preview/images/oxford-original-v3.webp' },
   { key: 'oxford-modular', model: 'oxford', label: 'Modular sofa', ptLabel: 'Sofá modular', original: '/src/dev/colour-preview/images/oxford-modular-original-v3.webp' },

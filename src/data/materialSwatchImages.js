@@ -2,7 +2,6 @@
 // copied into product galleries as 473 px squares. They are not photographs of the
 // product, so product pages leave them out of the gallery.
 const samples = {
-  'antigua-lounge': ['03', '04', '05', '06', '07', '08'],
   'antigua-xl-lounge': ['04', '05', '06', '07', '08'],
   'armona-lounge': ['06', '07'],
   'aruba-s-lounge': ['02', '03'],
