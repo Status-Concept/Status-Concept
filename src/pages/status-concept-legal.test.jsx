@@ -4,9 +4,11 @@ import { cleanup, render } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import Legal from './status-concept-legal'
+import { COMPANY } from '../data/company'
 
 vi.mock('../components/Layout', () => ({ default: ({ children }) => children }))
-afterEach(cleanup)
+const company = { ...COMPANY }
+afterEach(() => { cleanup(); Object.assign(COMPANY, company) })
 
 const open = (doc, lang) => render(<MemoryRouter initialEntries={[`/${lang}/${doc}`]}><Legal doc={doc} /></MemoryRouter>).container
 
@@ -28,4 +30,26 @@ it('lists everything that the site keeps in the browser', () => {
     for (const key of keys) expect(text, `${lang} · ${key}`).toContain(key)
     cleanup()
   }
+})
+
+it.each([
+  ['en', ['controller', 'article 6(1)(b)', 'WhatsApp Ireland', 'GitHub', 'Cloudflare', 'an order for 12 months, and then delete', '10 years', 'erasure', 'restrict', 'object']],
+  ['pt', ['responsáveis pelo tratamento', 'alínea b)', 'WhatsApp Ireland', 'GitHub', 'Cloudflare', 'encomenda durante 12 meses e depois apagamo-los', '10 anos', 'apagamento', 'limitação', 'opor-se']],
+])('tells visitors who uses their data, why, for how long and what they can ask (%s)', (lang, facts) => {
+  const page = open('privacy', lang)
+  for (const fact of facts) expect(page.textContent).toContain(fact)
+  expect(page.querySelector('a[href^="https://www.cnpd.pt/"]')).not.toBeNull()
+  expect(page.querySelector(`a[href="/${lang}/cookies"]`)).not.toBeNull()
+})
+
+it('shows the company details once they are known, and never a gap before that', () => {
+  Object.assign(COMPANY, { legalName: '', taxNumber: '', registeredAddress: '', register: '' })
+  expect(open('privacy', 'en').textContent).not.toMatch(/Company details|undefined|null/)
+  cleanup()
+  Object.assign(COMPANY, { legalName: 'Test Company', taxNumber: '000000000' })
+  for (const doc of ['privacy', 'terms']) {
+    expect(open(doc, 'pt').textContent).toContain('Dados da empresaTest Company · NIF: 000000000')
+    cleanup()
+  }
+  expect(open('cookies', 'pt').textContent).not.toContain('Test Company')
 })

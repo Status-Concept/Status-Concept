@@ -1,37 +1,116 @@
-// TODO: legal review — placeholder copy pending counsel sign-off.
+// TODO: legal review — copy pending counsel sign-off. Company facts live in src/data/company.js.
 // Authored bilingually in-component (keyed off the URL lang) because long-form
 // legal prose does not fit the exact-string TranslationLayer dictionary.
 // Add accounts and Supabase again before enabling them (src/config/sitePhase.js).
 import { useLocation } from "react-router-dom";
 import Layout from "../components/Layout";
+import LocalizedLink from "../components/LocalizedLink";
+import { COMPANY } from "../data/company";
+import { CONTACT, SHOWROOMS } from "../data/showrooms";
 import { getLangFromPath } from "../utils/language";
+
+const mail = <a href={CONTACT.emailHref}>{CONTACT.email}</a>;
+const cnpd = <a href="https://www.cnpd.pt/cidadaos/participacoes/" target="_blank" rel="noopener noreferrer">www.cnpd.pt</a>;
+const showroomAddresses = SHOWROOMS.map(({ address }) => address).join("; ");
+
+// Only confirmed details are shown, so nothing is made up while one is missing.
+const companyDetails = (company, labels) => [
+  company.legalName,
+  company.taxNumber && `${labels.taxNumber}: ${company.taxNumber}`,
+  company.registeredAddress && `${labels.registeredAddress}: ${company.registeredAddress}`,
+  company.register && `${labels.register}: ${company.register}`,
+].filter(Boolean).join(" · ");
+const companyLabels = {
+  en: { heading: "Company details", taxNumber: "Tax number (NIF)", registeredAddress: "Registered office", register: "Commercial register" },
+  pt: { heading: "Dados da empresa", taxNumber: "NIF", registeredAddress: "Sede", register: "Registo comercial" },
+};
 
 const CONTENT = {
   privacy: {
     en: {
       kicker: "Legal",
       title: "Privacy Policy",
-      intro:
-        "This policy explains what information Status Concept (STATVS) collects through this website and how it is used. For any question, contact us at info@statusconcept.com.",
+      updated: "Last updated: 22 December 2026",
+      intro: "This policy explains what personal data we receive when you use this website or contact us, why we use it and what you can ask us to do with it.",
       sections: [
-        ["Who we are", "Status Concept (STATVS) is an outdoor-furniture retailer with showrooms in Almancil, Algarve, Portugal. We are the data controller for information submitted through this site."],
-        ["What we collect", "The contact form does not send anything by itself: it opens your own email program with your name, email, phone, area of interest and message, and we only receive them if you send that email. The same happens with WhatsApp. The products you save and your bespoke choices stay in your browser and only reach us if you include them in an enquiry. We do not collect payment details on this site."],
-        ["Why we use it", "To respond to your enquiries and to contact you about your request. We do not sell your data or share it for advertising."],
-        ["Where it is stored", "The enquiries you send reach us by email or WhatsApp, through the service you use to send them. Saved products and bespoke choices stay in your browser until you delete them. This site is published on GitHub Pages, a service of GitHub, which receives the technical data of each request, such as your IP address. Contact us to know how long we keep your enquiries."],
-        ["Your rights", "Under the GDPR you may request access to, correction of, or erasure of your personal data. Exercise these rights by emailing info@statusconcept.com."],
+        ["Who we are", [
+          <>Status Concept (STATVS) sells outdoor furniture and has two showrooms in the Algarve, Portugal: {showroomAddresses}. We are the controller of the personal data described here.</>,
+          <>For any question about your data, email {mail} or call <a href={CONTACT.phoneHref}>{CONTACT.phone}</a>.</>,
+        ]],
+        ["What we receive", [
+          "When you contact us: your name, email, phone number if you give it, what you are interested in and your message. The contact form does not send anything by itself. It opens your own email program with the text ready, and we receive it only if you send that email. The same happens with WhatsApp.",
+          "You choose what to tell us. We need your name and a way to reply; without them we cannot answer your request.",
+          "When you open a page: the companies that deliver this website receive the technical data of each visit, such as your IP address and browser.",
+          <>The products you save and your material choices stay in your own browser. They reach us only if you include them in an enquiry. See the <LocalizedLink to="/cookies">Cookie Policy</LocalizedLink>.</>,
+          "We do not take payments or collect payment details on this website.",
+        ]],
+        ["Why we use it", [
+          "To answer your enquiry and prepare a proposal: these are steps you ask us to take before a possible contract (GDPR, article 6(1)(b)).",
+          "To answer other questions and messages: our legitimate interest in replying to people who contact us (article 6(1)(f)).",
+          "To deliver the website and keep it secure: our legitimate interest in a site that works and is protected (article 6(1)(f)).",
+          "To keep invoices and accounts if you buy from us: our legal obligation (article 6(1)(c)).",
+          "We do not sell your data or use it for advertising, and we make no automated decisions about you.",
+        ]],
+        ["Who else receives it", [
+          "The providers of our email service and, if you write to us there, WhatsApp, which in Europe is provided by WhatsApp Ireland Limited under its own privacy policy.",
+          "GitHub, which hosts this website, and Cloudflare, which delivers and protects it. Both are based in the United States and state that they are certified under the EU-US Data Privacy Framework, which the European Commission accepts as adequate protection. Contact us if you want to know more about these safeguards.",
+          "Public authorities, when the law requires it.",
+          "Our links to maps and social networks open other companies' websites, which have their own policies.",
+        ]],
+        ["How long we keep it", [
+          `We keep enquiries that do not lead to an order ${COMPANY.enquiryRetention.en}, and then delete them.`,
+          "If you buy from us, we keep invoices and their supporting documents for the 10 years required by Portuguese tax law.",
+          "Saved products and material choices stay in your browser until you delete them.",
+        ]],
+        ["Your rights", [
+          "You can ask us for access to your data, a copy of it, its correction or its erasure. You can also ask us to restrict its use, to pass it to another company where the law provides for it, or object to our using it on the basis of legitimate interest.",
+          <>Email {mail}. It is free, and we reply within one month. The law allows two more months for complex requests, in which case we tell you.</>,
+          <>If you think we have not handled your data properly, you can complain to the Portuguese data protection authority, Comissão Nacional de Proteção de Dados (CNPD), at {cnpd}, or to the authority of the EU country where you live.</>,
+        ]],
+        ["Changes to this policy", ["If the way we use your data changes, we update this page and its date."]],
       ],
     },
     pt: {
       kicker: "Legal",
       title: "Política de Privacidade",
-      intro:
-        "Esta política explica que informação a Status Concept (STATVS) recolhe através deste site e como é utilizada. Para qualquer questão, contacte-nos em info@statusconcept.com.",
+      updated: "Última atualização: 22 de dezembro de 2026",
+      intro: "Esta política explica que dados pessoais recebemos quando usa este site ou nos contacta, porque os usamos e o que nos pode pedir em relação a eles.",
       sections: [
-        ["Quem somos", "A Status Concept (STATVS) é uma retalhista de mobiliário de exterior com showrooms em Almancil, Algarve, Portugal. Somos o responsável pelo tratamento dos dados submetidos através deste site."],
-        ["O que recolhemos", "O formulário de contacto não envia nada sozinho: abre o seu próprio programa de email com o nome, o email, o telefone, a área de interesse e a mensagem, e só os recebemos se enviar esse email. O mesmo acontece com o WhatsApp. Os produtos que guarda e as escolhas por medida ficam no seu navegador e só nos chegam se os incluir num pedido. Não recolhemos dados de pagamento neste site."],
-        ["Porque os usamos", "Para responder aos seus pedidos e contactá-lo acerca do seu pedido. Não vendemos os seus dados nem os partilhamos para publicidade."],
-        ["Onde são guardados", "Os pedidos que envia chegam-nos por email ou WhatsApp, através do serviço que usa para os enviar. Os produtos guardados e as escolhas por medida ficam no seu navegador até os apagar. Este site está publicado no GitHub Pages, um serviço da GitHub, que recebe os dados técnicos de cada pedido de página, como o seu endereço IP. Contacte-nos para saber durante quanto tempo guardamos os seus pedidos."],
-        ["Os seus direitos", "Ao abrigo do RGPD pode solicitar o acesso, a retificação ou o apagamento dos seus dados pessoais. Exerça estes direitos por email para info@statusconcept.com."],
+        ["Quem somos", [
+          <>A Status Concept (STATVS) vende mobiliário de exterior e tem dois showrooms no Algarve, Portugal: {showroomAddresses}. Somos responsáveis pelo tratamento dos dados pessoais aqui descritos.</>,
+          <>Para qualquer questão sobre os seus dados, escreva para {mail} ou ligue para <a href={CONTACT.phoneHref}>{CONTACT.phone}</a>.</>,
+        ]],
+        ["O que recebemos", [
+          "Quando nos contacta: o seu nome, o email, o telefone se o indicar, a área de interesse e a mensagem. O formulário de contacto não envia nada sozinho. Abre o seu próprio programa de email com o texto pronto, e só o recebemos se enviar esse email. O mesmo acontece com o WhatsApp.",
+          "É livre de escolher o que nos diz. Precisamos do seu nome e de uma forma de responder; sem eles não conseguimos dar resposta ao seu pedido.",
+          "Quando abre uma página: as empresas que disponibilizam este site recebem os dados técnicos de cada visita, como o endereço IP e o navegador.",
+          <>Os produtos que guarda e as suas escolhas de materiais ficam no seu navegador. Só nos chegam se os incluir num pedido. Consulte a <LocalizedLink to="/cookies">Política de Cookies</LocalizedLink>.</>,
+          "Não recebemos pagamentos nem recolhemos dados de pagamento neste site.",
+        ]],
+        ["Porque os usamos", [
+          "Para responder ao seu pedido e preparar uma proposta: são diligências que nos pede antes de um eventual contrato (RGPD, artigo 6.º, n.º 1, alínea b)).",
+          "Para responder a outras perguntas e mensagens: o nosso interesse legítimo em responder a quem nos contacta (artigo 6.º, n.º 1, alínea f)).",
+          "Para disponibilizar o site e o manter seguro: o nosso interesse legítimo num site que funcione e esteja protegido (artigo 6.º, n.º 1, alínea f)).",
+          "Para guardar faturas e contabilidade se nos comprar algo: a nossa obrigação legal (artigo 6.º, n.º 1, alínea c)).",
+          "Não vendemos os seus dados, não os usamos para publicidade e não tomamos decisões automatizadas sobre si.",
+        ]],
+        ["Quem mais os recebe", [
+          "Os prestadores do nosso serviço de email e, se nos escrever por essa via, o WhatsApp, que na Europa é prestado pela WhatsApp Ireland Limited, com a sua própria política de privacidade.",
+          "A GitHub, que aloja este site, e a Cloudflare, que o distribui e protege. Ambas têm sede nos Estados Unidos e declaram estar certificadas ao abrigo do Quadro de Privacidade de Dados UE-EUA, que a Comissão Europeia aceita como proteção adequada. Contacte-nos se quiser saber mais sobre estas garantias.",
+          "As autoridades públicas, quando a lei o exige.",
+          "As nossas ligações para mapas e redes sociais abrem sites de outras empresas, que têm as suas próprias políticas.",
+        ]],
+        ["Durante quanto tempo os guardamos", [
+          `Guardamos os pedidos que não dão origem a uma encomenda ${COMPANY.enquiryRetention.pt} e depois apagamo-los.`,
+          "Se nos comprar algo, guardamos as faturas e os documentos de suporte durante os 10 anos exigidos pela lei fiscal portuguesa.",
+          "Os produtos guardados e as escolhas de materiais ficam no seu navegador até os apagar.",
+        ]],
+        ["Os seus direitos", [
+          "Pode pedir-nos o acesso aos seus dados, uma cópia, a retificação ou o apagamento. Pode também pedir a limitação do seu uso, a transmissão a outra empresa nos casos previstos na lei, ou opor-se a que os usemos com base no interesse legítimo.",
+          <>Escreva para {mail}. É gratuito e respondemos no prazo de um mês. A lei permite mais dois meses para pedidos complexos, e nesse caso avisamos.</>,
+          <>Se considerar que não tratámos bem os seus dados, pode apresentar queixa à Comissão Nacional de Proteção de Dados (CNPD), em {cnpd}, ou à autoridade do país da UE onde vive.</>,
+        ]],
+        ["Alterações a esta política", ["Se mudar a forma como usamos os seus dados, atualizamos esta página e a respetiva data."]],
       ],
     },
   },
@@ -85,6 +164,10 @@ export default function Legal({ doc }) {
   const location = useLocation();
   const lang = getLangFromPath(location.pathname);
   const data = (CONTENT[doc] || CONTENT.privacy)[lang] || CONTENT[doc].en;
+  const labels = companyLabels[lang] || companyLabels.en;
+  const details = doc === "cookies" ? "" : companyDetails(COMPANY, labels);
+  const [first, ...rest] = data.sections;
+  const sections = details ? [first, [labels.heading, details], ...rest] : data.sections;
 
   return (
     <Layout>
@@ -93,12 +176,15 @@ export default function Legal({ doc }) {
           <span className="rd-kicker fs">{data.kicker}</span>
           <h1 className="rd-title ff">{data.title}</h1>
           <p className="rd-lede fs">{data.intro}</p>
+          {data.updated && <p className="fs" style={{ marginTop: 12, fontSize: 14, color: "var(--text-body)" }}>{data.updated}</p>}
         </div>
         <div style={{ maxWidth: 760, margin: "0 auto", display: "flex", flexDirection: "column", gap: 28 }}>
-          {data.sections.map(([heading, body]) => (
+          {sections.map(([heading, body]) => (
             <div key={heading}>
               <h2 className="ff" style={{ fontSize: 20, fontWeight: 400, marginBottom: 8, color: "var(--text-dark)" }}>{heading}</h2>
-              <p className="fs" style={{ fontSize: 16, lineHeight: 1.7, color: "var(--text-body)" }}>{body}</p>
+              {[body].flat().map((paragraph, index) => (
+                <p key={index} className="fs" style={{ fontSize: 16, lineHeight: 1.7, marginTop: index ? 10 : 0, color: "var(--text-body)" }}>{paragraph}</p>
+              ))}
             </div>
           ))}
         </div>

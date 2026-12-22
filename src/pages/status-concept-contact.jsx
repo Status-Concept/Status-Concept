@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import Layout from "../components/Layout";
+import LocalizedLink from "../components/LocalizedLink";
 import { getSupabase, isSupabaseConfigured } from "../lib/supabase";
 import { sanitizePhone, sanitizeText } from "../utils/sanitize";
 import { SHOWROOMS, CONTACT, HOURS } from "../data/showrooms";
@@ -217,6 +218,7 @@ const CONTACT_PAGE = () => {
               </button>
               <p className="fs" style={{ fontSize: 12, color: "var(--text-grey)", marginTop: 4, lineHeight: 1.6 }}>
                 {isSupabaseConfigured ? "We reply within one business day. Your details are only used for this enquiry." : "Review the prepared email and press Send."}
+                {" "}<LocalizedLink to="/privacy" style={{ color: "inherit", textDecoration: "underline" }}>Privacy Policy</LocalizedLink>
               </p>
               {status === "prepared" && (
                 <div role="status" data-no-translate className="fs contact-prepared">
