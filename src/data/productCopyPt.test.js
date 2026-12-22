@@ -2,6 +2,7 @@ import { expect, it } from 'vitest'
 import { publicSearchProducts } from './productCatalog'
 import { kitchenProductDetails } from './kitchenProducts'
 import { glatzProductDetails } from './glatzProducts'
+import { ptKitchenNames } from './kitchenNamesPt'
 import { ptTaglines, ptSpecValues } from './productCopyPt'
 
 const details = { ...kitchenProductDetails, ...glatzProductDetails }
@@ -21,5 +22,18 @@ it('has Portuguese copy for every published kitchen and parasol product', () => 
 it('keeps every number of the English description in the Portuguese one', () => {
   for (const { id } of published) {
     for (const number of details[id].tagline.match(/\d+(?:[.,]\d+)?/g) || []) expect(ptTaglines[id], id + ' · ' + number).toContain(number)
+  }
+})
+
+it('names every published kitchen product in Portuguese', () => {
+  const kitchens = published.filter(product => product.category === 'kitchen')
+  expect(Object.keys(ptKitchenNames).sort()).toEqual(kitchens.map(product => product.id).sort())
+  const english = {}
+  for (const { id, name, ptName } of kitchens) {
+    expect(ptName, id).toBe(ptKitchenNames[id])
+    expect(ptName, id).not.toBe(name)
+    expect(ptName.match(/\d+/g), id).toEqual(name.match(/\d+/g))
+    expect(english[ptName] || name, id).toBe(name)
+    english[ptName] = name
   }
 })

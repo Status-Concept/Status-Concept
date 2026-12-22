@@ -1,3 +1,4 @@
+import { ptKitchenNames } from './kitchenNamesPt'
 import { approvedWhitePhoto, selectedCatalogueIds } from './approvedWhitePhotos'
 import { catalogueAliases } from './catalogueAliases'
 import { cataloguePhotos, distinctNames } from './cataloguePhotos'
@@ -51,6 +52,7 @@ const localProducts = publishedLocalProducts.filter((product) => !catalogueAlias
 
 const withCorrectionImage = (record) => {
   const product = { ...record, name: catalogueName(record.name), ...distinctNames.get(record.id) }
+  if (ptKitchenNames[record.id]) product.ptName = ptKitchenNames[record.id]
   if (cataloguePhotos.has(product.id)) return { ...product, ...cataloguePhotos.get(product.id) }
   const configuredProduct = getLocalColourProduct(product.id)
   if (configuredProduct) return { ...product, ...configuredProduct }

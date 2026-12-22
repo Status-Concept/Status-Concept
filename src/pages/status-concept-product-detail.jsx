@@ -31,7 +31,9 @@ import sicilyOttomanImg from "../assets/images/sicily-ottoman.jpg";
 import { getColourTarget, getLocalColourProduct, productColourViews } from '../dev/colour-preview/targets';
 import { getFabricView, getStudyView } from '../dev/colour-preview/variants';
 import { terraceScene } from '../data/terraceScenes';
+import { ptKitchenNames } from '../data/kitchenNamesPt';
 import { ptTaglines, ptSpecValues } from '../data/productCopyPt';
+import { filterLabelsPt } from '../data/filterLabelsPt';
 import FabricImage from '../dev/colour-preview/FabricImage';
 import { catalogueRedirect } from '../data/catalogueAliases';
 import { cataloguePhotos } from '../data/cataloguePhotos';
@@ -163,7 +165,8 @@ const PRODUCT_DETAIL = () => {
     }];
   }));
 
-  const demoKitchenProductDetails = Object.fromEntries(demoKitchenProducts.map((product) => [product.id, kitchenProductDetails[product.id]]).filter(([, product]) => product));
+  const demoKitchenProductDetails = Object.fromEntries(demoKitchenProducts.map((product) => [product.id, kitchenProductDetails[product.id]]).filter(([, product]) => product)
+    .map(([key, product]) => [key, { ...product, ptName: ptKitchenNames[key] }]));
   const demoGlatzProductDetails = Object.fromEntries(demoGlatzProducts.map((product) => [product.id, glatzProductDetails[product.id]]).filter(([, product]) => product));
 
   const allProducts = {
@@ -374,7 +377,9 @@ const PRODUCT_DETAIL = () => {
   const selection = terraceItem({
     product, name: displayName, image: (tableSelection?.model.part && tableSelection.image) || piece?.img || finish?.images[0] || images[inSetting ? 0 : safeActiveImg], top: tableSelection?.top.code, configuration, finish: finish?.key, part: selectedPart,
     view: productColourViews[id] ? studioIndex : 0,
-    colour: previewColour || views[0].colour || (selectedFabric ? { name: selectedFabric } : undefined), frame: tableSelection?.frame.name || photographedFrame || (productColourViews[id] && frameFinish), size: tableSelection?.size || selectedSize
+    colour: previewColour || views[0].colour || (selectedFabric ? { name: selectedFabric } : undefined), frame: tableSelection?.frame.name || photographedFrame || (productColourViews[id] && frameFinish), size: tableSelection?.size || selectedSize,
+    // The showroom and the supplier know the kitchens by their English name.
+    reference: pt && ptKitchenNames[id] ? product.name : undefined
   });
   const saved = isFavorite(selection.id);
   const enquiryName = selectionLine(selection, pt);
@@ -433,12 +438,12 @@ const PRODUCT_DETAIL = () => {
     ...currentFacets.productType.map((type) => ({
       key: `type:${type}`,
       label: currentLang === "pt"
-        ? (type === "modular" && currentFacets.category === "lounge" ? "Sofás modulares" : formatFacetLabel(type))
+        ? (type === "modular" && currentFacets.category === "lounge" ? "Sofás modulares" : filterLabelsPt[type] || formatFacetLabel(type))
         : (type === "modular" && currentFacets.category === "lounge" ? "Modular sofas" : formatFacetLabel(type)),
     })),
     ...currentFacets.materialFamilies.map((material) => ({
       key: `material:${material}`,
-      label: currentLang === "pt" ? `Material: ${formatFacetLabel(material)}` : formatFacetLabel(material),
+      label: currentLang === "pt" ? `Material: ${filterLabelsPt[material] || formatFacetLabel(material)}` : formatFacetLabel(material),
     })),
   ].filter((option) => relatedProducts.some((item) => {
     const facets = getProductFacets(item);
@@ -639,7 +644,7 @@ const PRODUCT_DETAIL = () => {
             {(product.colors || []).map((colour) => (
               <div key={colour.name} title={colour.name}>
                 <div className="rd-swatch" style={{ background: colour.hex }} />
-                <span className="fs" style={{ display: "block", marginTop: 8, fontSize: 10, color: "var(--sand-d)", textAlign: "center" }}>{colour.name}</span>
+                <span className="fs" style={{ display: "block", marginTop: 8, fontSize: 12, color: "var(--sand-d)", textAlign: "center" }}>{colour.name}</span>
               </div>
             ))}
           </div>}
@@ -651,7 +656,7 @@ const PRODUCT_DETAIL = () => {
 
           {product.sizeOptions && product.sizeOptions.length > 0 && (
             <div style={{ marginBottom: 28 }}>
-              <span className="fs" style={{ display: "block", fontSize: 11, letterSpacing: 2, textTransform: "uppercase", color: "var(--sand-d)", marginBottom: 14 }}>Select Size</span>
+              <span className="fs" style={{ display: "block", fontSize: 12, letterSpacing: 2, textTransform: "uppercase", color: "var(--sand-d)", marginBottom: 14 }}>Select Size</span>
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 {product.sizeOptions.map((opt) => (
                   <button key={opt.sku} type="button" className="fs" aria-pressed={selectedSize?.sku === opt.sku} onClick={() => setSelectedSizeSku(opt.sku)} style={{
@@ -665,9 +670,9 @@ const PRODUCT_DETAIL = () => {
                   >
                     <div>
                       <span style={{ fontSize: 14, fontWeight: 500, color: "var(--text-dark)", display: "block" }}>{opt.label}</span>
-                      <span style={{ fontSize: 11, color: "var(--text-grey)", marginTop: 2, display: "block" }}>{dimensionText(opt.dimensions)}</span>
+                      <span style={{ fontSize: 12, color: "var(--text-grey)", marginTop: 2, display: "block" }}>{dimensionText(opt.dimensions)}</span>
                     </div>
-                    <span style={{ fontSize: 10, letterSpacing: 1.5, textTransform: "uppercase", color: "var(--text-grey)", whiteSpace: "nowrap" }}>SKU: {opt.sku}</span>
+                    <span style={{ fontSize: 12, letterSpacing: 1.5, textTransform: "uppercase", color: "var(--text-grey)", whiteSpace: "nowrap" }}>SKU: {opt.sku}</span>
                   </button>
                 ))}
               </div>

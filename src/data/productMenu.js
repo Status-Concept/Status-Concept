@@ -50,9 +50,7 @@ export const PRODUCT_MENU = [
     label: 'Shade Solutions',
     to: '/products?cat=shade',
     items: [
-      { name: 'Pergolas', to: '/products?cat=shade&subcat=pergolas' },
       { name: 'Glatz Parasols', to: '/glatz-parasols' },
-      { name: 'Awnings', to: '/products?cat=shade&subcat=awnings' },
     ],
   },
   {

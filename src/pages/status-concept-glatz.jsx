@@ -100,7 +100,7 @@ const STATUS_CONCEPT_GLATZ = () => {
                 transform: activeCat === c.key ? "scale(1.05)" : "scale(1)" }} />
               <div style={{ position: "absolute", inset: 0, background: "linear-gradient(transparent 30%, rgba(26,26,46,.78))" }} />
               <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, padding: "14px 16px" }}>
-                <span className="fs" style={{ fontSize: 9, letterSpacing: 2, textTransform: "uppercase", color: "var(--gold-l)", display: "block", marginBottom: 4 }}>{c.sub} · {c.models.length} models</span>
+                <span className="fs" style={{ fontSize: 12, letterSpacing: 2, textTransform: "uppercase", color: "var(--gold-l)", display: "block", marginBottom: 4 }}>{c.sub} · {c.models.length} models</span>
                 <span className="ff" style={{ fontSize: 17, fontWeight: 400, color: "#fff", lineHeight: 1.2, display: "block" }}>{c.label}</span>
               </div>
             </button>
@@ -129,7 +129,7 @@ const STATUS_CONCEPT_GLATZ = () => {
                   <div style={{ padding: "18px 20px 20px", borderTop: "1px solid var(--sand-l)" }}>
                     <h3 className="ff" style={{ fontSize: 19, fontWeight: 400, marginBottom: 6 }}><LocalizedLink className="rd-card-link" data-no-translate to={`/product/${id}`}>{p.name}</LocalizedLink></h3>
                     <p className="fs" style={{ fontSize: 12.5, color: "var(--sand-d)", lineHeight: 1.6, fontWeight: 300, marginBottom: 12 }}>{p.desc}</p>
-                    <span className="fs" style={{ fontSize: 10, letterSpacing: 2.5, textTransform: "uppercase", color: "var(--gold)", display: "inline-flex", alignItems: "center", gap: 8 }}>
+                    <span className="fs" style={{ fontSize: 12, letterSpacing: 2.5, textTransform: "uppercase", color: "var(--gold)", display: "inline-flex", alignItems: "center", gap: 8 }}>
                       Discover <span style={{ display: "inline-block", width: 18, height: 1, background: "var(--gold)" }} />
                     </span>
                   </div>
@@ -148,7 +148,7 @@ const STATUS_CONCEPT_GLATZ = () => {
           {WHY.map((s) => (
             <div key={s.l}>
               <div className="ff" style={{ fontSize: "clamp(34px,4vw,52px)", fontWeight: 300, color: "var(--gold)" }}>{s.n}</div>
-              <div className="fs" style={{ fontSize: 11, letterSpacing: 2, textTransform: "uppercase", color: "var(--sand-d)", marginTop: 10 }}>{s.l}</div>
+              <div className="fs" style={{ fontSize: 12, letterSpacing: 2, textTransform: "uppercase", color: "var(--sand-d)", marginTop: 10 }}>{s.l}</div>
             </div>
           ))}
         </div>
@@ -167,7 +167,7 @@ const STATUS_CONCEPT_GLATZ = () => {
               <div key={f.cls} style={{ border: "1px solid rgba(255,255,255,.14)", borderRadius: 4, padding: "26px 22px", textAlign: "left", background: "rgba(255,255,255,.03)" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 14 }}>
                   <span className="ff" style={{ fontSize: 21, fontWeight: 400 }}>{f.cls}</span>
-                  {f.note && <span className="fs" style={{ fontSize: 9, letterSpacing: 1.5, textTransform: "uppercase", color: "var(--gold-l)" }}>{f.note}</span>}
+                  {f.note && <span className="fs" style={{ fontSize: 12, letterSpacing: 1.5, textTransform: "uppercase", color: "var(--gold-l)" }}>{f.note}</span>}
                 </div>
                 <div className="fs" style={{ fontSize: 12.5, color: "rgba(255,255,255,.6)", lineHeight: 1.8, fontWeight: 300 }}>
                   {f.mat}<br />Colour-fast for {f.light}<br />UV protection &gt;98%

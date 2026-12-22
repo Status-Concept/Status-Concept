@@ -36,6 +36,7 @@ import statuesCategoryImg from "../assets/images/enhanced/category-statues-studi
 import sicilyModularSetFullImg from "../assets/images/sicily-modular-set-full.webp";
 import sicilyCornerImg from "../assets/images/sicily-corner.jpg";
 import sicilyCentreImg from "../assets/images/sicily-centre.jpg";
+import { filterLabelsPt } from "../data/filterLabelsPt";
 import sicilyOttomanImg from "../assets/images/sicily-ottoman.jpg";
 
 const shadeChipImg = "/product-images/glatz/sombrano-s-plus/05.webp";
@@ -77,16 +78,6 @@ const SUBCATEGORIES = {
     { key: "accessories", label: "Attachments & accessories" },
     { key: "bbq", label: "BBQs" },
   ],
-};
-
-const FILTER_LABELS = {
-  sofa: "Sofás", modular: "Modular", armchair: "Poltronas", pouf: "Pufes",
-  table: "Mesas", chair: "Cadeiras", "bar-stool": "Bancos de bar",
-  "coffee-table": "Mesas de centro", "side-table": "Mesas de apoio",
-  "sun-lounger": "Espreguiçadeiras", "day-bed": "Camas de exterior",
-  upholstered: "Estofado", rope: "Corda", aluminium: "Alumínio",
-  pergolas: "Pérgolas", parasols: "Chapéus de sol", awnings: "Toldos",
-  accessories: "Acessórios", bbq: "Barbecues",
 };
 
 const productSearchText = (product) => JSON.stringify({
@@ -293,7 +284,11 @@ const PRODUCTS_PAGE = () => {
     ...collection,
     count: allProducts.filter(product => product.category === 'kitchen' && product.collection === collection.key).length,
   }));
-  const activeSubcategories = activeCategory ? (SUBCATEGORIES[activeCategory] || []) : [];
+  // An option appears once the catalogue has a product for it. The one in the
+  // address stays, so an old link still shows which filter to clear.
+  const activeSubcategories = useMemo(() => (SUBCATEGORIES[activeCategory] || []).filter(({ key }) => key === subcategoryParam
+    || refineProductResults(allProducts, { category: activeCategory, subcategory: key }).length > 0),
+  [activeCategory, subcategoryParam]);
   const activeSubcategory = activeSubcategories.some((item) => item.key === subcategoryParam)
     ? subcategoryParam
     : "";
@@ -436,8 +431,8 @@ const PRODUCTS_PAGE = () => {
     .filter(group => !group.productId && (activeCategory === "lounge" ? EDITORIAL_COLLECTION_KEYS.has(group.key) : group.count > 1))
     .map(({ key, name }) => ({ value: key, label: name }));
   const fields = dining ? [] : [
-    ...(typeOptions.length || typeParam ? [{ key: "type", label: pt ? "Tipo de produto" : "Product type", value: typeParam, options: typeOptions.map(({ value, label }) => ({ value, label: pt ? (FILTER_LABELS[value] || label) : label })) }] : []),
-    ...(!isBuiltInKitchen && activeSubcategories.length ? [{ key: "subcat", label: activeCategory === "lounge" ? "Material" : (pt ? "Tipo de produto" : "Product type"), value: activeSubcategory, options: activeSubcategories.map(({ key, label }) => ({ value: key, label: pt ? (FILTER_LABELS[key] || label) : label })) }] : []),
+    ...(typeOptions.length || typeParam ? [{ key: "type", label: pt ? "Tipo de produto" : "Product type", value: typeParam, options: typeOptions.map(({ value, label }) => ({ value, label: pt ? (filterLabelsPt[value] || label) : label })) }] : []),
+    ...(!isBuiltInKitchen && (activeSubcategories.length > 1 || activeSubcategory) ? [{ key: "subcat", label: activeCategory === "lounge" ? "Material" : (pt ? "Tipo de produto" : "Product type"), value: activeSubcategory, options: activeSubcategories.map(({ key, label }) => ({ value: key, label: pt ? (filterLabelsPt[key] || label) : label })) }] : []),
     ...(!isKitchenCategory && !isSpecificCollectionPage && (familyOptions.length > 1 || familyParam || collectionParam) ? [{ key: collectionParam ? "collection" : "family", label: pt ? "Conjunto" : "Collection", value: collectionParam || familyParam, options: familyOptions }] : []),
     ...(isKitchenCategory && !isBuiltInKitchen && hasSearch ? [{ key: "collection", label: pt ? "Gama" : "Range", value: collectionParam, options: kitchenCollections.map(({ key, label }) => ({ value: key, label })) }] : []),
   ];

@@ -1,6 +1,6 @@
 # Delivery photo workflow
 
-This is the recommended next feature for the delivery team. It is intentionally documented before adding a public-facing upload flow, because delivery records contain customer and project information and need role-based access.
+The staff pages for this workflow exist in `src/pages/staff/`, switched off by `staffDeliveries: false` in `src/config/sitePhase.js`. Delivery records contain customer and project information, so access depends on the role of the signed-in person.
 
 ## MVP workflow
 
@@ -12,11 +12,13 @@ This is the recommended next feature for the delivery team. It is intentionally 
 
 ## Supabase shape
 
-- `delivery_jobs`: id, project_reference, customer_reference, scheduled_date, assigned_to, status, notes, completed_at, created_at
-- `delivery_photos`: id, job_id, storage_path, stage, caption, captured_at, uploaded_by, created_at
-- `delivery_job_members`: job_id, user_id, role
-- Storage bucket: private `delivery-photos`
-- Row-level security: delivery members can read and upload only to assigned jobs; admins can manage all delivery records
+`supabase-schema.sql` is the source of truth. In short:
+
+- `profiles.role`: `client`, `delivery` or `admin`. New accounts are clients and only an administrator can change a role.
+- `deliveries`: reference, customer_name, location, delivery_date, status (`planned`, `in_progress`, `completed`, `issue`), notes and `assigned_to`.
+- `delivery_photos`: stage (`before`, `during`, `after`, `damage`), storage_path, caption and, when a photo is withdrawn, the reason.
+- Storage bucket: private `delivery-photos`.
+- Row-level security: a delivery member reaches only the deliveries assigned to them; admins reach all of them.
 
 ## Mobile requirements
 
@@ -26,4 +28,4 @@ This is the recommended next feature for the delivery team. It is intentionally 
 - Support offline-friendly draft notes where practical.
 - Never expose private delivery photos through public URLs.
 
-The public website redesign does not expose this workflow yet. The next implementation step should be an authenticated internal delivery route backed by the schema above, followed by a Supabase RLS review.
+Before setting `staffDeliveries` or `accounts` to `true`, apply the schema to a test project and check the row-level security with one account of each role, signed in through the browser. The service role skips those rules, so a check made with it proves nothing.

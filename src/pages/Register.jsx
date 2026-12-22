@@ -60,7 +60,7 @@ export default function Register() {
         <p className="fs auth-copy">{isPortuguese ? 'Guarde favoritos, prepare pedidos de orçamento e mantenha os seus dados atualizados.' : 'Save favorites, prepare proposal requests and keep your details up to date.'}</p>
 
         {!isSupabaseConfigured && (
-          <div className="form-alert fs">{isPortuguese ? 'Configure o Supabase no ficheiro .env para ativar o registo.' : 'Configure Supabase in the .env file to enable registration.'}</div>
+          <div className="form-alert fs">{isPortuguese ? 'As contas ainda não estão disponíveis. Contacte o showroom e ajudamos.' : 'Accounts are not available yet. Contact the showroom and we will help.'}</div>
         )}
 
         <form onSubmit={handleSubmit} className="auth-form" noValidate>

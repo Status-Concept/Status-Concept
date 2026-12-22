@@ -63,6 +63,10 @@ export const fabricStudies = Object.fromEntries(Object.entries({
   'local-product-curated-celia-dining-armchair-artie-ivory-white-dune': '/product-images/catalogue-photos/celia-dining-1.webp',
   'local-product-curated-celia-living-armchair-artie-ivory-white-dune': '/product-images/catalogue-photos/celia-living-1.webp',
   'local-product-c014dbcbcb5b': '/product-images/catalogue-photos/reno-bar-set-1.webp',
+  // Reupholstered as a whole set, then laid back over the photograph's own background and floor.
+  duna: whitePhoto('duna'), manila: whitePhoto('L17'), 'cairo-sofa-set': whitePhoto('L09'),
+  'zanzibar-2': whitePhoto('D15'), 'laguna-dining-set': whitePhoto('D07'),
+  'local-product-d4a5fba0f1ba': '/product-images/catalogue-photos/miami-1.webp',
   // Recoloured from the photograph itself; a generated recolour only marks the fabric.
   // Only fabrics without a real photograph: the photographed fabric keeps its own photos.
   'antigua-two-seater': [originalPhoto('antigua-two-seater-1'), ['Nature Grey']],

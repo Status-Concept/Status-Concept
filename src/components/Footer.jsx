@@ -62,7 +62,7 @@ export default function Footer() {
           </div>
         ))}
       </div>
-      <div className="fs" style={{display:"flex",justifyContent:"space-between",alignItems:"center",maxWidth:"var(--max-width)",margin:"0 auto",paddingTop:24,fontSize:11,color:"rgba(255,255,255,.62)",letterSpacing:1,flexWrap:"wrap",gap:12}}>
+      <div className="fs" style={{display:"flex",justifyContent:"space-between",alignItems:"center",maxWidth:"var(--max-width)",margin:"0 auto",paddingTop:24,fontSize:12,color:"rgba(255,255,255,.62)",letterSpacing:1,flexWrap:"wrap",gap:12}}>
         <span>© 2026 Statvs. All rights reserved.</span>
         <div style={{display:"flex",gap:24}}>
           <LocalizedLink to="/privacy" style={{color:"inherit",textDecoration:"none"}}>Privacy Policy</LocalizedLink>

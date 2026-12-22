@@ -1,8 +1,10 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import sharp from 'sharp'
 import { createServer } from 'vite'
-import { PAGE_TITLES, DESCRIPTIONS, alternatePaths, productDescription, origin } from '../src/utils/siteMetadata.js'
+import { PAGE_TITLES, DESCRIPTIONS, alternatePaths, productDescription, productText, origin } from '../src/utils/siteMetadata.js'
+import { ptTaglines } from '../src/data/productCopyPt.js'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const dist = path.join(root, 'dist')
@@ -29,6 +31,20 @@ try {
   await server.close()
 }
 
+// Link previews need a JPEG of a known size. Products keep their whole photograph on white.
+const social = path.join(dist, 'social')
+await mkdir(social, { recursive: true })
+await sharp(path.join(root, 'public/photography/showroom-quinta-1440.webp'))
+  .resize(1200, 630, { fit: 'cover' }).jpeg({ quality: 82 }).toFile(path.join(social, 'default.jpg'))
+const socialImages = new Map()
+for (const product of publicProducts.values()) {
+  if (!product.img?.startsWith('/product-images/')) continue
+  const file = encodeURIComponent(product.id) + '.jpg'
+  await sharp(path.join(root, 'public', product.img)).flatten({ background: '#ffffff' })
+    .resize(1200, 630, { fit: 'contain', background: '#ffffff' }).jpeg({ quality: 82 }).toFile(path.join(social, file))
+  socialImages.set(product.id, '/social/' + file)
+}
+
 // Keep these entry pages aligned with routesFor in App.jsx. Query strings share
 // the same shell. Real files let GitHub Pages serve deep links with HTTP 200.
 const pages = ['', 'products', 'images', 'glatz-parasols', 'projects',
@@ -47,19 +63,34 @@ function renderPage(page, locale) {
   const hidden = ['login','register','registar','favorites'].includes(page) || (page.startsWith('product/') && !product)
   if (locale && !hidden) urls.add(links[lang])
   const label = (pt && product?.ptName) || product?.name || PAGE_TITLES['/' + page]?.[pt ? 1 : 0] || (pt ? 'Mobiliário de exterior no Algarve' : 'Outdoor Furniture Specialists · Algarve')
-  const description = product ? productDescription(label, pt) : DESCRIPTIONS[lang]
+  const text = product ? productText(product, pt, ptTaglines) : ''
+  const description = product ? productDescription(label, pt, text) : DESCRIPTIONS[lang]
   const title = escape(label) + ' | STATVS'
   const tags = [
     '<link rel="canonical" href="' + escape(links[lang]) + '" />',
     '<link rel="alternate" hreflang="en" href="' + escape(links.en) + '" />',
     '<link rel="alternate" hreflang="pt-PT" href="' + escape(links.pt) + '" />',
+    '<link rel="alternate" hreflang="x-default" href="' + escape(links.en) + '" />',
+    '<meta property="og:url" content="' + escape(links[lang]) + '" />',
+    '<meta property="og:image" content="' + origin + escape(socialImages.get(product?.id) || '/social/default.jpg') + '" />',
+    '<meta property="og:image:width" content="1200" />',
+    '<meta property="og:image:height" content="630" />',
+    '<meta property="og:image:alt" content="' + escape(label) + '" />',
+    '<meta name="twitter:card" content="summary_large_image" />',
     hidden ? '<meta name="robots" content="noindex,follow" />' : '',
     product ? '<script id="product-json" type="application/ld+json">' + JSON.stringify({'@context':'https://schema.org','@type':'Product',name:label,url:links[lang],sku:product.sku || undefined,image:product.img?.startsWith('/product-images/') ? origin+product.img : undefined}).replaceAll('<','\\u003c') + '</script>' : ''
   ]
+  // Readers without JavaScript, some search engines included, still get the product.
+  const content = product ? '<noscript><h1>' + escape(label) + '</h1>' + (text ? '<p>' + escape(text) + '</p>' : '')
+    + '<img src="' + escape(socialImages.get(product.id) || '/social/default.jpg') + '" alt="' + escape(label) + '" width="1200" height="630" />'
+    + '<p><a href="/' + lang + '/contact/">' + (pt ? 'Contactar o showroom' : 'Contact the showroom') + '</a></p></noscript>' : ''
   return html.replace('<html lang="en">',pt ? '<html lang="pt-PT">' : '<html lang="en">')
     .replace(/<title>.*?<\/title>/, () => '<title>' + title + '</title>')
     .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*/g, (_,prefix) => prefix + escape(description))
     .replace(/(<meta property="og:title" content=")[^"]*/, (_,prefix) => prefix + title)
+    .replace(/(<meta property="og:locale" content=")[^"]*/, (_, prefix) => prefix + (pt ? 'pt_PT' : 'en_GB'))
+    .replace(/(<meta property="og:locale:alternate" content=")[^"]*/, (_, prefix) => prefix + (pt ? 'en_GB' : 'pt_PT'))
+    .replace('<div id="root"></div>', () => '<div id="root"></div>' + content)
     .replace('</head>', () => tags.join('\n') + '</head>')
 }
 let count = 0

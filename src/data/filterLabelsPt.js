@@ -1,0 +1,15 @@
+// Portuguese names for the catalogue filter values. Missing values fall back to
+// the English label.
+export const filterLabelsPt = {
+  sofa: "Sofás", modular: "Modular", armchair: "Poltronas", pouf: "Pufes",
+  table: "Mesas", chair: "Cadeiras", "bar-stool": "Bancos de bar",
+  "coffee-table": "Mesas de centro", "side-table": "Mesas de apoio",
+  "sun-lounger": "Espreguiçadeiras", "day-bed": "Camas de exterior",
+  upholstered: "Estofado", rope: "Corda", aluminium: "Alumínio",
+  pergolas: "Pérgolas", parasols: "Chapéus de sol", awnings: "Toldos",
+  accessories: "Acessórios", bbq: "Barbecues",
+  "stainless-steel": "Aço inoxidável preto", granite: "Granito", teak: "Teca",
+  ceramic: "Cerâmica", parasol: "Chapéus de sol", "bar-table": "Mesas altas",
+  "dining-set": "Conjuntos de refeição", footstool: "Pufes",
+  sunlounger: "Espreguiçadeiras", daybed: "Camas de exterior", double: "Duplas",
+};

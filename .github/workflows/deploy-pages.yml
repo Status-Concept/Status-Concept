@@ -24,8 +24,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run lint
+      - run: npm test
       - run: npm run build
       - run: npm run check:production-leaks
+      - run: npm run check:dist-size
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

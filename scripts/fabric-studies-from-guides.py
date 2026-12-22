@@ -20,8 +20,10 @@ from scipy import ndimage
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 GUIDES = os.path.join(ROOT, 'docs', 'photography', 'fabric-guides')
 STUDIO = os.path.join(ROOT, 'public', 'product-images', 'studio')
-REFERENCE = {'lead-chine': (167, 166, 169), 'sooty': (51, 51, 53), 'nature-grey': (132, 124, 118)}
+REFERENCE = {'lead-chine': (167, 166, 169), 'sooty': (51, 51, 53), 'nature-grey': (153, 146, 142)}
 HIGHLIGHT = {'lead-chine': 1.20, 'nature-grey': 1.32, 'sooty': 1.93}
+if not os.path.isdir(GUIDES):
+    sys.exit('The fabric guides are not in the repository. Put them in ' + os.path.normpath(GUIDES))
 LUMA = np.array([0.2126, 0.7152, 0.0722])
 ALL = list(REFERENCE)
 

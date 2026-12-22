@@ -31,7 +31,8 @@ const CONTACT_PAGE = () => {
   const dimensions = searchParams.has('dimensions');
   const enquiryInterest = searchParams.get("interest") || location.state?.interest || "";
   const [formData, setFormData] = useState({ name: "", email: "", phone: "", interest: "", message: "" });
-  const [status, setStatus] = useState("idle"); // idle | sending | sent | error
+  const [status, setStatus] = useState("idle"); // idle | sending | sent | error | prepared
+  const [copyStatus, setCopyStatus] = useState("");
   const [activeShowroom, setActiveShowroom] = useState(() => searchParams.get("showroom") === "almancil" ? 1 : 0);
 
   const previousDraft = useRef('');
@@ -52,8 +53,8 @@ const CONTACT_PAGE = () => {
   // Shared name/address/phone/maps come from the single-source data module;
   // the contact-page-specific fields (mobile, gps and image) stay here.
   const showroomExtra = {
-    "quinta-do-lago": { mobile: "+351 937 573 600", gps: "37.062229, -8.038336", img: showroomQuintaImg },
-    "almancil": { mobile: "+351 937 573 600", gps: "37.0927, -8.0400", img: showroomAlmancilImg },
+    "quinta-do-lago": { mobile: CONTACT.mobile, gps: "37.062229, -8.038336", img: showroomQuintaImg },
+    "almancil": { mobile: CONTACT.mobile, gps: "37.0927, -8.0400", img: showroomAlmancilImg },
   };
   useEffect(() => setActiveShowroom(searchParams.get("showroom") === "almancil" ? 1 : 0), [searchParams]);
   const showrooms = SHOWROOMS.map((s) => ({ name: s.name, address: s.address, phone: s.phone, maps: s.maps, ...showroomExtra[s.key] }));
@@ -67,6 +68,9 @@ const CONTACT_PAGE = () => {
     event.preventDefault();
     if (!canSubmit || status === "sending") return;
     if (!isSupabaseConfigured) {
+      // Without an email app nothing opens, so the page says what happened.
+      setCopyStatus("");
+      setStatus("prepared");
       window.location.assign(mailtoFallback);
       return;
     }
@@ -96,7 +100,18 @@ const CONTACT_PAGE = () => {
   };
 
   // Pre-composed mailto so a failed submit still has a one-click manual route.
-  const mailtoFallback = `mailto:info@statusconcept.com?subject=${encodeURIComponent("Website enquiry — " + (formData.interest || enquiryProduct || "General"))}&body=${encodeURIComponent(`Name: ${formData.name}\nEmail: ${formData.email}\nPhone: ${formData.phone}\nInterest: ${formData.interest || "—"}\n\n${formData.message}`)}`;
+  const enquirySubject = "Website enquiry — " + (formData.interest || enquiryProduct || "General");
+  const enquiryBody = `Name: ${formData.name}\nEmail: ${formData.email}\nPhone: ${formData.phone}\nInterest: ${formData.interest || "—"}\n\n${formData.message}`;
+  const mailtoFallback = `mailto:info@statusconcept.com?subject=${encodeURIComponent(enquirySubject)}&body=${encodeURIComponent(enquiryBody)}`;
+
+  const copyEnquiry = async () => {
+    try {
+      await navigator.clipboard.writeText(`${enquirySubject}\n\n${enquiryBody}`);
+      setCopyStatus(pt ? "Pedido copiado. Cole-o no seu email ou mensagem." : "Enquiry copied. Paste it into your email or message.");
+    } catch {
+      setCopyStatus(pt ? "Não foi possível copiar. Selecione e copie o texto abaixo." : "Could not copy. Select and copy the text below.");
+    }
+  };
 
   return (
     <Layout>
@@ -118,7 +133,7 @@ const CONTACT_PAGE = () => {
           {status === "sent" ? (
             <div className="rd-form-success" style={{ padding: "32px 0" }}>
               <h3 className="ff" style={{ fontSize: 26, fontWeight: 400, marginBottom: 12 }}>Thank you — your enquiry is on its way.</h3>
-              <p className="fs rd-lede" style={{ marginBottom: 24 }}>The showroom team replies within one business day. For anything urgent, call <a href="tel:+351289030179" data-no-translate style={{ color: "var(--accent)" }}>+351 289 030 179</a> or message us on <a href="https://wa.me/351937573600" target="_blank" rel="noopener noreferrer" data-no-translate style={{ color: "var(--accent)" }}>WhatsApp</a>.</p>
+              <p className="fs rd-lede" style={{ marginBottom: 24 }}>The showroom team replies within one business day. For anything urgent, call <a href={CONTACT.phoneHref} data-no-translate style={{ color: "var(--accent)" }}>{CONTACT.phone}</a> or message us on <a href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener noreferrer" data-no-translate style={{ color: "var(--accent)" }}>WhatsApp</a>.</p>
               <button type="button" className="cb cd" style={{ alignSelf: "start" }} onClick={() => setStatus("idle")}>Send another enquiry</button>
             </div>
           ) : (
@@ -126,8 +141,8 @@ const CONTACT_PAGE = () => {
               {status === "error" && (
                 <div className="rd-form-error" role="alert" style={{ padding: "14px 16px", border: "1px solid var(--mid-grey)", borderRadius: 2, background: "var(--off-white)", fontSize: 13, lineHeight: 1.6, color: "var(--text-dark)" }}>
                   We couldn't send your enquiry just now. Please try again — or reach us directly:{" "}
-                  <a href="tel:+351289030179" data-no-translate style={{ color: "var(--accent-hover)" }}>call</a>,{" "}
-                  <a href="https://wa.me/351937573600" target="_blank" rel="noopener noreferrer" data-no-translate style={{ color: "var(--accent-hover)" }}>WhatsApp</a>{" "}or{" "}
+                  <a href={CONTACT.phoneHref} data-no-translate style={{ color: "var(--accent-hover)" }}>call</a>,{" "}
+                  <a href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener noreferrer" data-no-translate style={{ color: "var(--accent-hover)" }}>WhatsApp</a>{" "}or{" "}
                   <a href={mailtoFallback} data-no-translate style={{ color: "var(--accent-hover)" }}>email</a>.
                 </div>
               )}
@@ -160,6 +175,19 @@ const CONTACT_PAGE = () => {
               <p className="fs" style={{ fontSize: 12, color: "var(--text-grey)", marginTop: 4, lineHeight: 1.6 }}>
                 {isSupabaseConfigured ? "We reply within one business day. Your details are only used for this enquiry." : "Review the prepared email and press Send."}
               </p>
+              {status === "prepared" && (
+                <div role="status" data-no-translate className="fs contact-prepared">
+                  <p>{pt ? "Preparámos o email. Falta carregar em Enviar na sua aplicação de email." : "Your email is ready. Press Send in your email app to finish."}</p>
+                  <p>{pt ? "Não abriu nada? Copie o pedido ou fale connosco:" : "Nothing opened? Copy the enquiry or contact us:"}</p>
+                  <div className="contact-prepared-actions">
+                    <button type="button" className="cb cd" onClick={copyEnquiry}>{pt ? "Copiar pedido" : "Copy enquiry"}</button>
+                    <a href={whatsappUrl(enquiryBody)} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                    <a href={CONTACT.phoneHref}>{CONTACT.phone}</a>
+                  </div>
+                  {copyStatus && <p>{copyStatus}</p>}
+                  <pre>{enquiryBody}</pre>
+                </div>
+              )}
             </form>
           )}
         </div>

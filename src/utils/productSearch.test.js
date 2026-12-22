@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { findProductCollectionMatch, normalizeSearchText, searchProducts } from './productSearch'
+import { publicSearchProducts } from '../data/productCatalog'
 
 const products = [
   {
@@ -72,3 +73,17 @@ describe('product search', () => {
   })
 })
 
+
+describe('search on the published catalogue', () => {
+  const ids = (query) => searchProducts(publicSearchProducts, query).map((product) => product.id)
+
+  it.each([['puff', 'ottoman'], ['pouf', 'ottoman'], ['banco', 'stool'], ['sofá cinza', 'grey sofa'],
+    ['manla', 'manila'], ['berlim', 'berlin'], ['loanda', 'luanda']])('finds the same products for "%s" and "%s"', (typed, meant) => {
+    expect(ids(typed).length).toBeGreaterThan(0)
+    expect(ids(typed)).toEqual(ids(meant))
+  })
+
+  it.each(['corda', 'toldo', 'xyzxyz', 'sofa xyzxyz', 'tekk'])('finds nothing for "%s"', (query) => {
+    expect(ids(query)).toEqual([])
+  })
+})

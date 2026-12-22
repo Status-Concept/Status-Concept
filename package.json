@@ -18,16 +18,14 @@
     "validate:catalog": "vitest run src/data/productTaxonomy.test.js",
     "validate:draft": "node scripts/catalog-draft/validate-selection.mjs && node scripts/catalog-draft/validate-drafts.mjs",
     "check:production-leaks": "node scripts/catalog-draft/check-production-leaks.mjs",
+    "check:dist-size": "node scripts/check-dist-size.mjs",
     "check": "npm run lint && npm test"
   },
   "dependencies": {
-    "@gsap/react": "^2.1.2",
     "@supabase/supabase-js": "^2.107.0",
-    "gsap": "^3.15.0",
-    "lenis": "^1.3.26",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
-    "react-router-dom": "^7.15.1"
+    "react-router-dom": "^7.18.8"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -42,8 +40,8 @@
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.6.0",
     "jsdom": "^29.1.1",
-    "sharp": "^0.35.3",
-    "vite": "^8.0.12",
+    "sharp": "^0.35.6",
+    "vite": "^8.4.5",
     "vitest": "^4.1.10"
   }
 }

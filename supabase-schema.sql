@@ -134,7 +134,7 @@ create policy "Anyone can submit an enquiry"
   on public.enquiries
   for insert
   to anon, authenticated
-  with check (true);
+  with check (user_id is null or user_id = (select auth.uid()));
 
 drop policy if exists "Anyone can view active products" on public.products;
 create policy "Anyone can view active products"
@@ -157,7 +157,7 @@ create policy "Users can insert own profile"
   on public.profiles
   for insert
   to authenticated
-  with check ((select auth.uid()) = id);
+  with check ((select auth.uid()) = id and role = 'client');
 
 create policy "Users can update own profile"
   on public.profiles
@@ -169,18 +169,17 @@ create policy "Users can update own profile"
 -- Profile owners may edit their contact details, but role changes are
 -- administrator-controlled. The column revoke protects direct table writes;
 -- the trigger also protects deployments where broader grants already exist.
+-- It is not security definer: current_user must be the role making the request,
+-- so an administrator can still promote someone from the SQL editor.
 revoke update (role) on table public.profiles from anon, authenticated;
 
 create or replace function private.prevent_profile_role_change()
 returns trigger
 language plpgsql
-security definer
-set search_path = public, auth, pg_temp
+set search_path = pg_catalog, pg_temp
 as $$
 begin
-  if new.role is distinct from old.role
-    and coalesce(current_setting('request.jwt.claim.role', true), '') <> 'service_role'
-  then
+  if new.role is distinct from old.role and current_user in ('anon', 'authenticated') then
     raise exception 'Profile roles are managed by administrators';
   end if;
   return new;

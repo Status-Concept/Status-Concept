@@ -29,7 +29,7 @@
 .development-gate-eyebrow,
 .development-gate-footer {
   color: #c3b8a2;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: .2em;
   text-transform: uppercase;
@@ -61,7 +61,7 @@
   display: block;
   margin: 20px 0 8px;
   color: #dedbd5;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: .14em;
   text-transform: uppercase;
@@ -118,7 +118,7 @@
   .development-gate { gap: 30px; }
   .development-gate-card { padding: 30px 25px; }
   .development-gate-brand { margin-bottom: 54px; font-size: 25px; }
-  .development-gate-footer { text-align: center; font-size: 9px; }
+  .development-gate-footer { text-align: center; font-size: 12px; }
 }
 
 @media (max-height: 760px) {
