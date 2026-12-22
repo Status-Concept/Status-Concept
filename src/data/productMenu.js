@@ -2,7 +2,8 @@
 // types (its "subtitles"), not the full collection dump. Type links filter the
 // catalogue via ?type=<keyword> (matched against product names); the kitchen
 // ranges use ?collection=<key>. Hand-authored — keep the type keywords in sync
-// with the catalogue so every leaf returns products.
+// with the catalogue so every leaf returns products. Accessories and Statues are
+// left out until the catalogue has some: a test fails when it does.
 export const PRODUCT_MENU = [
   {
     key: 'lounge',
@@ -61,17 +62,5 @@ export const PRODUCT_MENU = [
       { name: 'Modular Kitchens', to: '/products?cat=kitchen' },
       { name: 'Built-in Kitchens', to: '/products?cat=kitchen&mode=built-in' },
     ],
-  },
-  {
-    key: 'decor',
-    label: 'Accessories',
-    to: '/products?cat=decor',
-    items: [],
-  },
-  {
-    key: 'statues',
-    label: 'Statues',
-    to: '/products?cat=statues',
-    items: [],
   },
 ]

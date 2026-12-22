@@ -3,7 +3,8 @@ import { useLocation } from 'react-router-dom'
 import { getLangFromPath, stripLangFromPath } from '../utils/language'
 import { excludedRattanIds } from '../data/productExclusions'
 
-import { PAGE_TITLES, CATEGORY_TITLES, DESCRIPTIONS, alternatePaths, productDescription, productText } from '../utils/siteMetadata'
+import { categoryFromPath } from '../utils/categoryPaths'
+import { PAGE_DESCRIPTIONS, PAGE_TITLES, CATEGORY_TITLES, DESCRIPTIONS, alternatePaths, productDescription, productText } from '../utils/siteMetadata'
 
 const titleizeSlug = (value) => value
   .split('-')
@@ -20,16 +21,17 @@ export default function RouteMetadata() {
     const path = stripLangFromPath(location.pathname).replace(/\/$/, '') || '/'
     const params = new URLSearchParams(location.search)
     const query = params.get('q')
-    const category = params.get('cat')
+    const category = categoryFromPath(path)
     let pageTitle
 
     if (path === '/') pageTitle = lang === 'pt' ? 'Especialistas em mobiliário de exterior no Algarve' : 'Outdoor Furniture Specialists · Algarve'
     else if (path === '/products' && query) pageTitle = lang === 'pt' ? `Pesquisa: ${query}` : `Search: ${query}`
-    else if (path === '/products' && Object.hasOwn(CATEGORY_TITLES, category)) {
+    else if (category && params.get('browse') === 'collections') pageTitle = lang === 'pt' ? 'Conjuntos' : 'Collections'
+    else if (category) {
       // A collection page shares its category with others, so the collection names it.
       const collection = (params.get('collection') || '').trim().replace(/^florida-dining$/, 'florida').replace(/^berlin-modular$/, 'berlin')
-      const categoryTitle = CATEGORY_TITLES[category][lang === 'pt' ? 1 : 0]
-      pageTitle = /^[a-z0-9-]{2,40}$/.test(collection) ? `${titleizeSlug(collection)} · ${categoryTitle}` : categoryTitle
+      const language = lang === 'pt' ? 1 : 0
+      pageTitle = /^[a-z0-9-]{2,40}$/.test(collection) ? `${titleizeSlug(collection)} · ${CATEGORY_TITLES[category][language]}` : PAGE_TITLES[path][language]
     }
     else if (import.meta.env.DEV && path === '/colour-preview') pageTitle = lang === 'pt' ? 'Pré-visualização de cores' : 'Colour Preview'
     else if (path.startsWith('/product/')) {
@@ -39,9 +41,9 @@ export default function RouteMetadata() {
     else pageTitle = PAGE_TITLES[path]?.[lang === 'pt' ? 1 : 0]
 
     const title = `${pageTitle || (lang === 'pt' ? 'Página não encontrada' : 'Page Not Found')} | STATVS`
-    const description = path.startsWith('/product/') && pageTitle ? productDescription(pageTitle, lang === 'pt') : DESCRIPTIONS[lang]
+    const description = path.startsWith('/product/') && pageTitle ? productDescription(pageTitle, lang === 'pt') : PAGE_DESCRIPTIONS[path]?.[lang === 'pt' ? 1 : 0] || DESCRIPTIONS[lang]
     const links = alternatePaths(path)
-    const hidden = !pageTitle || query || ['/favorites','/login','/register','/registar','/colour-preview'].includes(path)
+    const hidden = !pageTitle || query || ['/favorites','/colour-preview'].includes(path)
     const updateTag = (selector, tag, attributes) => {
       const node = document.querySelector(selector) || document.createElement(tag)
       Object.entries(attributes).forEach(([key, value]) => node.setAttribute(key, value))

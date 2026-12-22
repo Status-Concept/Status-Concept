@@ -101,6 +101,36 @@ describe('contact form without a backend', () => {
     expect(screen.getByRole('button', { name: 'Copiar pedido' })).toBeTruthy()
   })
 
+  it('writes the email in Portuguese on a Portuguese page', async () => {
+    const form = await openForm('/pt/contact?interest=Outdoor+Kitchens')
+    fill(form)
+    fireEvent.submit(form)
+    await screen.findByRole('button', { name: 'Copiar pedido' })
+    const text = form.querySelector('.contact-prepared pre').textContent
+    expect(text).toContain('Nome: Test Visitor')
+    expect(text).toContain('Interesse: Cozinhas exteriores')
+    expect(text).not.toMatch(/Name:|Phone:|Interest:/)
+  })
+
+  it.each([
+    ['en', 'Please enter your name.', /check the email address/],
+    ['pt', 'Escreva o seu nome.', /Verifique o email/],
+  ])('says which fields are missing in %s and moves to the first one', async (lang, name, email) => {
+    const form = await openForm(`/${lang}/contact`)
+    const button = form.querySelector('button[type="submit"]')
+    expect(button.disabled).toBe(false)
+    expect(form.querySelector('.rd-field-error')).toBeNull()
+    fireEvent.change(form.elements.email, { target: { value: 'visitor' } })
+    fireEvent.click(button)
+    expect(document.activeElement).toBe(form.elements.name)
+    expect(document.getElementById(form.elements.name.getAttribute('aria-describedby')).textContent).toBe(name)
+    expect(document.getElementById(form.elements.email.getAttribute('aria-describedby')).textContent).toMatch(email)
+    expect(form.elements.message.getAttribute('aria-invalid')).toBe('true')
+    fireEvent.change(form.elements.name, { target: { value: 'Test Visitor' } })
+    expect(form.elements.name.hasAttribute('aria-invalid')).toBe(false)
+    expect(form.querySelector('.contact-prepared')).toBeNull()
+  })
+
   it('prepares nothing without a message', async () => {
     const form = await openForm()
     fill(form, '')

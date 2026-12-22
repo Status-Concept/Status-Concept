@@ -1,14 +1,16 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 import { createServer } from 'vite'
-import { PAGE_TITLES, DESCRIPTIONS, alternatePaths, productDescription, productText, origin } from '../src/utils/siteMetadata.js'
+import { CATEGORY_SLUGS } from '../src/utils/categoryPaths.js'
+import { PAGE_DESCRIPTIONS, PAGE_TITLES, DESCRIPTIONS, alternatePaths, productDescription, productText, origin } from '../src/utils/siteMetadata.js'
 import { ptTaglines } from '../src/data/productCopyPt.js'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const dist = path.join(root, 'dist')
 const html = await readFile(path.join(dist, 'index.html'), 'utf8')
+const manifest = JSON.parse(await readFile(path.join(dist, '.vite/manifest.json'), 'utf8'))
 const server = await createServer({
   root, configFile: false, appType: 'custom', logLevel: 'error',
   optimizeDeps: { noDiscovery: true, entries: [] },
@@ -47,10 +49,34 @@ for (const product of publicProducts.values()) {
 
 // Keep these entry pages aligned with routesFor in App.jsx. Query strings share
 // the same shell. Real files let GitHub Pages serve deep links with HTTP 200.
-const pages = ['', 'products', 'images', 'glatz-parasols', 'projects',
-  'after-care', 'about', 'contact', 'login', 'register', 'registar', 'privacy',
+const pages = ['', 'products', ...Object.values(CATEGORY_SLUGS).map(slug => 'products/' + slug), 'images', 'glatz-parasols', 'projects',
+  'after-care', 'about', 'contact', 'privacy',
   'privacidade', 'cookies', 'terms', 'fabric-library', 'favorites',
   ...Array.from(productIds, (id) => `product/${encodeURIComponent(id)}`)]
+// A page's code is only requested once the app has started. Naming it here lets the
+// browser fetch both together. Keep these files aligned with the imports in App.jsx.
+const pageModules = {
+  products: 'status-concept-products', product: 'status-concept-product-detail', images: 'status-concept-images',
+  'glatz-parasols': 'status-concept-glatz', projects: 'status-concept-projects', 'after-care': 'status-concept-aftercare',
+  about: 'status-concept-about', contact: 'status-concept-contact', 'fabric-library': 'fabric-library',
+  favorites: 'status-concept-favorites', privacy: 'status-concept-legal', privacidade: 'status-concept-legal',
+  cookies: 'status-concept-legal', terms: 'status-concept-legal',
+}
+function preloads(page) {
+  const files = new Set()
+  const visit = key => {
+    const chunk = manifest[key]
+    if (!chunk) throw new Error('No build output for ' + key)
+    if (files.has(chunk.file)) return
+    files.add(chunk.file)
+    chunk.css?.forEach(file => files.add(file))
+    chunk.imports?.forEach(visit)
+  }
+  visit('src/App.jsx')
+  if (page) visit('src/pages/' + pageModules[page.split('/')[0]] + '.jsx')
+  return [...files].filter(file => !html.includes(file)).map(file => file.endsWith('.css')
+    ? '<link rel="preload" as="style" crossorigin href="/' + file + '" />' : '<link rel="modulepreload" crossorigin href="/' + file + '" />')
+}
 const urls = new Set()
 function escape(value) {
   return value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -60,11 +86,11 @@ function renderPage(page, locale) {
   const lang = pt ? 'pt' : 'en'
   const product = publicProducts.get(decodeURIComponent(page.slice(8)))
   const links = alternatePaths('/' + page)
-  const hidden = ['login','register','registar','favorites'].includes(page) || (page.startsWith('product/') && !product)
+  const hidden = page === 'favorites' || (page.startsWith('product/') && !product)
   if (locale && !hidden) urls.add(links[lang])
   const label = (pt && product?.ptName) || product?.name || PAGE_TITLES['/' + page]?.[pt ? 1 : 0] || (pt ? 'Mobiliário de exterior no Algarve' : 'Outdoor Furniture Specialists · Algarve')
   const text = product ? productText(product, pt, ptTaglines) : ''
-  const description = product ? productDescription(label, pt, text) : DESCRIPTIONS[lang]
+  const description = product ? productDescription(label, pt, text) : PAGE_DESCRIPTIONS['/' + page]?.[pt ? 1 : 0] || DESCRIPTIONS[lang]
   const title = escape(label) + ' | STATVS'
   const tags = [
     '<link rel="canonical" href="' + escape(links[lang]) + '" />',
@@ -77,6 +103,7 @@ function renderPage(page, locale) {
     '<meta property="og:image:height" content="630" />',
     '<meta property="og:image:alt" content="' + escape(label) + '" />',
     '<meta name="twitter:card" content="summary_large_image" />',
+    ...preloads(page),
     hidden ? '<meta name="robots" content="noindex,follow" />' : '',
     product ? '<script id="product-json" type="application/ld+json">' + JSON.stringify({'@context':'https://schema.org','@type':'Product',name:label,url:links[lang],sku:product.sku || undefined,image:product.img?.startsWith('/product-images/') ? origin+product.img : undefined}).replaceAll('<','\\u003c') + '</script>' : ''
   ]
@@ -107,4 +134,5 @@ for (const locale of ['', 'en', 'pt']) {
 await writeFile(path.join(dist, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + [...urls].map(url => '<url><loc>' + escape(url) + '</loc></url>').join('') + '</urlset>')
 await writeFile(path.join(dist, '404.html'), html.replace('</head>', '<meta name="robots" content="noindex,follow" /></head>'))
 await writeFile(path.join(dist, '.nojekyll'), '')
+await rm(path.join(dist, '.vite'), { recursive: true })
 console.log(`Generated ${count} static route entry pages and the not-found shell.`)

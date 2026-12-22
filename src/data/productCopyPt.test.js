@@ -3,7 +3,8 @@ import { publicSearchProducts } from './productCatalog'
 import { kitchenProductDetails } from './kitchenProducts'
 import { glatzProductDetails } from './glatzProducts'
 import { ptKitchenNames } from './kitchenNamesPt'
-import { ptTaglines, ptSpecValues } from './productCopyPt'
+import { ptTaglines, ptSpecValue, ptSpecValues } from './productCopyPt'
+import { kitchenDetails } from './kitchenDetails'
 
 const details = { ...kitchenProductDetails, ...glatzProductDetails }
 const published = publicSearchProducts.filter(product => ['kitchen', 'shade'].includes(product.category))
@@ -18,6 +19,17 @@ it('has Portuguese copy for every published kitchen and parasol product', () => 
   }
   // The Snooze is described by hand in both languages; any other extra entry is a leftover.
   expect(Object.keys(ptTaglines).sort()).toEqual([...published.map(product => product.id), 'snooze-emu'].sort())
+})
+
+it('writes kitchen measurements with the Portuguese letters and the same numbers', () => {
+  expect(ptSpecValue('119cm (H) x 110cm (W) x 73.5cm (D)')).toBe('119cm (A) x 110cm (L) x 73.5cm (P)')
+  expect(ptSpecValue('81cm (L) x 53.3cm (H) x 63cm (D)')).toBe('81cm (L) x 53.3cm (A) x 63cm (P)')
+  for (const [id, product] of Object.entries(kitchenDetails)) {
+    for (const value of [...product.specs.map(spec => spec.value), ...product.dims.map(row => row.note)].filter(Boolean)) {
+      expect(ptSpecValue(value), id).not.toMatch(/\((W|H|D)\b|\b(per|when|burner)\b/)
+      if (/\([WLHD]\b/.test(value)) expect(ptSpecValue(value).match(/\d+(\.\d+)?/g), id).toEqual(value.match(/\d+(\.\d+)?/g))
+    }
+  }
 })
 
 it('keeps every number of the English description in the Portuguese one', () => {

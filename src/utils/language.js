@@ -1,3 +1,5 @@
+import { categoryAddress } from './categoryPaths.js'
+
 export const SUPPORTED_LANGS = ['en', 'pt']
 export const DEFAULT_LANG = 'en'
 
@@ -17,8 +19,8 @@ export function stripLangFromPath(pathname) {
 
 export function withLang(path, lang) {
   const safeLang = SUPPORTED_LANGS.includes(lang) ? lang : DEFAULT_LANG
-  const [pathname, search = ''] = path.split('?')
-  let cleanPath = stripLangFromPath(pathname)
+  const [pathname, query = ''] = path.split('?')
+  let [cleanPath, search] = categoryAddress(stripLangFromPath(pathname), query)
   // The privacy policy has a slug in each language (see alternatePaths in siteMetadata).
   if (cleanPath === '/privacy' || cleanPath === '/privacidade') cleanPath = safeLang === 'pt' ? '/privacidade' : '/privacy'
   const prefixed = cleanPath === '/' ? `/${safeLang}` : `/${safeLang}${cleanPath}`

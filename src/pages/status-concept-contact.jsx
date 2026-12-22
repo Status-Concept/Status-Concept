@@ -13,6 +13,16 @@ import "../styles/contact.css";
 const showroomAlmancilImg = "/photography/showroom-almancil-original-clean-1440.webp";
 const showroomQuintaImg = "/photography/showroom-quinta-1440.webp";
 
+const INTERESTS = {
+  "Outdoor Furniture": "Mobiliário de exterior",
+  "Shade Solutions": "Soluções de sombra",
+  "Outdoor Kitchens": "Cozinhas exteriores",
+  "General Enquiry": "Pedido geral",
+};
+
+const FieldError = ({ field, text }) => text
+  ? <p id={`enquiry-${field}-error`} className="rd-field-error fs" data-no-translate>{text}</p> : null;
+
 const telHref = (n) => "tel:" + n.replace(/[^\d+]/g, "");
 
 const CONTACT_PAGE = () => {
@@ -63,13 +73,28 @@ const CONTACT_PAGE = () => {
   const showrooms = SHOWROOMS.map((s) => ({ name: s.name, address: s.address, phone: s.phone, maps: s.maps, ...showroomExtra[s.key] }));
 
   const active = showrooms[activeShowroom];
-  const interests = ["Outdoor Furniture", "Shade Solutions", "Outdoor Kitchens", "General Enquiry"];
-
-  const canSubmit = formData.name.trim() && formData.email.trim() && formData.message.trim();
+  const errors = {
+    name: !formData.name.trim() && (pt ? "Escreva o seu nome." : "Please enter your name."),
+    email: !formData.email.trim() ? (pt ? "Escreva o seu email para podermos responder." : "Please enter your email so we can reply.")
+      : !/^\S+@\S+\.\S+$/.test(formData.email.trim()) && (pt ? "Verifique o email. Exemplo: nome@exemplo.pt" : "Please check the email address. Example: name@example.com"),
+    message: !formData.message.trim() && (pt ? "Diga-nos em poucas palavras o que procura." : "Please tell us in a few words what you are looking for."),
+  };
+  const [checked, setChecked] = useState(false);
+  const shownErrors = checked ? errors : {};
+  const errorProps = (field) => ({
+    "aria-invalid": shownErrors[field] ? true : undefined,
+    "aria-describedby": shownErrors[field] ? `enquiry-${field}-error` : undefined,
+  });
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    if (!canSubmit || status === "sending") return;
+    if (status === "sending") return;
+    const missing = Object.keys(errors).find((field) => errors[field]);
+    setChecked(Boolean(missing));
+    if (missing) {
+      event.currentTarget.elements[missing].focus();
+      return;
+    }
     if (!isSupabaseConfigured) {
       // Without an email app nothing opens, so the page says what happened.
       // A long enquiry is copied first: opening the email app takes the focus away.
@@ -105,8 +130,11 @@ const CONTACT_PAGE = () => {
   };
 
   // Pre-composed mailto so a failed submit still has a one-click manual route.
-  const enquirySubject = "Website enquiry — " + (formData.interest || enquiryProduct || "General");
-  const enquiryBody = `Name: ${formData.name}\nEmail: ${formData.email}\nPhone: ${formData.phone}\nInterest: ${formData.interest || "—"}\n\n${formData.message}`;
+  const interestName = (pt && INTERESTS[formData.interest]) || formData.interest;
+  const enquirySubject = (pt ? "Pedido através do site — " : "Website enquiry — ") + (interestName || enquiryProduct || (pt ? "Geral" : "General"));
+  const labels = pt ? ["Nome", "Email", "Telefone", "Interesse"] : ["Name", "Email", "Phone", "Interest"];
+  const enquiryBody = [formData.name, formData.email, formData.phone, interestName || "—"]
+    .map((value, index) => `${labels[index]}: ${value}`).join("\n") + `\n\n${formData.message}`;
   const notice = pasteNotice(pt);
   const email = enquiryMailto({ to: CONTACT.email, subject: enquirySubject, body: enquiryBody, notice });
 
@@ -149,22 +177,24 @@ const CONTACT_PAGE = () => {
               <button type="button" className="cb cd" style={{ alignSelf: "start" }} onClick={() => setStatus("idle")}>Send another enquiry</button>
             </div>
           ) : (
-            <form className="rd-floating-grid" onSubmit={handleSubmit}>
+            <form className="rd-floating-grid" onSubmit={handleSubmit} noValidate>
               {status === "error" && (
                 <div className="rd-form-error" role="alert" style={{ padding: "14px 16px", border: "1px solid var(--mid-grey)", borderRadius: 2, background: "var(--off-white)", fontSize: 13, lineHeight: 1.6, color: "var(--text-dark)" }}>
                   We couldn't send your enquiry just now. Please try again — or reach us directly:{" "}
-                  <a href={CONTACT.phoneHref} data-no-translate style={{ color: "var(--accent-hover)" }}>call</a>,{" "}
-                  <a href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener noreferrer" data-no-translate style={{ color: "var(--accent-hover)" }}>WhatsApp</a>{" "}or{" "}
+                  <a href={CONTACT.phoneHref} data-no-translate style={{ color: "var(--accent-hover)" }}>{pt ? "ligue" : "call"}</a>,{" "}
+                  <a href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener noreferrer" data-no-translate style={{ color: "var(--accent-hover)" }}>WhatsApp</a>{" "}<span data-no-translate>{pt ? "ou" : "or"}</span>{" "}
                   <a href={email.href} onClick={email.complete ? undefined : () => copyEnquiry()} data-no-translate style={{ color: "var(--accent-hover)" }}>email</a>.
                 </div>
               )}
               <div className="rd-field">
                 <label htmlFor="enquiry-name">Name</label>
-                <input id="enquiry-name" name="name" maxLength={200} value={formData.name} onChange={(event) => setFormData({ ...formData, name: event.target.value })} autoComplete="name" required />
+                <input id="enquiry-name" name="name" maxLength={200} value={formData.name} onChange={(event) => setFormData({ ...formData, name: event.target.value })} autoComplete="name" required {...errorProps("name")} />
+                <FieldError field="name" text={shownErrors.name} />
               </div>
               <div className="rd-field">
                 <label htmlFor="enquiry-email">Email</label>
-                <input id="enquiry-email" name="email" maxLength={320} type="email" value={formData.email} onChange={(event) => setFormData({ ...formData, email: event.target.value })} autoComplete="email" required />
+                <input id="enquiry-email" name="email" maxLength={320} type="email" value={formData.email} onChange={(event) => setFormData({ ...formData, email: event.target.value })} autoComplete="email" required {...errorProps("email")} />
+                <FieldError field="email" text={shownErrors.email} />
               </div>
               <div className="rd-field">
                 <label htmlFor="enquiry-phone">Phone</label>
@@ -174,14 +204,15 @@ const CONTACT_PAGE = () => {
                 <label htmlFor="enquiry-interest">Interest</label>
                 <select id="enquiry-interest" name="interest" value={formData.interest} onChange={(event) => setFormData({ ...formData, interest: event.target.value })}>
                   <option value="">Choose an option</option>
-                  {interests.map((interest) => <option key={interest} value={interest}>{interest}</option>)}
+                  {Object.keys(INTERESTS).map((interest) => <option key={interest} value={interest}>{interest}</option>)}
                 </select>
               </div>
               <div className="rd-field">
                 <label htmlFor="enquiry-message">Message</label>
-                <textarea id="enquiry-message" name="message" rows={terrace ? Math.min(favorites.length * 3 + 3, 14) : 5} maxLength={4000} value={formData.message} onChange={(event) => setFormData({ ...formData, message: event.target.value })} required />
+                <textarea id="enquiry-message" name="message" rows={terrace ? Math.min(favorites.length * 3 + 3, 14) : 5} maxLength={4000} value={formData.message} onChange={(event) => setFormData({ ...formData, message: event.target.value })} required {...errorProps("message")} />
+                <FieldError field="message" text={shownErrors.message} />
               </div>
-              <button type="submit" className="cb cg" style={{ alignSelf: "start", opacity: canSubmit && status !== "sending" ? 1 : 0.6 }} disabled={!canSubmit || status === "sending"}>
+              <button type="submit" className="cb cg" style={{ alignSelf: "start", opacity: status === "sending" ? 0.6 : 1 }} disabled={status === "sending"}>
                 {status === "sending" ? "Sending…" : (isSupabaseConfigured ? "Send enquiry" : "Prepare email enquiry")}
               </button>
               <p className="fs" style={{ fontSize: 12, color: "var(--text-grey)", marginTop: 4, lineHeight: 1.6 }}>

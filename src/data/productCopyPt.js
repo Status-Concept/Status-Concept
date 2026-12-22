@@ -86,6 +86,8 @@ export const ptSpecValues = {
   "110cm (W) x 54cm (H) x 57.5cm (D - exc. hood and controls which protrude) and 68cm (D - when hood is open)": "110cm (L) x 54cm (A) x 57.5cm (P, sem a tampa e os comandos, que ficam salientes) e 68cm (P, com a tampa aberta)",
   "54cm (H) x 110cm (W) x 57.5cm (D - exc. hood and controls which protrude) and 68cm (D - when hood is open)": "54cm (A) x 110cm (L) x 57.5cm (P, sem a tampa e os comandos, que ficam salientes) e 68cm (P, com a tampa aberta)",
   "63cm (W) x 94.7cm (H) x 63cm (D) (back of unit to front of worktop)": "63cm (L) x 94.7cm (A) x 63cm (P) (da traseira do móvel à frente do tampo)",
+  "90,000 BTU (12,500 BTU per main burner, 15,000 BTU for rear burner, so total is 12,500 x 6 + 15,000 = 90,000 BTU)": "90,000 BTU (12,500 BTU por queimador principal, 15,000 BTU no queimador traseiro; total: 12,500 x 6 + 15,000 = 90,000 BTU)",
+  "65,000 BTU (12,500 BTU per main burner, 15,000 BTU for rear burner, so total is 12,500 x 4 + 15,000 = 65,000 BTU)": "65,000 BTU (12,500 BTU por queimador principal, 15,000 BTU no queimador traseiro; total: 12,500 x 4 + 15,000 = 65,000 BTU)",
   "Available on request": "Disponível a pedido",
   "Through the showroom team": "Através da equipa do showroom",
   "Dining": "Refeições",
@@ -134,3 +136,10 @@ export const sicilyPartNames = {
   centre: ["Sicily Centre Module", "Módulo central Sicily"],
   ottoman: ["Sicily Ottoman", "Pufe Sicily"],
 };
+
+// Letters after a measurement: width (also written L, for length), height and depth.
+const ptSides = { W: "L", L: "L", H: "A", D: "P" }
+
+/** A supplier value in Portuguese. Plain measurements only need their letters changed. */
+export const ptSpecValue = value => ptSpecValues[value]
+  || String(value ?? "").replace(/\(([WLHD])\)/g, (_, side) => `(${ptSides[side]})`)

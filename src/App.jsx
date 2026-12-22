@@ -10,6 +10,7 @@ import ScrollToTop from './ScrollToTop'
 import RouteMetadata from './components/RouteMetadata'
 import PageErrorBoundary from './components/PageErrorBoundary'
 import { SITE_FEATURES } from './config/sitePhase'
+import { CATEGORY_SLUGS } from './utils/categoryPaths'
 
 // Route-level code splitting: only the homepage ships in the entry chunk.
 const Terrace = lazy(() => import('./pages/status-concept-favorites'))
@@ -44,7 +45,8 @@ const routesFor = (prefix = '') => (
       </>
     ) : null}
     <Route path={prefix || '/'} element={<Homepage />} />
-    {SITE_FEATURES.products && <Route path={`${prefix}/products`} element={<Products />} />}
+    {SITE_FEATURES.products && ['', ...Object.values(CATEGORY_SLUGS)].map(slug =>
+      <Route key={slug} path={`${prefix}/products/${slug}`} element={<Products />} />)}
     <Route path={`${prefix}/favorites`} element={<Terrace />} />
     <Route path={`${prefix}/images`} element={<Images />} />
     <Route path={`${prefix}/fabric-library`} element={<FabricLibrary />} />
@@ -59,9 +61,9 @@ const routesFor = (prefix = '') => (
       : <Route path={`${prefix}/after-care`} element={<FuturePhase />} />}
     {SITE_FEATURES.showrooms && <Route path={`${prefix}/about`} element={<About />} />}
     <Route path={`${prefix}/contact`} element={<Contact />} />
-    <Route path={`${prefix}/login`} element={SITE_FEATURES.accounts ? <Login /> : <FuturePhase />} />
-    <Route path={`${prefix}/register`} element={SITE_FEATURES.accounts ? <Register /> : <FuturePhase />} />
-    <Route path={`${prefix}/registar`} element={SITE_FEATURES.accounts ? <Register /> : <FuturePhase />} />
+    <Route path={`${prefix}/login`} element={SITE_FEATURES.accounts ? <Login /> : <NotFound />} />
+    <Route path={`${prefix}/register`} element={SITE_FEATURES.accounts ? <Register /> : <NotFound />} />
+    <Route path={`${prefix}/registar`} element={SITE_FEATURES.accounts ? <Register /> : <NotFound />} />
     <Route path={`${prefix}/privacy`} element={<Legal doc="privacy" />} />
     <Route path={`${prefix}/privacidade`} element={<Legal doc="privacy" />} />
     <Route path={`${prefix}/cookies`} element={<Legal doc="cookies" />} />

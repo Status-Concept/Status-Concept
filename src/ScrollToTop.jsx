@@ -1,11 +1,13 @@
-import { useEffect, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { useLocation, useNavigationType } from 'react-router-dom'
 
 export default function ScrollToTop() {
   const { pathname, search, key } = useLocation()
   const navigationType = useNavigationType()
   const positions = useRef(new Map())
-  useEffect(() => {
+  // Layout effects stop listening before the next page is laid out. A shorter page moves
+  // the scroll position, and that event must not replace the place the visitor left.
+  useLayoutEffect(() => {
     const remember = () => {
       const cache = positions.current
       cache.set(key, window.scrollY)
@@ -16,7 +18,7 @@ export default function ScrollToTop() {
   }, [key])
   const previousLocation = useRef(null)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const previous = previousLocation.current
     const previousCollection = new URLSearchParams(previous?.search || '').get('collection')
     const currentCollection = new URLSearchParams(search).get('collection')
@@ -25,7 +27,7 @@ export default function ScrollToTop() {
       && currentCollection !== previousCollection
 
     const scrollY = positions.current.get(key)
-    if (navigationType === 'POP' && scrollY && pathname.endsWith('/products')) {
+    if (navigationType === 'POP' && scrollY && /\/products(\/[^/]+)?\/?$/.test(pathname)) {
       // Lazy routes may mount after the location changes.
       const observer = new ResizeObserver(() => {
         if (document.body.scrollHeight < scrollY + window.innerHeight) return

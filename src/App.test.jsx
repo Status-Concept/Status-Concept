@@ -32,18 +32,12 @@ describe('routing', () => {
     expect(screen.getAllByRole('article').some((article) => !article.textContent.includes('Teak Carbon Line'))).toBe(true)
   })
 
-  it('loads the image library in batches and resets the batch when filtering', async () => {
+  it('shows the selected settings on Inspiration and keeps the unfinished archive off', async () => {
     renderAt('/en/images')
     expect(within(await screen.findByRole('region', { name: 'Selected settings' })).getByRole('link', { name: 'Berlin Modular Sofa' }).getAttribute('href')).toBe('/en/product/berlin-modular-sofa')
-    expect(screen.queryByRole('region', { name: 'Image gallery' })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'View full archive' }))
-    const gallery = await screen.findByRole('region', { name: 'Image gallery' })
-    expect(within(gallery).getAllByRole('article')).toHaveLength(36)
-    fireEvent.click(screen.getByRole('button', { name: 'Load more images' }))
-    expect(within(gallery).getAllByRole('article')).toHaveLength(72)
-    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Sicily' } })
-    expect(within(gallery).getAllByRole('article').length).toBeLessThanOrEqual(36)
+    expect(screen.queryByRole('button', { name: /archive/i })).toBeNull()
   })
+
   it('mounts the homepage at the root', async () => {
     renderAt('/')
     expect(await screen.findAllByText(/TVS/i)).not.toHaveLength(0)
@@ -105,9 +99,12 @@ describe('routing', () => {
   })
 
   it('keeps disabled accounts out of the public registration flow', async () => {
-    renderAt('/en/register')
-    expect(await screen.findByText('This feature is planned for a future phase.')).toBeTruthy()
-    expect(screen.queryByText('Create your client account')).toBeNull()
+    for (const path of ['/en/login', '/en/register', '/pt/registar']) {
+      renderAt(path)
+      expect(await screen.findByText(/This page does not exist|Esta página não existe/)).toBeTruthy()
+      expect(screen.queryByText('Create your client account')).toBeNull()
+      cleanup()
+    }
   })
 
   it('focuses content without changing the route when using the skip link', async () => {
@@ -140,23 +137,21 @@ describe('routing', () => {
     expect(screen.getAllByRole('article')).toHaveLength(50)
   })
 
-  it('omits carpets but keeps decor and statues with their own category photos', async () => {
+  it('only offers categories that have products', async () => {
     const { container } = renderAt('/en/products')
     expect(await screen.findByRole('heading', { name: 'Products', level: 1 })).toBeTruthy()
+    const links = within(within(container).getByRole('navigation', { name: 'Product categories' })).getAllByRole('link')
+    expect(links.map(link => link.getAttribute('href'))).toEqual(['lounge', 'dining', 'coffee-side-tables', 'sun-loungers', 'shade', 'outdoor-kitchens'].map(slug => '/en/products/' + slug))
+  })
 
-    const carousel = within(container).getByRole('navigation', { name: 'Product categories' })
-    expect(carousel).toBeTruthy()
-    const categoryImages = []
-    expect(within(carousel).queryByRole('link', { name: 'Carpets' })).toBeNull()
-    for (const name of ['Decor', 'Statues']) {
-      const category = within(carousel).getByRole('link', { name: name === 'Decor' ? 'Accessories' : name })
-      const image = category.querySelector('img')
-      expect(image).toBeTruthy()
-      expect(image.getAttribute('src')).toContain(`category-${name.toLowerCase()}-studio`)
-      categoryImages.push(image.getAttribute('src'))
-    }
-    expect(new Set(categoryImages).size).toBe(2)
-    expect(within(carousel).getByRole('link', { name: 'Lounge' }).getAttribute('href')).toBe('/en/products?cat=lounge')
+  it.each([
+    ['/pt/products?cat=kitchen&collection=teak', 12],
+    ['/pt/products/outdoor-kitchens/?collection=teak', 12],
+  ])('opens a category from its old and its new address: %s', async (path, count) => {
+    renderAt(path)
+    expect(await screen.findAllByRole('article', {}, { timeout: 4000 })).toHaveLength(count)
+    const all = screen.getAllByRole('link').find(link => link.className === 'kitchen-all')
+    expect(all.getAttribute('href')).toBe('/pt/products/outdoor-kitchens')
   })
 
   it('keeps the statues URL available with its own category image', async () => {

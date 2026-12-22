@@ -35,7 +35,8 @@ import { getColourTarget, getLocalColourProduct, productColourViews } from '../d
 import { getFabricView, getStudyView } from '../dev/colour-preview/variants';
 import { terraceScene } from '../data/terraceScenes';
 import { ptKitchenNames } from '../data/kitchenNamesPt';
-import { ptTaglines, ptSpecValues, sicilyPartNames } from '../data/productCopyPt';
+import { ptTaglines, ptSpecValue, sicilyPartNames } from '../data/productCopyPt';
+import { finishName } from '../data/finishNames';
 import { filterLabelsPt } from '../data/filterLabelsPt';
 import FabricImage from '../dev/colour-preview/FabricImage';
 import { catalogueRedirect } from '../data/catalogueAliases';
@@ -79,7 +80,7 @@ function FrameOptions({ pt, names, selected, onChange, photographed = false, stu
     <div className="frame-choices" role="group" aria-label={title}>
       {names.map(name => <button key={name} type="button" aria-pressed={selected === name} onClick={() => onChange(name)}>
         <span className="frame-tone" data-tone={name} aria-hidden="true"/>
-        {pt ? ({ White:'Branco', Charcoal:'Antracite', Beige:'Bege' }[name] || name) : name}
+        {finishName(name, pt)}
       </button>)}
     </div>
     <div className="finish-feedback">
@@ -380,7 +381,7 @@ const PRODUCT_DETAIL = () => {
   };
 
   // Carry the product (and a sensible interest) into the enquiry form.
-  const INTEREST_BY_CATEGORY = { shade: "Shade Solutions", kitchen: "Outdoor Kitchens", lounge: "Outdoor Furniture", dining: "Outdoor Furniture", sunlounger: "Outdoor Furniture", decor: "Decor & Leisure", leisure: "Decor & Leisure" };
+  const interest = { shade: "Shade Solutions", kitchen: "Outdoor Kitchens" }[product.category] || "Outdoor Furniture";
   const selectedSize = product.sizeOptions?.find((option) => option.sku === requestedSize) || product.sizeOptions?.[0];
   const studioIndex = inSetting ? 0 : studioPosition(safeActiveImg);
   const configuration = tableSelection ? ['Ceramic top · ' + tableSelection.top.name, 'Tampo cerâmico · ' + tableSelection.top.pt] : finish?.captions || product.captions?.[studioIndex] || (previewTarget?.label ? [previewTarget.label, previewTarget.ptLabel] : null);
@@ -395,7 +396,7 @@ const PRODUCT_DETAIL = () => {
   const entry = savedAs(selection, earlierSavedId({ product, part: selectedPart }, selection.id), isFavorite);
   const saved = isFavorite(entry.id);
   const enquiryName = selectionLine(selection, pt);
-  const proposalPath = `/contact?${new URLSearchParams({ enquiry: "1", product: enquiryName, interest: INTEREST_BY_CATEGORY[product.category] || "" })}`;
+  const proposalPath = `/contact?${new URLSearchParams({ enquiry: "1", product: enquiryName, interest })}`;
 
   const kitchenRange = product.collectionSlug || passedProduct?.collection;
   const kitchenHero = product.category === "kitchen"
@@ -475,7 +476,7 @@ const PRODUCT_DETAIL = () => {
     if (activeRelatedFilter.startsWith("material:")) return facets.materialFamilies.includes(activeRelatedFilter.slice(9));
     return true;
   }).slice(0, 6);
-  const dimensionText = (value) => { const text = displayDimension(value); return (pt && ptSpecValues[text]) || text }
+  const dimensionText = (value) => { const text = displayDimension(value); return pt ? ptSpecValue(text) : text }
   const renderTab = () => {
     if (effectiveActiveTab === "dimensions") {
       return (
@@ -490,7 +491,7 @@ const PRODUCT_DETAIL = () => {
             <tbody data-no-translate>
               {dimensionRows.map((row) => (
                 <tr key={row.piece}>
-                  <td>{!pt ? row.piece : row.piece === product.name ? displayName : ptSpecValues[row.piece] || row.piece}</td>
+                  <td>{!pt ? row.piece : row.piece === product.name ? displayName : ptSpecValue(row.piece)}</td>
                   {dimensionColumns.map(([side]) => <td key={side}>{dimensionText(row[side])}</td>)}
                 </tr>
               ))}
@@ -506,7 +507,7 @@ const PRODUCT_DETAIL = () => {
         <div className="rd-spec-list fs">
           {(product.materials || []).map((material) => (
             <div key={material}>
-              <span data-no-translate>{(pt && ptSpecValues[material]) || material}</span>
+              <span data-no-translate>{pt ? ptSpecValue(material) : material}</span>
               <strong>Included</strong>
             </div>
           ))}
@@ -519,7 +520,7 @@ const PRODUCT_DETAIL = () => {
         {(product.specs || []).map((spec) => (
           <div key={spec.label}>
             <span>{spec.label}</span>
-            <strong data-no-translate>{(pt && ptSpecValues[spec.value]) || spec.value}</strong>
+            <strong data-no-translate>{pt ? ptSpecValue(spec.value) : spec.value}</strong>
           </div>
         ))}
       </div>
@@ -528,17 +529,6 @@ const PRODUCT_DETAIL = () => {
 
   return (
     <Layout>
-      {kitchenHero && (
-        <section className="rd-kitchen-hero" aria-label={pt ? `Cozinha de exterior ${product.collection} completa` : `${product.collection} complete outdoor kitchen`}>
-          <img {...kitchenHero} sizes="100vw" alt={pt ? `Cozinha modular de exterior ${product.collection}, montada por completo` : `${product.collection} modular outdoor kitchen, fully assembled`} />
-          <div className="rd-kitchen-hero-content">
-            <span className="rd-kicker fs" data-no-translate>{product.collection} · {pt ? "Cozinha modular de exterior" : "Modular Outdoor Kitchen"}</span>
-            <h2 className="ff" data-no-translate>{pt ? `A cozinha ${product.collection} completa` : `The complete ${product.collection} kitchen`}</h2>
-            <p className="rd-lede fs"><LocalizedLink to={"/products?cat=kitchen&collection=" + encodeURIComponent(kitchenRange)}>{pt ? "Ver módulos" : "View modules"} →</LocalizedLink></p>
-          </div>
-        </section>
-      )}
-
       <div className="rd-detail-topbar">
         <button type="button" className="rd-detail-back" onClick={goBack}>
           <span aria-hidden="true">←</span>
@@ -583,12 +573,12 @@ const PRODUCT_DETAIL = () => {
             }}>
               {images.map((image, index) => (
                 <button key={originals[index]} type="button" onClick={() => { setActiveImg(index); setLightboxOpen(true) }} aria-label={pt ? `Ampliar imagem ${index + 1}` : `Open image ${index + 1}`}>
-                  <FabricImage view={views[index]} src={image} srcSet={productSrcSet(image)} sizes="88vw" alt={imageAlt(index)} loading={index === 0 ? "eager" : "lazy"} decoding="async" onError={() => previewImageError(index)} />
+                  <FabricImage view={views[index]} src={image} srcSet={productSrcSet(image)} sizes="88vw" alt={imageAlt(index)} loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "auto"} decoding="async" onError={() => previewImageError(index)} />
                 </button>
               ))}
             </div>
             <button className="rd-desktop-main-image" type="button" aria-label={pt ? "Ampliar fotografia" : "Open full-size image"} onClick={() => setLightboxOpen(true)} style={{ padding: 0, border: "none", background: "none", cursor: "zoom-in", display: "block", width: "100%" }}>
-              <FabricImage view={views[safeActiveImg]} src={images[safeActiveImg]} alt={piece && safeActiveImg ? imageAlt(safeActiveImg) : id === 'berlin' ? (pt ? product.ptName : product.name) : displayName} onError={() => previewImageError(safeActiveImg)} />
+              <FabricImage view={views[safeActiveImg]} src={images[safeActiveImg]} loading="lazy" fetchPriority="high" alt={piece && safeActiveImg ? imageAlt(safeActiveImg) : id === 'berlin' ? (pt ? product.ptName : product.name) : displayName} onError={() => previewImageError(safeActiveImg)} />
             </button>
             <span className="open-photo-mark" aria-hidden="true">
               {images.length > 1 && <span>{safeActiveImg + 1} / {images.length}</span>}
@@ -732,6 +722,17 @@ const PRODUCT_DETAIL = () => {
         </details>
       )}
 
+      {kitchenHero && (
+        <section className="rd-kitchen-hero" aria-label={pt ? `Cozinha de exterior ${product.collection} completa` : `${product.collection} complete outdoor kitchen`}>
+          <img {...kitchenHero} sizes="100vw" loading="lazy" decoding="async" alt={pt ? `Cozinha modular de exterior ${product.collection}, montada por completo` : `${product.collection} modular outdoor kitchen, fully assembled`} />
+          <div className="rd-kitchen-hero-content">
+            <span className="rd-kicker fs" data-no-translate>{product.collection} · {pt ? "Cozinha modular de exterior" : "Modular Outdoor Kitchen"}</span>
+            <h2 className="ff" data-no-translate>{pt ? `A cozinha ${product.collection} completa` : `The complete ${product.collection} kitchen`}</h2>
+            <p className="rd-lede fs"><LocalizedLink to={"/products?cat=kitchen&collection=" + encodeURIComponent(kitchenRange)}>{pt ? "Ver módulos" : "View modules"} →</LocalizedLink></p>
+          </div>
+        </section>
+      )}
+
       <section className="rd-section alt" aria-labelledby="related-products-heading">
         <div className="rd-section-head">
           <div>
@@ -789,7 +790,7 @@ const PRODUCT_DETAIL = () => {
       <div className="rd-mobile-cta">
         {((hasColourPreview && (studyView ? onStudyPhoto && Boolean(previewColour) : !previewTarget.sampleOnly && !product.sampleOnly && !inSetting)) || photographedFrame || photographedFabric || finish || table) &&
           <button type="button" className="finish-preview" aria-label={pt ? 'Ampliar pré-visualização' : 'Enlarge preview'} onClick={() => setLightboxOpen(true)}>
-            <FabricImage view={views[safeActiveImg]} src={images[safeActiveImg]} alt="" />
+            <FabricImage view={views[safeActiveImg]} src={images[safeActiveImg]} srcSet={productSrcSet(images[safeActiveImg])} sizes="78px" alt="" />
           </button>}
         <LocalizedLink className="cb cg" style={{ width: "100%", justifyContent: "center" }} to={proposalPath}>Request a proposal</LocalizedLink>
       </div>

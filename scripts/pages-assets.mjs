@@ -3,6 +3,7 @@ import { isWithdrawnSet } from '../src/data/productExclusions.js'
 import { cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import sharp from 'sharp'
+import { SITE_FEATURES } from '../src/config/sitePhase.js'
 import { archivePath } from '../src/utils/archivePath.js'
 
 // Keep the source PNGs in public for development. Only the deployed Inspiration
@@ -24,6 +25,7 @@ export function pagesAssets() {
         }
       }
       await generateCatalogueOpaque(source, dir)
+      if (!SITE_FEATURES.imageArchive) return
       const records = JSON.parse(await readFile(path.join(root, 'src/data/statusConceptPublicImages.json'), 'utf8'))
       const output = path.join(dir, archive)
       await mkdir(output, { recursive: true })

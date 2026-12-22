@@ -1,6 +1,7 @@
 import { fabrics } from '../data/fabrics'
 import { routableProducts } from '../data/productCatalog'
-import { aluminium, tableChoice } from '../data/tableFinishes'
+import { tableChoice } from '../data/tableFinishes'
+import { finishName } from '../data/finishNames'
 
 export const fabricCode = name => fabrics.find(f => f.name === name)?.code || (name === 'Lungo 002' ? '002' : '')
 export const fabricFor = code => code && fabrics.find(f => fabricCode(f.name) === code)
@@ -48,8 +49,6 @@ export function inLanguage(item, pt) {
   return { ...item, name, reference: product.category === 'kitchen' && name !== product.name ? product.name : undefined }
 }
 
-const frameName = (name, pt) => (pt && aluminium.find(finish => finish.name === name)?.pt) || name
-
 export function selectionLine(item, pt) {
   const fabric = item.fabric?.replace('Lead Chine','Lead Chiné')
   const code = fabricCode(item.fabric)
@@ -58,7 +57,7 @@ export function selectionLine(item, pt) {
     item.configuration?.[pt ? 1 : 0], item.size,
     item.sku && 'SKU ' + item.sku,
     fabric && [pt ? 'Tecido' : 'Fabric', fabric, !fabric.endsWith(code) && code].filter(Boolean).join(' '),
-    item.frame && (pt ? 'Estrutura a confirmar · ' : 'Frame to confirm · ') + frameName(item.frame, pt)
+    item.frame && (pt ? 'Estrutura a confirmar · ' : 'Frame to confirm · ') + finishName(item.frame, pt)
   ].filter(Boolean).join(' · ')
 }
 

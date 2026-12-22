@@ -1,3 +1,5 @@
+import { publicSearchProducts } from '../data/productCatalog'
+import { getProductFacets } from '../data/productTaxonomy'
 import { describe, expect, it } from "vitest";
 import { expandProductCollection, filterKitchenProducts, matchesSubcategory, productBrandLabel, productHasImage, refineProductResults } from "./status-concept-products";
 import { kitchenCollectionPhotos } from "../data/kitchenHero";
@@ -196,10 +198,8 @@ describe("product catalogue helpers", () => {
     expect(outdoorKitchens?.items.find((item) => item.name === "Built-in Kitchens")?.to).toContain("mode=built-in");
   });
 
-  it("keeps the decor URL for the accessories category", () => {
-    expect(PRODUCT_MENU.filter((item) => ["carpets", "decor", "statues"].includes(item.key)).map((item) => item.label)).toEqual([
-      "Accessories",
-      "Statues",
-    ]);
+  it("offers exactly the categories that have products", () => {
+    const stocked = new Set(publicSearchProducts.map((product) => getProductFacets(product).category));
+    expect(PRODUCT_MENU.map((item) => item.key).sort()).toEqual([...stocked].sort());
   });
 });

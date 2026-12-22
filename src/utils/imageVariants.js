@@ -17,3 +17,6 @@ export function fabricSrcSet(src) {
   const full = sample ? 1360 : src.includes('/divano/') ? 720 : 680
   return [...(sample ? [64, 224, 400, 680] : [64, 224, 400]).map(width => src.replace('.webp','-w'+width+'.webp')+' '+width+'w'), src+' '+full+'w'].join(', ')
 }
+
+// public/photography keeps each lifestyle photograph in three widths.
+export const photographySrcSet = name => [480, 800, 1440].map(width => `/photography/${name}-${width}.webp ${width}w`).join(', ')
