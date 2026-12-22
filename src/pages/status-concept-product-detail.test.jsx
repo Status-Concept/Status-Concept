@@ -57,6 +57,30 @@ it.each([
   expect(main()).toBe('/product-images/studio/' + id + '-beige-dark.webp')
 })
 
+it('offers the Bella dining set only with beige or dark cushions and a beige or dark top', () => {
+  const id = 'local-product-951bb7c63b93'
+  renderProduct(id)
+  const main = () => document.querySelector('.rd-desktop-main-image img').getAttribute('src')
+  expect(main()).toBe('/product-images/catalogue-photos/bella-dining-1.webp')
+  for (const name of ['Cushion', 'Table top']) expect(Array.from(screen.getByLabelText(name).options, o => o.value)).toEqual(['Beige', 'Dark'])
+  expect(screen.queryByRole('group', { name: 'Fabric' })).toBeNull()
+  expect(document.querySelector('.bespoke-entry')).toBeNull()
+  expect(screen.getByRole('status').textContent).toBe('Beige cushions with a beige ceramic top')
+  fireEvent.change(screen.getByLabelText('Table top'), { target: { value: 'Dark' } })
+  expect(main()).toBe('/product-images/studio/' + id + '-beige-dark.webp')
+  fireEvent.change(screen.getByLabelText('Cushion'), { target: { value: 'Dark' } })
+  expect(main()).toBe('/product-images/studio/' + id + '-dark-dark.webp')
+  fireEvent.change(screen.getByLabelText('Table top'), { target: { value: 'Beige' } })
+  expect(main()).toBe('/product-images/studio/' + id + '-dark-beige.webp')
+  expect(screen.getByRole('status').textContent).toBe('Dark cushions with a beige ceramic top · digital preview')
+})
+
+it.each(['table', 'chair'])('shows the Bella %s with the photographed set and no unlabelled previews', part => {
+  renderProduct('local-product-951bb7c63b93?part=' + part)
+  expect(Array.from(document.querySelectorAll('.rd-mobile-gallery-track img'), i => i.getAttribute('src')))
+    .toEqual(['/photography/dining/bella-' + part + '.webp', '/product-images/catalogue-photos/bella-dining-1.webp'])
+})
+
 it('shows Duna on white by default and offers the supplied lifestyle video separately', () => {
   expect(publicSearchProducts.find(product => product.id === 'duna')?.category).toBe('lounge')
   renderProduct('duna')

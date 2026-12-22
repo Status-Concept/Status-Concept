@@ -229,7 +229,8 @@ const PRODUCT_DETAIL = () => {
   const piece = pieces.find(item => item.part === selectedPart);
   const product = piece ? {
     id, category: 'dining', name: piece.name, ptName: piece.ptName, standalone: true,
-    images: [piece.img, ...baseProduct.images], image: piece.img, productType: piece.productType,
+    // Only the photographed finish; the others are previews of the whole set.
+    images: [piece.img, ...(baseProduct.finishes?.[0].images || baseProduct.images)], image: piece.img, productType: piece.productType,
     copy: piece.originalPhotos ? [
       'Check finishes and individual availability.',
       'Confirme acabamentos e venda em separado.',
