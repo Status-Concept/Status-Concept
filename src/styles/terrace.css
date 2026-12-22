@@ -212,8 +212,9 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
 .statvs-content .contact-direct a:hover span:last-child {color:var(--accent)}
 .statvs-content .contact-form-context {white-space:normal;overflow-wrap:anywhere;line-height:1.55; font-size:14px}
 .related-link {color:inherit;text-decoration:none}
-.statvs-content .legal-reading .rd-page-head {margin-inline:auto}
+.statvs-content .legal-reading .rd-page-head {margin-inline:auto;padding:0 0 40px}
 .statvs-content .legal-reading h2 {font-family:var(--display);font-size:26px!important}
+.statvs-content .legal-reading p a {color:inherit;text-underline-offset:3px;overflow-wrap:anywhere}
 .statvs-content .images-page-head .statvs-text-link {display:inline-flex;margin-top:14px}
 .terrace-home .home-hero-gallery .scene-title:focus-visible {outline-color:white}
 .statvs-content .not-found-page h1 {font-family:var(--display);letter-spacing:-.04em}
