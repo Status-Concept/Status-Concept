@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { FavoritesProvider } from '../FavoritesContext'
 import { AuthProvider } from '../context/AuthContext'
 import { publicSearchProducts } from '../data/productCatalog'
@@ -331,6 +331,41 @@ it('passes the chosen table length to the bespoke request', () => {
   // A table with one size has nothing to pass on.
   renderProduct('side-table-tray')
   expect(bespoke()).not.toContain('size=')
+})
+
+const Address = () => <output data-testid="address">{useLocation().search}</output>
+const renderWithAddress = (id) => render(
+  <MemoryRouter initialEntries={['/en/product/' + id]}>
+    <AuthProvider><FavoritesProvider>
+      <Routes><Route path="/en/product/:id" element={<><ProductDetail /><Address /></>} /></Routes>
+    </FavoritesProvider></AuthProvider>
+  </MemoryRouter>,
+)
+const pressedSize = () => document.querySelector('button[aria-pressed="true"][data-size]')?.dataset.size
+
+it('keeps the chosen size in the address, the photograph and the open tab', () => {
+  const kamado = 'teak-carbon-line-kamado-table'
+  renderWithAddress(kamado)
+  expect(pressedSize()).toBe('DRA5557')
+  fireEvent.click(screen.getByRole('button', { name: 'Materials' }))
+  fireEvent.click(screen.getByRole('button', { name: /70cm Kamado Table/ }))
+  expect(pressedSize()).toBe('DRA5558')
+  expect(screen.getByRole('button', { name: 'Materials' }).className).toContain('active')
+  const address = screen.getByTestId('address').textContent
+  expect(address).toContain('size=DRA5558')
+  cleanup()
+  renderWithAddress(kamado + address)
+  expect(pressedSize()).toBe('DRA5558')
+  cleanup()
+  renderWithAddress(kamado + '?size=xyz')
+  expect(pressedSize()).toBe('DRA5557')
+})
+
+it('still changes the table length, its photograph and its reference together', () => {
+  renderWithAddress('local-product-2c87b088d9e8')
+  fireEvent.click(screen.getByRole('button', { name: /284/ }))
+  expect(screen.getByTestId('address').textContent).toContain('ABA09.0004')
+  expect(new URL(document.querySelector('.statvs-product-actions a').href).searchParams.get('product')).toContain('ABA09.0004')
 })
 
 it('keeps the photographed Tray frame and angles together in a bespoke request', () => {

@@ -108,7 +108,6 @@ const PRODUCT_DETAIL = () => {
   const mainPhoto = useRef(null);
   const [activeTab, setActiveTab] = useState("specs");
   const [lightboxOpen, setLightboxOpen] = useState(false);
-  const [selectedSizeSku, setSelectedSizeSku] = useState(null);
   const [activeRelatedFilter, setActiveRelatedFilter] = useState(null);
   useEffect(() => {
     const partIndex = id === "sicily-modular-set"
@@ -120,9 +119,8 @@ const PRODUCT_DETAIL = () => {
     setPreviewError(false);
     setActiveTab("specs");
     setLightboxOpen(false);
-    setSelectedSizeSku(requestedSize);
     setActiveRelatedFilter(null);
-  }, [id, selectedPart, requestedView, requestedSize]);
+  }, [id, selectedPart, requestedView]);
 
   useEffect(() => {
 
@@ -261,6 +259,13 @@ const PRODUCT_DETAIL = () => {
   const tableSelection = table || null;
   const tablePhotos = table?.model.part ? [table.image, ...baseProduct.images] : [table?.image];
   const gallery = table ? tablePhotos : photographedFinish?.images || product.photosByFrame?.[photographedFrame] || product.photosByFabric?.[photographedFabric] || product.images;
+  // The size changes neither the photograph nor the open tab.
+  const chooseSize = (sku) => {
+    const query = new URLSearchParams(latestSearch.current);
+    query.set('size', sku);
+    latestSearch.current = '?' + query;
+    navigate({ search: '?' + query }, { replace: true });
+  };
   const switchFinish = (key, value) => {
     const query = new URLSearchParams(latestSearch.current);
     if (value === query.get(key)) return;
@@ -370,7 +375,7 @@ const PRODUCT_DETAIL = () => {
 
   // Carry the product (and a sensible interest) into the enquiry form.
   const INTEREST_BY_CATEGORY = { shade: "Shade Solutions", kitchen: "Outdoor Kitchens", lounge: "Outdoor Furniture", dining: "Outdoor Furniture", sunlounger: "Outdoor Furniture", decor: "Decor & Leisure", leisure: "Decor & Leisure" };
-  const selectedSize = product.sizeOptions?.find((option) => option.sku === selectedSizeSku) || product.sizeOptions?.[0];
+  const selectedSize = product.sizeOptions?.find((option) => option.sku === requestedSize) || product.sizeOptions?.[0];
   const studioIndex = inSetting ? 0 : studioPosition(safeActiveImg);
   const configuration = tableSelection ? ['Ceramic top · ' + tableSelection.top.name, 'Tampo cerâmico · ' + tableSelection.top.pt] : finish?.captions || product.captions?.[studioIndex] || (previewTarget?.label ? [previewTarget.label, previewTarget.ptLabel] : null);
   const photoFabric = product.photoFabrics?.[studioIndex];
@@ -659,7 +664,7 @@ const PRODUCT_DETAIL = () => {
               <span className="fs" style={{ display: "block", fontSize: 12, letterSpacing: 2, textTransform: "uppercase", color: "var(--sand-d)", marginBottom: 14 }}>Select Size</span>
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 {product.sizeOptions.map((opt) => (
-                  <button key={opt.sku} type="button" className="fs" aria-pressed={selectedSize?.sku === opt.sku} onClick={() => setSelectedSizeSku(opt.sku)} style={{
+                  <button key={opt.sku} type="button" className="fs" aria-pressed={selectedSize?.sku === opt.sku} data-size={opt.sku} onClick={() => chooseSize(opt.sku)} style={{
                     display: "flex", justifyContent: "space-between", alignItems: "center",
                     padding: "16px 20px", border: selectedSize?.sku === opt.sku ? "2px solid var(--accent)" : "1px solid var(--mid-grey)",
                     background: selectedSize?.sku === opt.sku ? "var(--accent-light)" : "transparent", borderRadius: 2, cursor: "pointer",
