@@ -156,7 +156,8 @@ const cataloguePhoto = product => isSicilySetCard(product)
   : productThumbnail(product);
 
 // The same product in a setting, shown when the pointer is on its white card.
-const ambientPhoto = product => terraceScene(product.id) || product.settingImage;
+// Kitchens keep the white photo: the setting is only shown on the product page.
+const ambientPhoto = product => product.category === "kitchen" ? undefined : terraceScene(product.id) || product.settingImage;
 
 const productCount = (count, pt) => `${count} ${pt ? (count === 1 ? "produto" : "produtos") : "products"}`;
 
