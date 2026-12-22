@@ -87,7 +87,6 @@ export default function Images() {
 
       <main className="images-page">
         <section className="collection-films" aria-label={isPortuguese ? 'Filmes' : 'Films'}>
-          <CollectionFilm berlin pt={isPortuguese} />
           <CollectionFilm pt={isPortuguese} />
         </section>
         <section className="images-featured" aria-label={isPortuguese ? 'Ambientes selecionados' : 'Selected settings'}>

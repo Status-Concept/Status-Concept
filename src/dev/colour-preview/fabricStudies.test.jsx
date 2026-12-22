@@ -39,7 +39,7 @@ it('ties every fabric study to one public product and to the exact photograph it
     expect(model.colours.map(colour => colour.name)).toEqual(study.colours)
     for (const colour of model.colours) {
       expect(colour.swatch, colour.name).toMatch(/^\/materials\/(sunbrella|divano)\//)
-      expect(colour.image).toBe(`/product-images/studio/study-${id}-${colour.name.toLowerCase().replaceAll(' ', '-')}.webp`)
+      expect(colour.image).toBe(`/product-images/studio/study-${id}-${colour.name.toLowerCase().replaceAll(' ', '-')}${id === 'tahiti-2' ? '-v2' : ''}.webp`)
       for (const width of [400, 800]) expect(existsSync('public' + colour.image.replace('.webp', `-w${width}.webp`)), colour.image).toBe(true)
       const preview = await sharp('public' + colour.image).metadata()
       expect([preview.width, preview.height], colour.image).toEqual([original.width, original.height])
@@ -79,6 +79,22 @@ it('covers the palest cushions completely and leaves the frames as photographed'
     const before = await sample(photo, x, y)
     const after = await sample(`studio/study-${id}-sooty.webp`, x, y)
     expect(Math.max(...before.map((v, c) => Math.abs(v - after[c]))), `${id}: ${before} -> ${after}`).toBeLessThan(40)
+  }
+})
+
+it('shows the Tahiti cushions in the same fabric as the sofa', async () => {
+  const { model } = getStudyView('tahiti-2')
+  for (const colour of model.colours) {
+    const { data, info } = await sharp('public' + colour.image).raw().toBuffer({ resolveWithObject: true })
+    const mean = (left, top, width, height) => {
+      const sum = [0, 0, 0]
+      for (let y = top; y < top + height; y++) for (let x = left; x < left + width; x++) for (let c = 0; c < 3; c++) sum[c] += data[(y * info.width + x) * info.channels + c]
+      return sum.map(value => value / (width * height))
+    }
+    const back = mean(800, 236, 50, 40)
+    for (const cushion of [mean(630, 226, 70, 45), mean(905, 226, 60, 45)]) {
+      expect(Math.max(...cushion.map((value, c) => Math.abs(value - back[c]))), `${colour.name}: ${cushion} beside ${back}`).toBeLessThan(35)
+    }
   }
 })
 

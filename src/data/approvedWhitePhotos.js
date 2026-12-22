@@ -17,7 +17,7 @@ const coverCodes = {
   "oxford-2": "L20",
   "oxford-modular-sofa": "L21",
   "santorini-lounge": "L24",
-  "tahiti-2": "L26",
+  "tahiti-2": "L26-v2",
   "tokyo-lounge": "L27",
   "versailles-lounge": "L28",
   "bella-reclining-dining-set": "D01",

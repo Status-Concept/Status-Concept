@@ -245,8 +245,7 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
 .terrace-feature .collection-film figcaption {padding-inline:var(--terrace-edge) 16px}
 .collection-film a {font:400 21px/1.3 var(--display);color:var(--ink);text-decoration:none}
 .collection-film a:hover {text-decoration:underline;text-underline-offset:4px}
-.collection-films {display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:44px}
-@media(max-width:760px){.collection-films {grid-template-columns:1fr}}
+.collection-films {margin-bottom:44px}
 
 .statvs-content .prod-banner.collection-hero-banner>video[controls] {height:100%;object-fit:contain}
 .collection-film>img {width:100%;height:auto}
@@ -342,7 +341,6 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
 .statvs-content .images-page-head h1 {margin:0}
 .statvs-content .images-page-head .statvs-text-link {margin:0 0 0 auto}
 .statvs-content .images-page {padding-top:0}
-.statvs-content .collection-films {gap:clamp(16px,2.5vw,36px)}
 .statvs-content .fabric-library-heading>div:first-child {padding:clamp(24px,3vw,48px)}
 .statvs-content .fabric-library-heading {margin-bottom:28px}
 .statvs-content .fabric-library-heading h1 {font-size:clamp(2rem,4vw,4rem);margin-block:14px}
@@ -398,7 +396,6 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
   .collection-index-intro .piece-picker {order:2;width:100%}
   .statvs-content .images-page-head {display:block}
   .statvs-content .images-page-head p {margin-top:12px}
-  .statvs-content .collection-films {grid-template-columns:minmax(0,1fr)}
   .statvs-content .contact-form-panel {padding:18px}
   .statvs-content .contact-direct a {font-size:.92rem}
   .statvs-footer .footer-grid {grid-template-columns:1fr 1fr}

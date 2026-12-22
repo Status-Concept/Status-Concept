@@ -27,11 +27,11 @@ it('uses the Antigua poster for reduced motion', async () => {
 })
 
 it.each([
-  ['Sicily', 'collection-originals/sicily-chaise-1'],
+  ['Sicily', 'collection-covers/sicily'],
   ['Luanda', 'catalogue-photos/luanda-corner-1'],
-  ['Berlin', 'catalogue-white/L08'],
-  ['Antigua', 'catalogue-white/L02'],
-  ['Oxford', 'catalogue-white/L21'],
+  ['Berlin', 'collection-covers/berlin'],
+  ['Antigua', 'collection-covers/antigua'],
+  ['Oxford', 'collection-covers/oxford'],
 ])('uses the white cover for the %s collection card', async (name, path) => {
   render(<MemoryRouter initialEntries={['/en/products?cat=lounge&browse=collections']}><App /></MemoryRouter>)
   const card = await screen.findByRole('link', { name: new RegExp(name) })
