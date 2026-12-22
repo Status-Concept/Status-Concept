@@ -45,7 +45,7 @@ describe('combined catalogue search filters', () => {
     'offers only filters that return products in %s', async (category, present, absent) => {
       open(`/en/products?cat=${category}`)
       await screen.findAllByRole('article')
-      const options = screen.getAllByRole('option').map(option => option.textContent)
+      const options = screen.getAllByRole('option', { hidden: true }).map(option => option.textContent)
       for (const name of present) expect(options).toContain(name)
       for (const name of absent) expect(options).not.toContain(name)
     },
