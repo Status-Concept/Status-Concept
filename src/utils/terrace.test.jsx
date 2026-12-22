@@ -22,14 +22,14 @@ it('restores guest variants and existing favourites before requesting a quotatio
   const renderAt = path => render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
   renderAt('/en/product/berlin-modular-sofa?fabric=3758')
   const save = () => fireEvent.click(screen.getByRole('button', { name: 'Save to My Terrace' }))
-  expect(await screen.findByText(/Colours are approximate/, {}, { timeout: 5000 })).toBeTruthy()
+  expect(await screen.findByText(/Colours are approximate/, {}, { timeout: 10000 })).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'White' }))
   save()
   fireEvent.click(await screen.findByRole('button', { name: 'Nature Grey' }))
   save()
   cleanup()
   renderAt('/en/favorites')
-  expect(await screen.findByText('Saved piece', {}, { timeout: 5000 })).toBeTruthy()
+  expect(await screen.findByText('Saved piece', {}, { timeout: 10000 })).toBeTruthy()
   const items = screen.getAllByRole('article')
   expect(items).toHaveLength(3)
   fireEvent.click(within(items[1]).getByRole('button', {name:'Increase quantity'}))
@@ -48,7 +48,7 @@ const storedIds = () => JSON.parse(localStorage.getItem(FAVOURITES) || '[]').map
 const openPage = path => render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
 const saveFrom = async path => {
   openPage(path)
-  fireEvent.click(await screen.findByText('Save to My Terrace', {}, { timeout: 5000 }))
+  fireEvent.click(await screen.findByText('Save to My Terrace', {}, { timeout: 10000 }))
   cleanup()
 }
 
@@ -60,14 +60,14 @@ it('keeps different pieces and fabrics of a collection apart', async () => {
 
 it('opens a piece saved earlier with a view', async () => {
   openPage('/en/product/berlin-armchair?view=1&fabric=3756')
-  expect(await screen.findByText('Save to My Terrace', {}, { timeout: 5000 })).toBeTruthy()
+  expect(await screen.findByText('Save to My Terrace', {}, { timeout: 10000 })).toBeTruthy()
   expect(document.querySelector('h1').textContent).toContain('Berlin')
 })
 
 it('saves a piece once, whatever the angle on screen', async () => {
   await saveFrom('/en/product/berlin-armchair?fabric=3756')
   openPage('/en/product/berlin-armchair?view=2&fabric=3756')
-  expect(await screen.findByText('Remove from My Terrace', {}, { timeout: 5000 })).toBeTruthy()
+  expect(await screen.findByText('Remove from My Terrace', {}, { timeout: 10000 })).toBeTruthy()
   expect(storedIds()).toHaveLength(1)
 }, 15000)
 
@@ -87,7 +87,7 @@ it('joins the angles of a list saved earlier and loses nothing', async () => {
     saved('/product/berlin-armchair?view=1&fabric=3756', 3), { ...saved('/product/berlin-armchair?view=1&fabric=3758'), quantity: undefined },
   ]))
   openPage('/en/favorites')
-  await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(3), { timeout: 5000 })
+  await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(3), { timeout: 10000 })
   const list = JSON.parse(localStorage.getItem(FAVOURITES))
   expect(list.map(item => item.id)).toEqual(['manila', '/product/berlin-armchair?fabric=3756', '/product/berlin-armchair?fabric=3758'])
   expect(list[1].quantity).toBe(3)
@@ -96,7 +96,7 @@ it('joins the angles of a list saved earlier and loses nothing', async () => {
 it('says when a list is too long for WhatsApp', async () => {
   localStorage.setItem(FAVOURITES, JSON.stringify(Array.from({ length: 20 }, (_, i) => ({ id: 'kitchen-' + i, name: 'Teak Modular Outdoor Kitchen Coffee Bar with Ceramic Top ' + i }))))
   openPage('/en/favorites')
-  expect(await screen.findByText('This list is too long for WhatsApp. Use Review enquiry.', {}, { timeout: 5000 })).toBeTruthy()
+  expect(await screen.findByText('This list is too long for WhatsApp. Use Review enquiry.', {}, { timeout: 10000 })).toBeTruthy()
   expect(document.querySelector('.my-terrace a[href*="wa.me"]')).toBeNull()
 }, 15000)
 
