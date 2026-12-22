@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { getLangFromPath, stripLangFromPath } from '../utils/language'
 import { excludedRattanIds } from '../data/productExclusions'
 
-import { PAGE_TITLES, CATEGORY_TITLES, DESCRIPTIONS, alternatePaths, productDescription } from '../utils/siteMetadata'
+import { PAGE_TITLES, CATEGORY_TITLES, DESCRIPTIONS, alternatePaths, productDescription, productText } from '../utils/siteMetadata'
 
 const titleizeSlug = (value) => value
   .split('-')
@@ -56,7 +56,7 @@ export default function RouteMetadata() {
     document.getElementById('product-json')?.remove()
     let current = true
     if (path.startsWith('/product/')) {
-      import('../data/productCatalog').then(({ publicSearchProducts }) => {
+      Promise.all([import('../data/productCatalog'), import('../data/productCopyPt')]).then(([{ publicSearchProducts }, { ptTaglines }]) => {
         if (!current) return
         const product = publicSearchProducts.find(item => item.id === path.slice(9))
         if (!product) {
@@ -67,7 +67,7 @@ export default function RouteMetadata() {
         const label = name + ' | STATVS'
         document.title = label
         document.querySelector('meta[property="og:title"]')?.setAttribute('content', label)
-        const copy = productDescription(name, lang === 'pt')
+        const copy = productDescription(name, lang === 'pt', productText(product, lang === 'pt', ptTaglines))
         document.querySelector('meta[name="description"]')?.setAttribute('content', copy)
         document.querySelector('meta[property="og:description"]')?.setAttribute('content', copy)
         const schema = document.createElement('script')

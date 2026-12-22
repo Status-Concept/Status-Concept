@@ -1,6 +1,6 @@
 import { afterEach, expect, it } from 'vitest'
-import { cleanup, render } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { act, cleanup, render, waitFor } from '@testing-library/react'
+import { MemoryRouter, useNavigate } from 'react-router-dom'
 import RouteMetadata from './RouteMetadata'
 import { CATEGORY_TITLES } from '../utils/siteMetadata'
 import { PRODUCT_CATEGORIES } from '../data/productTaxonomy'
@@ -33,4 +33,16 @@ it('uses the catalogue heading of every titled category', () => {
   for (const [key, [en]] of Object.entries(CATEGORY_TITLES)) {
     expect(PRODUCT_CATEGORIES.find(category => category.key === key)?.title, key).toBe(en)
   }
+})
+
+it('describes a product with its own text and restores the general one when leaving', async () => {
+  const meta = document.head.appendChild(Object.assign(document.createElement('meta'), { name: 'description' }))
+  let go
+  const Navigator = () => { go = useNavigate(); return null }
+  render(<MemoryRouter initialEntries={['/en/product/teak-carbon-line-kamado-table']}><RouteMetadata /><Navigator /></MemoryRouter>)
+  expect(meta.content).toContain('Explore the details')
+  await waitFor(() => expect(meta.content).toContain('Egg sold separately.'), { timeout: 10000 })
+  act(() => go('/en/contact'))
+  expect(meta.content).toContain('Outdoor furniture, shade and outdoor kitchens')
+  meta.remove()
 })

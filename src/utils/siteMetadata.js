@@ -41,6 +41,19 @@ export function alternatePaths(path) {
   return { en: origin + '/en' + relative + '/', pt: origin + '/pt' + (relative === '/privacy' ? '/privacidade' : relative) + '/' }
 }
 
-export function productDescription(name, pt) {
+const DESCRIPTION_LIMIT = 155
+
+// The catalogue text of a product in one language, or '' when only the other one exists.
+export function productText(product, pt, ptTaglines) {
+  return (product.copy?.[pt ? 1 : 0] || (pt ? ptTaglines[product.id] : product.tagline || product.desc) || '').replace(/\s+/g, ' ').trim()
+}
+
+function shorten(text) {
+  if (text.length <= DESCRIPTION_LIMIT) return text
+  return text.slice(0, text.lastIndexOf(' ', DESCRIPTION_LIMIT - 1)).replace(/[\s·,;:.–-]+$/, '') + '…'
+}
+
+export function productDescription(name, pt, text = '') {
+  if (text) return shorten(name + ' · ' + text)
   return pt ? name + ' · Consulte os detalhes e peça uma proposta à equipa da Quinta do Lago ou de Almancil.' : name + ' · Explore the details and ask the team in Quinta do Lago or Almancil for a quotation.'
 }
