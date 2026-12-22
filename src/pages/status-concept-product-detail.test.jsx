@@ -11,11 +11,12 @@ import { loungeSets } from '../data/loungeSets'
 import { terraceScene } from '../data/terraceScenes'
 import ProductDetail from './status-concept-product-detail'
 
-const renderProduct = (id) => render(
-  <MemoryRouter initialEntries={[`/en/product/${id}`]}>
+const renderProduct = (id, lang = 'en') => render(
+  <MemoryRouter initialEntries={[`/${lang}/product/${id}`]}>
     <AuthProvider><FavoritesProvider>
       <Routes>
         <Route path="/en/product/:id" element={<ProductDetail />} />
+        <Route path="/pt/product/:id" element={<ProductDetail />} />
         <Route path="/en/products" element={<h1>Berlin collection destination</h1>} />
       </Routes>
     </FavoritesProvider></AuthProvider>
@@ -23,6 +24,15 @@ const renderProduct = (id) => render(
 )
 
 afterEach(cleanup)
+
+it('shows Portuguese filter names and kitchen names on Portuguese pages', () => {
+  renderProduct('manila', 'pt')
+  expect(document.body.textContent).toContain('Material: Estofado')
+  expect(document.body.textContent).not.toContain('Upholstered')
+  cleanup()
+  renderProduct('teak-carbon-line-side-burner-cabinet-with-ceramic-top', 'pt')
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Teak Carbon Line: armário com queimador lateral e tampo em cerâmica')
+})
 
 it.each(loungeSets)('opens %s with its own cover, gallery, copy and proposal', (id, name, _pt, images, en, _ptCopy, extra) => {
   renderProduct(id)

@@ -31,7 +31,9 @@ import sicilyOttomanImg from "../assets/images/sicily-ottoman.jpg";
 import { getColourTarget, getLocalColourProduct, productColourViews } from '../dev/colour-preview/targets';
 import { getFabricView, getStudyView } from '../dev/colour-preview/variants';
 import { terraceScene } from '../data/terraceScenes';
+import { ptKitchenNames } from '../data/kitchenNamesPt';
 import { ptTaglines, ptSpecValues } from '../data/productCopyPt';
+import { filterLabelsPt } from '../data/filterLabelsPt';
 import FabricImage from '../dev/colour-preview/FabricImage';
 import { catalogueRedirect } from '../data/catalogueAliases';
 import { cataloguePhotos } from '../data/cataloguePhotos';
@@ -163,7 +165,8 @@ const PRODUCT_DETAIL = () => {
     }];
   }));
 
-  const demoKitchenProductDetails = Object.fromEntries(demoKitchenProducts.map((product) => [product.id, kitchenProductDetails[product.id]]).filter(([, product]) => product));
+  const demoKitchenProductDetails = Object.fromEntries(demoKitchenProducts.map((product) => [product.id, kitchenProductDetails[product.id]]).filter(([, product]) => product)
+    .map(([key, product]) => [key, { ...product, ptName: ptKitchenNames[key] }]));
   const demoGlatzProductDetails = Object.fromEntries(demoGlatzProducts.map((product) => [product.id, glatzProductDetails[product.id]]).filter(([, product]) => product));
 
   const allProducts = {
@@ -433,12 +436,12 @@ const PRODUCT_DETAIL = () => {
     ...currentFacets.productType.map((type) => ({
       key: `type:${type}`,
       label: currentLang === "pt"
-        ? (type === "modular" && currentFacets.category === "lounge" ? "Sofás modulares" : formatFacetLabel(type))
+        ? (type === "modular" && currentFacets.category === "lounge" ? "Sofás modulares" : filterLabelsPt[type] || formatFacetLabel(type))
         : (type === "modular" && currentFacets.category === "lounge" ? "Modular sofas" : formatFacetLabel(type)),
     })),
     ...currentFacets.materialFamilies.map((material) => ({
       key: `material:${material}`,
-      label: currentLang === "pt" ? `Material: ${formatFacetLabel(material)}` : formatFacetLabel(material),
+      label: currentLang === "pt" ? `Material: ${filterLabelsPt[material] || formatFacetLabel(material)}` : formatFacetLabel(material),
     })),
   ].filter((option) => relatedProducts.some((item) => {
     const facets = getProductFacets(item);
