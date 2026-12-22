@@ -121,9 +121,13 @@ export const filterKitchenProducts = (products, collection, subcategory) => prod
   && (!subcategory || matchesSubcategory(product, subcategory))
 ));
 
+// Sets shown in one photograph, whether or not their pieces also have their own cards.
+export const isSoldAsSet = (product) => isDiningSet(product)
+  || (getProductFacets(product).category === "dining" && getProductFacets(product).productType.includes("dining-set"));
+
 export const refineProductResults = (products, { category, collection, subcategory, type, builtIn = false }) => {
   if (category === "kitchen" && builtIn) return [];
-  const canonicalType = { bar: 'bar-stool', coffee: 'coffee-table', side: 'side-table', daybed: 'day-bed', lounger: 'sun-lounger', corner: 'modular' }[type] || type;
+  const canonicalType = { bar: 'bar-stool', coffee: 'coffee-table', side: 'side-table', daybed: 'day-bed', bed: 'day-bed', lounger: 'sun-lounger', corner: 'modular' }[type] || type;
   const knownType = ['sofa', 'modular', 'armchair', 'pouf', 'chair', 'table', 'bar-stool', 'bar-table', 'coffee-table', 'side-table', 'sun-lounger', 'day-bed'].includes(canonicalType);
   const candidates = category === "lounge" && type === "pouf" && !collection
     ? expandProductCollection(expandProductCollection(products, "sicily"), "bermuda")
@@ -327,7 +331,7 @@ const PRODUCTS_PAGE = () => {
   const filteredProducts = (() => {
     if (!activeCategory && !hasSearch) return [];
     const candidates = expandProductCollection(hasSearch ? searchCountProducts : allProducts, activeCategory === "lounge" ? (collectionParam || familyParam) : "");
-    const pool = dining ? (typeParam === "sets" ? candidates.filter(isDiningSet) : separateDining(candidates)) : candidates;
+    const pool = dining ? (typeParam === "sets" ? candidates.filter(isSoldAsSet) : separateDining(candidates)) : candidates;
     const base = refineProductResults(pool, {
       category: activeCategory, collection: isKitchenCategory ? activeKitchenCollection : (collectionParam || familyParam),
       subcategory: activeSubcategory, type: dining && typeParam === "sets" ? "" : typeParam, builtIn: isBuiltInKitchen,
@@ -355,7 +359,7 @@ const PRODUCTS_PAGE = () => {
   const illustrated = item => Boolean(item.parentId && !item.originalPhotos);
   const cardLabel = item => {
     if (illustrated(item)) return pt ? "Imagem IA" : "AI view";
-    if (isDiningSet(item)) return pt ? "Conjunto" : "Set";
+    if (isSoldAsSet(item)) return pt ? "Conjunto" : "Set";
     if (item.publishedCorrection) return pt ? "Ilustração" : "Illustration";
     return hasSearch || isKitchenCategory || item.supplier ? productBrandLabel(item) : "";
   };
@@ -735,7 +739,7 @@ const PRODUCTS_PAGE = () => {
                         ? <StudioImage src={cataloguePhoto(product)} srcSet={productSrcSet(cataloguePhoto(product))} whiteCanvas={isSicilySetCard(product)} sizes="(max-width: 760px) calc(100vw - 48px), 220px" alt={(pt && product.ptName) || product.name} loading="lazy" decoding="async" />
                         : <NoImagePlaceholder list />}
                       <div>
-                        <span className="rd-kicker fs">{product.parentId && !product.originalPhotos ? (pt ? "Imagem IA" : "AI view") : isDiningSet(product) ? (pt ? "Conjunto" : "Set") : productBrandLabel(product)}</span>
+                        <span className="rd-kicker fs">{product.parentId && !product.originalPhotos ? (pt ? "Imagem IA" : "AI view") : isSoldAsSet(product) ? (pt ? "Conjunto" : "Set") : productBrandLabel(product)}</span>
                         <h3 className="ff"><LocalizedLink className="rd-card-link" data-no-translate to={productRoute(product)} state={{ product }}>{pt && product.ptName ? product.ptName : product.name}</LocalizedLink></h3>
                         {product.desc && <p className="rd-lede fs">{(pt && ptTaglines[product.id]) || product.copy?.[pt ? 1 : 0] || product.desc}</p>}
                       </div>

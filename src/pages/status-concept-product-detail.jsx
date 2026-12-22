@@ -28,6 +28,7 @@ import { getLangFromPath, withLang } from "../utils/language";
 import sicilyCornerImg from "../assets/images/sicily-corner.jpg";
 import sicilyCentreImg from "../assets/images/sicily-centre.jpg";
 import sicilyOttomanImg from "../assets/images/sicily-ottoman.jpg";
+import { withDisplayOverride } from '../data/displayOverrides'
 import { savedView } from '../data/savedViews'
 import { getColourTarget, getLocalColourProduct, productColourViews } from '../dev/colour-preview/targets';
 import { getFabricView, getStudyView } from '../dev/colour-preview/variants';
@@ -240,7 +241,7 @@ const PRODUCT_DETAIL = () => {
       'AI illustration. Check finishes and individual availability.',
       'Ilustração IA. Confirme acabamentos e venda em separado.',
     ],
-  } : baseProduct;
+  } : withDisplayOverride(baseProduct);
   const pt = currentLang === 'pt';
   // A finish may have a different number of original camera angles.
   const selectedFabric = product.photosByFabric?.[requestedFabric] ? requestedFabric : product.photographedFabric;

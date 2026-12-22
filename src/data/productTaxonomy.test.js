@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { allProducts } from './productCatalog'
+import { refineProductResults } from '../pages/status-concept-products'
+import { allProducts, publicSearchProducts, routableProducts } from './productCatalog'
 import { demoProducts, demoProductIds } from './demoProducts'
 import { MAX_DEMO_PRODUCTS } from '../config/contentLimits'
 import { validateCatalogProducts } from './catalogValidation'
@@ -76,5 +77,29 @@ describe('canonical product taxonomy', () => {
     expect(counts.kitchen).toBeGreaterThan(0)
     expect(demoProductIds.size).toBe(demoProducts.length)
     expect(demoProducts.length).toBeLessThan(allProducts.length)
+  })
+})
+
+describe('published products in their filters', () => {
+  const facets = id => getProductFacets(routableProducts.find(product => product.id === id))
+  const listed = (category, type) => refineProductResults(publicSearchProducts, { category, type, collection: '', subcategory: '' }).map(product => product.id)
+
+  it('knows what the Bali loungers and the Bora Bora set are', () => {
+    expect(facets('bali').productType).toContain('sun-lounger')
+    expect(facets('bali-double-sun-lounger').productType).toContain('day-bed')
+    expect(facets('bora-bora-slim').category).toBe('dining')
+  })
+
+  it('shows every sun lounger under a menu link', () => {
+    const loungers = listed('sunlounger', 'lounger')
+    const beds = listed('sunlounger', 'bed')
+    expect(listed('sunlounger', '').filter(id => !loungers.includes(id) && !beds.includes(id))).toEqual([])
+    for (const name of ['oxford', 'crete', 'antalya', 'bali-double']) expect(beds.some(id => id.includes(name)), name).toBe(true)
+    // The menu and older links use different words for the same filter.
+    expect(listed('sunlounger', 'daybed')).toEqual(beds)
+  })
+
+  it.each(['dining', 'lounge'])('gives every %s product a type', (category) => {
+    expect(listed(category, '').filter(id => !facets(id).productType.length)).toEqual([])
   })
 })

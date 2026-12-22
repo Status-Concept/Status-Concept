@@ -23,6 +23,15 @@ describe('combined catalogue search filters', () => {
     expect(screen.queryByRole('region', { name: 'Matching collection' })).toBeNull()
   })
 
+  it('shows each dining set once under Dining sets', async () => {
+    open('/en/products?cat=dining&type=sets')
+    expect(await screen.findByText('Laguna Dining Set')).toBeTruthy()
+    const names = [...document.querySelectorAll('article h3, article h2')].map(heading => heading.textContent)
+    expect(names.filter(name => name === 'Laguna Dining Set')).toHaveLength(1)
+    expect(new Set(names).size).toBe(names.length)
+    expect(names).toContain('Bora Bora Slim Bar')
+  })
+
   it('finds the Sicily ottoman by type without requiring a separate collection parameter', async () => {
     open('/en/products?q=Sicily&cat=lounge&type=pouf')
     expect(await screen.findByRole('heading', { name: 'Sicily Ottoman', exact: true })).toBeTruthy()

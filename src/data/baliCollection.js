@@ -12,8 +12,8 @@ export const baliCollectionHero = `${imageRoot}/collection-hero-coastal-v3.webp`
 export const baliCollectionCover = `${imageRoot}/collection-cover-neutral-v4.webp`
 export const baliProducts = [
   { id: 'bali-lounge-2', name: 'Bali Lounge Armchair & Footstool', category: 'lounge', categoryLabel: 'Lounge', imageKey: 'armchair', productType: ['armchair', 'footstool'] },
-  { id: 'bali', name: 'Bali Sun Lounger', category: 'sunlounger', categoryLabel: 'Sun Loungers', imageKey: 'single', productType: ['sunlounger'] },
-  { id: 'bali-double-sun-lounger', name: 'Bali Double Sun Lounger', category: 'sunlounger', categoryLabel: 'Sun Loungers', imageKey: 'double', productType: ['daybed', 'double'] },
+  { id: 'bali', name: 'Bali Sun Lounger', category: 'sunlounger', categoryLabel: 'Sun Loungers', imageKey: 'single', productType: ['sun-lounger'] },
+  { id: 'bali-double-sun-lounger', name: 'Bali Double Sun Lounger', category: 'sunlounger', categoryLabel: 'Sun Loungers', imageKey: 'double', productType: ['day-bed', 'double'] },
 ].map(({ imageKey, ...product }) => ({
   ...product,
   collection: 'bali',
