@@ -28,7 +28,7 @@ import { productCollectionLabel } from "../utils/productLabels";
 import { CATEGORY_ALIASES, PRODUCT_CATEGORIES, getProductFacets } from "../data/productTaxonomy";
 import { ptTaglines } from "../data/productCopyPt";
 import { getLangFromPath, withLang } from "../utils/language";
-import kitchenHeroImg from "../assets/images/kitchen/kitchen-hero.webp";
+import { kitchenHero } from "../data/kitchenHero";
 import furnitureSeriesImg from "../assets/images/enhanced/furniture-series-golf-hero.webp";
 import shadeHeroLifestyleImg from "../assets/images/enhanced/shade-glatz-realistic-hero.webp";
 import decorCategoryImg from "../assets/images/enhanced/category-decor-studio.webp";
@@ -236,7 +236,7 @@ function CategoryGrid({ categories, label }) {
     <nav className="cat-strip landing" aria-label={label}>
       {categories.map(category => (
         <LocalizedLink key={category.key} className="cat-chip" to={`/products?cat=${category.key}`}>
-          <span className="cat-chip-img"><img src={category.chip} srcSet={productSrcSet(category.chip)} sizes="(max-width: 760px) 50vw, 25vw" alt="" loading="lazy" /></span>
+          <span className="cat-chip-img"><img src={category.chip} srcSet={category.chipSrcSet || productSrcSet(category.chip)} sizes="(max-width: 760px) 50vw, 25vw" alt="" loading="lazy" /></span>
           <span className="lbl">{category.label}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
         </LocalizedLink>
       ))}
@@ -284,7 +284,7 @@ const PRODUCTS_PAGE = () => {
     { key: "tables", label: "Coffee & Side Tables", chip: "/product-images/collection-originals/berlin-coffee-table-1-w800.webp", banner: catalogImg("tables"), title: "Coffee & Side Tables", copy: "Coffee and side tables for outdoor living." },
     { key: "sunlounger", label: "Sun Loungers", chip: catalogImg("sunlounger"), banner: catalogImg("sunlounger"), title: "Sun Loungers & Day Beds", copy: "Poolside loungers and day beds built for Algarve summers." },
     { key: "shade", label: "Shade Solutions", chip: shadeChipImg, banner: shadeHeroLifestyleImg, bannerPosition: "center 34%", title: "Shade Solutions", copy: "Pergolas, parasols and awnings for gardens, terraces and outdoor rooms." },
-    { key: "kitchen", label: "Outdoor Kitchens", chip: kitchenHeroImg, banner: kitchenHeroImg, title: "Modular Outdoor Kitchen", copy: "Modular kitchens, built-in kitchens, BBQs and the accessories that make outdoor cooking work." },
+    { key: "kitchen", label: "Outdoor Kitchens", chip: kitchenHero.src, chipSrcSet: kitchenHero.srcSet, banner: kitchenHero.src, title: "Modular Outdoor Kitchen", copy: "Modular kitchens, built-in kitchens, BBQs and the accessories that make outdoor cooking work." },
     { key: "decor", label: pt ? "Acessórios" : "Accessories", chip: decorCategoryImg, banner: decorCategoryImg, title: pt ? "Acessórios" : "Accessories", copy: pt ? "Confirme a compatibilidade das peças com a nossa equipa." : "Ask our team to check the fit of accessories for your furniture." },
     { key: "statues", label: "Statues", chip: statuesCategoryImg, banner: statuesCategoryImg, title: "Statues", copy: "Sculptural accents for gardens, terraces and considered outdoor settings." },
   ];

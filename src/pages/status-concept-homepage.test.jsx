@@ -60,3 +60,10 @@ describe('homepage carousel', () => {
     expect(categories.scrollIntoView).toHaveBeenCalledOnce()
   })
 })
+
+it('serves every category and showroom tile in sizes that fit the tile', () => {
+  mount()
+  const tiles = document.querySelectorAll('.home-category-image img')
+  expect(tiles).toHaveLength(6)
+  for (const tile of tiles) expect(tile.getAttribute('srcset')).toMatch(/ 800w/)
+})
