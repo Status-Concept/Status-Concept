@@ -35,3 +35,28 @@ it.each([['en', 'Kitchen types'], ['pt', 'Tipos de cozinha']])('says which kitch
   await waitFor(() => expect(state()).toEqual(['false', 'true']))
   expect(screen.queryByRole('tab')).toBeNull()
 })
+
+const send = () => {
+  const form = document.querySelector('.contact-form-panel form')
+  for (const [field, value] of [['name', 'Visitor'], ['email', 'visitor@example.com'], ['message', 'A sofa for my terrace']])
+    fireEvent.change(form.elements[field], { target: { value } })
+  fireEvent.submit(form)
+}
+
+it('announces that the enquiry was sent and moves the focus to the message', async () => {
+  open('/en/contact')
+  await screen.findByRole('main', {}, slow)
+  send()
+  const title = await screen.findByRole('heading', { name: /your enquiry is on its way/ })
+  expect(title.closest('[role=status]')).toBeTruthy()
+  expect(document.activeElement).toBe(title)
+  expect(insert).toHaveBeenCalledTimes(1)
+})
+
+it('announces that the enquiry was not sent', async () => {
+  insert.mockResolvedValueOnce({ error: new Error('offline') })
+  open('/en/contact')
+  await screen.findByRole('main', {}, slow)
+  send()
+  expect((await screen.findByRole('alert')).textContent).toBeTruthy()
+})

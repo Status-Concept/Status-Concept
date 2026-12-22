@@ -32,6 +32,9 @@ const CONTACT_PAGE = () => {
   const enquiryInterest = searchParams.get("interest") || location.state?.interest || "";
   const [formData, setFormData] = useState({ name: "", email: "", phone: "", interest: "", message: "" });
   const [status, setStatus] = useState("idle"); // idle | sending | sent | error | prepared
+  const sentTitle = useRef(null);
+  // The form is gone by then: without this the focus falls back to the top of the page.
+  useEffect(() => { if (status === "sent") sentTitle.current?.focus(); }, [status]);
   const [copyStatus, setCopyStatus] = useState("");
   const [activeShowroom, setActiveShowroom] = useState(() => searchParams.get("showroom") === "almancil" ? 1 : 0);
 
@@ -140,8 +143,8 @@ const CONTACT_PAGE = () => {
           {directEnquiry ? <h1 id="enquiry-heading" className="ff">{pt ? "Pedir proposta" : "Request a proposal"}</h1> : <h2 id="enquiry-heading" className="ff">Tell us what you need</h2>}
 
           {status === "sent" ? (
-            <div className="rd-form-success" style={{ padding: "32px 0" }}>
-              <h3 className="ff" style={{ fontSize: 26, fontWeight: 400, marginBottom: 12 }}>Thank you — your enquiry is on its way.</h3>
+            <div className="rd-form-success" role="status" style={{ padding: "32px 0" }}>
+              <h3 ref={sentTitle} tabIndex={-1} className="ff" style={{ fontSize: 26, fontWeight: 400, marginBottom: 12, outline: "none" }}>Thank you — your enquiry is on its way.</h3>
               <p className="fs rd-lede" style={{ marginBottom: 24 }}>The showroom team replies within one business day. For anything urgent, call <a href={CONTACT.phoneHref} data-no-translate style={{ color: "var(--accent)" }}>{CONTACT.phone}</a> or message us on <a href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener noreferrer" data-no-translate style={{ color: "var(--accent)" }}>WhatsApp</a>.</p>
               <button type="button" className="cb cd" style={{ alignSelf: "start" }} onClick={() => setStatus("idle")}>Send another enquiry</button>
             </div>
