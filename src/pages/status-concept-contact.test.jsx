@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../App'
+import { CONTACT } from '../data/showrooms'
 
 // The published site has no backend configured, so the form prepares an email.
 vi.mock('../lib/supabase', () => ({ isSupabaseConfigured: false, getSupabase: async () => null }))
@@ -80,4 +81,8 @@ describe('contact form without a backend', () => {
     fireEvent.submit(form)
     expect(form.querySelector('.contact-prepared')).toBeNull()
   })
+})
+
+it('shows the same mobile number that WhatsApp uses', () => {
+  expect(CONTACT.mobile.replace(/\D/g, '')).toBe(CONTACT.whatsapp)
 })

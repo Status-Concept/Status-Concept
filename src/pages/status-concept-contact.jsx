@@ -53,8 +53,8 @@ const CONTACT_PAGE = () => {
   // Shared name/address/phone/maps come from the single-source data module;
   // the contact-page-specific fields (mobile, gps and image) stay here.
   const showroomExtra = {
-    "quinta-do-lago": { mobile: "+351 937 573 600", gps: "37.062229, -8.038336", img: showroomQuintaImg },
-    "almancil": { mobile: "+351 937 573 600", gps: "37.0927, -8.0400", img: showroomAlmancilImg },
+    "quinta-do-lago": { mobile: CONTACT.mobile, gps: "37.062229, -8.038336", img: showroomQuintaImg },
+    "almancil": { mobile: CONTACT.mobile, gps: "37.0927, -8.0400", img: showroomAlmancilImg },
   };
   useEffect(() => setActiveShowroom(searchParams.get("showroom") === "almancil" ? 1 : 0), [searchParams]);
   const showrooms = SHOWROOMS.map((s) => ({ name: s.name, address: s.address, phone: s.phone, maps: s.maps, ...showroomExtra[s.key] }));
@@ -120,7 +120,7 @@ const CONTACT_PAGE = () => {
           {!directEnquiry && <div className="contact-enquiry-copy">
             <h1 className="ff">{pt ? "Fale connosco" : "Get in touch"}</h1>
             <div className="contact-direct fs">
-              <a href="tel:+351289030179"><span>Call the team</span><span data-no-translate>{CONTACT.phone}</span></a>
+              <a href={CONTACT.phoneHref}><span>Call the team</span><span data-no-translate>{CONTACT.phone}</span></a>
               <a href={CONTACT.emailHref}><span>Email us</span><span data-no-translate>{CONTACT.email}</span></a>
               <a href={whatsappUrl(formData.message || (pt ? "Olá STATVS, gostaria de ajuda com o meu espaço exterior." : "Hello STATVS, I'd like help with my outdoor space."))} target="_blank" rel="noopener noreferrer"><span>WhatsApp</span><span>Send a message ↗</span></a>
             </div>
@@ -133,7 +133,7 @@ const CONTACT_PAGE = () => {
           {status === "sent" ? (
             <div className="rd-form-success" style={{ padding: "32px 0" }}>
               <h3 className="ff" style={{ fontSize: 26, fontWeight: 400, marginBottom: 12 }}>Thank you — your enquiry is on its way.</h3>
-              <p className="fs rd-lede" style={{ marginBottom: 24 }}>The showroom team replies within one business day. For anything urgent, call <a href="tel:+351289030179" data-no-translate style={{ color: "var(--accent)" }}>+351 289 030 179</a> or message us on <a href="https://wa.me/351937573600" target="_blank" rel="noopener noreferrer" data-no-translate style={{ color: "var(--accent)" }}>WhatsApp</a>.</p>
+              <p className="fs rd-lede" style={{ marginBottom: 24 }}>The showroom team replies within one business day. For anything urgent, call <a href={CONTACT.phoneHref} data-no-translate style={{ color: "var(--accent)" }}>{CONTACT.phone}</a> or message us on <a href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener noreferrer" data-no-translate style={{ color: "var(--accent)" }}>WhatsApp</a>.</p>
               <button type="button" className="cb cd" style={{ alignSelf: "start" }} onClick={() => setStatus("idle")}>Send another enquiry</button>
             </div>
           ) : (
@@ -141,8 +141,8 @@ const CONTACT_PAGE = () => {
               {status === "error" && (
                 <div className="rd-form-error" role="alert" style={{ padding: "14px 16px", border: "1px solid var(--mid-grey)", borderRadius: 2, background: "var(--off-white)", fontSize: 13, lineHeight: 1.6, color: "var(--text-dark)" }}>
                   We couldn't send your enquiry just now. Please try again — or reach us directly:{" "}
-                  <a href="tel:+351289030179" data-no-translate style={{ color: "var(--accent-hover)" }}>call</a>,{" "}
-                  <a href="https://wa.me/351937573600" target="_blank" rel="noopener noreferrer" data-no-translate style={{ color: "var(--accent-hover)" }}>WhatsApp</a>{" "}or{" "}
+                  <a href={CONTACT.phoneHref} data-no-translate style={{ color: "var(--accent-hover)" }}>call</a>,{" "}
+                  <a href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener noreferrer" data-no-translate style={{ color: "var(--accent-hover)" }}>WhatsApp</a>{" "}or{" "}
                   <a href={mailtoFallback} data-no-translate style={{ color: "var(--accent-hover)" }}>email</a>.
                 </div>
               )}

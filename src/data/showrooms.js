@@ -9,6 +9,7 @@ export const CONTACT = {
   email: "info@statusconcept.com",
   emailHref: "mailto:info@statusconcept.com",
   whatsapp: "351937573600",
+  mobile: "+351 937 573 600",
 };
 
 const mapsUrl = (query) =>
