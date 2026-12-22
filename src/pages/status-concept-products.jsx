@@ -397,6 +397,7 @@ const PRODUCTS_PAGE = () => {
       })
     : ({ sku: product.sku, id: product.id || slug(product.name), name: titleOf(product), collection: product.collectionName || product.collection, img: cataloguePhoto(product), category: product.category, route: productRoute(product) });
   };
+  const earlierId = product => product.parentId ? terraceItem({ product: { id: product.parentId }, part: product.part }).id : product.id;
   const goTo = (path, state) => navigate(withLang(path, currentLang), state ? { state } : undefined);
   const updateProductQuery = (changes) => {
     const params = new URLSearchParams(searchParams);
@@ -708,6 +709,7 @@ const PRODUCTS_PAGE = () => {
                       <div className="rd-product-media">
                         <FavoriteButton
                           product={favPayload(product)}
+                          earlierId={earlierId(product)}
                           size={16}
                           style={{ position: "absolute", top: 12, right: 12 }}
                         />
@@ -745,6 +747,7 @@ const PRODUCTS_PAGE = () => {
                       </div>
                       <FavoriteButton
                         product={favPayload(product)}
+                        earlierId={earlierId(product)}
                         size={16}
                         style={{ position: "relative" }}
                       />
@@ -762,7 +765,7 @@ const PRODUCTS_PAGE = () => {
                 {titleOf(preview)}
               </div>
               <div className="viewer-actions">
-                <FavoriteButton product={favPayload(preview)} size={18} />
+                <FavoriteButton product={favPayload(preview)} earlierId={earlierId(preview)} size={18} />
                 <LocalizedLink className="viewer-link" to={productRoute(preview)} state={{ product: preview }}>
                   {pt ? "Ver produto" : "View product"} <span aria-hidden="true">→</span>
                 </LocalizedLink>

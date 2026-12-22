@@ -117,3 +117,17 @@ it.each([
   openPage(path)
   expect(await screen.findByText('Remove from My Terrace', {}, { timeout: 8000 })).toBeTruthy()
 }, 30000)
+
+it.each([
+  ['local-product-2c87b088d9e8', '/en/products?cat=dining', 'Lisbon'],
+  ['teak-carbon-line-kamado-table', '/en/products?cat=kitchen', 'Kamado'],
+  ['sicily-corner-module', '/en/products?cat=lounge&collection=sicily', 'Sicily'],
+])('knows %s saved from a card before its choice was part of the entry', async (id, page, name) => {
+  localStorage.setItem(FAVOURITES, JSON.stringify([{ id, name, route: '/product/' + id }]))
+  openPage(page)
+  const hearts = await screen.findAllByRole('button', { name: 'Remove from My Terrace' }, { timeout: 15000 })
+  expect(hearts).toHaveLength(1)
+  fireEvent.click(hearts[0])
+  await waitFor(() => expect(storedIds()).toEqual([]))
+  expect(screen.queryByRole('button', { name: 'Remove from My Terrace' })).toBeNull()
+}, 30000)
