@@ -7,7 +7,7 @@ import publicImages from './statusConceptPublicImages.json'
 describe('public image library', () => {
   it('shows each identical photograph once, including when filtered by an alternate name', () => {
     const photos = uniquePhotos(publicImages)
-    expect(photos).toHaveLength(733)
+    expect(photos).toHaveLength(730)
     expect(uniquePhotos(photos)).toEqual(photos)
     for (const photo of publicImages) expect(uniquePhotos([photo])).toEqual([photo])
   })
@@ -26,5 +26,9 @@ describe('public image library', () => {
       expect(Object.keys(record).sort()).toEqual(['id', 'name', 'productName', 'imageFile', 'letter', 'source', 'src'].sort())
       expect(record.src.startsWith('/status-concept-images/')).toBe(true)
     }
+  })
+
+  it('has no photographs from customer complaints', () => {
+    expect(JSON.stringify([source, publicImages])).not.toMatch(/complaint|reclama/i)
   })
 })
