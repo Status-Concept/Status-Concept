@@ -7,6 +7,7 @@ import { useFavorites } from '../FavoritesContext'
 import { PRODUCT_MENU } from '../data/productMenu'
 import BrandLogo from './BrandLogo'
 import { SITE_FEATURES } from '../config/sitePhase'
+import PageErrorBoundary from './PageErrorBoundary'
 
 const SearchPanel = lazy(() => import('./SearchPanel'))
 
@@ -175,9 +176,11 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
       </div>
     </header>
     {searchOpen && (
-      <Suspense fallback={<div className="site-search-loading" role="status">Loading search</div>}>
-        <SearchPanel open={searchOpen} onClose={() => setSearchOpen(false)} />
-      </Suspense>
+      <PageErrorBoundary quiet>
+        <Suspense fallback={<div className="site-search-loading" role="status">Loading search</div>}>
+          <SearchPanel open={searchOpen} onClose={() => setSearchOpen(false)} />
+        </Suspense>
+      </PageErrorBoundary>
     )}
     </>
   )

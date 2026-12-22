@@ -7,10 +7,16 @@ import './styles/terrace.css'
 import './styles/browse.css'
 import './styles/finishes.css'
 import DevelopmentGate from './components/DevelopmentGate.jsx'
+import PageErrorBoundary from './components/PageErrorBoundary.jsx'
 import { legacyUrlTarget } from './utils/legacyUrl.js'
+import { reloadOnce } from './utils/reloadOnce.js'
 
 const legacyTarget = legacyUrlTarget(window.location.href)
 if (legacyTarget) window.history.replaceState(window.history.state, '', legacyTarget)
+
+window.addEventListener('vite:preloadError', (event) => {
+  if (reloadOnce()) event.preventDefault()
+})
 
 const App = lazy(() => import('./App.jsx'))
 
@@ -18,7 +24,9 @@ createRoot(document.getElementById('root')).render(
   <StrictMode>
     <DevelopmentGate>
       <BrowserRouter>
-        <Suspense fallback={null}><App /></Suspense>
+        <PageErrorBoundary>
+          <Suspense fallback={null}><App /></Suspense>
+        </PageErrorBoundary>
       </BrowserRouter>
     </DevelopmentGate>
   </StrictMode>,
