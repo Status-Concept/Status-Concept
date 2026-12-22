@@ -8,6 +8,8 @@ import { findProductCollectionMatch, normalizeSearchText, searchProducts } from 
 import { getLangFromPath } from '../utils/language'
 import { productThumbnail } from '../utils/productThumbnail'
 
+const productCount = (count, pt) => `${count} ${pt ? (count === 1 ? 'produto' : 'produtos') : 'products'}`
+
 const POPULAR_SEARCHES = ['Modular sofas', 'Parasols', 'Outdoor kitchens', 'Sun loungers']
 
 const CATEGORY_LINKS = [
@@ -228,13 +230,13 @@ export default function SearchPanel({ open, onClose }) {
               </div>
             ) : (
               <div id="site-search-results" className="site-search-results" role="listbox" aria-label={isPortuguese ? 'Sugestões de pesquisa' : 'Search suggestions'}>
-                <p className="sr-only" aria-live="polite">{fullProductResults.length} products found</p>
+                <p className="sr-only" aria-live="polite">{isPortuguese ? `${productCount(fullProductResults.length, true)} ${fullProductResults.length === 1 ? 'encontrado' : 'encontrados'}` : `${fullProductResults.length} products found`}</p>
 
                 {collectionMatch && (
                   <div className="site-search-group" role="group" aria-label="Collections">
                     <div className="site-search-group-head">
                       <span className="site-search-label fs">Collection</span>
-                      <span className="fs">{collectionMatch.count} products</span>
+                      <span className="fs" data-no-translate>{productCount(collectionMatch.count, isPortuguese)}</span>
                     </div>
                     <LocalizedLink
                       className="site-search-collection-result"
@@ -249,7 +251,7 @@ export default function SearchPanel({ open, onClose }) {
                       <span className="site-search-product-copy">
                         <span className="fs">{collectionMatch.category || 'Outdoor living'}</span>
                         <strong className="ff" data-no-translate>{collectionMatch.name}</strong>
-                        <small className="fs">{collectionMatch.count} products · Open collection →</small>
+                        <small className="fs" data-no-translate>{productCount(collectionMatch.count, isPortuguese)} · {isPortuguese ? 'Abrir conjunto' : 'Open collection'} →</small>
                       </span>
                     </LocalizedLink>
                   </div>

@@ -3,8 +3,10 @@ import { useFavorites } from "./FavoritesContext";
 import { getLangFromPath } from "./utils/language";
 import { SITE_FEATURES } from "./config/sitePhase";
 
-export default function FavoriteButton({ product, size = 20, style = {} }) {
+// `earlierId` is how the same piece was saved before its choice was part of the entry.
+export default function FavoriteButton({ product: piece, earlierId, size = 20, style = {} }) {
   const { isFavorite, toggleFavorite } = useFavorites();
+  const product = earlierId && !isFavorite(piece.id) && isFavorite(earlierId) ? { ...piece, id: earlierId } : piece;
   const location = useLocation();
   const active = isFavorite(product.id);
   const isPortuguese = getLangFromPath(location.pathname) === "pt";

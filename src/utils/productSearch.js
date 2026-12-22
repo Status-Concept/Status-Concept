@@ -5,12 +5,12 @@ const synonymGroups = [
   ['chair', 'chairs', 'cadeira', 'cadeiras', 'armchair', 'poltrona', 'poltronas'],
   ['table', 'tables', 'mesa', 'mesas'],
   ['lounger', 'loungers', 'sunlounger', 'sunloungers', 'espreguicadeira', 'espreguicadeiras'],
-  ['daybed', 'daybeds', 'cama', 'camas'],
-  ['parasol', 'parasols', 'umbrella', 'umbrellas', 'guarda-sol', 'chapeu', 'chapeus'],
+  ['daybed', 'daybeds', 'day bed', 'cama', 'camas'],
+  ['parasol', 'parasols', 'umbrella', 'umbrellas', 'sombrinha', 'sombrinhas', 'chapeu', 'chapeus'],
   ['shade', 'sombra', 'sombras'],
   ['pergola', 'pergolas', 'pergola', 'pergolas'],
   ['kitchen', 'kitchens', 'cozinha', 'cozinhas'],
-  ['barbecue', 'barbecues', 'bbq', 'bbqs', 'grelhador', 'grelhadores'],
+  ['barbecue', 'barbecues', 'bbq', 'bbqs', 'grelhador', 'grelhadores', 'churrasqueira', 'churrasqueiras'],
   ['teak', 'teca'],
   ['aluminium', 'aluminum', 'aluminio'],
   ['stainless', 'inox', 'aco'],
@@ -32,6 +32,17 @@ export function normalizeSearchText(value) {
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
 }
+
+// Expressions of several words that name one kind of product.
+const phrases = [
+  ['guarda sol', 'parasol'], ['guarda sois', 'parasol'],
+  ['chapeu de sol', 'parasol'], ['chapeus de sol', 'parasol'],
+  ['cama de dia', 'daybed'], ['camas de dia', 'daybed'], ['day bed', 'daybed'], ['day beds', 'daybed'],
+  // The catalogue calls every bar seat a chair.
+  ['banco de bar', 'bar chair'], ['bancos de bar', 'bar chair'], ['bar stool', 'bar chair'], ['bar stools', 'bar chair'],
+]
+
+const joinPhrases = (query) => phrases.reduce((text, [phrase, word]) => text.replaceAll(` ${phrase} `, ` ${word} `), ` ${query} `).trim()
 
 const synonymIndex = new Map()
 
@@ -120,7 +131,7 @@ function exactSearch(products, query, limit) {
   const normalizedQuery = normalizeSearchText(query)
   if (!normalizedQuery) return []
 
-  const queryTokens = normalizedQuery.split(' ').filter(Boolean)
+  const queryTokens = joinPhrases(normalizedQuery).split(' ').filter(Boolean)
   const seen = new Set()
 
   return products

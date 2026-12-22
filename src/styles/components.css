@@ -818,7 +818,7 @@
   line-height: 1.15;
   letter-spacing: -.025em;
 }
-.site-search-form input::placeholder { color: #aaa59b; }
+.site-search-form input::placeholder { color: #625e56; opacity: 1; }
 .site-search-form input::-webkit-search-cancel-button { display: none; }
 .site-search-clear {
   border: 0;

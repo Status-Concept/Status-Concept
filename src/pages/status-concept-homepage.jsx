@@ -9,6 +9,9 @@ import { SHOWROOMS } from "../data/showrooms";
 import { fabrics } from "../data/fabrics";
 import photography from "../data/homepagePhotography.json";
 import terrace from "../assets/images/enhanced/products-overview-algarve-v1.webp";
+import terrace480 from "../assets/images/enhanced/products-overview-algarve-v1-480.webp";
+import terrace800 from "../assets/images/enhanced/products-overview-algarve-v1-800.webp";
+import terrace1440 from "../assets/images/enhanced/products-overview-algarve-v1-1440.webp";
 import { kitchenHero } from "../data/kitchenHero";
 
 function photograph(name) {
@@ -37,13 +40,22 @@ const categories = [
   { key: "kitchen", title: "Outdoor Kitchens", image: kitchenHero.src, photo: kitchenHero },
 ];
 
+const terracePhoto = {
+  src: terrace,
+  srcSet: `${terrace480} 480w, ${terrace800} 800w, ${terrace1440} 1440w, ${terrace} 1672w`,
+  // A tall phone screen crops the sides, so the photograph is drawn wider than the screen.
+  sizes: "(max-width: 760px) and (max-resolution: 2.5dppx) 150vw, 100vw",
+  width: 1672,
+  height: 941,
+};
+
 const heroImages = [
   ["terrace", "Outdoor living", "Lounge and dining furniture on a sunny terrace", "Zona de estar e mesa de refeições num terraço ao sol", "/products"],
   ["bella", "Bella", "Bella seating on a garden terrace", "Conjunto Bella num terraço junto ao jardim", "/products?cat=lounge"],
   ["florida-orlando", "Dining", "Florida table with Orlando chairs", "Mesa Florida com cadeiras Orlando", "/products?cat=dining"],
   ["berlin", "Berlin", "Berlin corner sofa on a waterfront terrace", "Sofá de canto Berlin junto à água", "/product/berlin-modular-sofa"],
   ["reno", "Reno", "Reno sofa with matching armchairs", "Sofá Reno com poltronas", "/products?cat=lounge"],
-].map(([name, label, alt, altPt, to]) => ({ ...(name === "terrace" ? { src: terrace, width: 1672, height: 941 } : photograph(name)), label, alt, altPt, to }));
+].map(([name, label, alt, altPt, to]) => ({ ...(name === "terrace" ? terracePhoto : photograph(name)), label, alt, altPt, to }));
 
 export default function Homepage() {
   const heroRef = useRef(null);
@@ -51,6 +63,9 @@ export default function Homepage() {
   const categoriesRef = useRef(null);
   const pt = getLangFromPath(useLocation().pathname) === "pt";
   const [heroSlide, setHeroSlide] = useState(0);
+  // The neighbouring photographs wait until the first one is on screen, or the visitor moves on.
+  const [neighboursReady, setNeighboursReady] = useState(false);
+  const showsNeighbours = neighboursReady || heroSlide !== 0;
   const [playing, setPlaying] = useState(() => !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
 
   useEffect(() => {
@@ -92,17 +107,19 @@ export default function Homepage() {
           if (!event.target.matches(".home-hero-play") && event.target.matches(":focus-visible")) setPlaying(false);
         }}>
           <div className="home-hero-slides" aria-live={playing ? "off" : "polite"}>
-            {heroImages.map((image, index) => (heroSlide === index || index === (heroSlide + 1) % heroImages.length || index === (heroSlide + heroImages.length - 1) % heroImages.length) && (
+            {heroImages.map((image, index) => (heroSlide === index || (showsNeighbours && (index === (heroSlide + 1) % heroImages.length || index === (heroSlide + heroImages.length - 1) % heroImages.length))) && (
               <img
                 key={image.src}
                 className={`home-hero-slide${heroSlide === index ? " is-active" : ""}`}
                 src={image.src}
                 srcSet={image.srcSet}
-                sizes="100vw"
+                sizes={image.sizes || "100vw"}
                 width={image.width}
                 height={image.height}
                 fetchPriority={index === 0 ? "high" : "low"}
                 loading="eager"
+                onLoad={() => setNeighboursReady(true)}
+                onError={() => setNeighboursReady(true)}
                 alt={pt ? image.altPt : image.alt}
                 aria-hidden={heroSlide === index ? undefined : true}
               />

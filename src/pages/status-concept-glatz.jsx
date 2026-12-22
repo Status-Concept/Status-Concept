@@ -13,8 +13,13 @@ import catVitaImg from "../assets/images/glatz/cat-vita.png";
 import catWindproofImg from "../assets/images/glatz/cat-windproof.png";
 import catGiantImg from "../assets/images/glatz/cat-giant.png";
 import { limitPageItems } from "../config/contentLimits";
+import { routableProducts } from "../data/productCatalog";
+import { catalogueName } from "../utils/catalogueName";
 
 const byId = Object.fromEntries(glatzProducts.map((p) => [p.id, p]));
+// Models without a product page keep their card and lead to the showroom.
+const publishedIds = new Set(routableProducts.map((p) => p.id));
+const publishedFirst = (models) => [...models].sort((a, b) => publishedIds.has(b) - publishedIds.has(a));
 
 const CATEGORIES = [
   { key: "sidemast", label: "Side-Mast Parasols", sub: "Garden parasols", img: catSidemastImg,
@@ -55,10 +60,11 @@ const STATUS_CONCEPT_GLATZ = () => {
   const { S } = useScrollAnimation();
   const [activeCat, setActiveCat] = useState("sidemast");
   const current = CATEGORIES.find((c) => c.key === activeCat);
-  const visibleModels = limitPageItems(current.models);
+  const visibleModels = limitPageItems(publishedFirst(current.models));
 
   return (
     <Layout>
+      <main>
       {/* HERO */}
       <section className="rd-page-hero">
         <img
@@ -120,17 +126,24 @@ const STATUS_CONCEPT_GLATZ = () => {
             {visibleModels.map((id) => {
               const p = byId[id];
               if (!p) return null;
+              const name = catalogueName(p.name);
               return (
                 <article key={id} className="rd-product-card" style={{ background: "#fff", borderRadius: 4, overflow: "hidden", border: "1px solid var(--sand-l)" }}>
                   <div className="glatz-model-media" style={{ display: "flex", alignItems: "center", justifyContent: "center", background: "#fff", position: "relative" }}>
                     {p.tag && <span className={`tag ${p.tag === "New" ? "tag-new" : "tag-popular"}`} style={{ position: "absolute", top: 12, left: 12 }}>{p.tag}</span>}
-                    <img className="glatz-model-image" src={p.img} alt={p.name} />
+                    <img className="glatz-model-image" src={p.img} alt={name} />
                   </div>
                   <div style={{ padding: "18px 20px 20px", borderTop: "1px solid var(--sand-l)" }}>
-                    <h3 className="ff" style={{ fontSize: 19, fontWeight: 400, marginBottom: 6 }}><LocalizedLink className="rd-card-link" data-no-translate to={`/product/${id}`}>{p.name}</LocalizedLink></h3>
+                    <h3 className="ff" style={{ fontSize: 19, fontWeight: 400, marginBottom: 6 }}>{publishedIds.has(id)
+                      ? <LocalizedLink className="rd-card-link" data-no-translate to={`/product/${id}`}>{name}</LocalizedLink>
+                      : <span data-no-translate>{name}</span>}</h3>
                     <p className="fs" style={{ fontSize: 12.5, color: "var(--sand-d)", lineHeight: 1.6, fontWeight: 300, marginBottom: 12 }}>{p.desc}</p>
                     <span className="fs" style={{ fontSize: 12, letterSpacing: 2.5, textTransform: "uppercase", color: "var(--gold)", display: "inline-flex", alignItems: "center", gap: 8 }}>
-                      Discover <span style={{ display: "inline-block", width: 18, height: 1, background: "var(--gold)" }} />
+                      {publishedIds.has(id) ? "Discover" : (
+                        <LocalizedLink className="rd-card-link" data-no-translate to={"/contact?enquiry=1&product=" + encodeURIComponent(name)}>
+                          {pt ? "Perguntar ao showroom" : "Ask the showroom"}
+                        </LocalizedLink>
+                      )} <span style={{ display: "inline-block", width: 18, height: 1, background: "var(--gold)" }} />
                     </span>
                   </div>
                 </article>
@@ -190,6 +203,7 @@ const STATUS_CONCEPT_GLATZ = () => {
           <LocalizedLink className="cb cd" to="/products?cat=shade">Browse all shade</LocalizedLink>
         </div>
       </section>
+      </main>
     </Layout>
   );
 };

@@ -1,3 +1,4 @@
+import { withDisplayOverride } from './displayOverrides'
 import { ptKitchenNames } from './kitchenNamesPt'
 import { approvedWhitePhoto, selectedCatalogueIds } from './approvedWhitePhotos'
 import { catalogueAliases } from './catalogueAliases'
@@ -106,7 +107,7 @@ const originalPanamaPhoto = '/product-images/catalogue-white/P07-original.jpg'
 export const selectedCatalogueProducts = [
   ...catalogProducts.filter(p => selectedCatalogueIds.has(p.id) && !discontinuedCatalogueProductIds.has(p.id) && !isRattanProduct(p)),
   {
-    id: 'panama-sun-lounger', name: 'Panama Sun Lounger', ptName: 'Espreguicadeira Panama',
+    id: 'panama-sun-lounger', name: 'Panama Sun Lounger', ptName: 'Espreguiçadeira Panama',
     category: 'sunlounger', collection: 'panama', collectionName: 'Panama',
     img: originalPanamaPhoto, images: [originalPanamaPhoto], fit: 'contain',
   },
@@ -137,7 +138,7 @@ export const routableProducts = [
   ...collectionOriginals,
   ...Object.keys(localColourPages).filter(id => !demoProducts.some(product => product.id === id) && !publishedCorrectionProducts.some(product => product.id === id)).map(getLocalColourProduct),
   ...selectedCatalogueProducts.filter(p => !publishedCorrectionProducts.some(item => item.id === p.id)),
-].filter(isCanonical).map(withPrimaryPhoto)
+].filter(isCanonical).map(withPrimaryPhoto).map(withDisplayOverride)
 
 // A spare castor and a tabletop close-up are archive references. Keep old links working.
 export const referenceOnlyIds = new Set(['local-product-72fcff5f1b7f', 'local-product-ab6eb75f4a18'])

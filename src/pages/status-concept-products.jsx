@@ -2,7 +2,7 @@ import StudioImage from '../components/StudioImage'
 import AmbientPhoto from "../components/AmbientPhoto";
 import { terraceScene } from "../data/terraceScenes";
 import { separateDining, isDiningSet } from "../data/diningPieces";
-import { FilmPlayer } from "../components/CollectionFilm";
+import { FilmPlayer, LoopingFilm } from "../components/CollectionFilm";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import PhotoViewer from "../components/PhotoViewer";
@@ -11,10 +11,11 @@ import CatalogueToolbar from "../components/CatalogueToolbar";
 import LocalizedLink from "../components/LocalizedLink";
 import NoImagePlaceholder from "../components/NoImagePlaceholder";
 import { terraceItem } from "../utils/terrace";
+import { tableChoice } from "../data/tableFinishes";
 import FavoriteButton from "../FavoriteButton";
 import { productSrcSet } from "../utils/imageVariants";
 import { productThumbnail } from "../utils/productThumbnail";
-import { kitchenCollectionHeroes, kitchenCollectionMeta } from "../data/kitchenProducts";
+import { kitchenCollectionMeta } from "../data/kitchenProducts";
 import { catalogProducts } from "../data/catalogProducts";
 import { publicSearchProducts as allProducts, routableProducts } from "../data/productCatalog";
 import { discontinuedCatalogueProductIds } from "../data/discontinuedCatalogueProducts";
@@ -26,9 +27,9 @@ import { noImageProducts } from "../data/productImageStatus";
 import { findProductCollectionMatch, searchProducts } from "../utils/productSearch";
 import { productCollectionLabel } from "../utils/productLabels";
 import { CATEGORY_ALIASES, PRODUCT_CATEGORIES, getProductFacets } from "../data/productTaxonomy";
-import { ptTaglines } from "../data/productCopyPt";
+import { ptTaglines, sicilyPartNames } from "../data/productCopyPt";
 import { getLangFromPath, withLang } from "../utils/language";
-import { kitchenHero } from "../data/kitchenHero";
+import { kitchenCollectionPhotos, kitchenHero } from "../data/kitchenHero";
 import furnitureSeriesImg from "../assets/images/enhanced/furniture-series-golf-hero.webp";
 import shadeHeroLifestyleImg from "../assets/images/enhanced/shade-glatz-realistic-hero.webp";
 import decorCategoryImg from "../assets/images/enhanced/category-decor-studio.webp";
@@ -120,9 +121,13 @@ export const filterKitchenProducts = (products, collection, subcategory) => prod
   && (!subcategory || matchesSubcategory(product, subcategory))
 ));
 
+// Sets shown in one photograph, whether or not their pieces also have their own cards.
+export const isSoldAsSet = (product) => isDiningSet(product)
+  || (getProductFacets(product).category === "dining" && getProductFacets(product).productType.includes("dining-set"));
+
 export const refineProductResults = (products, { category, collection, subcategory, type, builtIn = false }) => {
   if (category === "kitchen" && builtIn) return [];
-  const canonicalType = { bar: 'bar-stool', coffee: 'coffee-table', side: 'side-table', daybed: 'day-bed', lounger: 'sun-lounger', corner: 'modular' }[type] || type;
+  const canonicalType = { bar: 'bar-stool', coffee: 'coffee-table', side: 'side-table', daybed: 'day-bed', bed: 'day-bed', lounger: 'sun-lounger', corner: 'modular' }[type] || type;
   const knownType = ['sofa', 'modular', 'armchair', 'pouf', 'chair', 'table', 'bar-stool', 'bar-table', 'coffee-table', 'side-table', 'sun-lounger', 'day-bed'].includes(canonicalType);
   const candidates = category === "lounge" && type === "pouf" && !collection
     ? expandProductCollection(expandProductCollection(products, "sicily"), "bermuda")
@@ -151,12 +156,16 @@ const cataloguePhoto = product => isSicilySetCard(product)
 // The same product in a setting, shown when the pointer is on its white card.
 const ambientPhoto = product => terraceScene(product.id) || product.settingImage;
 
+const productCount = (count, pt) => `${count} ${pt ? (count === 1 ? "produto" : "produtos") : "products"}`;
+
 const SICILY_MODULES = [
-  { id: "sicily-corner-module", name: "Sicily Corner Module", part: "corner", img: sicilyCornerImg, productType: ["modular", "corner"] },
-  { id: "sicily-centre-module", name: "Sicily Centre Module", part: "centre", img: sicilyCentreImg, productType: ["modular", "centre"] },
-  { id: "sicily-ottoman", name: "Sicily Ottoman", part: "ottoman", img: sicilyOttomanImg, productType: ["ottoman", "pouf"] },
+  { id: "sicily-corner-module", part: "corner", img: sicilyCornerImg, productType: ["modular", "corner"] },
+  { id: "sicily-centre-module", part: "centre", img: sicilyCentreImg, productType: ["modular", "centre"] },
+  { id: "sicily-ottoman", part: "ottoman", img: sicilyOttomanImg, productType: ["ottoman", "pouf"] },
 ].map((piece) => ({
   ...piece,
+  name: sicilyPartNames[piece.part][0],
+  ptName: sicilyPartNames[piece.part][1],
   collection: "Sicily",
   collectionName: "Sicily",
   category: "lounge",
@@ -323,10 +332,11 @@ const PRODUCTS_PAGE = () => {
     ["table", "Tables", "Mesas"], ["bar", "Bar chairs", "Cadeiras altas"],
     ["bar-table", "Bar tables", "Mesas altas"], ["sets", "Dining sets", "Conjuntos"],
   ];
+  const titleOf = item => (pt && item.ptName) || item.name;
   const filteredProducts = (() => {
     if (!activeCategory && !hasSearch) return [];
     const candidates = expandProductCollection(hasSearch ? searchCountProducts : allProducts, activeCategory === "lounge" ? (collectionParam || familyParam) : "");
-    const pool = dining ? (typeParam === "sets" ? candidates.filter(isDiningSet) : separateDining(candidates)) : candidates;
+    const pool = dining ? (typeParam === "sets" ? candidates.filter(isSoldAsSet) : separateDining(candidates)) : candidates;
     const base = refineProductResults(pool, {
       category: activeCategory, collection: isKitchenCategory ? activeKitchenCollection : (collectionParam || familyParam),
       subcategory: activeSubcategory, type: dining && typeParam === "sets" ? "" : typeParam, builtIn: isBuiltInKitchen,
@@ -337,7 +347,7 @@ const PRODUCTS_PAGE = () => {
       const ai = productHasImage(a) ? 0 : 1;
       const bi = productHasImage(b) ? 0 : 1;
       if (ai !== bi) return ai - bi;
-      if (sortBy === "name") return a.name.localeCompare(b.name);
+      if (sortBy === "name") return titleOf(a).localeCompare(titleOf(b), pt ? "pt" : "en", { numeric: true });
       if (hasSearch) return 0;
       if (dining) {
         const order = ["chair", "table", "bar-stool", "bar-table"];
@@ -350,11 +360,10 @@ const PRODUCTS_PAGE = () => {
   const previews = previewId ? displayedProducts.filter(productHasImage) : [];
   const previewIndex = previews.findIndex(item => item.id === previewId);
   const preview = previews[previewIndex];
-  const titleOf = item => (pt && item.ptName) || item.name;
   const illustrated = item => Boolean(item.parentId && !item.originalPhotos);
   const cardLabel = item => {
     if (illustrated(item)) return pt ? "Imagem IA" : "AI view";
-    if (isDiningSet(item)) return pt ? "Conjunto" : "Set";
+    if (isSoldAsSet(item)) return pt ? "Conjunto" : "Set";
     if (item.publishedCorrection) return pt ? "Ilustração" : "Illustration";
     return hasSearch || isKitchenCategory || item.supplier ? productBrandLabel(item) : "";
   };
@@ -365,15 +374,30 @@ const PRODUCTS_PAGE = () => {
   })).filter((category) => category.count > 0);
 
   const productRoute = (product) => product.route || `/product/${product.id || slug(product.name)}`;
-  const favPayload = (product) => product.parentId
-    ? terraceItem({ product: { id: product.parentId }, part: product.part, image: product.img, name: pt ? product.ptName : product.name })
-    : product.finishes || product.photographedFrame || product.photographedFabric
+  // The heart saves what the product page shows first, so both know it is saved.
+  const favPayload = (product) => {
+    const table = tableChoice(product.parentId || product.id, new URLSearchParams(product.part && { part: product.part }));
+    const size = table?.size || product.sizeOptions?.[0];
+    const configuration = table && ['Ceramic top · ' + table.top.name, 'Tampo cerâmico · ' + table.top.pt];
+    if (product.parentId) return terraceItem({
+      product: { id: product.parentId }, part: product.part, image: product.img, name: pt ? product.ptName : product.name,
+      configuration, top: table?.top.code, frame: table?.frame.name, size,
+    });
+    // A Sicily module opens the set's page on its own photograph.
+    const sicilyView = SICILY_MODULES.findIndex(piece => piece.id === product.id);
+    if (sicilyView >= 0) return terraceItem({
+      product: { id: "sicily-modular-set" }, part: product.part, view: sicilyView, image: product.img, name: titleOf(product),
+    });
+    return product.finishes || product.photographedFrame || product.photographedFabric || table || size
     ? terraceItem({
         product, name: (pt && product.ptName) || product.name, image: cataloguePhoto(product),
-        finish: product.finishes?.[0]?.key, configuration: product.finishes?.[0]?.captions,
-        frame: product.photographedFrame, colour: product.photographedFabric && { name: product.photographedFabric },
+        finish: product.finishes?.[0]?.key, configuration: product.finishes?.[0]?.captions || configuration,
+        top: table?.top.code, size,
+        frame: table?.frame.name || product.photographedFrame, colour: product.photographedFabric && { name: product.photographedFabric },
       })
-    : ({ sku: product.sku, id: product.id || slug(product.name), name: product.name, collection: product.collectionName || product.collection, img: cataloguePhoto(product), category: product.category, route: productRoute(product) });
+    : ({ sku: product.sku, id: product.id || slug(product.name), name: titleOf(product), collection: product.collectionName || product.collection, img: cataloguePhoto(product), category: product.category, route: productRoute(product) });
+  };
+  const earlierId = product => product.parentId ? terraceItem({ product: { id: product.parentId }, part: product.part }).id : product.id;
   const goTo = (path, state) => navigate(withLang(path, currentLang), state ? { state } : undefined);
   const updateProductQuery = (changes) => {
     const params = new URLSearchParams(searchParams);
@@ -519,9 +543,7 @@ const PRODUCTS_PAGE = () => {
               {collectionHeroVideo && !prefersReducedMotion && ["antigua", "oxford"].includes(collectionParam) ? (
                 <FilmPlayer key={collectionHeroVideo} file={collectionHeroVideo} label={collectionParam === "antigua" ? "Antigua" : "Oxford"} />
               ) : collectionHeroVideo && !prefersReducedMotion ? (
-                <video key={collectionHeroVideo} autoPlay loop muted playsInline preload="metadata" poster={collectionHeroPoster} aria-hidden="true">
-                  <source src={`/videos/${collectionHeroVideo}.mp4`} type="video/mp4" />
-                </video>
+                <LoopingFilm key={collectionHeroVideo} file={collectionHeroVideo} poster={collectionHeroPoster} pt={pt} />
               ) : (
                 <StudioImage src={collectionHeroPoster} srcSet={productSrcSet(collectionHeroPoster)} sizes="100vw" alt="" decoding="async" fetchPriority="high" style={{ objectFit: collectionParam === "sicily" || ["antigua", "oxford"].includes(collectionParam) ? "contain" : undefined, objectPosition: selectedCategory.bannerPosition || "center" }} />
               )}
@@ -583,19 +605,17 @@ const PRODUCTS_PAGE = () => {
               )}
 
               {!hasSearch && isKitchenCategory && (
-                <div className="rd-kitchen-tabs" role="tablist" aria-label="Kitchen types">
+                <div className="rd-kitchen-tabs" role="group" aria-label={pt ? "Tipos de cozinha" : "Kitchen types"}>
                   <button
                     type="button"
-                    role="tab"
                     className={!isBuiltInKitchen ? "active" : ""}
-                    aria-selected={!isBuiltInKitchen}
+                    aria-pressed={!isBuiltInKitchen}
                     onClick={() => updateProductQuery({ cat: "kitchen", mode: null, collection: null, subcat: null, type: null })}
                   >Modular Kitchens</button>
                   <button
                     type="button"
-                    role="tab"
                     className={isBuiltInKitchen ? "active" : ""}
-                    aria-selected={isBuiltInKitchen}
+                    aria-pressed={isBuiltInKitchen}
                     onClick={() => updateProductQuery({ cat: "kitchen", mode: "built-in", collection: null, subcat: null, type: null })}
                   >Built-in Kitchens</button>
                 </div>
@@ -606,7 +626,7 @@ const PRODUCTS_PAGE = () => {
                   {kitchenCollections.map(({ key, label, count }) => (
                     <LocalizedLink key={key} to={"/products?cat=kitchen&collection=" + key}
                       aria-current={key === activeKitchenCollection ? "page" : undefined}>
-                      <img src={kitchenCollectionHeroes[key]} alt="" />
+                      <img {...kitchenCollectionPhotos[key]} sizes="33vw" loading="lazy" alt="" />
                       <span>{label}</span>
                       <small>{count} {pt ? "módulos" : "modules"}</small>
                     </LocalizedLink>
@@ -635,7 +655,7 @@ const PRODUCTS_PAGE = () => {
 
 
               {hasSearch && collectionSearchMatch && (
-                <section className="rd-collection-choice search-collection-choice" aria-label="Matching collection">
+                <section className="rd-collection-choice search-collection-choice" aria-label={pt ? "Conjunto encontrado" : "Matching collection"}>
                   <button
                     type="button"
                     className="rd-collection-choice-card"
@@ -645,7 +665,7 @@ const PRODUCTS_PAGE = () => {
                     <div>
                       <span className="rd-kicker fs">Collection</span>
                       <h3 className="ff">{collectionSearchMatch.name}</h3>
-                      <p className="fs">{collectionSearchMatch.count} products · Open collection</p>
+                      <p className="fs" data-no-translate>{productCount(collectionSearchMatch.count, pt)} · {pt ? "Abrir conjunto" : "Open collection"}</p>
                     </div>
                   </button>
                 </section>
@@ -689,6 +709,7 @@ const PRODUCTS_PAGE = () => {
                       <div className="rd-product-media">
                         <FavoriteButton
                           product={favPayload(product)}
+                          earlierId={earlierId(product)}
                           size={16}
                           style={{ position: "absolute", top: 12, right: 12 }}
                         />
@@ -720,12 +741,13 @@ const PRODUCTS_PAGE = () => {
                         ? <StudioImage src={cataloguePhoto(product)} srcSet={productSrcSet(cataloguePhoto(product))} whiteCanvas={isSicilySetCard(product)} sizes="(max-width: 760px) calc(100vw - 48px), 220px" alt={(pt && product.ptName) || product.name} loading="lazy" decoding="async" />
                         : <NoImagePlaceholder list />}
                       <div>
-                        <span className="rd-kicker fs">{product.parentId && !product.originalPhotos ? (pt ? "Imagem IA" : "AI view") : isDiningSet(product) ? (pt ? "Conjunto" : "Set") : productBrandLabel(product)}</span>
+                        <span className="rd-kicker fs">{product.parentId && !product.originalPhotos ? (pt ? "Imagem IA" : "AI view") : isSoldAsSet(product) ? (pt ? "Conjunto" : "Set") : productBrandLabel(product)}</span>
                         <h3 className="ff"><LocalizedLink className="rd-card-link" data-no-translate to={productRoute(product)} state={{ product }}>{pt && product.ptName ? product.ptName : product.name}</LocalizedLink></h3>
                         {product.desc && <p className="rd-lede fs">{(pt && ptTaglines[product.id]) || product.copy?.[pt ? 1 : 0] || product.desc}</p>}
                       </div>
                       <FavoriteButton
                         product={favPayload(product)}
+                        earlierId={earlierId(product)}
                         size={16}
                         style={{ position: "relative" }}
                       />
@@ -743,7 +765,7 @@ const PRODUCTS_PAGE = () => {
                 {titleOf(preview)}
               </div>
               <div className="viewer-actions">
-                <FavoriteButton product={favPayload(preview)} size={18} />
+                <FavoriteButton product={favPayload(preview)} earlierId={earlierId(preview)} size={18} />
                 <LocalizedLink className="viewer-link" to={productRoute(preview)} state={{ product: preview }}>
                   {pt ? "Ver produto" : "View product"} <span aria-hidden="true">→</span>
                 </LocalizedLink>

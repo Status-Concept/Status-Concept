@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest'
 import { PRODUCT_MENU } from './productMenu'
 import { publicSearchProducts } from './productCatalog'
-import { isDiningSet, separateDining } from './diningPieces'
-import { refineProductResults } from '../pages/status-concept-products'
+import { separateDining } from './diningPieces'
+import { isSoldAsSet, refineProductResults } from '../pages/status-concept-products'
 
 // These answer with a "contact the showroom" message on purpose.
 const showroomOnly = new Set(['/products?cat=kitchen&mode=built-in', '/products?cat=decor', '/products?cat=statues'])
@@ -12,7 +12,7 @@ function count(to) {
   const category = query.get('cat')
   const type = query.get('type') || ''
   const pool = category !== 'dining' ? publicSearchProducts
-    : type === 'sets' ? publicSearchProducts.filter(isDiningSet) : separateDining(publicSearchProducts)
+    : type === 'sets' ? publicSearchProducts.filter(isSoldAsSet) : separateDining(publicSearchProducts)
   return refineProductResults(pool, {
     category, collection: '', subcategory: query.get('subcat') || '',
     type: type === 'sets' ? '' : type, builtIn: query.get('mode') === 'built-in',

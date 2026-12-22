@@ -3,7 +3,7 @@ import StudioImage from '../components/StudioImage'
 import TableFinishes from '../components/TableFinishes'
 import { tableChoice, aluminium } from '../data/tableFinishes'
 import { lisbonDining, lisbonRopes } from '../data/lisbonDining'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import Layout from '../components/Layout'
 import LocalizedLink from '../components/LocalizedLink'
@@ -99,6 +99,8 @@ export default function FabricLibrary() {
   const [params, setParams] = useSearchParams()
   const [comparing, setComparing] = useState(false)
   const [query, setQuery] = useState('')
+  const sortedPieces = useMemo(() => [...pieces].sort((a, b) =>
+    pieceName(a, pt).localeCompare(pieceName(b, pt), pt ? 'pt' : 'en', { numeric: true })), [pt])
   const tab = params.get('material')
   const material = Object.hasOwn(finishLibrary, tab) ? tab :
     params.has('frame') && !params.has('sample') ? 'base' : 'fabric'
@@ -209,7 +211,7 @@ export default function FabricLibrary() {
             <label>{pt ? 'Peça ou projeto' : 'Piece or project'}
               <select value={choices.piece || ''} onChange={e => change({...choices, piece: e.target.value})}>
                 <option value="">{pt ? 'Projeto totalmente à medida' : 'Fully bespoke design'}</option>
-                {pieces.map(piece => <option key={piece.id} value={piece.id}>{pieceName(piece, pt)}</option>)}
+                {sortedPieces.map(piece => <option key={piece.id} value={piece.id}>{pieceName(piece, pt)}</option>)}
               </select>
             </label>
             <div aria-live="polite">

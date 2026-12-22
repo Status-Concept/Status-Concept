@@ -1,6 +1,9 @@
 // Keep catalogue IDs, routes and source records intact. Only trim import artefacts in display names.
+// A name that is only an identifier or a camera file has nothing to say: it becomes an empty text.
 export function catalogueName(value) {
-  return value?.replace(/\s+[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i, '')
+  return value?.replace(/(?:^|\s+)[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}(?:-m)?$/i, '')
+    .replace(/^(?:dsc|img|_?mg)[\s_-]*\d+[a-z]?$/i, '')
+    .replace(/\(R\)/g, '®')
     .replace(/\s+img-\d{8}-wa\d+$/i, '')
     .replace(/\bArmchiar\b/gi, 'Armchair')
     .replace(/\bBarchair\b/gi, 'Bar chair')

@@ -57,6 +57,32 @@ describe('contact form without a backend', () => {
     for (const text of ['Test Visitor', 'visitor@example.com', 'A sofa for my terrace']) expect(writeText.mock.calls[0][0]).toContain(text)
   })
 
+  const long = Array(40).fill('2 × Módulo de cozinha em teca').join('\n')
+
+  it('copies a long enquiry whole and says that it must be pasted', async () => {
+    writeText.mockResolvedValue()
+    const form = await openForm()
+    fill(form, long)
+    fireEvent.submit(form)
+    expect(await screen.findByText(/too long to open already written/)).toBeTruthy()
+    expect(screen.getByText('Enquiry copied. Paste it into your email or message.')).toBeTruthy()
+    expect(writeText.mock.calls[0][0]).toContain(long)
+    const whatsapp = within(form).getByRole('link', { name: 'WhatsApp' })
+    expect(whatsapp.href.length).toBeLessThan(1900)
+    fireEvent.click(whatsapp)
+    expect(writeText).toHaveBeenCalledTimes(2)
+  })
+
+  it('shows the whole long enquiry when it cannot be copied', async () => {
+    writeText.mockRejectedValue(new Error('denied'))
+    const form = await openForm('/pt/contact')
+    fill(form, long)
+    fireEvent.submit(form)
+    expect(await screen.findByText(/demasiado longo para abrir já escrito/)).toBeTruthy()
+    expect(screen.getByText('Não foi possível copiar. Selecione e copie o texto abaixo.')).toBeTruthy()
+    expect(form.querySelector('.contact-prepared pre').textContent).toContain(long)
+  })
+
   it('leaves the text on the page when it cannot be copied', async () => {
     writeText.mockRejectedValue(new Error('denied'))
     const form = await openForm()

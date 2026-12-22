@@ -94,7 +94,7 @@ it('preserves the selected fabric and frame if the setting fails in Portuguese',
   expect(frame.getAttribute('aria-pressed')).toBe('true')
   expect(screen.getByText(/fotografia de ambiente está indisponível/)).toBeTruthy()
   expect(screen.queryByRole('button', { name: 'Ver imagem 2' })).toBeNull()
-  expect(new URL(document.querySelector('a[href*="enquiry=1"]').href).searchParams.get('product')).toContain('Tecido Sooty 3758 · Estrutura a confirmar · White')
+  expect(new URL(document.querySelector('a[href*="enquiry=1"]').href).searchParams.get('product')).toContain('Tecido Sooty 3758 · Estrutura a confirmar · Branco')
 })
 
 it('ignores a failed hidden variant and keeps the selected module in the lightbox', async () => {

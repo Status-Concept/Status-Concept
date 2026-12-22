@@ -35,6 +35,7 @@ const ABOUT_PAGE = () => {
 
   return (
     <Layout>
+      <main>
       <section className="statvs-showrooms statvs-frame" aria-labelledby="statvs-showrooms-title" data-no-translate>
         <div className="statvs-section-heading">
           <div>
@@ -133,8 +134,7 @@ const ABOUT_PAGE = () => {
         </div>
       </section>
       </details>
-
-
+      </main>
     </Layout>
   );
 };

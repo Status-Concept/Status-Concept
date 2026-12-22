@@ -2,6 +2,7 @@ import { isWithdrawnSet } from './data/productExclusions';
 import { createContext, useCallback, useContext, useRef, useState, useEffect } from "react";
 import { useAuth } from "./context/AuthContext";
 import { getSupabase } from "./lib/supabase";
+import { canonicalSavedId } from "./data/savedViews";
 import { readJsonPreference, removePreference, savePreference } from "./utils/browserStorage";
 
 const FavoritesContext = createContext();
@@ -17,9 +18,23 @@ function favoriteId(product) {
   return product?.id || product?.product_id;
 }
 
+// Lists saved earlier may hold one piece twice, from two angles.
+function readFavorites(fallback = []) {
+  const byId = new Map();
+  for (const item of readStorage(STORAGE_KEY, fallback).filter(Boolean)) {
+    const oldId = favoriteId(item);
+    const id = canonicalSavedId(oldId);
+    const kept = byId.get(id);
+    const quantity = Math.max(kept?.quantity || 1, item.quantity || 1);
+    if (kept) byId.set(id, quantity > (kept.quantity || 1) ? { ...kept, quantity } : kept);
+    else byId.set(id, id === oldId ? item : { ...item, id, route: id.startsWith("/") ? id : `/product/${id}` });
+  }
+  return [...byId.values()];
+}
+
 export function FavoritesProvider({ children }) {
   const { user, loading: authLoading } = useAuth();
-  const [favorites, setFavorites] = useState(() => readStorage(STORAGE_KEY, []));
+  const [favorites, setFavorites] = useState(() => readFavorites());
   const [favoriteDetails, setFavoriteDetails] = useState(() => readStorage(DETAILS_KEY, {}));
   const [loading, setLoading] = useState(false);
   // Tracks the previous auth state so we can distinguish a real logout (value
@@ -55,6 +70,24 @@ export function FavoritesProvider({ children }) {
     if (loggingOutRef.current) return;
     savePreference(DETAILS_KEY, JSON.stringify(favoriteDetails));
   }, [favoriteDetails]);
+
+  // Another tab changed the list. Signed-in lists live in the database instead.
+  useEffect(() => {
+    if (user) return;
+    const update = ({ key }) => {
+      if (key === STORAGE_KEY || key === null) setFavorites(readFavorites());
+      if (key === DETAILS_KEY || key === null) setFavoriteDetails(readStorage(DETAILS_KEY, {}));
+    };
+    window.addEventListener("storage", update);
+    return () => window.removeEventListener("storage", update);
+  }, [user]);
+
+  // Guests change the stored list, never an old copy that would erase what
+  // another tab saved in the meantime.
+  const latest = (key, prev) => {
+    if (user) return prev;
+    return key === STORAGE_KEY ? readFavorites(prev) : readStorage(key, prev);
+  };
 
   const loadSupabaseFavorites = useCallback(async () => {
     if (!user) return;
@@ -96,7 +129,7 @@ export function FavoritesProvider({ children }) {
   useEffect(() => {
     if (authLoading) return;
     if (user) loadSupabaseFavorites();
-    else setFavorites(readStorage(STORAGE_KEY, []));
+    else setFavorites(readFavorites());
   }, [authLoading, loadSupabaseFavorites, user]);
 
   const isFavorite = (id) => favorites.some((f) => favoriteId(f) === id);
@@ -105,7 +138,7 @@ export function FavoritesProvider({ children }) {
     const id = favoriteId(product);
     if (!id) return;
 
-    setFavoriteDetails((prev) => ({ ...prev, [id]: { ...product, id } }));
+    setFavoriteDetails((prev) => ({ ...latest(DETAILS_KEY, prev), [id]: { ...product, id } }));
 
     const supabase = user ? await getSupabase() : null;
     if (user && supabase) {
@@ -123,15 +156,16 @@ export function FavoritesProvider({ children }) {
     }
 
     setFavorites((prev) => {
-      if (prev.some((f) => favoriteId(f) === id)) {
-        return prev.filter((f) => favoriteId(f) !== id);
-      }
-      return [...prev, { ...product, id, addedAt: Date.now() }];
+      const current = latest(STORAGE_KEY, prev);
+      const others = current.filter((f) => favoriteId(f) !== id);
+      // The visitor acts on what this tab shows.
+      if (prev.some((f) => favoriteId(f) === id)) return others;
+      return others.length < current.length ? current : [...current, { ...product, id, addedAt: Date.now() }];
     });
   };
 
   const removeFavorite = async (id) => {
-    setFavorites((prev) => prev.filter((f) => favoriteId(f) !== id));
+    setFavorites((prev) => latest(STORAGE_KEY, prev).filter((f) => favoriteId(f) !== id));
     if (!user) return;
     const supabase = await getSupabase();
     if (supabase) {
@@ -142,8 +176,8 @@ export function FavoritesProvider({ children }) {
   const setQuantity = (id, quantity) => {
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) return;
     const update = item => ({ ...item, quantity });
-    setFavorites(prev => prev.map(item => favoriteId(item) === id ? update(item) : item));
-    setFavoriteDetails(prev => ({ ...prev, [id]: update(prev[id]) }));
+    setFavorites(prev => latest(STORAGE_KEY, prev).map(item => favoriteId(item) === id ? update(item) : item));
+    setFavoriteDetails(prev => { const details = latest(DETAILS_KEY, prev); return { ...details, [id]: update(details[id]) } });
   };
 
   const clearFavorites = async () => {

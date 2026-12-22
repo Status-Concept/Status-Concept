@@ -3,6 +3,7 @@
 // specification values are keyed by their exact English text. Brand, model names,
 // codes and measurements stay as supplied.
 export const ptTaglines = {
+  "snooze-emu": "Uma cadeira baixa de exterior com encosto reclinado, assento em tecido de malha aberta, braços finos e pernas cruzadas, mostrada em várias cores.",
   "6-burner-black-stainless-steel-gas-barbecue": "O barbecue Draco Grills Nero de 6 queimadores em aço inoxidável preto é uma adição luxuosa a qualquer espaço exterior, aliando um design elegante a um desempenho de alto nível. Fabricado em aço inoxidável preto de alta qualidade, de grau 304, este barbecue não só tem um aspeto deslumbrante como foi construído para resistir aos elementos.",
   "4-burner-black-stainless-steel-gas-barbecue": "O barbecue Draco Grills Nero de 4 queimadores em aço inoxidável preto é o expoente do luxo e do design moderno, o que faz dele uma peça central deslumbrante para qualquer espaço exterior. No coração do barbecue Nero estão grelhas de cozedura robustas em aço inoxidável, que asseguram uma retenção de calor superior e uma cozedura uniforme.",
   "black-stainless-steel-double-fridge-cabinet-with-granite-top": "O módulo Draco Grills Nero com frigorífico duplo de bebidas é uma adição elegante e prática ao seu jardim, concebida para melhorar a sua experiência de cozinha ao ar livre, sobretudo quando combinada com o barbecue Luxury. Fabricado em aço inoxidável 304 de alta qualidade, por dentro e por fora, este módulo apresenta uma estética depurada e moderna com acabamento em aço inoxidável preto, conferindo um toque sofisticado a qualquer cozinha exterior.",
@@ -55,9 +56,9 @@ export const ptTaglines = {
   "teak-modular-outdoor-kitchen-single-door-cabinet-with-ceramic-top": "O armário de uma porta Draco Grills Teak é uma adição elegante e funcional ao seu espaço de convívio exterior. Concebido para complementar a cozinha exterior Draco Grills em teca recuperada, este armário alia sentido prático e elegância, o que faz dele uma solução ideal para quem pretende valorizar o seu jardim com uma arrumação simples mas sofisticada.",
   "glatz-alu-smart": "O chapéu de sol pequeno e flexível. Este chapéu de sol prova que o ajuste perfeito depende da capacidade de adaptação ao que o rodeia. O Alu-Smart faz, sem dúvida, jus ao nome. Adapta-se na perfeição a varandas estreitas ou de ângulos irregulares; a cobertura do chapéu de sol abre e fecha sem esforço graças à corrediça ergonómica e esguia. O seu design, com uma orla de tecido elegantemente curva, complementa tanto edifícios antigos como modernos e tem um toque harmonioso. A estrutura estável em alumínio anodizado tem um acabamento mate discreto e harmoniza-se suavemente com a envolvente. O Alu-Smart é também ideal para terraços e como complemento de todos os chapéus de sol gigantes da Glatz. ALU-SMART, Int. Patents reg. Int. Design reg.",
   "glatz-alu-twist": "O chapéu de sol inteligente e prático para o dia a dia. Forma e função em perfeita harmonia – o Alu-Twist é uma combinação hábil de estética e comodidade. A cobertura do chapéu de sol abre-se facilmente rodando a manivela e inclina-se com o mecanismo basculante de regulação contínua. Para garantir que desfruta do seu chapéu de sol vezes sem conta, utilizamos apenas os melhores materiais. A estrutura e as varetas são em alumínio anodizado natural. Este chapéu de sol de mastro central é perfeito para espaços exteriores de ângulos irregulares, para a sua varanda ou como complemento de um chapéu de sol gigante Glatz. Onde quer que o coloque, estão garantidos sombra suficiente e um toque de modernidade intemporal. ALU-TWIST, Int. Design reg.",
-  "glatz-castello-pro": "A solução versátil para cafés e restaurantes. O chapéu de sol gigante Castello Pro é ideal para as zonas exteriores de restaurantes, para parques e parques infantis. Elegância simples e elevada estabilidade ao vento, até 100km/h. Utilização rápida e fácil. Personalizável, incluindo execuções por medida. Extras opcionais, como um sistema de iluminação LED integrado e aquecedor. Quer se trate de dimensões especiais da cobertura, de ajustes na estrutura ou de um sistema opcional de iluminação LED e aquecedor – o Castello Pro pode ser personalizado como desejar. A elevada estabilidade ao vento, os materiais resistentes à corrosão, a facilidade de utilização graças ao princípio de abertura mais simples possível e as opções de personalização fazem do Castello Pro o aliado da restauração no que toca à proteção solar. CASTELLO(R) Pro, Int. Design reg.",
-  "glatz-palazzo-noblesse": "O chapéu de sol gigante para os ambiciosos. Com 450 a 700 centímetros, protege sem esforço do sol e da chuva e – apesar do seu enorme tamanho – abre-se com apenas 7 a 17 voltas de manivela. O princípio patenteado de abertura em sentidos opostos torna a sua utilização rápida e fácil. É resistente ao vento e está disponível em 16 variantes de série com muitos extras opcionais, ou em execução por medida. Típico Palazzo Noblesse. Materiais de qualidade superior, fabrico de alta qualidade e design elegante. A cobertura plana abre-se num piscar de olhos, e o mastro em alumínio, com o seu tubo de suporte interno, cria um espaço seguro sob o Palazzo Noblesse. A genuína qualidade suíça e extras opcionais como aquecimento e iluminação mostram por que razão este chapéu de sol se encontra em todos os grandes terraços onde as pessoas gostam de conviver. PALAZZO(R) Noblesse, Int. Patents reg. Int. Design reg.",
-  "glatz-sombrano-s-plus": "O chapéu de sol topo de gama. Basta uma volta de manivela para desfrutar de uma proteção solar a 360 graus, elegante e com classe. O Sombrano S+ é o primeiro chapéu de sol de mastro lateral que, como que por magia, se abre de forma síncrona e pode também ser colocado na horizontal. Isto representa a facilidade de utilização levada à perfeição e a máxima proteção solar, aliadas a uma elegância intemporal, sem qualquer sensação de limitação. Incida a luz do sol onde incidir – com o nosso campeão de vendas, tem sempre um lugar relaxante à sombra. O robusto mastro lateral garante que se pode movimentar livremente à sombra. A cobertura de alta qualidade assegura 100% de proteção solar e pode ser inclinada por fases até 54 graus com a haste de inclinação. E, graças à base rotativa acionada por pedal, é também muito fácil rodá-lo 360 graus sobre o seu próprio eixo. A proteção solar a toda a volta nunca foi tão fácil. SOMBRANO(R) S+, Int. Patents reg. Int. Design reg.",
+  "glatz-castello-pro": "A solução versátil para cafés e restaurantes. O chapéu de sol gigante Castello Pro é ideal para as zonas exteriores de restaurantes, para parques e parques infantis. Elegância simples e elevada estabilidade ao vento, até 100km/h. Utilização rápida e fácil. Personalizável, incluindo execuções por medida. Extras opcionais, como um sistema de iluminação LED integrado e aquecedor. Quer se trate de dimensões especiais da cobertura, de ajustes na estrutura ou de um sistema opcional de iluminação LED e aquecedor – o Castello Pro pode ser personalizado como desejar. A elevada estabilidade ao vento, os materiais resistentes à corrosão, a facilidade de utilização graças ao princípio de abertura mais simples possível e as opções de personalização fazem do Castello Pro o aliado da restauração no que toca à proteção solar. CASTELLO® Pro, Int. Design reg.",
+  "glatz-palazzo-noblesse": "O chapéu de sol gigante para os ambiciosos. Com 450 a 700 centímetros, protege sem esforço do sol e da chuva e – apesar do seu enorme tamanho – abre-se com apenas 7 a 17 voltas de manivela. O princípio patenteado de abertura em sentidos opostos torna a sua utilização rápida e fácil. É resistente ao vento e está disponível em 16 variantes de série com muitos extras opcionais, ou em execução por medida. Típico Palazzo Noblesse. Materiais de qualidade superior, fabrico de alta qualidade e design elegante. A cobertura plana abre-se num piscar de olhos, e o mastro em alumínio, com o seu tubo de suporte interno, cria um espaço seguro sob o Palazzo Noblesse. A genuína qualidade suíça e extras opcionais como aquecimento e iluminação mostram por que razão este chapéu de sol se encontra em todos os grandes terraços onde as pessoas gostam de conviver. PALAZZO® Noblesse, Int. Patents reg. Int. Design reg.",
+  "glatz-sombrano-s-plus": "O chapéu de sol topo de gama. Basta uma volta de manivela para desfrutar de uma proteção solar a 360 graus, elegante e com classe. O Sombrano S+ é o primeiro chapéu de sol de mastro lateral que, como que por magia, se abre de forma síncrona e pode também ser colocado na horizontal. Isto representa a facilidade de utilização levada à perfeição e a máxima proteção solar, aliadas a uma elegância intemporal, sem qualquer sensação de limitação. Incida a luz do sol onde incidir – com o nosso campeão de vendas, tem sempre um lugar relaxante à sombra. O robusto mastro lateral garante que se pode movimentar livremente à sombra. A cobertura de alta qualidade assegura 100% de proteção solar e pode ser inclinada por fases até 54 graus com a haste de inclinação. E, graças à base rotativa acionada por pedal, é também muito fácil rodá-lo 360 graus sobre o seu próprio eixo. A proteção solar a toda a volta nunca foi tão fácil. SOMBRANO® S+, Int. Patents reg. Int. Design reg.",
 }
 
 export const ptSpecValues = {
@@ -78,7 +79,33 @@ export const ptSpecValues = {
   "Fridge Unit Dimensions: 90cm (H) x 96cm (W) x 70cm (D)": "Dimensões da unidade frigorífica: 90cm (A) x 96cm (L) x 70cm (P)",
   "Sink Cabinet Dimensions: 90cm (H) x 83cm (W) x 70cm (D)": "Dimensões do armário lava-loiça: 90cm (A) x 83cm (L) x 70cm (P)",
   "Unit Dimensions: 90cm (H) x 96cm (W) x 70cm (D)": "Dimensões da unidade: 90cm (A) x 96cm (L) x 70cm (P)",
+  "Total Work-Surface Area: 70cm (D) x 83cm (W) - 0.581SqM": "Área total da superfície de trabalho: 70cm (P) x 83cm (L) - 0.581 m²",
+  "Total Work-Surface Area: (D)70cm x (W)83cm (0.581SqM)": "Área total da superfície de trabalho: 70cm (P) x 83cm (L) (0.581 m²)",
+  "Total Work-Surface Area: 70cm (D) x 49cm (W) - 0.343SqM": "Área total da superfície de trabalho: 70cm (P) x 49cm (L) - 0.343 m²",
+  "Total Work-Surface Area: 75cm (D) x 75cm (W) - 0.5625SqM": "Área total da superfície de trabalho: 75cm (P) x 75cm (L) - 0.5625 m²",
+  "110cm (W) x 54cm (H) x 57.5cm (D - exc. hood and controls which protrude) and 68cm (D - when hood is open)": "110cm (L) x 54cm (A) x 57.5cm (P, sem a tampa e os comandos, que ficam salientes) e 68cm (P, com a tampa aberta)",
+  "54cm (H) x 110cm (W) x 57.5cm (D - exc. hood and controls which protrude) and 68cm (D - when hood is open)": "54cm (A) x 110cm (L) x 57.5cm (P, sem a tampa e os comandos, que ficam salientes) e 68cm (P, com a tampa aberta)",
+  "63cm (W) x 94.7cm (H) x 63cm (D) (back of unit to front of worktop)": "63cm (L) x 94.7cm (A) x 63cm (P) (da traseira do móvel à frente do tampo)",
   "Available on request": "Disponível a pedido",
+  "Through the showroom team": "Através da equipa do showroom",
+  "Dining": "Refeições",
+  "Sun Loungers": "Espreguiçadeiras",
+  "Sun Loungers & Day Beds": "Espreguiçadeiras e daybeds",
+  "Shade": "Sombra",
+  "Coffee & Side Tables": "Mesas de centro e de apoio",
+  "Modular Sofa Set": "Conjunto de sofá modular",
+  "Premium Aluminium": "Alumínio premium",
+  "Interpon Powder Coated": "Lacado a pó Interpon",
+  "Sunbrella Acrylic Fabric": "Tecido acrílico Sunbrella",
+  "Quick-dry Foam Core": "Interior em espuma de secagem rápida",
+  "Outdoor Lounge": "Lounge de exterior",
+  "Corner Module": "Módulo de canto",
+  "Centre Module": "Módulo central",
+  "Ottoman": "Pufe",
+  "Sunbrella fabric": "Tecido Sunbrella",
+  "Interpon powder coated aluminium": "Alumínio lacado a pó Interpon",
+  "Quick-dry foam cushions": "Almofadas em espuma de secagem rápida",
+  "Weather resistant outdoor construction": "Construção resistente às condições exteriores",
   "See product specification": "Ver especificações do produto",
   "Black reclaimed teak and ceramic top": "Teca recuperada preta e tampo em cerâmica",
   "Crank drive for opening and closing. Tilt to 32 degrees using a rotary handle": "Acionamento por manivela para abrir e fechar. Inclinação até 32 graus através de um punho rotativo",
@@ -100,3 +127,10 @@ export const ptSpecValues = {
   "Reclaimed teak and dark stone ceramic worktop": "Teca recuperada e bancada em cerâmica cor de pedra escura",
   "mod": "Módulo",
 }
+
+// The modules of the Sicily set, in English and Portuguese.
+export const sicilyPartNames = {
+  corner: ["Sicily Corner Module", "Módulo de canto Sicily"],
+  centre: ["Sicily Centre Module", "Módulo central Sicily"],
+  ottoman: ["Sicily Ottoman", "Pufe Sicily"],
+};

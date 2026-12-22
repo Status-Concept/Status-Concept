@@ -1,0 +1,58 @@
+import { afterEach, expect, it } from 'vitest'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import App from '../App'
+import { routableProducts } from '../data/productCatalog'
+
+const published = new Set(routableProducts.map(product => product.id))
+const categories = ['Side-Mast Parasols', 'Aluminium Centre-Pole', 'Wood & Wood Look', 'VITA® Line', 'Windproof Parasols', 'Giant Parasols']
+
+afterEach(cleanup)
+
+const open = async (lang) => {
+  render(<MemoryRouter initialEntries={[`/${lang}/glatz-parasols`]}><App /></MemoryRouter>)
+  await screen.findByRole('heading', { level: 1, name: /Glatz/ }, { timeout: 4000 })
+}
+const cards = () => [...document.querySelectorAll('.rd-product-card')]
+const productId = card => card.querySelector('a[href*="/product/"]')?.getAttribute('href').split('/').pop()
+
+it('never links a card to a product without a page', async () => {
+  await open('en')
+  const linked = new Set()
+  for (const name of categories) {
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(name) }))
+    expect(cards().length).toBeGreaterThan(0)
+    for (const card of cards()) {
+      const id = productId(card)
+      if (id) {
+        expect(published.has(id), id).toBe(true)
+        linked.add(id)
+      } else {
+        const ask = card.querySelector('a')
+        expect(ask.textContent).toBe('Ask the showroom')
+        expect(new URL(ask.href).searchParams.get('product')).toBe(card.querySelector('h3').textContent)
+      }
+    }
+  }
+  expect(linked.size).toBe(5)
+})
+
+it('shows the published models first and asks in Portuguese', async () => {
+  await open('pt')
+  expect(productId(cards()[0])).toBe('glatz-sombrano-s-plus')
+  expect(cards()[1].querySelector('a').textContent).toBe('Perguntar ao showroom')
+})
+
+it('writes the registered sign on the cards and on the product page', async () => {
+  await open('en')
+  const names = []
+  for (const name of categories) {
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(name) }))
+    names.push(...cards().map(card => card.querySelector('h3').textContent))
+  }
+  expect(names).toContain('CASTELLO® Pro')
+  expect(names.filter(name => name.includes('(R)'))).toEqual([])
+  cleanup()
+  render(<MemoryRouter initialEntries={['/en/product/glatz-castello-pro']}><App /></MemoryRouter>)
+  expect((await screen.findByRole('heading', { level: 1 }, { timeout: 15000 })).textContent).toBe('CASTELLO® Pro')
+})

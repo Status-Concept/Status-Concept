@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { FavoritesProvider } from '../FavoritesContext'
 import { AuthProvider } from '../context/AuthContext'
 import { publicSearchProducts } from '../data/productCatalog'
@@ -34,6 +34,28 @@ it('shows Portuguese filter names and kitchen names on Portuguese pages', () => 
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Teak Carbon Line: armário com queimador lateral e tampo em cerâmica')
   const enquiry = new URL(document.querySelector('.statvs-product-actions a').href).searchParams.get('product')
   expect(enquiry).toContain('Teak Carbon Line Side Burner Cabinet with Ceramic Top')
+})
+
+it('shows the measurements of a kitchen in their own columns', () => {
+  const table = id => {
+    renderProduct(id)
+    fireEvent.click(screen.getByRole('button', { name: 'Dimensions' }))
+    return Array.from(document.querySelectorAll('.rd-dim-table tr'), row => Array.from(row.children, cell => cell.textContent))
+  }
+  expect(table('teak-carbon-line-side-burner-cabinet-with-ceramic-top')).toEqual([
+    ['Piece', 'W', 'D', 'H'], ['Teak Carbon Line Side Burner Cabinet with Ceramic Top', '59cm', '62.5cm', '94.7cm'],
+  ])
+  cleanup()
+  expect(table('teak-modular-outdoor-kitchen-barbecue-unit-with-6-burner-barbecue')[1].slice(1)).toEqual(['110cm*', '57.5cm*', '54cm*'])
+  expect(document.querySelector('.rd-dim-table + p').textContent).toContain('* 54cm (H) x 110cm (W)')
+})
+
+it.each(['glatz-castello-pro', 'teak-carbon-line-kamado-table'])('shows no empty measurements for %s, which has sizes to choose', id => {
+  renderProduct(id)
+  expect(screen.getByRole('button', { name: 'Specs' })).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Dimensions' })).toBeNull()
+  expect(document.querySelector('.dimension-request')).toBeNull()
+  expect(document.body.textContent).not.toContain('See product specification')
 })
 
 it.each(loungeSets)('opens %s with its own cover, gallery, copy and proposal', (id, name, _pt, images, en, _ptCopy, extra) => {
@@ -321,6 +343,51 @@ it('offers Laguna finishes on the set\'s table view only, always showing the fin
   fireEvent.click(screen.getByRole('button', {name:'Permateak · PW1',exact:true}))
   expect(src()).toContain('/studio/table-laguna-PW1-armani-grey.webp')
   expect(new URL(document.querySelector('.statvs-product-actions a').href).searchParams.get('product')).toContain('Armani Grey')
+})
+
+it('passes the chosen table length to the bespoke request', () => {
+  renderProduct('local-product-2c87b088d9e8?size=ABA09.0004')
+  const bespoke = () => screen.getByRole('link',{name:/Explore bespoke finishes/}).getAttribute('href')
+  expect(bespoke()).toContain('size=ABA09.0004')
+  cleanup()
+  // A table with one size has nothing to pass on.
+  renderProduct('side-table-tray')
+  expect(bespoke()).not.toContain('size=')
+})
+
+const Address = () => <output data-testid="address">{useLocation().search}</output>
+const renderWithAddress = (id) => render(
+  <MemoryRouter initialEntries={['/en/product/' + id]}>
+    <AuthProvider><FavoritesProvider>
+      <Routes><Route path="/en/product/:id" element={<><ProductDetail /><Address /></>} /></Routes>
+    </FavoritesProvider></AuthProvider>
+  </MemoryRouter>,
+)
+const pressedSize = () => document.querySelector('button[aria-pressed="true"][data-size]')?.dataset.size
+
+it('keeps the chosen size in the address, the photograph and the open tab', () => {
+  const kamado = 'teak-carbon-line-kamado-table'
+  renderWithAddress(kamado)
+  expect(pressedSize()).toBe('DRA5557')
+  fireEvent.click(screen.getByRole('button', { name: 'Materials' }))
+  fireEvent.click(screen.getByRole('button', { name: /70cm Kamado Table/ }))
+  expect(pressedSize()).toBe('DRA5558')
+  expect(screen.getByRole('button', { name: 'Materials' }).className).toContain('active')
+  const address = screen.getByTestId('address').textContent
+  expect(address).toContain('size=DRA5558')
+  cleanup()
+  renderWithAddress(kamado + address)
+  expect(pressedSize()).toBe('DRA5558')
+  cleanup()
+  renderWithAddress(kamado + '?size=xyz')
+  expect(pressedSize()).toBe('DRA5557')
+})
+
+it('still changes the table length, its photograph and its reference together', () => {
+  renderWithAddress('local-product-2c87b088d9e8')
+  fireEvent.click(screen.getByRole('button', { name: /284/ }))
+  expect(screen.getByTestId('address').textContent).toContain('ABA09.0004')
+  expect(new URL(document.querySelector('.statvs-product-actions a').href).searchParams.get('product')).toContain('ABA09.0004')
 })
 
 it('keeps the photographed Tray frame and angles together in a bespoke request', () => {

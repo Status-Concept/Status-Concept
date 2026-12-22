@@ -226,7 +226,7 @@
   font-weight: 300;
   letter-spacing: -.02em;
 }
-.rd-results-search input::placeholder { color: #aaa59b; }
+.rd-results-search input::placeholder { color: #625e56; opacity: 1; }
 .rd-results-search input::-webkit-search-cancel-button { display: none; }
 .rd-results-search > button {
   display: inline-flex;
@@ -2138,7 +2138,7 @@
   font-size: 16px;
   outline: 0;
 }
-.images-search input::placeholder { color: var(--text-grey); opacity: .72; }
+.images-search input::placeholder { color: #625e56; opacity: 1; }
 .images-search:focus-within { color: var(--accent); }
 .images-search-clear {
   border: 0;

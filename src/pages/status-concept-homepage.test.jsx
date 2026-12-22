@@ -25,6 +25,22 @@ describe('homepage carousel', () => {
     expect(active(3)).toBe('true')
   })
 
+  it('asks for the neighbouring photographs only after the first one', () => {
+    const { container } = mount()
+    const slides = () => container.querySelectorAll('.home-hero-slide')
+    expect(slides()).toHaveLength(1)
+    expect(slides()[0].srcset).toContain('480w')
+    fireEvent.load(slides()[0])
+    expect(slides()).toHaveLength(3)
+  })
+
+  it('does not wait for the first photograph when the visitor changes slide', () => {
+    const { container } = mount()
+    fireEvent.click(screen.getByRole('button', { name: 'Go to slide 3' }))
+    expect(container.querySelectorAll('.home-hero-slide')).toHaveLength(3)
+    expect(container.querySelector('.home-hero-slide.is-active').alt).toBe('Florida table with Orlando chairs')
+  })
+
   it('supports direct slide selection without arrows', () => {
     mount()
     expect(screen.queryByRole('button', { name: /previous slide|next slide/i })).toBeNull()

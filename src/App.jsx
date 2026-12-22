@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, useLocation } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import { ToastProvider } from './context/ToastContext'
 import { FavoritesProvider } from './FavoritesContext'
@@ -8,6 +8,7 @@ import TranslationLayer from './components/TranslationLayer'
 import Homepage from './pages/status-concept-homepage'
 import ScrollToTop from './ScrollToTop'
 import RouteMetadata from './components/RouteMetadata'
+import PageErrorBoundary from './components/PageErrorBoundary'
 import { SITE_FEATURES } from './config/sitePhase'
 
 // Route-level code splitting: only the homepage ships in the entry chunk.
@@ -69,6 +70,7 @@ const routesFor = (prefix = '') => (
 )
 
 function App() {
+  const { pathname } = useLocation()
   return (
     <AuthProvider>
       <FavoritesProvider>
@@ -76,14 +78,16 @@ function App() {
           <ScrollToTop />
           <RouteMetadata />
           <TranslationLayer />
-          <Suspense fallback={<div style={{ minHeight: '100vh', background: 'var(--cream)' }} aria-busy="true" />}>
-            <Routes>
-              {routesFor()}
-              {routesFor('/en')}
-              {routesFor('/pt')}
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </Suspense>
+          <PageErrorBoundary resetKey={pathname}>
+            <Suspense fallback={<div style={{ minHeight: '100vh', background: 'var(--cream)' }} aria-busy="true" />}>
+              <Routes>
+                {routesFor()}
+                {routesFor('/en')}
+                {routesFor('/pt')}
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Suspense>
+          </PageErrorBoundary>
           <ConsentNotice />
         </ToastProvider>
       </FavoritesProvider>

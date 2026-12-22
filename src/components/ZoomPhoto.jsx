@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react'
 const clamp = (x, min, max) => Math.min(max, Math.max(min, x))
 const home = { scale: 1, x: 0, y: 0 }
 const centre = { x: 0, y: 0 }
+// The photograph moves against the arrow, so the arrow shows what is on that side.
+const arrows = { ArrowLeft: { x: 60, y: 0 }, ArrowRight: { x: -60, y: 0 }, ArrowUp: { x: 0, y: 60 }, ArrowDown: { x: 0, y: -60 } }
 const distance = (a,b) => Math.hypot(a.x - b.x, a.y - b.y)
 const midpoint = (a,b) => ({x: (a.x + b.x)/2, y: (a.y + b.y)/2})
 
@@ -26,6 +28,10 @@ export default function ZoomPhoto({ pt, onSwipe, children }) {
       if (event.ctrlKey || event.metaKey || event.altKey) return
       if (event.key === '0') setPose(home)
       else if (['+', '=', '-'].includes(event.key)) adjust(node, event.key === '-' ? 1/1.5 : 1.5)
+      else if (arrows[event.key] && node.dataset.zoomed === 'true') {
+        event.stopPropagation() // Only a photograph at its normal size gives way to the next one.
+        adjust(node, 1, centre, arrows[event.key])
+      }
       else return
       event.preventDefault()
     }
