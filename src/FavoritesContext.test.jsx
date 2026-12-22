@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, act, cleanup } from '@testing-library/react'
 
@@ -62,5 +63,60 @@ describe('FavoritesContext logout wipe', () => {
 
     // Guest favorites survive the initial mount (no logout transition).
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY))).toHaveLength(1)
+  })
+})
+
+describe('FavoritesContext in two tabs', () => {
+  let context
+  const Probe = () => {
+    const value = useFavorites()
+    useEffect(() => { context = value }, [value])
+    return null
+  }
+  const stored = () => JSON.parse(localStorage.getItem(STORAGE_KEY)).map(item => item.id)
+  const ids = () => context.favorites.map(item => item.id)
+  // What another tab does: it writes, and this tab may or may not hear about it.
+  const otherTab = (list) => localStorage.setItem(STORAGE_KEY, JSON.stringify(list))
+  const announce = (key = STORAGE_KEY) => act(async () => { window.dispatchEvent(new StorageEvent('storage', { key })) })
+
+  beforeEach(async () => {
+    mockUser = null
+    await act(async () => { render(<FavoritesProvider><Probe /></FavoritesProvider>) })
+  })
+
+  it('shows what another tab saved and removed', async () => {
+    otherTab([{ id: 'a' }, { id: 'b' }])
+    await announce()
+    expect(ids()).toEqual(['a', 'b'])
+    otherTab([{ id: 'b' }])
+    await announce()
+    expect(ids()).toEqual(['b'])
+    localStorage.clear()
+    await announce(null)
+    expect(ids()).toEqual([])
+  })
+
+  it('adds to the stored list even when the message has not arrived', async () => {
+    otherTab([{ id: 'manila' }])
+    await act(async () => { await context.toggleFavorite({ id: 'duna' }) })
+    expect(stored()).toEqual(['manila', 'duna'])
+    expect(ids()).toEqual(['manila', 'duna'])
+  })
+
+  it('saves a piece the other tab already saved, instead of removing it', async () => {
+    otherTab([{ id: 'manila' }])
+    await act(async () => { await context.toggleFavorite({ id: 'manila' }) })
+    expect(stored()).toEqual(['manila'])
+  })
+
+  it('changes a quantity and removes a piece without losing the others', async () => {
+    await act(async () => { await context.toggleFavorite({ id: 'duna' }) })
+    otherTab([{ id: 'duna' }, { id: 'manila' }])
+    await act(async () => { context.setQuantity('duna', 3) })
+    expect(stored()).toEqual(['duna', 'manila'])
+    expect(context.favorites[0].quantity).toBe(3)
+    otherTab([{ id: 'duna' }, { id: 'manila' }, { id: 'reno' }])
+    await act(async () => { await context.removeFavorite('duna') })
+    expect(stored()).toEqual(['manila', 'reno'])
   })
 })

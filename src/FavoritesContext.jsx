@@ -56,6 +56,21 @@ export function FavoritesProvider({ children }) {
     savePreference(DETAILS_KEY, JSON.stringify(favoriteDetails));
   }, [favoriteDetails]);
 
+  // Another tab changed the list. Signed-in lists live in the database instead.
+  useEffect(() => {
+    if (user) return;
+    const update = ({ key }) => {
+      if (key === STORAGE_KEY || key === null) setFavorites(readStorage(STORAGE_KEY, []));
+      if (key === DETAILS_KEY || key === null) setFavoriteDetails(readStorage(DETAILS_KEY, {}));
+    };
+    window.addEventListener("storage", update);
+    return () => window.removeEventListener("storage", update);
+  }, [user]);
+
+  // Guests change the stored list, never an old copy that would erase what
+  // another tab saved in the meantime.
+  const latest = (key, prev) => user ? prev : readStorage(key, prev);
+
   const loadSupabaseFavorites = useCallback(async () => {
     if (!user) return;
     const supabase = await getSupabase();
@@ -105,7 +120,7 @@ export function FavoritesProvider({ children }) {
     const id = favoriteId(product);
     if (!id) return;
 
-    setFavoriteDetails((prev) => ({ ...prev, [id]: { ...product, id } }));
+    setFavoriteDetails((prev) => ({ ...latest(DETAILS_KEY, prev), [id]: { ...product, id } }));
 
     const supabase = user ? await getSupabase() : null;
     if (user && supabase) {
@@ -123,15 +138,16 @@ export function FavoritesProvider({ children }) {
     }
 
     setFavorites((prev) => {
-      if (prev.some((f) => favoriteId(f) === id)) {
-        return prev.filter((f) => favoriteId(f) !== id);
-      }
-      return [...prev, { ...product, id, addedAt: Date.now() }];
+      const current = latest(STORAGE_KEY, prev);
+      const others = current.filter((f) => favoriteId(f) !== id);
+      // The visitor acts on what this tab shows.
+      if (prev.some((f) => favoriteId(f) === id)) return others;
+      return others.length < current.length ? current : [...current, { ...product, id, addedAt: Date.now() }];
     });
   };
 
   const removeFavorite = async (id) => {
-    setFavorites((prev) => prev.filter((f) => favoriteId(f) !== id));
+    setFavorites((prev) => latest(STORAGE_KEY, prev).filter((f) => favoriteId(f) !== id));
     if (!user) return;
     const supabase = await getSupabase();
     if (supabase) {
@@ -142,8 +158,8 @@ export function FavoritesProvider({ children }) {
   const setQuantity = (id, quantity) => {
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) return;
     const update = item => ({ ...item, quantity });
-    setFavorites(prev => prev.map(item => favoriteId(item) === id ? update(item) : item));
-    setFavoriteDetails(prev => ({ ...prev, [id]: update(prev[id]) }));
+    setFavorites(prev => latest(STORAGE_KEY, prev).map(item => favoriteId(item) === id ? update(item) : item));
+    setFavoriteDetails(prev => { const details = latest(DETAILS_KEY, prev); return { ...details, [id]: update(details[id]) } });
   };
 
   const clearFavorites = async () => {
