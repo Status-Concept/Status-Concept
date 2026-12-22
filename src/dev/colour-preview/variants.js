@@ -21,11 +21,13 @@ export function getFabricView(target, name) {
   return { model, colour }
 }
 
+// Redone with cushions in the sofa's own fabric. The new name keeps cached copies from showing.
+const revisedStudies = new Set(['tahiti-2'])
 const studyModels = new Map(Object.entries(fabricStudies).map(([id, study]) => [id, {
   key: study.key, original: study.original,
   colours: study.colours.map(name => ({
     name, swatch: fabrics.find(fabric => fabric.name === name)?.image,
-    image: `/product-images/studio/${study.key}-${name.toLowerCase().replaceAll(' ', '-')}.webp`,
+    image: `/product-images/studio/${study.key}-${name.toLowerCase().replaceAll(' ', '-')}${revisedStudies.has(id) ? '-v2' : ''}.webp`,
   })),
 }]))
 

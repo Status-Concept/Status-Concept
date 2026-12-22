@@ -51,7 +51,7 @@ const heroImages = [
   ["sicily-golden-hour", "Sicily", "Sicily modular sofa on a terrace at golden hour", "Sofá modular Sicily num terraço ao fim da tarde", "/product/sicily-modular-set"],
   ["laguna-reno-rope", "Laguna & Reno", "Round Laguna table with Reno rope armchairs beside a pool", "Mesa redonda Laguna com cadeiras Reno em corda junto à piscina", "/product/local-product-7bd1a805d19d"],
   ["antalya-daybed", "Antalya", "Antalya daybed with white curtains beside a pool", "Cama de exterior Antalya com cortinas brancas junto à piscina", "/product/antalya-daybed"],
-  ["tahiti-matching", "Tahiti", "Tahiti corner sofa and teak coffee table on a terrace", "Sofá de canto Tahiti e mesa de centro em teca num terraço", "/product/tahiti-2"],
+  ["tahiti-cream", "Tahiti", "Tahiti corner sofa and teak coffee table on a terrace", "Sofá de canto Tahiti e mesa de centro em teca num terraço", "/product/tahiti-2"],
 ].map(([name, label, alt, altPt, to]) => ({ ...heroPhoto(name), label, alt, altPt, to }));
 
 export default function Homepage() {

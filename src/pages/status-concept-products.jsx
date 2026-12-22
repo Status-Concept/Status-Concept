@@ -21,7 +21,7 @@ import { publicSearchProducts as allProducts, routableProducts } from "../data/p
 import { discontinuedCatalogueProductIds } from "../data/discontinuedCatalogueProducts";
 import { baliCollectionHero } from "../data/baliCollection";
 import { floridaProductById } from "../data/floridaCollection";
-import { approvedWhitePhoto, approvedExtraPhoto } from "../data/approvedWhitePhotos";
+import { approvedWhitePhoto } from "../data/approvedWhitePhotos";
 import { berlinCollectionHero } from "../data/berlinCollection";
 import { noImageProducts } from "../data/productImageStatus";
 import { findProductCollectionMatch, searchProducts } from "../utils/productSearch";
@@ -49,15 +49,17 @@ const COLLECTION_VIDEOS = {
 };
 
 // Reviewed families with distinct published pieces/configurations, not colour/photo counts.
-const sicilySetPhoto = "/product-images/collection-originals/sicily-chaise-1.webp";
+// Collection covers share one 16:9 white frame, so every collection shows at the same scale.
+const collectionCover = key => `/product-images/collection-covers/${key}.webp`;
+const sicilySetPhoto = collectionCover("sicily");
 const collectionCovers = new Map([
   ["bali", approvedWhitePhoto("bali-lounge-2")],
   ["florida", floridaProductById.get("florida-dining").img],
   ["sicily", sicilySetPhoto],
   ["luanda", "/product-images/catalogue-photos/luanda-corner-1.webp"],
-  ["berlin", approvedExtraPhoto("berlin-modular-sofa")],
-  ["antigua", approvedWhitePhoto("antigua-xl-lounge")],
-  ["oxford", approvedWhitePhoto("oxford-modular-sofa")],
+  ["berlin", collectionCover("berlin")],
+  ["antigua", collectionCover("antigua")],
+  ["oxford", collectionCover("oxford")],
 ]);
 const EDITORIAL_COLLECTION_KEYS = new Set(["sicily", "bermuda", "berlin", "bali", "luanda", "antigua", "oxford", "florida", "maya"]);
 const slug = (value) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
