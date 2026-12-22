@@ -18,6 +18,7 @@
     "validate:catalog": "vitest run src/data/productTaxonomy.test.js",
     "validate:draft": "node scripts/catalog-draft/validate-selection.mjs && node scripts/catalog-draft/validate-drafts.mjs",
     "check:production-leaks": "node scripts/catalog-draft/check-production-leaks.mjs",
+    "check:dist-size": "node scripts/check-dist-size.mjs",
     "check": "npm run lint && npm test"
   },
   "dependencies": {
