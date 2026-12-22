@@ -14,7 +14,8 @@ import { productSrcSet } from "../utils/imageVariants";
 import { productThumbnail } from "../utils/productThumbnail";
 import { productCollectionLabel } from "../utils/productLabels";
 import { glatzProductDetails } from "../data/glatzProducts";
-import { kitchenProductDetails, kitchenCollectionHeroes } from "../data/kitchenProducts";
+import { kitchenCollectionHeroes } from "../data/kitchenProducts";
+import { kitchenDetails } from "../data/kitchenDetails";
 import { demoProducts, demoProductIds } from "../data/demoProducts";
 import { approvedExtraPhoto, approvedWhitePhoto, isApprovedWhitePhoto } from '../data/approvedWhitePhotos'
 import { dunaProduct, publishedCorrectionProducts, publicSearchProducts, selectedCatalogueProduct } from "../data/productCatalog";
@@ -165,7 +166,7 @@ const PRODUCT_DETAIL = () => {
     }];
   }));
 
-  const demoKitchenProductDetails = Object.fromEntries(demoKitchenProducts.map((product) => [product.id, kitchenProductDetails[product.id]]).filter(([, product]) => product)
+  const demoKitchenProductDetails = Object.fromEntries(demoKitchenProducts.map((product) => [product.id, kitchenDetails[product.id]]).filter(([, product]) => product)
     .map(([key, product]) => [key, { ...product, ptName: ptKitchenNames[key] }]));
   const demoGlatzProductDetails = Object.fromEntries(demoGlatzProducts.map((product) => [product.id, glatzProductDetails[product.id]]).filter(([, product]) => product));
 
