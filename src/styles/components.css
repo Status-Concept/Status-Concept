@@ -768,6 +768,9 @@
   flex-basis: 100%;
   margin: 0;
 }
+.site-search-failed .co {
+  background: transparent;
+}
 .site-search-layer {
   position: fixed;
   inset: 0;
