@@ -35,7 +35,7 @@ import { getColourTarget, getLocalColourProduct, productColourViews } from '../d
 import { getFabricView, getStudyView } from '../dev/colour-preview/variants';
 import { terraceScene } from '../data/terraceScenes';
 import { ptKitchenNames } from '../data/kitchenNamesPt';
-import { ptTaglines, ptSpecValues } from '../data/productCopyPt';
+import { ptTaglines, ptSpecValues, sicilyPartNames } from '../data/productCopyPt';
 import { filterLabelsPt } from '../data/filterLabelsPt';
 import FabricImage from '../dev/colour-preview/FabricImage';
 import { catalogueRedirect } from '../data/catalogueAliases';
@@ -58,7 +58,8 @@ const displayDimension = (value) => /^(todo:|see source sheet)/i.test(String(val
   ? 'Available on request'
   : value;
 
-const DIMENSION_COLUMNS = [["W", "w"], ["D", "d"], ["H", "h"], ["Seat H", "sh"]];
+// Field of the row, and the heading in English and Portuguese.
+const DIMENSION_COLUMNS = [["w", "W", "L"], ["d", "D", "P"], ["h", "H", "A"], ["sh", "Seat H", "A assento"]];
 
 const isStandaloneDiningTable = (product, facets) => facets.category === "dining"
   && facets.productType.includes("table")
@@ -363,8 +364,8 @@ const PRODUCT_DETAIL = () => {
       setPreviewError(true);
     }
   };
-  const displayName = id === 'berlin' ? (pt ? 'Conjunto Berlin' : 'Berlin Lounge Set') : pt && product.ptName ? product.ptName : product.id === "sicily-modular-set"
-    ? ({ corner: "Sicily Corner Module", centre: "Sicily Centre Module", ottoman: "Sicily Ottoman" }[selectedPart] || product.name)
+  const displayName = id === 'berlin' ? (pt ? 'Conjunto Berlin' : 'Berlin Lounge Set') : product.id === "sicily-modular-set" && sicilyPartNames[selectedPart] ? sicilyPartNames[selectedPart][pt ? 1 : 0]
+    : pt && product.ptName ? product.ptName
     : product.id === "bermuda-divano"
       ? ({ left: "Bermuda Left Lounge Chair", center: "Bermuda Ottoman", right: "Bermuda Right Lounge Chair" }[selectedPart] || product.name)
     : product.name;
@@ -402,7 +403,7 @@ const PRODUCT_DETAIL = () => {
 
   const dimensionRows = product.dims || product.dimensions || [];
   // A column, or the whole tab, without a single value is not drawn.
-  const dimensionColumns = DIMENSION_COLUMNS.filter(([, side]) => dimensionRows.some((row) => row[side] && row[side] !== "-"));
+  const dimensionColumns = DIMENSION_COLUMNS.filter(([side]) => dimensionRows.some((row) => row[side] && row[side] !== "-"));
   const availableTabs = [
     { key: "specs", label: "Specs", available: (product.specs || []).length > 0 },
     { key: "dimensions", label: "Dimensions", available: dimensionColumns.length > 0 },
@@ -415,9 +416,9 @@ const PRODUCT_DETAIL = () => {
   const relatedProducts = (() => {
     if (product.id === "sicily-modular-set") {
       return [
-        { id: "sicily-corner-module", part: "corner", name: "Sicily Corner Module", collectionName: "Sicily", category: "lounge", productType: ["modular"], img: sicilyCornerImg },
-        { id: "sicily-centre-module", part: "centre", name: "Sicily Centre Module", collectionName: "Sicily", category: "lounge", productType: ["modular"], img: sicilyCentreImg },
-        { id: "sicily-ottoman", part: "ottoman", name: "Sicily Ottoman", collectionName: "Sicily", category: "lounge", productType: ["pouf"], img: sicilyOttomanImg },
+        { id: "sicily-corner-module", part: "corner", name: sicilyPartNames.corner[0], ptName: sicilyPartNames.corner[1], collectionName: "Sicily", category: "lounge", productType: ["modular"], img: sicilyCornerImg },
+        { id: "sicily-centre-module", part: "centre", name: sicilyPartNames.centre[0], ptName: sicilyPartNames.centre[1], collectionName: "Sicily", category: "lounge", productType: ["modular"], img: sicilyCentreImg },
+        { id: "sicily-ottoman", part: "ottoman", name: sicilyPartNames.ottoman[0], ptName: sicilyPartNames.ottoman[1], collectionName: "Sicily", category: "lounge", productType: ["pouf"], img: sicilyOttomanImg },
       ].filter((piece) => piece.part !== (selectedPart || "corner"))
         .map((piece) => ({ ...piece, route: `/product/sicily-modular-set?part=${piece.part}` }));
     }
@@ -481,14 +482,15 @@ const PRODUCT_DETAIL = () => {
           <table className="rd-dim-table fs">
             <thead>
               <tr>
-                {["Piece", ...dimensionColumns.map(([heading]) => heading)].map((heading) => <th key={heading}>{heading}</th>)}
+                <th data-no-translate>{pt ? "Peça" : "Piece"}</th>
+                {dimensionColumns.map(([side, en, ptHeading]) => <th key={side} data-no-translate>{pt ? ptHeading : en}</th>)}
               </tr>
             </thead>
             <tbody data-no-translate>
               {dimensionRows.map((row) => (
                 <tr key={row.piece}>
-                  <td>{row.piece}</td>
-                  {dimensionColumns.map(([heading, side]) => <td key={heading}>{dimensionText(row[side])}</td>)}
+                  <td>{!pt ? row.piece : row.piece === product.name ? displayName : ptSpecValues[row.piece] || row.piece}</td>
+                  {dimensionColumns.map(([side]) => <td key={side}>{dimensionText(row[side])}</td>)}
                 </tr>
               ))}
             </tbody>
@@ -526,11 +528,11 @@ const PRODUCT_DETAIL = () => {
   return (
     <Layout>
       {kitchenHero && (
-        <section className="rd-kitchen-hero" aria-label={`${product.collection} complete outdoor kitchen`}>
-          <img src={kitchenHero} alt={`${product.collection} modular outdoor kitchen, fully assembled`} />
+        <section className="rd-kitchen-hero" aria-label={pt ? `Cozinha de exterior ${product.collection} completa` : `${product.collection} complete outdoor kitchen`}>
+          <img src={kitchenHero} alt={pt ? `Cozinha modular de exterior ${product.collection}, montada por completo` : `${product.collection} modular outdoor kitchen, fully assembled`} />
           <div className="rd-kitchen-hero-content">
-            <span className="rd-kicker fs">{product.collection} · Modular Outdoor Kitchen</span>
-            <h2 className="ff">The complete {product.collection} kitchen</h2>
+            <span className="rd-kicker fs" data-no-translate>{product.collection} · {pt ? "Cozinha modular de exterior" : "Modular Outdoor Kitchen"}</span>
+            <h2 className="ff" data-no-translate>{pt ? `A cozinha ${product.collection} completa` : `The complete ${product.collection} kitchen`}</h2>
             <p className="rd-lede fs"><LocalizedLink to={"/products?cat=kitchen&collection=" + encodeURIComponent(kitchenRange)}>{pt ? "Ver módulos" : "View modules"} →</LocalizedLink></p>
           </div>
         </section>
@@ -544,7 +546,7 @@ const PRODUCT_DETAIL = () => {
       </div>
 
       <main className="rd-detail-layout">
-        <section className={`rd-gallery-sticky${product.copy ? ' catalogue-gallery' : hasColourPreview && !studyView ? ' colour-preview-gallery' : ''}`} aria-label="Product gallery">
+        <section className={`rd-gallery-sticky${product.copy ? ' catalogue-gallery' : hasColourPreview && !studyView ? ' colour-preview-gallery' : ''}`} aria-label={pt ? "Fotografias do produto" : "Product gallery"}>
           <div className="rd-thumbs" hidden={images.length < 2}>
             {images.map((image, index) => (
               <button
@@ -653,7 +655,7 @@ const PRODUCT_DETAIL = () => {
 
           {hasColourPreview ? <Suspense fallback={null}>
             <ProductColourPicker photoFabric={photoFabric} sampleOnly={!studyView && Boolean(product.sampleOnly || previewTarget.sampleOnly)} otherView={Boolean(studyView) && !onStudyPhoto} model={previewTarget} selected={previewColour} pt={pt} inSetting={inSetting} onChange={chooseFabric} />
-          </Suspense> : Boolean(product.colors?.length) && <div className="rd-swatch-row" role="group" aria-label={product.colorLabel || (pt ? "Cores" : "Colours")}>
+          </Suspense> : Boolean(product.colors?.length) && <div className="rd-swatch-row" role="group" aria-label={pt ? "Cores e acabamentos" : product.colorLabel || "Colours"}>
             {(product.colors || []).map((colour) => (
               <div key={colour.name} title={colour.name}>
                 <div className="rd-swatch" style={{ background: colour.hex }} />
@@ -767,7 +769,7 @@ const PRODUCT_DETAIL = () => {
                 <StudioImage src={productThumbnail(item)} srcSet={productSrcSet(productThumbnail(item))} sizes="(max-width: 640px) 60vw, 280px" alt="" loading="lazy" decoding="async" />
               </div>
               <div className="rd-product-info">
-                <span className="sr-only">{pt ? "Ver " : "View "}</span><h3 className="ff" data-no-translate>{item.name}</h3>
+                <span className="sr-only">{pt ? "Ver " : "View "}</span><h3 className="ff" data-no-translate>{(pt && item.ptName) || item.name}</h3>
                 <div aria-hidden="true" className={`rd-product-meta fs ${item.category === "kitchen" ? "kitchen-product-meta" : ""}`}>
                   <span data-no-translate>{productCollectionLabel(item)}</span>
                   <span aria-hidden="true">↗</span>

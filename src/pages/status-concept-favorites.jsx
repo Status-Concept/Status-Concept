@@ -6,7 +6,7 @@ import LocalizedLink from '../components/LocalizedLink'
 import { useFavorites } from '../FavoritesContext'
 import { enquiryWhatsapp, pasteNotice } from '../utils/enquiryLink'
 import { getLangFromPath } from '../utils/language'
-import { selectionLine, terraceMessage, fabricFor, fabricCode } from '../utils/terrace'
+import { inLanguage, selectionLine, terraceMessage, fabricFor, fabricCode } from '../utils/terrace'
 import { productThumbnail } from '../utils/productThumbnail'
 
 export default function Terrace() {
@@ -24,7 +24,8 @@ export default function Terrace() {
         <LocalizedLink className="cb cg" to="/products">{pt ? 'Explorar mobiliário' : 'Explore furniture'} →</LocalizedLink>
       </div> : <div className="terrace-layout">
         <div>
-          {favorites.map(item => {
+          {favorites.map(saved => {
+            const item = inLanguage(saved, pt)
             const image = item.img || productThumbnail(item)
             const swatch = fabricFor(fabricCode(item.fabric))
             const quantity = item.quantity || 1

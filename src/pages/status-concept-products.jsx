@@ -27,7 +27,7 @@ import { noImageProducts } from "../data/productImageStatus";
 import { findProductCollectionMatch, searchProducts } from "../utils/productSearch";
 import { productCollectionLabel } from "../utils/productLabels";
 import { CATEGORY_ALIASES, PRODUCT_CATEGORIES, getProductFacets } from "../data/productTaxonomy";
-import { ptTaglines } from "../data/productCopyPt";
+import { ptTaglines, sicilyPartNames } from "../data/productCopyPt";
 import { getLangFromPath, withLang } from "../utils/language";
 import { kitchenHero } from "../data/kitchenHero";
 import furnitureSeriesImg from "../assets/images/enhanced/furniture-series-golf-hero.webp";
@@ -156,12 +156,16 @@ const cataloguePhoto = product => isSicilySetCard(product)
 // The same product in a setting, shown when the pointer is on its white card.
 const ambientPhoto = product => terraceScene(product.id) || product.settingImage;
 
+const productCount = (count, pt) => `${count} ${pt ? (count === 1 ? "produto" : "produtos") : "products"}`;
+
 const SICILY_MODULES = [
-  { id: "sicily-corner-module", name: "Sicily Corner Module", part: "corner", img: sicilyCornerImg, productType: ["modular", "corner"] },
-  { id: "sicily-centre-module", name: "Sicily Centre Module", part: "centre", img: sicilyCentreImg, productType: ["modular", "centre"] },
-  { id: "sicily-ottoman", name: "Sicily Ottoman", part: "ottoman", img: sicilyOttomanImg, productType: ["ottoman", "pouf"] },
+  { id: "sicily-corner-module", part: "corner", img: sicilyCornerImg, productType: ["modular", "corner"] },
+  { id: "sicily-centre-module", part: "centre", img: sicilyCentreImg, productType: ["modular", "centre"] },
+  { id: "sicily-ottoman", part: "ottoman", img: sicilyOttomanImg, productType: ["ottoman", "pouf"] },
 ].map((piece) => ({
   ...piece,
+  name: sicilyPartNames[piece.part][0],
+  ptName: sicilyPartNames[piece.part][1],
   collection: "Sicily",
   collectionName: "Sicily",
   category: "lounge",
@@ -382,7 +386,7 @@ const PRODUCTS_PAGE = () => {
     // A Sicily module opens the set's page on its own photograph.
     const sicilyView = SICILY_MODULES.findIndex(piece => piece.id === product.id);
     if (sicilyView >= 0) return terraceItem({
-      product: { id: "sicily-modular-set" }, part: product.part, view: sicilyView, image: product.img, name: product.name,
+      product: { id: "sicily-modular-set" }, part: product.part, view: sicilyView, image: product.img, name: titleOf(product),
     });
     return product.finishes || product.photographedFrame || product.photographedFabric || table || size
     ? terraceItem({
@@ -391,7 +395,7 @@ const PRODUCTS_PAGE = () => {
         top: table?.top.code, size,
         frame: table?.frame.name || product.photographedFrame, colour: product.photographedFabric && { name: product.photographedFabric },
       })
-    : ({ sku: product.sku, id: product.id || slug(product.name), name: product.name, collection: product.collectionName || product.collection, img: cataloguePhoto(product), category: product.category, route: productRoute(product) });
+    : ({ sku: product.sku, id: product.id || slug(product.name), name: titleOf(product), collection: product.collectionName || product.collection, img: cataloguePhoto(product), category: product.category, route: productRoute(product) });
   };
   const goTo = (path, state) => navigate(withLang(path, currentLang), state ? { state } : undefined);
   const updateProductQuery = (changes) => {
@@ -602,7 +606,7 @@ const PRODUCTS_PAGE = () => {
               )}
 
               {!hasSearch && isKitchenCategory && (
-                <div className="rd-kitchen-tabs" role="tablist" aria-label="Kitchen types">
+                <div className="rd-kitchen-tabs" role="tablist" aria-label={pt ? "Tipos de cozinha" : "Kitchen types"}>
                   <button
                     type="button"
                     role="tab"
@@ -654,7 +658,7 @@ const PRODUCTS_PAGE = () => {
 
 
               {hasSearch && collectionSearchMatch && (
-                <section className="rd-collection-choice search-collection-choice" aria-label="Matching collection">
+                <section className="rd-collection-choice search-collection-choice" aria-label={pt ? "Conjunto encontrado" : "Matching collection"}>
                   <button
                     type="button"
                     className="rd-collection-choice-card"
@@ -664,7 +668,7 @@ const PRODUCTS_PAGE = () => {
                     <div>
                       <span className="rd-kicker fs">Collection</span>
                       <h3 className="ff">{collectionSearchMatch.name}</h3>
-                      <p className="fs">{collectionSearchMatch.count} products · Open collection</p>
+                      <p className="fs" data-no-translate>{productCount(collectionSearchMatch.count, pt)} · {pt ? "Abrir conjunto" : "Open collection"}</p>
                     </div>
                   </button>
                 </section>

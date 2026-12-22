@@ -1,4 +1,6 @@
 import { fabrics } from '../data/fabrics'
+import { routableProducts } from '../data/productCatalog'
+import { aluminium } from '../data/tableFinishes'
 
 export const fabricCode = name => fabrics.find(f => f.name === name)?.code || (name === 'Lungo 002' ? '002' : '')
 export const fabricFor = code => code && fabrics.find(f => fabricCode(f.name) === code)
@@ -20,6 +22,20 @@ export function terraceItem({ product, name, image, view, part, configuration, f
   }
 }
 
+const catalogue = new Map(routableProducts.map(product => [product.id, product]))
+
+// A saved piece keeps the name of the language it was saved in, so show the current one.
+// A module of a set has no product of its own and keeps its name.
+export function inLanguage(item, pt) {
+  const product = !/[?&]part=/.test(item.route || item.id) && catalogue.get(item.productId || item.id)
+  if (!product) return item
+  const name = (pt && product.ptName) || product.name
+  // The showroom and the supplier know the kitchens by their English name.
+  return { ...item, name, reference: product.category === 'kitchen' && name !== product.name ? product.name : undefined }
+}
+
+const frameName = (name, pt) => (pt && aluminium.find(finish => finish.name === name)?.pt) || name
+
 export function selectionLine(item, pt) {
   const fabric = item.fabric?.replace('Lead Chine','Lead Chiné')
   const code = fabricCode(item.fabric)
@@ -28,11 +44,11 @@ export function selectionLine(item, pt) {
     item.configuration?.[pt ? 1 : 0], item.size,
     item.sku && 'SKU ' + item.sku,
     fabric && [pt ? 'Tecido' : 'Fabric', fabric, !fabric.endsWith(code) && code].filter(Boolean).join(' '),
-    item.frame && (pt ? 'Estrutura a confirmar · ' : 'Frame to confirm · ') + item.frame
+    item.frame && (pt ? 'Estrutura a confirmar · ' : 'Frame to confirm · ') + frameName(item.frame, pt)
   ].filter(Boolean).join(' · ')
 }
 
 export function terraceMessage(items, pt) {
   return [pt ? 'Olá STATVS, gostaria de receber uma proposta para o meu terraço.' : 'Hello STATVS, please send me a quotation for my terrace.',
-    ...items.map(item => selectionLine(item, pt))].join('\n')
+    ...items.map(item => selectionLine(inLanguage(item, pt), pt))].join('\n')
 }

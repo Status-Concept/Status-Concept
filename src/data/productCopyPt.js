@@ -86,6 +86,25 @@ export const ptSpecValues = {
   "54cm (H) x 110cm (W) x 57.5cm (D - exc. hood and controls which protrude) and 68cm (D - when hood is open)": "54cm (A) x 110cm (L) x 57.5cm (P, sem a tampa e os comandos, que ficam salientes) e 68cm (P, com a tampa aberta)",
   "63cm (W) x 94.7cm (H) x 63cm (D) (back of unit to front of worktop)": "63cm (L) x 94.7cm (A) x 63cm (P) (da traseira do móvel à frente do tampo)",
   "Available on request": "Disponível a pedido",
+  "Through the showroom team": "Através da equipa do showroom",
+  "Dining": "Refeições",
+  "Sun Loungers": "Espreguiçadeiras",
+  "Sun Loungers & Day Beds": "Espreguiçadeiras e daybeds",
+  "Shade": "Sombra",
+  "Coffee & Side Tables": "Mesas de centro e de apoio",
+  "Modular Sofa Set": "Conjunto de sofá modular",
+  "Premium Aluminium": "Alumínio premium",
+  "Interpon Powder Coated": "Lacado a pó Interpon",
+  "Sunbrella Acrylic Fabric": "Tecido acrílico Sunbrella",
+  "Quick-dry Foam Core": "Interior em espuma de secagem rápida",
+  "Outdoor Lounge": "Lounge de exterior",
+  "Corner Module": "Módulo de canto",
+  "Centre Module": "Módulo central",
+  "Ottoman": "Pufe",
+  "Sunbrella fabric": "Tecido Sunbrella",
+  "Interpon powder coated aluminium": "Alumínio lacado a pó Interpon",
+  "Quick-dry foam cushions": "Almofadas em espuma de secagem rápida",
+  "Weather resistant outdoor construction": "Construção resistente às condições exteriores",
   "See product specification": "Ver especificações do produto",
   "Black reclaimed teak and ceramic top": "Teca recuperada preta e tampo em cerâmica",
   "Crank drive for opening and closing. Tilt to 32 degrees using a rotary handle": "Acionamento por manivela para abrir e fechar. Inclinação até 32 graus através de um punho rotativo",
@@ -107,3 +126,10 @@ export const ptSpecValues = {
   "Reclaimed teak and dark stone ceramic worktop": "Teca recuperada e bancada em cerâmica cor de pedra escura",
   "mod": "Módulo",
 }
+
+// The modules of the Sicily set, in English and Portuguese.
+export const sicilyPartNames = {
+  corner: ["Sicily Corner Module", "Módulo de canto Sicily"],
+  centre: ["Sicily Centre Module", "Módulo central Sicily"],
+  ottoman: ["Sicily Ottoman", "Pufe Sicily"],
+};
