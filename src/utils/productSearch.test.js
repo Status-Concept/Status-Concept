@@ -83,6 +83,17 @@ describe('search on the published catalogue', () => {
     expect(ids(typed)).toEqual(ids(meant))
   })
 
+  it.each([['guarda-sol', 'parasol'], ['guarda sol', 'parasol'], ['guarda-sóis', 'parasol'], ['chapéu de sol', 'parasol'], ['sombrinha', 'parasol'],
+    ['churrasqueira', 'barbecue'], ['churrasqueiras', 'barbecue'], ['cama de dia', 'daybed'], ['banco de bar', 'bar stool']])('finds the same products for the Portuguese "%s" and "%s"', (typed, meant) => {
+    expect(ids(typed).length).toBeGreaterThan(0)
+    expect([...ids(typed)].sort()).toEqual([...ids(meant)].sort())
+  })
+
+  it('keeps an exact name of several words first', () => {
+    expect(searchProducts(publicSearchProducts, 'day bed')[0].name).toMatch(/day bed/i)
+    expect(ids('sicily')[0]).toContain('sicily')
+  })
+
   it.each(['corda', 'toldo', 'xyzxyz', 'sofa xyzxyz', 'tekk'])('finds nothing for "%s"', (query) => {
     expect(ids(query)).toEqual([])
   })
