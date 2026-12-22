@@ -4,7 +4,7 @@ import { useLocation } from 'react-router-dom'
 import Layout from '../components/Layout'
 import LocalizedLink from '../components/LocalizedLink'
 import { useFavorites } from '../FavoritesContext'
-import { whatsappUrl } from '../utils/whatsapp'
+import { enquiryWhatsapp, pasteNotice } from '../utils/enquiryLink'
 import { getLangFromPath } from '../utils/language'
 import { selectionLine, terraceMessage, fabricFor, fabricCode } from '../utils/terrace'
 import { productThumbnail } from '../utils/productThumbnail'
@@ -14,7 +14,7 @@ export default function Terrace() {
   const [confirm, setConfirm] = useState(false)
   const pt = getLangFromPath(useLocation().pathname) === 'pt'
   const message = terraceMessage(favorites, pt)
-  const link = whatsappUrl(message)
+  const whatsapp = enquiryWhatsapp({ body: message, notice: pasteNotice(pt) })
   return <Layout>
     <main className="my-terrace" data-no-translate>
       <span className="terrace-eyebrow">{pt ? 'Seleção guardada neste dispositivo' : 'Saved on this device'}</span>
@@ -55,7 +55,9 @@ export default function Terrace() {
           <h2>{pt ? 'Pedir proposta' : 'Request a quotation'}</h2>
           <p>{pt ? 'A nossa equipa confirma as medidas, os acabamentos e a disponibilidade das peças.' : 'Our showroom team will check dimensions, finishes and availability for each piece.'}</p>
           {message.length <= 4000 ? <LocalizedLink className="cb cg" to="/contact?enquiry=1&terrace=1">{pt ? 'Rever pedido' : 'Review enquiry'} →</LocalizedLink> : <p>{pt ? 'Divida o pedido em listas mais pequenas.' : 'Please split this enquiry into smaller lists.'}</p>}
-          {link.length < 2000 && <a className="cb cd" href={link} target="_blank" rel="noopener noreferrer">WhatsApp <span aria-hidden="true">↗</span></a>}
+          {whatsapp.complete
+            ? <a className="cb cd" href={whatsapp.href} target="_blank" rel="noopener noreferrer">WhatsApp <span aria-hidden="true">↗</span></a>
+            : message.length <= 4000 && <p>{pt ? 'Esta lista é demasiado longa para o WhatsApp. Use Rever pedido.' : 'This list is too long for WhatsApp. Use Review enquiry.'}</p>}
           <LocalizedLink to="/contact">{pt ? 'Visitar um showroom' : 'Visit a showroom'}</LocalizedLink>
         </aside>
       </div>}

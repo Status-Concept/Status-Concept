@@ -7,7 +7,7 @@ import { SHOWROOMS, CONTACT, HOURS } from "../data/showrooms";
 import { useFavorites } from "../FavoritesContext";
 import { bespokeMessage } from "../utils/bespoke";
 import { terraceMessage } from "../utils/terrace";
-import { whatsappUrl } from "../utils/whatsapp";
+import { enquiryMailto, enquiryWhatsapp, pasteNotice } from "../utils/enquiryLink";
 import { getLangFromPath } from "../utils/language";
 import "../styles/contact.css";
 const showroomAlmancilImg = "/photography/showroom-almancil-original-clean-1440.webp";
@@ -69,9 +69,11 @@ const CONTACT_PAGE = () => {
     if (!canSubmit || status === "sending") return;
     if (!isSupabaseConfigured) {
       // Without an email app nothing opens, so the page says what happened.
+      // A long enquiry is copied first: opening the email app takes the focus away.
       setCopyStatus("");
+      if (!email.complete) await copyEnquiry();
       setStatus("prepared");
-      window.location.assign(mailtoFallback);
+      window.location.assign(email.href);
       return;
     }
     setStatus("sending");
@@ -102,15 +104,21 @@ const CONTACT_PAGE = () => {
   // Pre-composed mailto so a failed submit still has a one-click manual route.
   const enquirySubject = "Website enquiry — " + (formData.interest || enquiryProduct || "General");
   const enquiryBody = `Name: ${formData.name}\nEmail: ${formData.email}\nPhone: ${formData.phone}\nInterest: ${formData.interest || "—"}\n\n${formData.message}`;
-  const mailtoFallback = `mailto:info@statusconcept.com?subject=${encodeURIComponent(enquirySubject)}&body=${encodeURIComponent(enquiryBody)}`;
+  const notice = pasteNotice(pt);
+  const email = enquiryMailto({ to: CONTACT.email, subject: enquirySubject, body: enquiryBody, notice });
 
-  const copyEnquiry = async () => {
+  const copyEnquiry = async (text = `${enquirySubject}\n\n${enquiryBody}`) => {
     try {
-      await navigator.clipboard.writeText(`${enquirySubject}\n\n${enquiryBody}`);
+      await navigator.clipboard.writeText(text);
       setCopyStatus(pt ? "Pedido copiado. Cole-o no seu email ou mensagem." : "Enquiry copied. Paste it into your email or message.");
     } catch {
       setCopyStatus(pt ? "Não foi possível copiar. Selecione e copie o texto abaixo." : "Could not copy. Select and copy the text below.");
     }
+  };
+
+  const whatsappProps = (body) => {
+    const { href, complete } = enquiryWhatsapp({ body, notice });
+    return { href, target: "_blank", rel: "noopener noreferrer", onClick: complete ? undefined : () => copyEnquiry(body) };
   };
 
   return (
@@ -122,7 +130,8 @@ const CONTACT_PAGE = () => {
             <div className="contact-direct fs">
               <a href={CONTACT.phoneHref}><span>Call the team</span><span data-no-translate>{CONTACT.phone}</span></a>
               <a href={CONTACT.emailHref}><span>Email us</span><span data-no-translate>{CONTACT.email}</span></a>
-              <a href={whatsappUrl(formData.message || (pt ? "Olá STATVS, gostaria de ajuda com o meu espaço exterior." : "Hello STATVS, I'd like help with my outdoor space."))} target="_blank" rel="noopener noreferrer"><span>WhatsApp</span><span>Send a message ↗</span></a>
+              <a {...whatsappProps(formData.message || (pt ? "Olá STATVS, gostaria de ajuda com o meu espaço exterior." : "Hello STATVS, I'd like help with my outdoor space."))}><span>WhatsApp</span><span>Send a message ↗</span></a>
+              {copyStatus && status !== "prepared" && <p role="status" data-no-translate>{copyStatus}</p>}
             </div>
             <img className="contact-terrace" src="/photography/showroom-quinta-1440.webp" alt="Showroom Quinta do Lago" loading="lazy" />
           </div>}
@@ -143,7 +152,7 @@ const CONTACT_PAGE = () => {
                   We couldn't send your enquiry just now. Please try again — or reach us directly:{" "}
                   <a href={CONTACT.phoneHref} data-no-translate style={{ color: "var(--accent-hover)" }}>call</a>,{" "}
                   <a href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener noreferrer" data-no-translate style={{ color: "var(--accent-hover)" }}>WhatsApp</a>{" "}or{" "}
-                  <a href={mailtoFallback} data-no-translate style={{ color: "var(--accent-hover)" }}>email</a>.
+                  <a href={email.href} onClick={email.complete ? undefined : () => copyEnquiry()} data-no-translate style={{ color: "var(--accent-hover)" }}>email</a>.
                 </div>
               )}
               <div className="rd-field">
@@ -177,11 +186,13 @@ const CONTACT_PAGE = () => {
               </p>
               {status === "prepared" && (
                 <div role="status" data-no-translate className="fs contact-prepared">
-                  <p>{pt ? "Preparámos o email. Falta carregar em Enviar na sua aplicação de email." : "Your email is ready. Press Send in your email app to finish."}</p>
+                  <p>{email.complete
+                    ? (pt ? "Preparámos o email. Falta carregar em Enviar na sua aplicação de email." : "Your email is ready. Press Send in your email app to finish.")
+                    : (pt ? "O pedido é demasiado longo para abrir já escrito. Cole o texto completo no email e carregue em Enviar." : "This enquiry is too long to open already written. Paste the full text into the email and press Send.")}</p>
                   <p>{pt ? "Não abriu nada? Copie o pedido ou fale connosco:" : "Nothing opened? Copy the enquiry or contact us:"}</p>
                   <div className="contact-prepared-actions">
-                    <button type="button" className="cb cd" onClick={copyEnquiry}>{pt ? "Copiar pedido" : "Copy enquiry"}</button>
-                    <a href={whatsappUrl(enquiryBody)} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                    <button type="button" className="cb cd" onClick={() => copyEnquiry()}>{pt ? "Copiar pedido" : "Copy enquiry"}</button>
+                    <a {...whatsappProps(enquiryBody)}>WhatsApp</a>
                     <a href={CONTACT.phoneHref}>{CONTACT.phone}</a>
                   </div>
                   {copyStatus && <p>{copyStatus}</p>}

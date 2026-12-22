@@ -93,6 +93,13 @@ it('joins the angles of a list saved earlier and loses nothing', async () => {
   expect(list[1].quantity).toBe(3)
 }, 15000)
 
+it('says when a list is too long for WhatsApp', async () => {
+  localStorage.setItem(FAVOURITES, JSON.stringify(Array.from({ length: 20 }, (_, i) => ({ id: 'kitchen-' + i, name: 'Teak Modular Outdoor Kitchen Coffee Bar with Ceramic Top ' + i }))))
+  openPage('/en/favorites')
+  expect(await screen.findByText('This list is too long for WhatsApp. Use Review enquiry.', {}, { timeout: 5000 })).toBeTruthy()
+  expect(document.querySelector('.my-terrace a[href*="wa.me"]')).toBeNull()
+}, 15000)
+
 // A table with lengths, a parasol with sizes, a kitchen with sizes, a set's own table and a module.
 it.each([
   ['dining', '/en/product/local-product-2c87b088d9e8'],
