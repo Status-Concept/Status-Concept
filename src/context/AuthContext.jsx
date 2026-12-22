@@ -46,24 +46,31 @@ export function AuthProvider({ children }) {
       return undefined
     }
 
-    getSupabase().then((supabase) => {
+    getSupabase().then(async (supabase) => {
       if (!mounted || !supabase) return
 
-      supabase.auth.getSession().then(async ({ data }) => {
-        if (!mounted) return
-        setSession(data.session)
-        setUser(data.session?.user || null)
-        if (data.session?.user) await fetchProfile(data.session.user.id)
-        setLoading(false)
-      })
-
+      const sessionRequest = supabase.auth.getSession()
       listener = supabase.auth.onAuthStateChange((_event, nextSession) => {
         setSession(nextSession)
         setUser(nextSession?.user || null)
-        if (nextSession?.user) fetchProfile(nextSession.user.id)
+        if (nextSession?.user) fetchProfile(nextSession.user.id).catch(() => setProfile(null))
         else setProfile(null)
         setLoading(false)
       }).data
+
+      const { data } = await sessionRequest
+      if (!mounted) return
+      setSession(data.session)
+      setUser(data.session?.user || null)
+      if (data.session?.user) await fetchProfile(data.session.user.id)
+    }).catch(() => {
+      // Without an answer the visitor is treated as signed out.
+      if (!mounted) return
+      setSession(null)
+      setUser(null)
+      setProfile(null)
+    }).finally(() => {
+      if (mounted) setLoading(false)
     })
 
     return () => {

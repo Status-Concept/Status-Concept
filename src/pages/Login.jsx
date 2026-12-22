@@ -54,7 +54,7 @@ export default function Login() {
         <p className="fs auth-copy">{isPortuguese ? 'Aceda aos seus favoritos, dados pessoais e pedidos de orçamento.' : 'Access your favorites, personal details and proposal requests.'}</p>
 
         {!isSupabaseConfigured && (
-          <div className="form-alert fs">{isPortuguese ? 'Configure o Supabase no ficheiro .env para ativar o login.' : 'Configure Supabase in the .env file to enable sign-in.'}</div>
+          <div className="form-alert fs">{isPortuguese ? 'As contas ainda não estão disponíveis. Contacte o showroom e ajudamos.' : 'Accounts are not available yet. Contact the showroom and we will help.'}</div>
         )}
 
         <form onSubmit={handleSubmit} className="auth-form" noValidate>
