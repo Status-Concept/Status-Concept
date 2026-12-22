@@ -155,7 +155,13 @@
 .contact-form-panel .rd-floating-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 24px; }
 .contact-form-panel .rd-field:has(textarea),
 .contact-form-panel .rd-form-error,
-.contact-form-panel form > p { grid-column: 1 / -1; }
+.contact-form-panel form > p,
+.contact-form-panel .contact-prepared { grid-column: 1 / -1; }
+.contact-prepared { padding: 14px 16px; border: 1px solid var(--contact-rule); font-size: 14px; line-height: 1.6; }
+.contact-prepared p { margin: 0 0 8px; }
+.contact-prepared-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin: 12px 0; }
+.contact-prepared-actions a { padding: 8px 0; color: var(--accent-hover); }
+.contact-prepared pre { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--contact-rule); font: inherit; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .contact-form-panel .rd-field input,
 .contact-form-panel .rd-field select,
 .contact-form-panel .rd-field textarea { min-height: 50px; border-color: var(--contact-rule); }

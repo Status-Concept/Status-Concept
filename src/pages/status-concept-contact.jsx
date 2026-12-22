@@ -31,7 +31,8 @@ const CONTACT_PAGE = () => {
   const dimensions = searchParams.has('dimensions');
   const enquiryInterest = searchParams.get("interest") || location.state?.interest || "";
   const [formData, setFormData] = useState({ name: "", email: "", phone: "", interest: "", message: "" });
-  const [status, setStatus] = useState("idle"); // idle | sending | sent | error
+  const [status, setStatus] = useState("idle"); // idle | sending | sent | error | prepared
+  const [copyStatus, setCopyStatus] = useState("");
   const [activeShowroom, setActiveShowroom] = useState(() => searchParams.get("showroom") === "almancil" ? 1 : 0);
 
   const previousDraft = useRef('');
@@ -67,6 +68,9 @@ const CONTACT_PAGE = () => {
     event.preventDefault();
     if (!canSubmit || status === "sending") return;
     if (!isSupabaseConfigured) {
+      // Without an email app nothing opens, so the page says what happened.
+      setCopyStatus("");
+      setStatus("prepared");
       window.location.assign(mailtoFallback);
       return;
     }
@@ -96,7 +100,18 @@ const CONTACT_PAGE = () => {
   };
 
   // Pre-composed mailto so a failed submit still has a one-click manual route.
-  const mailtoFallback = `mailto:info@statusconcept.com?subject=${encodeURIComponent("Website enquiry — " + (formData.interest || enquiryProduct || "General"))}&body=${encodeURIComponent(`Name: ${formData.name}\nEmail: ${formData.email}\nPhone: ${formData.phone}\nInterest: ${formData.interest || "—"}\n\n${formData.message}`)}`;
+  const enquirySubject = "Website enquiry — " + (formData.interest || enquiryProduct || "General");
+  const enquiryBody = `Name: ${formData.name}\nEmail: ${formData.email}\nPhone: ${formData.phone}\nInterest: ${formData.interest || "—"}\n\n${formData.message}`;
+  const mailtoFallback = `mailto:info@statusconcept.com?subject=${encodeURIComponent(enquirySubject)}&body=${encodeURIComponent(enquiryBody)}`;
+
+  const copyEnquiry = async () => {
+    try {
+      await navigator.clipboard.writeText(`${enquirySubject}\n\n${enquiryBody}`);
+      setCopyStatus(pt ? "Pedido copiado. Cole-o no seu email ou mensagem." : "Enquiry copied. Paste it into your email or message.");
+    } catch {
+      setCopyStatus(pt ? "Não foi possível copiar. Selecione e copie o texto abaixo." : "Could not copy. Select and copy the text below.");
+    }
+  };
 
   return (
     <Layout>
@@ -105,7 +120,7 @@ const CONTACT_PAGE = () => {
           {!directEnquiry && <div className="contact-enquiry-copy">
             <h1 className="ff">{pt ? "Fale connosco" : "Get in touch"}</h1>
             <div className="contact-direct fs">
-              <a href={CONTACT.phoneHref}><span>Call the team</span><span data-no-translate>{CONTACT.phone}</span></a>
+              <a href="tel:+351289030179"><span>Call the team</span><span data-no-translate>{CONTACT.phone}</span></a>
               <a href={CONTACT.emailHref}><span>Email us</span><span data-no-translate>{CONTACT.email}</span></a>
               <a href={whatsappUrl(formData.message || (pt ? "Olá STATVS, gostaria de ajuda com o meu espaço exterior." : "Hello STATVS, I'd like help with my outdoor space."))} target="_blank" rel="noopener noreferrer"><span>WhatsApp</span><span>Send a message ↗</span></a>
             </div>
@@ -160,6 +175,19 @@ const CONTACT_PAGE = () => {
               <p className="fs" style={{ fontSize: 12, color: "var(--text-grey)", marginTop: 4, lineHeight: 1.6 }}>
                 {isSupabaseConfigured ? "We reply within one business day. Your details are only used for this enquiry." : "Review the prepared email and press Send."}
               </p>
+              {status === "prepared" && (
+                <div role="status" data-no-translate className="fs contact-prepared">
+                  <p>{pt ? "Preparámos o email. Falta carregar em Enviar na sua aplicação de email." : "Your email is ready. Press Send in your email app to finish."}</p>
+                  <p>{pt ? "Não abriu nada? Copie o pedido ou fale connosco:" : "Nothing opened? Copy the enquiry or contact us:"}</p>
+                  <div className="contact-prepared-actions">
+                    <button type="button" className="cb cd" onClick={copyEnquiry}>{pt ? "Copiar pedido" : "Copy enquiry"}</button>
+                    <a href={whatsappUrl(enquiryBody)} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                    <a href={CONTACT.phoneHref}>{CONTACT.phone}</a>
+                  </div>
+                  {copyStatus && <p>{copyStatus}</p>}
+                  <pre>{enquiryBody}</pre>
+                </div>
+              )}
             </form>
           )}
         </div>
