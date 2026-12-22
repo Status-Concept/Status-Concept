@@ -9,10 +9,9 @@ const translations = {
   en: {
     'A Minha Conta': 'My Account',
     'Privacidade e cookies': 'Privacy and cookies',
-    'Usamos cookies essenciais para o funcionamento do site e, com o teu consentimento, cookies adicionais para melhorar a experiência.': 'We use essential cookies for the site to work and, with your consent, additional cookies to improve the experience.',
+    'Este site guarda no seu navegador apenas o necessário para funcionar, como os produtos que escolhe guardar. Não usamos cookies de publicidade nem de análise.': 'This site only stores in your browser what it needs to work, such as the products you choose to save. We do not use advertising or analytics cookies.',
     'Política de privacidade': 'Privacy policy',
-    'Rejeitar não essenciais': 'Reject non-essential',
-    Aceitar: 'Accept',
+    Percebi: 'Got it',
     // Client area (Portuguese-authored)
     'Area de cliente': 'Client area',
     Resumo: 'Overview',
@@ -334,8 +333,6 @@ const translations = {
     'Sound Systems': 'Sistemas de som',
     'Why Us': 'Porque nós',
     'Privacy and cookies': 'Privacidade e cookies',
-    'Accept': 'Aceitar',
-    'Reject non-essential': 'Rejeitar não essenciais',
     // Chrome + footer + product/detail gaps
     'Skip to content': 'Saltar para o conteúdo',
     'All Products': 'Todos os produtos',
