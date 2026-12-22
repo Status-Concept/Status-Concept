@@ -1,5 +1,6 @@
 import { Component } from 'react'
 import { getLangFromPath } from '../utils/language'
+import { isReloading } from '../utils/reloadOnce'
 
 // Works without the router, because the router may be what failed.
 export default class PageErrorBoundary extends Component {
@@ -19,7 +20,7 @@ export default class PageErrorBoundary extends Component {
 
   render() {
     if (!this.state.failed) return this.props.children
-    if (this.props.quiet) return null
+    if (this.props.quiet || isReloading()) return null
     const lang = getLangFromPath(window.location.pathname)
     const pt = lang === 'pt'
     return (

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import PageErrorBoundary from './PageErrorBoundary'
+import { reloadOnce } from '../utils/reloadOnce'
 
 const Broken = () => { throw new Error('missing file') }
 
@@ -27,5 +28,14 @@ it('recovers when the visitor goes to another page', () => {
 
 it('shows nothing when only an extra such as the search fails', () => {
   const { container } = render(<PageErrorBoundary quiet><Broken /></PageErrorBoundary>)
+  expect(container.textContent).toBe('')
+})
+
+// Keep this one last: a page that is reloading never comes back.
+it('does not announce a failure while the page reloads by itself', () => {
+  const values = new Map()
+  const storage = { getItem: key => values.get(key), setItem: (key, value) => values.set(key, value) }
+  expect(reloadOnce({ storage, reload: () => {} })).toBe(true)
+  const { container } = render(<PageErrorBoundary><Broken /></PageErrorBoundary>)
   expect(container.textContent).toBe('')
 })
