@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { getLangFromPath, stripLangFromPath, withLang } from '../utils/language'
@@ -48,6 +48,26 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
     document.addEventListener('keydown', handleSearchShortcut)
     return () => document.removeEventListener('keydown', handleSearchShortcut)
   }, [])
+
+  const languages = useRef(null)
+  useEffect(() => {
+    if (!langOpen) return
+    const close = () => setLangOpen(false)
+    const closeWithEscape = (event) => {
+      if (event.key !== 'Escape') return
+      close()
+      languages.current.querySelector('button').focus()
+    }
+    const closeOutside = (event) => { if (!languages.current.contains(event.target)) close() }
+    document.addEventListener('keydown', closeWithEscape)
+    document.addEventListener('pointerdown', closeOutside)
+    document.addEventListener('focusin', closeOutside)
+    return () => {
+      document.removeEventListener('keydown', closeWithEscape)
+      document.removeEventListener('pointerdown', closeOutside)
+      document.removeEventListener('focusin', closeOutside)
+    }
+  }, [langOpen])
 
   const changeLanguage = (lang) => {
     const currentPath = `${stripLangFromPath(location.pathname)}${location.search}`
@@ -139,22 +159,20 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
               <path d="m15.7 15.7 4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
             </svg>
           </button>
-          <div data-no-translate style={{ position: "relative" }}>
+          <div ref={languages} data-no-translate style={{ position: "relative" }}>
             <button
               type="button"
               className="fs header-language-trigger"
               aria-label={currentLang === 'pt' ? 'PT · Escolher idioma' : 'EN · Choose language'}
-              aria-haspopup="menu"
               aria-expanded={langOpen}
               onClick={() => setLangOpen(!langOpen)}
-              onKeyDown={(event) => { if (event.key === 'Escape') setLangOpen(false) }}
             >
               {currentLang.toUpperCase()} <Chevron />
             </button>
             {langOpen && (
-              <div className="header-language-popover" role="menu" aria-label={currentLang === 'pt' ? 'Idiomas' : 'Languages'} style={{ position: "absolute", top: "100%", right: 0, marginTop: 8, background: "var(--cream)", border: "1px solid var(--mid-grey)", padding: "8px 0", minWidth: 80, boxShadow: "0 8px 24px rgba(0,0,0,.08)" }}>
+              <div className="header-language-popover" role="group" aria-label={currentLang === 'pt' ? 'Idiomas' : 'Languages'} style={{ position: "absolute", top: "100%", right: 0, marginTop: 8, background: "var(--cream)", border: "1px solid var(--mid-grey)", padding: "8px 0", minWidth: 80, boxShadow: "0 8px 24px rgba(0,0,0,.08)" }}>
                 {["EN", "PT"].map(l => (
-                  <button key={l} type="button" role="menuitemradio" aria-checked={currentLang === l.toLowerCase()} className="fs" style={{ display: 'block', width: '100%', padding: "8px 16px", border: 0, background: 'transparent', textAlign: 'left', fontSize: "11px", letterSpacing: "2px", cursor: "pointer", color: "var(--text-body)", transition: "color .2s" }}
+                  <button key={l} type="button" aria-pressed={currentLang === l.toLowerCase()} className="fs" style={{ display: 'block', width: '100%', padding: "8px 16px", border: 0, background: 'transparent', textAlign: 'left', fontSize: "11px", letterSpacing: "2px", cursor: "pointer", color: "var(--text-body)", transition: "color .2s" }}
                     onClick={() => changeLanguage(l.toLowerCase())}
                     onMouseEnter={e => e.currentTarget.style.color = "var(--accent)"}
                     onMouseLeave={e => e.currentTarget.style.color = "var(--text-body)"}
