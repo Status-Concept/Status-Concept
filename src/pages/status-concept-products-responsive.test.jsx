@@ -233,6 +233,20 @@ describe('responsive collection presentation', () => {
     }
   })
 
+  it('shows the whole Sicily set on its card, one module under the pointer and the whole set last in the gallery', async () => {
+    renderProductsAt('/en/products?cat=lounge')
+    const title = await screen.findByRole('heading', { name: 'Sicily Modular Set' }, { timeout: 5000 })
+    const card = title.closest('article')
+    expect(card.querySelector('.rd-product-media img').getAttribute('src')).toBe('/product-images/collection-covers/sicily-v2.webp')
+    fireEvent.pointerEnter(card)
+    expect(card.querySelector('.rd-product-ambient img').getAttribute('src')).toBe('/product-images/studio/base-sicily.webp')
+    cleanup()
+    renderProductsAt('/en/product/sicily-modular-set')
+    const thumbs = within(await screen.findByRole('region', { name: 'Product gallery' })).getAllByRole('button', { name: /^View image / })
+    expect(thumbs).toHaveLength(4)
+    expect(thumbs[3].querySelector('img').getAttribute('src')).toBe('/product-images/terrace/sicily-modular-set-v2.webp')
+  })
+
   it('keeps Bali product cards on white until the pointer reaches them', async () => {
     renderProductsAt('/en/products?cat=lounge&collection=bali')
     await screen.findByRole('heading', { name: 'Bali Sun Lounger' })
