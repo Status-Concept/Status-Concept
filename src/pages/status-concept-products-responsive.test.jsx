@@ -217,6 +217,22 @@ describe('responsive collection presentation', () => {
     expect(card.querySelector('.rd-product-ambient').getAttribute('aria-hidden')).toBe('true')
   })
 
+  it.each([
+    ['the kitchen category', '/en/products?cat=kitchen'],
+    ['a search', '/en/products?q=6%20burner'],
+  ])('keeps kitchen cards on their white photo under the pointer in %s', async (place, url) => {
+    renderProductsAt(url)
+    const title = await screen.findByRole('heading', { name: 'Teak Carbon Line 6 Burner Black Stainless Steel BBQ Cabinet with Ceramic Top' }, { timeout: 5000 })
+    expect(title).toBeTruthy()
+    for (const card of screen.getAllByRole('article')) {
+      fireEvent.pointerEnter(card)
+      fireEvent.focusIn(card)
+      expect(card.classList.contains('has-ambient')).toBe(false)
+      expect(card.querySelector('.rd-product-ambient')).toBeNull()
+      expect(card.querySelector('img[src*="/terrace/"]')).toBeNull()
+    }
+  })
+
   it('keeps Bali product cards on white until the pointer reaches them', async () => {
     renderProductsAt('/en/products?cat=lounge&collection=bali')
     await screen.findByRole('heading', { name: 'Bali Sun Lounger' })
