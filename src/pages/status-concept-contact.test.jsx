@@ -4,8 +4,12 @@ import { MemoryRouter } from 'react-router-dom'
 import App from '../App'
 import { CONTACT } from '../data/showrooms'
 
-// The published site has no backend configured, so the form prepares an email.
 vi.mock('../lib/supabase', () => ({ isSupabaseConfigured: false, getSupabase: async () => null }))
+// Without the enquiry email the form prepares one in the visitor's own program.
+vi.mock('../config/sitePhase', async original => {
+  const phase = await original()
+  return { ...phase, SITE_FEATURES: { ...phase.SITE_FEATURES, enquiryEmail: false } }
+})
 
 const writeText = vi.fn()
 
@@ -34,7 +38,7 @@ function fill(form, message = 'A sofa for my terrace') {
   change('message', message)
 }
 
-describe('contact form without a backend', () => {
+describe('contact form without the enquiry email', () => {
   it('says the email is ready and keeps what was typed', async () => {
     const form = await openForm()
     fill(form)

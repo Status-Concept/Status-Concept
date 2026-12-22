@@ -52,3 +52,6 @@ env
 public/product-images/catalogue-opaque/
 
 __pycache__/
+
+# Cloudflare's tool keeps its working files here (workers/enquiry).
+.wrangler/

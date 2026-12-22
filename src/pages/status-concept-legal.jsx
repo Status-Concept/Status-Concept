@@ -5,6 +5,7 @@
 import { useLocation } from "react-router-dom";
 import Layout from "../components/Layout";
 import LocalizedLink from "../components/LocalizedLink";
+import { SITE_FEATURES } from "../config/sitePhase";
 import { COMPANY } from "../data/company";
 import { CONTACT, SHOWROOMS } from "../data/showrooms";
 import { getLangFromPath } from "../utils/language";
@@ -25,6 +26,25 @@ const companyLabels = {
   pt: { heading: "Dados da empresa", taxNumber: "NIF", registeredAddress: "Sede", register: "Registo comercial" },
 };
 
+// The policy says what the contact form really does, so it changes with the form.
+const byEmail = SITE_FEATURES.enquiryEmail;
+const form = {
+  en: byEmail
+    ? "The contact form sends them to our email inbox when you press “Send enquiry”. WhatsApp opens with the text ready, and we receive it only if you send it."
+    : "The contact form does not send anything by itself. It opens your own email program with the text ready, and we receive it only if you send that email. The same happens with WhatsApp.",
+  pt: byEmail
+    ? "O formulário de contacto envia-os para a nossa caixa de email quando carrega em “Enviar pedido”. O WhatsApp abre com o texto pronto, e só o recebemos se o enviar."
+    : "O formulário de contacto não envia nada sozinho. Abre o seu próprio programa de email com o texto pronto, e só o recebemos se enviar esse email. O mesmo acontece com o WhatsApp.",
+};
+const cloudflare = {
+  en: byEmail
+    ? "and Cloudflare, which delivers and protects it. Cloudflare also passes the enquiries sent with the form to our inbox. In case one does not arrive, it keeps a copy for about a week and the subject line, with your name, for about a month."
+    : "and Cloudflare, which delivers and protects it.",
+  pt: byEmail
+    ? "e a Cloudflare, que o distribui e protege. A Cloudflare também entrega na nossa caixa de email os pedidos enviados pelo formulário. Para o caso de algum não chegar, guarda uma cópia durante cerca de uma semana e a linha de assunto, com o seu nome, durante cerca de um mês."
+    : "e a Cloudflare, que o distribui e protege.",
+};
+
 const CONTENT = {
   privacy: {
     en: {
@@ -38,7 +58,7 @@ const CONTENT = {
           <>For any question about your data, email {mail} or call <a href={CONTACT.phoneHref}>{CONTACT.phone}</a>.</>,
         ]],
         ["What we receive", [
-          "When you contact us: your name, email, phone number if you give it, what you are interested in and your message. The contact form does not send anything by itself. It opens your own email program with the text ready, and we receive it only if you send that email. The same happens with WhatsApp.",
+          `When you contact us: your name, email, phone number if you give it, what you are interested in and your message. ${form.en}`,
           "You choose what to tell us. We need your name and a way to reply; without them we cannot answer your request.",
           "When you open a page: the companies that deliver this website receive the technical data of each visit, such as your IP address and browser.",
           <>The products you save and your material choices stay in your own browser. They reach us only if you include them in an enquiry. See the <LocalizedLink to="/cookies">Cookie Policy</LocalizedLink>.</>,
@@ -53,7 +73,7 @@ const CONTENT = {
         ]],
         ["Who else receives it", [
           "The providers of our email service and, if you write to us there, WhatsApp, which in Europe is provided by WhatsApp Ireland Limited under its own privacy policy.",
-          "GitHub, which hosts this website, and Cloudflare, which delivers and protects it. Both are based in the United States and state that they are certified under the EU-US Data Privacy Framework, which the European Commission accepts as adequate protection. Contact us if you want to know more about these safeguards.",
+          `GitHub, which hosts this website, ${cloudflare.en} Both companies are based in the United States and state that they are certified under the EU-US Data Privacy Framework, which the European Commission accepts as adequate protection. Contact us if you want to know more about these safeguards.`,
           "Public authorities, when the law requires it.",
           "Our links to maps and social networks open other companies' websites, which have their own policies.",
         ]],
@@ -81,7 +101,7 @@ const CONTENT = {
           <>Para qualquer questão sobre os seus dados, escreva para {mail} ou ligue para <a href={CONTACT.phoneHref}>{CONTACT.phone}</a>.</>,
         ]],
         ["O que recebemos", [
-          "Quando nos contacta: o seu nome, o email, o telefone se o indicar, a área de interesse e a mensagem. O formulário de contacto não envia nada sozinho. Abre o seu próprio programa de email com o texto pronto, e só o recebemos se enviar esse email. O mesmo acontece com o WhatsApp.",
+          `Quando nos contacta: o seu nome, o email, o telefone se o indicar, a área de interesse e a mensagem. ${form.pt}`,
           "É livre de escolher o que nos diz. Precisamos do seu nome e de uma forma de responder; sem eles não conseguimos dar resposta ao seu pedido.",
           "Quando abre uma página: as empresas que disponibilizam este site recebem os dados técnicos de cada visita, como o endereço IP e o navegador.",
           <>Os produtos que guarda e as suas escolhas de materiais ficam no seu navegador. Só nos chegam se os incluir num pedido. Consulte a <LocalizedLink to="/cookies">Política de Cookies</LocalizedLink>.</>,
@@ -96,7 +116,7 @@ const CONTENT = {
         ]],
         ["Quem mais os recebe", [
           "Os prestadores do nosso serviço de email e, se nos escrever por essa via, o WhatsApp, que na Europa é prestado pela WhatsApp Ireland Limited, com a sua própria política de privacidade.",
-          "A GitHub, que aloja este site, e a Cloudflare, que o distribui e protege. Ambas têm sede nos Estados Unidos e declaram estar certificadas ao abrigo do Quadro de Privacidade de Dados UE-EUA, que a Comissão Europeia aceita como proteção adequada. Contacte-nos se quiser saber mais sobre estas garantias.",
+          `A GitHub, que aloja este site, ${cloudflare.pt} Ambas as empresas têm sede nos Estados Unidos e declaram estar certificadas ao abrigo do Quadro de Privacidade de Dados UE-EUA, que a Comissão Europeia aceita como proteção adequada. Contacte-nos se quiser saber mais sobre estas garantias.`,
           "As autoridades públicas, quando a lei o exige.",
           "As nossas ligações para mapas e redes sociais abrem sites de outras empresas, que têm as suas próprias políticas.",
         ]],

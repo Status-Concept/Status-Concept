@@ -2,7 +2,7 @@
 
 Marketing and catalogue site for STATVS (Status Concept), a luxury
 outdoor-furniture retailer with two showrooms in the Algarve. Single-page React
-app backed by Supabase (auth, enquiries, favourites, profiles). No online
+app backed by Supabase (auth, favourites, profiles). No online
 checkout by design — the goal is showroom visits and proposal requests.
 
 ## Quick start
@@ -46,9 +46,9 @@ npm run dev
 
 `supabase-schema.sql` is the source of truth for tables, RLS and policies —
 apply it in the Supabase SQL editor (or via the Supabase CLI/MCP). Tables:
-`products`, `profiles`, `favorites`, `enquiries` (insert-only from the public
-site), `subscribers` (newsletter, insert-only). Contact-info is also mirrored in
-`index.html`'s JSON-LD.
+`products`, `profiles`, `favorites`, `enquiries` (no longer used: enquiries go
+by email), `subscribers` (newsletter, insert-only). Contact-info is also mirrored
+in `index.html`'s JSON-LD.
 
 ## Deployment
 
@@ -58,6 +58,10 @@ These let GitHub Pages serve direct clean links and refreshes without rewrites.
 Keep its static route list aligned with `routesFor` in `src/App.jsx`.
 Previously shared `/#/en/...` links are migrated in place before React mounts.
 `404.html` loads the app's not-found page; assets use root-relative URLs.
+
+The contact form opens the visitor's own email program until `enquiryEmail` in
+`src/config/sitePhase.js` is on. It then sends through a small Cloudflare Worker,
+which is set up and deployed on its own: see `workers/enquiry/README.md`.
 
 ## Working in this repo
 

@@ -34,6 +34,10 @@ Category pages have their own addresses (`/products/lounge`, from
 - **Supabase:** use the async accessor `getSupabase()` from `src/lib/supabase.js`
   (never re-add a top-level `createClient`). `isSupabaseConfigured` is the sync
   flag for initial UI state.
+- **Enquiries:** with `SITE_FEATURES.enquiryEmail` on, the contact form posts to
+  `workers/enquiry`, a Cloudflare Worker that emails the showroom and is deployed
+  on its own (see its README). With it off, the form opens the visitor's own email
+  program. The privacy policy follows the same switch.
 - **Product data** (`src/data/catalogProducts.js`, `glatzProducts.js`,
   `kitchenProducts.js`) is **generated** by `scripts/` — never hand-edit;
   regenerate.
