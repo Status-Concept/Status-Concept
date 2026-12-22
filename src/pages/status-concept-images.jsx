@@ -1,6 +1,4 @@
-import { isWithdrawnSet } from '../data/productExclusions'
 import { uniquePhotos } from '../data/uniquePhotos'
-import { archivePath } from '../utils/archivePath'
 import CollectionFilm from '../components/CollectionFilm'
 import { useMemo, useState } from 'react'
 import { useLocation } from 'react-router-dom'
@@ -8,17 +6,9 @@ import Layout from '../components/Layout'
 import PhotoViewer from '../components/PhotoViewer'
 import LocalizedLink from '../components/LocalizedLink'
 import { getLangFromPath } from '../utils/language'
-import gallery from '../data/statusConceptPublicImages.json'
-import { catalogueName } from '../utils/catalogueName'
+import { libraryPhotos } from '../data/libraryPhotos'
+import { normalizeSearchText } from '../utils/productSearch'
 import { publicSearchProducts } from '../data/productCatalog'
-
-const images = gallery.filter(image => !isWithdrawnSet(image)).map(image => ({
-  ...image,
-  src: import.meta.env.PROD ? archivePath(image.id) : image.src,
-  productName: catalogueName(image.productName),
-}))
-
-const total = uniquePhotos(images).length
 
 const featured = [
   ['sicily-modular-set', '/photography/sicily-800.webp'],
@@ -45,10 +35,10 @@ const letterSort = (a, b) => {
 export default function Images() {
   const location = useLocation()
   const isPortuguese = getLangFromPath(location.pathname) === 'pt'
-  // Some photographs only have the name the camera gave them.
-  const titleOf = image => image.productName || (isPortuguese ? 'Fotografia' : 'Photograph')
+  const images = libraryPhotos(isPortuguese ? 'pt' : 'en')
+  const total = useMemo(() => uniquePhotos(images).length, [images])
   const [query, setQuery] = useState('')
-  const [letter, setLetter] = useState('all')
+  const [chosenLetter, setLetter] = useState('all')
   const [source, setSource] = useState('all')
   const [view, setView] = useState('grid')
   const [activeImage, setActiveImage] = useState(null)
@@ -57,17 +47,19 @@ export default function Images() {
 
   const letters = useMemo(() => (
     [...new Set(images.map((image) => image.letter))].sort(letterSort)
-  ), [])
+  ), [images])
+  // Titles start with other letters in the other language.
+  const letter = letters.includes(chosenLetter) ? chosenLetter : 'all'
 
   const filteredImages = useMemo(() => {
-    const needle = query.trim().toLowerCase()
+    const needle = normalizeSearchText(query)
     return uniquePhotos(images.filter((image) => {
-      const matchesQuery = !needle || `${image.productName} ${image.name} ${image.source}`.toLowerCase().includes(needle)
+      const matchesQuery = !needle || image.search.includes(needle)
       const matchesLetter = letter === 'all' || image.letter === letter
       const matchesSource = source === 'all' || image.source === source
       return matchesQuery && matchesLetter && matchesSource
     }))
-  }, [letter, query, source])
+  }, [images, letter, query, source])
   const filterKey = JSON.stringify([letter, query, source])
   const visibleCount = page.key === filterKey ? page.count : 36
   const visibleImages = filteredImages.slice(0, visibleCount)
@@ -170,11 +162,11 @@ export default function Images() {
           <section className={`images-grid ${view}`} aria-label={isPortuguese ? 'Galeria de imagens' : 'Image gallery'}>
             {visibleImages.map((image, index) => (
               <article className="images-card" key={image.id}>
-                <button type="button" className="images-card-media" onClick={() => setActiveImage(image)} aria-label={`${isPortuguese ? 'Abrir' : 'Open'} ${titleOf(image)}`}>
-                  <img src={image.src} alt={titleOf(image)} loading={index < 8 ? 'eager' : 'lazy'} decoding="async" />
+                <button type="button" className="images-card-media" onClick={() => setActiveImage(image)} aria-label={`${isPortuguese ? 'Abrir' : 'Open'} ${image.productName}`}>
+                  <img src={image.src} alt={image.productName} loading={index < 8 ? 'eager' : 'lazy'} decoding="async" />
                 </button>
                 <div className="images-card-copy">
-                  <h2 className="ff" data-no-translate>{titleOf(image)}</h2>
+                  <h2 className="ff" data-no-translate>{image.productName}</h2>
                 </div>
               </article>
             ))}
@@ -196,15 +188,15 @@ export default function Images() {
       </main>
 
       {activeImage && (
-        <PhotoViewer pt={isPortuguese} label={titleOf(activeImage)}
+        <PhotoViewer pt={isPortuguese} label={activeImage.productName}
           index={activeIndex} count={filteredImages.length}
           onSelect={index => setActiveImage(filteredImages[index])}
           onClose={() => setActiveImage(null)}
           caption={<div className="viewer-name">
             <small>{activeImage.imageFile} · {activeImage.source}</small>
-            {titleOf(activeImage)}
+            {activeImage.productName}
           </div>}>
-          <img key={activeImage.id} src={activeImage.src} alt={titleOf(activeImage)} />
+          <img key={activeImage.id} src={activeImage.src} alt={activeImage.productName} />
         </PhotoViewer>
       )}
     </Layout>
