@@ -132,6 +132,6 @@ const ids = [
   'zanzibar-dinning',
 ]
 // Redone illustrations take a new name so cached copies are not shown.
-const revised = new Set(['tahiti-2', 'sicily-modular-set'])
-export const terraceScenes = Object.fromEntries(ids.map(id => [id, `/product-images/terrace/${id}${revised.has(id) ? '-v2' : ''}.webp`]))
+const revised = { 'tahiti-2': '-v2', 'sicily-chaise': '-v2', 'sicily-modular-set': '-v3' }
+export const terraceScenes = Object.fromEntries(ids.map(id => [id, `/product-images/terrace/${id}${revised[id] || ''}.webp`]))
 export const terraceScene = id => (Object.hasOwn(terraceScenes, id) ? terraceScenes[id] : undefined)

@@ -39,7 +39,7 @@ it('ties every fabric study to one public product and to the exact photograph it
     expect(model.colours.map(colour => colour.name)).toEqual(study.colours)
     for (const colour of model.colours) {
       expect(colour.swatch, colour.name).toMatch(/^\/materials\/(sunbrella|divano)\//)
-      expect(colour.image).toBe(`/product-images/studio/study-${id}-${colour.name.toLowerCase().replaceAll(' ', '-')}${id === 'tahiti-2' ? '-v2' : ''}.webp`)
+      expect(colour.image).toBe(`/product-images/studio/study-${id}-${colour.name.toLowerCase().replaceAll(' ', '-')}${['tahiti-2', 'sicily-chaise'].includes(id) ? '-v2' : ''}.webp`)
       for (const width of [400, 800]) expect(existsSync('public' + colour.image.replace('.webp', `-w${width}.webp`)), colour.image).toBe(true)
       const preview = await sharp('public' + colour.image).metadata()
       expect([preview.width, preview.height], colour.image).toEqual([original.width, original.height])

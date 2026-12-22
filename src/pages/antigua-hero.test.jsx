@@ -27,7 +27,7 @@ it('uses the Antigua poster for reduced motion', async () => {
 })
 
 it.each([
-  ['Sicily', 'collection-covers/sicily-v2'],
+  ['Sicily', 'collection-covers/sicily-v3'],
   ['Luanda', 'catalogue-photos/luanda-corner-1'],
   ['Berlin', 'collection-covers/berlin'],
   ['Antigua', 'collection-covers/antigua'],

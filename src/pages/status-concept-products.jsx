@@ -51,7 +51,7 @@ const COLLECTION_VIDEOS = {
 // Reviewed families with distinct published pieces/configurations, not colour/photo counts.
 // Collection covers share one 16:9 white frame, so every collection shows at the same scale.
 const collectionCover = key => `/product-images/collection-covers/${key}.webp`;
-const sicilySetPhoto = collectionCover("sicily-v2");
+const sicilySetPhoto = collectionCover("sicily-v3");
 const collectionCovers = new Map([
   ["bali", approvedWhitePhoto("bali-lounge-2")],
   ["florida", floridaProductById.get("florida-dining").img],
@@ -157,10 +157,7 @@ const cataloguePhoto = product => isSicilySetCard(product)
 
 // The same product in a setting, shown when the pointer is on its white card.
 // Kitchens keep the white photo: the setting is only shown on the product page.
-// The Sicily set shows all its modules on the card, then the module its product page opens with.
-const ambientPhoto = product => product.category === "kitchen" ? undefined
-  : isSicilySetCard(product) ? "/product-images/studio/base-sicily.webp"
-  : terraceScene(product.id) || product.settingImage;
+const ambientPhoto = product => product.category === "kitchen" ? undefined : terraceScene(product.id) || product.settingImage;
 
 const productCount = (count, pt) => `${count} ${pt ? (count === 1 ? "produto" : "produtos") : "products"}`;
 

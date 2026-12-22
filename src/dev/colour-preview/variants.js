@@ -22,7 +22,7 @@ export function getFabricView(target, name) {
 }
 
 // Redone with cushions in the sofa's own fabric. The new name keeps cached copies from showing.
-const revisedStudies = new Set(['tahiti-2'])
+const revisedStudies = new Set(['tahiti-2', 'sicily-chaise'])
 const studyModels = new Map(Object.entries(fabricStudies).map(([id, study]) => [id, {
   key: study.key, original: study.original,
   colours: study.colours.map(name => ({
