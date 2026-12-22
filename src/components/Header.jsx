@@ -9,7 +9,8 @@ import BrandLogo from './BrandLogo'
 import { SITE_FEATURES } from '../config/sitePhase'
 import PageErrorBoundary from './PageErrorBoundary'
 
-const SearchPanel = lazy(() => import('./SearchPanel'))
+// A failed file is remembered by `lazy`, so each new try needs its own.
+const searchPanel = () => lazy(() => import('./SearchPanel'))
 
 export default function Header({ onOpenMenu, overlayOnHome }) {
   const { favorites } = useFavorites()
@@ -20,6 +21,13 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
   const [langOpen, setLangOpen] = useState(false)
   const [productsOpen, setProductsOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
+  const [SearchPanel, setSearchPanel] = useState(searchPanel)
+  const searchTrigger = useRef(null)
+  const closeFailedSearch = () => {
+    setSearchOpen(false)
+    setSearchPanel(searchPanel())
+    searchTrigger.current?.focus()
+  }
   const [atTop, setAtTop] = useState(true)
   const overHero = overlayOnHome && atTop
   const [activeCategory, setActiveCategory] = useState(null)
@@ -145,6 +153,7 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
             {favorites.length > 0 && <span>{favorites.length}</span>}
           </LocalizedLink>
           <button
+            ref={searchTrigger}
             type="button"
             className="header-search-trigger fs"
             aria-label={currentLang === 'pt' ? 'Pesquisar' : 'Search'}
@@ -194,7 +203,7 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
       </div>
     </header>
     {searchOpen && (
-      <PageErrorBoundary quiet>
+      <PageErrorBoundary fallback={<SearchFailed pt={currentLang === 'pt'} onClose={closeFailedSearch} />}>
         <Suspense fallback={<div className="site-search-loading" role="status">Loading search</div>}>
           <SearchPanel open={searchOpen} onClose={() => setSearchOpen(false)} />
         </Suspense>
@@ -209,5 +218,15 @@ function Chevron() {
     <svg aria-hidden="true" width="10" height="10" viewBox="0 0 12 12" fill="none">
       <path d="m3 4.5 3 3 3-3" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
+  )
+}
+
+function SearchFailed({ pt, onClose }) {
+  return (
+    <div className="site-search-failed fs" data-no-translate onKeyDown={event => event.key === 'Escape' && onClose()}>
+      <p role="alert">{pt ? 'Não foi possível abrir a pesquisa.' : 'The search could not be opened.'}</p>
+      <button type="button" className="cb cg" autoFocus onClick={() => window.location.reload()}>{pt ? 'Recarregar a página' : 'Reload the page'}</button>
+      <button type="button" className="cb co" onClick={onClose}>{pt ? 'Fechar' : 'Close'}</button>
+    </div>
   )
 }

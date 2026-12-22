@@ -20,7 +20,8 @@ export default class PageErrorBoundary extends Component {
 
   render() {
     if (!this.state.failed) return this.props.children
-    if (this.props.quiet || isReloading()) return null
+    if (isReloading()) return null
+    if (this.props.fallback) return this.props.fallback
     const lang = getLangFromPath(window.location.pathname)
     const pt = lang === 'pt'
     return (

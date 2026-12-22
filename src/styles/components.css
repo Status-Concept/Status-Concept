@@ -749,6 +749,25 @@
   background: rgba(28, 27, 24, .42);
   color: transparent;
 }
+.site-search-failed {
+  position: fixed;
+  top: 88px;
+  right: 16px;
+  z-index: 299;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  width: min(420px, calc(100% - 32px));
+  padding: 20px;
+  background: #fff;
+  border: 1px solid var(--light-grey);
+  box-shadow: 0 12px 32px rgba(28, 27, 24, .16);
+}
+.site-search-failed p {
+  flex-basis: 100%;
+  margin: 0;
+}
 .site-search-layer {
   position: fixed;
   inset: 0;
