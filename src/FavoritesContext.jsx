@@ -2,6 +2,7 @@ import { isWithdrawnSet } from './data/productExclusions';
 import { createContext, useCallback, useContext, useRef, useState, useEffect } from "react";
 import { useAuth } from "./context/AuthContext";
 import { getSupabase } from "./lib/supabase";
+import { canonicalSavedId } from "./data/savedViews";
 import { readJsonPreference, removePreference, savePreference } from "./utils/browserStorage";
 
 const FavoritesContext = createContext();
@@ -17,9 +18,23 @@ function favoriteId(product) {
   return product?.id || product?.product_id;
 }
 
+// Lists saved earlier may hold one piece twice, from two angles.
+function readFavorites(fallback = []) {
+  const byId = new Map();
+  for (const item of readStorage(STORAGE_KEY, fallback).filter(Boolean)) {
+    const oldId = favoriteId(item);
+    const id = canonicalSavedId(oldId);
+    const kept = byId.get(id);
+    const quantity = Math.max(kept?.quantity || 1, item.quantity || 1);
+    if (kept) byId.set(id, quantity > (kept.quantity || 1) ? { ...kept, quantity } : kept);
+    else byId.set(id, id === oldId ? item : { ...item, id, route: id.startsWith("/") ? id : `/product/${id}` });
+  }
+  return [...byId.values()];
+}
+
 export function FavoritesProvider({ children }) {
   const { user, loading: authLoading } = useAuth();
-  const [favorites, setFavorites] = useState(() => readStorage(STORAGE_KEY, []));
+  const [favorites, setFavorites] = useState(() => readFavorites());
   const [favoriteDetails, setFavoriteDetails] = useState(() => readStorage(DETAILS_KEY, {}));
   const [loading, setLoading] = useState(false);
   // Tracks the previous auth state so we can distinguish a real logout (value
@@ -60,7 +75,7 @@ export function FavoritesProvider({ children }) {
   useEffect(() => {
     if (user) return;
     const update = ({ key }) => {
-      if (key === STORAGE_KEY || key === null) setFavorites(readStorage(STORAGE_KEY, []));
+      if (key === STORAGE_KEY || key === null) setFavorites(readFavorites());
       if (key === DETAILS_KEY || key === null) setFavoriteDetails(readStorage(DETAILS_KEY, {}));
     };
     window.addEventListener("storage", update);
@@ -69,7 +84,10 @@ export function FavoritesProvider({ children }) {
 
   // Guests change the stored list, never an old copy that would erase what
   // another tab saved in the meantime.
-  const latest = (key, prev) => user ? prev : readStorage(key, prev);
+  const latest = (key, prev) => {
+    if (user) return prev;
+    return key === STORAGE_KEY ? readFavorites(prev) : readStorage(key, prev);
+  };
 
   const loadSupabaseFavorites = useCallback(async () => {
     if (!user) return;
@@ -111,7 +129,7 @@ export function FavoritesProvider({ children }) {
   useEffect(() => {
     if (authLoading) return;
     if (user) loadSupabaseFavorites();
-    else setFavorites(readStorage(STORAGE_KEY, []));
+    else setFavorites(readFavorites());
   }, [authLoading, loadSupabaseFavorites, user]);
 
   const isFavorite = (id) => favorites.some((f) => favoriteId(f) === id);

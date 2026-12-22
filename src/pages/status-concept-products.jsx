@@ -11,6 +11,7 @@ import CatalogueToolbar from "../components/CatalogueToolbar";
 import LocalizedLink from "../components/LocalizedLink";
 import NoImagePlaceholder from "../components/NoImagePlaceholder";
 import { terraceItem } from "../utils/terrace";
+import { tableChoice } from "../data/tableFinishes";
 import FavoriteButton from "../FavoriteButton";
 import { productSrcSet } from "../utils/imageVariants";
 import { productThumbnail } from "../utils/productThumbnail";
@@ -365,15 +366,29 @@ const PRODUCTS_PAGE = () => {
   })).filter((category) => category.count > 0);
 
   const productRoute = (product) => product.route || `/product/${product.id || slug(product.name)}`;
-  const favPayload = (product) => product.parentId
-    ? terraceItem({ product: { id: product.parentId }, part: product.part, image: product.img, name: pt ? product.ptName : product.name })
-    : product.finishes || product.photographedFrame || product.photographedFabric
+  // The heart saves what the product page shows first, so both know it is saved.
+  const favPayload = (product) => {
+    const table = tableChoice(product.parentId || product.id, new URLSearchParams(product.part && { part: product.part }));
+    const size = table?.size || product.sizeOptions?.[0];
+    const configuration = table && ['Ceramic top · ' + table.top.name, 'Tampo cerâmico · ' + table.top.pt];
+    if (product.parentId) return terraceItem({
+      product: { id: product.parentId }, part: product.part, image: product.img, name: pt ? product.ptName : product.name,
+      configuration, top: table?.top.code, frame: table?.frame.name, size,
+    });
+    // A Sicily module opens the set's page on its own photograph.
+    const sicilyView = SICILY_MODULES.findIndex(piece => piece.id === product.id);
+    if (sicilyView >= 0) return terraceItem({
+      product: { id: "sicily-modular-set" }, part: product.part, view: sicilyView, image: product.img, name: product.name,
+    });
+    return product.finishes || product.photographedFrame || product.photographedFabric || table || size
     ? terraceItem({
         product, name: (pt && product.ptName) || product.name, image: cataloguePhoto(product),
-        finish: product.finishes?.[0]?.key, configuration: product.finishes?.[0]?.captions,
-        frame: product.photographedFrame, colour: product.photographedFabric && { name: product.photographedFabric },
+        finish: product.finishes?.[0]?.key, configuration: product.finishes?.[0]?.captions || configuration,
+        top: table?.top.code, size,
+        frame: table?.frame.name || product.photographedFrame, colour: product.photographedFabric && { name: product.photographedFabric },
       })
     : ({ sku: product.sku, id: product.id || slug(product.name), name: product.name, collection: product.collectionName || product.collection, img: cataloguePhoto(product), category: product.category, route: productRoute(product) });
+  };
   const goTo = (path, state) => navigate(withLang(path, currentLang), state ? { state } : undefined);
   const updateProductQuery = (changes) => {
     const params = new URLSearchParams(searchParams);

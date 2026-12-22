@@ -28,6 +28,7 @@ import { getLangFromPath, withLang } from "../utils/language";
 import sicilyCornerImg from "../assets/images/sicily-corner.jpg";
 import sicilyCentreImg from "../assets/images/sicily-centre.jpg";
 import sicilyOttomanImg from "../assets/images/sicily-ottoman.jpg";
+import { savedView } from '../data/savedViews'
 import { getColourTarget, getLocalColourProduct, productColourViews } from '../dev/colour-preview/targets';
 import { getFabricView, getStudyView } from '../dev/colour-preview/variants';
 import { terraceScene } from '../data/terraceScenes';
@@ -381,7 +382,7 @@ const PRODUCT_DETAIL = () => {
   const photoFabric = product.photoFabrics?.[studioIndex];
   const selection = terraceItem({
     product, name: displayName, image: (tableSelection?.model.part && tableSelection.image) || piece?.img || finish?.images[0] || images[inSetting ? 0 : safeActiveImg], top: tableSelection?.top.code, configuration, finish: finish?.key, part: selectedPart,
-    view: productColourViews[id] ? studioIndex : 0,
+    view: productColourViews[id] ? savedView(id, studioIndex) : 0,
     colour: previewColour || views[0].colour || (selectedFabric ? { name: selectedFabric } : undefined), frame: tableSelection?.frame.name || photographedFrame || (productColourViews[id] && frameFinish), size: tableSelection?.size || selectedSize,
     // The showroom and the supplier know the kitchens by their English name.
     reference: pt && ptKitchenNames[id] ? product.name : undefined
