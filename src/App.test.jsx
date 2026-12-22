@@ -64,6 +64,7 @@ describe('routing', () => {
     // The heading translates to PT via TranslationLayer; assert the page mounted
     // by its stable structure rather than copy.
     expect(await screen.findAllByText(/Almancil/i)).not.toHaveLength(0)
+    expect(screen.getByRole('group', { name: 'Escolha um showroom' })).toBeTruthy()
   })
 
   it('opens the proposal form directly with the selected product', async () => {

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { FavoritesProvider } from '../FavoritesContext'
 import { AuthProvider } from '../context/AuthContext'
@@ -259,6 +259,16 @@ it('offers every Lisbon length while the picture stays on the 226 cm preview of 
   fireEvent.click(screen.getByRole('button', {name:'White · P2',exact:true}))
   expect(src()).toContain('/studio/table-lisbon-226-P2-armani-grey.webp')
   expect(product()).toContain('Armani Grey')
+})
+
+it('keeps both table finishes when they are chosen in quick succession', () => {
+  renderProduct('local-product-2c87b088d9e8')
+  const src = () => document.querySelector('.rd-desktop-main-image img').getAttribute('src')
+  const frame = screen.getByRole('button', {name:'White · P2',exact:true})
+  const top = screen.getByRole('button', {name:'Beige Cement',exact:true})
+  // Two clicks before React renders again: the second must not undo the first.
+  act(() => { frame.click(); top.click() })
+  expect(src()).toContain('/studio/table-lisbon-226-P2-beige-cement.webp')
 })
 
 it('offers Laguna finishes on the set\'s table view only, always showing the finish preview', () => {

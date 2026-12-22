@@ -3,7 +3,7 @@ import { tableChoice } from '../data/tableFinishes'
 import TableFinishes from '../components/TableFinishes'
 import { diningPieces } from '../data/diningPieces';
 import ChairFinishes from "../components/ChairFinishes";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import Layout from "../components/Layout";
 import LocalizedLink from "../components/LocalizedLink";
@@ -88,6 +88,10 @@ const PRODUCT_DETAIL = () => {
   const { id } = useParams();
   const { isFavorite, toggleFavorite } = useFavorites();
   const params = new URLSearchParams(location.search);
+  // The query of the last finish chosen. A second click can arrive before React renders the
+  // first one, and building it from location.search would then undo the first choice.
+  const latestSearch = useRef(location.search);
+  useLayoutEffect(() => { latestSearch.current = location.search }, [location.search]);
   const selectedPart = params.get("part");
   const requestedView = params.get('view');
   const requestedSize = params.get('size');
@@ -254,7 +258,7 @@ const PRODUCT_DETAIL = () => {
   const tablePhotos = table?.model.part ? [table.image, ...baseProduct.images] : [table?.image];
   const gallery = table ? tablePhotos : photographedFinish?.images || product.photosByFrame?.[photographedFrame] || product.photosByFabric?.[photographedFabric] || product.images;
   const switchFinish = (key, value) => {
-    const query = new URLSearchParams(location.search);
+    const query = new URLSearchParams(latestSearch.current);
     if (value === query.get(key)) return;
     query.set(key, value);
     if (key === 'finish' && id === 'lisbon-dining-armchair') {
@@ -279,6 +283,7 @@ const PRODUCT_DETAIL = () => {
     } else {
       setActiveImg(0);
     }
+    latestSearch.current = '?' + query;
     navigate({ search: '?' + query }, { replace: true });
     if (window.innerWidth > 760 && window.innerWidth <= 1100 && (!table || mainPhoto.current?.getBoundingClientRect().bottom < 145)) {
       mainPhoto.current?.scrollIntoView?.({ block: 'start', behavior: 'instant' });

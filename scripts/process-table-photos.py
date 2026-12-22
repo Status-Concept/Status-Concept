@@ -12,7 +12,7 @@ box per length, the box that holds the table in all twenty finishes, so switchin
 moves the table. The result is 3200 px wide, with the -w400 and -w800 copies beside it.
 
   python scripts/process-table-photos.py <folder of downloads>
-  python scripts/process-table-photos.py <folder> lisbon-166     one length only
+  python scripts/process-table-photos.py <folder> lisbon-226     one length only
 """
 import os
 import sys
@@ -23,8 +23,9 @@ from PIL import Image
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 STUDIO = os.path.join(ROOT, 'public', 'product-images', 'studio')
 
-# Keep in step with src/data/tableFinishes.js.
-LENGTHS = ['lisbon-166', 'lisbon-226', 'lisbon-284', 'florida-240', 'florida-300', 'laguna']
+# Keep in step with src/data/tableFinishes.js. Each table shows one length for all its sizes
+# (owner, 21-12-2026): Lisbon 226 and Florida 240. The 166, 284 and 300 jobs stay in the jobs file.
+LENGTHS = ['lisbon-226', 'florida-240', 'laguna']
 ALUMINIUM = ['PW1', 'P1', 'P2', 'P3', 'P4']
 CERAMIC = ['snow-mountain', 'armani-grey', 'australia-sandstone', 'beige-cement']
 
