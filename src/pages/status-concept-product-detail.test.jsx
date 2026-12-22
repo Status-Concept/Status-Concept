@@ -323,6 +323,16 @@ it('offers Laguna finishes on the set\'s table view only, always showing the fin
   expect(new URL(document.querySelector('.statvs-product-actions a').href).searchParams.get('product')).toContain('Armani Grey')
 })
 
+it('passes the chosen table length to the bespoke request', () => {
+  renderProduct('local-product-2c87b088d9e8?size=ABA09.0004')
+  const bespoke = () => screen.getByRole('link',{name:/Explore bespoke finishes/}).getAttribute('href')
+  expect(bespoke()).toContain('size=ABA09.0004')
+  cleanup()
+  // A table with one size has nothing to pass on.
+  renderProduct('side-table-tray')
+  expect(bespoke()).not.toContain('size=')
+})
+
 it('keeps the photographed Tray frame and angles together in a bespoke request', () => {
   renderProduct('side-table-tray?frame=Permateak')
   const gallery = screen.getByRole('region', {name:'Product gallery'})
