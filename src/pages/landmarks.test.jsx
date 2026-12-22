@@ -49,7 +49,7 @@ it('announces that the enquiry was sent and moves the focus to the message', asy
   send()
   const title = await screen.findByRole('heading', { name: /your enquiry is on its way/ })
   expect(title.closest('[role=status]')).toBeTruthy()
-  expect(document.activeElement).toBe(title)
+  await waitFor(() => expect(document.activeElement).toBe(title))
   expect(insert).toHaveBeenCalledTimes(1)
 })
 
