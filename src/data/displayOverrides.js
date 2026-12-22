@@ -43,5 +43,10 @@ const overrides = new Map([
   ['sicily-modular-set', pt('Conjunto modular Sicily')],
 ])
 
-export const withDisplayOverride = product =>
-  product && overrides.has(product.id) ? { ...product, ...overrides.get(product.id) } : product
+const registered = text => text?.replace(/\(R\)/g, '®')
+
+export const withDisplayOverride = product => {
+  if (!product || !overrides.has(product.id)) return product
+  const { desc, tagline, ...shown } = { ...product, ...overrides.get(product.id) }
+  return { ...shown, ...(desc && { desc: registered(desc) }), ...(tagline && { tagline: registered(tagline) }) }
+}

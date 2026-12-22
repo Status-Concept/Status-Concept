@@ -2,6 +2,7 @@ import { expect, it } from 'vitest'
 import { publicSearchProducts, routableProducts } from '../data/productCatalog'
 import { glatzProductDetails } from '../data/glatzProducts'
 import { withDisplayOverride } from '../data/displayOverrides'
+import { ptTaglines } from '../data/productCopyPt'
 import gallery from '../data/statusConceptPublicImages.json'
 import { catalogueName } from './catalogueName'
 import { searchProducts } from './productSearch'
@@ -20,6 +21,15 @@ it('publishes no product with an import mark or without a name', () => {
   for (const { id, name, ptName = name } of products) {
     expect(name, id).toBeTruthy()
     expect(name + ptName, id).not.toMatch(/\(R\)|\(Emu\)|Espreguicadeira/)
+  }
+})
+
+it('writes the registered sign in the descriptions too', () => {
+  for (const id of ['glatz-castello-pro', 'glatz-palazzo-noblesse', 'glatz-sombrano-s-plus']) {
+    const { desc, tagline } = withDisplayOverride(glatzProductDetails[id])
+    const texts = [desc, tagline, ptTaglines[id], routableProducts.find(product => product.id === id).tagline].join(' ')
+    expect(texts, id).not.toContain('(R)')
+    expect(texts, id).toContain('®')
   }
 })
 
