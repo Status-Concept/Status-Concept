@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render } from '@testing-library/react'
-import { MemoryRouter, useNavigate } from 'react-router-dom'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { useLayoutEffect } from 'react'
+import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom'
 import ScrollToTop from './ScrollToTop'
 
 function RouteControls() {
@@ -15,6 +16,7 @@ function RouteControls() {
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
+  window.scrollY = 0
 })
 
 describe('ScrollToTop', () => {
@@ -39,5 +41,36 @@ describe('ScrollToTop', () => {
 
     fireEvent.click(getByRole('button', { name: 'Open another page' }))
     expect(scrollTo).toHaveBeenCalledWith(0, 0)
+  })
+  it.each(['/en/products', '/en/products/lounge'])('returns to the same place of %s after a product', path => {
+    const scrollTo = vi.fn()
+    vi.stubGlobal('scrollTo', scrollTo)
+    vi.stubGlobal('ResizeObserver', class {
+      constructor(callback) { this.callback = callback }
+      observe() { this.callback() }
+      disconnect() {}
+    })
+    // The next page is shorter: the browser moves up as soon as it is laid out.
+    const Shorter = () => {
+      useLayoutEffect(() => { window.scrollY = 300; window.dispatchEvent(new Event('scroll')) }, [])
+      return <button onClick={useBack()}>Back</button>
+    }
+    const useBack = () => { const navigate = useNavigate(); return () => navigate(-1) }
+    const { getByRole } = render(
+      <MemoryRouter initialEntries={[path]}>
+        <ScrollToTop />
+        <Routes>
+          <Route path={path} element={<RouteControls />} />
+          <Route path="/en/contact" element={<Shorter />} />
+        </Routes>
+      </MemoryRouter>,
+    )
+    Object.defineProperty(document.body, 'scrollHeight', { value: 9000, configurable: true })
+    act(() => { window.scrollY = 2338; window.dispatchEvent(new Event('scroll')) })
+    fireEvent.click(getByRole('button', { name: 'Open another page' }))
+    scrollTo.mockClear()
+    fireEvent.click(getByRole('button', { name: 'Back' }))
+    expect(scrollTo).toHaveBeenLastCalledWith(0, 2338)
+    delete document.body.scrollHeight
   })
 })

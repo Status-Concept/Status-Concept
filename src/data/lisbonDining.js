@@ -1,3 +1,5 @@
+import { finishName } from './finishNames'
+
 // Only combinations documented in the STATVS Lisbon archive. The first
 // photograph in each group shows the entire chair, followed by alternate views.
 const finishes = [
@@ -27,7 +29,7 @@ const finishes = [
     key, frame, rope, cushion,
     captions: [
       'Frame · ' + frame + ' / Rope · ' + rope + ' / Cushion · ' + cushion,
-      'Estrutura · ' + frame + ' / Corda · ' + rope + ' / Almofada · ' + cushion,
+      'Estrutura · ' + finishName(frame, true) + ' / Corda · ' + finishName(rope, true) + ' / Almofada · ' + finishName(cushion, true),
     ],
     images: Array.from({length:count}, (_, index) => '/product-images/lisbon-chair/' + key + '-' + (index + 1) + '.webp'),
   }

@@ -30,7 +30,16 @@ describe('stripLangFromPath', () => {
 
 describe('withLang', () => {
   it('prefixes a path and preserves the query string', () => {
-    expect(withLang('/products?cat=shade', 'pt')).toBe('/pt/products?cat=shade')
+    expect(withLang('/contact?enquiry=1', 'pt')).toBe('/pt/contact?enquiry=1')
+  })
+  it('gives each category its own address and keeps the other filters', () => {
+    expect(withLang('/products?cat=shade', 'pt')).toBe('/pt/products/shade')
+    expect(withLang('/en/products/?cat=sunlounger&type=bed', 'en')).toBe('/en/products/sun-loungers?type=bed')
+    expect(withLang('/en/products/lounge?type=sofa', 'pt')).toBe('/pt/products/lounge?type=sofa')
+  })
+  it('keeps the category of a search, and unknown ones, in the query', () => {
+    expect(withLang('/products?q=sofa&cat=lounge', 'en')).toBe('/en/products?q=sofa&cat=lounge')
+    expect(withLang('/products?cat=statues', 'en')).toBe('/en/products?cat=statues')
   })
   it('maps the root to a bare lang prefix', () => {
     expect(withLang('/', 'en')).toBe('/en')

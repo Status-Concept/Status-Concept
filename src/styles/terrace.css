@@ -278,7 +278,7 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
 }
 .statvs-catalogue-hero .rd-page-head h1 {margin:0}
 .statvs-catalogue-hero a,.catalogue-collections-link {border-bottom:1px solid currentColor;min-height:34px}
-.statvs-content .statvs-catalogue .cat-strip.landing {grid-template-columns:repeat(4,minmax(0,1fr)); gap:32px clamp(16px,2vw,32px)}
+.statvs-content .statvs-catalogue .cat-strip.landing {grid-template-columns:repeat(3,minmax(0,1fr)); gap:32px clamp(16px,2vw,32px)}
 .statvs-content .statvs-catalogue .cat-chip-img {aspect-ratio:1.55;border-radius:0;background:#fff}
 .statvs-content .statvs-catalogue .cat-chip .lbl {padding:14px 0 2px; font:400 clamp(1.35rem,2vw,2rem)/1.15 var(--display);letter-spacing:-.03em}
 .terrace-categories {max-width:1920px;padding-block:6px;gap:clamp(18px,2.1vw,38px);border-top:none}

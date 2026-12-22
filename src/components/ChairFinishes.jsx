@@ -1,10 +1,12 @@
+import { finishName } from '../data/finishNames'
+
 const defaultFields = ['frame', 'rope', 'cushion']
 
 export default function ChairFinishes({ fields = defaultFields, options, selected, photographed = selected, pt, onChange }) {
   const labels = pt
     ? { frame: 'Estrutura', rope: 'Corda', cushion: 'Almofada', armrests: 'Braços', end: 'Módulo', top: 'Tampo' }
     : { frame: 'Frame', rope: 'Rope', cushion: 'Cushion', armrests: 'Armrests', end: 'End', top: 'Table top' }
-  const label = name => pt ? ({ Right: 'Direito', Left: 'Esquerdo', White: 'Branco', Charcoal: 'Antracite', Dark: 'Escuro', Beige: 'Bege' }[name] || name) : name
+  const label = name => pt ? ({ Right: 'Direito', Left: 'Esquerdo' }[name] || finishName(name, true)) : name
   return <div className="chair-finishes">
     {fields.map((field, index) => {
       const earlier = fields.slice(0, index)

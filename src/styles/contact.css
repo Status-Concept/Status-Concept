@@ -167,6 +167,8 @@
 .contact-form-panel .rd-field textarea { min-height: 50px; border-color: var(--contact-rule); }
 .contact-form-panel .rd-field label { color: var(--contact-ink); }
 .contact-form-panel .rd-field textarea { min-height: 132px; }
+.contact-form-panel .rd-field [aria-invalid] { border-color: #9c3b2c; }
+.rd-field-error { margin: 8px 0 0; color: #9c3b2c; font-size: 13px; line-height: 1.5; }
 .contact-form-panel button[type="submit"] { grid-column: 1 / -1; justify-self: start; }
 .contact-page :is(a, button, input, textarea, select):focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
 

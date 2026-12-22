@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import Header from './Header'
 import MobileMenu from './MobileMenu'
 import Footer from './Footer'
+import { isListingPath } from '../utils/categoryPaths'
 import { getLangFromPath, stripLangFromPath, withLang } from '../utils/language'
 
 export default function Layout({ children }) {
@@ -12,10 +13,10 @@ export default function Layout({ children }) {
   const navigate = useNavigate()
   const pagePath = stripLangFromPath(location.pathname)
   const isHome = pagePath === '/'
-  const whiteProductPhotos = pagePath === '/products' || pagePath.startsWith('/product/')
+  const whiteProductPhotos = isListingPath(pagePath) || pagePath.startsWith('/product/')
   const contentRef = useRef(null)
   const query = new URLSearchParams(location.search)
-  const catalogueView = pagePath === '/products'
+  const catalogueView = isListingPath(pagePath)
     ? [query.get('cat'), query.get('browse'), query.get('collection')].join('/')
     : ''
 
@@ -26,7 +27,7 @@ export default function Layout({ children }) {
     })
     return () => entrance?.cancel()
   }, [location.pathname, catalogueView])
-  const hasPageSpecificBack = pagePath === '/products'
+  const hasPageSpecificBack = isListingPath(pagePath)
     || pagePath.startsWith('/product/')
     || /^\/staff\/deliveries\/[^/]+$/.test(pagePath)
   const showHistoryBack = pagePath !== '/' && !hasPageSpecificBack

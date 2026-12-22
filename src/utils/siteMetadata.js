@@ -1,3 +1,5 @@
+import { CATEGORY_SLUGS } from './categoryPaths.js'
+
 export const PAGE_TITLES = {
   '/favorites': ['My Terrace', 'O meu terraço'],
   '/products': ['Products', 'Produtos'],
@@ -8,16 +10,13 @@ export const PAGE_TITLES = {
   '/after-care': ['Furniture care', 'Cuidados com o mobiliário'],
   '/about': ['About & Showrooms', 'Sobre nós e showrooms'],
   '/contact': ['Contact & Showroom Visits', 'Contacto e visitas ao showroom'],
-  '/login': ['Login', 'Entrar'],
-  '/register': ['Register', 'Registar'],
-  '/registar': ['Register', 'Registar'],
   '/privacy': ['Privacy Policy', 'Política de privacidade'],
   '/privacidade': ['Privacy Policy', 'Política de privacidade'],
   '/cookies': ['Cookie Policy', 'Política de cookies'],
   '/terms': ['Terms', 'Termos'],
 }
 
-// Listing pages share one route; the category in the query names the page.
+// Short names, for the listing of one collection or search within a category.
 export const CATEGORY_TITLES = {
   lounge: ['Lounge', 'Lounge'],
   dining: ['Dining', 'Refeições'],
@@ -25,6 +24,33 @@ export const CATEGORY_TITLES = {
   sunlounger: ['Sun Loungers & Day Beds', 'Espreguiçadeiras e daybeds'],
   shade: ['Shade Solutions', 'Soluções de sombra'],
   kitchen: ['Outdoor Kitchens', 'Cozinhas exteriores'],
+}
+
+// Title and description of each category page.
+const CATEGORY_PAGES = {
+  lounge: [['Outdoor Lounge Furniture', 'Mobiliário lounge de exterior'],
+    ['Outdoor sofas, modular sets and lounge armchairs for Algarve terraces. Compare fabrics and finishes in Quinta do Lago or Almancil.',
+      'Sofás de exterior, conjuntos modulares e poltronas para terraços no Algarve. Compare tecidos e acabamentos na Quinta do Lago ou em Almancil.']],
+  dining: [['Outdoor Dining Furniture', 'Mobiliário de refeições para exterior'],
+    ['Outdoor dining tables, chairs, bar stools and sets for terraces in the Algarve. See them in our Quinta do Lago and Almancil showrooms.',
+      'Mesas, cadeiras, cadeiras altas e conjuntos de refeições para terraços no Algarve. Veja-os nos showrooms da Quinta do Lago e de Almancil.']],
+  tables: [['Outdoor Coffee & Side Tables', 'Mesas de centro e apoio para exterior'],
+    ['Outdoor coffee and side tables to complete a lounge set. Ask our team in Quinta do Lago or Almancil for a quotation.',
+      'Mesas de centro e de apoio para completar um conjunto lounge de exterior. Peça uma proposta à equipa da Quinta do Lago ou de Almancil.']],
+  sunlounger: [['Sun Loungers & Day Beds', 'Espreguiçadeiras e daybeds'],
+    ['Sun loungers and day beds for pools and terraces in the Algarve. See them in our Quinta do Lago and Almancil showrooms.',
+      'Espreguiçadeiras e daybeds para piscinas e terraços no Algarve. Veja-as nos showrooms da Quinta do Lago e de Almancil.']],
+  shade: [['Parasols & Shade Solutions', 'Chapéus de sol e soluções de sombra'],
+    ['Glatz parasols and shade for terraces, gardens and pools in the Algarve. Our showroom team helps you choose the size and the base.',
+      'Chapéus de sol Glatz e sombra para terraços, jardins e piscinas no Algarve. A equipa do showroom ajuda a escolher o tamanho e a base.']],
+  kitchen: [['Outdoor Kitchens', 'Cozinhas exteriores'],
+    ['Modular outdoor kitchens with barbecues, sinks, fridges and storage. Plan yours with our team in Quinta do Lago or Almancil.',
+      'Cozinhas modulares de exterior com barbecues, lava-loiças, frigoríficos e arrumação. Planeie a sua com a equipa da Quinta do Lago ou de Almancil.']],
+}
+export const PAGE_DESCRIPTIONS = {}
+for (const [key, [titles, descriptions]] of Object.entries(CATEGORY_PAGES)) {
+  PAGE_TITLES['/products/' + CATEGORY_SLUGS[key]] = titles
+  PAGE_DESCRIPTIONS['/products/' + CATEGORY_SLUGS[key]] = descriptions
 }
 
 export const DESCRIPTIONS = {

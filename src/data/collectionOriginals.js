@@ -20,6 +20,7 @@ const records = [
 const firstViews = {
   'berlin-three-seater': '/product-images/berlin-catalogue/three-seat-studio.webp',
   'berlin-armchair': '/product-images/berlin-catalogue/armchair-studio.webp',
+  'sicily-chaise': '/product-images/catalogue-white/sicily-chaise.webp',
 }
 
 const studioPieces = records.map(([id, name, ptName, type, fabric, count, en, pt]) => {

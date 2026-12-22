@@ -4,8 +4,8 @@ import { publicSearchProducts } from './productCatalog'
 import { separateDining } from './diningPieces'
 import { isSoldAsSet, refineProductResults } from '../pages/status-concept-products'
 
-// These answer with a "contact the showroom" message on purpose.
-const showroomOnly = new Set(['/products?cat=kitchen&mode=built-in', '/products?cat=decor', '/products?cat=statues'])
+// This answers with a "contact the showroom" message on purpose.
+const showroomOnly = new Set(['/products?cat=kitchen&mode=built-in'])
 
 function count(to) {
   const query = new URL(to, 'http://localhost').searchParams

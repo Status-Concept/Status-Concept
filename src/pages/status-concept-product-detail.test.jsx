@@ -17,7 +17,7 @@ const renderProduct = (id, lang = 'en') => render(
       <Routes>
         <Route path="/en/product/:id" element={<ProductDetail />} />
         <Route path="/pt/product/:id" element={<ProductDetail />} />
-        <Route path="/en/products" element={<h1>Berlin collection destination</h1>} />
+        <Route path="/en/products/lounge" element={<h1>Berlin collection destination</h1>} />
       </Routes>
     </FavoritesProvider></AuthProvider>
   </MemoryRouter>,

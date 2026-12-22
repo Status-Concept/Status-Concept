@@ -72,7 +72,7 @@ export const fabricStudies = Object.fromEntries(Object.entries({
   'antigua-two-seater': [originalPhoto('antigua-two-seater-1'), ['Nature Grey']],
   'antigua-open-frame': [originalPhoto('antigua-open-frame-1'), ['Lead Chine']],
   'berlin-sun-lounger': originalPhoto('berlin-sun-lounger-1'),
-  'sicily-chaise': [originalPhoto('sicily-chaise-1'), ['Savane Whisper', 'Lungo 002', 'Lead Chine']],
+  'sicily-chaise': ['/product-images/catalogue-white/sicily-chaise.webp', ['Savane Whisper', 'Lungo 002', 'Lead Chine']],
 }).map(([id, value]) => {
   const [original, colours = studyFabrics] = [].concat(value)
   return [id, { key: 'study-' + id, original, colours }]

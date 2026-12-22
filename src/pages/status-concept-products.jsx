@@ -13,7 +13,7 @@ import NoImagePlaceholder from "../components/NoImagePlaceholder";
 import { terraceItem } from "../utils/terrace";
 import { tableChoice } from "../data/tableFinishes";
 import FavoriteButton from "../FavoriteButton";
-import { productSrcSet } from "../utils/imageVariants";
+import { photographySrcSet, productSrcSet } from "../utils/imageVariants";
 import { productThumbnail } from "../utils/productThumbnail";
 import { kitchenCollectionMeta } from "../data/kitchenProducts";
 import { catalogProducts } from "../data/catalogProducts";
@@ -29,6 +29,7 @@ import { productCollectionLabel } from "../utils/productLabels";
 import { CATEGORY_ALIASES, PRODUCT_CATEGORIES, getProductFacets } from "../data/productTaxonomy";
 import { ptTaglines, sicilyPartNames } from "../data/productCopyPt";
 import { getLangFromPath, withLang } from "../utils/language";
+import { categoryFromPath } from "../utils/categoryPaths";
 import { kitchenCollectionPhotos, kitchenHero } from "../data/kitchenHero";
 import furnitureSeriesImg from "../assets/images/enhanced/furniture-series-golf-hero.webp";
 import shadeHeroLifestyleImg from "../assets/images/enhanced/shade-glatz-realistic-hero.webp";
@@ -51,7 +52,7 @@ const COLLECTION_VIDEOS = {
 // Reviewed families with distinct published pieces/configurations, not colour/photo counts.
 // Collection covers share one 16:9 white frame, so every collection shows at the same scale.
 const collectionCover = key => `/product-images/collection-covers/${key}.webp`;
-const sicilySetPhoto = collectionCover("sicily-v2");
+const sicilySetPhoto = collectionCover("sicily-v3");
 const collectionCovers = new Map([
   ["bali", approvedWhitePhoto("bali-lounge-2")],
   ["florida", floridaProductById.get("florida-dining").img],
@@ -157,10 +158,7 @@ const cataloguePhoto = product => isSicilySetCard(product)
 
 // The same product in a setting, shown when the pointer is on its white card.
 // Kitchens keep the white photo: the setting is only shown on the product page.
-// The Sicily set shows all its modules on the card, then the module its product page opens with.
-const ambientPhoto = product => product.category === "kitchen" ? undefined
-  : isSicilySetCard(product) ? "/product-images/studio/base-sicily.webp"
-  : terraceScene(product.id) || product.settingImage;
+const ambientPhoto = product => product.category === "kitchen" ? undefined : terraceScene(product.id) || product.settingImage;
 
 const productCount = (count, pt) => `${count} ${pt ? (count === 1 ? "produto" : "produtos") : "products"}`;
 
@@ -223,7 +221,7 @@ export const productBrandLabel = (product) => product.supplier?.trim()
 
 function CategoryRail(props) {
   const rail = useRef(null);
-  const { search } = useLocation();
+  const { pathname, search } = useLocation();
   useLayoutEffect(() => {
     const nav = rail.current;
     const active = nav.querySelector('[aria-current="page"]');
@@ -233,16 +231,16 @@ function CategoryRail(props) {
     if (item.left < bounds.left || item.right > bounds.right) {
       nav.scrollLeft += item.left - bounds.left - (bounds.width - item.width) / 2;
     }
-  }, [search]);
+  }, [pathname, search]);
   return <nav ref={rail} {...props} />;
 }
 
 function CategoryGrid({ categories, label }) {
   return (
     <nav className="cat-strip landing" aria-label={label}>
-      {categories.map(category => (
+      {categories.map((category, index) => (
         <LocalizedLink key={category.key} className="cat-chip" to={`/products?cat=${category.key}`}>
-          <span className="cat-chip-img"><img src={category.chip} srcSet={category.chipSrcSet || productSrcSet(category.chip)} sizes="(max-width: 760px) 50vw, 25vw" alt="" loading="lazy" /></span>
+          <span className="cat-chip-img"><img src={category.chip} srcSet={category.chipSrcSet || productSrcSet(category.chip)} sizes="(max-width: 760px) calc(50vw - 24px), 33vw" alt="" loading={index < 4 ? "eager" : "lazy"} /></span>
           <span className="lbl">{category.label}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
         </LocalizedLink>
       ))}
@@ -250,10 +248,20 @@ function CategoryGrid({ categories, label }) {
   );
 }
 
+// A category is offered once the catalogue has a product for it.
+const stockedCategories = new Set(allProducts.map((product) => getProductFacets(product).category));
+
 const PRODUCTS_PAGE = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const [searchParams] = useSearchParams();
+  const [query] = useSearchParams();
+  // The category comes from the address, or from the query of a search or an old link.
+  const pageCategory = categoryFromPath(location.pathname);
+  const searchParams = useMemo(() => {
+    const params = new URLSearchParams(query);
+    if (pageCategory) params.set("cat", pageCategory);
+    return params;
+  }, [query, pageCategory]);
   const catParam = searchParams.get("cat");
   const queryParam = searchParams.get("q")?.trim() || "";
   const collectionParam = (searchParams.get("collection")?.trim() || "").replace(/^florida-dining$/, "florida").replace(/^berlin-modular$/, "berlin");
@@ -272,12 +280,12 @@ const PRODUCTS_PAGE = () => {
   const collectionView = searchParams.get("browse") === "collections";
   const [previewId, setPreviewId] = useState(null);
   const [searchInput, setSearchInput] = useState(queryParam);
-  const [shownSearch, setShownSearch] = useState(location.search);
+  const [shownSearch, setShownSearch] = useState(location.pathname + location.search);
 
   // Close the quick view when the filters change, but not on first load: a reset
   // in an effect could land after an early click and close what it just opened.
-  if (shownSearch !== location.search) {
-    setShownSearch(location.search);
+  if (shownSearch !== location.pathname + location.search) {
+    setShownSearch(location.pathname + location.search);
     setPreviewId(null);
     setSearchInput(queryParam);
   }
@@ -285,9 +293,9 @@ const PRODUCTS_PAGE = () => {
   const catalogImg = (category) => catalogProducts.find((product) => !discontinuedCatalogueProductIds.has(product.id) && getProductFacets(product).category === category)?.img || furnitureSeriesImg;
 
   const categories = [
-    { key: "lounge", label: "Lounge", chip: "/photography/berlin-800.webp", banner: sicilyModularSetFullImg, title: "Lounge", copy: "Sofas, lounge sets and armchairs made for long Algarve afternoons." },
-    { key: "dining", label: "Dining", chip: "/photography/florida-orlando-800.webp", banner: catalogImg("dining"), title: "Dining", copy: "Outdoor dining sets, tables and chairs for terrace meals from breakfast to late dinner." },
-    { key: "tables", label: "Coffee & Side Tables", chip: "/product-images/collection-originals/berlin-coffee-table-1-w800.webp", banner: catalogImg("tables"), title: "Coffee & Side Tables", copy: "Coffee and side tables for outdoor living." },
+    { key: "lounge", label: "Lounge", chip: "/photography/berlin-800.webp", chipSrcSet: photographySrcSet("berlin"), banner: sicilyModularSetFullImg, title: "Lounge", copy: "Sofas, lounge sets and armchairs made for long Algarve afternoons." },
+    { key: "dining", label: "Dining", chip: "/photography/florida-orlando-800.webp", chipSrcSet: photographySrcSet("florida-orlando"), banner: catalogImg("dining"), title: "Dining", copy: "Outdoor dining sets, tables and chairs for terrace meals from breakfast to late dinner." },
+    { key: "tables", label: "Coffee & Side Tables", chip: "/product-images/collection-originals/berlin-coffee-table-1.webp", banner: catalogImg("tables"), title: "Coffee & Side Tables", copy: "Coffee and side tables for outdoor living." },
     { key: "sunlounger", label: "Sun Loungers", chip: catalogImg("sunlounger"), banner: catalogImg("sunlounger"), title: "Sun Loungers & Day Beds", copy: "Poolside loungers and day beds built for Algarve summers." },
     { key: "shade", label: "Shade Solutions", chip: shadeChipImg, banner: shadeHeroLifestyleImg, bannerPosition: "center 34%", title: "Shade Solutions", copy: "Pergolas, parasols and awnings for gardens, terraces and outdoor rooms." },
     { key: "kitchen", label: "Outdoor Kitchens", chip: kitchenHero.src, chipSrcSet: kitchenHero.srcSet, banner: kitchenHero.src, title: "Modular Outdoor Kitchen", copy: "Modular kitchens, built-in kitchens, BBQs and the accessories that make outdoor cooking work." },
@@ -374,6 +382,7 @@ const PRODUCTS_PAGE = () => {
     return hasSearch || isKitchenCategory || item.supplier ? productBrandLabel(item) : "";
   };
 
+  const offeredCategories = categories.filter(({ key }) => key === activeCategory || stockedCategories.has(key));
   const searchCategoryCounts = categories.map((category) => ({
     ...category,
     count: searchCountProducts.filter((product) => getProductFacets(product).category === category.key).length,
@@ -483,6 +492,10 @@ const PRODUCTS_PAGE = () => {
     }
   }
 
+  // Old links with ?cat= move to the address of the category.
+  const address = withLang(location.pathname + location.search, currentLang);
+  if (!pageCategory && categoryFromPath(address.split("?")[0])) return <Navigate to={address} replace />;
+
   const standaloneProduct = allProducts.find((product) => product.standalone && product.collection === collectionParam);
   if (standaloneProduct) return <Navigate to={withLang(`/product/${standaloneProduct.id}`, currentLang)} replace />;
   const singletonCollection = collectionParam && !hasSearch && !typeParam && !activeSubcategory && !EDITORIAL_COLLECTION_KEYS.has(collectionParam)
@@ -526,7 +539,7 @@ const PRODUCTS_PAGE = () => {
   return (
     <Layout>
       {!isLanding && !hasSearch && <CategoryRail className="terrace-categories" aria-label={pt ? 'Mudar de categoria' : 'Switch category'}>
-        {categories.map(category => <LocalizedLink key={category.key} aria-current={activeCategory === category.key ? 'page' : undefined} to={'/products?cat=' + category.key}>{category.label}</LocalizedLink>)}
+        {offeredCategories.map(category => <LocalizedLink key={category.key} aria-current={activeCategory === category.key ? 'page' : undefined} to={'/products?cat=' + category.key}>{category.label}</LocalizedLink>)}
       </CategoryRail>}
       {isLanding ? (
         <main className="statvs-catalogue">
@@ -538,7 +551,7 @@ const PRODUCTS_PAGE = () => {
 
           </section>
           <div className="rd-products-layout">
-            <CategoryGrid categories={categories} label={currentLang === "pt" ? "Categorias de produtos" : "Product categories"} />
+            <CategoryGrid categories={offeredCategories} label={currentLang === "pt" ? "Categorias de produtos" : "Product categories"} />
           </div>
         </main>
       ) : (
@@ -709,7 +722,9 @@ const PRODUCTS_PAGE = () => {
                   {displayedProducts.map((product, index) => {
                     const thumbnail = compactCollection && product.curatedImages ? product.img : cataloguePhoto(product);
                     const ambient = hasImage(product) ? ambientPhoto(product) : undefined;
-                    const cardSizes = compactCollection ? "(max-width: 760px) 90vw, 50vw" : "(max-width: 760px) calc(100vw - 48px), (max-width: 1100px) 50vw, 33vw";
+                    // Phones show two columns, except for a collection of two pieces.
+                    const phoneSize = compactCollection && displayedProducts.length === 2 ? "90vw" : "calc(50vw - 24px)";
+                    const cardSizes = `(max-width: 760px) ${phoneSize}, ` + (compactCollection ? "50vw" : "(max-width: 1100px) 50vw, 33vw");
                     return (
                     <article key={product.id || product.name} className={`rd-product-card studio-product product-white-card${ambient && ambient !== thumbnail ? " has-ambient" : ""}`}>
                       <div className="rd-product-media">
@@ -720,7 +735,7 @@ const PRODUCTS_PAGE = () => {
                           style={{ position: "absolute", top: 12, right: 12 }}
                         />
                         {hasImage(product)
-                          ? <StudioImage src={thumbnail} srcSet={productSrcSet(thumbnail)} whiteCanvas={isSicilySetCard(product)} sizes={cardSizes} alt={(pt && product.ptName) || product.name} loading={index < 3 ? "eager" : "lazy"} fetchPriority={index < 3 ? "high" : "auto"} decoding="async" />
+                          ? <StudioImage src={thumbnail} srcSet={productSrcSet(thumbnail)} whiteCanvas={isSicilySetCard(product)} sizes={cardSizes} alt={(pt && product.ptName) || product.name} loading={index < 4 ? "eager" : "lazy"} fetchPriority={index < 4 ? "high" : "auto"} decoding="async" />
                           : <NoImagePlaceholder />}
                         {ambient && ambient !== thumbnail && <AmbientPhoto src={ambient} sizes={cardSizes} />}
                         {hasImage(product) && <button className="quick-look" type="button" aria-haspopup="dialog"

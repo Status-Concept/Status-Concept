@@ -2,6 +2,8 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { MemoryRouter } from 'react-router-dom'
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest'
 import App from '../App'
+import ImageArchive from '../components/ImageArchive'
+import { publicSearchProducts } from '../data/productCatalog'
 
 // jsdom has no modal dialogs.
 beforeAll(() => {
@@ -14,13 +16,24 @@ afterAll(() => {
 })
 afterEach(cleanup)
 
+it.each(['en', 'pt'])('names the selected pieces as the catalogue does in %s', async lang => {
+  render(<MemoryRouter initialEntries={[`/${lang}/images`]}><App /></MemoryRouter>)
+  const region = await screen.findByRole('region', { name: /Selected settings|Ambientes selecionados/ }, { timeout: 15000 })
+  const links = within(region).getAllByRole('link')
+  expect(links).toHaveLength(3)
+  for (const link of links) {
+    const product = publicSearchProducts.find(({ id }) => link.getAttribute('href').endsWith('/product/' + id))
+    expect(link.textContent).toBe((lang === 'pt' && product.ptName) || product.name)
+    expect(link.querySelector('img').srcset).toMatch(/ (400|480)w/)
+  }
+})
+
 it.each([
   ['en', 'dra5000', 'Teak Kitchen with 6 Burner Barbecue and Single Fridge', 'Open'],
   ['pt', 'dra5000', 'Cozinha em teca com barbecue de 6 queimadores e frigorífico simples', 'Abrir'],
   ['pt', 'frigorifico simples', 'Cozinha em teca com barbecue de 6 queimadores e frigorífico simples', 'Abrir'],
 ])('titles a photograph by what it shows in %s when searching for %s', async (lang, query, title, open) => {
-  render(<MemoryRouter initialEntries={[`/${lang}/images`]}><App /></MemoryRouter>)
-  fireEvent.click(await screen.findByRole('button', { name: /full archive|arquivo completo/ }, { timeout: 15000 }))
+  render(<ImageArchive pt={lang === 'pt'} />)
   fireEvent.change(await screen.findByRole('searchbox'), { target: { value: query } })
   const titles = () => [...document.querySelectorAll('.images-grid h2')].map(heading => heading.textContent)
   await waitFor(() => expect(titles()).toContain(title))
@@ -30,12 +43,20 @@ it.each([
 })
 
 it('shows every photograph again when the chosen letter does not exist in the other language', async () => {
-  render(<MemoryRouter initialEntries={['/en/images']}><App /></MemoryRouter>)
-  fireEvent.click(await screen.findByRole('button', { name: /full archive/ }, { timeout: 15000 }))
+  const { rerender } = render(<ImageArchive pt={false} />)
   fireEvent.click(await screen.findByRole('button', { name: 'W' }))
   await waitFor(() => expect(document.querySelector('.images-grid h2').textContent).toMatch(/^W/))
-  fireEvent.click(screen.getByRole('button', { name: 'EN · Choose language' }))
-  fireEvent.click(within(screen.getByRole('group', { name: 'Languages' })).getByRole('button', { name: /pt/i }))
+  rerender(<ImageArchive pt />)
   await screen.findByRole('group', { name: 'Filtrar por letra' })
   await waitFor(() => expect(document.querySelectorAll('.images-grid h2').length).toBeGreaterThan(10))
+})
+
+it('loads the archive in batches and resets the batch when filtering', () => {
+  render(<ImageArchive pt={false} />)
+  const gallery = screen.getByRole('region', { name: 'Image gallery' })
+  expect(within(gallery).getAllByRole('article')).toHaveLength(36)
+  fireEvent.click(screen.getByRole('button', { name: 'Load more images' }))
+  expect(within(gallery).getAllByRole('article')).toHaveLength(72)
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Sicily' } })
+  expect(within(gallery).getAllByRole('article').length).toBeLessThanOrEqual(36)
 })

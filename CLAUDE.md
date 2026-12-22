@@ -14,6 +14,10 @@ so the entry chunk stays small.
 Pages. Keep its route list aligned with App.jsx. Legacy hash links migrate
 before mounting via `src/utils/legacyUrl.js`; preserve query strings.
 
+Category pages have their own addresses (`/products/lounge`, from
+`src/utils/categoryPaths.js`). Links may still say `/products?cat=lounge`:
+`withLang` turns them into the address, and old links redirect.
+
 ## Rules
 
 - **Internal links:** use `src/components/LocalizedLink.jsx`. Imperative

@@ -16,10 +16,15 @@ export const SITE_FEATURES = Object.freeze({
   afterCare: true,
   projects: true,
   favourites: true,
+  // The full photo archive on Inspiration. Its titles still need checking, and the
+  // build leaves its pictures out while this is off.
+  imageArchive: false,
   newsletter: false,
   gallery: false,
   glatz: false,
   catalogue: false,
+  // Until then /login and /register answer with the 404 page. Switching accounts on also
+  // needs their titles in siteMetadata.js and their pages in build-route-pages.mjs.
   accounts: false,
   staffDeliveries: false,
 })

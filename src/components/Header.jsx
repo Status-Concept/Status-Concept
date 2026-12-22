@@ -5,6 +5,7 @@ import { getLangFromPath, stripLangFromPath, withLang } from '../utils/language'
 import LocalizedLink from './LocalizedLink'
 import { useFavorites } from '../FavoritesContext'
 import { PRODUCT_MENU } from '../data/productMenu'
+import { isListingPath } from '../utils/categoryPaths'
 import BrandLogo from './BrandLogo'
 import { SITE_FEATURES } from '../config/sitePhase'
 import PageErrorBoundary from './PageErrorBoundary'
@@ -35,7 +36,7 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
     setProductsOpen(false)
     setActiveCategory(null)
   }
-  const inProducts = stripLangFromPath(location.pathname) === '/products'
+  const inProducts = isListingPath(stripLangFromPath(location.pathname))
   const inSets = inProducts && new URLSearchParams(location.search).get('browse') === 'collections'
   const currentLang = getLangFromPath(location.pathname)
 
