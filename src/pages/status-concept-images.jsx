@@ -45,6 +45,8 @@ const letterSort = (a, b) => {
 export default function Images() {
   const location = useLocation()
   const isPortuguese = getLangFromPath(location.pathname) === 'pt'
+  // Some photographs only have the name the camera gave them.
+  const titleOf = image => image.productName || (isPortuguese ? 'Fotografia' : 'Photograph')
   const [query, setQuery] = useState('')
   const [letter, setLetter] = useState('all')
   const [source, setSource] = useState('all')
@@ -168,11 +170,11 @@ export default function Images() {
           <section className={`images-grid ${view}`} aria-label={isPortuguese ? 'Galeria de imagens' : 'Image gallery'}>
             {visibleImages.map((image, index) => (
               <article className="images-card" key={image.id}>
-                <button type="button" className="images-card-media" onClick={() => setActiveImage(image)} aria-label={`${isPortuguese ? 'Abrir' : 'Open'} ${image.productName}`}>
-                  <img src={image.src} alt={image.productName} loading={index < 8 ? 'eager' : 'lazy'} decoding="async" />
+                <button type="button" className="images-card-media" onClick={() => setActiveImage(image)} aria-label={`${isPortuguese ? 'Abrir' : 'Open'} ${titleOf(image)}`}>
+                  <img src={image.src} alt={titleOf(image)} loading={index < 8 ? 'eager' : 'lazy'} decoding="async" />
                 </button>
                 <div className="images-card-copy">
-                  <h2 className="ff" data-no-translate>{image.productName}</h2>
+                  <h2 className="ff" data-no-translate>{titleOf(image)}</h2>
                 </div>
               </article>
             ))}
@@ -194,15 +196,15 @@ export default function Images() {
       </main>
 
       {activeImage && (
-        <PhotoViewer pt={isPortuguese} label={activeImage.productName}
+        <PhotoViewer pt={isPortuguese} label={titleOf(activeImage)}
           index={activeIndex} count={filteredImages.length}
           onSelect={index => setActiveImage(filteredImages[index])}
           onClose={() => setActiveImage(null)}
           caption={<div className="viewer-name">
             <small>{activeImage.imageFile} · {activeImage.source}</small>
-            {activeImage.productName}
+            {titleOf(activeImage)}
           </div>}>
-          <img key={activeImage.id} src={activeImage.src} alt={activeImage.productName} />
+          <img key={activeImage.id} src={activeImage.src} alt={titleOf(activeImage)} />
         </PhotoViewer>
       )}
     </Layout>

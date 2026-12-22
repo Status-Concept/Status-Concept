@@ -107,7 +107,7 @@ const originalPanamaPhoto = '/product-images/catalogue-white/P07-original.jpg'
 export const selectedCatalogueProducts = [
   ...catalogProducts.filter(p => selectedCatalogueIds.has(p.id) && !discontinuedCatalogueProductIds.has(p.id) && !isRattanProduct(p)),
   {
-    id: 'panama-sun-lounger', name: 'Panama Sun Lounger', ptName: 'Espreguicadeira Panama',
+    id: 'panama-sun-lounger', name: 'Panama Sun Lounger', ptName: 'Espreguiçadeira Panama',
     category: 'sunlounger', collection: 'panama', collectionName: 'Panama',
     img: originalPanamaPhoto, images: [originalPanamaPhoto], fit: 'contain',
   },

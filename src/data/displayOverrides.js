@@ -1,11 +1,13 @@
 // Hand-written display data. Generated sources stay as imported.
 const type = (...productType) => ({ productType })
 const pt = ptName => ({ ptName })
+const describe = text => ({ desc: text, tagline: text })
+const snooze = 'A low outdoor chair with a reclined back, an open-weave seat, slim armrests and crossed legs, shown in several colours.'
 
 // One entry for each product: a second one with the same id would replace the first.
 const overrides = new Map([
   // Types read from the photographs, for products whose name does not say what they are.
-  ['snooze-emu', type('sun-lounger')],
+  ['snooze-emu', { name: 'Snooze Sun Lounger', ...describe(snooze), ...type('sun-lounger'), ...pt('Espreguiçadeira Snooze') }],
   ['bora-bora-slim', { category: 'dining', categoryLabel: 'Dining', ...type('dining-set'), ...pt('Mesa alta e cadeiras Bora Bora Slim') }],
   ['bella-reclining-dining-set', { ...type('dining-set'), ...pt('Conjunto de refeição reclinável Bella') }],
   ['bern', type('dining-set')],
@@ -19,6 +21,10 @@ const overrides = new Map([
   ['duna', type('sofa', 'armchair')],
   ['santorini-lounge', { ...type('modular'), ...pt('Sofá modular Santorini') }],
   ['zagreb', type('armchair')],
+  // The supplier's file writes the registered sign as (R).
+  ['glatz-castello-pro', { name: 'CASTELLO® Pro' }],
+  ['glatz-palazzo-noblesse', { name: 'PALAZZO® Noblesse' }],
+  ['glatz-sombrano-s-plus', { name: 'SOMBRANO® S+' }],
   // Portuguese names, for products that only had the English one.
   ['antalya-daybed', pt('Cama de exterior Antalya')],
   ['antigua-xl-lounge', pt('Sofá de canto Antigua')],

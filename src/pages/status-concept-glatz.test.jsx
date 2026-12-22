@@ -42,3 +42,17 @@ it('shows the published models first and asks in Portuguese', async () => {
   expect(productId(cards()[0])).toBe('glatz-sombrano-s-plus')
   expect(cards()[1].querySelector('a').textContent).toBe('Perguntar ao showroom')
 })
+
+it('writes the registered sign on the cards and on the product page', async () => {
+  await open('en')
+  const names = []
+  for (const name of categories) {
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(name) }))
+    names.push(...cards().map(card => card.querySelector('h3').textContent))
+  }
+  expect(names).toContain('CASTELLO® Pro')
+  expect(names.filter(name => name.includes('(R)'))).toEqual([])
+  cleanup()
+  render(<MemoryRouter initialEntries={['/en/product/glatz-castello-pro']}><App /></MemoryRouter>)
+  expect((await screen.findByRole('heading', { level: 1 }, { timeout: 15000 })).textContent).toBe('CASTELLO® Pro')
+})
