@@ -57,14 +57,12 @@ export function LoopingFilm({ file, poster, pt }) {
   </>
 }
 
-export default function CollectionFilm({ berlin = false, pt }) {
-  const file = berlin ? 'berlin-villa-preview' : 'oxford-collection-hero-20261105'
-  const title = berlin ? 'Berlin · Lead Chiné' : 'Oxford'
-  const caption = berlin ? (pt ? 'Visualização do terraço' : 'Terrace visualisation') : (pt ? 'Filme da coleção' : 'Collection film')
+export default function CollectionFilm({ pt }) {
+  const caption = pt ? 'Filme da coleção' : 'Collection film'
   return <figure className="collection-film" data-no-translate>
-    <FilmPlayer file={file} label={title + ' · ' + caption}/>
+    <FilmPlayer file="oxford-collection-hero-20261105" label={'Oxford · ' + caption}/>
     <figcaption>
-      <LocalizedLink to={berlin ? '/product/berlin' : '/product/oxford-modular-sofa'}>{title} ↗</LocalizedLink>
+      <LocalizedLink to="/product/oxford-modular-sofa">Oxford ↗</LocalizedLink>
       <span>{caption} · 10 s</span>
     </figcaption>
   </figure>

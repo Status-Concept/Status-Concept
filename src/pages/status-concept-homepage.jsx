@@ -6,7 +6,7 @@ import LocalizedLink from "../components/LocalizedLink";
 import { getLangFromPath } from "../utils/language";
 import { fabricSrcSet, productSrcSet } from "../utils/imageVariants";
 import { SHOWROOMS } from "../data/showrooms";
-import { fabrics } from "../data/fabrics";
+import { fabricOptionsByModel, fabrics } from "../data/fabrics";
 import photography from "../data/homepagePhotography.json";
 import { kitchenHero } from "../data/kitchenHero";
 
@@ -177,10 +177,10 @@ export default function Homepage() {
         </section>
 
         <section className="terrace-feature" aria-labelledby="materials-title" data-no-translate>
-          <CollectionFilm berlin pt={pt} />
+          <CollectionFilm pt={pt} />
           <div>
-            <h2 id="materials-title">{pt ? "Tecidos para o Berlin" : "Fabrics for Berlin"}</h2>
-            <div className="terrace-samples">{fabrics.filter(f => ['3756','3758','10040'].includes(f.code)).map(f => <LocalizedLink key={f.code} to={'/product/berlin?fabric='+f.code}><img loading="lazy" width="70" height="48" src={f.image} srcSet={fabricSrcSet(f.image)} sizes="70px" alt="" />{f.name.replace('Lead Chine','Lead Chiné')}</LocalizedLink>)}</div>
+            <h2 id="materials-title">{pt ? "Tecidos para o Oxford" : "Fabrics for Oxford"}</h2>
+            <div className="terrace-samples">{fabrics.filter(f => fabricOptionsByModel.oxford.includes(f.name)).map(f => <LocalizedLink key={f.code} to={'/product/oxford-modular-sofa?fabric='+f.code}><img loading="lazy" width="70" height="48" src={f.image} srcSet={fabricSrcSet(f.image)} sizes="70px" alt="" />{f.name.replace('Lead Chine','Lead Chiné')}</LocalizedLink>)}</div>
             <LocalizedLink className="home-text-link" to="/fabric-library">{pt ? "Explorar materiais" : "Explore materials"} ↗</LocalizedLink>
           </div>
         </section>
