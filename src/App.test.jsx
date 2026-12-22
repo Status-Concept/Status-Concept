@@ -130,6 +130,7 @@ describe('routing', () => {
     renderAt('/en/products?cat=kitchen')
     const ranges = await screen.findByRole('navigation', { name: 'Kitchen ranges' })
     expect(within(ranges).getAllByRole('link')).toHaveLength(3)
+    for (const photo of ranges.querySelectorAll('img')) expect(photo.srcset).toContain('480w')
     expect(screen.getAllByRole('article')).toHaveLength(50)
     for (const [name, count] of [['Black Stainless Steel', 13], ['Carbon Line Teak', 25], ['Teak', 12]]) {
       fireEvent.click(within(ranges).getByText(name))

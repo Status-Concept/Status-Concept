@@ -406,7 +406,7 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
 .kitchen-ranges {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,32px);margin:12px 0 24px}
 .kitchen-ranges a {display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:14px 8px;padding-bottom:14px;border-bottom:1px solid var(--mid-grey);text-decoration:none;color:var(--ink)}
 .kitchen-ranges a:is(:hover,[aria-current]) {border-color:currentColor;box-shadow:0 1px currentColor}
-.kitchen-ranges img {width:100%;aspect-ratio:1.75;object-fit:cover;grid-column:1/-1}
+.kitchen-ranges img {width:100%;height:auto;aspect-ratio:1.75;object-fit:cover;grid-column:1/-1}
 .kitchen-ranges span {font:400 clamp(1.3rem,1.8vw,2rem)/1.12 var(--display);letter-spacing:-.03em}
 .kitchen-ranges small {color:var(--text-grey);white-space:nowrap;font-size:.86rem}
 .kitchen-all {display:inline-block;margin-bottom:16px;text-underline-offset:4px;color:var(--ink)}

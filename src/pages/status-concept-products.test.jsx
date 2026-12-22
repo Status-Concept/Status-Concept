@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { expandProductCollection, filterKitchenProducts, matchesSubcategory, productBrandLabel, productHasImage, refineProductResults } from "./status-concept-products";
-import { kitchenCollectionHeroes, kitchenProducts } from "../data/kitchenProducts";
+import { kitchenCollectionPhotos } from "../data/kitchenHero";
+import { kitchenProducts } from "../data/kitchenProducts";
 import { PRODUCT_MENU } from "../data/productMenu";
 import { productCollectionLabel } from "../utils/productLabels";
 import { isRattanProduct } from "../data/productExclusions";
@@ -160,14 +161,19 @@ describe("product catalogue helpers", () => {
   });
 
   it("provides a collection-specific lifestyle hero for every kitchen range", () => {
-    expect(Object.keys(kitchenCollectionHeroes)).toEqual([
+    expect(Object.keys(kitchenCollectionPhotos)).toEqual([
       "black-stainless-steel",
       "carbon-line-teak",
       "teak",
     ]);
-    expect(kitchenCollectionHeroes["black-stainless-steel"]).toContain("black-stainless-steel-lifestyle");
-    expect(kitchenCollectionHeroes["carbon-line-teak"]).toContain("carbon-line-teak-lifestyle");
-    expect(kitchenCollectionHeroes.teak).toContain("kitchen-hero");
+    expect(kitchenCollectionPhotos["black-stainless-steel"].src).toContain("black-stainless-steel-lifestyle.webp");
+    expect(kitchenCollectionPhotos["carbon-line-teak"].src).toContain("carbon-line-teak-lifestyle.webp");
+    expect(kitchenCollectionPhotos.teak.src).toContain("kitchen-hero");
+    // Small copies first, and the browser knows the shape before the photograph arrives.
+    for (const { srcSet, width, height } of Object.values(kitchenCollectionPhotos)) {
+      expect(srcSet.split(", ").map(entry => entry.split(" ")[1])).toEqual(["480w", "800w", "1440w", width + "w"]);
+      expect(height).toBeGreaterThan(0);
+    }
   });
 
   it("keeps Browse by filtering inside the selected kitchen collection", () => {

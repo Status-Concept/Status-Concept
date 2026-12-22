@@ -14,7 +14,7 @@ import { productSrcSet } from "../utils/imageVariants";
 import { productThumbnail } from "../utils/productThumbnail";
 import { productCollectionLabel } from "../utils/productLabels";
 import { glatzProductDetails } from "../data/glatzProducts";
-import { kitchenCollectionHeroes } from "../data/kitchenProducts";
+import { kitchenCollectionPhotos } from "../data/kitchenHero";
 import { kitchenDetails } from "../data/kitchenDetails";
 import { demoProducts, demoProductIds } from "../data/demoProducts";
 import { approvedExtraPhoto, approvedWhitePhoto, isApprovedWhitePhoto } from '../data/approvedWhitePhotos'
@@ -398,7 +398,7 @@ const PRODUCT_DETAIL = () => {
 
   const kitchenRange = product.collectionSlug || passedProduct?.collection;
   const kitchenHero = product.category === "kitchen"
-    ? kitchenCollectionHeroes[kitchenRange]
+    ? kitchenCollectionPhotos[kitchenRange]
     : null;
 
   const dimensionRows = product.dims || product.dimensions || [];
@@ -529,7 +529,7 @@ const PRODUCT_DETAIL = () => {
     <Layout>
       {kitchenHero && (
         <section className="rd-kitchen-hero" aria-label={pt ? `Cozinha de exterior ${product.collection} completa` : `${product.collection} complete outdoor kitchen`}>
-          <img src={kitchenHero} alt={pt ? `Cozinha modular de exterior ${product.collection}, montada por completo` : `${product.collection} modular outdoor kitchen, fully assembled`} />
+          <img {...kitchenHero} sizes="100vw" alt={pt ? `Cozinha modular de exterior ${product.collection}, montada por completo` : `${product.collection} modular outdoor kitchen, fully assembled`} />
           <div className="rd-kitchen-hero-content">
             <span className="rd-kicker fs" data-no-translate>{product.collection} · {pt ? "Cozinha modular de exterior" : "Modular Outdoor Kitchen"}</span>
             <h2 className="ff" data-no-translate>{pt ? `A cozinha ${product.collection} completa` : `The complete ${product.collection} kitchen`}</h2>

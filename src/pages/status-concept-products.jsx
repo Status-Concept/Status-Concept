@@ -15,7 +15,7 @@ import { tableChoice } from "../data/tableFinishes";
 import FavoriteButton from "../FavoriteButton";
 import { productSrcSet } from "../utils/imageVariants";
 import { productThumbnail } from "../utils/productThumbnail";
-import { kitchenCollectionHeroes, kitchenCollectionMeta } from "../data/kitchenProducts";
+import { kitchenCollectionMeta } from "../data/kitchenProducts";
 import { catalogProducts } from "../data/catalogProducts";
 import { publicSearchProducts as allProducts, routableProducts } from "../data/productCatalog";
 import { discontinuedCatalogueProductIds } from "../data/discontinuedCatalogueProducts";
@@ -29,7 +29,7 @@ import { productCollectionLabel } from "../utils/productLabels";
 import { CATEGORY_ALIASES, PRODUCT_CATEGORIES, getProductFacets } from "../data/productTaxonomy";
 import { ptTaglines, sicilyPartNames } from "../data/productCopyPt";
 import { getLangFromPath, withLang } from "../utils/language";
-import { kitchenHero } from "../data/kitchenHero";
+import { kitchenCollectionPhotos, kitchenHero } from "../data/kitchenHero";
 import furnitureSeriesImg from "../assets/images/enhanced/furniture-series-golf-hero.webp";
 import shadeHeroLifestyleImg from "../assets/images/enhanced/shade-glatz-realistic-hero.webp";
 import decorCategoryImg from "../assets/images/enhanced/category-decor-studio.webp";
@@ -629,7 +629,7 @@ const PRODUCTS_PAGE = () => {
                   {kitchenCollections.map(({ key, label, count }) => (
                     <LocalizedLink key={key} to={"/products?cat=kitchen&collection=" + key}
                       aria-current={key === activeKitchenCollection ? "page" : undefined}>
-                      <img src={kitchenCollectionHeroes[key]} alt="" />
+                      <img {...kitchenCollectionPhotos[key]} sizes="33vw" loading="lazy" alt="" />
                       <span>{label}</span>
                       <small>{count} {pt ? "módulos" : "modules"}</small>
                     </LocalizedLink>
