@@ -377,7 +377,9 @@ const PRODUCT_DETAIL = () => {
   const selection = terraceItem({
     product, name: displayName, image: (tableSelection?.model.part && tableSelection.image) || piece?.img || finish?.images[0] || images[inSetting ? 0 : safeActiveImg], top: tableSelection?.top.code, configuration, finish: finish?.key, part: selectedPart,
     view: productColourViews[id] ? studioIndex : 0,
-    colour: previewColour || views[0].colour || (selectedFabric ? { name: selectedFabric } : undefined), frame: tableSelection?.frame.name || photographedFrame || (productColourViews[id] && frameFinish), size: tableSelection?.size || selectedSize
+    colour: previewColour || views[0].colour || (selectedFabric ? { name: selectedFabric } : undefined), frame: tableSelection?.frame.name || photographedFrame || (productColourViews[id] && frameFinish), size: tableSelection?.size || selectedSize,
+    // The showroom and the supplier know the kitchens by their English name.
+    reference: pt && ptKitchenNames[id] ? product.name : undefined
   });
   const saved = isFavorite(selection.id);
   const enquiryName = selectionLine(selection, pt);

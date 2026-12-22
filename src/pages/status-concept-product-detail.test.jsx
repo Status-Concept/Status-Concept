@@ -32,6 +32,8 @@ it('shows Portuguese filter names and kitchen names on Portuguese pages', () => 
   cleanup()
   renderProduct('teak-carbon-line-side-burner-cabinet-with-ceramic-top', 'pt')
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Teak Carbon Line: armário com queimador lateral e tampo em cerâmica')
+  const enquiry = new URL(document.querySelector('.statvs-product-actions a').href).searchParams.get('product')
+  expect(enquiry).toContain('Teak Carbon Line Side Burner Cabinet with Ceramic Top')
 })
 
 it.each(loungeSets)('opens %s with its own cover, gallery, copy and proposal', (id, name, _pt, images, en, _ptCopy, extra) => {
