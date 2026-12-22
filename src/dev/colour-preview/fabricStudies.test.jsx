@@ -12,8 +12,23 @@ import { getStudyView } from './variants'
 afterEach(cleanup)
 const mainImage = () => screen.getByRole('button', { name: 'Open full-size image' }).querySelector('img')
 
+const PALE_FABRIC = {
+  manila: [[587, 559], [515, 558], [678, 559]],
+  'local-product-d4a5fba0f1ba': [[1117, 656], [1309, 455]],
+  'laguna-dining-set': [[898, 488], [312, 502], [392, 516]],
+  'cairo-sofa-set': [[414, 217], [225, 371], [603, 393]],
+}
+const FRAMES = [
+  ['manila', 'catalogue-white/L17.webp', 688, 663],
+  ['local-product-d4a5fba0f1ba', 'catalogue-photos/miami-1.webp', 914, 562],
+  ['laguna-dining-set', 'catalogue-white/D07.webp', 710, 432],
+  ['cairo-sofa-set', 'catalogue-white/L09.webp', 590, 395],
+  ['duna', 'catalogue-white/duna.webp', 708, 308],
+  ['zanzibar-2', 'catalogue-white/D15.webp', 853, 530],
+]
+
 it('ties every fabric study to one public product and to the exact photograph it was made from', async () => {
-  expect(Object.keys(fabricStudies)).toHaveLength(28)
+  expect(Object.keys(fabricStudies)).toHaveLength(34)
   for (const [id, study] of Object.entries(fabricStudies)) {
     const products = publicSearchProducts.filter(product => product.id === id)
     expect(products, id).toHaveLength(1)
@@ -46,6 +61,25 @@ it('shows a Seville study with the white frame left as photographed', async () =
   const at = (x, y) => [0, 1, 2].map(c => data[(y * info.width + x) * info.channels + c])
   const frame = at(325, 420)
   expect(Math.min(...frame), String(frame)).toBeGreaterThan(200)
+})
+
+it('covers the palest cushions completely and leaves the frames as photographed', async () => {
+  const sample = async (file, x, y) => {
+    const { data, info } = await sharp('public/product-images/' + file).raw().toBuffer({ resolveWithObject: true })
+    return [0, 1, 2].map(c => data[(y * info.width + x) * info.channels + c])
+  }
+  // Near-white in the photographs, so a loose mask leaves white patches here.
+  for (const [id, points] of Object.entries(PALE_FABRIC)) {
+    for (const [x, y] of points) {
+      const sooty = await sample(`studio/study-${id}-sooty.webp`, x, y)
+      expect(Math.max(...sooty), `${id} ${x},${y}: ${sooty}`).toBeLessThan(120)
+    }
+  }
+  for (const [id, photo, x, y] of FRAMES) {
+    const before = await sample(photo, x, y)
+    const after = await sample(`studio/study-${id}-sooty.webp`, x, y)
+    expect(Math.max(...before.map((v, c) => Math.abs(v - after[c]))), `${id}: ${before} -> ${after}`).toBeLessThan(40)
+  }
 })
 
 it('swaps only the studied photograph and carries the fabric into the enquiry', async () => {
