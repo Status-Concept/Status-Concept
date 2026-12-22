@@ -43,4 +43,3 @@ before mounting via `src/utils/legacyUrl.js`; preserve query strings.
   any new table/policy goes there first.
 - **Env:** never commit `.env`. The anon key is publishable-class but still
   never paste values into code/docs.
-- `PageNav` is a dev-only QA overlay, gated by `import.meta.env.DEV` in App.jsx.
