@@ -332,6 +332,7 @@ const PRODUCTS_PAGE = () => {
     ["table", "Tables", "Mesas"], ["bar", "Bar chairs", "Cadeiras altas"],
     ["bar-table", "Bar tables", "Mesas altas"], ["sets", "Dining sets", "Conjuntos"],
   ];
+  const titleOf = item => (pt && item.ptName) || item.name;
   const filteredProducts = (() => {
     if (!activeCategory && !hasSearch) return [];
     const candidates = expandProductCollection(hasSearch ? searchCountProducts : allProducts, activeCategory === "lounge" ? (collectionParam || familyParam) : "");
@@ -346,7 +347,7 @@ const PRODUCTS_PAGE = () => {
       const ai = productHasImage(a) ? 0 : 1;
       const bi = productHasImage(b) ? 0 : 1;
       if (ai !== bi) return ai - bi;
-      if (sortBy === "name") return a.name.localeCompare(b.name);
+      if (sortBy === "name") return titleOf(a).localeCompare(titleOf(b), pt ? "pt" : "en", { numeric: true });
       if (hasSearch) return 0;
       if (dining) {
         const order = ["chair", "table", "bar-stool", "bar-table"];
@@ -359,7 +360,6 @@ const PRODUCTS_PAGE = () => {
   const previews = previewId ? displayedProducts.filter(productHasImage) : [];
   const previewIndex = previews.findIndex(item => item.id === previewId);
   const preview = previews[previewIndex];
-  const titleOf = item => (pt && item.ptName) || item.name;
   const illustrated = item => Boolean(item.parentId && !item.originalPhotos);
   const cardLabel = item => {
     if (illustrated(item)) return pt ? "Imagem IA" : "AI view";
