@@ -58,6 +58,8 @@ const displayDimension = (value) => /^(todo:|see source sheet)/i.test(String(val
   ? 'Available on request'
   : value;
 
+const DIMENSION_COLUMNS = [["W", "w"], ["D", "d"], ["H", "h"], ["Seat H", "sh"]];
+
 const isStandaloneDiningTable = (product, facets) => facets.category === "dining"
   && facets.productType.includes("table")
   && !/\b(bar|coffee|side|detail|chairs?|armchairs?|armchiars?)\b/i.test(product.name);
@@ -398,9 +400,12 @@ const PRODUCT_DETAIL = () => {
     ? kitchenCollectionHeroes[kitchenRange]
     : null;
 
+  const dimensionRows = product.dims || product.dimensions || [];
+  // A column, or the whole tab, without a single value is not drawn.
+  const dimensionColumns = DIMENSION_COLUMNS.filter(([, side]) => dimensionRows.some((row) => row[side] && row[side] !== "-"));
   const availableTabs = [
     { key: "specs", label: "Specs", available: (product.specs || []).length > 0 },
-    { key: "dimensions", label: "Dimensions", available: (product.dims || product.dimensions || []).length > 0 },
+    { key: "dimensions", label: "Dimensions", available: dimensionColumns.length > 0 },
     { key: "materials", label: "Materials", available: (product.materials || []).length > 0 },
   ].filter((tab) => tab.available);
   const effectiveActiveTab = availableTabs.some((tab) => tab.key === activeTab)
@@ -472,24 +477,24 @@ const PRODUCT_DETAIL = () => {
   const renderTab = () => {
     if (effectiveActiveTab === "dimensions") {
       return (
-        <table className="rd-dim-table fs">
-          <thead>
-            <tr>
-              {["Piece", "W", "D", "H", "Seat H"].map((heading) => <th key={heading}>{heading}</th>)}
-            </tr>
-          </thead>
-          <tbody data-no-translate>
-            {(product.dims || product.dimensions || []).map((row) => (
-              <tr key={row.piece}>
-                <td>{row.piece}</td>
-                <td>{dimensionText(row.w)}</td>
-                <td>{dimensionText(row.d)}</td>
-                <td>{dimensionText(row.h)}</td>
-                <td>{dimensionText(row.sh)}</td>
+        <>
+          <table className="rd-dim-table fs">
+            <thead>
+              <tr>
+                {["Piece", ...dimensionColumns.map(([heading]) => heading)].map((heading) => <th key={heading}>{heading}</th>)}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody data-no-translate>
+              {dimensionRows.map((row) => (
+                <tr key={row.piece}>
+                  <td>{row.piece}</td>
+                  {dimensionColumns.map(([heading, side]) => <td key={heading}>{dimensionText(row[side])}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {dimensionRows.filter((row) => row.note).map((row) => <p key={row.piece} className="fs" data-no-translate style={{ marginTop: 12, fontSize: 12, lineHeight: 1.6, color: "var(--text-grey)" }}>* {dimensionText(row.note)}</p>)}
+        </>
       );
     }
 
@@ -703,7 +708,7 @@ const PRODUCT_DETAIL = () => {
             <a className="cb cd" href={whatsappUrl((pt ? 'Olá STATVS, gostaria de receber uma proposta. ' : 'Hello STATVS, please send me a quotation. ') + enquiryName)} target="_blank" rel="noopener noreferrer">WhatsApp us</a>
           </div>
 
-          {!availableTabs.some(tab => tab.key === 'dimensions') && <LocalizedLink data-no-translate className="dimension-request" to={proposalPath + '&dimensions=1'}>{pt ? 'Pedir medidas' : 'Ask for dimensions'} ↗</LocalizedLink>}
+          {!dimensionColumns.length && !product.sizeOptions?.length && <LocalizedLink data-no-translate className="dimension-request" to={proposalPath + '&dimensions=1'}>{pt ? 'Pedir medidas' : 'Ask for dimensions'} ↗</LocalizedLink>}
           {availableTabs.length > 0 && <div className="rd-tabs">
             {availableTabs.map((tab) => (
               <button key={tab.key} type="button" className={`rd-tab-btn ${effectiveActiveTab === tab.key ? "active" : ""}`} onClick={() => setActiveTab(tab.key)}>

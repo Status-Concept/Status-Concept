@@ -1,4 +1,5 @@
 import { kitchenProductDetails } from './kitchenProducts'
+import { parseDimensions } from '../utils/parseDimensions'
 
 // Corrections of the imported kitchen details, by product id. kitchenProducts.js stays as imported.
 // Only the units that were certainly mistyped are here. The other doubtful values wait
@@ -11,19 +12,23 @@ export const confirmed = new Map([
   ['teak-carbon-line-solid-stainless-steel-single-fridge-cabinet-with-ceramic-top', { dimensions: '85.2cm (H) x 59.8cm (W) x 52cm (D)' }],
 ])
 
-const correct = (id, product) => {
-  const texts = new Map(product.specs
-    .map(({ label, value }) => [value, confirmed.get(id)?.[label.toLowerCase()]])
-    .filter(([, text]) => text))
-  if (!texts.size) return product
-  const fix = text => texts.get(text) || text
+const correct = (product, fix) => fix
+  ? { ...product, specs: product.specs.map(spec => ({ ...spec, value: fix[spec.label.toLowerCase()] || spec.value })) }
+  : product
+
+// The import writes the whole measurement in one column and mixes the type and the
+// heat output into the materials. Both are already under "Specs".
+const arrange = product => {
+  const value = label => product.specs.find(spec => spec.label === label)?.value
+  const text = value('Dimensions')
+  const read = parseDimensions(text)
+  const cell = side => side ? side + (read.exact ? '' : '*') : '-'
   return {
     ...product,
-    specs: product.specs.map(spec => ({ ...spec, value: fix(spec.value) })),
-    dims: product.dims.map(row => ({ ...row, w: fix(row.w) })),
-    materials: product.materials.map(fix),
+    dims: read ? [{ piece: product.name, w: cell(read.w), d: cell(read.d), h: cell(read.h), sh: '-', ...(read.exact ? {} : { note: text }) }] : [],
+    materials: [value('Material')].filter(Boolean),
   }
 }
 
 export const kitchenDetails = Object.fromEntries(
-  Object.entries(kitchenProductDetails).map(([id, product]) => [id, correct(id, product)]))
+  Object.entries(kitchenProductDetails).map(([id, product]) => [id, arrange(correct(product, confirmed.get(id)))]))

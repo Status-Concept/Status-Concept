@@ -36,6 +36,28 @@ it('shows Portuguese filter names and kitchen names on Portuguese pages', () => 
   expect(enquiry).toContain('Teak Carbon Line Side Burner Cabinet with Ceramic Top')
 })
 
+it('shows the measurements of a kitchen in their own columns', () => {
+  const table = id => {
+    renderProduct(id)
+    fireEvent.click(screen.getByRole('button', { name: 'Dimensions' }))
+    return Array.from(document.querySelectorAll('.rd-dim-table tr'), row => Array.from(row.children, cell => cell.textContent))
+  }
+  expect(table('teak-carbon-line-side-burner-cabinet-with-ceramic-top')).toEqual([
+    ['Piece', 'W', 'D', 'H'], ['Teak Carbon Line Side Burner Cabinet with Ceramic Top', '59cm', '62.5cm', '94.7cm'],
+  ])
+  cleanup()
+  expect(table('teak-modular-outdoor-kitchen-barbecue-unit-with-6-burner-barbecue')[1].slice(1)).toEqual(['110cm*', '57.5cm*', '54cm*'])
+  expect(document.querySelector('.rd-dim-table + p').textContent).toContain('* 54cm (H) x 110cm (W)')
+})
+
+it.each(['glatz-castello-pro', 'teak-carbon-line-kamado-table'])('shows no empty measurements for %s, which has sizes to choose', id => {
+  renderProduct(id)
+  expect(screen.getByRole('button', { name: 'Specs' })).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Dimensions' })).toBeNull()
+  expect(document.querySelector('.dimension-request')).toBeNull()
+  expect(document.body.textContent).not.toContain('See product specification')
+})
+
 it.each(loungeSets)('opens %s with its own cover, gallery, copy and proposal', (id, name, _pt, images, en, _ptCopy, extra) => {
   renderProduct(id)
   expect(screen.getByRole('heading', { name, level: 1 })).toBeTruthy()
