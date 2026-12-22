@@ -831,6 +831,10 @@
   max-width: 520px;
   text-shadow: 0 1px 10px rgba(16,18,30,.5);
 }
+.rd-kitchen-hero .rd-lede a {
+  color: #fff;
+  text-underline-offset: 4px;
+}
 .rd-masonry {
   column-count: 3;
   column-gap: 22px;
