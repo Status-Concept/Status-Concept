@@ -30,7 +30,7 @@ import sicilyCornerImg from "../assets/images/sicily-corner.jpg";
 import sicilyCentreImg from "../assets/images/sicily-centre.jpg";
 import sicilyOttomanImg from "../assets/images/sicily-ottoman.jpg";
 import { withDisplayOverride } from '../data/displayOverrides'
-import { savedView } from '../data/savedViews'
+import { savedAs, savedView } from '../data/savedViews'
 import { getColourTarget, getLocalColourProduct, productColourViews } from '../dev/colour-preview/targets';
 import { getFabricView, getStudyView } from '../dev/colour-preview/variants';
 import { terraceScene } from '../data/terraceScenes';
@@ -42,7 +42,7 @@ import { catalogueRedirect } from '../data/catalogueAliases';
 import { cataloguePhotos } from '../data/cataloguePhotos';
 import { originalById } from '../data/collectionOriginals';
 import { useFavorites } from '../FavoritesContext';
-import { terraceItem, selectionLine, fabricFor, fabricCode } from '../utils/terrace';
+import { earlierSavedId, terraceItem, selectionLine, fabricFor, fabricCode } from '../utils/terrace';
 import { finishLibrary } from '../data/fabrics';
 
 const ProductColourPicker = lazy(() => import('../dev/colour-preview/ProductColourPicker'));
@@ -392,7 +392,8 @@ const PRODUCT_DETAIL = () => {
     // The showroom and the supplier know the kitchens by their English name.
     reference: pt && ptKitchenNames[id] ? product.name : undefined
   });
-  const saved = isFavorite(selection.id);
+  const entry = savedAs(selection, earlierSavedId({ product, part: selectedPart }, selection.id), isFavorite);
+  const saved = isFavorite(entry.id);
   const enquiryName = selectionLine(selection, pt);
   const proposalPath = `/contact?${new URLSearchParams({ enquiry: "1", product: enquiryName, interest: INTEREST_BY_CATEGORY[product.category] || "" })}`;
 
@@ -698,7 +699,7 @@ const PRODUCT_DETAIL = () => {
             {pt ? 'Explorar acabamentos por medida' : 'Explore bespoke finishes'} ↗
           </LocalizedLink>}
           <div className="terrace-save" data-no-translate>
-            <button type="button" aria-pressed={saved} onClick={() => toggleFavorite(selection)}>
+            <button type="button" aria-pressed={saved} onClick={() => toggleFavorite(entry)}>
               <span aria-hidden="true">{saved ? '♥' : '♡'}</span>
               {saved ? (pt ? 'Remover do meu terraço' : 'Remove from My Terrace') : (pt ? 'Guardar no meu terraço' : 'Save to My Terrace')}
             </button>

@@ -1,6 +1,6 @@
 import { fabrics } from '../data/fabrics'
 import { routableProducts } from '../data/productCatalog'
-import { aluminium } from '../data/tableFinishes'
+import { aluminium, tableChoice } from '../data/tableFinishes'
 
 export const fabricCode = name => fabrics.find(f => f.name === name)?.code || (name === 'Lungo 002' ? '002' : '')
 export const fabricFor = code => code && fabrics.find(f => fabricCode(f.name) === code)
@@ -20,6 +20,20 @@ export function terraceItem({ product, name, image, view, part, configuration, f
     sku: size?.sku || product.sku, size: size?.label, frame, top, fabric: colour?.name,
     configuration, reference, quantity: 1
   }
+}
+
+const sicilyModules = [['corner', 'sicily-corner-module'], ['centre', 'sicily-centre-module'], ['ottoman', 'sicily-ottoman']]
+
+// How the catalogue saved this piece before the choice was part of the entry.
+// Only while the page shows the choice it opens with: another size is another piece.
+export function earlierSavedId({ product, part }, id) {
+  const table = tableChoice(product.id, new URLSearchParams(part && { part }))
+  const view = product.id === 'sicily-modular-set' ? sicilyModules.findIndex(([name]) => name === part) : -1
+  const opensWith = terraceItem({
+    product, part, view: Math.max(view, 0), top: table?.top.code, frame: table?.frame.name, size: table?.size || product.sizeOptions?.[0],
+  })
+  if (id !== opensWith.id) return undefined
+  return sicilyModules[view]?.[1] || terraceItem({ product, part }).id
 }
 
 const catalogue = new Map(routableProducts.map(product => [product.id, product]))
