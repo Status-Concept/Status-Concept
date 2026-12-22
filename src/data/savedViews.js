@@ -21,3 +21,7 @@ export function canonicalSavedId(id) {
   else params.delete('view')
   return params.size ? path + '?' + params : product
 }
+
+// The catalogue used to save a piece without the choice its page opens with.
+export const savedAs = (piece, earlierId, isFavorite) =>
+  earlierId && !isFavorite(piece.id) && isFavorite(earlierId) ? { ...piece, id: earlierId } : piece

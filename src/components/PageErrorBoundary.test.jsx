@@ -26,9 +26,9 @@ it('recovers when the visitor goes to another page', () => {
   expect(screen.getByText('Another page')).toBeTruthy()
 })
 
-it('shows nothing when only an extra such as the search fails', () => {
-  const { container } = render(<PageErrorBoundary quiet><Broken /></PageErrorBoundary>)
-  expect(container.textContent).toBe('')
+it('shows its own notice when only an extra such as the search fails', () => {
+  const { container } = render(<PageErrorBoundary fallback={<p>No search</p>}><Broken /></PageErrorBoundary>)
+  expect(container.innerHTML).toBe('<p>No search</p>')
 })
 
 // Keep this one last: a page that is reloading never comes back.

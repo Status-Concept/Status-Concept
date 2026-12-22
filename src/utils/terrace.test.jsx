@@ -131,3 +131,27 @@ it.each([
   await waitFor(() => expect(storedIds()).toEqual([]))
   expect(screen.queryByRole('button', { name: 'Remove from My Terrace' })).toBeNull()
 }, 30000)
+
+const SICILY = '/en/product/sicily-modular-set?part='
+it.each([
+  ['local-product-2c87b088d9e8'], ['florida-dining'],
+  ['/product/local-product-7bd1a805d19d?part=table', '/en/product/local-product-7bd1a805d19d?part=table'],
+  ['glatz-sombrano-s-plus'], ['glatz-alu-smart'], ['glatz-alu-twist'], ['glatz-castello-pro'], ['glatz-palazzo-noblesse'],
+  ['teak-carbon-line-cabinet-table-with-kamado-egg'], ['teak-carbon-line-kamado-table'],
+  ['sicily-corner-module', SICILY + 'corner'], ['sicily-centre-module', SICILY + 'centre'], ['sicily-ottoman', SICILY + 'ottoman'],
+])('knows %s on its page when the catalogue saved it without a choice', async (id, page = '/en/product/' + id) => {
+  localStorage.setItem(FAVOURITES, JSON.stringify([{ id, name: 'Saved earlier' }]))
+  openPage(page)
+  fireEvent.click(await screen.findByText('Remove from My Terrace', {}, { timeout: 15000 }))
+  await waitFor(() => expect(storedIds()).toEqual([]))
+  expect(screen.getByText('Save to My Terrace')).toBeTruthy()
+})
+
+it('keeps another size of a piece saved without a choice as a piece of its own', async () => {
+  const id = 'local-product-2c87b088d9e8'
+  localStorage.setItem(FAVOURITES, JSON.stringify([{ id, name: 'Saved earlier' }]))
+  openPage('/en/product/' + id + '?size=ABA09.0004')
+  fireEvent.click(await screen.findByText('Save to My Terrace', {}, { timeout: 15000 }))
+  await waitFor(() => expect(storedIds()).toHaveLength(2))
+  expect(storedIds()[1]).toContain('size=ABA09.0004')
+})
