@@ -293,7 +293,11 @@ const PRODUCTS_PAGE = () => {
     ...collection,
     count: allProducts.filter(product => product.category === 'kitchen' && product.collection === collection.key).length,
   }));
-  const activeSubcategories = activeCategory ? (SUBCATEGORIES[activeCategory] || []) : [];
+  // An option appears once the catalogue has a product for it. The one in the
+  // address stays, so an old link still shows which filter to clear.
+  const activeSubcategories = useMemo(() => (SUBCATEGORIES[activeCategory] || []).filter(({ key }) => key === subcategoryParam
+    || refineProductResults(allProducts, { category: activeCategory, subcategory: key }).length > 0),
+  [activeCategory, subcategoryParam]);
   const activeSubcategory = activeSubcategories.some((item) => item.key === subcategoryParam)
     ? subcategoryParam
     : "";
@@ -437,7 +441,7 @@ const PRODUCTS_PAGE = () => {
     .map(({ key, name }) => ({ value: key, label: name }));
   const fields = dining ? [] : [
     ...(typeOptions.length || typeParam ? [{ key: "type", label: pt ? "Tipo de produto" : "Product type", value: typeParam, options: typeOptions.map(({ value, label }) => ({ value, label: pt ? (FILTER_LABELS[value] || label) : label })) }] : []),
-    ...(!isBuiltInKitchen && activeSubcategories.length ? [{ key: "subcat", label: activeCategory === "lounge" ? "Material" : (pt ? "Tipo de produto" : "Product type"), value: activeSubcategory, options: activeSubcategories.map(({ key, label }) => ({ value: key, label: pt ? (FILTER_LABELS[key] || label) : label })) }] : []),
+    ...(!isBuiltInKitchen && (activeSubcategories.length > 1 || activeSubcategory) ? [{ key: "subcat", label: activeCategory === "lounge" ? "Material" : (pt ? "Tipo de produto" : "Product type"), value: activeSubcategory, options: activeSubcategories.map(({ key, label }) => ({ value: key, label: pt ? (FILTER_LABELS[key] || label) : label })) }] : []),
     ...(!isKitchenCategory && !isSpecificCollectionPage && (familyOptions.length > 1 || familyParam || collectionParam) ? [{ key: collectionParam ? "collection" : "family", label: pt ? "Conjunto" : "Collection", value: collectionParam || familyParam, options: familyOptions }] : []),
     ...(isKitchenCategory && !isBuiltInKitchen && hasSearch ? [{ key: "collection", label: pt ? "Gama" : "Range", value: collectionParam, options: kitchenCollections.map(({ key, label }) => ({ value: key, label })) }] : []),
   ];
