@@ -41,15 +41,30 @@ export const fabrics = [...new Set(Object.values(fabricOptionsByModel).flat())].
     source: 'https://divanolounge.online/', supplier: 'Divano',
   } : {}),
 }))
-// Rope colours confirmed by the user. Every colour is made in 10 mm and 30 mm rope.
-// The swatches are digital colour studies, one weave per size; check the physical rope.
-const ropeSwatch = (name, mm) => `/materials/rope/${name.toLowerCase().replaceAll(' ', '-')}-rope-${mm}mm.webp`
+// Rope colours confirmed by the user. The swatches are digital colour studies, one weave per
+// size; check the physical rope. `sample` marks the ones drawn from photographs of the showroom
+// samples: they carry a thickness (mm) and material only where the sample label shows it.
+const ropeSwatch = (name, size) => `/materials/rope/${name.toLowerCase().replaceAll(' ', '-')}-rope-${size}.webp`
+const ropeSizes = (name, sizes) => ({
+  name, kind: 'rope', image: ropeSwatch(name, sizes[0] + 'mm'),
+  sizes: sizes.map(mm => ({ mm, image: ropeSwatch(name, mm + 'mm') })),
+})
+const ropeSample = (name, label = {}) => ({ name, kind: 'rope', sample: true, image: ropeSwatch(name, 'sample'), ...label })
 export const ropes = [
-  ...['Biscuit', 'Carbon Grey'].map(name => ({ name, kind: 'rope', supplier: 'Able' })),
-  ...['Ivory White', 'Cookie', 'Light Grey', 'Sooty'].map(name => ({
-    name, kind: 'rope', image: ropeSwatch(name, 10),
-    sizes: [10, 30].map(mm => ({ mm, image: ropeSwatch(name, mm) })),
-  })),
+  ropeSizes('Ivory White', [10, 30]),
+  ropeSizes('Cookie', [10, 30]),
+  ropeSizes('Light Grey', [6, 10, 30]),
+  ropeSizes('Sooty', [10, 30]),
+  ropeSample('Ivory'),
+  ropeSample('Biscuit', { supplier: 'Able' }),
+  // The labels hide the names of these two: "Brown" and "Olive Green" are placeholders.
+  ropeSample('Brown', { material: 'Polyester', mm: 6 }),
+  ropeSample('Olive Green', { material: 'Olefin', mm: 6 }),
+  ropeSample('Orange Sunset', { material: 'Olefin', mm: 6 }),
+  ropeSample('Blue Grey'),
+  ropeSample('Mid Grey', { material: 'Olefin' }),
+  ropeSample('Carbon', { material: 'Olefin', mm: 6 }),
+  { name: 'Carbon Grey', kind: 'rope', supplier: 'Able' },
 ]
 // Ceramic table tops photographed from the showroom samples. A palette keeps the code
 // (the same value the table pages use in ?top=), so `key` is what a selection stores.

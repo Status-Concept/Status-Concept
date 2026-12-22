@@ -94,6 +94,13 @@ function SampleRequest({ pt, choices }) {
   </details>
 }
 
+const ropeMaterials = { Olefin: 'Olefina', Polyester: 'Poliéster' }
+const ropeLabel = (finish, pt) => finish.kind === 'rope' ? [
+  pt ? ropeMaterials[finish.material] : finish.material,
+  (finish.sizes || (finish.mm ? [finish] : [])).map(size => size.mm + ' mm').join(' / '),
+].filter(Boolean).join(' · ') : ''
+const joinSizes = (sizes, and) => sizes.map(size => size.mm + ' mm').join(', ').replace(/, ([^,]+)$/, and + '$1')
+
 export default function FabricLibrary() {
   const pt = getLangFromPath(useLocation().pathname) === 'pt'
   const [params, setParams] = useSearchParams()
@@ -181,8 +188,8 @@ export default function FabricLibrary() {
                 <button type="button" className="fabric-library-sample" onClick={() => setSelected(f)}
                   aria-label={f.image || f.example ? (pt ? 'Ver ' : 'View ') + finishName(f.name) : undefined} aria-haspopup="dialog">
                   {f.sizes ? <>
-                      {f.sizes.map(size => <img key={size.mm} className="rope-size" src={size.image} srcSet={fabricSrcSet(size.image)} sizes="(max-width: 860px) 24vw, (max-width: 1120px) 15vw, 11vw" alt={finishName(f.name) + ' ' + size.mm + ' mm'} decoding="async" width="340" height="480" />)}
-                      <span className="rope-size-labels" aria-hidden="true">{f.sizes.map(size => <span key={size.mm}>{size.mm} mm</span>)}</span>
+                      {f.sizes.map((size, i) => <img key={size.mm} className="rope-size" style={{ left: `${i * 100 / f.sizes.length}%`, width: `${100 / f.sizes.length}%` }} src={size.image} srcSet={fabricSrcSet(size.image)} sizes="(max-width: 860px) 24vw, (max-width: 1120px) 15vw, 11vw" alt={finishName(f.name) + ' ' + size.mm + ' mm'} decoding="async" width="340" height="480" />)}
+                      <span className="rope-size-labels" style={{ gridTemplateColumns: `repeat(${f.sizes.length}, 1fr)` }} aria-hidden="true">{f.sizes.map(size => <span key={size.mm}>{size.mm} mm</span>)}</span>
                     </>
                     : f.image ? <img src={f.image} srcSet={fabricSrcSet(f.image)} sizes="(max-width: 860px) 48vw, (max-width: 1120px) 30vw, 21vw" alt={finishName(f.name)} decoding="async" width="600" height="600" />
                     : f.example ? <StudioImage className="material-object" src={f.example} srcSet={productSrcSet(f.example)} sizes="(max-width: 860px) 48vw, 23vw" alt="" />
@@ -195,7 +202,7 @@ export default function FabricLibrary() {
                   {(f.image || f.example) && <span className="fabric-library-expand" aria-hidden="true">+</span>}
                 </button>
                 <div className="fabric-library-caption">
-                  <h2>{finishName(f.name)}</h2><span>{[f.supplier || f.manufacturer, f.code, f.sizes?.map(size => size.mm + ' mm').join(' / ')].filter(Boolean).join(' · ')}</span>
+                  <h2>{finishName(f.name)}</h2><span>{[f.supplier || f.manufacturer, f.code, ropeLabel(f, pt)].filter(Boolean).join(' · ')}</span>
                 </div>
                 <button type="button" className="material-select" aria-pressed={chosen(f)} onClick={() => toggle(f)}
                   aria-label={(chosen(f) ? (pt ? 'Selecionado' : 'Selected') : addLabel) + ' ' + finishName(f.name)}>
@@ -261,6 +268,7 @@ export default function FabricLibrary() {
           <div>
             <p>{labels[selected.kind]}{selected.manufacturer || selected.supplier ? ` · ${selected.supplier || selected.manufacturer}` : ''}</p><h2>{finishName(selected.name)}</h2>
             {selected.code && <p>{selected.range} · {selected.code}</p>}
+            {selected.sample && ropeLabel(selected, pt) && <p>{ropeLabel(selected, pt)}</p>}
             {selected.example && <p><LocalizedLink className="tray-example" to={'/product/' + traySideTable.id + '?frame=' + selected.name}>
               {pt ? 'Ver a mesa de apoio Tray' : 'View the Tray Side Table'} <span aria-hidden="true">↗</span>
             </LocalizedLink></p>}
@@ -277,7 +285,12 @@ export default function FabricLibrary() {
               </LocalizedLink>)}</p>}
             {selected.tables && <p>{pt ? 'Fotografado a partir da amostra do showroom.' : 'Photographed from the showroom sample.'}</p>}
             {selected.supplier === 'Able' && <p>{pt ? 'Modelo Able e referência da corda ainda por confirmar.' : 'Able model and rope reference still to be confirmed.'}</p>}
-            {selected.sizes && <p>{pt ? 'Disponível em corda de 10 mm e de 30 mm. As imagens são estudos digitais de cor: confirme com a amostra física.' : 'Available in 10 mm and 30 mm rope. The swatches are digital colour studies: check the physical rope sample.'}</p>}
+            {selected.sizes && <p>{pt
+              ? `Disponível em corda de ${joinSizes(selected.sizes, ' e ')}. As imagens são estudos digitais de cor: confirme com a amostra física.`
+              : `Available in ${joinSizes(selected.sizes, ' and ')} rope. The swatches are digital colour studies: check the physical rope sample.`}</p>}
+            {selected.sample && <p>{pt
+              ? 'Estudo digital feito a partir de uma fotografia da amostra do showroom: confirme a cor com a amostra física.'
+              : 'Digital study made from a photograph of the showroom sample: check the colour against the physical rope.'}</p>}
             <p>{pt ? 'Confirme as amostras disponíveis com a nossa equipa antes de escolher. A compatibilidade depende do modelo.' : 'Confirm available samples with our team before choosing. Compatibility depends on the model.'}</p>
             {selected.source && <p><a href={selected.source} target="_blank" rel="noopener noreferrer">{pt ? 'Referência do fornecedor' : 'Supplier reference'}</a></p>}
             {compatible.length > 0 && <details className="fabric-compatible">
