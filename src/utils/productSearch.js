@@ -15,6 +15,12 @@ const synonymGroups = [
   ['aluminium', 'aluminum', 'aluminio'],
   ['stainless', 'inox', 'aco'],
   ['modular', 'modulars', 'modularidade'],
+  ['ottoman', 'ottomans', 'pouf', 'poufs', 'puff', 'puffs', 'pufe', 'pufes'],
+  ['stool', 'stools', 'banco', 'bancos'],
+  ['grey', 'gray', 'cinza', 'cinzento', 'cinzenta'],
+  ['white', 'branco', 'branca'],
+  ['rope', 'corda', 'cordas'],
+  ['awning', 'awnings', 'toldo', 'toldos'],
 ]
 
 export function normalizeSearchText(value) {
@@ -110,7 +116,7 @@ function scoreProduct(product, normalizedQuery, queryTokens) {
   return score
 }
 
-export function searchProducts(products, query, { limit = Number.POSITIVE_INFINITY } = {}) {
+function exactSearch(products, query, limit) {
   const normalizedQuery = normalizeSearchText(query)
   if (!normalizedQuery) return []
 
@@ -132,6 +138,31 @@ export function searchProducts(products, query, { limit = Number.POSITIVE_INFINI
     .sort((a, b) => b.score - a.score || a.index - b.index || a.product.name.localeCompare(b.product.name))
     .slice(0, limit)
     .map(({ product }) => product)
+}
+
+// One letter added, missing or changed.
+function withinOneEdit(a, b) {
+  if (Math.abs(a.length - b.length) > 1) return false
+  let i = 0
+  while (i < a.length && i < b.length && a[i] === b[i]) i += 1
+  const restA = a.slice(i)
+  const restB = b.slice(i)
+  return restA.slice(1) === restB || restA === restB.slice(1) || restA.slice(1) === restB.slice(1)
+}
+
+// Names are where visitors misspell, so only words from names can correct a query.
+function correctQuery(products, query) {
+  const names = products.flatMap(({ name, ptName, collectionName }) => [name, ptName, collectionName].flatMap((value) => normalizeSearchText(value).split(' ')))
+  const vocabulary = [...new Set(names)].filter((word) => word.length >= 5)
+  const words = normalizeSearchText(query).split(' ').map((word) => (word.length < 5 || exactSearch(products, word, 1).length
+    ? word
+    : vocabulary.find((candidate) => withinOneEdit(word, candidate))))
+  return words.every(Boolean) ? words.join(' ') : ''
+}
+
+export function searchProducts(products, query, { limit = Number.POSITIVE_INFINITY } = {}) {
+  const exact = exactSearch(products, query, limit)
+  return exact.length ? exact : exactSearch(products, correctQuery(products, query), limit)
 }
 
 export function findProductCollectionMatch(products, query) {
