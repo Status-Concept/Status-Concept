@@ -1,10 +1,13 @@
 import { expect, it } from 'vitest'
 import { existsSync } from 'node:fs'
 import { fabricOptionsByModel, fabrics, ropes, finishLibrary } from './fabrics'
+import { fabricSrcSet } from '../utils/imageVariants'
 
 it('keeps the approved brief separate from unrelated supplier finishes', () => {
   expect(fabrics.map(finish => finish.name).sort()).toEqual(['Lead Chine', 'Lungo 002', 'Nature Grey', 'Savane Whisper', 'Sooty'].sort())
-  expect(ropes.map(finish => finish.name)).toEqual(['Biscuit', 'Carbon Grey', 'Ivory White', 'Cookie', 'Light Grey', 'Sooty'])
+  expect(ropes.map(finish => finish.name)).toEqual([
+    'Ivory White', 'Cookie', 'Light Grey', 'Sooty', 'Ivory', 'Biscuit', 'Brown', 'Olive Green', 'Orange Sunset', 'Blue Grey', 'Mid Grey', 'Carbon', 'Carbon Grey',
+  ])
   expect(finishLibrary.base.map(finish => finish.name)).toEqual(['White', 'Charcoal', 'Permateak', 'Beige'])
   expect(finishLibrary.base.filter(finish => finish.study).map(finish => finish.name)).toEqual(['Beige'])
   for (const { example } of finishLibrary.base) {
@@ -24,18 +27,33 @@ it('keeps the approved brief separate from unrelated supplier finishes', () => {
   for (const finish of fabrics.filter(finish => finish.image)) expect(existsSync(`public${finish.image}`), finish.name).toBe(true)
   expect(fabrics.find(finish => finish.name === 'Nature Grey')).toMatchObject({ range: 'Natté', code: '10040', image: '/materials/sunbrella/nature-grey-10040.webp', source: 'https://sunbrella.dickson-constant.com/en/natte-nature-grey-10040.html' })
   expect(ropes.filter(finish => finish.supplier === 'Able').map(finish => finish.name)).toEqual(['Biscuit', 'Carbon Grey'])
-  expect(ropes.every(finish => !finish.grade && (finish.supplier === 'Able' ? !finish.image && !finish.sizes : !finish.supplier))).toBe(true)
+  expect(ropes.every(finish => !finish.grade)).toBe(true)
+  expect(ropes.filter(finish => !finish.image).map(finish => finish.name)).toEqual(['Carbon Grey'])
 })
 
-it('shows each photographed rope colour in 10 mm and 30 mm with responsive swatches', () => {
+it('shows each sized rope colour with responsive swatches', () => {
   const sized = ropes.filter(finish => finish.sizes)
   expect(sized.map(finish => finish.name)).toEqual(['Ivory White', 'Cookie', 'Light Grey', 'Sooty'])
   for (const finish of sized) {
-    expect(finish.sizes.map(size => size.mm)).toEqual([10, 30])
+    expect(finish.sizes.map(size => size.mm)).toEqual(finish.name === 'Light Grey' ? [6, 10, 30] : [10, 30])
     expect(finish.image).toBe(finish.sizes[0].image)
     for (const { image } of finish.sizes) {
-      expect(image).toMatch(/^\/materials\/rope\/[a-z-]+-rope-(10|30)mm\.webp$/)
+      expect(image).toMatch(/^\/materials\/rope\/[a-z-]+-rope-(6|10|30)mm\.webp$/)
       for (const file of [image, ...[400, 224, 64].map(width => image.replace('.webp', `-w${width}.webp`))]) expect(existsSync(`public${file}`), file).toBe(true)
+    }
+  }
+})
+
+it('shows each rope drawn from a showroom sample, with only what its label states', () => {
+  const samples = ropes.filter(finish => finish.sample)
+  expect(samples.map(({ name, material, mm }) => [name, material, mm])).toEqual([
+    ['Ivory', undefined, undefined], ['Biscuit', undefined, undefined], ['Brown', 'Polyester', 6], ['Olive Green', 'Olefin', 6],
+    ['Orange Sunset', 'Olefin', 6], ['Blue Grey', undefined, undefined], ['Mid Grey', 'Olefin', undefined], ['Carbon', 'Olefin', 6],
+  ])
+  for (const image of [...samples.map(finish => finish.image), '/materials/rope/light-grey-rope-6mm.webp']) {
+    for (const entry of fabricSrcSet(image).split(', ')) {
+      const file = entry.split(' ')[0]
+      expect(existsSync(`public${file}`), file).toBe(true)
     }
   }
 })

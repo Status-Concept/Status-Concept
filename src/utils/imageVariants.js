@@ -13,6 +13,7 @@ export function productSrcSet(src) {
 // Supply smaller raster sizes for fine weaves to avoid aliasing on small screens.
 export function fabricSrcSet(src) {
   if (src.startsWith('/materials/table/')) return undefined
-  const full = src.includes('/divano/') ? 720 : 680
-  return [...[64, 224, 400].map(width => src.replace('.webp','-w'+width+'.webp')+' '+width+'w'), src+' '+full+'w'].join(', ')
+  const sample = src.endsWith('-rope-sample.webp') || src.endsWith('-rope-6mm.webp')
+  const full = sample ? 1360 : src.includes('/divano/') ? 720 : 680
+  return [...(sample ? [64, 224, 400, 680] : [64, 224, 400]).map(width => src.replace('.webp','-w'+width+'.webp')+' '+width+'w'), src+' '+full+'w'].join(', ')
 }
