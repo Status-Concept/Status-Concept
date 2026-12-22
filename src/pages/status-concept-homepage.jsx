@@ -8,10 +8,6 @@ import { fabricSrcSet, productSrcSet } from "../utils/imageVariants";
 import { SHOWROOMS } from "../data/showrooms";
 import { fabrics } from "../data/fabrics";
 import photography from "../data/homepagePhotography.json";
-import terrace from "../assets/images/enhanced/products-overview-algarve-v1.webp";
-import terrace480 from "../assets/images/enhanced/products-overview-algarve-v1-480.webp";
-import terrace800 from "../assets/images/enhanced/products-overview-algarve-v1-800.webp";
-import terrace1440 from "../assets/images/enhanced/products-overview-algarve-v1-1440.webp";
 import { kitchenHero } from "../data/kitchenHero";
 
 function photograph(name) {
@@ -40,22 +36,23 @@ const categories = [
   { key: "kitchen", title: "Outdoor Kitchens", image: kitchenHero.src, photo: kitchenHero },
 ];
 
-const terracePhoto = {
-  src: terrace,
-  srcSet: `${terrace480} 480w, ${terrace800} 800w, ${terrace1440} 1440w, ${terrace} 1672w`,
+// Each scene was made from the product's own photograph and checked against it.
+const heroPhoto = (name) => ({
+  src: `/photography/hero-${name}-1920.webp`,
+  srcSet: [480, 800, 1440, 1920, 2560].map((width) => `/photography/hero-${name}-${width}.webp ${width}w`).join(", "),
   // A tall phone screen crops the sides, so the photograph is drawn wider than the screen.
   sizes: "(max-width: 760px) and (max-resolution: 2.5dppx) 150vw, 100vw",
-  width: 1672,
-  height: 941,
-};
+  width: 1920,
+  height: 1080,
+});
 
 const heroImages = [
-  ["terrace", "Outdoor living", "Lounge and dining furniture on a sunny terrace", "Zona de estar e mesa de refeições num terraço ao sol", "/products"],
-  ["bella", "Bella", "Bella seating on a garden terrace", "Conjunto Bella num terraço junto ao jardim", "/products?cat=lounge"],
-  ["florida-orlando", "Dining", "Florida table with Orlando chairs", "Mesa Florida com cadeiras Orlando", "/products?cat=dining"],
-  ["berlin", "Berlin", "Berlin corner sofa on a waterfront terrace", "Sofá de canto Berlin junto à água", "/product/berlin-modular-sofa"],
-  ["reno", "Reno", "Reno sofa with matching armchairs", "Sofá Reno com poltronas", "/products?cat=lounge"],
-].map(([name, label, alt, altPt, to]) => ({ ...(name === "terrace" ? terracePhoto : photograph(name)), label, alt, altPt, to }));
+  ["terrace-lisbon-miami", "Outdoor living", "Miami rope lounge set with a Lisbon dining table on a sunny terrace", "Conjunto de estar Miami em corda com uma mesa de jantar Lisbon num terraço ao sol", "/products"],
+  ["sicily-golden-hour", "Sicily", "Sicily modular sofa on a terrace at golden hour", "Sofá modular Sicily num terraço ao fim da tarde", "/product/sicily-modular-set"],
+  ["laguna-reno-rope", "Laguna & Reno", "Round Laguna table with Reno rope armchairs beside a pool", "Mesa redonda Laguna com cadeiras Reno em corda junto à piscina", "/product/local-product-7bd1a805d19d"],
+  ["antalya-daybed", "Antalya", "Antalya daybed with white curtains beside a pool", "Cama de exterior Antalya com cortinas brancas junto à piscina", "/product/antalya-daybed"],
+  ["tahiti-lounge", "Tahiti", "Tahiti corner sofa and teak coffee table on a terrace", "Sofá de canto Tahiti e mesa de centro em teca num terraço", "/product/tahiti-2"],
+].map(([name, label, alt, altPt, to]) => ({ ...heroPhoto(name), label, alt, altPt, to }));
 
 export default function Homepage() {
   const heroRef = useRef(null);
@@ -133,7 +130,7 @@ export default function Homepage() {
             <LocalizedLink className="terrace-visit" to="/products?cat=lounge&browse=collections">{pt ? "Ver conjuntos" : "View collections"}</LocalizedLink>
           </div>
           <div className="home-hero-gallery" data-playing={playing} role="group" aria-label={pt ? "Controlos da galeria" : "Slideshow controls"}>
-            {heroSlide > 0 && <LocalizedLink className="scene-title" data-no-translate to={heroImages[heroSlide].to}>{pt && heroImages[heroSlide].label === "Dining" ? "Refeições" : heroImages[heroSlide].label} ↗</LocalizedLink>}
+            {heroSlide > 0 && <LocalizedLink className="scene-title" data-no-translate to={heroImages[heroSlide].to}>{heroImages[heroSlide].label} ↗</LocalizedLink>}
             <span className="scene-count" aria-hidden="true">0{heroSlide + 1}</span>
             <button type="button" className="home-hero-play" onClick={() => setPlaying(!playing)} aria-label={playing ? (pt ? "Pausar apresentação" : "Pause slideshow") : (pt ? "Retomar apresentação" : "Resume slideshow")}>
               <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5">

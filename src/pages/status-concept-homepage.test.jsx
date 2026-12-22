@@ -1,6 +1,8 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
+import { existsSync } from 'node:fs'
+import { publicSearchProducts } from '../data/productCatalog'
 import Homepage from './status-concept-homepage'
 
 vi.mock('../components/Layout', () => ({ default: ({ children }) => children }))
@@ -38,7 +40,20 @@ describe('homepage carousel', () => {
     const { container } = mount()
     fireEvent.click(screen.getByRole('button', { name: 'Go to slide 3' }))
     expect(container.querySelectorAll('.home-hero-slide')).toHaveLength(3)
-    expect(container.querySelector('.home-hero-slide.is-active').alt).toBe('Florida table with Orlando chairs')
+    expect(container.querySelector('.home-hero-slide.is-active').alt).toBe('Round Laguna table with Reno rope armchairs beside a pool')
+  })
+
+  it('shows only current products, with every photograph size on file', () => {
+    const { container } = mount()
+    for (let slide = 1; slide <= 5; slide++) {
+      fireEvent.click(screen.getByRole('button', { name: `Go to slide ${slide}` }))
+      const sources = container.querySelector('.home-hero-slide.is-active').srcset.split(', ').map((entry) => entry.split(' ')[0])
+      expect(sources).toHaveLength(5)
+      for (const source of sources) expect(existsSync(`public${source}`), source).toBe(true)
+      if (slide === 1) continue
+      const id = container.querySelector('.scene-title').getAttribute('href').split('/product/')[1]
+      expect(publicSearchProducts.some((product) => product.id === id), id).toBe(true)
+    }
   })
 
   it('supports direct slide selection without arrows', () => {
