@@ -23,6 +23,12 @@ it('names each category listing page instead of sharing one title', () => {
   expect(titleAt('/en/products?cat=lounge&q=sofa')).toBe('Search: sofa | STATVS')
 })
 
+it('names each collection page after its collection', () => {
+  expect(titleAt('/pt/products?cat=dining&collection=florida')).toBe('Florida · Refeições | STATVS')
+  expect(titleAt('/en/products?cat=lounge&collection=berlin-modular')).toBe('Berlin · Lounge | STATVS')
+  expect(titleAt('/en/products?cat=lounge&collection=<b>')).toBe('Lounge | STATVS')
+})
+
 it('uses the catalogue heading of every titled category', () => {
   for (const [key, [en]] of Object.entries(CATEGORY_TITLES)) {
     expect(PRODUCT_CATEGORIES.find(category => category.key === key)?.title, key).toBe(en)

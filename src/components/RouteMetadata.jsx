@@ -25,7 +25,12 @@ export default function RouteMetadata() {
 
     if (path === '/') pageTitle = lang === 'pt' ? 'Especialistas em mobiliário de exterior no Algarve' : 'Outdoor Furniture Specialists · Algarve'
     else if (path === '/products' && query) pageTitle = lang === 'pt' ? `Pesquisa: ${query}` : `Search: ${query}`
-    else if (path === '/products' && Object.hasOwn(CATEGORY_TITLES, category)) pageTitle = CATEGORY_TITLES[category][lang === 'pt' ? 1 : 0]
+    else if (path === '/products' && Object.hasOwn(CATEGORY_TITLES, category)) {
+      // A collection page shares its category with others, so the collection names it.
+      const collection = (params.get('collection') || '').trim().replace(/^florida-dining$/, 'florida').replace(/^berlin-modular$/, 'berlin')
+      const categoryTitle = CATEGORY_TITLES[category][lang === 'pt' ? 1 : 0]
+      pageTitle = /^[a-z0-9-]{2,40}$/.test(collection) ? `${titleizeSlug(collection)} · ${categoryTitle}` : categoryTitle
+    }
     else if (import.meta.env.DEV && path === '/colour-preview') pageTitle = lang === 'pt' ? 'Pré-visualização de cores' : 'Colour Preview'
     else if (path.startsWith('/product/')) {
       const productId = path.slice('/product/'.length)

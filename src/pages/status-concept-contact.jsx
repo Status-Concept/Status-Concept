@@ -168,7 +168,7 @@ const CONTACT_PAGE = () => {
         <section className="contact-visit" aria-labelledby="visit-heading">
           <div className="contact-visit-details">
             <h2 id="visit-heading" className="ff">Our showrooms</h2>
-            <div className="contact-location-picker" role="group" aria-label="Choose a showroom">
+            <div className="contact-location-picker" role="group" aria-label={pt ? "Escolha um showroom" : "Choose a showroom"}>
               {showrooms.map((showroom, index) => (
                 <button key={showroom.name} type="button" aria-pressed={activeShowroom === index} aria-controls="contact-location" onClick={() => setActiveShowroom(index)}>{showroom.name}</button>
               ))}
