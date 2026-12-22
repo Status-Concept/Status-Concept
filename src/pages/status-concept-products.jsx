@@ -2,7 +2,7 @@ import StudioImage from '../components/StudioImage'
 import AmbientPhoto from "../components/AmbientPhoto";
 import { terraceScene } from "../data/terraceScenes";
 import { separateDining, isDiningSet } from "../data/diningPieces";
-import { FilmPlayer } from "../components/CollectionFilm";
+import { FilmPlayer, LoopingFilm } from "../components/CollectionFilm";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import PhotoViewer from "../components/PhotoViewer";
@@ -542,9 +542,7 @@ const PRODUCTS_PAGE = () => {
               {collectionHeroVideo && !prefersReducedMotion && ["antigua", "oxford"].includes(collectionParam) ? (
                 <FilmPlayer key={collectionHeroVideo} file={collectionHeroVideo} label={collectionParam === "antigua" ? "Antigua" : "Oxford"} />
               ) : collectionHeroVideo && !prefersReducedMotion ? (
-                <video key={collectionHeroVideo} autoPlay loop muted playsInline preload="metadata" poster={collectionHeroPoster} aria-hidden="true">
-                  <source src={`/videos/${collectionHeroVideo}.mp4`} type="video/mp4" />
-                </video>
+                <LoopingFilm key={collectionHeroVideo} file={collectionHeroVideo} poster={collectionHeroPoster} pt={pt} />
               ) : (
                 <StudioImage src={collectionHeroPoster} srcSet={productSrcSet(collectionHeroPoster)} sizes="100vw" alt="" decoding="async" fetchPriority="high" style={{ objectFit: collectionParam === "sicily" || ["antigua", "oxford"].includes(collectionParam) ? "contain" : undefined, objectPosition: selectedCategory.bannerPosition || "center" }} />
               )}
