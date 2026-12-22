@@ -8,6 +8,9 @@ export const SITE_FEATURES = Object.freeze({
   gdpr: true,
   seo: true,
   enquiries: true,
+  // On: the contact form emails the showroom through workers/enquiry, which has to be deployed first.
+  // Off: it opens the visitor's own email program. The privacy policy says which one it is.
+  enquiryEmail: false,
   products: true,
   search: true,
   showrooms: true,

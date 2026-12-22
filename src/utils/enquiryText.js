@@ -1,0 +1,27 @@
+// The enquiry as text. The contact page uses it for the prepared email, WhatsApp and the copy
+// button, and workers/enquiry for the email that it sends, so the showroom always reads the same.
+export const INTERESTS = {
+  'Outdoor Furniture': 'Mobiliário de exterior',
+  'Shade Solutions': 'Soluções de sombra',
+  'Outdoor Kitchens': 'Cozinhas exteriores',
+  'General Enquiry': 'Pedido geral',
+}
+
+// Stricter than "something@something": nobody can answer an address with a slip in it.
+const word = "[\\w!#$%&'*+/=?^`{|}~-]+"
+const EMAIL = new RegExp(`^${word}(?:\\.${word})*@(?:[a-z\\d](?:[a-z\\d-]*[a-z\\d])?\\.)+[a-z][a-z\\d-]*[a-z\\d]$`, 'i')
+export const isEmail = value => EMAIL.test(value)
+
+export function enquiryText({ name, email, phone, interest, message, product }, pt) {
+  const topic = (pt && INTERESTS[interest]) || interest
+  const labels = pt ? ['Nome', 'Email', 'Telefone', 'Interesse', 'Sobre'] : ['Name', 'Email', 'Phone', 'Interest', 'About']
+  const details = [name, email, phone, topic]
+  // The ready-made message names the product or material. Someone who writes their own leaves it out.
+  if (product && !message.includes(product)) details.push(product)
+  return {
+    // With the name in it, email programs do not join the enquiries of different people.
+    subject: (pt ? 'Pedido através do site — ' : 'Website enquiry — ')
+      + [name, topic || product || (pt ? 'Geral' : 'General')].filter(Boolean).join(' · '),
+    body: details.map((value, index) => `${labels[index]}: ${value || '—'}`).join('\n') + `\n\n${message}`,
+  }
+}

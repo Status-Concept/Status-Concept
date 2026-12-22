@@ -2,24 +2,18 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import Layout from "../components/Layout";
 import LocalizedLink from "../components/LocalizedLink";
-import { getSupabase, isSupabaseConfigured } from "../lib/supabase";
-import { sanitizePhone, sanitizeText } from "../utils/sanitize";
+import { SITE_FEATURES } from "../config/sitePhase";
 import { SHOWROOMS, CONTACT, HOURS } from "../data/showrooms";
 import { useFavorites } from "../FavoritesContext";
 import { bespokeMessage } from "../utils/bespoke";
 import { terraceMessage } from "../utils/terrace";
 import { enquiryMailto, enquiryWhatsapp, pasteNotice } from "../utils/enquiryLink";
+import { enquiryText, INTERESTS, isEmail } from "../utils/enquiryText";
+import { sendEnquiry } from "../utils/sendEnquiry";
 import { getLangFromPath } from "../utils/language";
 import "../styles/contact.css";
 const showroomAlmancilImg = "/photography/showroom-almancil-original-clean-1440.webp";
 const showroomQuintaImg = "/photography/showroom-quinta-1440.webp";
-
-const INTERESTS = {
-  "Outdoor Furniture": "Mobiliário de exterior",
-  "Shade Solutions": "Soluções de sombra",
-  "Outdoor Kitchens": "Cozinhas exteriores",
-  "General Enquiry": "Pedido geral",
-};
 
 const FieldError = ({ field, text }) => text
   ? <p id={`enquiry-${field}-error`} className="rd-field-error fs" data-no-translate>{text}</p> : null;
@@ -42,6 +36,8 @@ const CONTACT_PAGE = () => {
   const dimensions = searchParams.has('dimensions');
   const enquiryInterest = searchParams.get("interest") || location.state?.interest || "";
   const [formData, setFormData] = useState({ name: "", email: "", phone: "", interest: "", message: "" });
+  // From the latest values: typing at once must not undo what the page has just filled in.
+  const change = ({ target: { name, value } }) => setFormData((prev) => ({ ...prev, [name]: value }));
   const [status, setStatus] = useState("idle"); // idle | sending | sent | error | prepared
   const sentTitle = useRef(null);
   // The form is gone by then: without this the focus falls back to the top of the page.
@@ -77,7 +73,7 @@ const CONTACT_PAGE = () => {
   const errors = {
     name: !formData.name.trim() && (pt ? "Escreva o seu nome." : "Please enter your name."),
     email: !formData.email.trim() ? (pt ? "Escreva o seu email para podermos responder." : "Please enter your email so we can reply.")
-      : !/^\S+@\S+\.\S+$/.test(formData.email.trim()) && (pt ? "Verifique o email. Exemplo: nome@exemplo.pt" : "Please check the email address. Example: name@example.com"),
+      : !isEmail(formData.email.trim()) && (pt ? "Verifique o email. Exemplo: nome@exemplo.pt" : "Please check the email address. Example: name@example.com"),
     message: !formData.message.trim() && (pt ? "Diga-nos em poucas palavras o que procura." : "Please tell us in a few words what you are looking for."),
   };
   const [checked, setChecked] = useState(false);
@@ -96,7 +92,7 @@ const CONTACT_PAGE = () => {
       event.currentTarget.elements[missing].focus();
       return;
     }
-    if (!isSupabaseConfigured) {
+    if (!SITE_FEATURES.enquiryEmail) {
       // Without an email app nothing opens, so the page says what happened.
       // A long enquiry is copied first: opening the email app takes the focus away.
       setCopyStatus("");
@@ -106,21 +102,9 @@ const CONTACT_PAGE = () => {
       return;
     }
     setStatus("sending");
-
-    const payload = {
-      name: sanitizeText(formData.name).slice(0, 200),
-      email: formData.email.trim().slice(0, 320),
-      phone: sanitizePhone(formData.phone).slice(0, 40),
-      interest: formData.interest.slice(0, 100),
-      message: sanitizeText(formData.message).slice(0, 4000),
-      source: (enquiryProduct || terrace) ? "product_enquiry" : "contact_page",
-    };
-
+    const enquiry = { ...formData, product: enquiryProduct, lang: pt ? "pt" : "en", leave_empty: event.currentTarget.elements.leave_empty.value };
     try {
-      const supabase = await getSupabase();
-      if (!supabase) throw new Error("no-backend");
-      const { error } = await supabase.from("enquiries").insert(payload);
-      if (error) throw error;
+      await sendEnquiry(enquiry);
       setStatus("sent");
       setFormData({ name: "", email: "", phone: "", interest: "", message: "" });
     } catch {
@@ -131,11 +115,7 @@ const CONTACT_PAGE = () => {
   };
 
   // Pre-composed mailto so a failed submit still has a one-click manual route.
-  const interestName = (pt && INTERESTS[formData.interest]) || formData.interest;
-  const enquirySubject = (pt ? "Pedido através do site — " : "Website enquiry — ") + (interestName || enquiryProduct || (pt ? "Geral" : "General"));
-  const labels = pt ? ["Nome", "Email", "Telefone", "Interesse"] : ["Name", "Email", "Phone", "Interest"];
-  const enquiryBody = [formData.name, formData.email, formData.phone, interestName || "—"]
-    .map((value, index) => `${labels[index]}: ${value}`).join("\n") + `\n\n${formData.message}`;
+  const { subject: enquirySubject, body: enquiryBody } = enquiryText({ ...formData, product: enquiryProduct }, pt);
   const notice = pasteNotice(pt);
   const email = enquiryMailto({ to: CONTACT.email, subject: enquirySubject, body: enquiryBody, notice });
 
@@ -173,51 +153,54 @@ const CONTACT_PAGE = () => {
 
           {status === "sent" ? (
             <div className="rd-form-success" role="status" style={{ padding: "32px 0" }}>
-              <h3 ref={sentTitle} tabIndex={-1} className="ff" style={{ fontSize: 26, fontWeight: 400, marginBottom: 12, outline: "none" }}>Thank you — your enquiry is on its way.</h3>
-              <p className="fs rd-lede" style={{ marginBottom: 24 }}>The showroom team replies within one business day. For anything urgent, call <a href={CONTACT.phoneHref} data-no-translate style={{ color: "var(--accent)" }}>{CONTACT.phone}</a> or message us on <a href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener noreferrer" data-no-translate style={{ color: "var(--accent)" }}>WhatsApp</a>.</p>
+              <h3 ref={sentTitle} tabIndex={-1} className="ff" style={{ fontSize: 26, fontWeight: 400, lineHeight: 1.25, marginBottom: 12, outline: "none" }}>Thank you — your enquiry is on its way.</h3>
+              <p className="fs rd-lede" style={{ marginBottom: 24 }}>The showroom team will be in touch. For anything urgent, call <a href={CONTACT.phoneHref} data-no-translate style={{ color: "var(--accent)", whiteSpace: "nowrap" }}>{CONTACT.phone}</a> or message us on <a href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener noreferrer" data-no-translate style={{ color: "var(--accent)" }}>WhatsApp</a>.</p>
               <button type="button" className="cb cd" style={{ alignSelf: "start" }} onClick={() => setStatus("idle")}>Send another enquiry</button>
             </div>
           ) : (
             <form className="rd-floating-grid" onSubmit={handleSubmit} noValidate>
-              {status === "error" && (
-                <div className="rd-form-error" role="alert" style={{ padding: "14px 16px", border: "1px solid var(--mid-grey)", borderRadius: 2, background: "var(--off-white)", fontSize: 13, lineHeight: 1.6, color: "var(--text-dark)" }}>
-                  We couldn't send your enquiry just now. Please try again — or reach us directly:{" "}
-                  <a href={CONTACT.phoneHref} data-no-translate style={{ color: "var(--accent-hover)" }}>{pt ? "ligue" : "call"}</a>,{" "}
-                  <a href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener noreferrer" data-no-translate style={{ color: "var(--accent-hover)" }}>WhatsApp</a>{" "}<span data-no-translate>{pt ? "ou" : "or"}</span>{" "}
-                  <a href={email.href} onClick={email.complete ? undefined : () => copyEnquiry()} data-no-translate style={{ color: "var(--accent-hover)" }}>email</a>.
-                </div>
-              )}
               <div className="rd-field">
                 <label htmlFor="enquiry-name">Name</label>
-                <input id="enquiry-name" name="name" maxLength={200} value={formData.name} onChange={(event) => setFormData({ ...formData, name: event.target.value })} autoComplete="name" required {...errorProps("name")} />
+                <input id="enquiry-name" name="name" maxLength={200} value={formData.name} onChange={change} autoComplete="name" required {...errorProps("name")} />
                 <FieldError field="name" text={shownErrors.name} />
               </div>
               <div className="rd-field">
                 <label htmlFor="enquiry-email">Email</label>
-                <input id="enquiry-email" name="email" maxLength={320} type="email" value={formData.email} onChange={(event) => setFormData({ ...formData, email: event.target.value })} autoComplete="email" required {...errorProps("email")} />
+                <input id="enquiry-email" name="email" maxLength={320} type="email" value={formData.email} onChange={change} autoComplete="email" required {...errorProps("email")} />
                 <FieldError field="email" text={shownErrors.email} />
               </div>
               <div className="rd-field">
                 <label htmlFor="enquiry-phone">Phone</label>
-                <input id="enquiry-phone" name="phone" type="tel" maxLength={40} value={formData.phone} onChange={(event) => setFormData({ ...formData, phone: event.target.value })} autoComplete="tel" />
+                <input id="enquiry-phone" name="phone" type="tel" maxLength={40} value={formData.phone} onChange={change} autoComplete="tel" />
               </div>
               <div className="rd-field">
                 <label htmlFor="enquiry-interest">Interest</label>
-                <select id="enquiry-interest" name="interest" value={formData.interest} onChange={(event) => setFormData({ ...formData, interest: event.target.value })}>
+                <select id="enquiry-interest" name="interest" value={formData.interest} onChange={change}>
                   <option value="">Choose an option</option>
                   {Object.keys(INTERESTS).map((interest) => <option key={interest} value={interest}>{interest}</option>)}
                 </select>
               </div>
               <div className="rd-field">
                 <label htmlFor="enquiry-message">Message</label>
-                <textarea id="enquiry-message" name="message" rows={terrace ? Math.min(favorites.length * 3 + 3, 14) : 5} maxLength={4000} value={formData.message} onChange={(event) => setFormData({ ...formData, message: event.target.value })} required {...errorProps("message")} />
+                <textarea id="enquiry-message" name="message" rows={terrace ? Math.min(favorites.length * 3 + 3, 14) : 5} maxLength={4000} value={formData.message} onChange={change} required {...errorProps("message")} />
                 <FieldError field="message" text={shownErrors.message} />
               </div>
+              {/* Only programs that fill in every field reach this one. */}
+              <div className="contact-trap" aria-hidden="true"><input name="leave_empty" tabIndex={-1} autoComplete="off" /></div>
               <button type="submit" className="cb cg" style={{ alignSelf: "start", opacity: status === "sending" ? 0.6 : 1 }} disabled={status === "sending"}>
-                {status === "sending" ? "Sending…" : (isSupabaseConfigured ? "Send enquiry" : "Prepare email enquiry")}
+                {status === "sending" ? "Sending…" : (SITE_FEATURES.enquiryEmail ? "Send enquiry" : "Prepare email enquiry")}
               </button>
+              {status === "error" && (
+                <div className="rd-form-error fs" role="alert" style={{ padding: "14px 16px", border: "1px solid var(--mid-grey)", borderRadius: 2, background: "var(--off-white)", fontSize: 14, lineHeight: 1.6, color: "var(--text-dark)" }}>
+                  We couldn't send your enquiry just now. Please try again — or reach us directly:{" "}
+                  <a href={CONTACT.phoneHref} data-no-translate style={{ color: "var(--accent-hover)" }}>{pt ? "ligue" : "call"}</a>,{" "}
+                  <a {...whatsappProps(enquiryBody)} data-no-translate style={{ color: "var(--accent-hover)" }}>WhatsApp</a>{" "}<span data-no-translate>{pt ? "ou" : "or"}</span>{" "}
+                  <a href={email.href} onClick={email.complete ? undefined : () => copyEnquiry()} data-no-translate style={{ color: "var(--accent-hover)" }}>email</a>.
+                  {copyStatus && <p data-no-translate style={{ marginTop: 6 }}>{copyStatus}</p>}
+                </div>
+              )}
               <p className="fs" style={{ fontSize: 12, color: "var(--text-grey)", marginTop: 4, lineHeight: 1.6 }}>
-                {isSupabaseConfigured ? "We reply within one business day. Your details are only used for this enquiry." : "Review the prepared email and press Send."}
+                {SITE_FEATURES.enquiryEmail ? "Your details are only used for this enquiry." : "Review the prepared email and press Send."}
                 {" "}<LocalizedLink to="/privacy" style={{ color: "inherit", textDecoration: "underline" }}>Privacy Policy</LocalizedLink>
               </p>
               {status === "prepared" && (
