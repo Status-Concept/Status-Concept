@@ -64,6 +64,7 @@ const STATUS_CONCEPT_GLATZ = () => {
 
   return (
     <Layout>
+      <main>
       {/* HERO */}
       <section className="rd-page-hero">
         <img
@@ -202,6 +203,7 @@ const STATUS_CONCEPT_GLATZ = () => {
           <LocalizedLink className="cb cd" to="/products?cat=shade">Browse all shade</LocalizedLink>
         </div>
       </section>
+      </main>
     </Layout>
   );
 };

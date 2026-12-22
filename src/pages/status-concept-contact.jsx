@@ -123,7 +123,7 @@ const CONTACT_PAGE = () => {
 
   return (
     <Layout>
-      <div className={`contact-page${directEnquiry ? " contact-page--direct" : ""}`}>
+      <main className={`contact-page${directEnquiry ? " contact-page--direct" : ""}`}>
         <section id="contact-enquiry" className="contact-enquiry" aria-labelledby="enquiry-heading">
           {!directEnquiry && <div className="contact-enquiry-copy">
             <h1 className="ff">{pt ? "Fale connosco" : "Get in touch"}</h1>
@@ -227,7 +227,7 @@ const CONTACT_PAGE = () => {
         </section>
 
         )}
-      </div>
+      </main>
     </Layout>
   );
 };
