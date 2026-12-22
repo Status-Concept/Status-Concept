@@ -604,19 +604,17 @@ const PRODUCTS_PAGE = () => {
               )}
 
               {!hasSearch && isKitchenCategory && (
-                <div className="rd-kitchen-tabs" role="tablist" aria-label={pt ? "Tipos de cozinha" : "Kitchen types"}>
+                <div className="rd-kitchen-tabs" role="group" aria-label={pt ? "Tipos de cozinha" : "Kitchen types"}>
                   <button
                     type="button"
-                    role="tab"
                     className={!isBuiltInKitchen ? "active" : ""}
-                    aria-selected={!isBuiltInKitchen}
+                    aria-pressed={!isBuiltInKitchen}
                     onClick={() => updateProductQuery({ cat: "kitchen", mode: null, collection: null, subcat: null, type: null })}
                   >Modular Kitchens</button>
                   <button
                     type="button"
-                    role="tab"
                     className={isBuiltInKitchen ? "active" : ""}
-                    aria-selected={isBuiltInKitchen}
+                    aria-pressed={isBuiltInKitchen}
                     onClick={() => updateProductQuery({ cat: "kitchen", mode: "built-in", collection: null, subcat: null, type: null })}
                   >Built-in Kitchens</button>
                 </div>
