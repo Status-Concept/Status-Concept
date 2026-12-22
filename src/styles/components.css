@@ -24,7 +24,7 @@
 /* Section label */
 .sl {
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 4px;
   text-transform: uppercase;
   color: var(--text-grey);
@@ -73,7 +73,7 @@
   border: 1px solid var(--mid-grey);
   border-radius: 2px;
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 2px;
   text-transform: uppercase;
   color: var(--text-grey);
@@ -184,7 +184,7 @@
 }
 .cat-s {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 2px;
   color: var(--text-grey);
   text-transform: uppercase;
@@ -211,7 +211,7 @@
   right: 24px;
   opacity: 0;
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 2px;
   color: var(--accent);
   transition: all .3s ease;
@@ -237,7 +237,7 @@
 }
 .marquee-item {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 4px;
   text-transform: uppercase;
   color: var(--text-grey);
@@ -317,14 +317,14 @@
   border-color: var(--black);
 }
 .cat-filter:active { transform: scale(0.96); }
-.cat-filter .count { font-size: 10px; opacity: .6; margin-left: 4px; }
+.cat-filter .count { font-size: 12px; opacity: .6; margin-left: 4px; }
 
 /* Tags */
 .tag {
   position: absolute; top: 16px; left: 16px;
   padding: 4px 14px;
   font-family: 'Outfit', sans-serif;
-  font-size: 10px; letter-spacing: 2px;
+  font-size: 12px; letter-spacing: 2px;
   text-transform: uppercase; z-index: 2;
   border-radius: 2px;
 }
@@ -428,7 +428,7 @@
 
 .form-field span {
   color: var(--text-grey);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 2px;
   text-transform: uppercase;
 }
@@ -581,7 +581,7 @@
 .account-stats small {
   color: var(--text-grey);
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 2px;
   text-transform: uppercase;
 }
@@ -637,7 +637,7 @@
 .account-favorite-card h3 { font-size: 20px; font-weight: 400; margin-top: 14px; }
 .account-favorite-card p {
   color: var(--text-grey);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 1.5px;
   text-transform: uppercase;
 }
@@ -690,7 +690,7 @@
   align-items: center;
   justify-content: center;
   gap: clamp(14px, 1.65vw, 28px);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: .13em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -727,7 +727,7 @@
   border: 0;
   background: transparent;
   color: var(--text-body);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: .1em;
   white-space: nowrap;
   cursor: pointer;
@@ -825,7 +825,7 @@
   border-bottom: 1px solid currentColor;
   background: none;
   color: var(--text-grey);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 1.5px;
   text-transform: uppercase;
   cursor: pointer;
@@ -856,7 +856,7 @@
   display: block;
   margin-bottom: 14px;
   color: var(--accent);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 2.2px;
   text-transform: uppercase;
 }
@@ -911,7 +911,7 @@
 }
 .site-search-group-head > span:last-child {
   color: var(--text-grey);
-  font-size: 11px;
+  font-size: 12px;
 }
 .site-search-product-grid {
   display: grid;
@@ -961,7 +961,7 @@
 }
 .site-search-product-copy > span {
   color: var(--accent);
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 1.6px;
   text-transform: uppercase;
 }
@@ -977,7 +977,7 @@
 .site-search-product-copy small {
   overflow: hidden;
   color: var(--text-grey);
-  font-size: 10px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -987,7 +987,7 @@
   gap: 10px;
   margin-top: 14px;
   color: var(--text-dark);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 1.2px;
   text-decoration: none;
   text-transform: uppercase;
@@ -1009,7 +1009,7 @@
 .site-search-group.compact small {
   display: block;
   color: var(--text-grey);
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 1.5px;
   text-transform: uppercase;
 }
@@ -1025,7 +1025,7 @@
   gap: 10px;
   margin-top: 22px;
   color: var(--text-dark);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 1.3px;
   text-decoration: none;
   text-transform: uppercase;
@@ -1053,7 +1053,7 @@
 .cookie-banner span {
   color: var(--accent);
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 2.5px;
   margin-bottom: 6px;
   text-transform: uppercase;
@@ -1068,7 +1068,7 @@
   gap: 10px;
   flex-shrink: 0;
 }
-.cookie-actions .cb { padding: 12px 18px; font-size: 10px; }
+.cookie-actions .cb { padding: 12px 18px; font-size: 12px; }
 
 /* ========================================
    RESPONSIVE — MOBILE FIRST
@@ -1204,7 +1204,7 @@
     gap: 14px;
     padding: 16px;
   }
-  .cookie-banner span { margin-bottom: 4px; font-size: 9px; }
+  .cookie-banner span { margin-bottom: 4px; font-size: 12px; }
   .cookie-banner p { font-size: 12px; line-height: 1.45; }
   .cookie-actions {
     display: grid;
