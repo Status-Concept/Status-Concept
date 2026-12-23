@@ -13,7 +13,11 @@ export function pagesAssets() {
   return {
     name: 'statvs-pages-assets',
     apply: 'build',
-    config: () => ({ build: { copyPublicDir: false } }),
+    config: () => ({
+      build: { copyPublicDir: false },
+      // A constant lets the build drop the code and the titles of the archive while it is off.
+      define: { 'import.meta.env.IMAGE_ARCHIVE': JSON.stringify(SITE_FEATURES.imageArchive) },
+    }),
     configResolved(config) { root = config.root },
     async writeBundle({ dir }) {
       const source = path.join(root, 'public')

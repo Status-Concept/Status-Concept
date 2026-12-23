@@ -50,7 +50,7 @@ it('describes a product with its own text and restores the general one when leav
   expect(meta.content).toContain('Explore the details')
   await waitFor(() => expect(meta.content).toContain('The Egg is sold separately.'), { timeout: 18000 })
   act(() => go('/en/contact'))
-  expect(meta.content).toContain('Outdoor furniture, shade and outdoor kitchens')
+  expect(meta.content).toContain('Visit or call the STATVS showrooms')
   meta.remove()
 })
 
@@ -82,4 +82,13 @@ it('asks search engines to list the pages only once the site is open', () => {
   expect(robots()).toBe('index,follow')
   titleAt('/en/favorites')
   expect(robots()).toBe('noindex,follow')
+})
+
+it('gives a collection its own title and description', () => {
+  const meta = document.head.appendChild(Object.assign(document.createElement('meta'), { name: 'description' }))
+  expect(titleAt('/pt/products/lounge?collection=sicily')).toBe('Sicily · Lounge | STATVS')
+  expect(meta.content).toContain('Coleção Sicily')
+  titleAt('/en/products/lounge')
+  expect(meta.content).toContain('Outdoor sofas, modular sets')
+  meta.remove()
 })

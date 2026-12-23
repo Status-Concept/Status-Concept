@@ -7,8 +7,8 @@ import { SITE_FEATURES } from '../config/sitePhase'
 import { getLangFromPath } from '../utils/language'
 import { photographySrcSet, productSrcSet } from '../utils/imageVariants'
 
-// Declared only while the archive is on, so the build leaves its titles out with it.
-const ImageArchive = SITE_FEATURES.imageArchive ? lazy(() => import('../components/ImageArchive')) : null
+// The build sets this constant (scripts/pages-assets.mjs), so its titles stay out while the archive is off.
+const ImageArchive = import.meta.env.IMAGE_ARCHIVE !== false && lazy(() => import('../components/ImageArchive'))
 
 // The names are written here so this page does not load the whole catalogue.
 // status-concept-images.test.jsx compares them with it.

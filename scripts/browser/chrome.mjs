@@ -56,8 +56,10 @@ export async function launchChrome() {
       if (method === 'Network.loadingFailed' && !params.canceled) problems.push(`${params.errorText} ${addresses.get(params.requestId)}`)
       if (method === 'Runtime.exceptionThrown') problems.push(params.exceptionDetails.exception?.description || params.exceptionDetails.text)
       if (method === 'Runtime.consoleAPICalled' && params.type === 'error') problems.push(params.args.map(arg => arg.value ?? arg.description).join(' '))
+      // What the page's own policy refuses to load or run.
+      if (method === 'Log.entryAdded' && params.entry.source === 'security') problems.push(params.entry.text)
     })
-    await Promise.all(['Page.enable', 'Runtime.enable', 'Network.enable'].map(method => call(method)))
+    await Promise.all(['Page.enable', 'Runtime.enable', 'Network.enable', 'Log.enable'].map(method => call(method)))
     const mobile = width < 768
     await call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile })
     if (mobile) await call('Emulation.setTouchEmulationEnabled', { enabled: true })

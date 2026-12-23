@@ -1,5 +1,5 @@
-import { sizeText } from './sizeText'
-import { parseDimensions } from './parseDimensions'
+import { sizeText } from './sizeText.js'
+import { parseDimensions } from './parseDimensions.js'
 
 const types = {
   'Barbecue > Gas > 4 Burner': ['Gas barbecue, 4 burners', 'Churrasqueira a gás, 4 queimadores'],

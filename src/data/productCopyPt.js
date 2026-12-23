@@ -1,5 +1,5 @@
-import { specText } from '../utils/specText'
-import { kitchenCopy } from './kitchenCopy'
+import { specText } from '../utils/specText.js'
+import { kitchenCopy } from './kitchenCopy.js'
 // European Portuguese copy for products whose catalogue data is generated in English
 // (Draco Grills outdoor kitchens and Glatz parasols). Keyed by product id; the
 // specification values are keyed by their exact English text. Brand, model names,

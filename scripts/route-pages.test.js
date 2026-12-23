@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { SITE_FEATURES } from '../src/config/sitePhase'
@@ -63,6 +64,25 @@ describe('static route pages', () => {
     const data = JSON.parse(page.match(/<script id="product-json" type="application\/ld\+json">(.*?)<\/script>/)[1])
     expect(data).toMatchObject({ '@type': 'Product', name: product.name, url: 'https://statusconcept.site/en/product/bali/' })
     expect(page).not.toContain('content="noindex')
+  })
+
+  it('gives the home and the category pages text and links without JavaScript', () => {
+    const home = renderPage('', 'pt', context)
+    expect(home).toContain('<noscript><h1>Mobiliário de exterior no Algarve</h1>')
+    for (const slug of Object.values(CATEGORY_SLUGS)) expect(home).toContain('href="/pt/products/' + slug + '/"')
+    const lounge = renderPage('products/lounge', 'en', context)
+    const links = [...lounge.matchAll(/href="\/en\/product\/([^"]+)\/"/g)].map(([, id]) => decodeURIComponent(id))
+    expect(links).toEqual(publicSearchProducts.filter(product => product.category === 'lounge').map(product => product.id))
+  })
+
+  it('names the not-found page in both languages', () => {
+    const page = notFoundPage(html)
+    expect(page).toContain('<title>Page not found · Página não encontrada | STATVS</title>')
+    expect(page).not.toContain('Outdoor Furniture Specialists · Algarve"')
+  })
+
+  it('loads in plain Node, as the build does after Vite', () => {
+    execFileSync(process.execPath, ['--input-type=module', '-e', 'await import("./scripts/route-pages.mjs")'], { stdio: 'pipe' })
   })
 
   it('escapes product names in the page and in the data', () => {

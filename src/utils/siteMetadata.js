@@ -1,6 +1,7 @@
 import { CATEGORY_SLUGS } from './categoryPaths.js'
 
 export const PAGE_TITLES = {
+  '/': ['Outdoor Furniture Specialists · Algarve', 'Mobiliário de exterior no Algarve'],
   '/favorites': ['My Terrace', 'O meu terraço'],
   '/products': ['Products', 'Produtos'],
   '/images': ['Inspiration', 'Inspiração'],
@@ -47,7 +48,30 @@ const CATEGORY_PAGES = {
     ['Modular outdoor kitchens with barbecues, sinks, fridges and storage. Plan yours with our team in Quinta do Lago or Almancil.',
       'Cozinhas modulares de exterior com churrasqueiras, lava-loiças, frigoríficos e arrumação. Planeie a sua com a equipa da Quinta do Lago ou de Almancil.']],
 }
-export const PAGE_DESCRIPTIONS = {}
+export const PAGE_DESCRIPTIONS = {
+  '/favorites': ['Your saved pieces, sizes and finishes, ready to send to the showroom.', 'As suas peças, medidas e acabamentos guardados, prontos para enviar ao showroom.'],
+  '/products': ['Outdoor sofas, dining tables, sun loungers, parasols and outdoor kitchens for the Algarve. Browse by category or by collection.',
+    'Sofás, mesas de jantar, espreguiçadeiras, chapéus de sol e cozinhas de exterior para o Algarve. Veja por categoria ou por coleção.'],
+  '/images': ['Photographs and films of our outdoor furniture collections, each with a link to its pieces.',
+    'Fotografias e filmes das nossas coleções de mobiliário de exterior, com ligação para as peças de cada uma.'],
+  '/fabric-library': ['Compare the fabrics, ropes, aluminium colours and table tops available for our outdoor furniture.',
+    'Compare os tecidos, cordas, cores de alumínio e tampos disponíveis para o nosso mobiliário de exterior.'],
+  '/glatz-parasols': ['Glatz parasols in the Algarve: side-mast, centre-pole and giant models. See sizes and fabrics with our showroom team.',
+    'Chapéus de sol Glatz no Algarve: mastro lateral, mastro central e modelos gigantes. Veja tamanhos e tecidos com a equipa do showroom.'],
+  '/projects': ['Plan your terrace in three steps: measure the space, arrange the seating and follow the sun. Then visit our Algarve showrooms.',
+    'Planeie o terraço em três passos: meça o espaço, organize os lugares e observe o sol. Depois visite os nossos showrooms no Algarve.'],
+  '/after-care': ['How to look after outdoor furniture: identify the finish, ask for the care instructions and plan for winter.',
+    'Como cuidar do mobiliário de exterior: identifique o acabamento, peça as instruções de cuidado e prepare o inverno.'],
+  '/about': ['Addresses, opening hours and directions for the STATVS showrooms in Quinta do Lago and Almancil.',
+    'Moradas, horários e direções dos showrooms STATVS na Quinta do Lago e em Almancil.'],
+  '/contact': ['Visit or call the STATVS showrooms in Quinta do Lago and Almancil. Monday to Saturday, 09:30–18:00.',
+    'Visite ou ligue para os showrooms STATVS na Quinta do Lago e em Almancil. Segunda a sábado, 09:30–18:00.'],
+  '/privacy': ['What data STATVS receives when you contact us, why we use it, how long we keep it and what you can ask us.',
+    'Que dados a STATVS recebe quando nos contacta, porque os usamos, durante quanto tempo os guardamos e o que nos pode pedir.'],
+  '/cookies': ['What this site keeps in your browser, for how long, and how to delete it.', 'O que este site guarda no seu navegador, durante quanto tempo e como o apagar.'],
+  '/terms': ['The terms for using the STATVS website: informational catalogue, enquiries and complaints.', 'Os termos de utilização do site da STATVS: catálogo informativo, pedidos e reclamações.'],
+}
+PAGE_DESCRIPTIONS['/privacidade'] = PAGE_DESCRIPTIONS['/privacy']
 for (const [key, [titles, descriptions]] of Object.entries(CATEGORY_PAGES)) {
   PAGE_TITLES['/products/' + CATEGORY_SLUGS[key]] = titles
   PAGE_DESCRIPTIONS['/products/' + CATEGORY_SLUGS[key]] = descriptions
@@ -66,6 +90,14 @@ export function alternatePaths(path) {
   const relative = path === '/' ? '' : path === '/privacidade' ? '/privacy' : path.replace(/\/$/, '')
   return { en: origin + '/en' + relative + '/', pt: origin + '/pt' + (relative === '/privacy' ? '/privacidade' : relative) + '/' }
 }
+
+/** The listing of one collection: ?collection=sicily under a category. */
+export const collectionTitle = (name, category, pt) => name + ' · ' + CATEGORY_TITLES[category][pt ? 1 : 0]
+export const collectionDescription = (name, category, pt) => category === 'kitchen'
+  ? (pt ? `Módulos ${name} para cozinhas de exterior: compare medidas e acabamentos com a equipa da Quinta do Lago ou de Almancil.`
+    : `${name} modules for outdoor kitchens: compare sizes and finishes with our team in Quinta do Lago or Almancil.`)
+  : (pt ? `Coleção ${name} de mobiliário de exterior: veja as peças, os tecidos e os acabamentos nos showrooms da Quinta do Lago e de Almancil.`
+    : `The ${name} outdoor furniture collection: see the pieces, fabrics and finishes in our Quinta do Lago and Almancil showrooms.`)
 
 const DESCRIPTION_LIMIT = 155
 
