@@ -2,6 +2,9 @@ import { fabrics } from '../data/fabrics'
 import { routableProducts } from '../data/productCatalog'
 import { tableChoice } from '../data/tableFinishes'
 import { finishName } from '../data/finishNames'
+import { diningPieces } from '../data/diningPieces'
+import { getColourTarget, productColourViews } from '../dev/colour-preview/targets'
+import { getFabricView, getStudyView } from '../dev/colour-preview/variants'
 import { productThumbnail } from './productThumbnail'
 
 export const fabricCode = name => fabrics.find(f => f.name === name)?.code || (name === 'Lungo 002' ? '002' : '')
@@ -39,17 +42,53 @@ export function earlierSavedId({ product, part }, id) {
 }
 
 const catalogue = new Map(routableProducts.map(product => [product.id, product]))
+const savedProduct = item => catalogue.get(item.productId || item.id)
+const savedChoice = item => new URLSearchParams((item.route || item.id || '').split('?')[1])
+
+// The picture of the choice in the saved address, as the product page shows it today.
+function choicePhoto(product, params) {
+  const { id } = product
+  const table = tableChoice(id, params)
+  if (table) return table.image
+  const part = params.get('part')
+  const piece = diningPieces(id).find(item => item.part === part)
+  if (piece) return piece.img
+  const fabric = fabricFor(params.get('fabric'))?.name
+  if (part || productColourViews[id]) {
+    const target = getColourTarget(id, part, Number(params.get('view')) || 0)
+    const { model, colour } = getFabricView(target, fabric)
+    if (part || colour || params.has('view')) return colour?.image || model?.original
+  }
+  const finish = product.finishes?.find(item => item.key === params.get('finish'))
+  const frame = params.get('frame')
+  return finish?.images[0] || getStudyView(id, fabric, frame)?.colour?.image
+    || product.photosByFabric?.[fabric]?.[0] || product.photosByFrame?.[frame]?.[0]
+}
 
 // The picture lists show for a saved piece today. Its own may have been repaired and renamed since.
 export function currentPhoto(item) {
-  const product = catalogue.get(item.productId || item.id)
-  return product && productThumbnail(product)
+  const product = savedProduct(item)
+  return product && (choicePhoto(product, savedChoice(item)) || productThumbnail(product))
+}
+
+const withdrawnChoice = [
+  'Finish to choose: the saved combination is no longer offered',
+  'Acabamento a escolher: a combinação guardada já não existe',
+]
+
+// A finish keeps its key when its description changes. One that was withdrawn must not be asked for.
+function currentConfiguration(item) {
+  const finishes = savedProduct(item)?.finishes
+  const key = finishes && savedChoice(item).get('finish')
+  if (!key) return item.configuration
+  return finishes.find(finish => finish.key === key)?.captions || withdrawnChoice
 }
 
 // A saved piece keeps the name of the language it was saved in, so show the current one.
 // A module of a set has no product of its own and keeps its name.
-export function inLanguage(item, pt) {
-  const product = !/[?&]part=/.test(item.route || item.id) && catalogue.get(item.productId || item.id)
+export function inLanguage(saved, pt) {
+  const item = { ...saved, configuration: currentConfiguration(saved) }
+  const product = !savedChoice(item).has('part') && savedProduct(item)
   if (!product) return item
   const name = (pt && product.ptName) || product.name
   // The showroom and the supplier know the kitchens by their English name.

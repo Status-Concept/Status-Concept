@@ -50,6 +50,7 @@ const saveFrom = async path => {
   openPage(path)
   fireEvent.click(await screen.findByText('Save to My Terrace', {}, { timeout: 10000 }))
   cleanup()
+  return JSON.parse(localStorage.getItem(FAVOURITES)).at(-1)
 }
 
 it('keeps different pieces and fabrics of a collection apart', async () => {
@@ -82,6 +83,30 @@ it('shows the current picture of a piece whose saved picture was replaced', asyn
   expect(photo().getAttribute('src')).toBe(currentPhoto(saved))
   expect(currentPhoto(saved)).toMatch(/^\/product-images\//)
 }, 15000)
+
+it('finds the picture of the saved choice again from its address', async () => {
+  for (const [path, picture] of [
+    ['/en/product/sicily-modular-set?part=ottoman&fabric=002', 'sicily-ottoman-lungo-002'],
+    ['/en/product/bali?fabric=3758', 'bali-single-sooty'],
+    ['/en/product/bella-reclining-sofa-set?finish=beige-beige', 'bella-reclining-sofa-set-beige-beige'],
+    ['/en/product/florida-dining?frame=P3', 'table-florida-240-P3'],
+    ['/en/product/side-table-tray?frame=Beige', 'tray'],
+  ]) {
+    localStorage.clear()
+    const saved = await saveFrom(path)
+    expect(saved.img, path).toContain(picture)
+    expect(currentPhoto({ ...saved, img: 'gone.webp' }), path).toBe(saved.img)
+  }
+}, 30000)
+
+it('does not ask for a combination that was withdrawn', () => {
+  const route = '/product/bella-reclining-sofa-set?finish=dark-beige'
+  const saved = { id: route, productId: 'bella-reclining-sofa-set', route, name: 'Bella', configuration: ['Dark cushions with a beige ceramic top', 'Almofadas escuras com tampo cerâmico bege'] }
+  expect(terraceMessage([saved], false)).toContain('the saved combination is no longer offered')
+  expect(terraceMessage([saved], true)).not.toContain('tampo cerâmico bege')
+  const offered = { ...saved, id: route.replace('dark-beige', 'dark-dark'), route: route.replace('dark-beige', 'dark-dark') }
+  expect(terraceMessage([offered], false)).toContain('Dark cushions with a dark ceramic top')
+})
 
 it('names an angle after the piece it shows', () => {
   expect(canonicalSavedId('/product/berlin-armchair?view=1&fabric=3756')).toBe('/product/berlin-armchair?fabric=3756')
