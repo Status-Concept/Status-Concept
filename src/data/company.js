@@ -6,5 +6,8 @@ export const COMPANY = {
   registeredAddress: '',
   register: '', // commercial registry office and number
   // How long enquiries that lead to no order are kept.
-  enquiryRetention: { en: 'for 12 months', pt: 'durante 12 meses' },
+  enquiryRetention: {
+    en: 'only for as long as we need to answer you and to meet our legal obligations',
+    pt: 'apenas durante o tempo necessário para lhe responder e para cumprir as nossas obrigações legais',
+  },
 }

@@ -33,8 +33,8 @@ it('lists everything that the site keeps in the browser', () => {
 })
 
 it.each([
-  ['en', ['controller', 'article 6(1)(b)', 'WhatsApp Ireland', 'GitHub', 'Cloudflare', 'an order for 12 months, and then delete', '10 years', 'erasure', 'restrict', 'object']],
-  ['pt', ['responsáveis pelo tratamento', 'alínea b)', 'WhatsApp Ireland', 'GitHub', 'Cloudflare', 'encomenda durante 12 meses e depois apagamo-los', '10 anos', 'apagamento', 'limitação', 'opor-se']],
+  ['en', ['controller', 'article 6(1)(b)', 'WhatsApp Ireland', 'GitHub', 'Cloudflare', 'an order only for as long as we need to answer you and to meet our legal obligations, and then delete', 'including WhatsApp conversations', 'outside the European Union', '10 years', 'erasure', 'restrict', 'object']],
+  ['pt', ['responsáveis pelo tratamento', 'alínea b)', 'WhatsApp Ireland', 'GitHub', 'Cloudflare', 'encomenda apenas durante o tempo necessário para lhe responder e para cumprir as nossas obrigações legais e depois apagamo-los', 'incluindo as conversas por WhatsApp', 'fora da União Europeia', '10 anos', 'apagamento', 'limitação', 'opor-se']],
 ])('tells visitors who uses their data, why, for how long and what they can ask (%s)', (lang, facts) => {
   const page = open('privacy', lang)
   for (const fact of facts) expect(page.textContent).toContain(fact)
@@ -52,4 +52,11 @@ it('shows the company details once they are known, and never a gap before that',
     cleanup()
   }
   expect(open('cookies', 'pt').textContent).not.toContain('Test Company')
+})
+
+it('links the official complaints book from the terms, in both languages', () => {
+  for (const lang of ['en', 'pt']) {
+    expect(open('terms', lang).querySelector('a[href="https://www.livroreclamacoes.pt"]')).not.toBeNull()
+    cleanup()
+  }
 })

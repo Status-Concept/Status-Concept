@@ -66,10 +66,11 @@ export default function Footer() {
       </div>
       <div className="fs" style={{display:"flex",justifyContent:"space-between",alignItems:"center",maxWidth:"var(--max-width)",margin:"0 auto",paddingTop:24,fontSize:12,color:"rgba(255,255,255,.62)",letterSpacing:1,flexWrap:"wrap",gap:12}}>
         <span><span data-no-translate>© {new Date().getFullYear()} STATVS.</span> <span>All rights reserved.</span></span>
-        <div style={{display:"flex",gap:24}}>
+        <div style={{display:"flex",flexWrap:"wrap",gap:"10px 24px"}}>
           <LocalizedLink to="/privacy" style={{color:"inherit",textDecoration:"none"}}>Privacy Policy</LocalizedLink>
           <LocalizedLink to="/cookies" style={{color:"inherit",textDecoration:"none"}}>Cookie Policy</LocalizedLink>
           <LocalizedLink to="/terms" style={{color:"inherit",textDecoration:"none"}}>Terms</LocalizedLink>
+          <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer" style={{color:"inherit",textDecoration:"none"}} data-no-translate>{pt ? "Livro de Reclamações" : "Complaints Book"}</a>
         </div>
       </div>
     </footer>

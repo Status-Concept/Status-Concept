@@ -50,7 +50,7 @@ const CONTENT = {
     en: {
       kicker: "Legal",
       title: "Privacy Policy",
-      updated: "Last updated: 22 December 2026",
+      updated: "Last updated: 23 December 2026",
       intro: "This policy explains what personal data we receive when you use this website or contact us, why we use it and what you can ask us to do with it.",
       sections: [
         ["Who we are", [
@@ -72,14 +72,17 @@ const CONTENT = {
           "We do not sell your data or use it for advertising, and we make no automated decisions about you.",
         ]],
         ["Who else receives it", [
-          "The providers of our email service and, if you write to us there, WhatsApp, which in Europe is provided by WhatsApp Ireland Limited under its own privacy policy.",
+          "The company that provides our email service, which stores the messages we exchange with you.",
+          "If you write to us there, WhatsApp, which in Europe is provided by WhatsApp Ireland Limited. It belongs to the Meta group and may transfer data outside the European Union, with the safeguards described in its own privacy policy.",
           `GitHub, which hosts this website, ${cloudflare.en} Both companies are based in the United States and state that they are certified under the EU-US Data Privacy Framework, which the European Commission accepts as adequate protection. Contact us if you want to know more about these safeguards.`,
           "Public authorities, when the law requires it.",
           "Our links to maps and social networks open other companies' websites, which have their own policies.",
         ]],
         ["How long we keep it", [
           `We keep enquiries that do not lead to an order ${COMPANY.enquiryRetention.en}, and then delete them.`,
-          "If you buy from us, we keep invoices and their supporting documents for the 10 years required by Portuguese tax law.",
+          "The same applies to other messages, including WhatsApp conversations.",
+          "If you buy from us, we keep invoices and their supporting documents for the 10 years required by Portuguese tax law. We keep the messages about your order for as long as we need them for delivery, guarantees and our legal obligations.",
+          "GitHub and Cloudflare keep the technical details of each visit for the periods in their own policies. We do not keep a copy.",
           "Saved products and material choices stay in your browser until you delete them.",
         ]],
         ["Your rights", [
@@ -93,7 +96,7 @@ const CONTENT = {
     pt: {
       kicker: "Legal",
       title: "Política de privacidade",
-      updated: "Última atualização: 22 de dezembro de 2026",
+      updated: "Última atualização: 23 de dezembro de 2026",
       intro: "Esta política explica que dados pessoais recebemos quando usa este site ou nos contacta, porque os usamos e o que nos pode pedir em relação a eles.",
       sections: [
         ["Quem somos", [
@@ -115,14 +118,17 @@ const CONTENT = {
           "Não vendemos os seus dados, não os usamos para publicidade e não tomamos decisões automatizadas sobre si.",
         ]],
         ["Quem mais os recebe", [
-          "Os prestadores do nosso serviço de email e, se nos escrever por essa via, o WhatsApp, que na Europa é prestado pela WhatsApp Ireland Limited, com a sua própria política de privacidade.",
+          "A empresa que presta o nosso serviço de email, que guarda as mensagens que trocamos consigo.",
+          "Se nos escrever por essa via, o WhatsApp, que na Europa é prestado pela WhatsApp Ireland Limited. Pertence ao grupo Meta e pode transferir dados para fora da União Europeia, com as garantias descritas na sua própria política de privacidade.",
           `A GitHub, que aloja este site, ${cloudflare.pt} Ambas as empresas têm sede nos Estados Unidos e declaram estar certificadas ao abrigo do Quadro de Privacidade de Dados UE-EUA, que a Comissão Europeia aceita como proteção adequada. Contacte-nos se quiser saber mais sobre estas garantias.`,
           "As autoridades públicas, quando a lei o exige.",
           "As nossas ligações para mapas e redes sociais abrem sites de outras empresas, que têm as suas próprias políticas.",
         ]],
         ["Durante quanto tempo os guardamos", [
           `Guardamos os pedidos que não dão origem a uma encomenda ${COMPANY.enquiryRetention.pt} e depois apagamo-los.`,
-          "Se nos comprar algo, guardamos as faturas e os documentos de suporte durante os 10 anos exigidos pela lei fiscal portuguesa.",
+          "O mesmo se aplica às outras mensagens, incluindo as conversas por WhatsApp.",
+          "Se nos comprar algo, guardamos as faturas e os documentos de suporte durante os 10 anos exigidos pela lei fiscal portuguesa. Guardamos as mensagens sobre a sua encomenda durante o tempo necessário para a entrega, as garantias e as nossas obrigações legais.",
+          "A GitHub e a Cloudflare guardam os dados técnicos de cada visita durante os prazos das suas próprias políticas. Nós não guardamos uma cópia.",
           "Os produtos guardados e as escolhas de materiais ficam no seu navegador até os apagar.",
         ]],
         ["Os seus direitos", [
@@ -167,6 +173,7 @@ const CONTENT = {
       sections: [
         ["Informational catalogue", "This site presents our product range for reference. Product information, availability and specifications are indicative and non-contractual."],
         ["Enquiries are not orders", "Submitting an enquiry or requesting a proposal does not create a purchase contract. Orders are agreed directly with our team."],
+        ["Complaints", <>You can use the official online <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer">Complaints Book</a> (Livro de Reclamações). You can also write to us at {mail}.</>],
         ["Governing law", "These terms are governed by Portuguese law."],
       ],
     },
@@ -178,6 +185,7 @@ const CONTENT = {
       sections: [
         ["Catálogo informativo", "Este site apresenta a nossa gama de produtos para referência. As informações, disponibilidade e especificações dos produtos são indicativas e não contratuais."],
         ["Pedidos não são encomendas", "Submeter um pedido ou solicitar uma proposta não cria um contrato de compra. As encomendas são acordadas diretamente com a nossa equipa."],
+        ["Reclamações", <>Pode usar o <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer">Livro de Reclamações</a> eletrónico. Pode também escrever-nos para {mail}.</>],
         ["Lei aplicável", "Estes termos são regidos pela lei portuguesa."],
       ],
     },
