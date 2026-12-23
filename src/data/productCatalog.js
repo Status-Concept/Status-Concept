@@ -20,7 +20,7 @@ import sicilyModularSetFullImg from '../assets/images/sicily-modular-set-full.we
 import sicilyCornerImg from '../assets/images/sicily-corner.jpg'
 import sicilyCentreImg from '../assets/images/sicily-centre.jpg'
 import sicilyOttomanImg from '../assets/images/sicily-ottoman.jpg'
-import { localColourPages, getLocalColourProduct } from '../dev/colour-preview/targets'
+import { frameStudies, localColourPages, getLocalColourProduct } from '../dev/colour-preview/targets'
 
 const sicilyModularSet = {
   id: 'sicily-modular-set',
@@ -89,6 +89,10 @@ export const dunaProduct = {
   id: 'duna', name: 'Duna', category: 'lounge', collection: 'Duna', standalone: true,
   img: '/product-images/catalogue-white/duna.webp',
   images: ['/product-images/catalogue-white/duna.webp'],
+  // The aluminium comes in brown, as photographed, and in beige (owner, 23-12-2026).
+  photographedFrame: 'Brown',
+  photosByFrame: { Brown: ['/product-images/catalogue-white/duna.webp'], Beige: [frameStudies.duna.Beige.original] },
+  studyFrames: ['Beige'],
   heroVideoPoster: '/videos/duna-collection-hero-20261105-poster.jpg',
   curatedImages: true, fit: 'contain',
   heroVideo: '/videos/duna-collection-hero-20261105.mp4',

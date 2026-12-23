@@ -54,6 +54,7 @@
 .frame-tone[data-tone="Charcoal"] {background:#424242}
 .frame-tone[data-tone="Permateak"] {background:#b08a60}
 .frame-tone[data-tone="Beige"] {background:#a19686}
+.frame-tone[data-tone="Brown"] {background:#685d55}
 .frame-choices [aria-pressed=true] {background:var(--paper);border-color:var(--ink);box-shadow:inset 0 0 0 .5px var(--ink);font-weight:500}
 :is(.fabric-choices,.frame-choices,.colour-comparison) button:focus-visible,.finish-action:focus-visible {outline:2px solid var(--accent);outline-offset:4px}
 @media (hover:hover) {

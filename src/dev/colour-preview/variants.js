@@ -1,5 +1,5 @@
 import { fabricOptionsByModel, fabrics } from '../../data/fabrics'
-import { colourTargets, fabricStudies } from './targets'
+import { colourTargets, fabricStudies, frameStudies } from './targets'
 
 // All previews were remade in December 2026, and these once more. The new name keeps cached copies of earlier ones
 // from showing. The same list is in scripts/fabric-previews.py.
@@ -27,17 +27,21 @@ export function getFabricView(target, name) {
   return { model, colour }
 }
 
-const studyModels = new Map(Object.entries(fabricStudies).map(([id, study]) => [id, {
-  key: study.key, original: study.original,
-  colours: study.colours.map(name => ({
+const studyModel = ({ key, original, colours }) => ({
+  key, original,
+  colours: colours.map(name => ({
     name, swatch: fabrics.find(fabric => fabric.name === name)?.image,
-    image: previewImage(study.key, name),
+    image: previewImage(key, name),
   })),
-}]))
+})
+const studyModels = new Map(Object.entries(fabricStudies).map(([id, study]) => [id, studyModel(study)]))
+const frameModels = new Map(Object.entries(frameStudies).flatMap(([id, frames]) =>
+  Object.entries(frames).map(([frame, study]) => [id + ' ' + frame, studyModel(study)])))
 
 // A study belongs to one photograph of one product. Every other gallery view keeps its original.
-export function getStudyView(productId, name) {
-  const model = studyModels.get(productId)
+// With another frame finish it belongs to the picture of that finish.
+export function getStudyView(productId, name, frame) {
+  const model = frameModels.get(productId + ' ' + frame) || studyModels.get(productId)
   return model ? { model, colour: model.colours.find(item => item.name === name) } : null
 }
 

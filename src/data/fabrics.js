@@ -77,8 +77,8 @@ export const finishLibrary = {
   base: Object.keys(traySideTable.photosByFrame).map(name => ({
     example: traySideTable.photosByFrame[name][0],
     name, kind: 'base', supplier: 'Divano', material: 'Aluminium',
-    // Beige is only shown on the Tray: the showroom confirms it for other models.
-    ...(traySideTable.studyFrames.includes(name) ? { study: true, availableOn: 'Tray side table' } : { availableOn: 'All Divano models' }),
+    // Beige is shown on the Tray and the Duna: the showroom confirms it for other models.
+    ...(traySideTable.studyFrames.includes(name) ? { study: true, availableOn: 'Tray side table and Duna set' } : { availableOn: 'All Divano models' }),
   })),
   top: ceramic.map(({ code, name, image }) => ({
     name, key: code, image, kind: 'top', material: 'Ceramic', tables: topTables,

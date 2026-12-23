@@ -32,7 +32,7 @@ export function earlierSavedId({ product, part }, id) {
   const table = tableChoice(product.id, new URLSearchParams(part && { part }))
   const view = product.id === 'sicily-modular-set' ? sicilyModules.findIndex(([name]) => name === part) : -1
   const opensWith = terraceItem({
-    product, part, view: Math.max(view, 0), top: table?.top.code, frame: table?.frame.name, size: table?.size || product.sizeOptions?.[0],
+    product, part, view: Math.max(view, 0), top: table?.top.code, frame: table?.frame.name || product.photographedFrame, size: table?.size || product.sizeOptions?.[0],
   })
   if (id !== opensWith.id) return undefined
   return sicilyModules[view]?.[1] || terraceItem({ product, part }).id

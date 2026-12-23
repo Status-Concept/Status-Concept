@@ -77,6 +77,10 @@ export const fabricStudies = Object.fromEntries(Object.entries({
   const [original, colours = studyFabrics] = [].concat(value)
   return [id, { key: 'study-' + id, original, colours }]
 }))
+// The same photograph with its frame in another finish (scripts/duna-beige-study.py), in the same fabrics.
+export const frameStudies = {
+  duna: { Beige: { ...fabricStudies.duna, key: 'study-duna-beige', original: '/product-images/studio/study-duna-beige.webp' } },
+}
 
 // Configurations approved for publication; no dimensions or specifications inferred from photographs.
 // `setting` names a repaired copy of the photograph in its setting.

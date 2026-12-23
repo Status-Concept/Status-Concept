@@ -151,6 +151,7 @@ it.each([
   ['glatz-sombrano-s-plus'], ['glatz-alu-smart'], ['glatz-alu-twist'], ['glatz-castello-pro'], ['glatz-palazzo-noblesse'],
   ['teak-carbon-line-cabinet-table-with-kamado-egg'], ['teak-carbon-line-kamado-table'],
   ['sicily-corner-module', SICILY + 'corner'], ['sicily-centre-module', SICILY + 'centre'], ['sicily-ottoman', SICILY + 'ottoman'],
+  ['duna'], ['side-table-tray'],
 ])('knows %s on its page when the catalogue saved it without a choice', async (id, page = '/en/product/' + id) => {
   localStorage.setItem(FAVOURITES, JSON.stringify([{ id, name: 'Saved earlier' }]))
   openPage(page)
