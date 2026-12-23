@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../App'
 import { refineProductResults } from './status-concept-products'
@@ -82,6 +82,14 @@ describe('combined catalogue search filters', () => {
     open('/en/products?q=Bermuda&cat=lounge&type=pouf')
     expect(await screen.findByText('0 results')).toBeTruthy()
     expect(screen.queryAllByRole('article')).toHaveLength(0)
+  })
+
+  it('keeps the order and the view when the category of the results changes', async () => {
+    open('/en/products?q=berlin&sort=name&view=list')
+    fireEvent.click(await screen.findByRole('button', { name: /^Lounge/ }))
+    await waitFor(() => expect(screen.getByRole('button', { name: /^Lounge/ }).getAttribute('aria-pressed')).toBe('true'))
+    expect(screen.getByRole('combobox', { name: /sort/i }).value).toBe('name')
+    expect(document.querySelector('.rd-product-grid.editorial')).toBeNull()
   })
 
   it('does not offer a Lounge collection in an empty Dining search', async () => {

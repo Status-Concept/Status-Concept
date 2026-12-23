@@ -4,18 +4,17 @@ import { useLocation } from 'react-router-dom'
 import LocalizedLink from './LocalizedLink'
 import { publicSearchProducts } from '../data/productCatalog'
 import { useLocalizedNavigate } from '../hooks/useLocalizedNavigate'
-import { findProductCollectionMatch, normalizeSearchText, searchProducts } from '../utils/productSearch'
+import { findProductCollectionMatch, normalizeSearchText, popularSearches, searchProducts } from '../utils/productSearch'
 import { getLangFromPath } from '../utils/language'
 import { productSrcSet } from '../utils/imageVariants'
 import { productThumbnail } from '../utils/productThumbnail'
 
 const productCount = (count, pt) => `${count} ${pt ? (count === 1 ? 'produto' : 'produtos') : (count === 1 ? 'product' : 'products')}`
 
-const POPULAR_SEARCHES = ['Modular sofas', 'Parasols', 'Outdoor kitchens', 'Sun loungers']
-
 const CATEGORY_LINKS = [
   { key: 'lounge', label: 'Lounge', path: '/products?cat=lounge', keywords: 'sofa sofas lounge chair armchair modular poltrona cadeira' },
-  { key: 'dining', label: 'Dining', path: '/products?cat=dining', keywords: 'dining table chair mesa refeicao cadeiras coffee side' },
+  { key: 'dining', label: 'Dining', path: '/products?cat=dining', keywords: 'dining table tables chair chairs mesa mesas refeicao refeicoes jantar cadeira cadeiras' },
+  { key: 'tables', label: 'Coffee & Side Tables', path: '/products?cat=tables', keywords: 'coffee side table tables mesa mesas de centro apoio' },
   { key: 'sunlounger', label: 'Sun Loungers & Day Beds', path: '/products?cat=sunlounger', keywords: 'sun lounger daybed pool espreguicadeira piscina' },
   { key: 'shade', label: 'Shade Solutions', path: '/products?cat=shade', keywords: 'shade parasol umbrella pergola glatz sombra chapeu sol' },
   { key: 'kitchen', label: 'Outdoor Kitchens', path: '/products?cat=kitchen', keywords: 'kitchen barbecue bbq grill cozinha grelhador' },
@@ -56,7 +55,7 @@ export default function SearchPanel({ open, onClose }) {
 
   const collectionMatch = useMemo(() => findProductCollectionMatch(publicSearchProducts, query), [query])
   const fullProductResults = useMemo(() => searchProducts(publicSearchProducts, query), [query])
-  const productResults = useMemo(() => collectionMatch ? [] : fullProductResults.slice(0, 6), [collectionMatch, fullProductResults])
+  const productResults = useMemo(() => fullProductResults.slice(0, 6), [fullProductResults])
   const categoryResults = useMemo(
     () => (query ? CATEGORY_LINKS.filter((item) => matchesQuery(item, query)).slice(0, 3) : []),
     [query],
@@ -211,8 +210,8 @@ export default function SearchPanel({ open, onClose }) {
               <div className="site-search-start">
                 <div>
                   <span className="site-search-label fs">Popular searches</span>
-                  <div className="site-search-chips">
-                    {POPULAR_SEARCHES.map((item) => (
+                  <div className="site-search-chips" data-no-translate>
+                    {popularSearches[isPortuguese ? 'pt' : 'en'].map((item) => (
                       <LocalizedLink key={item} to={`/products?q=${encodeURIComponent(item)}`} onClick={onClose}>{item}</LocalizedLink>
                     ))}
                   </div>
@@ -323,7 +322,7 @@ export default function SearchPanel({ open, onClose }) {
                     <h2 className="ff">Try a product type, collection or material.</h2>
                     <p className="fs">Search for terms such as “modular sofa”, “teak”, “Glatz” or “outdoor kitchen”.</p>
                     <div className="site-search-chips">
-                      {POPULAR_SEARCHES.map((item) => (
+                      {popularSearches[isPortuguese ? 'pt' : 'en'].map((item) => (
                         <button key={item} type="button" onClick={() => setQuery(item)}>{item}</button>
                       ))}
                     </div>

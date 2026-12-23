@@ -23,7 +23,7 @@ import { baliCollectionHero } from "../data/baliCollection";
 import { collectionCovers } from "../data/collectionCovers";
 import { familySlug } from "../data/collectionNames";
 import { noImageProducts } from "../data/productImageStatus";
-import { findProductCollectionMatch, searchProducts } from "../utils/productSearch";
+import { findProductCollectionMatch, popularSearches, searchProducts } from "../utils/productSearch";
 import { productCollectionLabel } from "../utils/productLabels";
 import { CATEGORY_ALIASES, PRODUCT_CATEGORIES, getProductFacets } from "../data/productTaxonomy";
 import { ptTaglines, sicilyPartNames } from "../data/productCopyPt";
@@ -385,10 +385,8 @@ const PRODUCTS_PAGE = () => {
   const goBackFromProducts = () => {
     goTo(collectionParam && activeCategory ? `/products?cat=${activeCategory}` : "/products");
   };
-  const setSearchScope = (key) => {
-    const query = encodeURIComponent(queryParam);
-    goTo(key ? `/products?q=${query}&cat=${key}` : `/products?q=${query}`);
-  };
+  // The filters belong to one category; the order and the view chosen stay.
+  const setSearchScope = (key) => updateProductQuery({ cat: key, collection: null, subcat: null, type: null });
   const submitResultsSearch = (event) => {
     event.preventDefault();
     const cleanQuery = searchInput.trim();
@@ -632,8 +630,8 @@ const PRODUCTS_PAGE = () => {
                     <span className="rd-kicker fs">No results for</span>
                     <h2 className="ff" data-no-translate>“{queryParam}”</h2>
                     <p className="fs">Try a product type, collection or material, or ask our showroom team for help.</p>
-                    <div className="rd-search-empty-actions">
-                      {["Modular sofas", "Parasols", "Outdoor kitchens", "Sun loungers"].map((suggestion) => (
+                    <div className="rd-search-empty-actions" data-no-translate>
+                      {popularSearches[pt ? "pt" : "en"].map((suggestion) => (
                         <button key={suggestion} type="button" onClick={() => goTo(`/products?q=${encodeURIComponent(suggestion)}`)}>{suggestion}</button>
                       ))}
                     </div>

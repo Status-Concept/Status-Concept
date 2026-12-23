@@ -1,4 +1,3 @@
-import { searchProducts } from '../utils/productSearch'
 
 // The catalogue data is assembled from several historical sources. This file
 // is the migration layer that gives every source the same explicit facets
@@ -286,7 +285,15 @@ function normalizedMaterials(product) {
   return unique(values.map((value) => String(value).trim()).filter(Boolean))
 }
 
+const facetsOf = new WeakMap()
+
+// Read once for each product: the lists ask for them at every letter typed in the search.
 export function getProductFacets(product = {}) {
+  if (!facetsOf.has(product)) facetsOf.set(product, readFacets(product))
+  return facetsOf.get(product)
+}
+
+function readFacets(product) {
   const category = canonicalCategory(product)
   const text = textOf(product)
   const collectionName = product.collectionName || product.collection || product.sourceCollection || ''
@@ -336,25 +343,6 @@ export function productMatchesFilters(product, filters = {}) {
   if (subcategory && facets.subcategory !== subcategory) return false
   if (supplier && asValue(facets.supplier) !== supplier) return false
   return true
-}
-
-export function filterProducts(products, filters = {}) {
-  const scoped = products.filter((product) => productMatchesFilters(product, filters))
-  if (!filters.query?.trim()) return scoped
-  const searched = new Set(searchProducts(scoped, filters.query).map((product) => product.id || product.name))
-  const queryTokens = normalized(filters.query).split(' ').filter(Boolean)
-  return scoped.filter((product) => {
-    const key = product.id || product.name
-    if (searched.has(key)) return true
-    const facets = getProductFacets(product)
-    const facetText = normalized([
-      facets.productType,
-      facets.materialFamilies,
-      facets.collectionName,
-      facets.categoryLabel,
-    ].flatMap(fieldValues).join(' '))
-    return queryTokens.every((token) => facetText.includes(token))
-  })
 }
 
 export function getFacetOptions(products, category, field) {

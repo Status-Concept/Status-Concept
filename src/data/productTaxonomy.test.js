@@ -4,9 +4,10 @@ import { allProducts, publicSearchProducts, routableProducts } from './productCa
 import { demoProducts, demoProductIds } from './demoProducts'
 import { MAX_DEMO_PRODUCTS } from '../config/contentLimits'
 import { validateCatalogProducts } from './catalogValidation'
-import { filterProducts, getProductFacets, productMatchesFilters } from './productTaxonomy'
+import { getProductFacets, productMatchesFilters } from './productTaxonomy'
 import { fixedFrames } from './fixedFrames'
 import { productColourViews } from '../dev/colour-preview/targets'
+import { searchProducts } from '../utils/productSearch'
 
 describe('canonical product taxonomy', () => {
   it('separates standalone coffee and side tables without moving furniture sets', () => {
@@ -58,12 +59,12 @@ describe('canonical product taxonomy', () => {
       { id: 'rope-chair', name: 'Chair', category: 'lounge', productType: ['armchair'], materialFamilies: ['rope'], images: ['/chair.webp'] },
       { id: 'alu-sofa', name: 'Sofa', category: 'lounge', productType: ['sofa'], materialFamilies: ['aluminium'], images: ['/sofa.webp'] },
     ]
-    expect(filterProducts(products, { category: 'lounge', type: 'armchair', material: 'rope' }).map((item) => item.id)).toEqual(['rope-chair'])
+    expect(products.filter((product) => productMatchesFilters(product, { category: 'lounge', type: 'armchair', material: 'rope' })).map((item) => item.id)).toEqual(['rope-chair'])
   })
 
   it('searches approved facet values as well as the visible product copy', () => {
     const products = [{ id: 'rope-chair', name: 'Outdoor chair', category: 'lounge', productType: ['armchair'], materialFamilies: ['rope'], images: ['/chair.webp'] }]
-    expect(filterProducts(products, { query: 'rope' }).map((item) => item.id)).toEqual(['rope-chair'])
+    expect(searchProducts(products, 'corda').map((item) => item.id)).toEqual(['rope-chair'])
   })
 
   it('keeps the public catalogue on the earlier demonstration selection', () => {

@@ -42,7 +42,23 @@ export const pages = [
     },
   },
   { name: 'glatz product', path: 'product/glatz-castello-pro/' },
-  { name: 'search', path: 'products/?q=dining' },
+  {
+    name: 'search', path: 'products/?q=dining',
+    async check(page, { expect }) {
+      expect(await page.waitFor(`document.querySelectorAll('article').length > 15`), 'searching "dining" does not show the dining pieces')
+      // The search at the top: the products come with the collection or category, not in its place.
+      await page.evaluate(`document.querySelector('.header-search-trigger').click()`)
+      expect(await page.waitFor(`Boolean(document.querySelector('#site-search-input'))`), 'the search did not open')
+      for (const [word, least] of [['dining', 6], ['oxford', 3], ['corda', 4], ['refeições', 6]]) {
+        await page.evaluate(`(() => {
+          const input = document.querySelector('#site-search-input')
+          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, '${word}')
+          input.dispatchEvent(new Event('input', { bubbles: true }))
+        })()`)
+        expect(await page.waitFor(`document.querySelectorAll('.site-search-product-grid [role=option]').length >= ${least}`), `the search for "${word}" hides its products`)
+      }
+    },
+  },
   { name: 'materials', path: 'fabric-library/' },
   { name: 'my terrace', path: 'favorites/' },
   { name: 'contact', path: 'contact/' },

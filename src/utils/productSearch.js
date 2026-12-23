@@ -1,27 +1,45 @@
 import { collectionCovers } from '../data/collectionCovers'
 import { productThumbnail } from './productThumbnail'
+import { categoryNames, searchWords } from './searchWords'
+
+// Searches offered to whoever has not typed yet or found nothing: the words of each language.
+export const popularSearches = {
+  en: ['Modular sofas', 'Parasols', 'Outdoor kitchens', 'Sun loungers'],
+  pt: ['Sofás modulares', 'Chapéus de sol', 'Cozinhas de exterior', 'Espreguiçadeiras'],
+}
 
 const synonymGroups = [
   ['sofa', 'sofas', 'couch', 'settee'],
   ['chair', 'chairs', 'cadeira', 'cadeiras', 'armchair', 'poltrona', 'poltronas'],
   ['table', 'tables', 'mesa', 'mesas'],
-  ['lounger', 'loungers', 'sunlounger', 'sunloungers', 'espreguicadeira', 'espreguicadeiras'],
+  ['lounger', 'loungers', 'sunlounger', 'sunloungers', 'espreguicadeira', 'espreguicadeiras', 'sunbed', 'sunbeds'],
   ['daybed', 'daybeds', 'day bed', 'cama', 'camas'],
   ['parasol', 'parasols', 'umbrella', 'umbrellas', 'sombrinha', 'sombrinhas', 'chapeu', 'chapeus'],
-  ['shade', 'sombra', 'sombras'],
-  ['pergola', 'pergolas', 'pergola', 'pergolas'],
+  // No pergolas or awnings in the catalogue: they lead to the shade there is.
+  ['shade', 'sombra', 'sombras', 'pergola', 'pergolas', 'awning', 'awnings', 'toldo', 'toldos'],
+  ['solution', 'solutions', 'solucao', 'solucoes'],
+  ['furniture', 'mobiliario', 'movel', 'moveis'],
+  ['outdoor', 'exterior', 'exteriores'],
+  ['dining', 'jantar', 'refeicao', 'refeicoes'],
+  ['set', 'sets', 'conjunto', 'conjuntos'],
   ['kitchen', 'kitchens', 'cozinha', 'cozinhas'],
   ['barbecue', 'barbecues', 'bbq', 'bbqs', 'grelhador', 'grelhadores', 'churrasqueira', 'churrasqueiras'],
   ['teak', 'teca'],
   ['aluminium', 'aluminum', 'aluminio'],
   ['stainless', 'inox', 'aco'],
   ['modular', 'modulars', 'modularidade'],
-  ['ottoman', 'ottomans', 'pouf', 'poufs', 'puff', 'puffs', 'pufe', 'pufes'],
+  ['ottoman', 'ottomans', 'pouf', 'poufs', 'puff', 'puffs', 'pufe', 'pufes', 'footstool', 'footstools'],
   ['stool', 'stools', 'banco', 'bancos'],
   ['grey', 'gray', 'cinza', 'cinzento', 'cinzenta'],
   ['white', 'branco', 'branca'],
-  ['rope', 'corda', 'cordas'],
-  ['awning', 'awnings', 'toldo', 'toldos'],
+  ['black', 'preto', 'preta'],
+  ['round', 'redondo', 'redonda'],
+  ['corner', 'canto', 'cantos'],
+  ['rope', 'woven', 'corda', 'cordas', 'entrancado', 'entrancada'],
+  ['fabric', 'fabrics', 'tecido', 'tecidos', 'upholstered', 'estofado', 'estofada', 'estofados'],
+  ['ceramic', 'ceramica'],
+  ['granite', 'granito'],
+  ['fridge', 'fridges', 'refrigerator', 'frigorifico', 'frigorificos'],
 ]
 
 export function normalizeSearchText(value) {
@@ -39,9 +57,18 @@ const phrases = [
   ['guarda sol', 'parasol'], ['guarda sois', 'parasol'],
   ['chapeu de sol', 'parasol'], ['chapeus de sol', 'parasol'],
   ['cama de dia', 'daybed'], ['camas de dia', 'daybed'], ['day bed', 'daybed'], ['day beds', 'daybed'],
+  ['chaise longue', 'chaise'], ['chaise lounge', 'chaise'], ['repousa pes', 'ottoman'],
   // The catalogue calls every bar seat a chair.
   ['banco de bar', 'bar chair'], ['bancos de bar', 'bar chair'], ['bar stool', 'bar chair'], ['bar stools', 'bar chair'],
+  ['cadeira alta', 'bar chair'], ['cadeiras altas', 'bar chair'], ['mesa alta', 'bar table'], ['mesas altas', 'bar table'],
+  ['coffee table', 'coffeetable'], ['coffee tables', 'coffeetable'], ['mesa de centro', 'coffeetable'], ['mesas de centro', 'coffeetable'],
+  ['side table', 'sidetable'], ['side tables', 'sidetable'], ['mesa de apoio', 'sidetable'], ['mesas de apoio', 'sidetable'],
+  ['dining set', 'diningset'], ['dining sets', 'diningset'], ['conjunto de jantar', 'diningset'], ['conjuntos de jantar', 'diningset'],
+  ['conjunto de refeicao', 'diningset'], ['conjuntos de refeicao', 'diningset'],
+  ['conjunto de refeicoes', 'diningset'], ['conjuntos de refeicoes', 'diningset'],
 ]
+// Small words that say nothing about the product.
+const fillers = new Set(['de', 'da', 'do', 'das', 'dos', 'em', 'com', 'para', 'e', 'a', 'o', 'the', 'and', 'with', 'for', 'of', 'in'])
 
 const joinPhrases = (query) => phrases.reduce((text, [phrase, word]) => text.replaceAll(` ${phrase} `, ` ${word} `), ` ${query} `).trim()
 
@@ -66,7 +93,15 @@ function flattenValues(value, output = []) {
   return output
 }
 
+const documents = new WeakMap()
+
+// The words of a product do not change, so they are read once and not at each letter typed.
 function productDocument(product) {
+  if (!documents.has(product)) documents.set(product, readDocument(product))
+  return documents.get(product)
+}
+
+function readDocument(product) {
   const primary = normalizeSearchText([product.name, product.id].filter(Boolean).join(' '))
   const secondary = normalizeSearchText([
     product.collectionName,
@@ -90,23 +125,32 @@ function productDocument(product) {
     product.specs,
     product.dims,
     product.sizeOptions,
+    searchWords(product),
   ]).join(' '))
 
-  return { primary, secondary, details, all: `${primary} ${secondary} ${details}`.trim() }
+  return {
+    primary, secondary, details,
+    // A space before each word, so that "round" does not find "around".
+    all: ` ${joinPhrases(`${primary} ${secondary} ${details}`)}`,
+    names: categoryNames(product).map(normalizeSearchText),
+  }
 }
 
-function tokenOptions(token) {
-  return synonymIndex.get(token) || [token]
-}
+// The word as typed and its singular, in English and Portuguese.
+const forms = (token) => (token.length < 4 ? [token] : [...new Set([
+  token, token.replace(/s$/, ''), token.replace(/es$/, ''), token.replace(/oes$/, 'ao'), token.replace(/([ae])is$/, '$1l'),
+])])
+
+const tokenOptions = (token) => [...new Set(forms(token).flatMap((form) => synonymIndex.get(form) || [form]))]
 
 function scoreProduct(product, normalizedQuery, queryTokens) {
   const document = productDocument(product)
   const tokenMatches = queryTokens.map((token) => {
     const options = tokenOptions(token)
-    return options.some((option) => document.all.includes(option))
+    return options.some((option) => document.all.includes(` ${option}`))
   })
 
-  if (!tokenMatches.every(Boolean)) return 0
+  if (!tokenMatches.every(Boolean) && !document.names.includes(normalizedQuery)) return 0
 
   let score = 1
   if (document.primary === normalizedQuery) score += 600
@@ -132,7 +176,9 @@ function exactSearch(products, query, limit) {
   const normalizedQuery = normalizeSearchText(query)
   if (!normalizedQuery) return []
 
-  const queryTokens = joinPhrases(normalizedQuery).split(' ').filter(Boolean)
+  const words = joinPhrases(normalizedQuery).split(' ').filter(Boolean)
+  const meaningful = words.filter((word) => !fillers.has(word))
+  const queryTokens = meaningful.length ? meaningful : words
   const seen = new Set()
 
   return products
@@ -193,11 +239,13 @@ export function findProductCollectionMatch(products, query) {
     groups.set(key, group)
   })
 
-  const [match] = groups.values()
+  // One piece is a product, not a collection.
+  const match = [...groups.values()].find((group) => group.key === 'sicily' || group.products.length > 1)
   if (!match) return null
 
   const slug = match.key
-  const splitCount = ['sicily', 'bermuda'].includes(slug) ? match.products.length + 2 : match.products.length
+  // The collection page shows the Sicily set as its three modules.
+  const splitCount = slug === 'sicily' ? match.products.length + 2 : match.products.length
   return {
     ...match,
     count: splitCount,

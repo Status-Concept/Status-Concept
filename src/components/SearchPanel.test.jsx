@@ -48,6 +48,26 @@ describe('SearchPanel', () => {
     expect(card.className).toBe('site-search-collection-result is-active')
   })
 
+  it('shows the products under the collection they belong to', async () => {
+    renderSearch()
+    const search = value => fireEvent.change(screen.getByRole('combobox'), { target: { value } })
+    search('oxford')
+    expect(await screen.findByRole('option', { name: /Open collection/ })).toBeTruthy()
+    // The daybed is in another category than the card opens.
+    expect(screen.getByRole('option', { name: /Oxford Daybed/ })).toBeTruthy()
+    search('dining')
+    expect(screen.getAllByRole('option').length).toBeGreaterThan(5)
+    expect(screen.queryByRole('option', { name: /Open collection/ })).toBeNull()
+    expect(screen.getByRole('link', { name: /View all \d+ results/ })).toBeTruthy()
+  })
+
+  it('leads "coffee" to the coffee tables', async () => {
+    renderSearch()
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'coffee' } })
+    expect((await screen.findByRole('option', { name: /^Coffee & Side Tables\s*→?$/ })).getAttribute('href')).toMatch(/coffee|tables/)
+    expect(screen.queryByRole('option', { name: /^Dining→?$/ })).toBeNull()
+  })
+
   it('submits search with Enter', async () => {
     const onClose = renderSearch()
     const input = screen.getByRole('combobox')
