@@ -23,7 +23,7 @@ export const PRODUCT_MENU = [
     items: [
       { name: 'Dining Chairs', to: '/products?cat=dining&type=chair' },
       { name: 'Dining Tables', to: '/products?cat=dining&type=table' },
-      { name: 'Bar Stools', to: '/products?cat=dining&type=bar' },
+      { name: 'Bar Chairs', to: '/products?cat=dining&type=bar' },
       { name: 'Bar Tables', to: '/products?cat=dining&type=bar-table' },
       { name: 'Dining Sets', to: '/products?cat=dining&type=sets' },
     ],
@@ -39,11 +39,11 @@ export const PRODUCT_MENU = [
   },
   {
     key: 'sunlounger',
-    label: 'Sun Loungers & Day Beds',
+    label: 'Sun Loungers & Daybeds',
     to: '/products?cat=sunlounger',
     items: [
       { name: 'Sun Loungers', to: '/products?cat=sunlounger&type=sun-lounger' },
-      { name: 'Day Beds', to: '/products?cat=sunlounger&type=day-bed' },
+      { name: 'Daybeds', to: '/products?cat=sunlounger&type=day-bed' },
     ],
   },
   {

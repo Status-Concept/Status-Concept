@@ -91,7 +91,7 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
     <>
     <header className={overHero ? "site-nav header-over-hero" : "site-nav"}>
       <div className="header-main">
-        <LocalizedLink to="/" aria-label="STATVS home" className="brand-logo-link brand-logo-link--header">
+        <LocalizedLink to="/" aria-label={currentLang === 'pt' ? 'STATVS, página inicial' : 'STATVS home'} className="brand-logo-link brand-logo-link--header">
           <BrandLogo variant={overHero ? "footer" : "default"} className="brand-logo--header" alt="" fetchPriority="high" />
         </LocalizedLink>
         <nav className="fs nav-desktop" aria-label={currentLang === 'pt' ? 'Principal' : 'Main'}>
@@ -204,7 +204,7 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
     </header>
     {searchOpen && (
       <PageErrorBoundary fallback={<SearchFailed pt={currentLang === 'pt'} onClose={closeFailedSearch} />}>
-        <Suspense fallback={<div className="site-search-loading" role="status">Loading search</div>}>
+        <Suspense fallback={<div className="site-search-loading" role="status">Loading search…</div>}>
           <SearchPanel open={searchOpen} onClose={closeSearch} />
         </Suspense>
       </PageErrorBoundary>

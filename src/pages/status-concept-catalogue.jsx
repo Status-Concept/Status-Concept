@@ -20,7 +20,7 @@ const productRoute = (product) => product.route || `/product/${product.id || slu
 const CATEGORY_ORDER = [
   { key: "lounge", label: "Lounge" },
   { key: "dining", label: "Dining" },
-  { key: "sunlounger", label: "Sun Loungers & Day Beds" },
+  { key: "sunlounger", label: "Sun Loungers & Daybeds" },
   { key: "shade", label: "Shade Solutions" },
   { key: "kitchen", label: "Outdoor Kitchens" },
 ];

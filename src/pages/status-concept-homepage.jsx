@@ -196,7 +196,7 @@ export default function Homepage() {
               const quinta = room.key === "quinta-do-lago";
               return (
                 <a className="home-category" key={room.key} href={room.maps} target="_blank" rel="noopener noreferrer"
-                  aria-label={(pt ? "Obter direções para " : "Directions to ") + room.name}>
+                  aria-label={(pt ? "Como chegar para " : "Directions to ") + room.name}>
                   <span className="home-category-image">
                     <img className={quinta ? undefined : "almancil-front"} src={(quinta ? showroom : almancil).src}
                       srcSet={(quinta ? showroom : almancil).srcSet} sizes="(max-width: 700px) 100vw, 48vw" alt="" loading="lazy" decoding="async" />

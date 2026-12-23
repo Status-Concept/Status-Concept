@@ -24,7 +24,7 @@ import { collectionCovers } from "../data/collectionCovers";
 import { familySlug } from "../data/collectionNames";
 import { noImageProducts } from "../data/productImageStatus";
 import { findProductCollectionMatch, popularSearches, searchProducts } from "../utils/productSearch";
-import { productCollectionLabel } from "../utils/productLabels";
+import { kitchenRangeName, productCollectionLabel } from "../utils/productLabels";
 import { CATEGORY_ALIASES, PRODUCT_CATEGORIES, getProductFacets } from "../data/productTaxonomy";
 import { ptTaglines, sicilyPartNames } from "../data/productCopyPt";
 import { getLangFromPath, withLang } from "../utils/language";
@@ -100,8 +100,9 @@ export const refineProductResults = (products, { category, collection, subcatego
     : products;
   return candidates.filter((product) => (
     (!category || getProductFacets(product).category === category || (category === "lounge" && ["bali", "berlin"].includes(collection) && slug(product.collectionName || "") === collection))
-    && (!collection || slug(product.collectionName || product.collection) === collection
-      || slug(product.collectionName || product.collection).startsWith(`${collection}-`))
+    && (!collection || (product.category === "kitchen" ? product.collection === collection
+      : slug(product.collectionName || product.collection) === collection
+        || slug(product.collectionName || product.collection).startsWith(`${collection}-`)))
     && (!subcategory || matchesSubcategory(product, subcategory))
     && (!type || getProductFacets(product).productType.includes(canonicalType)
       || (type === "sofa" && getProductFacets(product).productType.includes("modular"))
@@ -249,7 +250,7 @@ const PRODUCTS_PAGE = () => {
     { key: "lounge", label: "Lounge", chip: "/photography/berlin-800.webp", chipSrcSet: photographySrcSet("berlin"), banner: sicilyModularSetFullImg, title: "Lounge", copy: "Sofas, lounge sets and armchairs made for long Algarve afternoons." },
     { key: "dining", label: "Dining", chip: "/photography/florida-orlando-800.webp", chipSrcSet: photographySrcSet("florida-orlando"), banner: catalogImg("dining"), title: "Dining", copy: "Outdoor dining sets, tables and chairs for terrace meals from breakfast to late dinner." },
     { key: "tables", label: "Coffee & Side Tables", chip: "/product-images/collection-originals/berlin-coffee-table-1.webp", banner: catalogImg("tables"), title: "Coffee & Side Tables", copy: "Coffee and side tables for outdoor living." },
-    { key: "sunlounger", label: "Sun Loungers", chip: loungerChipImg, chipPosition: "42% center", banner: catalogImg("sunlounger"), title: "Sun Loungers & Day Beds", copy: "Poolside loungers and day beds built for Algarve summers." },
+    { key: "sunlounger", label: "Sun Loungers", chip: loungerChipImg, chipPosition: "42% center", banner: catalogImg("sunlounger"), title: "Sun Loungers & Daybeds", copy: "Poolside loungers and daybeds built for Algarve summers." },
     { key: "shade", label: "Shade Solutions", chip: shadeChipImg, banner: shadeHeroLifestyleImg, bannerPosition: "center 34%", title: "Shade Solutions", copy: "Pergolas, parasols and awnings for gardens, terraces and outdoor rooms." },
     { key: "kitchen", label: "Outdoor Kitchens", chip: kitchenHero.src, chipSrcSet: kitchenHero.srcSet, banner: kitchenHero.src, title: "Modular Outdoor Kitchen", copy: "Modular kitchens, built-in kitchens, BBQs and the accessories that make outdoor cooking work." },
     { key: "decor", label: pt ? "Acessórios" : "Accessories", chip: decorCategoryImg, banner: decorCategoryImg, title: pt ? "Acessórios" : "Accessories", copy: pt ? "Confirme a compatibilidade das peças com a nossa equipa." : "Ask our team to check the fit of accessories for your furniture." },
@@ -258,6 +259,7 @@ const PRODUCTS_PAGE = () => {
 
   const kitchenCollections = kitchenCollectionMeta.map(collection => ({
     ...collection,
+    label: kitchenRangeName(collection.label),
     count: allProducts.filter(product => product.category === 'kitchen' && product.collection === collection.key).length,
   }));
   // An option appears once the catalogue has a product for it. The one in the
@@ -279,7 +281,7 @@ const PRODUCTS_PAGE = () => {
   const isLanding = !activeCategory && !hasSearch;
   const selectedCategory = categories.find((category) => category.key === activeCategory);
   // The ready-made message to the showroom names the category in the language of the page.
-  const enquiryCategory = isBuiltInKitchen ? (pt ? "Cozinhas encastradas" : "Built-in kitchens")
+  const enquiryCategory = isBuiltInKitchen ? (pt ? "Cozinhas de encastrar" : "Built-in kitchens")
     : CATEGORY_TITLES[activeCategory]?.[pt ? 1 : 0] || (pt ? "Mobiliário de exterior" : "Outdoor furniture");
   const kitchenPageTitle = isBuiltInKitchen ? "Built-in Kitchens" : "Outdoor Kitchens";
   const kitchenPageCopy = isBuiltInKitchen
@@ -301,7 +303,7 @@ const PRODUCTS_PAGE = () => {
   const diningTypes = [
     ["", "All pieces", "Todas"], ["chair", "Chairs", "Cadeiras"],
     ["table", "Tables", "Mesas"], ["bar", "Bar chairs", "Cadeiras altas"],
-    ["bar-table", "Bar tables", "Mesas altas"], ["sets", "Dining sets", "Conjuntos"],
+    ["bar-table", "Bar tables", "Mesas altas"], ["sets", "Dining sets", "Conjuntos de jantar"],
   ];
   const titleOf = item => (pt && item.ptName) || item.name;
   const filteredProducts = (() => {
@@ -333,9 +335,9 @@ const PRODUCTS_PAGE = () => {
   const preview = previews[previewIndex];
   const illustrated = item => Boolean(item.parentId && !item.originalPhotos);
   const cardLabel = item => {
-    if (illustrated(item)) return pt ? "Imagem IA" : "AI view";
+    if (illustrated(item)) return pt ? "Ilustração IA" : "AI illustration";
     if (isSoldAsSet(item)) return pt ? "Conjunto" : "Set";
-    if (item.publishedCorrection) return pt ? "Ilustração" : "Illustration";
+    if (item.publishedCorrection) return pt ? "Ilustração IA" : "AI illustration";
     return hasSearch || isKitchenCategory || item.supplier ? productBrandLabel(item) : "";
   };
 
@@ -464,14 +466,14 @@ const PRODUCTS_PAGE = () => {
       <Layout>
         <main className="collection-index">
           <header className="collection-index-intro statvs-frame">
-            <h1>{pt ? "Conjuntos" : "Collections"}</h1>
+            <h1>{pt ? "Coleções" : "Collections"}</h1>
             <nav className="piece-picker" aria-label={pt ? "Ambientes" : "Settings"}>
               <LocalizedLink aria-current="page" to="/products?cat=lounge&browse=collections">Lounge</LocalizedLink>
               <LocalizedLink to="/products?cat=dining&type=sets">{pt ? "Refeições" : "Dining"}</LocalizedLink>
             </nav>
             <LocalizedLink className="collection-index-link statvs-text-link" to={`/products?${productsQuery}`}>{pt ? "Ver produtos" : "View products"}</LocalizedLink>
           </header>
-          <section className="collection-index-grid statvs-frame" aria-label={pt ? "Conjuntos" : "Collections"}>
+          <section className="collection-index-grid statvs-frame" aria-label={pt ? "Coleções" : "Collections"}>
             {editorialCollections.map(({ key, name, image }, index) => (
               <LocalizedLink key={key} className="collection-index-card" to={`/products?${new URLSearchParams({ cat: activeCategory, collection: key })}`}>
                 {image && <StudioImage src={image} srcSet={productSrcSet(image)} sizes="(max-width: 760px) 100vw, 50vw" alt="" loading={index ? "lazy" : "eager"} decoding="async" />}
@@ -483,7 +485,7 @@ const PRODUCTS_PAGE = () => {
                 </div>
               </LocalizedLink>
             ))}
-            {!editorialCollections.length && <p>{pt ? "Não há conjuntos nesta categoria." : "There are no collections in this category."}</p>}
+            {!editorialCollections.length && <p>{pt ? "Não há coleções nesta categoria." : "There are no collections in this category."}</p>}
           </section>
         </main>
       </Layout>
@@ -500,7 +502,7 @@ const PRODUCTS_PAGE = () => {
           <section className="statvs-catalogue-hero statvs-frame" aria-labelledby="catalogue-title">
             <div className="rd-page-head">
               <h1 id="catalogue-title" className="rd-title ff">Products</h1>
-              <LocalizedLink to="/products?cat=lounge&browse=collections" className="statvs-text-link">{pt ? 'Ver conjuntos' : 'Browse collections'} ↗</LocalizedLink>
+              <LocalizedLink to="/products?cat=lounge&browse=collections" className="statvs-text-link">{pt ? 'Ver coleções' : 'Browse collections'} ↗</LocalizedLink>
             </div>
 
           </section>
@@ -522,11 +524,11 @@ const PRODUCTS_PAGE = () => {
           )}
           <div className={`rd-page-head catalogue-results-heading ${hasBrowseViews ? "catalogue-category-head" : ""} ${hasSearch ? "search-head" : ""} ${isKitchenCategory && !hasSearch ? "kitchen-page-head" : ""} ${isSpecificCollectionPage ? "collection-page-head" : ""}`}>
             {isSpecificCollectionPage && EDITORIAL_COLLECTION_KEYS.has(collectionParam) ? (
-              <LocalizedLink className="statvs-text-link" to={`/products?cat=${activeCategory}&browse=collections`}>{pt ? "Voltar aos conjuntos" : "Back to collections"}</LocalizedLink>
+              <LocalizedLink className="statvs-text-link" to={`/products?cat=${activeCategory}&browse=collections`}>{pt ? "Voltar às coleções" : "Back to collections"}</LocalizedLink>
             ) : <button type="button" className="rd-back-to-cats" onClick={goBackFromProducts}>
               <span aria-hidden="true">←</span> Products
             </button>}
-            {hasBrowseViews && !dining && editorialCollections.length > 0 && <LocalizedLink className="statvs-text-link catalogue-collections-link" to={`/products?cat=${activeCategory}&browse=collections`}>{pt ? "Explorar conjuntos" : "Explore collections"}</LocalizedLink>}
+            {hasBrowseViews && !dining && editorialCollections.length > 0 && <LocalizedLink className="statvs-text-link catalogue-collections-link" to={`/products?cat=${activeCategory}&browse=collections`}>{pt ? "Explorar coleções" : "Explore collections"}</LocalizedLink>}
             {hasSearch ? (
               <>
                 <h1 className="rd-title ff">Search results</h1>
@@ -550,14 +552,14 @@ const PRODUCTS_PAGE = () => {
                       <circle cx="10.8" cy="10.8" r="6.5" stroke="currentColor" strokeWidth="1.5" />
                       <path d="m15.7 15.7 4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
                     </svg>
-                    <label className="sr-only" htmlFor="results-search-input">{currentLang === "pt" ? "Pesquisar produtos, conjuntos ou materiais" : "Search products, collections or materials"}</label>
+                    <label className="sr-only" htmlFor="results-search-input">{currentLang === "pt" ? "Pesquisar produtos, coleções ou materiais" : "Search products, collections or materials"}</label>
                     <input
                       id="results-search-input"
                       className="ff"
                       type="search"
                       value={searchInput}
                       autoComplete="off"
-                      placeholder={currentLang === "pt" ? "Pesquisar produtos, conjuntos ou materiais" : "Search products, collections or materials"}
+                      placeholder={currentLang === "pt" ? "Pesquisar produtos, coleções ou materiais" : "Search products, collections or materials"}
                       onChange={(event) => setSearchInput(event.target.value)}
                     />
                     {searchInput && <button type="button" className="site-search-clear fs" onClick={() => { setSearchInput(""); document.getElementById("results-search-input").focus(); }}>Clear</button>}
@@ -611,7 +613,7 @@ const PRODUCTS_PAGE = () => {
 
 
               {hasSearch && collectionSearchMatch && (
-                <section className="rd-collection-choice search-collection-choice" aria-label={pt ? "Conjunto encontrado" : "Matching collection"}>
+                <section className="rd-collection-choice search-collection-choice" aria-label={pt ? "Coleção encontrada" : "Matching collection"}>
                   <button
                     type="button"
                     className="rd-collection-choice-card"
@@ -621,7 +623,7 @@ const PRODUCTS_PAGE = () => {
                     <div>
                       <span className="rd-kicker fs">Collection</span>
                       <h3 className="ff">{collectionSearchMatch.name}</h3>
-                      <p className="fs" data-no-translate>{productCount(collectionSearchMatch.count, pt)} · {pt ? "Abrir conjunto" : "Open collection"}</p>
+                      <p className="fs" data-no-translate>{productCount(collectionSearchMatch.count, pt)} · {pt ? "Abrir coleção" : "Open collection"}</p>
                     </div>
                   </button>
                 </section>
@@ -646,10 +648,11 @@ const PRODUCTS_PAGE = () => {
                       : fields.some(field => field.value && field.key !== "collection")
                       ? (pt ? "Não há produtos com estes filtros. Experimente retirar um deles." : "No products match these filters. Try removing one.")
                       : activeCategory === "tables"
-                      ? (currentLang === "pt" ? "Ainda não há mesas de centro ou apoio publicadas individualmente. Os conjuntos continuam na secção Lounge." : "No individual coffee or side tables are listed yet. Furniture sets remain in Lounge.")
+                      ? (currentLang === "pt" ? "Ainda não há mesas de centro nem de apoio publicadas individualmente. Os conjuntos continuam na secção Lounge." : "No individual coffee or side tables are listed yet. Furniture sets remain in Lounge.")
                       : isBuiltInKitchen
                       ? "Built-in kitchen products are being curated. Contact the showroom for current options."
-                      : "No pieces in this category yet. Contact the showroom."}
+                      : pt ? `Ainda não há peças ${CATEGORY_TITLES[activeCategory] ? `em ${enquiryCategory}` : "nesta categoria"}. Fale com o showroom.`
+                      : `No pieces in ${CATEGORY_TITLES[activeCategory] ? enquiryCategory : "this category"} yet. Contact the showroom.`}
                     {unknownCollection && <nav className="catalogue-recovery" data-no-translate aria-label={pt ? "Coleções" : "Collections"}>
                       {familyOptions.map(({ value, label }) => <LocalizedLink key={value} className="statvs-text-link" to={`/products?cat=${activeCategory}&collection=${value}`}>{label}</LocalizedLink>)}
                     </nav>}
@@ -704,7 +707,7 @@ const PRODUCTS_PAGE = () => {
                         ? <StudioImage src={cataloguePhoto(product)} srcSet={productSrcSet(cataloguePhoto(product))} whiteCanvas={isSicilySetCard(product)} sizes="(max-width: 760px) calc(100vw - 48px), 220px" alt="" loading="lazy" decoding="async" />
                         : <NoImagePlaceholder list />}
                       <div>
-                        <span className="rd-kicker fs">{product.parentId && !product.originalPhotos ? (pt ? "Imagem IA" : "AI view") : isSoldAsSet(product) ? (pt ? "Conjunto" : "Set") : productBrandLabel(product)}</span>
+                        <span className="rd-kicker fs">{product.parentId && !product.originalPhotos ? (pt ? "Ilustração IA" : "AI illustration") : isSoldAsSet(product) ? (pt ? "Conjunto" : "Set") : productBrandLabel(product)}</span>
                         <h2 className="ff"><LocalizedLink className="rd-card-link" data-no-translate to={productRoute(product)} state={{ product }}>{pt && product.ptName ? product.ptName : product.name}</LocalizedLink></h2>
                         {product.desc && <p className="rd-lede fs">{(pt && ptTaglines[product.id]) || product.copy?.[pt ? 1 : 0] || product.desc}</p>}
                       </div>

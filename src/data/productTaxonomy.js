@@ -12,7 +12,7 @@ export const PRODUCT_CATEGORIES = [
       { value: 'sofa', label: 'Sofas' },
       { value: 'modular', label: 'Modular' },
       { value: 'armchair', label: 'Armchairs' },
-      { value: 'pouf', label: 'Poufs' },
+      { value: 'pouf', label: 'Poufs & Footstools' },
     ],
     materials: [
       { value: 'upholstered', label: 'Upholstered' },
@@ -29,7 +29,7 @@ export const PRODUCT_CATEGORIES = [
     types: [
       { value: 'table', label: 'Tables' },
       { value: 'chair', label: 'Chairs' },
-      { value: 'bar-stool', label: 'Bar Stools' },
+      { value: 'bar-stool', label: 'Bar Chairs' },
     ],
     materials: [],
   },
@@ -46,12 +46,12 @@ export const PRODUCT_CATEGORIES = [
   },
   {
     key: 'sunlounger',
-    label: 'Sun Loungers & Day Beds',
-    title: 'Sun Loungers & Day Beds',
-    copy: 'Poolside loungers and day beds made for Algarve summers.',
+    label: 'Sun Loungers & Daybeds',
+    title: 'Sun Loungers & Daybeds',
+    copy: 'Poolside loungers and daybeds made for Algarve summers.',
     types: [
       { value: 'sun-lounger', label: 'Sun Loungers' },
-      { value: 'day-bed', label: 'Day Beds' },
+      { value: 'day-bed', label: 'Daybeds' },
     ],
     materials: [],
   },
@@ -363,8 +363,9 @@ export function getFacetOptions(products, category, field) {
 
 export function formatFacetLabel(value) {
   const labels = {
-    'bar-stool': 'Bar Stools',
-    'day-bed': 'Day Beds',
+    'bar-stool': 'Bar Chairs', 'day-bed': 'Daybeds', daybed: 'Daybeds',
+    sofa: 'Sofas', armchair: 'Armchairs', pouf: 'Poufs & Footstools', footstool: 'Footstools', chair: 'Chairs', table: 'Tables', parasol: 'Parasols',
+    'dining-set': 'Dining Sets', 'coffee-table': 'Coffee Tables', 'side-table': 'Side Tables', 'bar-table': 'Bar Tables', double: 'Double Loungers', pergola: 'Pergolas',
     'sun-lounger': 'Sun Loungers',
     'stainless-steel': 'Stainless steel',
     'black-stainless-steel': 'Black stainless steel',

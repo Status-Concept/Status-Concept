@@ -23,7 +23,7 @@ it('only drafts a quote for valid catalogue selections and keeps the original co
     const draft = bespokeMessage(params,pt)
     expect(draft).toContain(pt ? 'Sofá de três lugares Berlin' : 'Berlin Three-Seater Sofa')
     expect(draft).toContain('Lead Chiné · 3756 · Sunbrella')
-    expect(draft).toContain('White · Divano')
+    expect(draft).toContain(pt ? 'Branco · Divano' : 'White · Divano')
     expect(draft).toContain('Biscuit · Able')
   }
   expect(bespokeMessage(new URLSearchParams('bespoke=1&piece=unknown'),false)).toContain('fully bespoke')

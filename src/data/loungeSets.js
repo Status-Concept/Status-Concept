@@ -27,7 +27,7 @@ const bellaOptions = (id, photos, base = 'dark', revision = '') => [base, base =
   return {
     // The key names the cushions and the top, as in links saved while they were separate choices.
     key: key + '-' + key, colour,
-    captions: photographed ? [en, pt] : [en + ' · digital preview', pt + ' · pré-visualização digital'],
+    captions: photographed ? [en, pt] : [en + ' · colour preview', pt + ' · pré-visualização de cor'],
     images: photographed ? photos : ['/product-images/studio/' + id + '-' + key + '-' + key + revision + '.webp'],
   }
 })

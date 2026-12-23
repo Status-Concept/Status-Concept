@@ -116,7 +116,7 @@ it('lists the ceramic tops, links each to the tables and keeps its code in the p
   expect(dialog.getByRole('link', { name: 'View on the Florida table' }).getAttribute('href')).toBe('/en/product/florida-dining?top=armani-grey')
   fireEvent.click(dialog.getByRole('button', { name: 'Select · Armani Grey' }))
   expect(within(document.getElementById('selection')).getByText('Armani Grey')).toBeTruthy()
-  expect(screen.getByRole('link', { name: 'Request a quote' }).getAttribute('href')).toContain('top=armani-grey')
+  expect(screen.getByRole('link', { name: 'Request a proposal' }).getAttribute('href')).toContain('top=armani-grey')
   fireEvent.click(screen.getByRole('button', { name: 'Start over' }))
 })
 
@@ -149,7 +149,7 @@ it('compares two different fabric photographs and remembers the chosen sample', 
   expect(screen.queryByRole('dialog')).toBeNull()
   cleanup()
   openLibrary()
-  expect((await screen.findByRole('link', {name:'Request a quote'})).getAttribute('href')).toContain('fabric=Nature+Grey')
+  expect((await screen.findByRole('link', {name:'Request a proposal'})).getAttribute('href')).toContain('fabric=Nature+Grey')
   fireEvent.click(screen.getByRole('button',{name:'Start over'}))
 })
 

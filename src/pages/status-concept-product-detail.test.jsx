@@ -43,11 +43,11 @@ it('shows the measurements of a kitchen in their own columns', () => {
     return Array.from(document.querySelectorAll('.rd-dim-table tr'), row => Array.from(row.children, cell => cell.textContent))
   }
   expect(table('teak-carbon-line-side-burner-cabinet-with-ceramic-top')).toEqual([
-    ['Piece', 'W', 'D', 'H'], ['Teak Carbon Line Side Burner Cabinet with Ceramic Top', '59cm', '62.5cm', '94.7cm'],
+    ['Piece', 'W', 'D', 'H'], ['Teak Carbon Line Side Burner Cabinet with Ceramic Top', '59 cm', '62.5 cm', '94.7 cm'],
   ])
   cleanup()
-  expect(table('teak-modular-outdoor-kitchen-barbecue-unit-with-6-burner-barbecue')[1].slice(1)).toEqual(['110cm*', '57.5cm*', '54cm*'])
-  expect(document.querySelector('.rd-dim-table + p').textContent).toContain('* 54cm (H) x 110cm (W)')
+  expect(table('teak-modular-outdoor-kitchen-barbecue-unit-with-6-burner-barbecue')[1].slice(1)).toEqual(['110 cm*', '57.5 cm*', '54 cm*'])
+  expect(document.querySelector('.rd-dim-table + p').textContent).toContain('* 54 cm (H) × 110 cm (W)')
 })
 
 it.each(['glatz-castello-pro', 'teak-carbon-line-kamado-table'])('shows no empty measurements for %s, which has sizes to choose', id => {
@@ -91,7 +91,7 @@ it.each([
   expect(screen.getByRole('status').textContent).toBe(words[photographed][1])
   fireEvent.change(colour, { target: { value: words[other][0] } })
   expect(main()).toBe('/product-images/studio/' + id + '-' + other + '-' + other + revision + '.webp')
-  expect(screen.getByRole('status').textContent).toBe(words[other][1] + ' · digital preview')
+  expect(screen.getByRole('status').textContent).toBe(words[other][1] + ' · colour preview')
 })
 
 // The supplier's older picture of this set has a low table that cannot be raised.
@@ -263,7 +263,7 @@ describe('product recommendation filters', () => {
   it('does not present detail photos or mixed dining sets as alternative tables', async () => {
     renderProduct('florida-dining')
     const region = (await screen.findByRole('heading', { name: 'You may also like' })).closest('section')
-    fireEvent.click(within(region).getByRole('button', { name: 'Table', exact: true }))
+    fireEvent.click(within(region).getByRole('button', { name: 'Tables', exact: true }))
     const names = [...region.querySelectorAll('h3')].map(item => item.textContent)
     expect(names.length).toBeGreaterThan(0)
     expect(names.filter(name => /\b(detail|chairs?|armchairs?|armchiars?)\b/i.test(name))).toEqual([])
@@ -425,7 +425,7 @@ it('keeps the chosen size in the address, the photograph and the open tab', () =
   renderWithAddress(kamado)
   expect(pressedSize()).toBe('DRA5557')
   fireEvent.click(screen.getByRole('button', { name: 'Materials' }))
-  fireEvent.click(screen.getByRole('button', { name: /70cm Kamado Table/ }))
+  fireEvent.click(screen.getByRole('button', { name: /70 cm Kamado table/ }))
   expect(pressedSize()).toBe('DRA5558')
   expect(screen.getByRole('button', { name: 'Materials' }).className).toContain('active')
   const address = screen.getByTestId('address').textContent

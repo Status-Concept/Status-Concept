@@ -38,10 +38,10 @@ function CompareFabrics({ pt, current, onChoose, onClose }) {
               const next = options.find(f => f.name === event.target.value)
               setPair(pair.map((f,i) => i === index ? next : f))
             }}>
-            {options.filter(f => f !== pair[1-index]).map(f => <option key={f.name} value={f.name}>{finishName(f.name)}</option>)}
+            {options.filter(f => f !== pair[1-index]).map(f => <option key={f.name} value={f.name}>{finishName(f.name, pt)}</option>)}
           </select>
-          <ExpandablePhoto pt={pt} label={finishName(sample.name)} fullImage={<img src={sample.image} alt={finishName(sample.name)} />}>
-            <img src={sample.image} srcSet={fabricSrcSet(sample.image)} sizes="(max-width: 1200px) 45vw, 520px" alt={finishName(sample.name)} />
+          <ExpandablePhoto pt={pt} label={finishName(sample.name, pt)} fullImage={<img src={sample.image} alt={finishName(sample.name, pt)} />}>
+            <img src={sample.image} srcSet={fabricSrcSet(sample.image)} sizes="(max-width: 1200px) 45vw, 520px" alt={finishName(sample.name, pt)} />
           </ExpandablePhoto>
           <p>{[sample.supplier || sample.manufacturer, sample.range, sample.code].filter(Boolean).join(' · ')}</p>
           <button type="button" className="material-select" onClick={() => onChoose(sample.name)}>
@@ -74,7 +74,7 @@ function PalettePhoto({ choices, pt }) {
   const fabricPhoto = product.photosByFabric?.[fabric]?.[0] ||
     (fabric && product.photographedFabric === fabric && product.img)
   if (!framePhoto && !fabricPhoto) return null
-  const finish = framePhoto ? base : finishName(fabric)
+  const finish = framePhoto ? base : finishName(fabric, pt)
   const query = framePhoto ? 'frame=' + encodeURIComponent(base) : 'fabric=' + fabricCode(fabric)
   const label = framePhoto ? (pt ? 'Alumínio' : 'Aluminium') : (pt ? 'Tecido' : 'Fabric')
   return <LocalizedLink className="palette-photo" to={'/product/' + product.id + '?' + query}>
@@ -134,7 +134,7 @@ export default function FabricLibrary() {
   const search = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase()
   const ropeDetails = material === 'rope' ? lisbonRopes.filter(f => search('Lisbon ' + labels.rope + ' ' + f.name).includes(search(query))) : []
   const finishes = table && material === 'base' ? aluminium.map(f => ({...f, kind:'base'})) : finishLibrary[material]
-  const shown = finishes.filter(finish => search([finish.name, finish.code, finish.range, finish.manufacturer, finish.supplier, labels[material]].join(' ')).includes(search(query)))
+  const shown = finishes.filter(finish => search([finish.name, finishName(finish.name, pt), finish.code, finish.range, finish.manufacturer, finish.supplier, labels[material]].join(' ')).includes(search(query)))
   const compatible = selected?.kind === 'fabric' ? publicSearchProducts.filter(({ id, photographedFabric, photosByFabric }) => {
     const model = getColourTarget(id)?.model
     return photographedFabric === selected.name || photosByFabric?.[selected.name] || (model && fabricOptionsByModel[model]?.includes(selected.name)) || fabricStudies[id]?.colours.includes(selected.name)
@@ -173,7 +173,7 @@ export default function FabricLibrary() {
               <h2>{pt ? 'Cordas da cadeira Lisbon' : 'Lisbon rope details'}</h2>
               <div>{ropeDetails.map(f => <LocalizedLink key={f.key} to={'/product/' + lisbonDining.id + '?finish=' + f.key}>
                 <img src={f.image} srcSet={productSrcSet(f.image)} sizes="(max-width: 860px) 28vw, 21vw" alt="" />
-                {f.name} <span aria-hidden="true">↗</span>
+                {finishName(f.name, pt)} <span aria-hidden="true">↗</span>
               </LocalizedLink>)}</div>
             </section>}
             {material === 'rope' && shown.length > 0 && <h2 className="able-title">{pt ? 'Cordas' : 'Rope finishes'}</h2>}
@@ -186,28 +186,28 @@ export default function FabricLibrary() {
             <div className="fabric-library-grid">
               {shown.map(f => <article key={f.name}>
                 <button type="button" className="fabric-library-sample" onClick={() => setSelected(f)}
-                  aria-label={f.image || f.example ? (pt ? 'Ver ' : 'View ') + finishName(f.name) : undefined} aria-haspopup="dialog">
+                  aria-label={f.image || f.example ? (pt ? 'Ver ' : 'View ') + finishName(f.name, pt) : undefined} aria-haspopup="dialog">
                   {f.sizes ? <>
-                      {f.sizes.map((size, i) => <img key={size.mm} className="rope-size" style={{ left: `${i * 100 / f.sizes.length}%`, width: `${100 / f.sizes.length}%` }} src={size.image} srcSet={fabricSrcSet(size.image)} sizes="(max-width: 860px) 24vw, (max-width: 1120px) 15vw, 11vw" alt={finishName(f.name) + ' ' + size.mm + ' mm'} decoding="async" width="340" height="480" />)}
+                      {f.sizes.map((size, i) => <img key={size.mm} className="rope-size" style={{ left: `${i * 100 / f.sizes.length}%`, width: `${100 / f.sizes.length}%` }} src={size.image} srcSet={fabricSrcSet(size.image)} sizes="(max-width: 860px) 24vw, (max-width: 1120px) 15vw, 11vw" alt={finishName(f.name, pt) + ' ' + size.mm + ' mm'} decoding="async" width="340" height="480" />)}
                       <span className="rope-size-labels" style={{ gridTemplateColumns: `repeat(${f.sizes.length}, 1fr)` }} aria-hidden="true">{f.sizes.map(size => <span key={size.mm}>{size.mm} mm</span>)}</span>
                     </>
-                    : f.image ? <img src={f.image} srcSet={fabricSrcSet(f.image)} sizes="(max-width: 860px) 48vw, (max-width: 1120px) 30vw, 21vw" alt={finishName(f.name)} decoding="async" width="600" height="600" />
+                    : f.image ? <img src={f.image} srcSet={fabricSrcSet(f.image)} sizes="(max-width: 860px) 48vw, (max-width: 1120px) 30vw, 21vw" alt={finishName(f.name, pt)} decoding="async" width="600" height="600" />
                     : f.example ? <StudioImage className="material-object" src={f.example} srcSet={productSrcSet(f.example)} sizes="(max-width: 860px) 48vw, 23vw" alt="" />
                     : <span className="rope-reference">
                       <svg aria-hidden="true" viewBox="0 0 100 80" fill="none" stroke="currentColor" strokeWidth="1.2">
                         {Array.from({length:6}, (_, i) => <path key={i} transform={'translate(' + i*11 + ' 0)'} d="M18 10q16 8 0 16t0 16 0 16 0 16"/>)}
                       </svg>
-                      {pt ? 'Ver' : 'View'} {f.name}
+                      {pt ? 'Ver' : 'View'} {finishName(f.name, pt)}
                     </span>}
                   {(f.image || f.example) && <span className="fabric-library-expand" aria-hidden="true">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg>
                   </span>}
                 </button>
                 <div className="fabric-library-caption">
-                  <h2>{finishName(f.name)}</h2><span>{[f.supplier || f.manufacturer, f.code, ropeLabel(f, pt)].filter(Boolean).join(' · ')}</span>
+                  <h2>{finishName(f.name, pt)}</h2><span>{[f.supplier || f.manufacturer, f.code, ropeLabel(f, pt)].filter(Boolean).join(' · ')}</span>
                 </div>
                 <button type="button" className="material-select" data-chosen={chosen(f)} onClick={() => toggle(f)}
-                  aria-label={(chosen(f) ? (pt ? 'Selecionado' : 'Selected') : addLabel) + ' ' + finishName(f.name)}>
+                  aria-label={(chosen(f) ? (pt ? 'Selecionado' : 'Selected') : addLabel) + ' ' + finishName(f.name, pt)}>
                   {chosen(f) ? '✓ ' + (pt ? 'Selecionado' : 'Selected') : '+ ' + addLabel}
                 </button>
               </article>)}
@@ -240,14 +240,14 @@ export default function FabricLibrary() {
                     tab.scrollIntoView({block:'center'})
                   }}>
                     {f?.image ? <img src={f.image} srcSet={fabricSrcSet(f.image)} sizes="60px" width="44" height="44" alt=""/> : <span aria-hidden="true">{f ? '✓' : '+'}</span>}
-                    <span>{labels[kind]}<strong>{f ? [finishName(f.name),f.code].filter(Boolean).join(' · ') : (pt ? 'Escolher' : 'Choose a finish')}</strong></span>
+                    <span>{labels[kind]}<strong>{f ? [finishName(f.name, pt),f.code].filter(Boolean).join(' · ') : (pt ? 'Escolher' : 'Choose a finish')}</strong></span>
                   </button>
-                  {f && <button type="button" aria-label={(pt ? 'Retirar da seleção ' : 'Clear ') + finishName(f.name)} onClick={() => toggle(f)}>×</button>}
+                  {f && <button type="button" aria-label={(pt ? 'Retirar da seleção ' : 'Clear ') + finishName(f.name, pt)} onClick={() => toggle(f)}>×</button>}
                 </div>
               })}
             </div>
-            <p>{pt ? 'Escolha até um acabamento por material. O showroom confirma quais podem ser combinados e as amostras disponíveis.' : 'Choose up to one finish per material. The showroom will confirm which finishes work together and which samples are available.'}</p>
-            <LocalizedLink className="plan-quote" to={'/contact?' + brief}>{pt ? 'Pedir orçamento' : 'Request a quote'} <span aria-hidden="true">↗</span></LocalizedLink>
+            <p>{pt ? 'Escolha um acabamento para cada material. O showroom confirma quais combinam e que amostras há.' : 'Choose one finish for each material. The showroom confirms which ones work together and which samples are available.'}</p>
+            <LocalizedLink className="plan-quote" to={'/contact?' + brief}>{pt ? 'Pedir proposta' : 'Request a proposal'} <span aria-hidden="true">↗</span></LocalizedLink>
             {(count > 0 || choices.finish) && <SampleRequest pt={pt} choices={choices} />}
             <div className="material-actions">
               <a href={whatsappUrl(bespokeMessage(brief, pt))} target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>
@@ -258,17 +258,17 @@ export default function FabricLibrary() {
       </main>
       {comparing && <CompareFabrics current={choices.fabric} pt={pt} onClose={() => setComparing(false)}
         onChoose={fabric => { change({...choices, fabric}); setComparing(false) }} />}
-      {selected && <ImageDialog className="fabric-library-dialog" label={finishName(selected.name)} onClose={() => setSelected(null)}>
+      {selected && <ImageDialog className="fabric-library-dialog" label={finishName(selected.name, pt)} onClose={() => setSelected(null)}>
         <div className={`fabric-library-detail${selected.image || selected.example ? '' : ' fabric-library-detail--no-sample'}`} data-no-translate>
           <button type="button" className="fabric-library-close" aria-label={pt ? 'Fechar amostra' : 'Close sample'} onClick={() => setSelected(null)}>×</button>
           {selected.sizes && <div className="rope-size-photos">{selected.sizes.map(size => <figure key={size.mm}>
-            <ExpandablePhoto pt={pt} label={finishName(selected.name) + ' · ' + size.mm + ' mm'}><img src={size.image} alt={finishName(selected.name) + ' ' + size.mm + ' mm'} /></ExpandablePhoto>
+            <ExpandablePhoto pt={pt} label={finishName(selected.name, pt) + ' · ' + size.mm + ' mm'}><img src={size.image} alt={finishName(selected.name, pt) + ' ' + size.mm + ' mm'} /></ExpandablePhoto>
             <figcaption>{size.mm} mm</figcaption>
           </figure>)}</div>}
-          {selected.image && !selected.sizes && <ExpandablePhoto pt={pt} label={finishName(selected.name)}><img src={selected.image} alt={finishName(selected.name)} /></ExpandablePhoto>}
-          {selected.example && <ExpandablePhoto pt={pt} label={finishName(selected.name)}><StudioImage src={selected.example} alt={pieceName(traySideTable, pt) + ' · ' + finishName(selected.name)} /></ExpandablePhoto>}
+          {selected.image && !selected.sizes && <ExpandablePhoto pt={pt} label={finishName(selected.name, pt)}><img src={selected.image} alt={finishName(selected.name, pt)} /></ExpandablePhoto>}
+          {selected.example && <ExpandablePhoto pt={pt} label={finishName(selected.name, pt)}><StudioImage src={selected.example} alt={pieceName(traySideTable, pt) + ' · ' + finishName(selected.name, pt)} /></ExpandablePhoto>}
           <div>
-            <p>{labels[selected.kind]}{selected.manufacturer || selected.supplier ? ` · ${selected.supplier || selected.manufacturer}` : ''}</p><h2>{finishName(selected.name)}</h2>
+            <p>{labels[selected.kind]}{selected.manufacturer || selected.supplier ? ` · ${selected.supplier || selected.manufacturer}` : ''}</p><h2>{finishName(selected.name, pt)}</h2>
             {selected.code && <p>{selected.range} · {selected.code}</p>}
             {selected.sample && ropeLabel(selected, pt) && <p>{ropeLabel(selected, pt)}</p>}
             {selected.example && <p><LocalizedLink className="tray-example" to={'/product/' + traySideTable.id + '?frame=' + selected.name}>
@@ -299,7 +299,7 @@ export default function FabricLibrary() {
               <summary>{pt ? 'Peças compatíveis' : 'Compatible pieces'} ({compatible.length})</summary>
               <ul>{compatible.map(({ id, name, ptName }) => <li key={id}><LocalizedLink to={`/product/${id}?fabric=${fabricCode(selected.name)}`}>{(pt && ptName) || name}</LocalizedLink></li>)}</ul>
             </details>}
-            <button className="material-select" type="button" onClick={() => { toggle(selected); setSelected(null) }}>{chosen(selected) ? removeLabel : addLabel} · {finishName(selected.name)}</button>
+            <button className="material-select" type="button" onClick={() => { toggle(selected); setSelected(null) }}>{chosen(selected) ? removeLabel : addLabel} · {finishName(selected.name, pt)}</button>
             <SampleRequest pt={pt} choices={{[selected.kind]: finishValue(selected)}} />
             <LocalizedLink className="cb cd" to={`/contact?enquiry=1&product=${encodeURIComponent(`${pt ? labels[selected.kind] : { rope: 'Rope', base: 'Base', fabric: 'Fabric', top: 'Ceramic top' }[selected.kind]} — ${selected.name}`)}`}>
               {pt ? 'Pedir informações sobre este acabamento' : 'Ask about this finish'}

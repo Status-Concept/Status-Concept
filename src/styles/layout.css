@@ -978,6 +978,8 @@
   font-weight: 400;
 }
 .rd-swatch-row { display: flex; flex-wrap: wrap; gap: 14px; margin: 22px 0 28px; }
+.rd-fabric-classes { margin: 22px 0 28px; font-size: 14px; color: var(--text-dark); }
+.rd-fabric-classes span { display: block; margin-bottom: 6px; font-size: 12px; color: var(--text-grey); }
 .rd-swatch {
   width: 48px;
   height: 48px;

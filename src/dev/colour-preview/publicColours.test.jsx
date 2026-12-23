@@ -62,7 +62,7 @@ it('carries independently selected fabric and frame finishes into enquiries with
   fireEvent.click(teak)
   expect(image.getAttribute('src')).toBe(fabricImage)
   expect(decodeURIComponent(screen.getByRole('link', { name: 'WhatsApp us' }).getAttribute('href'))).toContain('Fabric Nature Grey 10040 · Frame to confirm · Permateak')
-  expect(screen.getByText('Photo unchanged. Finish subject to confirmation.')).toBeTruthy()
+  expect(screen.getByText('Indicative colour. The photo keeps the original frame.')).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Original', exact: true }))
   expect(decodeURIComponent(screen.getByRole('link', { name: 'WhatsApp us' }).getAttribute('href'))).not.toContain('Nature Grey')
   expect(teak.getAttribute('aria-pressed')).toBe('true')

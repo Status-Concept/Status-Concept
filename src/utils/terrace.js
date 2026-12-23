@@ -1,3 +1,4 @@
+import { sizeText } from './sizeText'
 import { fabrics } from '../data/fabrics'
 import { routableProducts } from '../data/productCatalog'
 import { tableChoice } from '../data/tableFinishes'
@@ -101,14 +102,14 @@ export function selectionLine(item, pt, counted = true) {
   const code = fabricCode(item.fabric)
   return [
     (counted ? (item.quantity || 1) + ' × ' : '') + (item.name || item.id), item.reference,
-    item.configuration?.[pt ? 1 : 0], item.size,
-    item.sku && 'SKU ' + item.sku,
+    item.configuration?.[pt ? 1 : 0], sizeText(item.size, pt),
+    item.sku && (pt ? 'Ref. ' : 'SKU ') + item.sku,
     fabric && [pt ? 'Tecido' : 'Fabric', fabric, !fabric.endsWith(code) && code].filter(Boolean).join(' '),
     item.frame && (pt ? 'Estrutura a confirmar · ' : 'Frame to confirm · ') + finishName(item.frame, pt)
   ].filter(Boolean).join(' · ')
 }
 
 export function terraceMessage(items, pt) {
-  return [pt ? 'Olá STATVS, gostaria de receber uma proposta para o meu terraço.' : 'Hello STATVS, please send me a quotation for my terrace.',
+  return [pt ? 'Olá STATVS, gostaria de receber uma proposta para o meu terraço.' : 'Hello STATVS, please send me a proposal for my terrace.',
     ...items.map(item => selectionLine(inLanguage(item, pt), pt))].join('\n')
 }

@@ -60,7 +60,7 @@ export default function Terrace() {
       <h1 ref={title} tabIndex={-1} className="rd-title">{pt ? 'O meu terraço' : 'My Terrace'}</h1>
       <p className="sr-only" aria-live="polite">{news}</p>
       {!favorites.length ? <div className="terrace-empty">
-        <p>{pt ? 'Toque no coração para guardar peças e comparar tecidos. Pode pedir uma proposta para o conjunto.' : 'Select the heart on a piece to save it here. Compare fabrics and request one quotation for the whole terrace.'}</p>
+        <p>{pt ? 'Toque no coração para guardar peças e comparar tecidos. Pode pedir uma proposta para o conjunto.' : 'Select the heart on a piece to save it here. Compare fabrics and request one proposal for the whole terrace.'}</p>
         <LocalizedLink className="cb cg" to="/products">{pt ? 'Explorar mobiliário' : 'Explore furniture'} →</LocalizedLink>
       </div> : <div className="terrace-layout">
         <div ref={list}>
@@ -92,7 +92,7 @@ export default function Terrace() {
           </div>
         </div>
         <aside>
-          <h2>{pt ? 'Pedir proposta' : 'Request a quotation'}</h2>
+          <h2>{pt ? 'Pedir proposta' : 'Request a proposal'}</h2>
           <p>{pt ? 'A nossa equipa confirma as medidas, os acabamentos e a disponibilidade das peças.' : 'Our showroom team will check dimensions, finishes and availability for each piece.'}</p>
           <LocalizedLink className="cb cg" to="/contact?enquiry=1&terrace=1">{pt ? 'Rever pedido' : 'Review enquiry'} →</LocalizedLink>
           <a className="cb cd" href={whatsapp.href} target="_blank" rel="noopener noreferrer" onClick={whatsapp.complete ? undefined : copyList}>WhatsApp <span aria-hidden="true">↗</span></a>

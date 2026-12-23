@@ -30,7 +30,7 @@ export default function DraftCataloguePage() {
       <main className="draft-catalog-page" data-no-translate>
         <section className="draft-catalog-intro">
           <div className="draft-private-badge">LOCAL DEV · PRIVATE DRAFT</div>
-          <span className="rd-kicker fs">Status Concept catalogue preparation</span>
+          <span className="rd-kicker fs">STATVS catalogue preparation</span>
           <h1 className="ff">Private product catalogue</h1>
           <p className="fs">
             This preview is isolated from the public catalogue. Products only appear after explicit photo review,

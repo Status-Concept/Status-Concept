@@ -38,7 +38,7 @@ export default function ClientProfile() {
     <div className="account-panel">
       <span className="fs sl">Dados pessoais</span>
       <h2 className="ff">Perfil</h2>
-      <p className="fs account-copy">Mantem os teus dados atualizados para futuras propostas e contactos da equipa Statvs.</p>
+      <p className="fs account-copy">Mantem os teus dados atualizados para futuras propostas e contactos da equipa STATVS.</p>
 
       <form className="auth-form profile-form" onSubmit={handleSubmit} noValidate>
         <label className="form-field">

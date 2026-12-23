@@ -11,7 +11,7 @@ import { isRattanProduct } from "../data/productExclusions";
 describe("product catalogue helpers", () => {
   it("organises menu furniture by use and keeps materials as filters", () => {
     expect(PRODUCT_MENU.find(category => category.key === 'lounge').items.map(item => item.name)).toEqual(['Sofas', 'Corner & Modular Sofas', 'Lounge Armchairs', 'Poufs & Ottomans']);
-    expect(PRODUCT_MENU.find(category => category.key === 'dining').items.map(item => item.name)).toEqual(['Dining Chairs', 'Dining Tables', 'Bar Stools', 'Bar Tables', 'Dining Sets']);
+    expect(PRODUCT_MENU.find(category => category.key === 'dining').items.map(item => item.name)).toEqual(['Dining Chairs', 'Dining Tables', 'Bar Chairs', 'Bar Tables', 'Dining Sets']);
     expect(PRODUCT_MENU.find(category => category.key === 'tables').items.map(item => item.name)).toEqual(['Coffee Tables', 'Side Tables']);
   });
 
@@ -140,8 +140,8 @@ describe("product catalogue helpers", () => {
     ]);
     expect(kitchenProducts.every((product) => !Object.prototype.hasOwnProperty.call(product, "price"))).toBe(true);
     expect(kitchenProducts.some((product) => product.specs?.dimensions?.startsWith("TODO:"))).toBe(false);
-    expect(productBrandLabel(kitchenProducts[0])).toBe("Black Steel");
-    expect(productCollectionLabel(kitchenProducts.find((product) => product.collection === "carbon-line-teak"))).toBe("Carbon Teak");
+    expect(productBrandLabel(kitchenProducts[0])).toBe("Black Stainless Steel");
+    expect(productCollectionLabel(kitchenProducts.find((product) => product.collection === "carbon-line-teak"))).toBe("Teak Carbon Line");
   });
 
   it("provides a collection-specific lifestyle hero for every kitchen range", () => {

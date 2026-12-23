@@ -13,7 +13,7 @@ afterEach(() => { cleanup(); localStorage.clear() })
 // Products without a photograph always close the list, whatever the order.
 const withoutPhoto = new Set(routableProducts.filter(product => !productHasImage(product))
   .flatMap(product => [product.name, product.ptName]))
-const titles = () => [...document.querySelectorAll('h3 .rd-card-link')].map(link => link.textContent)
+const titles = () => [...document.querySelectorAll(':is(h2, h3) .rd-card-link')].map(link => link.textContent)
   .filter(title => !withoutPhoto.has(title))
 
 it.each([['en', 'Name (A–Z)'], ['pt', 'Nome (A–Z)']])('sorts the %s catalogue by the name on the card', async (lang, option) => {

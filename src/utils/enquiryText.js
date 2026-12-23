@@ -3,7 +3,7 @@
 export const INTERESTS = {
   'Outdoor Furniture': 'Mobiliário de exterior',
   'Shade Solutions': 'Soluções de sombra',
-  'Outdoor Kitchens': 'Cozinhas exteriores',
+  'Outdoor Kitchens': 'Cozinhas de exterior',
   'General Enquiry': 'Pedido geral',
 }
 

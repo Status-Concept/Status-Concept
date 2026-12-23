@@ -4,6 +4,7 @@ import { vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import App from './App'
 import { kitchenProducts } from './data/kitchenProducts'
+import { kitchenRangeName } from './utils/productLabels'
 
 // App renders <Routes> and brings its own providers, but expects an ambient
 // Router (main.jsx supplies BrowserRouter). Tests supply MemoryRouter instead.
@@ -129,9 +130,9 @@ describe('routing', () => {
     expect(within(ranges).getAllByRole('link')).toHaveLength(3)
     for (const photo of ranges.querySelectorAll('img')) expect(photo.srcset).toContain('480w')
     expect(screen.getAllByRole('article')).toHaveLength(kitchenProducts.length)
-    for (const name of ['Black Stainless Steel', 'Carbon Line Teak', 'Teak']) {
+    for (const name of ['Black Stainless Steel', 'Teak Carbon Line', 'Teak']) {
       fireEvent.click(within(ranges).getByText(name))
-      expect(screen.getAllByRole('article')).toHaveLength(kitchenProducts.filter(product => product.collectionName === name).length)
+      expect(screen.getAllByRole('article')).toHaveLength(kitchenProducts.filter(product => kitchenRangeName(product.collectionName) === name).length)
     }
     fireEvent.click(screen.getByRole('link', {name: /All ranges/}))
     expect(screen.getAllByRole('article')).toHaveLength(kitchenProducts.length)

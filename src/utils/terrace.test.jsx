@@ -13,7 +13,7 @@ it('keeps configuration, SKU, quantity, frame and fabric code together', () => {
     configuration: ['Centre module', 'Módulo central'] })
   expect(item.route).toBe('/product/test?part=centre&view=1&fabric=3756&frame=White&size=A1')
   const line = selectionLine({ ...item, quantity: 3 }, true)
-  for (const word of ['3 ×', 'Módulo central', '3756', 'SKU A1', 'Branco']) expect(line).toContain(word)
+  for (const word of ['3 ×', 'Módulo central', '3756', 'Ref. A1', 'Branco']) expect(line).toContain(word)
   expect(terraceMessage([item], false)).toContain('Centre module')
 })
 

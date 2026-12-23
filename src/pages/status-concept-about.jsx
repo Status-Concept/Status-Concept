@@ -10,7 +10,7 @@ const ABOUT_PAGE = () => {
   const pt = getLangFromPath(useLocation().pathname) === "pt";
 
   const timeline = [
-    { year: "2013", title: "The first outdoor vision", desc: "Statvs begins with a focused idea: bring high-quality outdoor furniture to the Algarve with proper guidance, materials and service." },
+    { year: "2013", title: "The first outdoor vision", desc: "STATVS begins with a focused idea: bring high-quality outdoor furniture to the Algarve with proper guidance, materials and service." },
     { year: "2016", title: "A stronger supplier network", desc: "Partnerships expand across premium European manufacturers, giving clients more choice in finishes, fabrics and modular systems." },
     { year: "2019", title: "Showroom experience", desc: "The showroom model becomes central, allowing clients to see scale, comfort and material quality before choosing their outdoor setting." },
     { year: "2022", title: "After care becomes essential", desc: "Seasonal valet and furniture care services are formalised to protect pieces from coastal sun, humidity and winter storage cycles." },
@@ -51,8 +51,8 @@ const ABOUT_PAGE = () => {
               <h2>{showroom.name}</h2>
               <address>{showroom.address}</address>
               <a href={`tel:${showroom.phone.replaceAll(" ", "")}`}>{showroom.phone}</a>
-              <LocalizedLink className="statvs-text-link" to={'/contact?showroom=' + showroom.key}>{pt ? "Planear visita" : "Plan a visit"} ↗</LocalizedLink>
-              <a href={showroom.maps} target="_blank" rel="noopener noreferrer">{pt ? "Obter direções" : "Get directions"}</a>
+              <LocalizedLink className="statvs-text-link" to={'/contact?showroom=' + showroom.key}>{pt ? "Visitar um showroom" : "Visit a showroom"} ↗</LocalizedLink>
+              <a href={showroom.maps} target="_blank" rel="noopener noreferrer">{pt ? "Como chegar" : "Get directions"}</a>
             </article>
           ))}
         </div>
@@ -72,7 +72,7 @@ const ABOUT_PAGE = () => {
           <p className="rd-lede fs">
             {pt ? "Na Quinta do Lago e em Almancil, ajudamos a escolher mobiliário, sombra e cozinhas para o exterior. Comece por uma planta ou uma fotografia do espaço." : "In Quinta do Lago and Almancil, we help you choose furniture, shade and kitchens for outdoor spaces. A floor plan or a photograph of your terrace is a good starting point."}
           </p>
-          <img src={whyStatusImg} alt="Statvs outdoor lounge furniture on an Algarve terrace" style={{ width: "100%", borderRadius: 2 }} />
+          <img src={whyStatusImg} alt={pt ? "Mobiliário lounge STATVS num terraço do Algarve" : "STATVS outdoor lounge furniture on an Algarve terrace"} style={{ width: "100%", borderRadius: 2 }} />
         </div>
       </section>
 
@@ -127,7 +127,7 @@ const ABOUT_PAGE = () => {
         </div>
       </section>
 
-      <section className="rd-partner-marquee" aria-label="Partners">
+      <section className="rd-partner-marquee" aria-label={pt ? "Marcas e materiais" : "Brands and materials"}>
         <div className="rd-partner-track">
           {partners.map((partner) => (
             <span key={partner} className="fs">{partner}</span>

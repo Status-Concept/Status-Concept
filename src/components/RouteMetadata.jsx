@@ -26,7 +26,7 @@ export default function RouteMetadata() {
 
     if (path === '/') pageTitle = lang === 'pt' ? 'Especialistas em mobiliário de exterior no Algarve' : 'Outdoor Furniture Specialists · Algarve'
     else if (path === '/products' && query) pageTitle = lang === 'pt' ? `Pesquisa: ${query}` : `Search: ${query}`
-    else if (category && params.get('browse') === 'collections') pageTitle = lang === 'pt' ? 'Conjuntos' : 'Collections'
+    else if (category && params.get('browse') === 'collections') pageTitle = lang === 'pt' ? 'Coleções' : 'Collections'
     else if (category) {
       // A collection page shares its category with others, so the collection names it.
       const collection = (params.get('collection') || '').trim().replace(/^florida-dining$/, 'florida').replace(/^berlin-modular$/, 'berlin')

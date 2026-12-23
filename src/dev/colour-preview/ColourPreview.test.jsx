@@ -58,7 +58,7 @@ it.each([
   ['oxford-modular-sofa', 'oxford-modular', 'Oxford Modular Sofa'],
   ['oxford', 'oxford-daybed', 'Oxford Daybed'],
   ['gibraltar', 'gibraltar', 'Gibraltar Double Sun Lounger'],
-  ['crete-lounger', 'crete', 'Crete Day Bed'],
+  ['crete-lounger', 'crete', 'Crete Daybed'],
 ])('makes the approved configuration %s publicly discoverable with a working picker', async (id, key, name) => {
   expect(demoProductIds.has(id)).toBe(false)
   expect(publishedCorrectionProducts.some(product => product.id === id)).toBe(false)

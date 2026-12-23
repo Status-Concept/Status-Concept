@@ -99,7 +99,7 @@ describe('search on the published catalogue', () => {
   })
 
   it('keeps an exact name of several words first', () => {
-    expect(searchProducts(publicSearchProducts, 'day bed')[0].name).toMatch(/day bed/i)
+    expect(searchProducts(publicSearchProducts, 'day bed')[0].name).toMatch(/daybed/i)
     expect(ids('sicily')[0]).toContain('sicily')
   })
 
@@ -109,7 +109,7 @@ describe('search on the published catalogue', () => {
     ['outdoor furniture', 60], ['mobiliário', 60], ['mobiliário de exterior', 60], ['refeições', 15],
     ['soluções de sombra', 5], ['Shade Solutions', 5], ['pergola', 5], ['toldo', 5],
     ['cadeiras altas', 2], ['mesas altas', 3], ['stool', 2], ['coffee table', 1], ['mesas de centro', 1], ['mesas de apoio', 2],
-    ['sunbed', 10], ['Sun Loungers & Day Beds', 14], ['Espreguiçadeiras e daybeds', 14], ['chaise longue', 1], ['mesa redonda', 2], ['round table', 2],
+    ['sunbed', 10], ['Sun Loungers & Day Beds', 14], ['Sun Loungers & Daybeds', 14], ['Espreguiçadeiras e daybeds', 14], ['Espreguiçadeiras e camas de exterior', 14], ['chaise longue', 1], ['mesa redonda', 2], ['round table', 2],
     ['tecido', 20], ['estofado', 20], ['cozinhas exteriores', 50], ['frigoríficos', 13], ['lava-loiças', 4], ['ABA09.0002', 1], ['PW1', 1],
   ])('finds products for "%s"', (query, least) => {
     expect(ids(query).length).toBeGreaterThanOrEqual(least)

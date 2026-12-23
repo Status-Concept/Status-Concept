@@ -11,6 +11,7 @@ import PhotoViewer from "../components/PhotoViewer";
 import NotFound from "./NotFound";
 import { whatsappUrl } from "../utils/whatsapp";
 import { productSrcSet } from "../utils/imageVariants";
+import { measureText, sizeText } from "../utils/sizeText";
 import { productThumbnail } from "../utils/productThumbnail";
 import { productCollectionLabel } from "../utils/productLabels";
 import { glatzProductDetails } from "../data/glatzProducts";
@@ -36,7 +37,7 @@ import { getColourTarget, getLocalColourProduct, productColourViews } from '../d
 import { getFabricView, getStudyView } from '../dev/colour-preview/variants';
 import { terraceScene } from '../data/terraceScenes';
 import { ptKitchenNames } from '../data/kitchenNamesPt';
-import { ptTaglines, ptSpecValue, sicilyPartNames } from '../data/productCopyPt';
+import { ptTaglines, ptSpecValue, ptSpecValues, sicilyPartNames } from '../data/productCopyPt';
 import { finishName } from '../data/finishNames';
 import { filterLabelsPt } from '../data/filterLabelsPt';
 import FabricImage from '../dev/colour-preview/FabricImage';
@@ -56,7 +57,7 @@ const displayDimension = (value) => /^(todo:|see source sheet)/i.test(String(val
   : value;
 
 // Field of the row, and the heading in English and Portuguese.
-const DIMENSION_COLUMNS = [["w", "W", "L"], ["d", "D", "P"], ["h", "H", "A"], ["sh", "Seat H", "A assento"]];
+const DIMENSION_COLUMNS = [["w", "W", "L"], ["d", "D", "P"], ["h", "H", "A"], ["sh", "Seat H", "Alt. assento"]];
 
 const isStandaloneDiningTable = (product, facets) => facets.category === "dining"
   && facets.productType.includes("table")
@@ -82,7 +83,7 @@ function FrameOptions({ pt, names, selected, onChange, photographed = false, stu
     <div className="finish-feedback">
       <span>{study ? (pt ? 'Estudo de cor feito a partir das fotografias. Confirme com uma amostra física.' : 'Colour study made from the photographs. Check it against a physical sample.')
         : photographed ? (pt ? 'Acabamento na fotografia' : 'Photographed finish')
-        : (pt ? 'Cor indicativa. A foto mantém a estrutura original.' : 'Photo unchanged. Finish subject to confirmation.')}</span>
+        : (pt ? 'Cor indicativa. A fotografia mantém a estrutura original.' : 'Indicative colour. The photo keeps the original frame.')}</span>
     </div>
   </div>;
 }
@@ -495,14 +496,16 @@ const PRODUCT_DETAIL = () => {
   }).slice(0, 6);
   const photographedFrames = product.photosByFrame && <FrameOptions pt={pt} names={Object.keys(product.photosByFrame)}
     selected={photographedFrame} photographed studies={product.studyFrames} onChange={name => switchFinish('frame', name)} />;
-  const dimensionText = (value) => { const text = displayDimension(value); return pt ? ptSpecValue(text) : text }
+  // A parasol lists the classes of its fabrics where other products list colours.
+  const fabricClasses = product.colors?.length && product.colors.every(({ name }) => /^Class \d$/.test(name)) && product.colors.map(({ name }) => name.slice(6)).reverse();
+  const dimensionText = (value) => { const text = displayDimension(value); return pt ? ptSpecValue(ptSpecValues[text] ? text : sizeText(text, true)) : sizeText(text) }
   const viewName = image => !product.settingImage ? ''
     : image === product.settingImage ? (pt ? 'Ambiente' : 'In setting')
-      : image === sceneImage ? (pt ? 'Ilustração' : 'Illustration') : (pt ? 'Estúdio' : 'Studio');
+      : image === sceneImage ? (pt ? 'Ilustração IA' : 'AI illustration') : (pt ? 'Estúdio' : 'Studio');
   // Always on the page: a screen reader only speaks a change in a region it already knows.
   const news = [
     photographedFabric && !previewColour && `${pt ? 'Tecido na fotografia' : 'Photographed fabric'}: ${photographedFabric.replace('Lead Chine', 'Lead Chiné')}`,
-    onScene && (pt ? 'Ilustração digital de ambiente' : 'Digital illustration of a setting'),
+    onScene && (pt ? 'Ilustração IA de ambiente' : 'AI illustration of a setting'),
     settingFailed && (pt ? 'A fotografia de ambiente está indisponível.' : 'The setting photo is unavailable.'),
     activeRelatedFilter && (visibleRelatedProducts.length === 1 ? (pt ? '1 recomendação' : '1 recommendation')
       : `${visibleRelatedProducts.length} ${pt ? 'recomendações' : 'recommendations'}`),
@@ -523,7 +526,7 @@ const PRODUCT_DETAIL = () => {
             <tbody data-no-translate>
               {dimensionRows.map((row) => (
                 <tr key={row.piece}>
-                  <th scope="row">{!pt ? row.piece : row.piece === product.name ? displayName : ptSpecValue(row.piece)}</th>
+                  <th scope="row">{pt && row.piece === product.name ? displayName : dimensionText(row.piece)}</th>
                   {dimensionColumns.map(([side]) => <td key={side}>{dimensionText(row[side])}</td>)}
                 </tr>
               ))}
@@ -539,8 +542,7 @@ const PRODUCT_DETAIL = () => {
         <div className="rd-spec-list fs">
           {(product.materials || []).map((material) => (
             <div key={material}>
-              <span data-no-translate>{pt ? ptSpecValue(material) : material}</span>
-              <strong>Included</strong>
+              <span data-no-translate>{pt ? ptSpecValue(material) : measureText(material)}</span>
             </div>
           ))}
         </div>
@@ -552,7 +554,7 @@ const PRODUCT_DETAIL = () => {
         {(product.specs || []).map((spec) => (
           <div key={spec.label}>
             <span>{spec.label}</span>
-            <strong data-no-translate>{pt ? ptSpecValue(spec.value) : spec.value}</strong>
+            <strong data-no-translate>{pt ? ptSpecValue(spec.value) : measureText(spec.value)}</strong>
           </div>
         ))}
       </div>
@@ -622,7 +624,8 @@ const PRODUCT_DETAIL = () => {
 
         <aside className="rd-product-panel">
           {product.tag && <span className={`tag ${product.tag === "New" ? "tag-new" : "tag-popular"}`}>{product.tag}</span>}
-          {!product.standalone && !pieces.length && <span className="rd-kicker fs" data-no-translate>{currentLang === "pt" ? `Linha ${product.collectionName || product.collection}` : `${product.collectionName || product.collection} Collection`}</span>}
+          {!product.standalone && !pieces.length && <span className="rd-kicker fs" data-no-translate>{product.category === 'shade' ? productCollectionLabel(product, pt)
+            : pt ? `${product.category === 'kitchen' ? 'Gama' : 'Coleção'} ${productCollectionLabel(product, true)}` : `${productCollectionLabel(product)} ${product.category === 'kitchen' ? 'Range' : 'Collection'}`}</span>}
           <h1 className="rd-title ff" data-no-translate style={{ color: "var(--text-dark)", fontSize: "clamp(32px, 4vw, 48px)", fontWeight: 400 }}>{displayName}</h1>
           {table && <TableFinishes choice={table} pt={pt} onChange={switchFinish} />}
           {pieces.length > 0 && <nav className="piece-picker" data-no-translate aria-label={pt ? 'Peças do conjunto' : 'Set components'}>
@@ -671,15 +674,17 @@ const PRODUCT_DETAIL = () => {
             ? <p className="rd-lede fs" data-no-translate>{ptTaglines[product.id]}</p>
             : <p className="rd-lede fs">{product.tagline}</p>)}
           {onScene && <p className="rd-lede fs" data-no-translate>{pt
-            ? 'Ilustração digital de ambiente, criada a partir da fotografia do produto. Confirme a peça e os acabamentos no showroom.'
-            : 'Digital illustration of a setting, made from the product photograph. Check the piece and finishes in the showroom.'}</p>}
+            ? 'Ilustração IA de ambiente, criada a partir da fotografia do produto. Confirme a peça e os acabamentos no showroom.'
+            : 'AI illustration of a setting, made from the product photograph. Check the piece and finishes in the showroom.'}</p>}
           {product.publishedCorrection && <p className="rd-lede fs">{currentLang === "pt"
-            ? "Imagem ilustrativa; confirme o modelo e os acabamentos com a nossa equipa."
-            : "Illustrative image; please confirm the model and finishes with our team."}</p>}
+            ? "Ilustração IA. Confirme o modelo e os acabamentos com a nossa equipa."
+            : "AI illustration. Please confirm the model and finishes with our team."}</p>}
 
           {hasColourPreview ? <Suspense fallback={null}>
             <ProductColourPicker photoFabric={photoFabric} sampleOnly={!studyView && Boolean(product.sampleOnly || previewTarget.sampleOnly)} otherView={Boolean(studyView) && !onStudyPhoto} model={previewTarget} selected={previewColour} pt={pt} inSetting={inSetting} onChange={chooseFabric} />
-          </Suspense> : Boolean(product.colors?.length) && <div className="rd-swatch-row" role="group" aria-label={pt ? "Cores e acabamentos" : product.colorLabel || "Colours"}>
+          </Suspense> : fabricClasses ? <p className="rd-fabric-classes fs" data-no-translate><span>{pt ? 'Classe do tecido' : 'Fabric class'}</span>
+            {fabricClasses.map(number => (pt ? 'Classe ' : 'Class ') + number).join(' · ')}</p>
+          : Boolean(product.colors?.length) && <div className="rd-swatch-row" role="group" aria-label={pt ? "Cores e acabamentos" : product.colorLabel || "Colours"}>
             {(product.colors || []).map((colour) => (
               <div key={colour.name} title={colour.name}>
                 <div className="rd-swatch" style={{ background: colour.hex }} />
@@ -695,8 +700,8 @@ const PRODUCT_DETAIL = () => {
           {previewError && <p role="alert">{currentLang === 'pt' ? 'Não foi possível carregar esta cor. Mostramos o original.' : 'This colour could not load. Showing the original.'}</p>}
 
           {product.sizeOptions && product.sizeOptions.length > 0 && (
-            <div style={{ marginBottom: 28 }}>
-              <span className="fs" style={{ display: "block", fontSize: 12, letterSpacing: 2, textTransform: "uppercase", color: "var(--sand-d)", marginBottom: 14 }}>Select Size</span>
+            <div data-no-translate style={{ marginBottom: 28 }}>
+              <span className="fs" style={{ display: "block", fontSize: 12, letterSpacing: 2, textTransform: "uppercase", color: "var(--sand-d)", marginBottom: 14 }}>{pt ? 'Escolher medida' : 'Select size'}</span>
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 {product.sizeOptions.map((opt) => (
                   <button key={opt.sku} type="button" className="fs" aria-pressed={selectedSize?.sku === opt.sku} data-size={opt.sku} onClick={() => chooseSize(opt.sku)} style={{
@@ -709,10 +714,10 @@ const PRODUCT_DETAIL = () => {
                   onMouseLeave={e => { if (selectedSize?.sku !== opt.sku) { e.currentTarget.style.borderColor = "var(--mid-grey)"; e.currentTarget.style.background = "transparent"; } }}
                   >
                     <div>
-                      <span style={{ fontSize: 14, fontWeight: 500, color: "var(--text-dark)", display: "block" }}>{opt.label}</span>
-                      <span style={{ fontSize: 12, color: "var(--text-grey)", marginTop: 2, display: "block" }}>{dimensionText(opt.dimensions)}</span>
+                      <span style={{ fontSize: 14, fontWeight: 500, color: "var(--text-dark)", display: "block" }}>{sizeText(opt.label, pt)}</span>
+                      {opt.dimensions !== opt.label && <span style={{ fontSize: 12, color: "var(--text-grey)", marginTop: 2, display: "block" }}>{dimensionText(opt.dimensions)}</span>}
                     </div>
-                    <span style={{ fontSize: 12, letterSpacing: 1.5, textTransform: "uppercase", color: "var(--text-grey)", whiteSpace: "nowrap" }}>SKU: {opt.sku}</span>
+                    <span style={{ fontSize: 12, letterSpacing: 1.5, textTransform: "uppercase", color: "var(--text-grey)", whiteSpace: "nowrap" }}>{pt ? 'Referência' : 'SKU'}: {opt.sku}</span>
                   </button>
                 ))}
               </div>
@@ -736,8 +741,8 @@ const PRODUCT_DETAIL = () => {
           </div>
           <div className="statvs-product-actions">
             <LocalizedLink className="cb cg" to={proposalPath}>Request a proposal</LocalizedLink>
-            <LocalizedLink className="cb cd" to="/about">{currentLang === "pt" ? "Visitar showroom" : "Visit a showroom"}</LocalizedLink>
-            <a className="cb cd" href={whatsappUrl((pt ? 'Olá STATVS, gostaria de receber uma proposta para: ' : 'Hello STATVS, please send me a quotation for: ') + enquiryName)} target="_blank" rel="noopener noreferrer">WhatsApp us</a>
+            <LocalizedLink className="cb cd" to="/about">{currentLang === "pt" ? "Visitar um showroom" : "Visit a showroom"}</LocalizedLink>
+            <a className="cb cd" href={whatsappUrl((pt ? 'Olá STATVS, gostaria de receber uma proposta para: ' : 'Hello STATVS, please send me a proposal for: ') + enquiryName)} target="_blank" rel="noopener noreferrer">WhatsApp us</a>
           </div>
           </>}
 
@@ -813,7 +818,7 @@ const PRODUCT_DETAIL = () => {
               <div className="rd-product-info">
                 <span className="sr-only">{pt ? "Ver " : "View "}</span><h3 className="ff" data-no-translate>{(pt && item.ptName) || item.name}</h3>
                 <div aria-hidden="true" className={`rd-product-meta fs ${item.category === "kitchen" ? "kitchen-product-meta" : ""}`}>
-                  <span data-no-translate>{productCollectionLabel(item)}</span>
+                  <span data-no-translate>{productCollectionLabel(item, pt)}</span>
                   <span aria-hidden="true">↗</span>
                 </div>
               </div>

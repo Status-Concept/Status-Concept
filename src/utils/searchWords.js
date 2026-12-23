@@ -30,5 +30,13 @@ export function searchWords(product) {
   ].filter(Boolean).join(' ')
 }
 
+// Names the menus used before, still typed by visitors who know the site.
+const EARLIER_NAMES = {
+  sunlounger: ['Sun Loungers & Day Beds', 'Espreguiçadeiras e daybeds'], kitchen: ['Cozinhas exteriores'], tables: ['Mesas de centro e apoio'],
+}
+
 // The names of its category on the menus, for whoever types one of them whole.
-export const categoryNames = product => CATEGORY_TITLES[getProductFacets(product).category] || []
+export const categoryNames = product => {
+  const { category } = getProductFacets(product)
+  return [...(CATEGORY_TITLES[category] || []), ...(EARLIER_NAMES[category] || [])]
+}

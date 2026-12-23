@@ -16,13 +16,13 @@ const overrides = new Map([
   // Types read from the photographs, for products whose name does not say what they are.
   ['snooze-emu', { name: 'Snooze Deck Chair', ...describe(snooze), ...type('sun-lounger'), ...pt('Cadeira de repouso Snooze') }],
   ['bora-bora-slim', { name: 'Bora Bora Slim Bar Table & Chairs', category: 'dining', categoryLabel: 'Dining', ...type('dining-set'), ...pt('Mesa alta e cadeiras Bora Bora Slim') }],
-  ['bella-reclining-dining-set', { ...type('dining-set'), ...pt('Conjunto de refeição reclinável Bella') }],
-  ['bern', { name: 'Bern Dining Set', ...type('dining-set'), ...pt('Conjunto de refeição Bern') }],
-  ['laguna-dining-set', { ...type('dining-set'), ...pt('Conjunto de refeição Laguna') }],
-  ['orland-dining-set', { ...type('dining-set'), ...pt('Conjunto de refeição Orland') }],
+  ['bella-reclining-dining-set', { ...type('dining-set'), ...pt('Conjunto de jantar reclinável Bella') }],
+  ['bern', { name: 'Bern Dining Set', ...type('dining-set'), ...pt('Conjunto de jantar Bern') }],
+  ['laguna-dining-set', { ...type('dining-set'), ...pt('Conjunto de jantar Laguna') }],
+  ['orland-dining-set', { ...type('dining-set'), ...pt('Conjunto de jantar Orland') }],
   // Two sets with the same name: the table tells them apart.
-  ['zanzibar-2', { name: 'Zanzibar Dining Set · Teak Table', ...type('dining-set'), ...pt('Conjunto de refeição Zanzibar · Mesa em teca') }],
-  ['zanzibar-dinning', { name: 'Zanzibar Dining Set · Dark Table', ...type('dining-set'), ...pt('Conjunto de refeição Zanzibar · Mesa escura') }],
+  ['zanzibar-2', { name: 'Zanzibar Dining Set · Teak Table', ...type('dining-set'), ...pt('Conjunto de jantar Zanzibar · Mesa em teca') }],
+  ['zanzibar-dinning', { name: 'Zanzibar Dining Set · Dark Table', ...type('dining-set'), ...pt('Conjunto de jantar Zanzibar · Mesa escura') }],
   ['oxford-2', { ...type('sofa', 'armchair'), ...madeOf('upholstered') }],
   // Sets that include armchairs, a pouf or a footstool.
   ['luanda-2', type('sofa', 'modular', 'armchair')],
@@ -70,7 +70,7 @@ const overrides = new Map([
   ['bali-lounge-2', { ...type('armchair', 'pouf'), ...madeOf('upholstered'), ...pt('Poltrona lounge e repousa-pés Bali') }],
   ['berlin-modular-sofa', { ...type('sofa', 'modular', 'armchair'), ...madeOf('upholstered'), ...pt('Sofá modular Berlin') }],
   ['corsica', pt('Espreguiçadeira Corsica')],
-  ['crete-lounger', pt('Cama de exterior Crete')],
+  ['crete-lounger', { name: 'Crete Daybed', ...pt('Cama de exterior Crete') }],
   // The lighter photograph shows Lead Chiné: a light body with a grey stripe. Slots 3 to 5 are colour samples.
   ['crete-sun-lounger', {
     ...pt('Espreguiçadeira Crete'),

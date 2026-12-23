@@ -92,7 +92,7 @@ const CONTENT = {
     },
     pt: {
       kicker: "Legal",
-      title: "Política de Privacidade",
+      title: "Política de privacidade",
       updated: "Última atualização: 22 de dezembro de 2026",
       intro: "Esta política explica que dados pessoais recebemos quando usa este site ou nos contacta, porque os usamos e o que nos pode pedir em relação a eles.",
       sections: [
@@ -104,7 +104,7 @@ const CONTENT = {
           `Quando nos contacta: o seu nome, o email, o telefone se o indicar, a área de interesse e a mensagem. ${form.pt}`,
           "É livre de escolher o que nos diz. Precisamos do seu nome e de uma forma de responder; sem eles não conseguimos dar resposta ao seu pedido.",
           "Quando abre uma página: as empresas que disponibilizam este site recebem os dados técnicos de cada visita, como o endereço IP e o navegador.",
-          <>Os produtos que guarda e as suas escolhas de materiais ficam no seu navegador. Só nos chegam se os incluir num pedido. Consulte a <LocalizedLink to="/cookies">Política de Cookies</LocalizedLink>.</>,
+          <>Os produtos que guarda e as suas escolhas de materiais ficam no seu navegador. Só nos chegam se os incluir num pedido. Consulte a <LocalizedLink to="/cookies">Política de cookies</LocalizedLink>.</>,
           "Não recebemos pagamentos nem recolhemos dados de pagamento neste site.",
         ]],
         ["Porque os usamos", [
@@ -147,7 +147,7 @@ const CONTENT = {
     },
     pt: {
       kicker: "Legal",
-      title: "Política de Cookies",
+      title: "Política de cookies",
       intro: "Este site guarda no seu navegador apenas o necessário para funcionar, descrito abaixo.",
       sections: [
         ["Armazenamento essencial", "cookie_consent (memoriza que leu o aviso); status_concept_favorites e status_concept_favorite_details (os produtos que guardou e os seus detalhes); statvs-material-plan-v1 (as suas escolhas na página por medida). Só enquanto o separador está aberto: statvs-development-access (o ecrã de acesso temporário) e statvs-chunk-reload (a hora do último recarregamento automático depois de uma atualização do site)."],

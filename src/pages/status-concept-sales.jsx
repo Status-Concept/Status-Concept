@@ -12,9 +12,9 @@ const categories = [...new Set(sourceOffers.map(offer => offer.category))]
 const labels = {
   'LOUNGE LIVING': ['Lounge', 'Lounge'],
   'REST & RELAXATION': ['Sun loungers & relaxation', 'Espreguiçadeiras e descanso'],
-  'OUTDOOR DINING': ['Dining sets', 'Conjuntos de refeição'],
+  'OUTDOOR DINING': ['Dining sets', 'Conjuntos de jantar'],
   'OUTDOOR TABLES': ['Tables', 'Mesas'],
-  'DINING CHAIRS': ['Dining chairs', 'Cadeiras de refeição'],
+  'DINING CHAIRS': ['Dining chairs', 'Cadeiras de jantar'],
   'SHADE COLLECTION': ['Parasols', 'Chapéus de sol'],
   'OUTDOOR ACCESSORIES': ['Accessories', 'Acessórios'],
 }

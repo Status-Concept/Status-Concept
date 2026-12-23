@@ -22,12 +22,12 @@ it('has Portuguese copy for every published kitchen and parasol product', () => 
 })
 
 it('writes kitchen measurements with the Portuguese letters and the same numbers', () => {
-  expect(ptSpecValue('119cm (H) x 110cm (W) x 73.5cm (D)')).toBe('119cm (A) x 110cm (L) x 73.5cm (P)')
-  expect(ptSpecValue('81cm (L) x 53.3cm (H) x 63cm (D)')).toBe('81cm (L) x 53.3cm (A) x 63cm (P)')
+  expect(ptSpecValue('119cm (H) x 110cm (W) x 73.5cm (D)')).toBe('119 cm (A) × 110 cm (L) × 73,5 cm (P)')
+  expect(ptSpecValue('81cm (L) x 53.3cm (H) x 63cm (D)')).toBe('81 cm (L) × 53,3 cm (A) × 63 cm (P)')
   for (const [id, product] of Object.entries(kitchenDetails)) {
     for (const value of [...product.specs.map(spec => spec.value), ...product.dims.map(row => row.note)].filter(Boolean)) {
       expect(ptSpecValue(value), id).not.toMatch(/\((W|H|D)\b|\b(per|when|burner)\b/)
-      if (/\([WLHD]\b/.test(value)) expect(ptSpecValue(value).match(/\d+(\.\d+)?/g), id).toEqual(value.match(/\d+(\.\d+)?/g))
+      if (/\([WLHD]\b/.test(value)) expect(ptSpecValue(value).replace(/(\d),(\d)/g, '$1.$2').match(/\d+(\.\d+)?/g), id).toEqual(value.match(/\d+(\.\d+)?/g))
     }
   }
 })

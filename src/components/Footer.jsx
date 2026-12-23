@@ -1,4 +1,6 @@
+import { useLocation } from 'react-router-dom'
 import LocalizedLink from './LocalizedLink'
+import { getLangFromPath } from '../utils/language'
 import SocialLinks from './SocialIcons'
 import { CONTACT } from '../data/showrooms'
 import BrandLogo from './BrandLogo'
@@ -7,9 +9,9 @@ const ROUTES = {
   "Lounge": "/products?cat=lounge",
   "Dining": "/products?cat=dining",
   "Sun Loungers": "/products?cat=sunlounger",
-  "Day Beds": "/products?cat=sunlounger&type=bed",
+  "Daybeds": "/products?cat=sunlounger&type=bed",
   "Coffee & Side Tables": "/products?cat=tables",
-  "Bar Stools": "/products?cat=dining&type=bar",
+  "Bar Chairs": "/products?cat=dining&type=bar",
   "Glatz Parasols": "/glatz-parasols",
   "Bioclimatic Pergolas": "/products?cat=shade",
   "Outdoor Kitchens": "/products?cat=kitchen",
@@ -27,12 +29,13 @@ const ROUTES = {
 const isExternal = (href) => href?.startsWith("tel:") || href?.startsWith("mailto:")
 
 export default function Footer() {
+  const pt = getLangFromPath(useLocation().pathname) === 'pt'
   return (
     <footer className="statvs-footer">
       <div className="footer-grid statvs-footer-grid">
         <div>
           <div style={{marginBottom:20}}>
-            <LocalizedLink to="/" aria-label="STATVS home" className="brand-logo-link brand-logo-link--footer">
+            <LocalizedLink to="/" aria-label={pt ? "STATVS, página inicial" : "STATVS home"} className="brand-logo-link brand-logo-link--footer">
               <BrandLogo variant="footer" className="brand-logo--footer" alt="" loading="lazy" />
             </LocalizedLink>
           </div>
@@ -42,7 +45,7 @@ export default function Footer() {
           </div>
         </div>
         {[
-          {t:"Products",ls:["Lounge","Dining","Sun Loungers","Day Beds","Coffee & Side Tables","Bar Stools"]},
+          {t:"Products",ls:["Lounge","Dining","Sun Loungers","Daybeds","Coffee & Side Tables","Bar Chairs"]},
           {t:"Solutions",ls:["Glatz Parasols","Bioclimatic Pergolas","Outdoor Kitchens","Materials","My Terrace","Projects","After Care"]},
           {t:"Contact",ls:["Showroom Quinta do Lago","Showroom Almancil",CONTACT.phone,CONTACT.email,"Why Us"]},
         ].map(c => (
@@ -63,7 +66,7 @@ export default function Footer() {
         ))}
       </div>
       <div className="fs" style={{display:"flex",justifyContent:"space-between",alignItems:"center",maxWidth:"var(--max-width)",margin:"0 auto",paddingTop:24,fontSize:12,color:"rgba(255,255,255,.62)",letterSpacing:1,flexWrap:"wrap",gap:12}}>
-        <span>© 2026 Statvs. All rights reserved.</span>
+        <span>© 2026 STATVS. All rights reserved.</span>
         <div style={{display:"flex",gap:24}}>
           <LocalizedLink to="/privacy" style={{color:"inherit",textDecoration:"none"}}>Privacy Policy</LocalizedLink>
           <LocalizedLink to="/cookies" style={{color:"inherit",textDecoration:"none"}}>Cookie Policy</LocalizedLink>

@@ -12,8 +12,8 @@ it('writes the enquiry in the language of the page', () => {
     body: 'Name: Test Visitor\nEmail: visitor@example.com\nPhone: —\nInterest: Outdoor Kitchens\n\nTwo modules.\nWith a ceramic top.',
   })
   expect(enquiryText(enquiry, true)).toEqual({
-    subject: 'Pedido através do site — Test Visitor · Cozinhas exteriores',
-    body: 'Nome: Test Visitor\nEmail: visitor@example.com\nTelefone: —\nInteresse: Cozinhas exteriores\n\nTwo modules.\nWith a ceramic top.',
+    subject: 'Pedido através do site — Test Visitor · Cozinhas de exterior',
+    body: 'Nome: Test Visitor\nEmail: visitor@example.com\nTelefone: —\nInteresse: Cozinhas de exterior\n\nTwo modules.\nWith a ceramic top.',
   })
 })
 
@@ -25,7 +25,7 @@ it('names the product, or nothing in particular, without an interest', () => {
 it('says what the enquiry is about when the message does not', () => {
   const about = (message, pt) => enquiryText({ ...enquiry, product: 'Teak module', message }, pt).body
   expect(about('How deep is it?', false)).toContain('Interest: Outdoor Kitchens\nAbout: Teak module\n\nHow deep is it?')
-  expect(about('Que profundidade tem?', true)).toContain('Interesse: Cozinhas exteriores\nSobre: Teak module\n\nQue')
+  expect(about('Que profundidade tem?', true)).toContain('Interesse: Cozinhas de exterior\nSobre: Teak module\n\nQue')
   expect(about("I'd like a proposal for the Teak module.", false)).not.toContain('About:')
 })
 
