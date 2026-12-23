@@ -304,7 +304,7 @@ const PRODUCT_DETAIL = () => {
   // A fabric study is made from one exact photograph, usually the approved white cover,
   // so that photograph stays in the gallery while a study fabric is selected.
   // A table alone has no fabric to choose: its study would swap the table for the whole set.
-  const studyView = productColourViews[id] || piece?.part === 'table' ? null : getStudyView(id, requestedFabric);
+  const studyView = productColourViews[id] || piece?.part === 'table' ? null : getStudyView(id, requestedFabric, photographedFrame);
   const usesDefaultPhotos = !selectedPart && !table && requestedView === null
     && !requestedFinish && !requestedFrame && (!requestedFabric || Boolean(studyView));
   const approvedMain = usesDefaultPhotos ? approvedWhitePhoto(id) || (requestedSize ? undefined : parasolPhoto(id)) : undefined;
@@ -316,7 +316,9 @@ const PRODUCT_DETAIL = () => {
     : [approvedMain, ...currentGallery, approvedExtra];
   // A labelled digital terrace illustration closes the standard gallery. It shows the
   // catalogue fabric, so it is left out while another fabric's own photographs are open.
-  const sceneImage = !selectedPart && !table && !requestedFinish && !requestedFrame && !separateFabricPhotos ? terraceScene(id) : undefined;
+  // It shows the frame the page opens with too, so it is also left out beside another finish.
+  const sceneFrame = !requestedFrame || (product.photosByFrame && photographedFrame === product.photographedFrame);
+  const sceneImage = !selectedPart && !table && !requestedFinish && sceneFrame && !separateFabricPhotos ? terraceScene(id) : undefined;
   const originals = [...new Set([...galleryOrder, sceneImage].filter(Boolean))];
   const studioPosition = index => Math.max(0, currentGallery.indexOf(originals[index]));
   const safeActiveImg = activeImg < originals.length ? activeImg : 0;
@@ -468,6 +470,8 @@ const PRODUCT_DETAIL = () => {
     if (activeRelatedFilter.startsWith("material:")) return facets.materialFamilies.includes(activeRelatedFilter.slice(9));
     return true;
   }).slice(0, 6);
+  const photographedFrames = product.photosByFrame && <FrameOptions pt={pt} names={Object.keys(product.photosByFrame)}
+    selected={photographedFrame} photographed studies={product.studyFrames} onChange={name => switchFinish('frame', name)} />;
   const dimensionText = (value) => { const text = displayDimension(value); return pt ? ptSpecValue(text) : text }
   const renderTab = () => {
     if (effectiveActiveTab === "dimensions") {
@@ -600,8 +604,7 @@ const PRODUCT_DETAIL = () => {
                 {pt ? 'Ver fotos do acabamento escolhido' : 'View photos of the selected finish'}
               </button>
             </div>}
-            {product.photosByFrame && <FrameOptions pt={pt} names={Object.keys(product.photosByFrame)}
-              selected={photographedFrame} photographed studies={product.studyFrames} onChange={name => switchFinish('frame', name)} />}
+            {photographedFrames}
             {product.photosByFabric && <div className="photographed-options">
               <div className="finish-heading"><strong>{pt ? 'Tecido' : 'Fabric'}</strong></div>
               <div className="fabric-choices" role="group" aria-label={pt ? 'Tecidos fotografados' : 'Photographed fabrics'}>
@@ -649,6 +652,7 @@ const PRODUCT_DETAIL = () => {
           {productColourViews[id] && !hasColourPreview && <p className="colour-studio-note">{currentLang === 'pt' ? 'Esta vista ainda não tem pré-visualização de cor. Selecione uma vista preparada na galeria.' : 'Colour preview is not prepared for this view yet. Select a prepared gallery view.'}</p>}
           {productColourViews[id] && <FrameOptions pt={pt} names={finishLibrary.base.filter(item => !item.study).map(item => item.name)}
             selected={frameFinish} onChange={name => updatePreference('frame', name)} />}
+          {!product.copy && photographedFrames}
           {settingFailed && <p role="status" data-no-translate>{pt ? 'A fotografia de ambiente está indisponível.' : 'The setting photo is unavailable.'}</p>}
           {previewError && <p role="alert">{currentLang === 'pt' ? 'Não foi possível carregar esta cor. Mostramos o original.' : 'This colour could not load. Showing the original.'}</p>}
 
@@ -677,7 +681,7 @@ const PRODUCT_DETAIL = () => {
             </div>
           )}
 
-          {!piece && !product.fixedFinishes && ['lounge', 'sunlounger', 'tables', 'dining'].includes(product.category) && <LocalizedLink data-no-translate className="bespoke-entry" to={'/fabric-library?piece=' + encodeURIComponent(id) + (selection.fabric ? '&sample=' + encodeURIComponent(selection.fabric) : '') + (table ? '&top=' + table.top.code + (table.size ? '&size=' + encodeURIComponent(table.size.sku) : '') + '&material=base' : '') + (selection.frame ? '&frame=' + encodeURIComponent(selection.frame) : '') + (finish ? '&finish=' + finish.key + '&material=' + (product.sampleMaterial || 'rope') : '')}>
+          {!piece && !product.fixedFinishes && ['lounge', 'sunlounger', 'tables', 'dining'].includes(product.category) && <LocalizedLink data-no-translate className="bespoke-entry" to={'/fabric-library?piece=' + encodeURIComponent(id) + (selection.fabric ? '&sample=' + encodeURIComponent(selection.fabric) : '') + (table ? '&top=' + table.top.code + (table.size ? '&size=' + encodeURIComponent(table.size.sku) : '') + '&material=base' : '') + (selection.frame && (table || finishLibrary.base.some(item => item.name === selection.frame)) ? '&frame=' + encodeURIComponent(selection.frame) : '') + (finish ? '&finish=' + finish.key + '&material=' + (product.sampleMaterial || 'rope') : '')}>
             {pt ? 'Explorar acabamentos por medida' : 'Explore bespoke finishes'} ↗
           </LocalizedLink>}
           <div className="terrace-save" data-no-translate>

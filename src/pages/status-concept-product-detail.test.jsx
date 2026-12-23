@@ -123,6 +123,52 @@ it('shows Duna on white by default and offers the supplied lifestyle video separ
   expect(video.controls && !video.autoplay).toBe(true)
 })
 
+it('shows the Duna set with brown or beige aluminium and keeps the chosen fabric', async () => {
+  const photo = '/product-images/catalogue-white/duna.webp'
+  const beige = '/product-images/studio/study-duna-beige.webp'
+  const gallery = () => Array.from(document.querySelectorAll('.rd-mobile-gallery-track img'), image => image.getAttribute('src'))
+  const press = name => fireEvent.click(screen.getByRole('button', { name, exact: true }))
+  const pressed = () => within(screen.getByRole('group', { name: 'Aluminium finish' })).getAllByRole('button')
+    .map(button => button.textContent + (button.getAttribute('aria-pressed') === 'true' ? ' *' : ''))
+  const whatsapp = () => decodeURIComponent(screen.getByRole('link', { name: 'WhatsApp us' }).getAttribute('href'))
+  const library = () => screen.getByRole('link', { name: /Explore bespoke finishes/ }).getAttribute('href')
+  renderProduct('duna')
+  await screen.findByRole('button', { name: 'Sooty', exact: true }, { timeout: 5000 })
+  expect(pressed()).toEqual(['Brown *', 'Beige'])
+  expect(screen.getByText('Photographed finish')).toBeTruthy()
+  expect(gallery()).toEqual([photo, terraceScene('duna')])
+  // The library has no sample of the brown frame.
+  expect(library()).not.toContain('frame=')
+
+  press('Beige')
+  expect(pressed()).toEqual(['Brown', 'Beige *'])
+  // The terrace illustration shows brown frames, so it stays with them.
+  expect(gallery()).toEqual([beige])
+  expect(screen.getByText('Colour study made from the photographs. Check it against a physical sample.')).toBeTruthy()
+  expect(whatsapp()).toContain('Frame to confirm · Beige')
+  expect(library()).toContain('frame=Beige')
+
+  press('Sooty')
+  expect(gallery()).toEqual(['/product-images/studio/study-duna-beige-sooty-v5.webp'])
+  expect(whatsapp()).toContain('Fabric Sooty 3758 · Frame to confirm · Beige')
+  press('Brown')
+  expect(gallery()).toEqual(['/product-images/studio/study-duna-sooty-v5.webp', terraceScene('duna')])
+  expect(whatsapp()).toContain('Fabric Sooty 3758 · Frame to confirm · Brown')
+  press('Beige')
+  press('Original')
+  expect(gallery()).toEqual([beige])
+  press('Brown')
+  expect(gallery()).toEqual([photo, terraceScene('duna')])
+}, 15000)
+
+it('names the Duna frames in Portuguese', () => {
+  renderProduct('duna?frame=Beige', 'pt')
+  const frames = within(screen.getByRole('group', { name: 'Acabamento de alumínio' }))
+  expect(frames.getAllByRole('button').map(button => button.textContent)).toEqual(['Castanho', 'Bege'])
+  expect(frames.getByRole('button', { name: 'Bege' }).getAttribute('aria-pressed')).toBe('true')
+  expect(screen.getByText('Estudo de cor feito a partir das fotografias. Confirme com uma amostra física.')).toBeTruthy()
+})
+
 it.each(['glatz-sombrano-s-plus','glatz-alu-smart','glatz-alu-twist','glatz-castello-pro','glatz-palazzo-noblesse'])('keeps the approved model cover and its original Glatz scenes for %s', (id) => {
   renderProduct(id)
   const gallery = screen.getByRole('region', {name:'Product gallery'})

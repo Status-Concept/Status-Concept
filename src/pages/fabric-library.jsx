@@ -273,7 +273,7 @@ export default function FabricLibrary() {
               {pt ? 'Ver a mesa de apoio Tray' : 'View the Tray Side Table'} <span aria-hidden="true">↗</span>
             </LocalizedLink></p>}
             {selected.availableOn && <p>{selected.study
-              ? (pt ? 'Mostrado na mesa de apoio Tray. O showroom confirma a disponibilidade noutros modelos.' : 'Shown on the Tray side table. The showroom confirms it for other models.')
+              ? (pt ? 'Mostrado na mesa de apoio Tray e no conjunto Duna. O showroom confirma a disponibilidade noutros modelos.' : 'Shown on the Tray side table and the Duna set. The showroom confirms it for other models.')
               : (pt ? 'Disponível em todos os modelos Divano.' : 'Available on all Divano models.')}</p>}
             {selected.grade && <p>{pt ? 'Nível do fornecedor' : 'Supplier grade'} {selected.grade}</p>}
             {selected.example && <p>{selected.study

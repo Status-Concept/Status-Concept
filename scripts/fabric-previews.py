@@ -3,7 +3,8 @@
 docs/photography/fabric-masks holds one mask per view, drawn on the photograph the view starts
 from (white = fabric), and views.json with that photograph, the fabrics and the settings of each
 view. <view>-parts.png numbers cushions that are brought to the fabric's tone separately, where
-the photograph shows them in different colours or in different light.
+the photograph shows them in different colours or in different light. A view of the same photograph
+with its frame in another finish names the mask it shares.
 
 The outline is settled on the photograph itself: every soft edge pixel is split into its share of
 the old fabric and its share of whatever lies next to it, and only the fabric share takes the new
@@ -238,10 +239,11 @@ def make(job):
     options = dict(view.get('settings', {}))
     calm = options.pop('neutral', False)
     img, alpha = load(os.path.join(PICTURES, view['photograph']))
-    m = np.asarray(Image.open(os.path.join(MASKS, key + '.png')).convert('L')) > 127
+    mask = view.get('mask', key)
+    m = np.asarray(Image.open(os.path.join(MASKS, mask + '.png')).convert('L')) > 127
     if m.shape != img.shape[:2]:
         return f'{key}: the mask is {m.shape[1]}x{m.shape[0]}, the photograph {img.shape[1]}x{img.shape[0]}'
-    numbered = os.path.join(MASKS, key + '-parts.png')
+    numbered = os.path.join(MASKS, mask + '-parts.png')
     parts = np.asarray(Image.open(numbered).convert('L')).astype(int) * m if os.path.exists(numbered) else None
     report = []
     for fabric, new in recolour(img, m, view['fabrics'], parts, **options).items():

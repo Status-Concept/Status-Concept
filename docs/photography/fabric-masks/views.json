@@ -1565,6 +1565,7 @@
   ]}},
   "study-dijon": {"photograph": "catalogue-white/L11-v2.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"inner": 1, "outer": 1, "sigma": 1.5, "along": 2, "need": [150, 280], "push": 0.1}}},
   "study-duna": {"photograph": "catalogue-white/duna.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"inner": 1, "outer": 1, "sigma": 1.5, "along": 2, "need": [150, 280], "push": 0.1}}},
+  "study-duna-beige": {"photograph": "studio/study-duna-beige.webp", "mask": "study-duna", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"inner": 1, "outer": 1, "sigma": 1.5, "along": 2, "need": [150, 280], "push": 0.1}}},
   "study-dunbar-lounge": {"photograph": "catalogue-white/L12-v2.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"inner": 1, "outer": 1, "sigma": 1.5, "along": 2, "need": [150, 280], "push": 0.1}}},
   "study-laguna-dining-set": {"photograph": "catalogue-white/D07.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"along": 1.0, "outer": 1, "sigma": 0.55, "inner": 2, "need": [30, 65]}}},
   "study-lisbon-dining-table-lisbon-armchair": {"photograph": "catalogue-white/D10-v2.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"along": 1.0, "outer": 1, "sigma": 1.2, "inner": 2, "need": [45, 110]}}},
