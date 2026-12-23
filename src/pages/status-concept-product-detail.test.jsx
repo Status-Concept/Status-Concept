@@ -71,42 +71,52 @@ it.each(loungeSets)('opens %s with its own cover, gallery, copy and proposal', (
   expect(new URL(link.href).searchParams.get('product')).toContain(name)
 })
 
-it.each([
-  ['bella-reclining-sofa-set', 'L05-v2', '-v2'],
-  ['bella-reclining-sofa-set-dining-set', 'L06', ''],
-])('offers %s only with dark or beige cushions and a dark or beige top', (id, cover, revision) => {
+it('offers the Bella reclining sofa set only with dark or beige cushions and a dark or beige top', () => {
+  const id = 'bella-reclining-sofa-set'
   renderProduct(id)
   const main = () => document.querySelector('.rd-desktop-main-image img').getAttribute('src')
-  expect(main()).toBe('/product-images/catalogue-white/' + cover + '.webp')
+  expect(main()).toBe('/product-images/catalogue-white/L05-v2.webp')
   const cushion = screen.getByLabelText('Cushion'), top = screen.getByLabelText('Table top')
   for (const select of [cushion, top]) expect(Array.from(select.options, o => o.value)).toEqual(['Dark', 'Beige'])
   expect(screen.queryByRole('group', { name: 'Fabric' })).toBeNull()
   expect(document.querySelector('.bespoke-entry')).toBeNull()
   fireEvent.change(top, { target: { value: 'Beige' } })
-  expect(main()).toBe('/product-images/studio/' + id + '-dark-beige' + revision + '.webp')
+  expect(main()).toBe('/product-images/studio/' + id + '-dark-beige-v2.webp')
   fireEvent.change(screen.getByLabelText('Cushion'), { target: { value: 'Beige' } })
-  expect(main()).toBe('/product-images/studio/' + id + '-beige-beige' + revision + '.webp')
+  expect(main()).toBe('/product-images/studio/' + id + '-beige-beige-v2.webp')
   expect(screen.getByRole('status').textContent).toBe('Beige cushions with a beige ceramic top · digital preview')
   fireEvent.change(screen.getByLabelText('Table top'), { target: { value: 'Dark' } })
-  expect(main()).toBe('/product-images/studio/' + id + '-beige-dark' + revision + '.webp')
+  expect(main()).toBe('/product-images/studio/' + id + '-beige-dark-v2.webp')
 })
 
-it('offers the Bella dining set only with beige or dark cushions and a beige or dark top', () => {
-  const id = 'local-product-951bb7c63b93'
+it.each([
+  ['Bella dining set', 'local-product-951bb7c63b93', '/product-images/catalogue-photos/bella-dining-1.webp', ''],
+  ['Bella two-seater set', 'bella-reclining-sofa-set-dining-set', '/product-images/catalogue-white/L06-v2.webp', '-v2'],
+])('offers the %s only with beige or dark cushions and a beige or dark top', (_name, id, cover, revision) => {
   renderProduct(id)
   const main = () => document.querySelector('.rd-desktop-main-image img').getAttribute('src')
-  expect(main()).toBe('/product-images/catalogue-photos/bella-dining-1.webp')
+  expect(main()).toBe(cover)
   for (const name of ['Cushion', 'Table top']) expect(Array.from(screen.getByLabelText(name).options, o => o.value)).toEqual(['Beige', 'Dark'])
   expect(screen.queryByRole('group', { name: 'Fabric' })).toBeNull()
   expect(document.querySelector('.bespoke-entry')).toBeNull()
   expect(screen.getByRole('status').textContent).toBe('Beige cushions with a beige ceramic top')
   fireEvent.change(screen.getByLabelText('Table top'), { target: { value: 'Dark' } })
-  expect(main()).toBe('/product-images/studio/' + id + '-beige-dark.webp')
+  expect(main()).toBe('/product-images/studio/' + id + '-beige-dark' + revision + '.webp')
   fireEvent.change(screen.getByLabelText('Cushion'), { target: { value: 'Dark' } })
-  expect(main()).toBe('/product-images/studio/' + id + '-dark-dark.webp')
+  expect(main()).toBe('/product-images/studio/' + id + '-dark-dark' + revision + '.webp')
   fireEvent.change(screen.getByLabelText('Table top'), { target: { value: 'Beige' } })
-  expect(main()).toBe('/product-images/studio/' + id + '-dark-beige.webp')
+  expect(main()).toBe('/product-images/studio/' + id + '-dark-beige' + revision + '.webp')
   expect(screen.getByRole('status').textContent).toBe('Dark cushions with a beige ceramic top · digital preview')
+})
+
+// The supplier's older picture of this set has a low table that cannot be raised.
+it('shows the Bella two-seater set with its height-adjustable table only', () => {
+  const id = 'bella-reclining-sofa-set-dining-set'
+  renderProduct(id)
+  expect(screen.getByRole('heading', { name: 'Bella Two-Seater Set with Adjustable Table', level: 1 })).toBeTruthy()
+  expect(Array.from(document.querySelectorAll('.rd-mobile-gallery-track img'), i => i.getAttribute('src')))
+    .toEqual(['/product-images/catalogue-white/L06-v2.webp', '/product-images/terrace/' + id + '-v2.webp'])
+  expect(document.body.innerHTML).not.toContain('/product-images/catalog/' + id + '/')
 })
 
 it.each(['table', 'chair'])('shows the Bella %s with the photographed set and no unlabelled previews', part => {

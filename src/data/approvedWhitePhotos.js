@@ -5,7 +5,7 @@ const coverCodes = {
   "armona-lounge": "L03",
   "aruba-s-lounge": "L04-v2",
   "bella-reclining-sofa-set": "L05-v2",
-  "bella-reclining-sofa-set-dining-set": "L06",
+  "bella-reclining-sofa-set-dining-set": "L06-v2",
   "cairo-sofa-set": "L09-v2",
   "dakkar": "L10-v2",
   "dijon": "L11-v2",
