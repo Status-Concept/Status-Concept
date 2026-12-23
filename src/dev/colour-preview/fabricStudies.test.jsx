@@ -1,5 +1,5 @@
 import { afterEach, expect, it } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { existsSync } from 'node:fs'
 import sharp from 'sharp'
@@ -97,6 +97,28 @@ it('shows a Seville study with the white frame left as photographed', async () =
   const at = (x, y) => [0, 1, 2].map(c => data[(y * info.width + x) * info.channels + c])
   const frame = at(495, 680)
   expect(Math.min(...frame), String(frame)).toBeGreaterThan(200)
+})
+
+it('keeps a fabric that is chosen in the instant the page appears', async () => {
+  // With its parts loaded beforehand the page appears in one go, as on a quick connection.
+  await Promise.all([import('../../pages/status-concept-product-detail'), import('./ProductColourPicker')])
+  const sooty = () => [...document.querySelectorAll('.colour-product-picker button')].find(button => button.textContent.includes('Sooty'))
+  const clicked = new Promise(resolve => {
+    const watcher = new MutationObserver(() => {
+      const button = sooty()
+      if (!button) return
+      watcher.disconnect()
+      button.click()
+      resolve()
+    })
+    watcher.observe(document.body, { childList: true, subtree: true })
+  })
+  render(<MemoryRouter initialEntries={['/en/product/seville']}><App /></MemoryRouter>)
+  await clicked
+  await waitFor(() => {
+    expect(sooty().getAttribute('aria-pressed')).toBe('true')
+    expect(mainImage().getAttribute('src')).toContain('study-seville-sooty')
+  })
 })
 
 it('covers the palest cushions completely and leaves the frames as photographed', async () => {

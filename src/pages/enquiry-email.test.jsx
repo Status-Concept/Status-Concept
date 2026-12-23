@@ -45,7 +45,8 @@ it('sends the enquiry and says that it is on its way', async () => {
   expect(button.disabled).toBe(true)
   fireEvent.submit(form)
   const title = await screen.findByRole('heading', { name: 'Thank you — your enquiry is on its way.' })
-  expect(document.activeElement).toBe(title)
+  // The page moves the focus once the title is there, which can be a moment after it was found.
+  await waitFor(() => expect(document.activeElement).toBe(title))
   expect(title.closest('[role=status]')).toBeTruthy()
   expect(fetch).toHaveBeenCalledTimes(1)
   expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({
