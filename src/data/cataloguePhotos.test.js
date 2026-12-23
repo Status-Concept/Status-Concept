@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
 import { catalogueAliases, catalogueRedirect } from './catalogueAliases'
 import { approvedWhitePhoto } from './approvedWhitePhotos'
+import { listCover } from './listCovers'
 import { cataloguePhotos } from './cataloguePhotos'
 import { publicSearchProducts } from './productCatalog'
 import { fabricFor } from '../utils/terrace'
@@ -28,7 +29,7 @@ it('keeps the original galleries behind the approved catalogue covers', () => {
   const photos = []
   for (const [id, record] of cataloguePhotos) {
     const product = publicSearchProducts.find(p => p.id === id)
-    expect(productThumbnail(product)).toBe(approvedWhitePhoto(id) || record.images[0])
+    expect(productThumbnail(product)).toBe(listCover(id) || approvedWhitePhoto(id) || record.images[0])
     expect(product.images).toEqual(record.images)
     expect(product.originalPhotos).toBe(true)
     if (record.finishes) expect(record.finishes.flatMap(f => f.images)).toEqual(record.images)

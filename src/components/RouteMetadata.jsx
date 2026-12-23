@@ -58,7 +58,7 @@ export default function RouteMetadata() {
     document.getElementById('product-json')?.remove()
     let current = true
     if (path.startsWith('/product/')) {
-      Promise.all([import('../data/productCatalog'), import('../data/productCopyPt')]).then(([{ publicSearchProducts }, { ptTaglines }]) => {
+      Promise.all([import('../data/productCatalog'), import('../data/productCopyPt'), import('../data/listCovers')]).then(([{ publicSearchProducts }, { ptTaglines }, { publicPhoto }]) => {
         if (!current) return
         const product = publicSearchProducts.find(item => item.id === path.slice(9))
         if (!product) {
@@ -75,7 +75,7 @@ export default function RouteMetadata() {
         const schema = document.createElement('script')
         schema.id = 'product-json'
         schema.type = 'application/ld+json'
-        schema.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name, sku: product.sku || undefined, url: links[lang], image: product.img?.startsWith('/product-images/') ? new URL(product.img, links[lang]).href : undefined })
+        schema.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name, sku: product.sku || undefined, url: links[lang], image: publicPhoto(product) ? new URL(publicPhoto(product), links[lang]).href : undefined })
         document.head.appendChild(schema)
       })
     }

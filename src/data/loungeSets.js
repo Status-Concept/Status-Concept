@@ -1,8 +1,9 @@
 // Original STATVS galleries. Numbers are the source image slots, in display
 // order. Skip diagrams, unrelated accessories and unverified colour studies.
+// A '-v2' photograph is the maker's own, with the marks on its paper backdrop taken out.
 function lounge(id, name, ptName, views, en, pt, extra = {}) {
   const images = views.map(view => {
-    if (typeof view === 'string') return view
+    if (String(view).startsWith('/')) return view
     return '/product-images/catalog/' + id + '/' + String(view).padStart(2, '0') + '.webp'
   })
   return [id, name, ptName, images, en, pt, {
@@ -15,7 +16,8 @@ function lounge(id, name, ptName, views, en, pt, extra = {}) {
 // separately. One combination per set is a photograph: dark with dark for the lounge
 // sets, beige with beige for the dining set. The other three are edits of it
 // (Higgsfield, December 2026) with colours matched to the supplier's photos.
-const bellaOptions = (id, photos, base = 'dark') => {
+// revision: added to the names of previews that were made again, so cached copies are not shown.
+const bellaOptions = (id, photos, base = 'dark', revision = '') => {
   const other = base === 'dark' ? 'beige' : 'dark'
   return [[base, base], [base, other], [other, base], [other, other]].map(([cushion, top]) => {
     const words = { dark: ['Dark', 'Escuro', 'dark', 'escuras', 'escuro'], beige: ['Beige', 'Bege', 'beige', 'bege', 'bege'] }
@@ -24,7 +26,7 @@ const bellaOptions = (id, photos, base = 'dark') => {
     const pt = 'Almofadas ' + words[cushion][3] + ' com tampo cerâmico ' + words[top][4] + (photographed ? '' : ' · pré-visualização digital')
     return {
       key: cushion + '-' + top, cushion: words[cushion][0], top: words[top][0], captions: [en, pt],
-      images: photographed ? photos : ['/product-images/studio/' + id + '-' + cushion + '-' + top + '.webp'],
+      images: photographed ? photos : ['/product-images/studio/' + id + '-' + cushion + '-' + top + revision + '.webp'],
     }
   })
 }
@@ -35,7 +37,7 @@ export const bella = (...set) => {
 
 // The dark set's own terrace photograph follows its white cover.
 const bellaPhotos = (id, cover) => ['/product-images/catalogue-white/' + cover + '.webp', '/product-images/catalog/' + id + '/01.webp']
-const reclining = ['bella-reclining-sofa-set', bellaPhotos('bella-reclining-sofa-set', 'L05')]
+const reclining = ['bella-reclining-sofa-set', bellaPhotos('bella-reclining-sofa-set', 'L05-v2'), 'dark', '-v2']
 const twoSeater = ['bella-reclining-sofa-set-dining-set', bellaPhotos('bella-reclining-sofa-set-dining-set', 'L06')]
 
 export const loungeSets = [
@@ -55,10 +57,10 @@ export const loungeSets = [
     'Two reclining armchairs flank the compact two-seat sofa. The adjustable table has a dark rectangular top with rounded corners.',
     'Duas poltronas reclináveis ladeiam o sofá compacto de dois lugares. A mesa regulável tem um tampo escuro retangular com cantos arredondados.',
     bella(...twoSeater)),
-  lounge('cairo-sofa-set', 'Cairo Sofa Set', 'Conjunto de sofás Cairo', [1],
+  lounge('cairo-sofa-set', 'Cairo Sofa Set', 'Conjunto de sofás Cairo', ['01-v2'],
     'Rounded seats in ivory, cinnamon and ochre face a central ottoman. Low cylindrical backrests follow the curves of the sofas.',
     'Assentos arredondados em marfim, canela e ocre rodeiam um pufe central. Os encostos cilíndricos baixos acompanham as curvas dos sofás.'),
-  lounge('dakkar', 'Dakkar Lounge', 'Conjunto Dakkar', [1],
+  lounge('dakkar', 'Dakkar Lounge', 'Conjunto Dakkar', ['01-v2'],
     'The deep seats wrap around a low table on three sides. Alternating chestnut and ivory upholstery picks out each section of the sofa.',
     'Os assentos fundos rodeiam uma mesa baixa em três lados. Os estofos em tons de castanho e marfim distinguem as diferentes secções do sofá.'),
   // Match each Luanda colour selector to its existing studio view. The
@@ -71,7 +73,7 @@ export const loungeSets = [
     'The corner sofa faces an open-frame armchair and a low daybed. The overhead view shows the spacing between the seats and the slatted table.',
     'Em frente ao sofá de canto, uma poltrona de estrutura aberta e uma cama baixa de exterior completam o conjunto. A vista de cima mostra a disposição das peças em torno da mesa de ripas.',
     { standalone: false, sampleOnly: false }),
-  lounge('manila', 'Manila Lounge', 'Conjunto Manila', [1],
+  lounge('manila', 'Manila Lounge', 'Conjunto Manila', ['01-v2'],
     'The sofa and two armchairs pair rounded upholstery with straight, flat armrests. The open sides reveal the angled supports beneath the seats.',
     'O sofá e as duas poltronas combinam estofos arredondados com braços retos e planos. As laterais abertas deixam ver os apoios inclinados sob os assentos.'),
   lounge('tokyo-lounge', 'Tokyo Lounge', 'Conjunto Tokyo', [1, 2, 3, 4, 5],

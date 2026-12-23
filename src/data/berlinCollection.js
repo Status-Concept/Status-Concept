@@ -7,7 +7,6 @@ export const retiredBerlinProductIds = new Set([
 
 const root = '/product-images/berlin-catalogue'
 export const berlinCollectionCover = `${root}/modular-studio.webp`
-export const berlinCollectionHero = `${root}/modular-styled.webp`
 export const berlinProducts = [
   {
     id: 'berlin-modular-sofa', name: 'Berlin Modular Sofa', key: 'modular',
@@ -20,7 +19,7 @@ export const berlinProducts = [
   {
     id: 'berlin', name: 'Berlin Lounge Set · Lead Chiné', ptName: 'Conjunto Berlin · Lead Chiné', key: 'berlin',
     productType: ['sofa', 'armchair'],
-    gallery: ['berlin', 'three-seat', 'armchair'],
+    gallery: ['berlin', 'three-seat', 'armchair-v2'],
     originalPhotos: true,
     captions: [['Three-seater, two armchairs and coffee table', 'Sofá de três lugares, duas poltronas e mesa de centro'], ['Three-seater', 'Sofá de três lugares'], ['Armchair', 'Poltrona']],
     photoFabrics: ['Lead Chine', 'Lead Chine', 'Lead Chine'],

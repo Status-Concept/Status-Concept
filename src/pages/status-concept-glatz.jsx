@@ -5,18 +5,20 @@ import { useScrollAnimation } from "../hooks/useScrollAnimation";
 import Layout from "../components/Layout";
 import LocalizedLink from "../components/LocalizedLink";
 import { glatzProducts } from "../data/glatzProducts";
-import heroImg from "../assets/images/glatz/glatz-alu-smart-lifestyle.jpg";
-import catWoodImg from "../assets/images/glatz/cat-wood.jpg";
-import catCentreImg from "../assets/images/glatz/cat-centre.png";
-import catSidemastImg from "../assets/images/glatz/cat-sidemast.jpg";
-import catVitaImg from "../assets/images/glatz/cat-vita.png";
-import catWindproofImg from "../assets/images/glatz/cat-windproof.png";
-import catGiantImg from "../assets/images/glatz/cat-giant.png";
+import catWoodImg from "../assets/images/glatz/type-wood.webp";
+import catCentreImg from "../assets/images/glatz/type-centre.webp";
+import catSidemastImg from "../assets/images/glatz/type-sidemast.webp";
+import catVitaImg from "../assets/images/glatz/type-vita.webp";
+import catWindproofImg from "../assets/images/glatz/type-windproof.webp";
+import catGiantImg from "../assets/images/glatz/type-giant.webp";
 import { limitPageItems } from "../config/contentLimits";
+import { withDisplayOverride } from "../data/displayOverrides";
 import { routableProducts } from "../data/productCatalog";
 import { catalogueName } from "../utils/catalogueName";
+import { productSrcSet } from "../utils/imageVariants";
 
-const byId = Object.fromEntries(glatzProducts.map((p) => [p.id, p]));
+const heroImg = "/product-images/glatz/vita-sfera/02.webp";
+const byId = Object.fromEntries(glatzProducts.map((p) => [p.id, withDisplayOverride(p)]));
 // Models without a product page keep their card and lead to the showroom.
 const publishedIds = new Set(routableProducts.map((p) => p.id));
 const publishedFirst = (models) => [...models].sort((a, b) => publishedIds.has(b) - publishedIds.has(a));
@@ -70,8 +72,10 @@ const STATUS_CONCEPT_GLATZ = () => {
         <img
           className="rd-hero-img"
           src={heroImg}
+          srcSet={productSrcSet(heroImg)}
+          sizes="(max-width: 760px) 150vw, 100vw"
           alt="Glatz parasol on a terrace"
-          style={{ objectPosition: "center 18%" }}
+          style={{ objectPosition: "center 57%" }}
         />
       </section>
       <div className="rd-page-head">
@@ -94,21 +98,12 @@ const STATUS_CONCEPT_GLATZ = () => {
 
       {/* CATEGORY TILES — Glatz's flyout method */}
       <section id="glatz-cats" data-animate style={{ padding: "0 clamp(20px, 4vw, 48px) 28px", ...S("glatz-cats") }}>
-        <div className="glatz-category-rail" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 14, maxWidth: 1240, margin: "0 auto" }}>
+        <div className="glatz-category-rail">
           {CATEGORIES.map((c) => (
-            <button className="glatz-category-tile" key={c.key} type="button" aria-pressed={activeCat === c.key} onClick={() => setActiveCat(c.key)}
-              style={{ position: "relative", height: 230, cursor: "pointer", overflow: "hidden", borderRadius: 4,
-                border: "none", padding: 0, background: "none", font: "inherit", textAlign: "left",
-                outline: activeCat === c.key ? "2px solid var(--gold)" : "1px solid var(--sand-l)", outlineOffset: -2,
-                transition: "outline-color .3s" }}>
-              <img src={c.img} alt={c.label} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover",
-                filter: activeCat === c.key ? "brightness(.85)" : "brightness(.62)", transition: "filter .4s, transform .8s cubic-bezier(.16,1,.3,1)",
-                transform: activeCat === c.key ? "scale(1.05)" : "scale(1)" }} />
-              <div style={{ position: "absolute", inset: 0, background: "linear-gradient(transparent 30%, rgba(26,26,46,.78))" }} />
-              <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, padding: "14px 16px" }}>
-                <span className="fs" style={{ fontSize: 12, letterSpacing: 2, textTransform: "uppercase", color: "var(--gold-l)", display: "block", marginBottom: 4 }}>{c.sub} · {c.models.length} models</span>
-                <span className="ff" style={{ fontSize: 17, fontWeight: 400, color: "#fff", lineHeight: 1.2, display: "block" }}>{c.label}</span>
-              </div>
+            <button className="glatz-category-tile" key={c.key} type="button" aria-pressed={activeCat === c.key} onClick={() => setActiveCat(c.key)}>
+              <img src={c.img} alt="" width="720" height="540" />
+              <span className="fs glatz-category-line">{c.sub}</span>
+              <span className="ff glatz-category-name">{c.label}</span>
             </button>
           ))}
         </div>
@@ -129,9 +124,9 @@ const STATUS_CONCEPT_GLATZ = () => {
               const name = catalogueName(p.name);
               return (
                 <article key={id} className="rd-product-card" style={{ background: "#fff", borderRadius: 4, overflow: "hidden", border: "1px solid var(--sand-l)" }}>
-                  <div className="glatz-model-media" style={{ display: "flex", alignItems: "center", justifyContent: "center", background: "#fff", position: "relative" }}>
+                  <div className="glatz-model-media">
                     {p.tag && <span className={`tag ${p.tag === "New" ? "tag-new" : "tag-popular"}`} style={{ position: "absolute", top: 12, left: 12 }}>{p.tag}</span>}
-                    <img className="glatz-model-image" src={p.img} alt={name} />
+                    <img className="glatz-model-image" src={p.img} srcSet={productSrcSet(p.img)} sizes="(max-width: 600px) 92vw, 420px" loading="lazy" decoding="async" alt={name} />
                   </div>
                   <div style={{ padding: "18px 20px 20px", borderTop: "1px solid var(--sand-l)" }}>
                     <h3 className="ff" style={{ fontSize: 19, fontWeight: 400, marginBottom: 6 }}>{publishedIds.has(id)

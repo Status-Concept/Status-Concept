@@ -7,16 +7,30 @@ The shop uses prebuilt transparent WebP layers over a shared warm plaster wall a
 The normal web build uses committed images. For offline regeneration use Node 22, the project dependencies and onnxruntime-node 1.21.0 on NODE_PATH. Point U2NET_MODEL at the [rembg u2netp model](https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx) with SHA256 `309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8`. Set STUDIO_QA to an existing local directory for optional mask previews and caching. The model estimates foreground coverage only.
 
 ```sh
-node scripts/studio-fabrics.mjs
 node scripts/studio-catalogue.mjs
 node scripts/studio-tables.mjs
+python scripts/fabric-previews.py --check
 npm test
 npm run lint
 npm run build
 npm run check:production-leaks
 ```
 
-The first two scripts also accept a regular expression matching the view or layer key. Recheck all masks and perspective coordinates after changing a source image, crop or finish. Include the native file, 400 and 800 pixel versions and the generated catalogue mapping together.
+The first script also accepts a regular expression matching the layer key. Recheck perspective coordinates after changing a source image, crop or finish. Include the native file, 400 and 800 pixel versions and the generated catalogue mapping together.
+
+Cut-outs that were repaired by hand are listed in `src/data/studioLayers.js` and win over the generated mapping, so a new run of the first script cannot bring a torn edge or a missing foot back.
+
+## Fabric previews
+
+Every fabric on the site is the product's own photograph with only the upholstery recoloured, made by `scripts/fabric-previews.py`. Its notes explain how to run it.
+
+- `fabric-masks/<view>.png` marks the fabric in white, at the photograph's size. To let a cushion follow the fabric, paint it white; to keep it as photographed, paint it black.
+- `fabric-masks/<view>-parts.png` numbers pieces that are toned separately, because the photograph shows them in different colours or in different light.
+- `fabric-masks/views.json` names each view's photograph, fabrics and settings.
+- The tones are the ones the owner confirmed (`upholsteryRGB` in `src/dev/colour-preview/fabricDisplay.js`). Use only the catalogue's own fabrics.
+- Frames, wood, rope, tables and loose cushions of another colour stay as photographed. So do the light stripes of the Crete sun lounger.
+
+A changed picture always gets a new file name, because browsers keep pictures for hours.
 
 ## Review
 

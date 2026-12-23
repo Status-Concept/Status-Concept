@@ -13,18 +13,18 @@ afterEach(cleanup)
 const mainImage = () => screen.getByRole('button', { name: 'Open full-size image' }).querySelector('img')
 
 const PALE_FABRIC = {
-  manila: [[587, 559], [515, 558], [678, 559]],
+  manila: [[587, 412], [515, 411], [678, 412]],
   'local-product-d4a5fba0f1ba': [[1117, 656], [1309, 455]],
   'laguna-dining-set': [[898, 488], [312, 502], [392, 516]],
-  'cairo-sofa-set': [[414, 217], [225, 371], [603, 393]],
+  'cairo-sofa-set': [[560, 560], [300, 860], [1200, 800], [1370, 240]],
 }
 const FRAMES = [
-  ['manila', 'catalogue-white/L17.webp', 688, 663],
+  ['manila', 'catalogue-white/L17-v2.webp', 688, 516],
   ['local-product-d4a5fba0f1ba', 'catalogue-photos/miami-1.webp', 914, 562],
   ['laguna-dining-set', 'catalogue-white/D07.webp', 710, 432],
-  ['cairo-sofa-set', 'catalogue-white/L09.webp', 590, 395],
+  ['cairo-sofa-set', 'catalogue-white/L09-v2.webp', 260, 570],
   ['duna', 'catalogue-white/duna.webp', 708, 308],
-  ['zanzibar-2', 'catalogue-white/D15.webp', 853, 530],
+  ['zanzibar-2', 'catalogue-white/D15-v2.webp', 853, 530],
 ]
 
 it('ties every fabric study to one public product and to the exact photograph it was made from', async () => {
@@ -39,7 +39,7 @@ it('ties every fabric study to one public product and to the exact photograph it
     expect(model.colours.map(colour => colour.name)).toEqual(study.colours)
     for (const colour of model.colours) {
       expect(colour.swatch, colour.name).toMatch(/^\/materials\/(sunbrella|divano)\//)
-      expect(colour.image).toBe(`/product-images/studio/study-${id}-${colour.name.toLowerCase().replaceAll(' ', '-')}${['tahiti-2', 'sicily-chaise'].includes(id) ? '-v2' : ''}.webp`)
+      expect(colour.image).toBe(`/product-images/studio/study-${id}-${colour.name.toLowerCase().replaceAll(' ', '-')}-v5.webp`)
       for (const width of [400, 800]) expect(existsSync('public' + colour.image.replace('.webp', `-w${width}.webp`)), colour.image).toBe(true)
       const preview = await sharp('public' + colour.image).metadata()
       expect([preview.width, preview.height], colour.image).toEqual([original.width, original.height])
@@ -57,9 +57,9 @@ it('shows a Seville study with the white frame left as photographed', async () =
   fireEvent.click(await screen.findByRole('button', { name: 'Sooty', exact: true }, { timeout: 5000 }))
   expect(mainImage().getAttribute('src')).toContain('study-seville-sooty')
   // The arm frames stay white: sample the left armrest's upright in the study.
-  const { data, info } = await sharp('public/product-images/studio/study-seville-sooty.webp').raw().toBuffer({ resolveWithObject: true })
+  const { data, info } = await sharp('public/product-images/studio/study-seville-sooty-v5.webp').raw().toBuffer({ resolveWithObject: true })
   const at = (x, y) => [0, 1, 2].map(c => data[(y * info.width + x) * info.channels + c])
-  const frame = at(325, 420)
+  const frame = at(495, 680)
   expect(Math.min(...frame), String(frame)).toBeGreaterThan(200)
 })
 
@@ -71,13 +71,13 @@ it('covers the palest cushions completely and leaves the frames as photographed'
   // Near-white in the photographs, so a loose mask leaves white patches here.
   for (const [id, points] of Object.entries(PALE_FABRIC)) {
     for (const [x, y] of points) {
-      const sooty = await sample(`studio/study-${id}-sooty.webp`, x, y)
+      const sooty = await sample(`studio/study-${id}-sooty-v5.webp`, x, y)
       expect(Math.max(...sooty), `${id} ${x},${y}: ${sooty}`).toBeLessThan(120)
     }
   }
   for (const [id, photo, x, y] of FRAMES) {
     const before = await sample(photo, x, y)
-    const after = await sample(`studio/study-${id}-sooty.webp`, x, y)
+    const after = await sample(`studio/study-${id}-sooty-v5.webp`, x, y)
     expect(Math.max(...before.map((v, c) => Math.abs(v - after[c]))), `${id}: ${before} -> ${after}`).toBeLessThan(40)
   }
 })

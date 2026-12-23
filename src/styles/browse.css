@@ -87,6 +87,7 @@
   .statvs-content .rd-main-photo .rd-mobile-gallery-track img {aspect-ratio:1.1}
   .statvs-content .rd-gallery-sticky .rd-thumbs {gap:6px}
   .statvs-content .rd-gallery-sticky .rd-thumbs .rd-thumb {width:64px;height:48px}
+  .statvs-content .rd-gallery-sticky .rd-thumbs button {--thumb-height:48px}
   .open-photo-mark {bottom:6px;right:6px;padding:6px;font-size:.75rem}
   .open-photo-mark svg {width:15px}
   .statvs-content .rd-mobile-cta .cb {font-size:1rem;letter-spacing:0;text-transform:none}
@@ -108,7 +109,7 @@
 .dining-types+.catalogue-controls {margin-bottom:0;border-bottom:1px solid var(--mid-grey)}
 .catalogue-results-layout .dining-types~.rd-product-grid {margin-top:18px}
 .statvs-content .rd-kitchen-tabs {justify-content:start;gap:22px;margin:0 0 20px}
-.statvs-content .rd-kitchen-tabs button[role=tab] {font:400 1rem/1.3 var(--font-body);letter-spacing:0;text-transform:none;padding:10px 0;min-height:44px;background:transparent;color:var(--text-grey);border:0;border-bottom:2px solid transparent}
+.statvs-content .rd-kitchen-tabs button {font:400 1rem/1.3 var(--font-body);letter-spacing:0;text-transform:none;padding:10px 0;min-height:44px;background:transparent;color:var(--text-grey);border:0;border-bottom:2px solid transparent}
 .statvs-content .rd-kitchen-tabs button[aria-pressed=true] {border-color:currentColor;color:var(--ink)}
 .statvs-content .rd-kitchen-tabs button:hover {color:var(--ink)}
 @media(max-width:1100px){
@@ -123,7 +124,7 @@
   .statvs-content .catalogue-results-layout {padding-top:10px}
   .catalogue-results-layout .dining-types~.rd-product-grid {margin-top:12px}
   .statvs-content .rd-kitchen-tabs {gap:16px}
-  .statvs-content .rd-kitchen-tabs button[role=tab] {font-size:.9rem}
+  .statvs-content .rd-kitchen-tabs button {font-size:.9rem}
   .statvs-content .dining-types {margin-right:calc(-1 * var(--terrace-edge));padding-right:var(--terrace-edge)}
   .catalogue-results-layout .catalogue-bar {min-height:44px}
 }

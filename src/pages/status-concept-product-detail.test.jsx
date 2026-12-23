@@ -6,7 +6,7 @@ import { AuthProvider } from '../context/AuthContext'
 import { publicSearchProducts } from '../data/productCatalog'
 import { getProductFacets } from '../data/productTaxonomy'
 import { berlinProducts, retiredBerlinProductIds } from '../data/berlinCollection'
-import { approvedExtraPhoto, approvedWhitePhoto } from '../data/approvedWhitePhotos'
+import { approvedExtraPhoto, approvedWhitePhoto, parasolPhoto } from '../data/approvedWhitePhotos'
 import { loungeSets } from '../data/loungeSets'
 import { terraceScene } from '../data/terraceScenes'
 import ProductDetail from './status-concept-product-detail'
@@ -65,16 +65,16 @@ it.each(loungeSets)('opens %s with its own cover, gallery, copy and proposal', (
   const photos = document.querySelectorAll('.rd-mobile-gallery-track img')
   // A set with options opens on its first option, the photographed one.
   const gallery = extra.finishes ? extra.finishes[0].images
-    : id === 'luanda' || id === 'luanda-2' ? [...images, approvedWhitePhoto(id)] : [approvedWhitePhoto(id), ...images]
+    : [approvedWhitePhoto(id), ...images].filter(Boolean)
   expect(Array.from(photos, photo => photo.getAttribute('src'))).toEqual(gallery.concat(terraceScene(id) || []))
   const link = document.querySelector('.statvs-product-actions a')
   expect(new URL(link.href).searchParams.get('product')).toContain(name)
 })
 
 it.each([
-  ['bella-reclining-sofa-set', 'L05'],
-  ['bella-reclining-sofa-set-dining-set', 'L06'],
-])('offers %s only with dark or beige cushions and a dark or beige top', (id, cover) => {
+  ['bella-reclining-sofa-set', 'L05-v2', '-v2'],
+  ['bella-reclining-sofa-set-dining-set', 'L06', ''],
+])('offers %s only with dark or beige cushions and a dark or beige top', (id, cover, revision) => {
   renderProduct(id)
   const main = () => document.querySelector('.rd-desktop-main-image img').getAttribute('src')
   expect(main()).toBe('/product-images/catalogue-white/' + cover + '.webp')
@@ -83,12 +83,12 @@ it.each([
   expect(screen.queryByRole('group', { name: 'Fabric' })).toBeNull()
   expect(document.querySelector('.bespoke-entry')).toBeNull()
   fireEvent.change(top, { target: { value: 'Beige' } })
-  expect(main()).toBe('/product-images/studio/' + id + '-dark-beige.webp')
+  expect(main()).toBe('/product-images/studio/' + id + '-dark-beige' + revision + '.webp')
   fireEvent.change(screen.getByLabelText('Cushion'), { target: { value: 'Beige' } })
-  expect(main()).toBe('/product-images/studio/' + id + '-beige-beige.webp')
+  expect(main()).toBe('/product-images/studio/' + id + '-beige-beige' + revision + '.webp')
   expect(screen.getByRole('status').textContent).toBe('Beige cushions with a beige ceramic top · digital preview')
   fireEvent.change(screen.getByLabelText('Table top'), { target: { value: 'Dark' } })
-  expect(main()).toBe('/product-images/studio/' + id + '-beige-dark.webp')
+  expect(main()).toBe('/product-images/studio/' + id + '-beige-dark' + revision + '.webp')
 })
 
 it('offers the Bella dining set only with beige or dark cushions and a beige or dark top', () => {
@@ -132,7 +132,7 @@ it.each(['glatz-sombrano-s-plus','glatz-alu-smart','glatz-alu-twist','glatz-cast
   renderProduct(id)
   const gallery = screen.getByRole('region', {name:'Product gallery'})
   const selectedPhoto = () => gallery.querySelector('.rd-desktop-main-image img').getAttribute('src')
-  expect(selectedPhoto()).toBe('/product-images/cards-white-v1/' + id + '.webp')
+  expect(selectedPhoto()).toBe(parasolPhoto(id))
   fireEvent.click(within(gallery).getByRole('button',{name:'View image 2',exact:true}))
   expect(selectedPhoto()).toContain('/product-images/glatz/')
 })
@@ -174,7 +174,7 @@ describe('Berlin reference galleries and legacy links', () => {
   it('preserves direct links to the original Berlin armchair view', async () => {
     renderProduct('berlin?view=2&fabric=10040')
     const gallery = await screen.findByRole('region', { name: 'Product gallery' })
-    expect(gallery.querySelector('.rd-desktop-main-image img').getAttribute('src')).toContain('/studio/berlin-armchair-nature-grey.webp')
+    expect(gallery.querySelector('.rd-desktop-main-image img').getAttribute('src')).toContain('/studio/berlin-armchair-nature-grey-v5.webp')
   })
 
   it.each([...retiredBerlinProductIds])('redirects retired product %s to its collection', async (id) => {
@@ -277,11 +277,11 @@ it('keeps the Antigua camera view when selecting an unmatched fabric and offers 
 it('uses the intact Berlin Nature Grey original instead of a damaged transparent overlay', () => {
   renderProduct('berlin-nature-grey-set')
   const all = [...document.querySelectorAll('.rd-mobile-gallery-track img')]
-  expect(all).toHaveLength(4)
-  expect(all[3].getAttribute('src')).toBe(terraceScene('berlin-nature-grey-set'))
-  const images = all.slice(0, 3)
+  expect(all).toHaveLength(3)
+  expect(all[2].getAttribute('src')).toBe(terraceScene('berlin-nature-grey-set'))
+  const images = all.slice(0, 2)
   for (const [index, img] of images.entries()) {
-    expect(img.getAttribute('src')).toBe('/product-images/collection-originals/berlin-nature-grey-set-' + (index + 1) + '.webp')
+    expect(img.getAttribute('src')).toBe('/product-images/collection-originals/berlin-nature-grey-set-' + ['1', '2-v2'][index] + '.webp')
     expect(img.getAttribute('srcset')).not.toContain('/studio/')
     expect(img.hasAttribute('data-product-white-reference')).toBe(true)
   }
@@ -306,16 +306,16 @@ it('offers every Lisbon length while the picture stays on the 226 cm preview of 
   renderProduct('local-product-2c87b088d9e8')
   const src = () => document.querySelector('.rd-desktop-main-image img').getAttribute('src')
   const product = () => new URL(document.querySelector('.statvs-product-actions a').href).searchParams.get('product')
-  expect(src()).toContain('/studio/table-lisbon-226-PW1-snow-mountain.webp')
+  expect(src()).toContain('/studio/table-lisbon-226-PW1-snow-mountain-v2.webp')
   fireEvent.click(screen.getByRole('button', {name:'Armani Grey',exact:true}))
-  expect(src()).toContain('/studio/table-lisbon-226-PW1-armani-grey.webp')
+  expect(src()).toContain('/studio/table-lisbon-226-PW1-armani-grey-v2.webp')
   for (const length of ['166 cm · ABA09.0002', '284 cm · ABA09.0004', '226 cm · ABA09.0003']) {
     fireEvent.click(screen.getByRole('button', {name:length}))
-    expect(src()).toContain('/studio/table-lisbon-226-PW1-armani-grey.webp')
+    expect(src()).toContain('/studio/table-lisbon-226-PW1-armani-grey-v2.webp')
     expect(product()).toContain(length.split(' · ')[0])
   }
   fireEvent.click(screen.getByRole('button', {name:'White · P2',exact:true}))
-  expect(src()).toContain('/studio/table-lisbon-226-P2-armani-grey.webp')
+  expect(src()).toContain('/studio/table-lisbon-226-P2-armani-grey-v2.webp')
   expect(product()).toContain('Armani Grey')
 })
 
@@ -326,7 +326,7 @@ it('keeps both table finishes when they are chosen in quick succession', () => {
   const top = screen.getByRole('button', {name:'Beige Cement',exact:true})
   // Two clicks before React renders again: the second must not undo the first.
   act(() => { frame.click(); top.click() })
-  expect(src()).toContain('/studio/table-lisbon-226-P2-beige-cement.webp')
+  expect(src()).toContain('/studio/table-lisbon-226-P2-beige-cement-v2.webp')
 })
 
 it('offers Laguna finishes on the set\'s table view only, always showing the finish preview', () => {
@@ -335,14 +335,28 @@ it('offers Laguna finishes on the set\'s table view only, always showing the fin
   cleanup()
   renderProduct('local-product-7bd1a805d19d?part=table')
   const src = () => document.querySelector('.rd-desktop-main-image img').getAttribute('src')
-  expect(src()).toContain('/studio/table-laguna-P1-snow-mountain.webp')
+  expect(src()).toContain('/studio/table-laguna-P1-snow-mountain-v2.webp')
   // The illustration's dark top is not one of the ceramic options.
   expect([...document.querySelectorAll('img')].some(img => img.getAttribute('src')?.includes('/photography/dining/laguna-table'))).toBe(false)
   fireEvent.click(screen.getByRole('button', {name:'Armani Grey',exact:true}))
-  expect(src()).toContain('/studio/table-laguna-P1-armani-grey.webp')
+  expect(src()).toContain('/studio/table-laguna-P1-armani-grey-v2.webp')
   fireEvent.click(screen.getByRole('button', {name:'Permateak · PW1',exact:true}))
-  expect(src()).toContain('/studio/table-laguna-PW1-armani-grey.webp')
+  expect(src()).toContain('/studio/table-laguna-PW1-armani-grey-v2.webp')
   expect(new URL(document.querySelector('.statvs-product-actions a').href).searchParams.get('product')).toContain('Armani Grey')
+})
+
+it('offers fabrics on a chair, not on the table of the same set', async () => {
+  const src = () => document.querySelector('.rd-desktop-main-image img').getAttribute('src')
+  renderProduct('local-product-26644af809e8?part=chair')
+  expect(await screen.findByRole('button', {name:/Lead Chiné/})).toBeTruthy()
+  cleanup()
+  for (const [set, table] of [['26644af809e8', 'round-table'], ['c014dbcbcb5b', 'reno-bar-table-1']]) {
+    renderProduct('local-product-' + set + '?part=table&fabric=3756')
+    expect(src()).toContain(table)
+    await act(async () => {})
+    expect(screen.queryByRole('button', {name:/Lead Chiné/})).toBeNull()
+    cleanup()
+  }
 })
 
 it('passes the chosen table length to the bespoke request', () => {

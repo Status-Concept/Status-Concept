@@ -49,11 +49,11 @@ it('offers every Lisbon and Florida length while keeping one picture per finish'
   expect(tableChoice('local-product-2c87b088d9e8', new URLSearchParams('size=ABA09.0004')).size.cm).toBe(284)
   for (const size of ['ABA09.0002', 'ABA09.0003', 'ABA09.0004']) {
     expect(tableChoice('local-product-2c87b088d9e8', new URLSearchParams('top=armani-grey&size=' + size)).image)
-      .toBe('/product-images/studio/table-lisbon-226-PW1-armani-grey.webp')
+      .toBe('/product-images/studio/table-lisbon-226-PW1-armani-grey-v2.webp')
   }
   for (const size of ['240', '300']) {
     expect(tableChoice('florida-dining', new URLSearchParams('size=' + size)).image)
-      .toBe('/product-images/studio/table-florida-240-P1-snow-mountain.webp')
+      .toBe('/product-images/studio/table-florida-240-P1-snow-mountain-v2.webp')
   }
   expect(tableChoice('florida-dining', new URLSearchParams()).size.cm).toBe(240)
   expect(tableChoice('florida-dining', new URLSearchParams('size=300')).size.sku).toBe('ABA21.0004')

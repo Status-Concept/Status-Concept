@@ -32,7 +32,7 @@ const almancil = {
 const categories = [
   { key: "lounge", title: "Lounge", image: berlin.src, photo: berlin },
   { key: "dining", title: "Dining", image: dining.src, photo: dining },
-  { key: "shade", title: "Shade Solutions", image: "/product-images/glatz/sombrano-s-plus/05.webp" },
+  { key: "shade", title: "Shade Solutions", image: "/product-images/glatz/sombrano-s-plus/08.webp" },
   { key: "kitchen", title: "Outdoor Kitchens", image: kitchenHero.src, photo: kitchenHero },
 ];
 
@@ -197,7 +197,7 @@ export default function Homepage() {
                 <a className="home-category" key={room.key} href={room.maps} target="_blank" rel="noopener noreferrer"
                   aria-label={(pt ? "Obter direções para " : "Directions to ") + room.name}>
                   <span className="home-category-image">
-                    <img src={(quinta ? showroom : almancil).src}
+                    <img className={quinta ? undefined : "almancil-front"} src={(quinta ? showroom : almancil).src}
                       srcSet={(quinta ? showroom : almancil).srcSet} sizes="(max-width: 700px) 100vw, 48vw" alt="" loading="lazy" decoding="async" />
                   </span>
                   <span className="home-category-name">{room.name}<span aria-hidden="true">↗</span></span>

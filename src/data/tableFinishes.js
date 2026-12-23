@@ -36,7 +36,8 @@ export function tableChoice(id, params) {
   const top = ceramic.find(f => f.code === params.get('top')) || ceramic[0]
   const size = model.sizes && (model.sizes.find(s => s.sku === params.get('size') || String(s.cm) === params.get('size'))
     || model.sizes.find(s => s.sku === model.size))
-  const image = '/product-images/studio/table-' + model.key + (model.view ? '-' + model.view : '') + '-' + frame.code + '-' + top.code + '.webp'
+  // -v2: frame and top colours matched again to the samples in December 2026.
+  const image = '/product-images/studio/table-' + model.key + (model.view ? '-' + model.view : '') + '-' + frame.code + '-' + top.code + '-v2.webp'
   const chosen = params.has('frame') || params.has('top') || Boolean(size && params.has('size'))
   const photographed = !size || size.sku === model.size
   return { model, frame, top, size, image, chosen, photographed,

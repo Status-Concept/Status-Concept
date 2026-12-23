@@ -1,0 +1,27 @@
+import { studioLayers } from './studioLayers.js'
+
+// Lists show every piece at the same size. These products have a wide or tall main photograph in which the
+// piece looks much smaller than its neighbours, so lists and share pictures use a closer crop of it:
+// public/product-images/list-covers/<product id>.webp. Product pages keep the whole photograph.
+const cropped = new Set([
+  'antalya-daybed', 'antigua-xl-lounge', 'bali', 'bali-double-sun-lounger', 'bali-lounge-2', 'bella-reclining-dining-set', 'bella-reclining-sofa-set-dining-set',
+  'berlin-armchair', 'berlin-coffee-table', 'berlin-side-table', 'berlin-sun-lounger', 'bern', 'bora-bora-slim', 'corsica', 'gibraltar',
+  'glatz-alu-smart', 'glatz-alu-twist', 'glatz-castello-pro', 'glatz-palazzo-noblesse', 'glatz-sombrano-s-plus',
+  'laguna-dining-set', 'lisbon-dining-armchair', 'lisbon-dining-table-lisbon-armchair', 'luanda', 'luanda-2', 'manila', 'maui', 'oxford', 'oxford-2', 'oxford-modular-sofa',
+  'side-table-tray', 'snooze-emu', 'tahiti', 'tahiti-2', 'zagreb', 'zanzibar-2', 'zanzibar-dinning',
+  'local-product-0de81c3d00cb', 'local-product-2c87b088d9e8', 'local-product-3bc4a92b4f03', 'local-product-79d24eb70f26',
+  'local-product-curated-celia-dining-armchair-artie-ivory-white-dune', 'local-product-curated-celia-living-armchair-artie-ivory-white-dune',
+])
+
+// The Sicily set's own first photograph is a single module: lists show the whole set, as its collection card does.
+const sicilySet = '/product-images/collection-covers/sicily-v3.webp'
+
+export const listCover = id => cropped.has(id) ? '/product-images/list-covers/' + id + '.webp'
+  : id === 'sicily-modular-set' ? sicilySet : undefined
+
+// The picture for search engines, which need a public address: some main photographs are bundled assets.
+// It is the one the product page shows. The build lays every cut-out on white under this address.
+export const publicPhoto = product => {
+  const path = [product.img, listCover(product.id)].find(path => path?.startsWith('/product-images/'))
+  return studioLayers[path] ? '/product-images/catalogue-opaque/' + studioLayers[path] + '.webp' : path
+}

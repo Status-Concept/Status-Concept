@@ -1,48 +1,41 @@
-// Product-specific references verified against the supplied STATVS selection.
+// Product-specific references verified against the supplied STATVS selection. A repaired picture takes a new
+// name (-v2) so cached copies are not shown.
 const root = '/product-images/catalogue-white'
 const coverCodes = {
-  "local-product-2c87b088d9e8": "lisbon-dining-table-white",
-  "antigua-xl-lounge": "L02",
   "armona-lounge": "L03",
-  "aruba-s-lounge": "L04",
-  "bella-reclining-sofa-set": "L05",
+  "aruba-s-lounge": "L04-v2",
+  "bella-reclining-sofa-set": "L05-v2",
   "bella-reclining-sofa-set-dining-set": "L06",
-  "cairo-sofa-set": "L09",
-  "dakkar": "L10",
-  "dijon": "L11",
-  "dunbar-lounge": "L12",
-  "luanda-2": "L14",
-  "luanda": "L15",
-  "manila": "L17",
-  "oxford-2": "L20",
-  "oxford-modular-sofa": "L21",
+  "cairo-sofa-set": "L09-v2",
+  "dakkar": "L10-v2",
+  "dijon": "L11-v2",
+  "dunbar-lounge": "L12-v2",
+  "manila": "L17-v2",
   "santorini-lounge": "L24",
   "tahiti-2": "L26-v2",
-  "tokyo-lounge": "L27",
-  "versailles-lounge": "L28",
-  "bella-reclining-dining-set": "D01",
+  "tokyo-lounge": "L27-v2",
+  "versailles-lounge": "L28-v2",
+  "bella-reclining-dining-set": "D01-v2",
   "bern": "D02",
-  "orland-dining-set": "D06",
+  "orland-dining-set": "D06-v2",
   "laguna-dining-set": "D07",
-  "lisbon-dining-table-lisbon-armchair": "D10",
-  "zanzibar-2": "D15",
+  "lisbon-dining-table-lisbon-armchair": "D10-v2",
+  "zanzibar-2": "D15-v2",
   "zanzibar-dinning": "D16",
-  "bali-lounge-2": "B01",
-  "bora-bora-slim": "B03",
-  "seville": "B07",
+  "bali-lounge-2": "B01-v2",
+  "bora-bora-slim": "B03-v2",
+  "seville": "B07-v2",
   "zagreb": "B08",
-  "antalya-daybed": "P01",
+  "antalya-daybed": "P01-v2",
   "bali-double-sun-lounger": "P02",
-  "crete-lounger": "P03",
-  "gibraltar": "P04",
+  "crete-lounger": "P03-v2",
   "maui": "P05",
-  "oxford": "P06",
-  "panama-sun-lounger": "P07",
+  "panama-sun-lounger": "P07-v2",
   "athens": "S01",
-  "bali": "S02",
-  "corsica": "S04",
+  "bali": "S02-v2",
+  "corsica": "S04-v2",
   "crete-sun-lounger": "S05",
-  "tahiti": "S08"
+  "tahiti": "S08-v2"
 }
 const alternateCodes = {
   "berlin-modular-sofa": "L08"
@@ -79,7 +72,15 @@ export const selectedCatalogueIds = new Set([
   "tahiti"
 ])
 
+// White pictures of the exact Glatz model. The product page opens on them, before the maker's own
+// photographs, unless a size was asked for: they show no particular size, frame or fabric.
+const parasols = {
+  'glatz-sombrano-s-plus': 'cards-white-v1', 'glatz-alu-smart': 'cards-white-v1', 'glatz-castello-pro': 'cards-white-v1',
+  'glatz-alu-twist': 'catalogue-white', 'glatz-palazzo-noblesse': 'catalogue-white',
+}
+
 const photo = code => code ? root + '/' + code + '.webp' : undefined
 export const approvedWhitePhoto = id => Object.hasOwn(coverCodes, id) ? photo(coverCodes[id]) : undefined
+export const parasolPhoto = id => Object.hasOwn(parasols, id) ? `/product-images/${parasols[id]}/${id}.webp` : undefined
 export const approvedExtraPhoto = id => Object.hasOwn(alternateCodes, id) ? photo(alternateCodes[id]) : undefined
 export const isApprovedWhitePhoto = src => typeof src === 'string' && src.startsWith(root + '/')

@@ -5,11 +5,17 @@ import { kitchenProductDetails } from './kitchenProducts'
 const measurements = product => product.specs.find(spec => spec.label === 'Dimensions')?.value
 
 it('corrects only products that exist, with a unit for each measurement', () => {
-  for (const [id, { dimensions }] of confirmed) {
+  for (const [id, { type, dimensions }] of confirmed) {
     expect(kitchenDetails[id], id).toBeTruthy()
+    if (type) expect(kitchenDetails[id].specs.find(spec => spec.label === 'Type').value).toBe(type)
+    if (!dimensions) continue
     for (const letter of 'WHD') expect(dimensions, id).toMatch(new RegExp(`\\dcm \\(${letter}\\)`))
     expect(measurements(kitchenDetails[id])).toBe(dimensions)
   }
+})
+
+it('names the type of every cabinet in full', () => {
+  for (const [id, product] of Object.entries(kitchenDetails)) expect(product.specs.find(spec => spec.label === 'Type').value, id).toMatch(/^(Outdoor Kitchen|Barbecue) > /)
 })
 
 it('publishes no measurement in metres', () => {

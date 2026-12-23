@@ -6,9 +6,10 @@ import { publicSearchProducts } from '../data/productCatalog'
 import { useLocalizedNavigate } from '../hooks/useLocalizedNavigate'
 import { findProductCollectionMatch, normalizeSearchText, searchProducts } from '../utils/productSearch'
 import { getLangFromPath } from '../utils/language'
+import { productSrcSet } from '../utils/imageVariants'
 import { productThumbnail } from '../utils/productThumbnail'
 
-const productCount = (count, pt) => `${count} ${pt ? (count === 1 ? 'produto' : 'produtos') : 'products'}`
+const productCount = (count, pt) => `${count} ${pt ? (count === 1 ? 'produto' : 'produtos') : (count === 1 ? 'product' : 'products')}`
 
 const POPULAR_SEARCHES = ['Modular sofas', 'Parasols', 'Outdoor kitchens', 'Sun loungers']
 
@@ -156,12 +157,12 @@ export default function SearchPanel({ open, onClose }) {
     }
   }
 
-  const renderOptionState = (key) => {
+  const renderOptionState = (key, className) => {
     const index = suggestionIndexes.get(key)
     return {
       id: `search-option-${index}`,
       'aria-selected': activeIndex === index,
-      className: activeIndex === index ? 'is-active' : undefined,
+      className: [className, activeIndex === index && 'is-active'].filter(Boolean).join(' ') || undefined,
       onMouseEnter: () => setActiveIndex(index),
     }
   }
@@ -239,14 +240,13 @@ export default function SearchPanel({ open, onClose }) {
                       <span className="fs" data-no-translate>{productCount(collectionMatch.count, isPortuguese)}</span>
                     </div>
                     <LocalizedLink
-                      className="site-search-collection-result"
                       to={collectionMatch.path}
                       role="option"
-                      {...renderOptionState(`collection-${collectionMatch.key}`)}
+                      {...renderOptionState(`collection-${collectionMatch.key}`, 'site-search-collection-result')}
                       onClick={onClose}
                     >
                       <span className="site-search-thumb">
-                        {collectionMatch.image ? <img src={collectionMatch.image} alt="" loading="eager" decoding="async" /> : <span aria-hidden="true">S</span>}
+                        {collectionMatch.image ? <StudioImage src={collectionMatch.image} srcSet={productSrcSet(collectionMatch.image)} sizes="148px" alt="" loading="eager" decoding="async" /> : <span aria-hidden="true">S</span>}
                       </span>
                       <span className="site-search-product-copy">
                         <span className="fs">{collectionMatch.category || 'Outdoor living'}</span>
@@ -271,7 +271,7 @@ export default function SearchPanel({ open, onClose }) {
                           <LocalizedLink key={key} to={productPath(product)} role="option" {...optionState} onClick={onClose}>
                             <span className="site-search-thumb">
                               {product.img
-                                ? <StudioImage src={productThumbnail(product)} alt="" loading="eager" decoding="async" />
+                                ? <StudioImage src={productThumbnail(product)} srcSet={productSrcSet(productThumbnail(product))} sizes="88px" alt="" loading="eager" decoding="async" />
                                 : <span aria-hidden="true">S</span>}
                             </span>
                             <span className="site-search-product-copy">

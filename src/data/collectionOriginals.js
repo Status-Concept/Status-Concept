@@ -17,10 +17,19 @@ const records = [
   ["sicily-chaise","Sicily Modular Sofa with Ottoman","Sofá modular Sicily com pufe","modular","",1,"A chaise at one end and a separate ottoman give the seating two places to stretch out.","Uma chaise longue numa extremidade e um pufe independente criam dois lugares para estender as pernas."]
 ]
 
-const firstViews = {
-  'berlin-three-seater': '/product-images/berlin-catalogue/three-seat-studio.webp',
-  'berlin-armchair': '/product-images/berlin-catalogue/armchair-studio.webp',
-  'sicily-chaise': '/product-images/catalogue-white/sicily-chaise.webp',
+// Photographs that take the place of the numbered original.
+const replacedViews = {
+  'berlin-three-seater': { 1: '/product-images/berlin-catalogue/three-seat-studio.webp' },
+  'berlin-armchair': { 1: '/product-images/berlin-catalogue/armchair-v2-studio.webp' },
+  'sicily-chaise': { 1: '/product-images/catalogue-white/sicily-chaise-v2.webp' },
+  // The armchairs stand on separate legs, as in the first photograph, without a rail between them.
+  'berlin-nature-grey-set': { 2: '/product-images/collection-originals/berlin-nature-grey-set-2-v2.webp' },
+}
+
+// Views that repeat the first photograph, or show the piece with other legs or cushions than it has.
+const leftOut = {
+  'berlin-coffee-table': [3], 'berlin-side-table': [3], 'berlin-sun-lounger': [3],
+  'berlin-nature-grey-set': [3], 'antigua-two-seater': [2],
 }
 
 const studioPieces = records.map(([id, name, ptName, type, fabric, count, en, pt]) => {
@@ -28,7 +37,8 @@ const studioPieces = records.map(([id, name, ptName, type, fabric, count, en, pt
   const collectionName = collection[0].toUpperCase() + collection.slice(1)
   const category = type.endsWith('-table') ? 'tables' : type === 'sun-lounger' ? 'sunlounger' : 'lounge'
   const images = Array.from({ length: count }, (_, index) =>
-    (index === 0 && firstViews[id]) || '/product-images/collection-originals/' + id + '-' + (index + 1) + '.webp')
+    replacedViews[id]?.[index + 1] || '/product-images/collection-originals/' + id + '-' + (index + 1) + '.webp')
+    .filter((_, index) => !leftOut[id]?.includes(index + 1))
   const photosByFabric = id === 'antigua-sofa-pair'
     ? { 'Lead Chine': images.slice(0, 3), 'Nature Grey': images.slice(3) }
     : undefined

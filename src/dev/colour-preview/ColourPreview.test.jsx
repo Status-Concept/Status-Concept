@@ -10,15 +10,13 @@ import { fabrics } from '../../data/fabrics'
 
 afterEach(cleanup)
 
-it('uses revised studio originals and full-upholstery corrections for the affected configurations', () => {
+it('uses revised studio originals and one name for every remade preview', () => {
   for (const key of ['antigua-xl', 'oxford', 'oxford-modular', 'oxford-daybed', 'gibraltar', 'crete']) {
-    const configuration = colourConfigurations.find(item => item.key === key)
-    const revision = key === 'gibraltar' ? 'v4' : 'v3'
-    expect(configuration.original).toBe(`/src/dev/colour-preview/images/${key}-original-${revision}.webp`)
-    expect(configuration.colours.every(colour => colour.image?.includes(`-${revision}.webp`))).toBe(true)
+    const revision = ['antigua-xl', 'gibraltar'].includes(key) ? 'v5' : 'v3'
+    expect(colourConfigurations.find(item => item.key === key).original).toBe(`/src/dev/colour-preview/images/${key}-original-${revision}.webp`)
   }
-  for (const key of ['luanda', 'sicily', 'sicily-centre']) {
-    expect(colourConfigurations.find(item => item.key === key).colours.every(colour => colour.image?.includes('-v3.webp'))).toBe(true)
+  for (const { key, colours } of colourConfigurations) {
+    for (const colour of colours) expect(colour.image).toBe(`/product-images/studio/${key}-${colour.name.toLowerCase().replaceAll(' ', '-')}-v5.webp`)
   }
 })
 
@@ -47,7 +45,7 @@ it('links the Portuguese studio to its local product page', async () => {
   fireEvent.click(link)
   expect(await screen.findByRole('group', { name: 'Acabamento da estrutura' })).toBeTruthy()
   fireEvent.click(await screen.findByRole('button', { name: 'Lead Chiné', exact: true }))
-  await waitFor(() => expect(document.querySelector('.rd-desktop-main-image img').getAttribute('src')).toContain('antigua-xl-lead-chine-v3.webp'))
+  await waitFor(() => expect(document.querySelector('.rd-desktop-main-image img').getAttribute('src')).toContain('antigua-xl-lead-chine-v5.webp'))
 })
 
 it.each([
@@ -68,7 +66,7 @@ it.each([
   const image = screen.getByRole('button', { name: 'Open full-size image' }).querySelector('img')
   const original = image.getAttribute('src')
   fireEvent.click(await screen.findByRole('button', { name: 'Lead Chiné', exact: true }))
-  await waitFor(() => expect(image.getAttribute('src')).toContain(`${key}-lead-chine-${key === 'gibraltar' ? 'v4' : 'v3'}.webp`))
+  await waitFor(() => expect(image.getAttribute('src')).toContain(`${key}-lead-chine-v5.webp`))
   fireEvent.click(screen.getByRole('button', { name: 'Original', exact: true }))
   expect(image.getAttribute('src')).toBe(original)
 })
@@ -97,9 +95,9 @@ it('resets to the correct original when choosing another configuration of the sa
   fireEvent.click(screen.getByRole('button', { name: 'Sooty', exact: true }))
   fireEvent.change(screen.getByLabelText('Configuration'), { target: { value: 'bali-double' } })
   const image = await screen.findByRole('img', { name: 'Bali · Double sun lounger — Original' })
-  expect(image.getAttribute('src')).toContain('/double-studio.webp')
+  expect(image.getAttribute('src')).toContain('/double-v2-studio.webp')
   fireEvent.click(screen.getByRole('button', { name: 'Nature Grey', exact: true }))
-  expect(screen.getByRole('img', { name: 'Bali · Double sun lounger — Nature Grey' }).getAttribute('src')).toContain('bali-double-nature-grey.webp')
+  expect(screen.getByRole('img', { name: 'Bali · Double sun lounger — Nature Grey' }).getAttribute('src')).toContain('bali-double-nature-grey-v5.webp')
 })
 
 it.each([
@@ -110,7 +108,7 @@ it.each([
   await openPreview(`?model=${model}&configuration=${key}`)
   const original = screen.getByRole('img', { name: `${name} — Original` }).getAttribute('src')
   fireEvent.click(screen.getByRole('button', { name: 'Lead Chiné', exact: true }))
-  expect(screen.getByRole('img', { name: `${name} — Lead Chine` }).getAttribute('src')).toContain(`${key}-lead-chine-v3.webp`)
+  expect(screen.getByRole('img', { name: `${name} — Lead Chine` }).getAttribute('src')).toContain(`${key}-lead-chine-v5.webp`)
   fireEvent.click(screen.getByRole('button', { name: 'Original', exact: true }))
   expect(screen.getByRole('img', { name: `${name} — Original` }).getAttribute('src')).toBe(original)
   expect(getColourTarget(key)).toBeNull()
@@ -122,7 +120,7 @@ it('keeps the Sicily centre module instead of substituting a corner module on co
   const image = screen.getByRole('button', { name: 'Open full-size image' }).querySelector('img')
   expect(image.getAttribute('src')).toContain('/sicily-centre.jpg')
   fireEvent.click(button)
-  await waitFor(() => expect(image.getAttribute('src')).toContain('sicily-centre-lead-chine-v3.webp'))
+  await waitFor(() => expect(image.getAttribute('src')).toContain('sicily-centre-lead-chine-v5.webp'))
   fireEvent.click(screen.getByRole('button', { name: 'Original', exact: true }))
   expect(image.getAttribute('src')).toContain('/sicily-centre.jpg')
 })
@@ -132,7 +130,7 @@ it.each([
 ])('uses its own matching image for product %s', async (productId, prefix) => {
   render(<MemoryRouter initialEntries={[`/en/product/${productId}`]}><App /></MemoryRouter>)
   fireEvent.click(await screen.findByRole('button', { name: 'Lead Chiné', exact: true }))
-  await waitFor(() => expect(screen.getByRole('button', { name: 'Open full-size image' }).querySelector('img').getAttribute('src')).toContain(`${prefix}-lead-chine${prefix === 'luanda-lounge' ? '-v3' : ''}.webp`))
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Open full-size image' }).querySelector('img').getAttribute('src')).toContain(`${prefix}-lead-chine-v5.webp`))
 })
 
 it('does not apply the main image colours to unprepared views, excluded models or fixed colour combinations', () => {
@@ -159,7 +157,7 @@ it.each([
   const image = screen.getByRole('button', { name: 'Open full-size image' }).querySelector('img')
   const original = image.getAttribute('src')
   fireEvent.click(await screen.findByRole('button', { name: 'Nature Grey', exact: true }))
-  expect(image.getAttribute('src')).toContain('/studio/' + key + '-nature-grey.webp')
+  expect(image.getAttribute('src')).toContain('/studio/' + key + '-nature-grey-v5.webp')
   expect(screen.queryByText(/Fabric sample only/)).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: 'Original', exact: true }))
   expect(image.getAttribute('src')).toBe(original)
@@ -172,7 +170,7 @@ it('changes the Berlin studio image and restores the original', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Sooty', exact: true }))
   const image = await screen.findByRole('img', { name: 'Berlin — Sooty' })
   fireEvent.load(image)
-  expect(image.getAttribute('src')).toContain('/studio/berlin-sooty.webp')
+  expect(image.getAttribute('src')).toContain('/studio/berlin-sooty-v5.webp')
   expect(screen.queryByText(/Fabric sample only/)).toBeNull()
   expect(screen.getByRole('button', { name: 'Sooty', exact: true }).getAttribute('aria-pressed')).toBe('true')
   expect(screen.getByRole('heading', { name: 'Berlin', exact: true })).toBeTruthy()
@@ -197,7 +195,7 @@ it('shows the Sooty Berlin preview and resets the selection', async () => {
   const image = screen.getByRole('button', { name: 'Open full-size image' }).querySelector('img')
   const original = image.getAttribute('src')
   fireEvent.click(button)
-  expect(image.getAttribute('src')).toContain('/studio/berlin-sooty.webp')
+  expect(image.getAttribute('src')).toContain('/studio/berlin-sooty-v5.webp')
   expect(screen.queryByText(/Fabric sample only/)).toBeNull()
   expect(button.getAttribute('aria-pressed')).toBe('true')
   fireEvent.click(screen.getByRole('button', { name: 'Original', exact: true }))

@@ -2,6 +2,7 @@ import { fabrics } from '../data/fabrics'
 import { routableProducts } from '../data/productCatalog'
 import { tableChoice } from '../data/tableFinishes'
 import { finishName } from '../data/finishNames'
+import { productThumbnail } from './productThumbnail'
 
 export const fabricCode = name => fabrics.find(f => f.name === name)?.code || (name === 'Lungo 002' ? '002' : '')
 export const fabricFor = code => code && fabrics.find(f => fabricCode(f.name) === code)
@@ -38,6 +39,12 @@ export function earlierSavedId({ product, part }, id) {
 }
 
 const catalogue = new Map(routableProducts.map(product => [product.id, product]))
+
+// The picture lists show for a saved piece today. Its own may have been repaired and renamed since.
+export function currentPhoto(item) {
+  const product = catalogue.get(item.productId || item.id)
+  return product && productThumbnail(product)
+}
 
 // A saved piece keeps the name of the language it was saved in, so show the current one.
 // A module of a set has no product of its own and keeps its name.

@@ -1,4 +1,4 @@
-import { studioPhotos } from '../../data/studioPhotos.generated'
+import { studioLayers } from '../../data/studioLayers'
 import { it, expect } from 'vitest'
 import sharp from 'sharp'
 import { sampleRGB, upholsteryRGB } from './fabricDisplay'
@@ -18,7 +18,7 @@ it.each(colourConfigurations)('preserves the original silhouette and resolution 
     }
     return
   }
-  const base = sharp('public/product-images/studio/' + (studioPhotos[model.original] || 'base-' + model.key) + '.webp')
+  const base = sharp('public/product-images/studio/' + (studioLayers[model.original] || 'base-' + model.key) + '.webp')
   const {width,height} = await base.metadata()
   const alpha = file => file.extractChannel('alpha').raw().toBuffer()
   const shape = await alpha(base)
@@ -64,7 +64,7 @@ it('keeps the Sicily base unchanged and draws each fabric in its confirmed uphol
 it('keeps Berlin upholstery near each confirmed tone and leaves the white legs unchanged', async () => {
   const view = colourConfigurations.find(item => item.key === 'berlin-armchair')
   const raw = file => sharp('public' + file).ensureAlpha().raw().toBuffer({resolveWithObject:true})
-  const base = await raw('/product-images/studio/' + studioPhotos[view.original] + '.webp')
+  const base = await raw('/product-images/studio/' + studioLayers[view.original] + '.webp')
   for (const colour of view.colours) {
     const {data,info} = await raw(colour.image)
     const sum = [0,0,0]

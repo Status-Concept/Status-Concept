@@ -2,7 +2,7 @@ import { kitchenProductDetails } from './kitchenProducts'
 import { parseDimensions } from '../utils/parseDimensions'
 
 // Corrections of the imported kitchen details, by product id. kitchenProducts.js stays as imported.
-// Only the units that were certainly mistyped are here. The other doubtful values wait
+// Only what was certainly mistyped is here: units, and one cut-off type. The other doubtful values wait
 // for the supplier in docs/kitchen-measurements.csv.
 export const confirmed = new Map([
   // DRA5566: the width said "115m".
@@ -10,6 +10,8 @@ export const confirmed = new Map([
   // DRA5579 and DRA5580: the width had no unit.
   ['teak-carbon-line-black-solid-stainless-single-fridge-cabinet-with-ceramic-top', { dimensions: '59.8cm (W) x 85.2cm (H) x 52cm (D)' }],
   ['teak-carbon-line-solid-stainless-steel-single-fridge-cabinet-with-ceramic-top', { dimensions: '85.2cm (H) x 59.8cm (W) x 52cm (D)' }],
+  // DRA5573: the type said "mod". The other cabinets of the range all say this.
+  ['teak-carbon-line-black-double-fridge-cabinet-with-ceramic-top', { type: 'Outdoor Kitchen > Module' }],
 ])
 
 const correct = (product, fix) => fix
