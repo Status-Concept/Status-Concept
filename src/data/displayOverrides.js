@@ -1,3 +1,5 @@
+import { familyName } from './collectionNames'
+
 // Hand-written display data. Generated sources stay as imported.
 const type = (...productType) => ({ productType })
 const pt = ptName => ({ ptName })
@@ -11,20 +13,24 @@ const santorini = 'A modular corner sofa upholstered in Sunbrella fabric, with m
 const overrides = new Map([
   // Types read from the photographs, for products whose name does not say what they are.
   ['snooze-emu', { name: 'Snooze Deck Chair', ...describe(snooze), ...type('sun-lounger'), ...pt('Cadeira de repouso Snooze') }],
-  ['bora-bora-slim', { category: 'dining', categoryLabel: 'Dining', ...type('dining-set'), ...pt('Mesa alta e cadeiras Bora Bora Slim') }],
+  ['bora-bora-slim', { name: 'Bora Bora Slim Bar Table & Chairs', category: 'dining', categoryLabel: 'Dining', ...type('dining-set'), ...pt('Mesa alta e cadeiras Bora Bora Slim') }],
   ['bella-reclining-dining-set', { ...type('dining-set'), ...pt('Conjunto de refeição reclinável Bella') }],
-  ['bern', type('dining-set')],
+  ['bern', { name: 'Bern Dining Set', ...type('dining-set'), ...pt('Conjunto de refeição Bern') }],
   ['laguna-dining-set', { ...type('dining-set'), ...pt('Conjunto de refeição Laguna') }],
   ['orland-dining-set', { ...type('dining-set'), ...pt('Conjunto de refeição Orland') }],
-  ['zanzibar-2', type('dining-set')],
-  ['zanzibar-dinning', { ...type('dining-set'), ...pt('Conjunto de refeição Zanzibar') }],
+  // Two sets with the same name: the table tells them apart.
+  ['zanzibar-2', { name: 'Zanzibar Dining Set · Teak Table', ...type('dining-set'), ...pt('Conjunto de refeição Zanzibar · Mesa em teca') }],
+  ['zanzibar-dinning', { name: 'Zanzibar Dining Set · Dark Table', ...type('dining-set'), ...pt('Conjunto de refeição Zanzibar · Mesa escura') }],
   ['oxford-2', type('sofa', 'armchair')],
   // The maker's photograph, with the marks on its paper backdrop taken out.
-  ['dijon', { ...type('sofa', 'armchair'), images: ['/product-images/catalog/dijon/01-v2.webp'] }],
-  ['dunbar-lounge', { ...type('sofa', 'armchair'), ...pt('Conjunto Dunbar') }],
-  ['duna', type('sofa', 'armchair')],
-  ['santorini-lounge', { ...describe(santorini), ...type('modular'), ...pt('Sofá modular Santorini') }],
-  ['zagreb', type('armchair')],
+  ['dijon', { name: 'Dijon Lounge Set', ...type('sofa', 'armchair'), ...pt('Conjunto Dijon'), images: ['/product-images/catalog/dijon/01-v2.webp'] }],
+  ['dunbar-lounge', { name: 'Dunbar Lounge Set', ...type('sofa', 'armchair'), ...pt('Conjunto Dunbar') }],
+  ['maui', { name: 'Maui Sun Lounger', ...pt('Espreguiçadeira Maui') }],
+  ['duna', { name: 'Duna Lounge Set', ...type('sofa', 'armchair'), ...pt('Conjunto Duna') }],
+  ['santorini-lounge', { name: 'Santorini Lounge Set', ...describe(santorini), ...type('modular'), ...pt('Sofá modular Santorini') }],
+  ['zagreb', { name: 'Zagreb Lounge Armchair & Footstool', ...type('armchair'), ...pt('Poltrona lounge e repousa-pés Zagreb') }],
+  // Taupe is its fabric, not its family.
+  ['local-product-e1b6a6b0bc6b', { collection: 'Bali', collectionName: 'Bali' }],
   // The supplier's file writes the registered sign as (R).
   ['glatz-castello-pro', { name: 'CASTELLO® Pro' }],
   ['glatz-palazzo-noblesse', { name: 'PALAZZO® Noblesse', images: glatz('palazzo-noblesse', '02', '01', '03', '04') }],
@@ -55,7 +61,7 @@ const overrides = new Map([
     images: ['/product-images/catalogue-white/crete-lead-chine.webp', '/product-images/catalog/crete-sun-lounger/01.webp', '/product-images/catalog/crete-sun-lounger/02.webp'],
   }],
   ['gibraltar', pt('Espreguiçadeira dupla Gibraltar')],
-  ['lisbon-dining-table-lisbon-armchair', pt('Mesa de jantar e cadeiras com braços Lisbon')],
+  ['lisbon-dining-table-lisbon-armchair', { name: 'Lisbon Dining Table & Armchairs', ...pt('Mesa de jantar e cadeiras com braços Lisbon') }],
   ['oxford-modular-sofa', pt('Sofá modular Oxford')],
   // The page opens on the chair in Lead Chiné, then the set in other colours. Slots 3 to 6 are colour samples.
   ['seville', {
@@ -67,8 +73,17 @@ const overrides = new Map([
 
 const registered = text => text?.replace(/\(R\)/g, '®')
 
+// Kitchens and parasols keep the maker's name for the range.
+const withFamily = product => {
+  const name = product.collectionName || product.collection
+  if (!name || product.category === 'kitchen' || product.category === 'shade') return product
+  const collectionName = familyName(name)
+  return collectionName === product.collectionName ? product : { ...product, collectionName }
+}
+
 export const withDisplayOverride = product => {
-  if (!product || !overrides.has(product.id)) return product
+  if (!product) return product
+  if (!overrides.has(product.id)) return withFamily(product)
   const { desc, tagline, ...shown } = { ...product, ...overrides.get(product.id) }
-  return { ...shown, ...(desc && { desc: registered(desc) }), ...(tagline && { tagline: registered(tagline) }) }
+  return withFamily({ ...shown, ...(desc && { desc: registered(desc) }), ...(tagline && { tagline: registered(tagline) }) })
 }

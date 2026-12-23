@@ -55,7 +55,6 @@ const ids = [
   'lisbon-dining-armchair',
   'lisbon-dining-table-lisbon-armchair',
   'local-product-0b480251a4ef',
-  'local-product-0de81c3d00cb',
   'local-product-26644af809e8',
   'local-product-2c87b088d9e8',
   'local-product-3bc4a92b4f03',

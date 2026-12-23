@@ -30,7 +30,7 @@ export const ptKitchenNames = {
   "teak-carbon-line-modular-outdoor-kitchen-double-door-and-drawer-cabinet-with-ceramic-top": "Teak Carbon Line: armário modular de duas portas e gaveta para cozinha de exterior com tampo em cerâmica",
   "teak-carbon-line-modular-outdoor-kitchen-sink-cabinet-with-ceramic-top": "Teak Carbon Line: armário modular com lava-loiça para cozinha de exterior e tampo em cerâmica",
   "teak-carbon-line-modular-outdoor-kitchen-3-drawer-unit-with-ceramic-top": "Teak Carbon Line: módulo de 3 gavetas para cozinha de exterior modular com tampo em cerâmica",
-  "teak-carbon-line-modular-outdoor-kitchen-90-degree-corner-with-ceramic-top": "Teak Carbon Line: módulo de canto a 90 graus para cozinha de exterior modular com tampo em cerâmica",
+  "teak-carbon-line-modular-outdoor-kitchen-90-degree-corner-with-ceramic-top": "Teak Carbon Line: módulo de canto a 90° para cozinha de exterior modular com tampo em cerâmica",
   "teak-carbon-line-side-burner-cabinet-with-ceramic-top": "Teak Carbon Line: armário com queimador lateral e tampo em cerâmica",
   "teak-carbon-line-modular-outdoor-kitchen-3-drawer-cabinet-with-ceramic-top": "Teak Carbon Line: armário modular de 3 gavetas para cozinha de exterior com tampo em cerâmica",
   "teak-carbon-line-modular-outdoor-kitchen-single-door-cabinet-with-ceramic-top": "Teak Carbon Line: armário modular de uma porta para cozinha de exterior com tampo em cerâmica",
@@ -47,7 +47,7 @@ export const ptKitchenNames = {
   "teak-modular-outdoor-kitchen-double-door-cabinet-with-ceramic-top": "Cozinha de exterior modular em teca: armário de duas portas com tampo em cerâmica",
   "teak-modular-outdoor-kitchen-sink-cabinet-with-ceramic-top": "Cozinha de exterior modular em teca: armário com lava-loiça e tampo em cerâmica",
   "teak-modular-outdoor-kitchen-wine-cabinet-with-ceramic-top": "Cozinha de exterior modular em teca: armário para vinhos com tampo em cerâmica",
-  "teak-modular-outdoor-kitchen-90-degree-corner-cabinet-with-ceramic-top": "Cozinha de exterior modular em teca: armário de canto a 90 graus com tampo em cerâmica",
+  "teak-modular-outdoor-kitchen-90-degree-corner-cabinet-with-ceramic-top": "Cozinha de exterior modular em teca: armário de canto a 90° com tampo em cerâmica",
   "teak-modular-outdoor-kitchen-3-drawer-cabinet-with-ceramic-top": "Cozinha de exterior modular em teca: armário de 3 gavetas com tampo em cerâmica",
   "teak-modular-outdoor-kitchen-single-door-cabinet-with-ceramic-top": "Cozinha de exterior modular em teca: armário de uma porta com tampo em cerâmica",
 };

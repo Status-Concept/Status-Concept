@@ -1,3 +1,4 @@
+import { roundSetChair } from './catalogueAliases'
 import { tableChoice } from './tableFinishes'
 
 // A component is a view of a set, not a new SKU. Keep the parent route and
@@ -32,7 +33,7 @@ export function diningPieces(id) {
     // The dining chairs all have armrests: "Lisbon Dining Armchair · Old Grey".
     const armchair = (before, after) => chair.replace(/^\S+/, model => before + model + after)
     const name = isTable ? table + (bar ? ' Bar Table' : ' Dining Table') : bar ? chair + ' Bar Chair' : armchair('', ' Dining Armchair')
-    const ptName = isTable ? (bar ? 'Mesa alta ' : 'Mesa ') + mesa : bar ? 'Cadeira alta ' + cadeira : armchair('Cadeira ', ' com braços')
+    const ptName = isTable ? (bar ? 'Mesa alta ' : 'Mesa de jantar ') + mesa : bar ? 'Cadeira alta ' + cadeira : armchair('Cadeira de jantar ', ' com braços')
     // A table with a choice of finishes shows the one its page opens on.
     const preview = tableChoice(id, new URLSearchParams({ part }))?.image
     return {
@@ -40,7 +41,9 @@ export function diningPieces(id) {
       img: isTable && preview ? preview : photo ? '/product-images/catalogue-photos/' + photo + '.webp'
         : '/photography/dining/' + asset + (revisedIllustrations.has(asset) ? '-v2' : '') + '.webp',
       curatedImages: true, originalPhotos: Boolean(photo),
-      route: '/product/' + id + '?part=' + part,
+      // The table and the chairs of a set can be of different families.
+      family: isTable ? undefined : chair.split(' ')[0],
+      route: part === 'chair' && key === 'round' ? roundSetChair : '/product/' + id + '?part=' + part,
     }
   })
 }
@@ -54,9 +57,14 @@ export function separateDining(products) {
     return parts.filter(({part}) => {
       if (product.id === 'local-product-c014dbcbcb5b' && part === 'table') return !ids.has('local-product-3bc4a92b4f03')
       if (product.id === 'local-product-694810e0af53' && part === 'chair') return !ids.has('local-product-6dd2e58eb56e')
+      if (product.id === 'local-product-26644af809e8' && part === 'chair') return !ids.has('lisbon-dining-armchair')
       return true
-    }).map(piece => ({ ...piece, collectionName: product.collectionName || product.collection }))
+    }).map(piece => ({ ...piece, collectionName: piece.family || product.collectionName || product.collection }))
   })
 }
+
+// Photographs of the set that show nothing of its chair.
+const tableOnly = new Set(['/product-images/catalogue-photos/reno-bar-set-3.webp'])
+export const photosOfPiece = (piece, photos) => piece.part === 'chair' ? photos.filter(photo => !tableOnly.has(photo)) : photos
 
 export const isDiningSet = product => sets.has(product.id)

@@ -29,7 +29,7 @@ describe('combined catalogue search filters', () => {
     const names = [...document.querySelectorAll('article h3, article h2')].map(heading => heading.textContent)
     expect(names.filter(name => name === 'Laguna Dining Set')).toHaveLength(1)
     expect(new Set(names).size).toBe(names.length)
-    expect(names).toContain('Bora Bora Slim Bar')
+    expect(names).toContain('Bora Bora Slim Bar Table & Chairs')
   })
 
   it('finds the Sicily ottoman by type without requiring a separate collection parameter', async () => {
@@ -45,7 +45,7 @@ describe('combined catalogue search filters', () => {
       expect(screen.queryByRole('region', { name: 'Collections' })).toBeNull()
       expect(screen.queryAllByRole('article')).toHaveLength(0)
       fireEvent.click(screen.getByRole('button', { name: 'Clear filters', exact: true }))
-      expect(await screen.findByRole('heading', { name: 'Duna', exact: true })).toBeTruthy()
+      expect(await screen.findByRole('heading', { name: 'Duna Lounge Set', exact: true })).toBeTruthy()
       expect(screen.queryByRole('region', { name: 'Collections' })).toBeNull()
     },
   )
@@ -88,7 +88,7 @@ describe('combined catalogue search filters', () => {
     expect(await screen.findByText('0 results')).toBeTruthy()
     expect(screen.queryByRole('region', { name: 'Matching collection' })).toBeNull()
     expect(screen.queryAllByRole('article')).toHaveLength(0)
-    fireEvent.click(screen.getByRole('button', { name: /^All\s*3$/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^All\s*4$/ }))
     expect(await screen.findByRole('region', { name: 'Matching collection' })).toBeTruthy()
   })
 

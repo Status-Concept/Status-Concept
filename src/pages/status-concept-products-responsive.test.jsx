@@ -60,11 +60,11 @@ describe('responsive collection presentation', () => {
   })
   it('keeps Duna visible in Lounge and delists Macau', async () => {
     renderProductsAt('/en/products?cat=lounge')
-    const product = await screen.findByRole('heading', { name: 'Duna', exact: true })
+    const product = await screen.findByRole('heading', { name: 'Duna Lounge Set', exact: true })
     expect(screen.queryByRole('heading', { name: 'Macau Lounge', exact: true })).toBeNull()
     expect(screen.queryByRole('region', { name: 'Collections' })).toBeNull()
     fireEvent.click(within(product).getByRole('link'))
-    expect(await screen.findByRole('heading', { name: 'Duna', level: 1, exact: true }, { timeout: 4500 })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'Duna Lounge Set', level: 1, exact: true }, { timeout: 4500 })).toBeTruthy()
   })
 
   it('separates editorial collections from single products and product filters', async () => {
@@ -123,12 +123,12 @@ describe('responsive collection presentation', () => {
 
   it.each(['macau-lounge', 'barcelona'])('returns old %s collection links to active Lounge products', async (collection) => {
     renderProductsAt(`/en/products?cat=lounge&collection=${collection}`)
-    expect(await screen.findByRole('heading', { name: 'Duna', exact: true })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'Duna Lounge Set', exact: true })).toBeTruthy()
     expect(screen.queryByRole('heading', { name: /macau|barcelona/i })).toBeNull()
   })
   it('returns the product rather than an intermediary collection card for singleton searches', async () => {
     renderProductsAt('/en/products?q=Duna')
-    expect(await screen.findByRole('heading', { name: 'Duna', exact: true })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'Duna Lounge Set', exact: true })).toBeTruthy()
     expect(screen.queryByRole('region', { name: 'Matching collection' })).toBeNull()
   })
   it.each(['berlin', 'berlin-modular'])('opens %s with its white Lead Chiné picture beside the name, without a film', async (collection) => {
@@ -279,14 +279,14 @@ describe('responsive collection presentation', () => {
   it('keeps retired Bali links useful by opening the corrected collection', async () => {
     renderProductsAt('/en/product/local-product-curated-bali-modular-sofa-taupe')
     expect(await screen.findByRole('heading', { name: 'Bali Lounge Armchair & Footstool' })).toBeTruthy()
-    expect(screen.getAllByRole('article')).toHaveLength(3)
+    expect(screen.getAllByRole('article')).toHaveLength(4)
     expect(screen.queryByRole('heading', { name: 'Bali Modular Sofa Taupe' })).toBeNull()
   })
 
-  it('counts the three curated Bali models when searching the collection', async () => {
+  it('counts the whole Bali family when searching the collection', async () => {
     renderProductsAt('/en/products?q=Bali')
-    expect(await screen.findByRole('button', { name: /^All\s*3$/ })).toBeTruthy()
-    expect(within(screen.getByRole('region', { name: 'Matching collection' })).getByText('3 products · Open collection')).toBeTruthy()
+    expect(await screen.findByRole('button', { name: /^All\s*4$/ })).toBeTruthy()
+    expect(within(screen.getByRole('region', { name: 'Matching collection' })).getByText('4 products · Open collection')).toBeTruthy()
   })
 
   it('normalizes the ottoman image scale against the other Sicily pieces', async () => {

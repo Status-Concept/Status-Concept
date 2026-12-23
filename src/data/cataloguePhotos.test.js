@@ -9,9 +9,14 @@ import { productThumbnail } from '../utils/productThumbnail'
 
 it('keeps one public product per listing and resolves old links to photographed options', () => {
   const active = new Map(publicSearchProducts.map(p => [p.id, p]))
-  expect(catalogueAliases.size).toBe(10)
+  expect(catalogueAliases.size).toBe(11)
   for (const [old, target] of catalogueAliases) {
     expect(active.has(old)).toBe(false)
+    // Without a direct replacement the old link opens the list of the same kind of product.
+    if (target.path) {
+      expect(catalogueRedirect(old, '?ref=old')).toBe(target.path)
+      continue
+    }
     const product = active.get(target.id)
     expect(product).toBeDefined()
     const url = new URL(catalogueRedirect(old, '?ref=old'), 'https://statusconcept.site')

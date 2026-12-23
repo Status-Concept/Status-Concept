@@ -208,7 +208,8 @@ it('shows the Sooty Berlin preview and resets the selection', async () => {
 it('keeps Sicily gallery views available when a fabric is selected', async () => {
   render(<MemoryRouter initialEntries={['/en/product/sicily-modular-set']}><App /></MemoryRouter>)
   fireEvent.click(await screen.findByRole('button', { name: 'Lungo 002', exact: true }))
-  expect(screen.getByRole('button', { name: 'View image 3' })).toBeTruthy()
-  fireEvent.click(screen.getByRole('button', { name: 'View image 2' }))
+  // The whole set comes first, then the three modules.
+  expect(screen.getByRole('button', { name: 'View image 4' })).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'View image 3' }))
   expect(screen.getByRole('button', { name: 'Open full-size image' }).querySelector('img').getAttribute('src')).toContain('sicily-centre-lungo-002')
 })

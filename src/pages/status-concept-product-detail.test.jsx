@@ -113,7 +113,7 @@ it.each(['table', 'chair'])('shows the Bella %s with the photographed set and no
 it('shows Duna on white by default and offers the supplied lifestyle video separately', () => {
   expect(publicSearchProducts.find(product => product.id === 'duna')?.category).toBe('lounge')
   renderProduct('duna')
-  expect(screen.getByRole('heading', { name: 'Duna', level: 1 })).toBeTruthy()
+  expect(screen.getByRole('heading', { name: 'Duna Lounge Set', level: 1 })).toBeTruthy()
   expect(document.querySelector('.rd-desktop-main-image img').getAttribute('src')).toBe('/product-images/catalogue-white/duna.webp')
   const film = document.querySelector('.catalogue-product-film')
   expect(film.open).toBe(false)
@@ -388,7 +388,7 @@ it('offers Laguna finishes on the set\'s table view only, always showing the fin
 
 it('offers fabrics on a chair, not on the table of the same set', async () => {
   const src = () => document.querySelector('.rd-desktop-main-image img').getAttribute('src')
-  renderProduct('local-product-26644af809e8?part=chair')
+  renderProduct('local-product-c014dbcbcb5b?part=chair')
   expect(await screen.findByRole('button', {name:/Lead Chiné/})).toBeTruthy()
   cleanup()
   for (const [set, table] of [['26644af809e8', 'round-table'], ['c014dbcbcb5b', 'reno-bar-table-1']]) {

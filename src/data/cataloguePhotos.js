@@ -14,19 +14,19 @@ const bellaDining = bella('local-product-951bb7c63b93', photos('bella-dining'), 
 
 const records = [
   ...loungeSets,
-  // From the side the veins of its top disappear. The close-up of the same table in the bar set shows them.
+  // The close-up of the same table in the bar set shows the veins of its top.
   ['local-product-3bc4a92b4f03', 'Reno Bar Table', 'Mesa alta Reno',
-    [photos('reno-bar-table', 2)[0], photos('reno-bar-set', 3)[2], photos('reno-bar-table', 2)[1]],
+    [photos('reno-bar-table', 2)[0], photos('reno-bar-set', 3)[2]],
     'A slim dark top with fine white and copper veins rests on two uprights joined by a flat base.',
     'Duas colunas unidas por uma base plana sustentam um tampo escuro e fino, com veios brancos e acobreados.'],
   ['local-product-951bb7c63b93', 'Bella Dining Table & Armchairs', 'Mesa de jantar e cadeiras com braços Bella', bellaDining.finishes.flatMap(f => f.images),
     'Warm-toned frames complement the high backs of the dining chairs. Choose beige or dark: the cushions and the ceramic top always match.',
     'Os tons quentes das estruturas acompanham as cadeiras de encosto alto. Escolha bege ou escuro: as almofadas e o tampo cerâmico são sempre da mesma cor.',
     bellaDining],
-  ['local-product-curated-celia-dining-armchair-artie-ivory-white-dune', 'Celia Dining Armchair', 'Cadeira de jantar Celia', photos('celia-dining', 3),
+  ['local-product-curated-celia-dining-armchair-artie-ivory-white-dune', 'Celia Dining Armchair', 'Cadeira de jantar Celia com braços', photos('celia-dining', 3),
     'A curved woven back wraps around the ivory seat and meets the white arms.',
     'O encosto curvo entrançado envolve o assento marfim e une-se aos braços brancos.'],
-  ['local-product-7bd1a805d19d', 'Laguna Dining Table & Reno Armchairs', 'Mesa de jantar Laguna e cadeiras Reno', photos('laguna-reno'),
+  ['local-product-7bd1a805d19d', 'Laguna Dining Table & Reno Armchairs', 'Mesa de jantar Laguna e cadeiras com braços Reno', photos('laguna-reno'),
     'Six charcoal Reno armchairs surround the round Laguna table.',
     'Seis cadeiras Reno em antracite rodeiam a mesa redonda Laguna.'],
   ['local-product-2c87b088d9e8', 'Lisbon Dining Table', 'Mesa de jantar Lisbon', photos('lisbon-table'),
@@ -35,7 +35,7 @@ const records = [
   ['local-product-c014dbcbcb5b', 'Reno Bar Table & Chairs', 'Mesa alta e cadeiras Reno', photos('reno-bar-set', 3),
     'Four woven bar chairs flank the charcoal table. The close-up shows the fine veins in the dark top.',
     'Quatro cadeiras altas entrançadas acompanham a mesa em antracite. O pormenor mostra os veios finos do tampo escuro.'],
-  ['local-product-26644af809e8', 'Round Dining Table & Lisbon Armchairs', 'Mesa redonda e cadeiras Lisbon', photos('lisbon-round'),
+  ['local-product-26644af809e8', 'Round Dining Table & Lisbon Armchairs', 'Mesa de jantar redonda e cadeiras com braços Lisbon', photos('lisbon-round'),
     'Lisbon armchairs in Old Grey surround a round, light grey ceramic top.',
     'Cadeiras Lisbon em Old Grey em redor de um tampo redondo em cerâmica cinzento-clara.'],
   ['local-product-e1b6a6b0bc6b', 'Bali Sofa End Module · Taupe', 'Módulo terminal Bali · Taupe', bali.flatMap(item => item.images),
@@ -67,5 +67,4 @@ export const distinctNames = new Map([
   ['local-product-4a1b5ebc7ca3', { name: 'Oporto Bar Table & Chairs · Charcoal', ptName: 'Mesa alta e cadeiras Oporto · Antracite' }],
   ['local-product-694810e0af53', { name: 'Oporto Bar Table & Chairs · White', ptName: 'Mesa alta e cadeiras Oporto · Branco' }],
   ['local-product-68a53f512473', { name: 'Oporto Dining Armchair · Charcoal', ptName: 'Cadeira Oporto com braços · Antracite' }],
-  ['local-product-0de81c3d00cb', { name: 'Upholstered Dining Chair · Taupe', ptName: 'Cadeira de jantar estofada · Taupe' }],
 ])

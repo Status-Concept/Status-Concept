@@ -11,4 +11,7 @@ export function catalogueName(value) {
     .replace(/\(aluminium Frame\)/g, '(Aluminium frame)')
     .replace(/^Bar Table Reno2$/, 'Reno Bar Table · 2')
     .replace(/^Castor$/, 'Castor wheel')
+    .replace(/\bBlack (?:Stainless Solid|Solid Stainless)(?= (?:Double|Single) Fridge)/, 'Black Solid Stainless Steel')
+    .replace(/\bAdd on\b/i, 'Add-On')
+    .replace(/\b90 Degree\b/, '90°')
 }

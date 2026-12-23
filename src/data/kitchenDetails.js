@@ -1,4 +1,5 @@
 import { kitchenProductDetails } from './kitchenProducts'
+import { catalogueName } from '../utils/catalogueName'
 import { parseDimensions } from '../utils/parseDimensions'
 
 // Corrections of the imported kitchen details, by product id. kitchenProducts.js stays as imported.
@@ -20,7 +21,8 @@ const correct = (product, fix) => fix
 
 // The import writes the whole measurement in one column and mixes the type and the
 // heat output into the materials. Both are already under "Specs".
-const arrange = product => {
+const arrange = record => {
+  const product = { ...record, name: catalogueName(record.name) }
   const value = label => product.specs.find(spec => spec.label === label)?.value
   const text = value('Dimensions')
   const read = parseDimensions(text)

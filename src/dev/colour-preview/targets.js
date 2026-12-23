@@ -61,7 +61,6 @@ export const fabricStudies = Object.fromEntries(Object.entries({
   duna: '/product-images/catalogue-white/duna.webp',
   seville: '/product-images/catalogue-white/B07-v2.webp',
   'local-product-26644af809e8': '/product-images/catalogue-photos/lisbon-round-1.webp',
-  'local-product-0de81c3d00cb': '/product-images/corrections/30-local-product-0de81c3d00cb.webp',
   'local-product-curated-celia-dining-armchair-artie-ivory-white-dune': '/product-images/catalogue-photos/celia-dining-1.webp',
   'local-product-curated-celia-living-armchair-artie-ivory-white-dune': '/product-images/catalogue-photos/celia-living-1.webp',
   'local-product-c014dbcbcb5b': '/product-images/catalogue-photos/reno-bar-set-1.webp',

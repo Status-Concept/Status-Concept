@@ -1,7 +1,7 @@
 import StudioImage from '../components/StudioImage'
 import { tableChoice } from '../data/tableFinishes'
 import TableFinishes from '../components/TableFinishes'
-import { diningPieces } from '../data/diningPieces';
+import { diningPieces, photosOfPiece } from '../data/diningPieces';
 import ChairFinishes from "../components/ChairFinishes";
 import { lazy, Suspense, useLayoutEffect, useRef, useState } from "react";
 import { Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
@@ -151,7 +151,7 @@ const PRODUCT_DETAIL = () => {
   const demoKitchenProducts = demoProducts.filter((rawProduct) => rawProduct.category === "kitchen");
   const demoGlatzProducts = demoProducts.filter((rawProduct) => rawProduct.category === "shade");
   const catalogProductDetails = Object.fromEntries(demoCatalogProducts.map((rawProduct) => {
-    const product = normalizeProduct(rawProduct);
+    const product = withDisplayOverride(normalizeProduct(rawProduct));
     const specs = [
       ...product.specs,
       { label: "Category", value: product.categoryLabel },
@@ -243,7 +243,7 @@ const PRODUCT_DETAIL = () => {
   const product = piece ? {
     id, category: 'dining', name: piece.name, ptName: piece.ptName, standalone: true,
     // Only the photographed finish; the others are previews of the whole set.
-    images: [piece.img, ...(baseProduct.finishes?.[0].images || baseProduct.images)], image: piece.img, productType: piece.productType,
+    images: [piece.img, ...photosOfPiece(piece, baseProduct.finishes?.[0].images || baseProduct.images)], image: piece.img, productType: piece.productType,
     copy: piece.originalPhotos ? [
       'Check finishes and individual availability.',
       'Confirme acabamentos e venda em separado.',
@@ -374,7 +374,7 @@ const PRODUCT_DETAIL = () => {
       setPreviewError(true);
     }
   };
-  const displayName = id === 'berlin' ? (pt ? 'Conjunto Berlin' : 'Berlin Lounge Set') : product.id === "sicily-modular-set" && sicilyPartNames[selectedPart] ? sicilyPartNames[selectedPart][pt ? 1 : 0]
+  const displayName = product.id === "sicily-modular-set" && sicilyPartNames[selectedPart] ? sicilyPartNames[selectedPart][pt ? 1 : 0]
     : pt && product.ptName ? product.ptName
     : product.id === "bermuda-divano"
       ? ({ left: "Bermuda Left Lounge Chair", center: "Bermuda Ottoman", right: "Bermuda Right Lounge Chair" }[selectedPart] || product.name)
@@ -588,7 +588,7 @@ const PRODUCT_DETAIL = () => {
               ))}
             </div>
             <button className="rd-desktop-main-image" type="button" aria-label={pt ? "Ampliar fotografia" : "Open full-size image"} onClick={() => setLightboxOpen(true)} style={{ padding: 0, border: "none", background: "none", cursor: "zoom-in", display: "block", width: "100%" }}>
-              <FabricImage view={views[safeActiveImg]} src={images[safeActiveImg]} loading="lazy" fetchPriority="high" alt={piece && safeActiveImg ? imageAlt(safeActiveImg) : id === 'berlin' ? (pt ? product.ptName : product.name) : displayName} onError={() => previewImageError(safeActiveImg)} />
+              <FabricImage view={views[safeActiveImg]} src={images[safeActiveImg]} loading="lazy" fetchPriority="high" alt={piece && safeActiveImg ? imageAlt(safeActiveImg) : displayName} onError={() => previewImageError(safeActiveImg)} />
             </button>
             <span className="open-photo-mark" aria-hidden="true">
               {images.length > 1 && <span>{safeActiveImg + 1} / {images.length}</span>}
@@ -599,7 +599,7 @@ const PRODUCT_DETAIL = () => {
 
         <aside className="rd-product-panel">
           {product.tag && <span className={`tag ${product.tag === "New" ? "tag-new" : "tag-popular"}`}>{product.tag}</span>}
-          {!product.standalone && !pieces.length && <span className="rd-kicker fs" data-no-translate>{currentLang === "pt" ? `Linha ${product.collection}` : `${product.collection} Collection`}</span>}
+          {!product.standalone && !pieces.length && <span className="rd-kicker fs" data-no-translate>{currentLang === "pt" ? `Linha ${product.collectionName || product.collection}` : `${product.collectionName || product.collection} Collection`}</span>}
           <h1 className="rd-title ff" data-no-translate style={{ color: "var(--text-dark)", fontSize: "clamp(32px, 4vw, 48px)", fontWeight: 400 }}>{displayName}</h1>
           {table && <TableFinishes choice={table} pt={pt} onChange={switchFinish} />}
           {pieces.length > 0 && <nav className="piece-picker" data-no-translate aria-label={pt ? 'Peças do conjunto' : 'Set components'}>
@@ -811,7 +811,7 @@ const PRODUCT_DETAIL = () => {
           onSelect={index => { setActiveImg(index); setPreviewError(false); }}
           onClose={() => setLightboxOpen(false)}
           caption={<div className="viewer-name">{displayName}</div>}>
-          <FabricImage key={safeActiveImg} view={views[safeActiveImg]} src={images[safeActiveImg]} alt={piece && safeActiveImg ? imageAlt(safeActiveImg) : id === 'berlin' ? (pt ? product.ptName : product.name) : displayName} onError={() => previewImageError(safeActiveImg)} />
+          <FabricImage key={safeActiveImg} view={views[safeActiveImg]} src={images[safeActiveImg]} alt={piece && safeActiveImg ? imageAlt(safeActiveImg) : displayName} onError={() => previewImageError(safeActiveImg)} />
         </PhotoViewer>
       )}
     </Layout>

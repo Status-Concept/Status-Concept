@@ -21,6 +21,7 @@ import { publicSearchProducts as allProducts, routableProducts } from "../data/p
 import { discontinuedCatalogueProductIds } from "../data/discontinuedCatalogueProducts";
 import { baliCollectionHero } from "../data/baliCollection";
 import { collectionCovers } from "../data/collectionCovers";
+import { familySlug } from "../data/collectionNames";
 import { noImageProducts } from "../data/productImageStatus";
 import { findProductCollectionMatch, searchProducts } from "../utils/productSearch";
 import { productCollectionLabel } from "../utils/productLabels";
@@ -149,9 +150,6 @@ const ambientPhoto = product => product.category === "kitchen" ? undefined
   : isSicilySetCard(product) ? "/product-images/studio/base-sicily.webp"
   : terraceScene(product.id) || product.settingImage || (product.id?.startsWith("glatz-") ? product.images?.[0] : undefined);
 
-// The supplier's file writes some collection names in capitals.
-const plainCapitals = name => name === name.toUpperCase() ? name.replace(/\S+/g, word => word[0] + word.slice(1).toLowerCase()) : name;
-
 const productCount = (count, pt) => `${count} ${pt ? (count === 1 ? "produto" : "produtos") : (count === 1 ? "product" : "products")}`;
 
 const SICILY_MODULES = [
@@ -256,7 +254,7 @@ const PRODUCTS_PAGE = () => {
   }, [query, pageCategory]);
   const catParam = searchParams.get("cat");
   const queryParam = searchParams.get("q")?.trim() || "";
-  const collectionParam = (searchParams.get("collection")?.trim() || "").replace(/^florida-dining$/, "florida").replace(/^berlin-modular$/, "berlin");
+  const collectionParam = familySlug(searchParams.get("collection")?.trim() || "");
   const familyParam = searchParams.get("family")?.trim() || "";
   const typeParam = searchParams.get("type")?.trim().toLowerCase() || LEGACY_CATEGORY_TYPES[catParam] || "";
   const subcategoryParam = searchParams.get("subcat")?.trim().toLowerCase() || "";
@@ -444,7 +442,7 @@ const PRODUCTS_PAGE = () => {
     const prefix = originalName.trim().split(/\s+/)[0];
     const grouped = collectionPrefixes[prefix] > 1;
     const key = slug(grouped ? prefix : originalName);
-    const name = plainCapitals(grouped ? prefix : originalName);
+    const name = grouped ? prefix : originalName;
     return [key, { key, name, productId: product.standalone ? product.id : null, image: collectionCovers.get(key) || cataloguePhoto(product) }];
   })).values()]
     .map((collection) => ({

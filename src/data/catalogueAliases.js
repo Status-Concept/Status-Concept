@@ -11,11 +11,18 @@ export const catalogueAliases = new Map([
   ['local-product-7794651d9fa7', { id: 'local-product-0b480251a4ef' }],
   ['local-product-cca8c97d28dc', { id: 'local-product-0b480251a4ef' }],
   ['local-product-2b4c98b554df', { id: 'local-product-0b480251a4ef' }],
+  // Withdrawn chair, without a direct replacement.
+  ['local-product-0de81c3d00cb', { path: '/products?cat=dining&type=chair' }],
 ])
 
+// The chair of the round set is the Lisbon armchair in one of its finishes.
+export const roundSetChair = '/product/lisbon-dining-armchair?finish=old-grey-grey-grey'
+
 export function catalogueRedirect(id, search) {
+  if (id === 'local-product-26644af809e8' && new URLSearchParams(search).get('part') === 'chair') return roundSetChair
   const alias = catalogueAliases.get(id)
   if (!alias) return null
+  if (alias.path) return alias.path
   const params = new URLSearchParams(alias.query)
   for (const [key, value] of new URLSearchParams(search)) params.set(key, value)
   return '/product/' + alias.id + (params.size ? '?' + params : '')

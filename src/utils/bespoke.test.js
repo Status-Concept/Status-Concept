@@ -13,7 +13,7 @@ it('only drafts a quote for valid catalogue selections and keeps the original co
   params.set('bespoke','1')
   for (const pt of [false,true]) {
     const draft = bespokeMessage(params,pt)
-    expect(draft).toContain(pt ? 'Berlin · Três lugares' : 'Berlin Three-Seater')
+    expect(draft).toContain(pt ? 'Sofá de três lugares Berlin' : 'Berlin Three-Seater Sofa')
     expect(draft).toContain('Lead Chiné · 3756 · Sunbrella')
     expect(draft).toContain('White · Divano')
     expect(draft).toContain('Biscuit · Able')
