@@ -91,9 +91,9 @@ describe('responsive collection presentation', () => {
     renderProductsAt('/en/products?cat=lounge&type=armchair&subcat=aluminium')
     const active = await screen.findByRole('group', { name: 'Applied filters' })
     expect(screen.queryByRole('combobox', { name: 'Product type' })).toBeNull()
-    fireEvent.click(within(active).getByRole('button', { name: 'Remove filter: Armchairs' }))
-    expect(within(active).queryByRole('button', { name: 'Remove filter: Armchairs' })).toBeNull()
-    expect(within(active).getByRole('button', { name: 'Remove filter: Aluminium' })).toBeTruthy()
+    fireEvent.click(within(active).getByRole('button', { name: /^Remove filter: .*Armchairs$/ }))
+    expect(within(active).queryByRole('button', { name: /^Remove filter: .*Armchairs$/ })).toBeNull()
+    expect(within(active).getByRole('button', { name: /^Remove filter: .*Aluminium$/ })).toBeTruthy()
     fireEvent.click(within(active).getByRole('button', { name: 'Clear filters', exact: true }))
     expect(screen.queryByRole('group', { name: 'Applied filters' })).toBeNull()
   })
@@ -107,7 +107,7 @@ describe('responsive collection presentation', () => {
     expect(type.closest('.catalogue-bar')).toBe(trigger.closest('.catalogue-bar'));
     expect(screen.queryByRole('dialog')).toBeNull();
     fireEvent.change(type, { target: { value: 'armchair' } });
-    expect(screen.getByRole('button', { name: 'Remove filter: Armchairs' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Remove filter: .*Armchairs$/ })).toBeTruthy();
     type.focus();
     fireEvent.keyDown(type, { key: 'Escape' });
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
@@ -117,7 +117,7 @@ describe('responsive collection presentation', () => {
 
   it('filters a collection on the category grid without navigating to its editorial page', async () => {
     renderProductsAt('/en/products?cat=lounge&family=berlin')
-    expect(await screen.findByRole('button', { name: 'Remove filter: Berlin' })).toBeTruthy()
+    expect(await screen.findByRole('button', { name: /^Remove filter: .*Berlin$/ })).toBeTruthy()
     expect(screen.getAllByRole('article')).toHaveLength(8)
     expect(screen.getByRole('heading', { name: 'Lounge', level: 1 })).toBeTruthy()
   })

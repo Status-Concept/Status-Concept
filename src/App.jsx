@@ -81,6 +81,7 @@ function App() {
           <ScrollToTop />
           <RouteMetadata />
           <TranslationLayer />
+          <ConsentNotice />
           <PageErrorBoundary resetKey={pathname}>
             <Suspense fallback={<PageLoading />}>
               <Routes>
@@ -91,7 +92,6 @@ function App() {
               </Routes>
             </Suspense>
           </PageErrorBoundary>
-          <ConsentNotice />
         </ToastProvider>
       </FavoritesProvider>
     </AuthProvider>

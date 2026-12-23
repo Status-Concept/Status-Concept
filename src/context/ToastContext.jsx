@@ -17,12 +17,12 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      {toast && (
-        <div className={`toast ${toast.type === 'error' ? 'toast-error' : 'toast-success'}`} role="status">
+      <div aria-live="polite">{toast && (
+        <div className={`toast ${toast.type === 'error' ? 'toast-error' : 'toast-success'}`} role={toast.type === 'error' ? 'alert' : 'status'}>
           <span>{toast.message}</span>
-          <button type="button" onClick={() => setToast(null)} aria-label="Fechar notificacao">x</button>
+          <button type="button" onClick={() => setToast(null)} aria-label="Close">×</button>
         </div>
-      )}
+      )}</div>
     </ToastContext.Provider>
   )
 }

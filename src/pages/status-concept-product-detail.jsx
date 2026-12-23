@@ -496,21 +496,34 @@ const PRODUCT_DETAIL = () => {
   const photographedFrames = product.photosByFrame && <FrameOptions pt={pt} names={Object.keys(product.photosByFrame)}
     selected={photographedFrame} photographed studies={product.studyFrames} onChange={name => switchFinish('frame', name)} />;
   const dimensionText = (value) => { const text = displayDimension(value); return pt ? ptSpecValue(text) : text }
+  const viewName = image => !product.settingImage ? ''
+    : image === product.settingImage ? (pt ? 'Ambiente' : 'In setting')
+      : image === sceneImage ? (pt ? 'Ilustração' : 'Illustration') : (pt ? 'Estúdio' : 'Studio');
+  // Always on the page: a screen reader only speaks a change in a region it already knows.
+  const news = [
+    photographedFabric && !previewColour && `${pt ? 'Tecido na fotografia' : 'Photographed fabric'}: ${photographedFabric.replace('Lead Chine', 'Lead Chiné')}`,
+    onScene && (pt ? 'Ilustração digital de ambiente' : 'Digital illustration of a setting'),
+    settingFailed && (pt ? 'A fotografia de ambiente está indisponível.' : 'The setting photo is unavailable.'),
+    activeRelatedFilter && (visibleRelatedProducts.length === 1 ? (pt ? '1 recomendação' : '1 recommendation')
+      : `${visibleRelatedProducts.length} ${pt ? 'recomendações' : 'recommendations'}`),
+  ].filter(Boolean).join('. ');
+
   const renderTab = () => {
     if (effectiveActiveTab === "dimensions") {
       return (
         <>
           <table className="rd-dim-table fs">
+            <caption className="sr-only" data-no-translate>{pt ? `Medidas: ${displayName}` : `Dimensions: ${displayName}`}</caption>
             <thead>
               <tr>
-                <th data-no-translate>{pt ? "Peça" : "Piece"}</th>
-                {dimensionColumns.map(([side, en, ptHeading]) => <th key={side} data-no-translate>{pt ? ptHeading : en}</th>)}
+                <th scope="col" data-no-translate>{pt ? "Peça" : "Piece"}</th>
+                {dimensionColumns.map(([side, en, ptHeading]) => <th key={side} scope="col" data-no-translate>{pt ? ptHeading : en}</th>)}
               </tr>
             </thead>
             <tbody data-no-translate>
               {dimensionRows.map((row) => (
                 <tr key={row.piece}>
-                  <td>{!pt ? row.piece : row.piece === product.name ? displayName : ptSpecValue(row.piece)}</td>
+                  <th scope="row">{!pt ? row.piece : row.piece === product.name ? displayName : ptSpecValue(row.piece)}</th>
                   {dimensionColumns.map(([side]) => <td key={side}>{dimensionText(row[side])}</td>)}
                 </tr>
               ))}
@@ -555,14 +568,16 @@ const PRODUCT_DETAIL = () => {
         </button>
       </div>
 
-      <main className="rd-detail-layout">
+      <main>
+      <p className="sr-only" aria-live="polite" data-no-translate>{news}</p>
+      <div className="rd-detail-layout">
         <section className={`rd-gallery-sticky${product.copy ? ' catalogue-gallery' : hasColourPreview && !studyView ? ' colour-preview-gallery' : ''}`} aria-label={pt ? "Fotografias do produto" : "Product gallery"}>
           <div className="rd-thumbs" hidden={images.length < 2}>
             {images.map((image, index) => (
               <button
                 key={originals[index]}
                 type="button"
-                aria-label={pt ? `Ver imagem ${index + 1}` : `View image ${index + 1}`}
+                aria-label={(pt ? `Ver imagem ${index + 1}` : `View image ${index + 1}`) + (viewName(image) ? `, ${viewName(image)}` : "")}
                 aria-pressed={safeActiveImg === index}
                 onClick={() => { setActiveImg(index); setPreviewError(false); }}
                 style={{ padding: 0, border: "none", background: "none", cursor: "pointer", display: "block" }}
@@ -577,13 +592,13 @@ const PRODUCT_DETAIL = () => {
                   decoding="async"
                 />
                 {product.settingImage && <span className="colour-view-label" data-no-translate>
-                  {image === product.settingImage ? (pt ? 'Ambiente' : 'In setting') : image === sceneImage ? (pt ? 'Ilustração' : 'Illustration') : (pt ? 'Estúdio' : 'Studio')}
+                  {viewName(image)}
                 </span>}
               </button>
             ))}
           </div>
           <div ref={mainPhoto} className="rd-main-photo">
-            <div ref={mobileGallery} className="rd-mobile-gallery-track" aria-label={pt ? "Deslize para ver as imagens" : "Swipe through product images"} onScroll={event => {
+            <div ref={mobileGallery} className="rd-mobile-gallery-track" role="group" aria-label={pt ? "Deslize para ver as imagens" : "Swipe through product images"} onScroll={event => {
 
               const track = event.currentTarget;
               const index = [...track.children].findIndex(image => Math.abs(image.offsetLeft - track.firstElementChild.offsetLeft - track.scrollLeft) < 2);
@@ -647,7 +662,7 @@ const PRODUCT_DETAIL = () => {
                 {pt ? 'Ver fotografias deste tecido' : 'View photos of this fabric'}
               </button>
             </div>}
-            {photographedFabric && !previewColour && <span className="photographed-finish" role="status">
+            {photographedFabric && !previewColour && <span className="photographed-finish">
               {pt ? 'Tecido na fotografia' : 'Photographed fabric'} · {photographedFabric.replace('Lead Chine','Lead Chiné')} · {fabricCode(photographedFabric)}
             </span>}
           </div>}
@@ -655,7 +670,7 @@ const PRODUCT_DETAIL = () => {
           {product.tagline && !withdrawn && !product.copy && !product.captions && (pt && ptTaglines[product.id]
             ? <p className="rd-lede fs" data-no-translate>{ptTaglines[product.id]}</p>
             : <p className="rd-lede fs">{product.tagline}</p>)}
-          {onScene && <p className="rd-lede fs" role="status" data-no-translate>{pt
+          {onScene && <p className="rd-lede fs" data-no-translate>{pt
             ? 'Ilustração digital de ambiente, criada a partir da fotografia do produto. Confirme a peça e os acabamentos no showroom.'
             : 'Digital illustration of a setting, made from the product photograph. Check the piece and finishes in the showroom.'}</p>}
           {product.publishedCorrection && <p className="rd-lede fs">{currentLang === "pt"
@@ -676,7 +691,7 @@ const PRODUCT_DETAIL = () => {
           {offersFrame && <FrameOptions pt={pt} names={finishLibrary.base.filter(item => !item.study).map(item => item.name)}
             selected={frameFinish} onChange={name => updatePreference('frame', name)} />}
           {!product.copy && photographedFrames}
-          {settingFailed && <p role="status" data-no-translate>{pt ? 'A fotografia de ambiente está indisponível.' : 'The setting photo is unavailable.'}</p>}
+          {settingFailed && <p data-no-translate>{pt ? 'A fotografia de ambiente está indisponível.' : 'The setting photo is unavailable.'}</p>}
           {previewError && <p role="alert">{currentLang === 'pt' ? 'Não foi possível carregar esta cor. Mostramos o original.' : 'This colour could not load. Showing the original.'}</p>}
 
           {product.sizeOptions && product.sizeOptions.length > 0 && (
@@ -713,7 +728,7 @@ const PRODUCT_DETAIL = () => {
             <LocalizedLink className="statvs-text-link" to="/contact">{pt ? 'Falar com o showroom' : 'Contact the showroom'} →</LocalizedLink>
           </div> : <>
           <div className="terrace-save" data-no-translate>
-            <button type="button" aria-pressed={saved} onClick={() => toggleFavorite(entry)}>
+            <button type="button" onClick={() => toggleFavorite(entry)}>
               <span aria-hidden="true">{saved ? '♥' : '♡'}</span>
               {saved ? (pt ? 'Remover do meu terraço' : 'Remove from My Terrace') : (pt ? 'Guardar no meu terraço' : 'Save to My Terrace')}
             </button>
@@ -727,21 +742,21 @@ const PRODUCT_DETAIL = () => {
           </>}
 
           {!withdrawn && !dimensionColumns.length && !product.sizeOptions?.length && <LocalizedLink data-no-translate className="dimension-request" to={proposalPath + '&dimensions=1'}>{pt ? 'Pedir medidas' : 'Ask for dimensions'} ↗</LocalizedLink>}
-          {availableTabs.length > 0 && <div className="rd-tabs">
+          {availableTabs.length > 0 && <div className="rd-tabs" role="group" aria-label={pt ? "Detalhes do produto" : "Product details"}>
             {availableTabs.map((tab) => (
-              <button key={tab.key} type="button" className={`rd-tab-btn ${effectiveActiveTab === tab.key ? "active" : ""}`} onClick={() => setActiveTab(tab.key)}>
+              <button key={tab.key} type="button" className={`rd-tab-btn ${effectiveActiveTab === tab.key ? "active" : ""}`} aria-pressed={effectiveActiveTab === tab.key} aria-controls="product-details" onClick={() => setActiveTab(tab.key)}>
                 {tab.label}
               </button>
             ))}
           </div>}
-          {availableTabs.length > 0 && <div className="rd-tab-panel">{renderTab()}</div>}
+          {availableTabs.length > 0 && <div id="product-details" className="rd-tab-panel">{renderTab()}</div>}
         </aside>
-      </main>
+      </div>
 
       {product.heroVideo && (
         <details className="catalogue-product-film">
           <summary>{pt ? 'Ver vídeo de ambiente' : 'Watch the lifestyle video'}</summary>
-          <video controls playsInline preload="none" poster={product.heroVideoPoster}>
+          <video controls playsInline preload="none" aria-label={pt ? `Vídeo: ${displayName}` : `Video: ${displayName}`} poster={product.heroVideoPoster}>
             <source src={product.heroVideo} type="video/mp4" />
           </video>
         </details>
@@ -806,11 +821,12 @@ const PRODUCT_DETAIL = () => {
           ))}
         </div>
         {visibleRelatedProducts.length === 0 && (
-          <p className="rd-related-empty fs" role="status">
+          <p className="rd-related-empty fs">
             {currentLang === "pt" ? "Não encontrámos recomendações com esta característica." : "No recommendations match this feature."}
           </p>
         )}
       </section>
+      </main>
 
       <div className="rd-mobile-cta">
         {((hasColourPreview && (studyView ? onStudyPhoto && Boolean(previewColour) : !previewTarget.sampleOnly && !product.sampleOnly && !inSetting)) || photographedFrame || photographedFabric || finish || table) &&

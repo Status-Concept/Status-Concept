@@ -35,7 +35,8 @@ describe('SearchPanel', () => {
     renderSearch()
     fireEvent.change(screen.getByRole('combobox'), { target: { value: 'bermuda' } })
 
-    expect((await screen.findByRole('status')).textContent).toContain('Try a product type')
+    expect(await screen.findByText(/Try a product type/)).toBeTruthy()
+    expect(screen.getByRole('status').textContent).toBe('No results')
     expect(screen.queryByRole('option', { name: /Bermuda/i })).toBeNull()
   })
 
@@ -58,7 +59,7 @@ describe('SearchPanel', () => {
     search('dining')
     expect(screen.getAllByRole('option').length).toBeGreaterThan(5)
     expect(screen.queryByRole('option', { name: /Open collection/ })).toBeNull()
-    expect(screen.getByRole('link', { name: /View all \d+ results/ })).toBeTruthy()
+    expect(screen.getByRole('option', { name: /View all \d+ results/ })).toBeTruthy()
   })
 
   it('leads "coffee" to the coffee tables', async () => {
@@ -79,7 +80,8 @@ describe('SearchPanel', () => {
   it('offers recovery paths instead of a dead end when nothing matches', async () => {
     renderSearch()
     fireEvent.change(screen.getByRole('combobox'), { target: { value: 'volcanic glass sculpture' } })
-    expect((await screen.findByRole('status')).textContent).toContain('Try a product type')
+    expect(await screen.findByText(/Try a product type/)).toBeTruthy()
+    expect(screen.getByRole('status').textContent).toBe('No results')
     expect(screen.getByRole('link', { name: /Ask the showroom team/i })).toBeTruthy()
   })
 })

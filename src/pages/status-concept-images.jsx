@@ -26,12 +26,13 @@ export default function Images() {
 
   return (
     <Layout>
+      <main>
       <div className="rd-page-head images-page-head">
         <h1 className="rd-title ff">{isPortuguese ? 'Inspiração' : 'Inspiration'}</h1>
         <LocalizedLink className="statvs-text-link" to="/projects">{isPortuguese ? 'Planeie o seu terraço' : 'Plan your terrace'} ↗</LocalizedLink>
       </div>
 
-      <main className="images-page">
+      <div className="images-page">
         <section className="collection-films" aria-label={isPortuguese ? 'Filmes' : 'Films'}>
           <CollectionFilm pt={isPortuguese} />
         </section>
@@ -51,6 +52,7 @@ export default function Images() {
             {archiveOpen && <Suspense fallback={null}><ImageArchive pt={isPortuguese} /></Suspense>}
           </div>
         </>}
+      </div>
       </main>
     </Layout>
   )

@@ -509,7 +509,7 @@ const PRODUCTS_PAGE = () => {
           </div>
         </main>
       ) : (
-        <>
+        <main>
           <div className={compactIntro ? "collection-compact-intro statvs-frame" : undefined}>
           {!hasSearch && activeBanner && (isSpecificCollectionPage || activeCategory === "statues" || isBuiltInKitchen) && (
             <section className={`prod-banner ${isSpecificCollectionPage ? "collection-hero-banner" : "catalogue-category-banner"} ${compactIntro ? "collection-hero-compact" : ""} ${collectionParam === "bali" ? "bali-collection-hero" : ""} ${collectionParam === "florida" ? "florida-collection-hero" : ""} ${collectionParam === "berlin" ? "berlin-collection-hero" : ""}`}>
@@ -541,7 +541,7 @@ const PRODUCTS_PAGE = () => {
           </div>
           </div>
 
-          <main className={`rd-products-layout ${isKitchenCategory && !hasSearch ? "kitchen-products-layout" : ""} ${isSpecificCollectionPage ? "collection-products-layout" : ""} catalogue-results-layout`}>
+          <div className={`rd-products-layout ${isKitchenCategory && !hasSearch ? "kitchen-products-layout" : ""} ${isSpecificCollectionPage ? "collection-products-layout" : ""} catalogue-results-layout`}>
             <section>
               {hasSearch && (
                 <>
@@ -598,6 +598,7 @@ const PRODUCTS_PAGE = () => {
                   aria-current={value === (typeParam === "bar-stool" ? "bar" : typeParam) ? "page" : undefined}
                   to={"/products?cat=dining" + (value ? "&type=" + value : "")}>{pt ? label : en}</LocalizedLink>)}
               </CategoryRail>}
+              <p className="sr-only" aria-live="polite" data-no-translate>{compactCollection ? productCount(displayedProducts.length, pt) : ""}</p>
               {!compactCollection && <CatalogueToolbar
                 fields={fields}
                 count={displayedProducts.length}
@@ -676,7 +677,7 @@ const PRODUCTS_PAGE = () => {
                           style={{ position: "absolute", top: 12, right: 12 }}
                         />
                         {hasImage(product)
-                          ? <StudioImage src={thumbnail} srcSet={productSrcSet(thumbnail)} whiteCanvas={isSicilySetCard(product)} sizes={cardSizes} alt={(pt && product.ptName) || product.name} loading={index < 4 ? "eager" : "lazy"} fetchPriority={index < 4 ? "high" : "auto"} decoding="async" />
+                          ? <StudioImage src={thumbnail} srcSet={productSrcSet(thumbnail)} whiteCanvas={isSicilySetCard(product)} sizes={cardSizes} alt="" loading={index < 4 ? "eager" : "lazy"} fetchPriority={index < 4 ? "high" : "auto"} decoding="async" />
                           : <NoImagePlaceholder />}
                         {ambient && ambient !== thumbnail && <AmbientPhoto src={ambient} sizes={cardSizes} />}
                         {hasImage(product) && <button className="quick-look" type="button" aria-haspopup="dialog"
@@ -689,7 +690,7 @@ const PRODUCTS_PAGE = () => {
                       </div>
                       <div className="rd-product-info">
                         {cardLabel(product) && <span className="rd-product-cat fs">{cardLabel(product)}</span>}
-                        <h3 className="ff"><LocalizedLink className="rd-card-link" data-no-translate to={productRoute(product)} state={{ product }}>{pt && product.ptName ? product.ptName : product.name}</LocalizedLink></h3>
+                        <h2 className="ff"><LocalizedLink className="rd-card-link" data-no-translate to={productRoute(product)} state={{ product }}>{pt && product.ptName ? product.ptName : product.name}</LocalizedLink></h2>
                       </div>
                     </article>
                     );
@@ -700,11 +701,11 @@ const PRODUCTS_PAGE = () => {
                   {displayedProducts.map((product) => (
                     <article key={product.id || product.name} className="rd-product-row studio-product product-white-card">
                       {hasImage(product)
-                        ? <StudioImage src={cataloguePhoto(product)} srcSet={productSrcSet(cataloguePhoto(product))} whiteCanvas={isSicilySetCard(product)} sizes="(max-width: 760px) calc(100vw - 48px), 220px" alt={(pt && product.ptName) || product.name} loading="lazy" decoding="async" />
+                        ? <StudioImage src={cataloguePhoto(product)} srcSet={productSrcSet(cataloguePhoto(product))} whiteCanvas={isSicilySetCard(product)} sizes="(max-width: 760px) calc(100vw - 48px), 220px" alt="" loading="lazy" decoding="async" />
                         : <NoImagePlaceholder list />}
                       <div>
                         <span className="rd-kicker fs">{product.parentId && !product.originalPhotos ? (pt ? "Imagem IA" : "AI view") : isSoldAsSet(product) ? (pt ? "Conjunto" : "Set") : productBrandLabel(product)}</span>
-                        <h3 className="ff"><LocalizedLink className="rd-card-link" data-no-translate to={productRoute(product)} state={{ product }}>{pt && product.ptName ? product.ptName : product.name}</LocalizedLink></h3>
+                        <h2 className="ff"><LocalizedLink className="rd-card-link" data-no-translate to={productRoute(product)} state={{ product }}>{pt && product.ptName ? product.ptName : product.name}</LocalizedLink></h2>
                         {product.desc && <p className="rd-lede fs">{(pt && ptTaglines[product.id]) || product.copy?.[pt ? 1 : 0] || product.desc}</p>}
                       </div>
                       <FavoriteButton
@@ -718,7 +719,7 @@ const PRODUCTS_PAGE = () => {
                 </div>
               )}
             </section>
-          </main>
+          </div>
           {preview && <PhotoViewer products pt={pt} index={previewIndex} count={previews.length}
             label={titleOf(preview)} onSelect={index => setPreviewId(previews[index].id)} onClose={() => setPreviewId(null)}
             caption={<>
@@ -735,7 +736,7 @@ const PRODUCTS_PAGE = () => {
             </>}>
             <StudioImage key={preview.id} src={cataloguePhoto(preview)} whiteCanvas={isSicilySetCard(preview)} alt={titleOf(preview)} />
           </PhotoViewer>}
-        </>
+        </main>
       )}
     </Layout>
   );

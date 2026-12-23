@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigationType } from 'react-router-dom'
 import { skipClosedOverlays } from './hooks/useBackToClose'
 import { stripLangFromPath } from './utils/language'
@@ -20,6 +20,15 @@ export default function ScrollToTop() {
     return () => window.removeEventListener('scroll', remember)
   }, [key])
   const previousLocation = useRef(null)
+  // Nothing is loaded again between two pages, so the name of the new one is said here.
+  const [page, setPage] = useState('')
+  const lastPage = useRef(pathname)
+  useEffect(() => {
+    if (lastPage.current === pathname) return undefined
+    lastPage.current = pathname
+    const wait = setTimeout(() => setPage(document.title), 500)
+    return () => clearTimeout(wait)
+  }, [pathname])
 
   useLayoutEffect(() => {
     const previous = previousLocation.current
@@ -53,5 +62,5 @@ export default function ScrollToTop() {
     previousLocation.current = { pathname, search, key }
   }, [pathname, search, key, state, navigationType])
 
-  return null
+  return <p className="sr-only" aria-live="polite" data-no-translate>{page}</p>
 }

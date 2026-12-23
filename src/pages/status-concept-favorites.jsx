@@ -1,5 +1,5 @@
 import StudioImage from '../components/StudioImage'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import Layout from '../components/Layout'
 import LocalizedLink from '../components/LocalizedLink'
@@ -21,6 +21,29 @@ export default function Terrace() {
   const [confirm, setConfirm] = useState(false)
   const pt = getLangFromPath(useLocation().pathname) === 'pt'
   const [copied, setCopied] = useState('')
+  const [news, setNews] = useState('')
+  const title = useRef(null)
+  const list = useRef(null)
+  const next = useRef(null)
+  // The button that was pressed is gone, so the keyboard goes on from the next piece, or from the title.
+  useEffect(() => {
+    if (next.current === null) return
+    const pieces = list.current?.querySelectorAll('.terrace-line h2 a') || []
+    const target = pieces[Math.min(next.current, pieces.length - 1)] || title.current
+    next.current = null
+    target?.focus()
+  }, [favorites])
+  const remove = (item, index) => {
+    next.current = index
+    setNews(pt ? `${item.name || item.id}: retirado da seleção` : `${item.name || item.id}: removed`)
+    removeFavorite(item.id)
+  }
+  const clear = () => {
+    next.current = 0
+    setNews(pt ? 'Seleção limpa' : 'Selection cleared')
+    clearFavorites()
+    setConfirm(false)
+  }
   const message = terraceMessage(favorites, pt)
   const whatsapp = enquiryWhatsapp({ body: message, notice: pasteNotice(pt) })
   const copyList = async () => {
@@ -34,18 +57,19 @@ export default function Terrace() {
   return <Layout>
     <main className="my-terrace" data-no-translate>
       <span className="terrace-eyebrow">{pt ? 'Seleção guardada neste dispositivo' : 'Saved on this device'}</span>
-      <h1 className="rd-title">{pt ? 'O meu terraço' : 'My Terrace'}</h1>
+      <h1 ref={title} tabIndex={-1} className="rd-title">{pt ? 'O meu terraço' : 'My Terrace'}</h1>
+      <p className="sr-only" aria-live="polite">{news}</p>
       {!favorites.length ? <div className="terrace-empty">
         <p>{pt ? 'Toque no coração para guardar peças e comparar tecidos. Pode pedir uma proposta para o conjunto.' : 'Select the heart on a piece to save it here. Compare fabrics and request one quotation for the whole terrace.'}</p>
         <LocalizedLink className="cb cg" to="/products">{pt ? 'Explorar mobiliário' : 'Explore furniture'} →</LocalizedLink>
       </div> : <div className="terrace-layout">
-        <div>
-          {favorites.map(saved => {
+        <div ref={list}>
+          {favorites.map((saved, index) => {
             const item = inLanguage(saved, pt)
             const swatch = fabricFor(fabricCode(item.fabric))
             const quantity = item.quantity || 1
             return <article className="terrace-line" key={item.id}>
-              <LocalizedLink to={item.route || '/product/' + item.id} aria-label={item.name || item.id}>
+              <LocalizedLink to={item.route || '/product/' + item.id} tabIndex={-1} aria-hidden="true">
                 <SavedPhoto item={item} />
               </LocalizedLink>
               <div>
@@ -53,17 +77,17 @@ export default function Terrace() {
                 <p>{selectionLine(item,pt).split(' · ').slice(1).join(' · ')}</p>
                 {swatch && <img width="42" height="32" src={swatch.image} alt={swatch.name} />}
                 <div className="terrace-tools">
-                  <button disabled={quantity <= 1} aria-label={pt ? 'Diminuir quantidade' : 'Decrease quantity'} onClick={()=>setQuantity(item.id,quantity-1)}>−</button>
+                  <button disabled={quantity <= 1} aria-label={(pt ? 'Diminuir quantidade: ' : 'Decrease quantity: ') + (item.name || item.id)} onClick={()=>setQuantity(item.id,quantity-1)}>−</button>
                   <output>{quantity}</output>
-                  <button disabled={quantity >= 99} aria-label={pt ? 'Aumentar quantidade' : 'Increase quantity'} onClick={()=>setQuantity(item.id,quantity+1)}>+</button>
-                  <button onClick={()=>removeFavorite(item.id)}>{pt ? 'Remover' : 'Remove'}</button>
+                  <button disabled={quantity >= 99} aria-label={(pt ? 'Aumentar quantidade: ' : 'Increase quantity: ') + (item.name || item.id)} onClick={()=>setQuantity(item.id,quantity+1)}>+</button>
+                  <button aria-label={(pt ? 'Remover: ' : 'Remove: ') + (item.name || item.id)} onClick={()=>remove(item, index)}>{pt ? 'Remover' : 'Remove'}</button>
                 </div>
               </div>
             </article>
           })}
           <div className="terrace-tools">
             <LocalizedLink to="/products">{pt ? 'Adicionar peças' : 'Add furniture'} ↗</LocalizedLink>
-            <button onClick={()=>{ if(confirm) clearFavorites(); setConfirm(!confirm) }}>{confirm ? (pt ? 'Confirmar remoção' : 'Confirm removal') : (pt ? 'Limpar seleção' : 'Clear all')}</button>
+            <button onClick={()=> confirm ? clear() : setConfirm(true)}>{confirm ? (pt ? 'Confirmar remoção' : 'Confirm removal') : (pt ? 'Limpar seleção' : 'Clear all')}</button>
             {confirm && <button onClick={()=>setConfirm(false)}>{pt ? 'Cancelar' : 'Cancel'}</button>}
           </div>
         </div>

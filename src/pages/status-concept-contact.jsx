@@ -143,17 +143,18 @@ const CONTACT_PAGE = () => {
               <a href={CONTACT.phoneHref}><span>Call the team</span><span data-no-translate>{CONTACT.phone}</span></a>
               <a href={CONTACT.emailHref}><span>Email us</span><span data-no-translate>{CONTACT.email}</span></a>
               <a {...whatsappProps(formData.message || (pt ? "Olá STATVS, gostaria de ajuda com o meu espaço exterior." : "Hello STATVS, I'd like help with my outdoor space."))}><span>WhatsApp</span><span>Send a message ↗</span></a>
-              {copyStatus && status !== "prepared" && <p role="status" data-no-translate>{copyStatus}</p>}
+              {copyStatus && status !== "prepared" && <p data-no-translate>{copyStatus}</p>}
             </div>
-            <img className="contact-terrace" src="/photography/showroom-quinta-1440.webp" alt="Showroom Quinta do Lago" loading="lazy" />
+            <img className="contact-terrace" src="/photography/showroom-quinta-1440.webp" alt="" loading="lazy" />
           </div>}
         <div className="contact-form-panel">
           {enquiryProduct && <p className="contact-form-context fs" data-no-translate title={enquiryProduct}>{enquiryProduct}</p>}
           {directEnquiry ? <h1 id="enquiry-heading" className="ff">{pt ? "Pedir proposta" : "Request a proposal"}</h1> : <h2 id="enquiry-heading" className="ff">Tell us what you need</h2>}
 
+          <p className="sr-only" aria-live="polite" data-no-translate>{[status === "prepared" && (pt ? "O pedido está pronto. Veja os passos por baixo do formulário." : "Your enquiry is ready. See the steps below the form."), copyStatus].filter(Boolean).join(" ")}</p>
           {status === "sent" ? (
-            <div className="rd-form-success" role="status" style={{ padding: "32px 0" }}>
-              <h3 ref={sentTitle} tabIndex={-1} className="ff" style={{ fontSize: 26, fontWeight: 400, lineHeight: 1.25, marginBottom: 12, outline: "none" }}>Thank you — your enquiry is on its way.</h3>
+            <div className="rd-form-success" style={{ padding: "32px 0" }}>
+              <h2 ref={sentTitle} tabIndex={-1} className="ff" style={{ fontSize: 26, fontWeight: 400, lineHeight: 1.25, marginBottom: 12, outline: "none" }}>Thank you — your enquiry is on its way.</h2>
               <p className="fs rd-lede" style={{ marginBottom: 24 }}>The showroom team will be in touch. For anything urgent, call <a href={CONTACT.phoneHref} data-no-translate style={{ color: "var(--accent)", whiteSpace: "nowrap" }}>{CONTACT.phone}</a> or message us on <a href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener noreferrer" data-no-translate style={{ color: "var(--accent)" }}>WhatsApp</a>.</p>
               <button type="button" className="cb cd" style={{ alignSelf: "start" }} onClick={() => setStatus("idle")}>Send another enquiry</button>
             </div>
@@ -170,11 +171,11 @@ const CONTACT_PAGE = () => {
                 <FieldError field="email" text={shownErrors.email} />
               </div>
               <div className="rd-field">
-                <label htmlFor="enquiry-phone">Phone</label>
+                <label htmlFor="enquiry-phone"><span>Phone</span> <span className="field-optional" data-no-translate>({pt ? "opcional" : "optional"})</span></label>
                 <input id="enquiry-phone" name="phone" type="tel" maxLength={40} value={formData.phone} onChange={change} autoComplete="tel" />
               </div>
               <div className="rd-field">
-                <label htmlFor="enquiry-interest">Interest</label>
+                <label htmlFor="enquiry-interest"><span>Interest</span> <span className="field-optional" data-no-translate>({pt ? "opcional" : "optional"})</span></label>
                 <select id="enquiry-interest" name="interest" value={formData.interest} onChange={change}>
                   <option value="">Choose an option</option>
                   {Object.keys(INTERESTS).map((interest) => <option key={interest} value={interest}>{interest}</option>)}
@@ -204,7 +205,7 @@ const CONTACT_PAGE = () => {
                 {" "}<LocalizedLink to="/privacy" style={{ color: "inherit", textDecoration: "underline" }}>Privacy Policy</LocalizedLink>
               </p>
               {status === "prepared" && (
-                <div role="status" data-no-translate className="fs contact-prepared">
+                <div data-no-translate className="fs contact-prepared">
                   <p>{email.complete
                     ? (pt ? "Preparámos o email. Falta carregar em Enviar na sua aplicação de email." : "Your email is ready. Press Send in your email app to finish.")
                     : (pt ? "O pedido é demasiado longo para abrir já escrito. Cole o texto completo no email e carregue em Enviar." : "This enquiry is too long to open already written. Paste the full text into the email and press Send.")}</p>
@@ -240,7 +241,7 @@ const CONTACT_PAGE = () => {
             <dl className="contact-hours fs">{HOURS.map((hour) => <div key={hour.label}><dt>{hour.label}</dt><dd>{hour.value}</dd></div>)}</dl>
           </div>
           <figure className={`contact-visit-photo${activeShowroom === 1 ? " contact-visit-photo--almancil" : ""}`}>
-            <img src={activeShowroom === 0 ? "/photography/showroom-quinta-2-1440.webp" : active.img} srcSet={activeShowroom === 1 ? "/photography/showroom-almancil-original-clean-800.webp 800w, /photography/showroom-almancil-original-clean-1440.webp 1440w" : undefined} sizes="(max-width: 760px) 100vw, 55vw" alt={`Showroom ${active.name}`} loading="lazy" width="1440" height={activeShowroom === 1 ? "481" : "808"} />
+            <img src={activeShowroom === 0 ? "/photography/showroom-quinta-2-1440.webp" : active.img} srcSet={activeShowroom === 1 ? "/photography/showroom-almancil-original-clean-800.webp 800w, /photography/showroom-almancil-original-clean-1440.webp 1440w" : undefined} sizes="(max-width: 760px) 100vw, 55vw" alt="" loading="lazy" width="1440" height={activeShowroom === 1 ? "481" : "808"} />
             <figcaption className="fs"><span>{active.name}</span>{activeShowroom === 1 && <span>AI-retouched photograph</span>}</figcaption>
           </figure>
         </section>

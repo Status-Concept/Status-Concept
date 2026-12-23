@@ -206,7 +206,7 @@ export default function FabricLibrary() {
                 <div className="fabric-library-caption">
                   <h2>{finishName(f.name)}</h2><span>{[f.supplier || f.manufacturer, f.code, ropeLabel(f, pt)].filter(Boolean).join(' · ')}</span>
                 </div>
-                <button type="button" className="material-select" aria-pressed={chosen(f)} onClick={() => toggle(f)}
+                <button type="button" className="material-select" data-chosen={chosen(f)} onClick={() => toggle(f)}
                   aria-label={(chosen(f) ? (pt ? 'Selecionado' : 'Selected') : addLabel) + ' ' + finishName(f.name)}>
                   {chosen(f) ? '✓ ' + (pt ? 'Selecionado' : 'Selected') : '+ ' + addLabel}
                 </button>
@@ -258,7 +258,7 @@ export default function FabricLibrary() {
       </main>
       {comparing && <CompareFabrics current={choices.fabric} pt={pt} onClose={() => setComparing(false)}
         onChoose={fabric => { change({...choices, fabric}); setComparing(false) }} />}
-      {selected && <ImageDialog className="fabric-library-dialog" label={selected.name} onClose={() => setSelected(null)}>
+      {selected && <ImageDialog className="fabric-library-dialog" label={finishName(selected.name)} onClose={() => setSelected(null)}>
         <div className={`fabric-library-detail${selected.image || selected.example ? '' : ' fabric-library-detail--no-sample'}`} data-no-translate>
           <button type="button" className="fabric-library-close" aria-label={pt ? 'Fechar amostra' : 'Close sample'} onClick={() => setSelected(null)}>×</button>
           {selected.sizes && <div className="rope-size-photos">{selected.sizes.map(size => <figure key={size.mm}>

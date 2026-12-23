@@ -47,7 +47,7 @@ export default function Footer() {
           {t:"Contact",ls:["Showroom Quinta do Lago","Showroom Almancil",CONTACT.phone,CONTACT.email,"Why Us"]},
         ].map(c => (
           <div key={c.t}>
-            <h4 className="fs">{c.t}</h4>
+            <h2 className="fs">{c.t}</h2>
             <div className="footer-links">
               {c.ls.map(l => {
                 if (isExternal(ROUTES[l])) return (

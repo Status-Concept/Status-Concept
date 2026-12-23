@@ -5,6 +5,7 @@ import LocalizedLink from './LocalizedLink'
 import { publicSearchProducts } from '../data/productCatalog'
 import { useLocalizedNavigate } from '../hooks/useLocalizedNavigate'
 import { useBackToClose } from '../hooks/useBackToClose'
+import { useInertPage } from '../hooks/useInertPage'
 import { findProductCollectionMatch, normalizeSearchText, popularSearches, searchProducts } from '../utils/productSearch'
 import { getLangFromPath } from '../utils/language'
 import { productSrcSet } from '../utils/imageVariants'
@@ -53,6 +54,7 @@ export default function SearchPanel({ open, onClose }) {
   const [activeIndex, setActiveIndex] = useState(-1)
   const isPortuguese = getLangFromPath(location.pathname) === 'pt'
   useBackToClose(open, onClose)
+  useInertPage(open, panelRef)
   const searchPlaceholder = isPortuguese ? 'Pesquisar produtos, conjuntos ou materiais' : 'Search products, collections or materials'
 
   const collectionMatch = useMemo(() => findProductCollectionMatch(publicSearchProducts, query), [query])
@@ -70,9 +72,10 @@ export default function SearchPanel({ open, onClose }) {
   const suggestions = useMemo(() => [
     ...(collectionMatch ? [{ key: `collection-${collectionMatch.key}`, path: collectionMatch.path }] : []),
     ...productResults.map((product) => ({ key: `product-${product.id || product.name}`, path: productPath(product) })),
+    ...(productResults.length ? [{ key: 'all', path: `/products?q=${encodeURIComponent(query.trim())}` }] : []),
     ...categoryResults.map((item) => ({ key: `category-${item.key}`, path: item.path })),
     ...pageResults.map((item) => ({ key: `page-${item.key}`, path: item.path })),
-  ], [categoryResults, collectionMatch, pageResults, productResults])
+  ], [categoryResults, collectionMatch, pageResults, productResults, query])
 
   const suggestionIndexes = useMemo(
     () => new Map(suggestions.map((item, index) => [item.key, index])),
@@ -132,20 +135,18 @@ export default function SearchPanel({ open, onClose }) {
       return
     }
     if (!suggestions.length) return
-    if (event.key === 'ArrowDown') {
-      event.preventDefault()
-      setActiveIndex((current) => (current + 1) % suggestions.length)
-    }
-    if (event.key === 'ArrowUp') {
-      event.preventDefault()
-      setActiveIndex((current) => (current <= 0 ? suggestions.length - 1 : current - 1))
-    }
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
+    event.preventDefault()
+    const last = suggestions.length - 1
+    const next = event.key === 'ArrowDown' ? (activeIndex >= last ? 0 : activeIndex + 1) : (activeIndex <= 0 ? last : activeIndex - 1)
+    setActiveIndex(next)
+    document.getElementById(`search-option-${next}`)?.scrollIntoView?.({ block: 'nearest' })
   }
 
   const trapFocus = (event) => {
     if (event.key !== 'Tab' || !panelRef.current) return
     const focusable = [...panelRef.current.querySelectorAll('a[href], button:not([disabled]), input:not([disabled])')]
-      .filter((element) => !element.hasAttribute('hidden'))
+      .filter((element) => !element.hasAttribute('hidden') && element.tabIndex >= 0)
     if (!focusable.length) return
     const first = focusable[0]
     const last = focusable[focusable.length - 1]
@@ -162,6 +163,8 @@ export default function SearchPanel({ open, onClose }) {
     const index = suggestionIndexes.get(key)
     return {
       id: `search-option-${index}`,
+      role: 'option',
+      tabIndex: -1,
       'aria-selected': activeIndex === index,
       className: [className, activeIndex === index && 'is-active'].filter(Boolean).join(' ') || undefined,
       onMouseEnter: () => setActiveIndex(index),
@@ -169,6 +172,9 @@ export default function SearchPanel({ open, onClose }) {
   }
 
   const hasAnyResults = Boolean(collectionMatch) || productResults.length > 0 || categoryResults.length > 0 || pageResults.length > 0
+  const found = !query ? '' : !hasAnyResults ? (isPortuguese ? 'Sem resultados' : 'No results')
+    : fullProductResults.length > 0 ? `${productCount(fullProductResults.length, isPortuguese)} ${isPortuguese ? (fullProductResults.length === 1 ? 'encontrado' : 'encontrados') : 'found'}`
+      : (isPortuguese ? `Sugestões: ${suggestions.length}` : `Suggestions: ${suggestions.length}`)
 
   return (
     <div className="site-search-layer">
@@ -193,8 +199,8 @@ export default function SearchPanel({ open, onClose }) {
               placeholder={searchPlaceholder}
               role="combobox"
               aria-autocomplete="list"
-              aria-expanded={Boolean(query)}
-              aria-controls="site-search-results"
+              aria-expanded={Boolean(query) && hasAnyResults}
+              aria-controls={query && hasAnyResults ? 'site-search-results' : undefined}
               aria-activedescendant={activeIndex >= 0 ? `search-option-${activeIndex}` : undefined}
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={handleInputKeyDown}
@@ -206,6 +212,7 @@ export default function SearchPanel({ open, onClose }) {
               <span aria-hidden="true">×</span>
             </button>
           </form>
+          <p className="sr-only" role="status" data-no-translate>{found}</p>
 
           <div className="site-search-content">
             {!query ? (
@@ -231,18 +238,15 @@ export default function SearchPanel({ open, onClose }) {
                 </div>
               </div>
             ) : (
-              <div id="site-search-results" className="site-search-results" role="listbox" aria-label={isPortuguese ? 'Sugestões de pesquisa' : 'Search suggestions'}>
-                <p className="sr-only" aria-live="polite">{isPortuguese ? `${productCount(fullProductResults.length, true)} ${fullProductResults.length === 1 ? 'encontrado' : 'encontrados'}` : `${fullProductResults.length} products found`}</p>
-
+              <div id="site-search-results" className="site-search-results" role={hasAnyResults ? 'listbox' : undefined} aria-label={isPortuguese ? 'Sugestões de pesquisa' : 'Search suggestions'}>
                 {collectionMatch && (
                   <div className="site-search-group" role="group" aria-label="Collections">
-                    <div className="site-search-group-head">
+                    <div className="site-search-group-head" aria-hidden="true">
                       <span className="site-search-label fs">Collection</span>
                       <span className="fs" data-no-translate>{productCount(collectionMatch.count, isPortuguese)}</span>
                     </div>
                     <LocalizedLink
                       to={collectionMatch.path}
-                      role="option"
                       {...renderOptionState(`collection-${collectionMatch.key}`, 'site-search-collection-result')}
                       onClick={onClose}
                     >
@@ -260,7 +264,7 @@ export default function SearchPanel({ open, onClose }) {
 
                 {productResults.length > 0 && (
                   <div className="site-search-group" role="group" aria-label="Products">
-                    <div className="site-search-group-head">
+                    <div className="site-search-group-head" aria-hidden="true">
                       <span className="site-search-label fs">Products</span>
                       <span className="fs">{fullProductResults.length} matches</span>
                     </div>
@@ -269,7 +273,7 @@ export default function SearchPanel({ open, onClose }) {
                         const key = `product-${product.id || product.name}`
                         const optionState = renderOptionState(key)
                         return (
-                          <LocalizedLink key={key} to={productPath(product)} role="option" {...optionState} onClick={onClose}>
+                          <LocalizedLink key={key} to={productPath(product)} {...optionState} onClick={onClose}>
                             <span className="site-search-thumb">
                               {product.img
                                 ? <StudioImage src={productThumbnail(product)} srcSet={productSrcSet(productThumbnail(product))} sizes="88px" alt="" loading="eager" decoding="async" />
@@ -284,7 +288,7 @@ export default function SearchPanel({ open, onClose }) {
                         )
                       })}
                     </div>
-                    <LocalizedLink className="site-search-all fs" to={`/products?q=${encodeURIComponent(query.trim())}`} onClick={onClose}>
+                    <LocalizedLink to={`/products?q=${encodeURIComponent(query.trim())}`} {...renderOptionState('all', 'site-search-all fs')} onClick={onClose}>
                       View all {fullProductResults.length} results <span aria-hidden="true">→</span>
                     </LocalizedLink>
                   </div>
@@ -292,11 +296,11 @@ export default function SearchPanel({ open, onClose }) {
 
                 {categoryResults.length > 0 && (
                   <div className="site-search-group compact" role="group" aria-label="Categories">
-                    <span className="site-search-label fs">Browse by category</span>
+                    <span className="site-search-label fs" aria-hidden="true">Browse by category</span>
                     {categoryResults.map((item) => {
                       const key = `category-${item.key}`
                       return (
-                        <LocalizedLink key={key} to={item.path} role="option" {...renderOptionState(key)} onClick={onClose}>
+                        <LocalizedLink key={key} to={item.path} {...renderOptionState(key)} onClick={onClose}>
                           <span>{item.label}</span><span aria-hidden="true">→</span>
                         </LocalizedLink>
                       )
@@ -306,11 +310,11 @@ export default function SearchPanel({ open, onClose }) {
 
                 {pageResults.length > 0 && (
                   <div className="site-search-group compact" role="group" aria-label="Services and pages">
-                    <span className="site-search-label fs">Services & pages</span>
+                    <span className="site-search-label fs" aria-hidden="true">Services & pages</span>
                     {pageResults.map((item) => {
                       const key = `page-${item.key}`
                       return (
-                        <LocalizedLink key={key} to={item.path} role="option" {...renderOptionState(key)} onClick={onClose}>
+                        <LocalizedLink key={key} to={item.path} {...renderOptionState(key)} onClick={onClose}>
                           <span><small className="fs">{item.eyebrow}</small>{item.label}</span><span aria-hidden="true">→</span>
                         </LocalizedLink>
                       )
@@ -319,7 +323,7 @@ export default function SearchPanel({ open, onClose }) {
                 )}
 
                 {!hasAnyResults && (
-                  <div className="site-search-empty" role="status">
+                  <div className="site-search-empty">
                     <span className="rd-kicker fs">No matches yet</span>
                     <h2 className="ff">Try a product type, collection or material.</h2>
                     <p className="fs">Search for terms such as “modular sofa”, “teak”, “Glatz” or “outdoor kitchen”.</p>

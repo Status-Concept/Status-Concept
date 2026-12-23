@@ -21,7 +21,7 @@ it('restores guest variants and existing favourites before requesting a quotatio
   localStorage.setItem('status_concept_favorites', JSON.stringify([{ id: 'old', name: 'Saved piece' }]))
   const renderAt = path => render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
   renderAt('/en/product/berlin-modular-sofa?fabric=3758')
-  const save = () => fireEvent.click(screen.getByRole('button', { name: 'Save to My Terrace' }))
+  const save = () => fireEvent.click(screen.getByRole('button', { name: /^Save to My Terrace/ }))
   expect(await screen.findByText(/Colours are approximate/, {}, { timeout: 10000 })).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'White' }))
   save()
@@ -32,7 +32,7 @@ it('restores guest variants and existing favourites before requesting a quotatio
   expect(await screen.findByText('Saved piece', {}, { timeout: 10000 })).toBeTruthy()
   const items = screen.getAllByRole('article')
   expect(items).toHaveLength(3)
-  fireEvent.click(within(items[1]).getByRole('button', {name:'Increase quantity'}))
+  fireEvent.click(within(items[1]).getByRole('button', {name:/^Increase quantity: /}))
   const message = new URL(screen.getByRole('link', {name:'WhatsApp'}).href).searchParams.get('text')
   expect(message).toContain('2 × Berlin Modular Sofa')
   expect(message).toContain('3758')
@@ -170,11 +170,11 @@ it.each([
 ])('knows %s saved from a card before its choice was part of the entry', async (id, page, name) => {
   localStorage.setItem(FAVOURITES, JSON.stringify([{ id, name, route: '/product/' + id }]))
   openPage(page)
-  const hearts = await screen.findAllByRole('button', { name: 'Remove from My Terrace' }, { timeout: 15000 })
+  const hearts = await screen.findAllByRole('button', { name: /^Save to My Terrace/, pressed: true }, { timeout: 15000 })
   expect(hearts).toHaveLength(1)
   fireEvent.click(hearts[0])
   await waitFor(() => expect(storedIds()).toEqual([]))
-  expect(screen.queryByRole('button', { name: 'Remove from My Terrace' })).toBeNull()
+  expect(screen.queryByRole('button', { name: /^Save to My Terrace/, pressed: true })).toBeNull()
 }, 30000)
 
 const SICILY = '/en/product/sicily-modular-set?part='
@@ -201,3 +201,13 @@ it('keeps another size of a piece saved without a choice as a piece of its own',
   await waitFor(() => expect(storedIds()).toHaveLength(2))
   expect(storedIds()[1]).toContain('size=ABA09.0004')
 })
+
+it('goes on from the next piece when one is removed', async () => {
+  localStorage.setItem(FAVOURITES, JSON.stringify(['One', 'Two'].map(name => ({ id: name, name }))))
+  openPage('/en/favorites')
+  fireEvent.click(await screen.findByRole('button', { name: 'Remove: One' }, { timeout: 15000 }))
+  await waitFor(() => expect(document.activeElement.textContent).toBe('Two'))
+  expect(screen.getByText('One: removed')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Remove: Two' }))
+  await waitFor(() => expect(document.activeElement.textContent).toBe('My Terrace'))
+}, 30000)

@@ -16,7 +16,7 @@ export default function ConsentNotice() {
   if (!visible) return null
 
   return (
-    <div className="cookie-banner">
+    <section className="cookie-banner" aria-label="Privacidade e cookies">
       <div>
         <span className="fs">Privacidade e cookies</span>
         <p className="fs">
@@ -27,6 +27,6 @@ export default function ConsentNotice() {
       <div className="cookie-actions">
         <button type="button" className="cb cg" style={{ gridColumn: '1 / -1' }} onClick={acknowledge}>Percebi</button>
       </div>
-    </div>
+    </section>
   )
 }

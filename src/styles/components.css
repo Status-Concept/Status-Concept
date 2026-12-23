@@ -437,7 +437,7 @@
 
 .form-field input {
   width: 100%;
-  border: 1px solid var(--mid-grey);
+  border: 1px solid var(--field-line);
   border-radius: 2px;
   background: var(--white);
   color: var(--text-dark);

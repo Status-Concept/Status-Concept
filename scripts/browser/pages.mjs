@@ -18,7 +18,7 @@ export const pages = [
     name: 'kitchens', path: 'products/outdoor-kitchens/',
     async check(page, { expect }) {
       // On a phone the lists are inside the closed filter panel; they work the same.
-      const names = `[...document.querySelectorAll('article h3')].map(title => title.textContent)`
+      const names = `[...document.querySelectorAll('article h2')].map(title => title.textContent)`
       for (const [type, word] of [['fridge', 'fridge|frigor'], ['sink', 'sink|lava-loi'], ['bbq', 'burner|barbecue|bbq|sear|queimador|grelh|kamado']]) {
         await page.evaluate(`(() => {
           const list = [...document.querySelectorAll('select')].find(select => [...select.options].some(option => option.value === '${type}'))

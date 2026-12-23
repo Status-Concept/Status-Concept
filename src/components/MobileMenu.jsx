@@ -1,23 +1,29 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import LocalizedLink from './LocalizedLink'
-import { getLangFromPath } from '../utils/language'
+import { getLangFromPath, stripLangFromPath } from '../utils/language'
 import { useBackToClose } from '../hooks/useBackToClose'
+import { useInertPage } from '../hooks/useInertPage'
+import { categoryFromPath, isListingPath } from '../utils/categoryPaths'
 import { SITE_FEATURES } from '../config/sitePhase'
 import { PRODUCT_MENU } from '../data/productMenu'
 
 function MenuLinks({ close, pt }) {
   const [expanded, setExpanded] = useState(false)
-  return <nav className="compact-menu">
+  const { pathname, search } = useLocation()
+  const page = stripLangFromPath(pathname).replace(/(.)\/$/, '$1')
+  const inSets = isListingPath(page) && new URLSearchParams(search).get('browse') === 'collections'
+  const here = open => open ? 'page' : undefined
+  return <nav className="compact-menu" aria-label={pt ? 'Principal' : 'Main'}>
     <div>
-      <LocalizedLink to="/products" onClick={close}>Products</LocalizedLink>
+      <LocalizedLink to="/products" aria-current={here(page === '/products' && !inSets)} onClick={close}>Products</LocalizedLink>
       <button type="button" aria-expanded={expanded} aria-controls="mobile-categories"
         aria-label={pt ? 'Categorias de produtos' : 'Product categories'} onClick={() => setExpanded(!expanded)}>
         {expanded ? '−' : '+'}
       </button>
     </div>
     <section id="mobile-categories" hidden={!expanded}>
-      {PRODUCT_MENU.map(category => <LocalizedLink key={category.key} to={category.to} onClick={close}>{category.label}</LocalizedLink>)}
+      {PRODUCT_MENU.map(category => <LocalizedLink key={category.key} to={category.to} aria-current={here(!inSets && categoryFromPath(page) === category.key)} onClick={close}>{category.label}</LocalizedLink>)}
     </section>
     {[
       ["Collections", "/products?cat=lounge&browse=collections"],
@@ -27,7 +33,7 @@ function MenuLinks({ close, pt }) {
       [pt ? "O meu terraço" : "My Terrace", "/favorites"],
       ...(SITE_FEATURES.projects ? [["Projects", "/projects"]] : []),
       ...(SITE_FEATURES.afterCare ? [["After Care", "/after-care"]] : []),
-    ].map(([label, path]) => <LocalizedLink key={path} to={path} onClick={close}>{label}</LocalizedLink>)}
+    ].map(([label, path]) => <LocalizedLink key={path} to={path} aria-current={here(label === 'Collections' ? inSets : page === path)} onClick={close}>{label}</LocalizedLink>)}
   </nav>
 }
 
@@ -38,6 +44,7 @@ export default function MobileMenu({ open, onClose }) {
   const location = useLocation()
   const isPortuguese = getLangFromPath(location.pathname) === 'pt'
   useBackToClose(open, onClose)
+  useInertPage(open, panelRef)
 
   useEffect(() => {
     if (!open) return undefined
