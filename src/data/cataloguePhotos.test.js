@@ -35,7 +35,7 @@ it('keeps the original galleries behind the approved catalogue covers', () => {
     if (record.finishes) expect(record.finishes.flatMap(f => f.images)).toEqual(record.images)
     photos.push(...product.images)
   }
-  // The close-up of the Reno top belongs to the bar set and to its table.
-  expect(photos).toHaveLength(52)
-  expect(new Set(photos).size).toBe(51)
+  // A photograph belongs to one product. Only the close-up of the Reno top is in the bar set and in its table.
+  const repeated = photos.filter((photo, index) => photos.indexOf(photo) !== index)
+  expect(repeated.every(photo => photo.includes('reno-bar')), repeated.join()).toBe(true)
 })

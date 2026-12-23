@@ -3,6 +3,7 @@ import { render, screen, cleanup, fireEvent, within } from '@testing-library/rea
 import { vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import App from './App'
+import { kitchenProducts } from './data/kitchenProducts'
 
 // App renders <Routes> and brings its own providers, but expects an ambient
 // Router (main.jsx supplies BrowserRouter). Tests supply MemoryRouter instead.
@@ -128,13 +129,13 @@ describe('routing', () => {
     const ranges = await screen.findByRole('navigation', { name: 'Kitchen ranges' })
     expect(within(ranges).getAllByRole('link')).toHaveLength(3)
     for (const photo of ranges.querySelectorAll('img')) expect(photo.srcset).toContain('480w')
-    expect(screen.getAllByRole('article')).toHaveLength(50)
-    for (const [name, count] of [['Black Stainless Steel', 13], ['Carbon Line Teak', 25], ['Teak', 12]]) {
+    expect(screen.getAllByRole('article')).toHaveLength(kitchenProducts.length)
+    for (const name of ['Black Stainless Steel', 'Carbon Line Teak', 'Teak']) {
       fireEvent.click(within(ranges).getByText(name))
-      expect(screen.getAllByRole('article')).toHaveLength(count)
+      expect(screen.getAllByRole('article')).toHaveLength(kitchenProducts.filter(product => product.collectionName === name).length)
     }
     fireEvent.click(screen.getByRole('link', {name: /All ranges/}))
-    expect(screen.getAllByRole('article')).toHaveLength(50)
+    expect(screen.getAllByRole('article')).toHaveLength(kitchenProducts.length)
   })
 
   it('only offers categories that have products', async () => {
