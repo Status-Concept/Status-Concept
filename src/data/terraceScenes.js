@@ -154,4 +154,7 @@ const revised = new Set([
 const twice = new Set(['seville', 'sicily-modular-set'])
 const revision = id => twice.has(id) ? '-v3' : revised.has(id) ? '-v2' : ''
 export const terraceScenes = Object.fromEntries(ids.map(id => [id, `/product-images/terrace/${id}${revision(id)}.webp`]))
-export const terraceScene = id => (Object.hasOwn(terraceScenes, id) ? terraceScenes[id] : undefined)
+// A set sold with two frame finishes: the same illustration with the other frame.
+export const frameScenes = { duna: { Beige: '/product-images/terrace/duna-beige.webp' } }
+const own = (list, key) => (Object.hasOwn(list, key) ? list[key] : undefined)
+export const terraceScene = (id, frame) => (frame ? own(own(frameScenes, id) || {}, frame) : own(terraceScenes, id))
