@@ -37,7 +37,7 @@ export const fabrics = [...new Set(Object.values(fabricOptionsByModel).flat())].
     source: 'https://sunbrella.dickson-constant.com/en/natte-nature-grey-10040.html',
   } : {}),
   ...(name === 'Lungo 002' ? {
-    image: '/materials/divano/lungo-002.webp', grade: 4,
+    image: '/materials/divano/lungo-002.webp',
     source: 'https://divanolounge.online/', supplier: 'Divano',
   } : {}),
 }))
@@ -78,7 +78,7 @@ export const finishLibrary = {
     example: traySideTable.photosByFrame[name][0],
     name, kind: 'base', supplier: 'Divano', material: 'Aluminium',
     // Beige is shown on the Tray and the Duna: the showroom confirms it for other models.
-    ...(traySideTable.studyFrames.includes(name) ? { study: true, availableOn: 'Tray side table and Duna set' } : { availableOn: 'All Divano models' }),
+    ...(traySideTable.studyFrames.includes(name) ? { study: true } : {}),
   })),
   top: ceramic.map(({ code, name, image }) => ({
     name, key: code, image, kind: 'top', material: 'Ceramic', tables: topTables,

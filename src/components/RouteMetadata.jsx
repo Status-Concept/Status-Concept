@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { SITE_FEATURES } from '../config/sitePhase'
 import { useLocation } from 'react-router-dom'
 import { getLangFromPath, stripLangFromPath } from '../utils/language'
 import { excludedRattanIds } from '../data/productExclusions'
@@ -49,7 +50,7 @@ export default function RouteMetadata() {
       Object.entries(attributes).forEach(([key, value]) => node.setAttribute(key, value))
       if (!node.isConnected) document.head.appendChild(node)
     }
-    updateTag('meta[name=robots]', 'meta', { name: 'robots', content: hidden ? 'noindex,follow' : 'index,follow' })
+    updateTag('meta[name=robots]', 'meta', { name: 'robots', content: hidden || SITE_FEATURES.developmentGate ? 'noindex,follow' : 'index,follow' })
     updateTag('link[rel=canonical]', 'link', { rel: 'canonical', href: links[lang] })
     for (const [locale, href] of Object.entries(links)) {
       const hreflang = locale === 'pt' ? 'pt-PT' : 'en'

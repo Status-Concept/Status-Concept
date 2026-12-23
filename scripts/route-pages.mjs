@@ -47,6 +47,18 @@ export function sitemapXml(urls) {
     + urls.map(url => '<url><loc>' + escapeHtml(url) + '</loc></url>').join('') + '</urlset>'
 }
 
+// GitHub Pages sends no headers of our own, so the pages carry the policies a <meta> can hold: only our own
+// files, plus the database when accounts are on. The development server needs inline code, so it goes without.
+const POLICY = ["default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:",
+  "font-src 'self' data:", "connect-src 'self' https://*.supabase.co", "worker-src 'self' blob:", "frame-src 'none'",
+  "object-src 'none'", "base-uri 'self'", "form-action 'self'"].join('; ')
+export const withPolicies = html => html.replace(/<meta charset="[^"]*" ?\/?>/, tag => tag
+  + '<meta http-equiv="Content-Security-Policy" content="' + POLICY + '" />'
+  + '<meta name="referrer" content="strict-origin-when-cross-origin" />')
+
+/** robots.txt names the sitemap only when there is one. */
+export const robotsText = (text, closed) => closed ? text.replace(/\n*Sitemap: .*\n?/g, '\n') : text
+
 export function notFoundPage(html) {
   return html.replace('</head>', '<meta name="robots" content="noindex,follow" /></head>')
 }
@@ -57,7 +69,8 @@ function structuredProduct(product, label, url) {
     sku: product.sku || undefined, image: photo ? origin + photo : undefined }).replaceAll('<', '\\u003c')
 }
 
-export function renderPage(page, locale, { html, publicProducts, socialImages, preloads = () => [] }) {
+// `closed`: the site is still behind the development screen, so no page asks to be listed.
+export function renderPage(page, locale, { html, publicProducts, socialImages, preloads = () => [], closed = false }) {
   const pt = locale === 'pt'
   const lang = pt ? 'pt' : 'en'
   const product = productOf(page, publicProducts)
@@ -79,7 +92,7 @@ export function renderPage(page, locale, { html, publicProducts, socialImages, p
     '<meta property="og:image:alt" content="' + escapeHtml(label) + '" />',
     '<meta name="twitter:card" content="summary_large_image" />',
     ...preloads(page),
-    isHidden(page, publicProducts) ? '<meta name="robots" content="noindex,follow" />' : '',
+    closed || isHidden(page, publicProducts) ? '<meta name="robots" content="noindex,follow" />' : '',
     product ? '<script id="product-json" type="application/ld+json">' + structuredProduct(product, label, links[lang]) + '</script>' : '',
   ]
   // Readers without JavaScript, some search engines included, still get the product.

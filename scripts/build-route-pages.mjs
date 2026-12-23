@@ -4,11 +4,12 @@ import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 import { createServer } from 'vite'
 import { listCover, publicPhoto } from '../src/data/listCovers.js'
-import { LOCALES, listPages, notFoundPage, pageModules, renderPage, sitemapUrls, sitemapXml } from './route-pages.mjs'
+import { LOCALES, listPages, notFoundPage, pageModules, renderPage, robotsText, sitemapUrls, sitemapXml, withPolicies } from './route-pages.mjs'
+import { SITE_FEATURES } from '../src/config/sitePhase.js'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const dist = path.join(root, 'dist')
-const html = await readFile(path.join(dist, 'index.html'), 'utf8')
+const html = withPolicies(await readFile(path.join(dist, 'index.html'), 'utf8'))
 const manifest = JSON.parse(await readFile(path.join(dist, '.vite/manifest.json'), 'utf8'))
 const server = await createServer({
   root, configFile: false, appType: 'custom', logLevel: 'error',
@@ -65,6 +66,7 @@ function preloads(page) {
   return [...files].filter(file => !html.includes(file)).map(file => file.endsWith('.css')
     ? '<link rel="preload" as="style" crossorigin href="/' + file + '" />' : '<link rel="modulepreload" crossorigin href="/' + file + '" />')
 }
+const closed = SITE_FEATURES.developmentGate
 let count = 0
 for (const locale of LOCALES) {
   for (const page of pages) {
@@ -72,11 +74,13 @@ for (const locale of LOCALES) {
     const relative = path.relative(dist, directory)
     if (relative.startsWith('..') || path.isAbsolute(relative)) throw new Error(`Invalid route: ${page}`)
     await mkdir(directory, { recursive: true })
-    await writeFile(path.join(directory, 'index.html'), renderPage(page, locale, { html, publicProducts, socialImages, preloads }))
+    await writeFile(path.join(directory, 'index.html'), renderPage(page, locale, { html, publicProducts, socialImages, preloads, closed }))
     count++
   }
 }
-await writeFile(path.join(dist, 'sitemap.xml'), sitemapXml(sitemapUrls(pages, publicProducts)))
+if (!closed) await writeFile(path.join(dist, 'sitemap.xml'), sitemapXml(sitemapUrls(pages, publicProducts)))
+const robots = path.join(dist, 'robots.txt')
+await writeFile(robots, robotsText(await readFile(robots, 'utf8'), closed))
 await writeFile(path.join(dist, '404.html'), notFoundPage(html))
 await writeFile(path.join(dist, '.nojekyll'), '')
 await rm(path.join(dist, '.vite'), { recursive: true })

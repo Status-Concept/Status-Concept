@@ -23,8 +23,9 @@ it('only drafts a quote for valid catalogue selections and keeps the original co
     const draft = bespokeMessage(params,pt)
     expect(draft).toContain(pt ? 'Sofá de três lugares Berlin' : 'Berlin Three-Seater Sofa')
     expect(draft).toContain('Lead Chiné · 3756 · Sunbrella')
-    expect(draft).toContain(pt ? 'Branco · Divano' : 'White · Divano')
-    expect(draft).toContain('Biscuit · Able')
+    expect(draft).toContain(pt ? 'Alumínio · Branco' : 'Aluminium · White')
+    expect(draft).toContain(' · Biscuit')
+    expect(draft).not.toMatch(/Divano|Able/)
   }
   expect(bespokeMessage(new URLSearchParams('bespoke=1&piece=unknown'),false)).toContain('fully bespoke')
 })
@@ -33,7 +34,7 @@ it('only drafts a quote for valid catalogue selections and keeps the original co
 it('prepares sample requests with a known showroom and verified names only', () => {
   const p = new URLSearchParams('bespoke=1&intent=samples&showroom=almancil&rope=Biscuit&base=Permateak')
   expect(bespokeMessage(p,false)).toContain('physical samples at the Almancil showroom')
-  expect(bespokeMessage(p,true)).toContain('Biscuit · Able')
+  expect(bespokeMessage(p,true)).toContain('Cordas · Biscuit')
   p.set('showroom','quinta-do-lago')
   expect(bespokeMessage(p,true)).toContain('showroom de Quinta do Lago')
   p.set('showroom','unknown')

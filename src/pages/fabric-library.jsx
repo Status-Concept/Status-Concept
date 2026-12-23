@@ -43,7 +43,7 @@ function CompareFabrics({ pt, current, onChoose, onClose }) {
           <ExpandablePhoto pt={pt} label={finishName(sample.name, pt)} fullImage={<img src={sample.image} alt={finishName(sample.name, pt)} />}>
             <img src={sample.image} srcSet={fabricSrcSet(sample.image)} sizes="(max-width: 1200px) 45vw, 520px" alt={finishName(sample.name, pt)} />
           </ExpandablePhoto>
-          <p>{[sample.supplier || sample.manufacturer, sample.range, sample.code].filter(Boolean).join(' · ')}</p>
+          <p>{[sample.manufacturer, sample.range, sample.code].filter(Boolean).join(' · ')}</p>
           <button type="button" className="material-select" onClick={() => onChoose(sample.name)}>
             {current === sample.name ? (pt ? '✓ Selecionado' : '✓ Selected') : (pt ? 'Escolher' : 'Select')}
           </button>
@@ -135,7 +135,7 @@ export default function FabricLibrary() {
   const search = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase()
   const ropeDetails = material === 'rope' ? lisbonRopes.filter(f => search('Lisbon ' + labels.rope + ' ' + f.name).includes(search(query))) : []
   const finishes = table && material === 'base' ? aluminium.map(f => ({...f, kind:'base'})) : finishLibrary[material]
-  const shown = finishes.filter(finish => search([finish.name, finishName(finish.name, pt), finish.code, finish.range, finish.manufacturer, finish.supplier, labels[material]].join(' ')).includes(search(query)))
+  const shown = finishes.filter(finish => search([finish.name, finishName(finish.name, pt), finish.code, finish.range, finish.manufacturer, labels[material]].join(' ')).includes(search(query)))
   const compatible = selected?.kind === 'fabric' ? publicSearchProducts.filter(({ id, photographedFabric, photosByFabric }) => {
     const model = getColourTarget(id)?.model
     return photographedFabric === selected.name || photosByFabric?.[selected.name] || (model && fabricOptionsByModel[model]?.includes(selected.name)) || fabricStudies[id]?.colours.includes(selected.name)
@@ -205,7 +205,7 @@ export default function FabricLibrary() {
                   </span>}
                 </button>
                 <div className="fabric-library-caption">
-                  <h2>{finishName(f.name, pt)}</h2><span>{[f.supplier || f.manufacturer, f.code, ropeLabel(f, pt)].filter(Boolean).join(' · ')}</span>
+                  <h2>{finishName(f.name, pt)}</h2><span>{[f.manufacturer, f.code, ropeLabel(f, pt)].filter(Boolean).join(' · ')}</span>
                 </div>
                 <button type="button" className="material-select" data-chosen={chosen(f)} onClick={() => toggle(f)}
                   aria-label={(chosen(f) ? (pt ? 'Selecionado' : 'Selected') : addLabel) + ' ' + finishName(f.name, pt)}>
@@ -269,16 +269,13 @@ export default function FabricLibrary() {
           {selected.image && !selected.sizes && <ExpandablePhoto pt={pt} label={finishName(selected.name, pt)}><img src={selected.image} alt={finishName(selected.name, pt)} /></ExpandablePhoto>}
           {selected.example && <ExpandablePhoto pt={pt} label={finishName(selected.name, pt)}><StudioImage src={selected.example} alt={pieceName(traySideTable, pt) + ' · ' + finishName(selected.name, pt)} /></ExpandablePhoto>}
           <div>
-            <p>{labels[selected.kind]}{selected.manufacturer || selected.supplier ? ` · ${selected.supplier || selected.manufacturer}` : ''}</p><h2>{finishName(selected.name, pt)}</h2>
+            <p>{labels[selected.kind]}{selected.manufacturer ? ` · ${selected.manufacturer}` : ''}</p><h2>{finishName(selected.name, pt)}</h2>
             {selected.code && <p>{selected.range} · {selected.code}</p>}
             {selected.sample && ropeLabel(selected, pt) && <p>{ropeLabel(selected, pt)}</p>}
             {selected.example && <p><LocalizedLink className="tray-example" to={'/product/' + traySideTable.id + '?frame=' + selected.name}>
               {pt ? 'Ver a mesa de apoio Tray' : 'View the Tray Side Table'} <span aria-hidden="true">↗</span>
             </LocalizedLink></p>}
-            {selected.availableOn && <p>{selected.study
-              ? (pt ? 'Mostrado na mesa de apoio Tray e no conjunto Duna. O showroom confirma a disponibilidade noutros modelos.' : 'Shown on the Tray side table and the Duna set. The showroom confirms it for other models.')
-              : (pt ? 'Disponível em todos os modelos Divano.' : 'Available on all Divano models.')}</p>}
-            {selected.grade && <p>{pt ? 'Nível do fornecedor' : 'Supplier grade'} {selected.grade}</p>}
+            {selected.study && <p>{pt ? 'Mostrado na mesa de apoio Tray e no conjunto Duna. O showroom confirma a disponibilidade noutros modelos.' : 'Shown on the Tray side table and the Duna set. The showroom confirms it for other models.'}</p>}
             {selected.example && <p>{selected.study
               ? (pt ? 'Estudo de cor: as fotografias da mesa branca, recoloridas no bege das nossas mesas de jantar. Confirme a cor com uma amostra física.' : 'Colour study: the photographs of the white table, recoloured in the beige of our dining tables. Check the colour against a physical sample.')
               : (pt ? 'Fotografia da peça. Confirme a cor com uma amostra física.' : 'This is a product photograph. Check the colour against a physical sample.')}</p>}
@@ -287,7 +284,7 @@ export default function FabricLibrary() {
                 {pt ? 'Ver na mesa ' + t.name : 'View on the ' + t.name + ' table'} <span aria-hidden="true">↗</span>
               </LocalizedLink>)}</p>}
             {selected.tables && <p>{pt ? 'Fotografado a partir da amostra do showroom.' : 'Photographed from the showroom sample.'}</p>}
-            {selected.supplier === 'Able' && <p>{pt ? 'Modelo Able e referência da corda ainda por confirmar.' : 'Able model and rope reference still to be confirmed.'}</p>}
+            {selected.supplier === 'Able' && <p>{pt ? 'Peça ao showroom a referência desta corda.' : 'Ask the showroom for the reference of this rope.'}</p>}
             {selected.sizes && <p>{pt
               ? `Disponível em corda de ${joinSizes(selected.sizes, ' e ')}. As imagens são estudos digitais de cor: confirme com a amostra física.`
               : `Available in ${joinSizes(selected.sizes, ' and ')} rope. The swatches are digital colour studies: check the physical rope sample.`}</p>}
@@ -295,7 +292,6 @@ export default function FabricLibrary() {
               ? 'Estudo digital feito a partir de uma fotografia da amostra do showroom: confirme a cor com a amostra física.'
               : 'Digital study made from a photograph of the showroom sample: check the colour against the physical rope.'}</p>}
             <p>{pt ? 'Confirme as amostras disponíveis com a nossa equipa antes de escolher. A compatibilidade depende do modelo.' : 'Confirm available samples with our team before choosing. Compatibility depends on the model.'}</p>
-            {selected.source && <p><a href={selected.source} target="_blank" rel="noopener noreferrer">{pt ? 'Referência do fornecedor' : 'Supplier reference'}</a></p>}
             {compatible.length > 0 && <details className="fabric-compatible">
               <summary>{pt ? 'Peças compatíveis' : 'Compatible pieces'} ({compatible.length})</summary>
               <ul>{compatible.map(({ id, name, ptName }) => <li key={id}><LocalizedLink to={`/product/${id}?fabric=${fabricCode(selected.name)}`}>{(pt && ptName) || name}</LocalizedLink></li>)}</ul>

@@ -31,8 +31,8 @@ function MenuLinks({ close, pt }) {
       [pt ? "Inspiração" : "Inspiration", "/images"],
       ["Showrooms", "/about"], ["Contact", "/contact"],
       [pt ? "O meu terraço" : "My Terrace", "/favorites"],
-      ...(SITE_FEATURES.projects ? [["Projects", "/projects"]] : []),
-      ...(SITE_FEATURES.afterCare ? [["After Care", "/after-care"]] : []),
+      ...(SITE_FEATURES.projects ? [["Plan your terrace", "/projects"]] : []),
+      ...(SITE_FEATURES.afterCare ? [["Furniture care", "/after-care"]] : []),
     ].map(([label, path]) => <LocalizedLink key={path} to={path} aria-current={here(label === 'Collections' ? inSets : page === path)} onClick={close}>{label}</LocalizedLink>)}
   </nav>
 }

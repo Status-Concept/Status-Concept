@@ -13,13 +13,12 @@ const ROUTES = {
   "Coffee & Side Tables": "/products?cat=tables",
   "Bar Chairs": "/products?cat=dining&type=bar",
   "Glatz Parasols": "/glatz-parasols",
-  "Bioclimatic Pergolas": "/products?cat=shade",
   "Outdoor Kitchens": "/products?cat=kitchen",
-  "Projects": "/projects",
+  "Plan your terrace": "/projects",
   "My Terrace": "/favorites",
   "Materials": "/fabric-library",
-  "After Care": "/after-care",
-  "Why Us": "/about",
+  "Furniture care": "/after-care",
+  "Showrooms": "/about",
   "Showroom Quinta do Lago": "/contact?showroom=quinta-do-lago",
   "Showroom Almancil": "/contact?showroom=almancil",
   [CONTACT.phone]: CONTACT.phoneHref,
@@ -46,8 +45,8 @@ export default function Footer() {
         </div>
         {[
           {t:"Products",ls:["Lounge","Dining","Sun Loungers","Daybeds","Coffee & Side Tables","Bar Chairs"]},
-          {t:"Solutions",ls:["Glatz Parasols","Bioclimatic Pergolas","Outdoor Kitchens","Materials","My Terrace","Projects","After Care"]},
-          {t:"Contact",ls:["Showroom Quinta do Lago","Showroom Almancil",CONTACT.phone,CONTACT.email,"Why Us"]},
+          {t:"Solutions",ls:["Glatz Parasols","Outdoor Kitchens","Materials","My Terrace","Plan your terrace","Furniture care"]},
+          {t:"Contact",ls:["Showroom Quinta do Lago","Showroom Almancil",CONTACT.phone,CONTACT.email,"Showrooms"]},
         ].map(c => (
           <div key={c.t}>
             <h2 className="fs">{c.t}</h2>

@@ -8,7 +8,7 @@ export const PAGE_TITLES = {
   '/glatz-parasols': ['Glatz Parasols', 'Chapéus de sol Glatz'],
   '/projects': ['Plan your terrace', 'Planeie o seu terraço'],
   '/after-care': ['Furniture care', 'Cuidados com o mobiliário'],
-  '/about': ['About & Showrooms', 'Sobre nós e showrooms'],
+  '/about': ['Algarve Showrooms', 'Showrooms no Algarve'],
   '/contact': ['Contact & Showroom Visits', 'Contacto e visitas ao showroom'],
   '/privacy': ['Privacy Policy', 'Política de privacidade'],
   '/privacidade': ['Privacy Policy', 'Política de privacidade'],

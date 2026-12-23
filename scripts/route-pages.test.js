@@ -6,7 +6,7 @@ import { catalogueAliases } from '../src/data/catalogueAliases'
 import { publicSearchProducts, routableProducts } from '../src/data/productCatalog'
 import { CATEGORY_SLUGS } from '../src/utils/categoryPaths'
 import { PAGE_TITLES } from '../src/utils/siteMetadata'
-import { isHidden, listPages, notFoundPage, pageModules, renderPage, sitemapUrls, sitemapXml } from './route-pages.mjs'
+import { isHidden, listPages, notFoundPage, pageModules, renderPage, robotsText, sitemapUrls, sitemapXml, withPolicies } from './route-pages.mjs'
 
 const app = readFileSync('src/App.jsx', 'utf8')
 const html = readFileSync('index.html', 'utf8')
@@ -82,6 +82,26 @@ describe('static route pages', () => {
     }
     expect(renderPage('favorites', 'en', context)).toContain('content="noindex,follow"')
     expect(notFoundPage(html)).toContain('content="noindex,follow"')
+  })
+
+  it('asks search engines to stay out of every page while the site is closed, and only then', () => {
+    for (const page of ['', 'contact', 'products/lounge', 'product/bali']) {
+      expect(renderPage(page, 'en', { ...context, closed: true })).toContain('<meta name="robots" content="noindex,follow" />')
+      expect(renderPage(page, 'en', context)).not.toContain('noindex')
+    }
+    const robots = readFileSync('public/robots.txt', 'utf8')
+    expect(robotsText(robots, false)).toContain('Sitemap: https://statusconcept.site/sitemap.xml')
+    expect(robotsText(robots, true)).not.toContain('Sitemap')
+    expect(robotsText(robots, true)).toContain('User-agent: *\nAllow: /'.replace('\n', robots.includes('\r\n') ? '\r\n' : '\n'))
+  })
+
+  it('lets a page load only its own files', () => {
+    const page = withPolicies(html)
+    expect(page).toContain("script-src 'self'; ")
+    expect(page).toContain("object-src 'none'")
+    expect(page).toContain('<meta name="referrer" content="strict-origin-when-cross-origin" />')
+    // An inline script would be blocked: only data for search engines may stay in the page.
+    for (const [, attributes] of page.matchAll(/<script([^>]*)>/g)) expect(attributes).toMatch(/src=|application\/ld\+json/)
   })
 
   it('lists every public page once per language in the sitemap', () => {

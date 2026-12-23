@@ -71,7 +71,7 @@ export function bespokeMessage(params, pt) {
   for (const [kind, label] of Object.entries(labelsFor(pt))) {
     if ((kind === 'base' || kind === 'top') && table) continue
     const sample = finishLibrary[kind].find(f => finishValue(f) === choices[kind])
-    if (sample) lines.push([label, finishName(sample.name, pt), sample.code, sample.supplier || sample.manufacturer].filter(Boolean).join(' · '))
+    if (sample) lines.push([label, finishName(sample.name, pt), sample.code, sample.manufacturer].filter(Boolean).join(' · '))
   }
   if (!showroom && lines.length > 1) lines.push(pt ? 'Podem confirmar a compatibilidade e a disponibilidade das amostras?' : 'Could you confirm compatibility and sample availability?')
   return lines.join('\n')

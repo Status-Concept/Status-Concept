@@ -3,6 +3,10 @@
 export const ACTIVE_PHASE = 1
 
 export const SITE_FEATURES = Object.freeze({
+  // On: the site opens behind the development screen, every page asks search engines to stay out and the
+  // build leaves the sitemap out. Turn it off to open the site: all three change together.
+  developmentGate: true,
+
   // Phase 1 · foundations and the approved public demonstration site
   multilingual: true,
   gdpr: true,

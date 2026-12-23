@@ -1,9 +1,13 @@
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { act, cleanup, render, waitFor } from '@testing-library/react'
 import { MemoryRouter, useNavigate } from 'react-router-dom'
 import RouteMetadata from './RouteMetadata'
 import { CATEGORY_TITLES } from '../utils/siteMetadata'
 import { PRODUCT_CATEGORIES } from '../data/productTaxonomy'
+import { SITE_FEATURES } from '../config/sitePhase'
+
+vi.mock('../config/sitePhase', async original => ({ SITE_FEATURES: { ...(await original()).SITE_FEATURES } }))
+beforeEach(() => { SITE_FEATURES.developmentGate = true })
 
 afterEach(cleanup)
 
@@ -67,4 +71,15 @@ it('shares the address and the picture of the page on screen', async () => {
   expect([share('url'), share('image')]).toEqual(['https://statusconcept.site/en/contact/', 'https://statusconcept.site/social/default.jpg'])
   expect(document.querySelectorAll('meta[property="og:image"]')).toHaveLength(1)
   expect(document.querySelector('link[hreflang="x-default"]').href).toBe('https://statusconcept.site/en/contact/')
+})
+
+it('asks search engines to list the pages only once the site is open', () => {
+  const robots = () => document.querySelector('meta[name=robots]').content
+  titleAt('/en/contact')
+  expect(robots()).toBe('noindex,follow')
+  SITE_FEATURES.developmentGate = false
+  titleAt('/en/contact')
+  expect(robots()).toBe('index,follow')
+  titleAt('/en/favorites')
+  expect(robots()).toBe('noindex,follow')
 })

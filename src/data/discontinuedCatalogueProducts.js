@@ -1,4 +1,4 @@
-// Red entries in Catarina's 05-11-2026 catalogue notes. The standalone Florida table was subsequently reinstated.
+// Red entries in the showroom's catalogue notes of 05-11-2026. The standalone Florida table was subsequently reinstated.
 export const discontinuedCatalogueProductIds = new Set([
   // lounge
   'barcelona-able',

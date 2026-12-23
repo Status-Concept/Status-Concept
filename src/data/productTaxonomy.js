@@ -59,7 +59,7 @@ export const PRODUCT_CATEGORIES = [
     key: 'shade',
     label: 'Shade Solutions',
     title: 'Shade Solutions',
-    copy: 'Parasols, pergolas and awnings for comfortable outdoor rooms.',
+    copy: 'Parasols for comfortable outdoor rooms.',
     types: [
       { value: 'parasol', label: 'Parasols' },
       { value: 'pergola', label: 'Pergolas' },
