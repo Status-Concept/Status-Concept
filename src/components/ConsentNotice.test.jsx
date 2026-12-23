@@ -2,19 +2,11 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import ConsentNotice from './ConsentNotice'
-import TranslationLayer from './TranslationLayer'
 
-// The translation layer only reads the page inside #root.
-const show = (path = '/pt') => {
-  const container = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'root' }))
-  render(<MemoryRouter initialEntries={[path]}><TranslationLayer /><ConsentNotice /></MemoryRouter>, { container })
-}
+const show = (path = '/pt') => render(<MemoryRouter initialEntries={[path]}><ConsentNotice /></MemoryRouter>)
 
 beforeEach(() => localStorage.clear())
-afterEach(() => {
-  cleanup()
-  document.getElementById('root')?.remove()
-})
+afterEach(cleanup)
 
 it('informs once and remembers that it was read', () => {
   show()
@@ -31,9 +23,9 @@ it.each(['accepted', 'rejected', 'acknowledged'])('does not come back for a visi
   expect(document.querySelector('.cookie-banner')).toBeNull()
 })
 
-it('speaks English on the English pages', async () => {
+it('speaks English on the English pages', () => {
   show('/en')
-  expect(await screen.findByRole('button', { name: 'Got it' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Got it' })).toBeTruthy()
   expect(screen.getByText(/This site only stores in your browser what it needs to work/)).toBeTruthy()
   expect(screen.getByRole('link', { name: 'Privacy policy' })).toBeTruthy()
 })

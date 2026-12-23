@@ -25,9 +25,9 @@ Category pages have their own addresses (`/products/lounge`, from
   internal route (it causes a full reload). There is no text-matching
   nav interceptor anymore — links carry their own destination.
 - **i18n:** `src/components/TranslationLayer.jsx` translates by **exact trimmed
-  string match** against the `pt` dictionary. Consequences:
-  - every new user-visible EN string needs a `pt` key, or it renders in EN;
-  - if you change copy in JSX, update the matching dict key;
+  string match** against the dictionary in `src/data/translations.js`. Consequences:
+  - every new user-visible EN string needs a key there, or it renders in EN;
+  - if you change copy in JSX, update the matching key (`translations.test.js` fails for a key nothing writes);
   - wrap **raw catalog data** (product names, SKUs, dimensions, collection
     labels) in `data-no-translate` so a product literally named "New"/"All"
     isn't force-translated.

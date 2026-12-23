@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach } from 'vitest'
-import { render, waitFor, cleanup } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { fireEvent, render, waitFor, cleanup } from '@testing-library/react'
+import { Link, MemoryRouter } from 'react-router-dom'
 import TranslationLayer from './TranslationLayer'
 
 // The layer walks document.getElementById('root'), so tests must render into a
@@ -71,5 +71,18 @@ describe('TranslationLayer', () => {
     )
     await new Promise((r) => setTimeout(r, 60))
     expect(getByTestId('t').textContent).toBe('Products')
+  })
+
+  it('puts the English back when the visitor changes language', async () => {
+    const { getByTestId } = renderInRoot(
+      <MemoryRouter initialEntries={['/pt']}>
+        <TranslationLayer />
+        <Link to="/en" data-testid="en">EN</Link>
+        <span data-testid="t">Products</span>
+      </MemoryRouter>,
+    )
+    await waitFor(() => expect(getByTestId('t').textContent).toBe('Produtos'))
+    fireEvent.click(getByTestId('en'))
+    await waitFor(() => expect(getByTestId('t').textContent).toBe('Products'))
   })
 })

@@ -43,8 +43,8 @@ email, customer accounts, the photo archive. Each switch explains what changes w
 - **Routing & i18n:** `src/App.jsx` renders every route three times via
   `routesFor('')` / `('/en')` / `('/pt')`. Language comes from the URL prefix.
   Translation is a DOM layer (`src/components/TranslationLayer.jsx`) that swaps
-  text nodes by **exact string match** against a `pt` dictionary — so every
-  visible EN string needs a `pt` key, and raw catalogue data is marked
+  text nodes by **exact string match** against `src/data/translations.js` — so every
+  visible EN string needs a key there, and raw catalogue data is marked
   `data-no-translate`. Internal links use `src/components/LocalizedLink.jsx`.
 - **Layout of `src/`:** `pages/` (route components), `components/`, `context/`
   (auth, toast), `data/` (imported product data, its corrections and `showrooms.js`),
