@@ -9,7 +9,7 @@ stay as photographed. The outline is taken from the photograph too; where the ta
 shadow it is traced by hand (TRACE).
 
   python scripts/tray-beige-study.py [folder]     writes to the site's pictures, or to another folder
-Needs numpy, scipy and Pillow.
+Needs what scripts/requirements.txt lists.
 """
 import os
 import sys

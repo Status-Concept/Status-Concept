@@ -17,7 +17,7 @@ tone. That leaves no rim of the old colour and no halo. Everything else stays as
 To move or add a cushion, repaint the mask at the photograph's size. A changed picture needs a new
 version, here and in src/dev/colour-preview/variants.js: browsers keep pictures for hours.
 The Crete sun lounger in Lead Chine is not made here: that fabric changes the stripe as well as the body.
-Needs numpy, scipy, Pillow and opencv-python.
+Needs what scripts/requirements.txt lists.
 """
 import json
 import os

@@ -1,0 +1,5 @@
+# For the picture programs in this folder: pip install -r scripts/requirements.txt
+numpy==2.5.5
+scipy==1.18.1
+Pillow==13.0.0
+opencv-python-headless==5.1.0.95

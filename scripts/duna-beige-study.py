@@ -9,7 +9,7 @@ The outlines are drawn by hand on the photograph, in its own pixels.
 
   python scripts/duna-beige-study.py [folder]         writes to the site's pictures, or to another folder
   python scripts/fabric-previews.py study-duna-beige  makes its fabric previews again afterwards
-Needs numpy, scipy, Pillow and opencv-python.
+Needs what scripts/requirements.txt lists.
 """
 import os
 import sys
