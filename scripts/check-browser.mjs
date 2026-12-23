@@ -1,0 +1,49 @@
+// Opens the built site in Chrome and fails on what the other tests cannot see: errors in
+// the console, files that answer 404 and pages wider than the screen. Run after a build:
+//   npm run check:browser            every page
+//   npm run check:browser -- sicily  only the pages whose name contains "sicily"
+import { existsSync } from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { launchChrome } from './browser/chrome.mjs'
+import { serveDist } from './browser/serve-dist.mjs'
+import { pages } from './browser/pages.mjs'
+
+const dist = fileURLToPath(new URL('../dist', import.meta.url))
+if (!existsSync(path.join(dist, '404.html'))) throw new Error('Build the site first: npm run build')
+const only = process.argv[2]
+const queue = pages.filter(page => !only || page.name.includes(only))
+  .flatMap(page => ['en', 'pt'].flatMap(lang => [390, 1440].map(width => ({ ...page, lang, width }))))
+if (!queue.length) throw new Error('No page is called ' + only)
+
+const total = queue.length
+const failures = []
+const site = await serveDist(dist)
+const chrome = await launchChrome()
+async function worker() {
+  for (let item; (item = queue.shift());) {
+    const label = `${item.name} ${item.lang} ${item.width}px`
+    const page = await chrome.openPage({ width: item.width })
+    try {
+      await page.goto(`${site.origin}/${item.lang}/${item.path}`)
+      await page.scrollThrough()
+      const widest = await page.evaluate('document.documentElement.scrollWidth')
+      if (widest > item.width) failures.push(`${label}: the page is ${widest}px wide`)
+      await item.check?.(page, { ...item, pt: item.lang === 'pt', expect: (ok, message) => { if (!ok) failures.push(`${label}: ${message}`) } })
+      failures.push(...page.problems.map(problem => `${label}: ${problem.slice(0, 300)}`))
+    } catch (error) {
+      failures.push(`${label}: ${error.message}`)
+    } finally {
+      await page.close()
+    }
+  }
+}
+try {
+  await Promise.all(Array.from({ length: 4 }, worker))
+} finally {
+  await chrome.close()
+  site.close()
+}
+for (const failure of failures) console.error(failure)
+console.log(`Opened ${total} pages in Chrome: ${failures.length} failures.`)
+process.exitCode = failures.length ? 1 : 0
