@@ -142,21 +142,21 @@ it('shows the Duna set with brown or beige aluminium and keeps the chosen fabric
 
   press('Beige')
   expect(pressed()).toEqual(['Brown', 'Beige *'])
-  // The terrace illustration shows brown frames, so it stays with them.
-  expect(gallery()).toEqual([beige])
+  // Each frame has its own terrace illustration.
+  expect(gallery()).toEqual([beige, terraceScene('duna', 'Beige')])
   expect(screen.getByText('Colour study made from the photographs. Check it against a physical sample.')).toBeTruthy()
   expect(whatsapp()).toContain('Frame to confirm · Beige')
   expect(library()).toContain('frame=Beige')
 
   press('Sooty')
-  expect(gallery()).toEqual(['/product-images/studio/study-duna-beige-sooty-v5.webp'])
+  expect(gallery()).toEqual(['/product-images/studio/study-duna-beige-sooty-v5.webp', terraceScene('duna', 'Beige')])
   expect(whatsapp()).toContain('Fabric Sooty 3758 · Frame to confirm · Beige')
   press('Brown')
   expect(gallery()).toEqual(['/product-images/studio/study-duna-sooty-v5.webp', terraceScene('duna')])
   expect(whatsapp()).toContain('Fabric Sooty 3758 · Frame to confirm · Brown')
   press('Beige')
   press('Original')
-  expect(gallery()).toEqual([beige])
+  expect(gallery()).toEqual([beige, terraceScene('duna', 'Beige')])
   press('Brown')
   expect(gallery()).toEqual([photo, terraceScene('duna')])
 }, 15000)

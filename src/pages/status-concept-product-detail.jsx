@@ -324,9 +324,9 @@ const PRODUCT_DETAIL = () => {
     : [approvedMain, ...currentGallery, approvedExtra];
   // A labelled digital terrace illustration closes the standard gallery. It shows the
   // catalogue fabric, so it is left out while another fabric's own photographs are open.
-  // It shows the frame the page opens with too, so it is also left out beside another finish.
-  const sceneFrame = !requestedFrame || (product.photosByFrame && photographedFrame === product.photographedFrame);
-  const sceneImage = !selectedPart && !table && !requestedFinish && sceneFrame && !separateFabricPhotos ? terraceScene(id) : undefined;
+  // It shows the frame the page opens with too: another finish has its own illustration or none.
+  const openingFrame = !requestedFrame || (product.photosByFrame && photographedFrame === product.photographedFrame);
+  const sceneImage = !selectedPart && !table && !requestedFinish && !separateFabricPhotos ? terraceScene(id, openingFrame ? undefined : requestedFrame) : undefined;
   const originals = [...new Set([...galleryOrder, sceneImage].filter(Boolean))];
   const studioPosition = index => Math.max(0, currentGallery.indexOf(originals[index]));
   const safeActiveImg = activeImg < originals.length ? activeImg : 0;

@@ -30,7 +30,7 @@ Every fabric on the site is the product's own photograph with only the upholster
 - The tones are the ones the owner confirmed (`upholsteryRGB` in `src/dev/colour-preview/fabricDisplay.js`). Use only the catalogue's own fabrics.
 - Frames, wood, rope, tables and loose cushions of another colour stay as photographed. So do the light stripes of the Crete sun lounger.
 
-The beige frames of the Tray side table and the Duna set are colour studies as well: `scripts/tray-beige-study.py` and `scripts/duna-beige-study.py` repaint the metal in the photograph and nothing else. After a new run of the second one, make the `study-duna-beige` previews again.
+The beige frames of the Tray side table and the Duna set are colour studies as well: `scripts/tray-beige-study.py` and `scripts/duna-beige-study.py` repaint the metal in the photograph and nothing else. After a new run of the second one, make the `study-duna-beige` previews again. The Duna terrace illustration with beige frames (`terrace/duna-beige.webp`) is the brown one with only the metal changed; its beige was checked against that study.
 
 A changed picture always gets a new file name, because browsers keep pictures for hours.
 
