@@ -55,3 +55,6 @@ __pycache__/
 
 # Cloudflare's tool keeps its working files here (workers/enquiry).
 .wrangler/
+
+# Converted photographs, kept between builds
+.cache/
