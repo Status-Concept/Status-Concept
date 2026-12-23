@@ -7,8 +7,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: github-pages
@@ -26,6 +24,11 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
+      - uses: actions/cache@v4
+        with:
+          path: .cache/catalogue-opaque
+          key: catalogue-opaque-${{ hashFiles('public/product-images/studio/**', 'public/product-images/collection-originals/**', 'scripts/generate-catalogue-opaque.mjs', 'package-lock.json') }}
+          restore-keys: catalogue-opaque-
       - run: npm run build
       - run: npm run check:production-leaks
       - run: npm run check:dist-size
@@ -34,6 +37,9 @@ jobs:
           path: dist
 
   deploy:
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
