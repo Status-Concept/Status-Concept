@@ -14,8 +14,9 @@ it.each([['antigua', 'en'], ['antigua', 'pt'], ['oxford', 'en'], ['oxford', 'pt'
   const video = document.querySelector('.collection-hero-banner video')
   expect(video?.querySelector('source').getAttribute('src')).toBe(`/videos/${collection}-collection-hero-20261105.mp4`)
   expect(video.getAttribute('poster')).toBe(`/videos/${collection}-collection-hero-20261105-poster.jpg`)
-  expect(video.closest('section').style.aspectRatio).toBe('16 / 9')
-  expect(!video.loop && video.controls && video.muted && video.hasAttribute('playsinline')).toBe(true)
+  // Every collection film plays the same way: silent, on repeat, with its own small button.
+  expect(video.loop && !video.controls && video.muted && video.hasAttribute('playsinline')).toBe(true)
+  expect(screen.getByRole('button', { name: lang === 'pt' ? 'Reproduzir vídeo' : 'Play video' }).parentElement).toBe(video.parentElement)
 })
 
 it('uses the Antigua poster for reduced motion', async () => {
@@ -28,8 +29,8 @@ it('uses the Antigua poster for reduced motion', async () => {
 
 it.each([
   ['Sicily', 'collection-covers/sicily-v3'],
-  ['Luanda', 'catalogue-photos/luanda-corner-1'],
-  ['Berlin', 'collection-covers/berlin'],
+  ['Luanda', 'collection-covers/luanda'],
+  ['Berlin', 'collection-covers/berlin-v2'],
   ['Antigua', 'collection-covers/antigua'],
   ['Oxford', 'collection-covers/oxford'],
 ])('uses the white cover for the %s collection card', async (name, path) => {

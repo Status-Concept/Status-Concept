@@ -4,12 +4,14 @@ import { approvedExtraPhoto, approvedWhitePhoto, selectedCatalogueIds } from './
 import { publicSearchProducts } from './productCatalog'
 import { discontinuedCatalogueProductIds } from './discontinuedCatalogueProducts'
 import { productThumbnail } from '../utils/productThumbnail'
+import { listCover } from './listCovers'
+
 test('the verified white catalogue assets resolve without changing withdrawn variants or new IDs', () => {
   const byId = new Map(publicSearchProducts.map(product => [product.id, product]))
   expect(publicSearchProducts.length).toBe(byId.size)
   for (const id of selectedCatalogueIds) {
     expect(discontinuedCatalogueProductIds.has(id)).toBe(false)
-    expect(byId.get(id)?.img).toBe(approvedWhitePhoto(id))
+    expect(byId.has(id), id).toBe(true)
   }
   expect(byId.get('panama-sun-lounger')?.img).toBe(approvedWhitePhoto('panama-sun-lounger'))
   for (const id of ['macau-lounge', 'florida-dining-set', 'florida-dining-table-with-orlando-dining-armchairs', 'naples', 'bora-bora-bar-set', 'conrad']) {
@@ -22,10 +24,13 @@ test('the verified white catalogue assets resolve without changing withdrawn var
   for (const product of publicSearchProducts) {
     const path = approvedWhitePhoto(product.id) || approvedExtraPhoto(product.id)
     if (!path) continue
-    if (approvedWhitePhoto(product.id)) expect(productThumbnail(product)).toBe(path)
+    if (approvedWhitePhoto(product.id)) {
+      expect(product.img).toBe(path)
+      expect(productThumbnail(product)).toBe(listCover(product.id) || path)
+    }
     assets.push(path)
     for (const variant of [path, path.replace('.webp','-w400.webp'),path.replace('.webp','-w800.webp')])
       expect(existsSync('public' + variant), variant).toBe(true)
   }
-  expect(assets).toHaveLength(43)
+  expect(assets).toHaveLength(35)
 })

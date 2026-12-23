@@ -10,7 +10,7 @@ export const sampleRGB = {
 
 // Upholstery tone of each fabric in the product photographs the owner confirmed as
 // accurate. A sofa in daylight reads lighter than the flat sample, so the fabric
-// previews follow these tones. Kept in step with scripts/correct-fabric-colours.py.
+// previews follow these tones. Kept in step with scripts/fabric-previews.py.
 export const upholsteryRGB = {
   'Lead Chine': [167, 166, 169],
   'Nature Grey': [153, 146, 142], // owner's daylight photo, 21-12-2026

@@ -1,3 +1,6 @@
+// Superseded: every fabric preview now comes from scripts/fabric-previews.py. This file stays for
+// matte and saveLayer, which studio-catalogue.mjs and studio-tables.mjs use; do not run it by itself.
+//
 // Generate the display layers offline. No runtime filter, generated texture or frame synthesis.
 // Old colour studies supply segmentation hints only. All visible detail comes from one fixed photograph.
 import { paperMask } from './studio-paper.mjs'

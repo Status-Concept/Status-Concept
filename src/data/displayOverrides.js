@@ -2,6 +2,7 @@
 const type = (...productType) => ({ productType })
 const pt = ptName => ({ ptName })
 const describe = text => ({ desc: text, tagline: text })
+const glatz = (model, ...photos) => photos.map(photo => `/product-images/glatz/${model}/${photo}.webp`)
 const snooze = 'A low outdoor chair with a reclined back, an open-weave seat, slim armrests and crossed legs, shown in several colours.'
 
 // One entry for each product: a second one with the same id would replace the first.
@@ -16,17 +17,28 @@ const overrides = new Map([
   ['zanzibar-2', type('dining-set')],
   ['zanzibar-dinning', { ...type('dining-set'), ...pt('Conjunto de refeição Zanzibar') }],
   ['oxford-2', type('sofa', 'armchair')],
-  ['dijon', type('sofa', 'armchair')],
+  // The maker's photograph, with the marks on its paper backdrop taken out.
+  ['dijon', { ...type('sofa', 'armchair'), images: ['/product-images/catalog/dijon/01-v2.webp'] }],
   ['dunbar-lounge', { ...type('sofa', 'armchair'), ...pt('Conjunto Dunbar') }],
   ['duna', type('sofa', 'armchair')],
   ['santorini-lounge', { ...type('modular'), ...pt('Sofá modular Santorini') }],
   ['zagreb', type('armchair')],
   // The supplier's file writes the registered sign as (R).
   ['glatz-castello-pro', { name: 'CASTELLO® Pro' }],
-  ['glatz-palazzo-noblesse', { name: 'PALAZZO® Noblesse' }],
-  ['glatz-sombrano-s-plus', { name: 'SOMBRANO® S+' }],
+  ['glatz-palazzo-noblesse', { name: 'PALAZZO® Noblesse', images: glatz('palazzo-noblesse', '02', '01', '03', '04') }],
+  ['glatz-sombrano-s-plus', { name: 'SOMBRANO® S+', images: glatz('sombrano-s-plus', '01', '02', '03', '04') }],
+  // The supplier's files also hold repeats, other models and scenes with wicker chairs.
+  ['glatz-alu-smart', { images: glatz('alu-smart', '01', '02', '06') }],
+  ['glatz-alu-twist', { images: glatz('alu-twist', '01', '02', '04', '06', '07') }],
+  ['glatz-pendalex-p-plus', { img: glatz('pendalex-p-plus', '03')[0] }],
+  ['glatz-sunwing-casa', { img: glatz('sunwing-casa', '02')[0] }],
+  ['glatz-fortano', { img: glatz('fortano', '04')[0] }],
   // Portuguese names, for products that only had the English one.
-  ['antalya-daybed', pt('Cama de exterior Antalya')],
+  // Its third file repeats the first photograph.
+  ['antalya-daybed', {
+    ...pt('Cama de exterior Antalya'),
+    images: ['/product-images/catalog/antalya-daybed/01.webp', '/product-images/catalog/antalya-daybed/02.webp'],
+  }],
   ['antigua-xl-lounge', pt('Sofá de canto Antigua')],
   ['athens', pt('Espreguiçadeira Athens')],
   ['bali', pt('Espreguiçadeira Bali')],
@@ -39,7 +51,11 @@ const overrides = new Map([
   ['gibraltar', pt('Espreguiçadeira dupla Gibraltar')],
   ['lisbon-dining-table-lisbon-armchair', pt('Mesa de jantar e cadeiras com braços Lisbon')],
   ['oxford-modular-sofa', pt('Sofá modular Oxford')],
-  ['seville', pt('Poltrona lounge e repousa-pés Seville')],
+  // Its first photograph was repaired. Slots 3 to 6 are colour samples.
+  ['seville', {
+    ...pt('Poltrona lounge e repousa-pés Seville'),
+    images: ['/product-images/catalog/seville/01-v2.webp', '/product-images/catalog/seville/02.webp'],
+  }],
   ['sicily-modular-set', pt('Conjunto modular Sicily')],
 ])
 

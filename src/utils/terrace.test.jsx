@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { MemoryRouter } from 'react-router-dom'
 import App from '../App'
 import { canonicalSavedId } from '../data/savedViews'
-import { terraceItem, selectionLine, terraceMessage } from './terrace'
+import { currentPhoto, terraceItem, selectionLine, terraceMessage } from './terrace'
 
 afterEach(() => { cleanup(); localStorage.clear() })
 
@@ -69,6 +69,18 @@ it('saves a piece once, whatever the angle on screen', async () => {
   openPage('/en/product/berlin-armchair?view=2&fabric=3756')
   expect(await screen.findByText('Remove from My Terrace', {}, { timeout: 10000 })).toBeTruthy()
   expect(storedIds()).toHaveLength(1)
+}, 15000)
+
+it('shows the current picture of a piece whose saved picture was replaced', async () => {
+  const saved = { id: '/product/athens?fabric=3757', productId: 'athens', route: '/product/athens?fabric=3757', name: 'Athens Sun Lounger', img: '/product-images/studio/gone.webp' }
+  localStorage.setItem(FAVOURITES, JSON.stringify([saved]))
+  openPage('/en/favorites')
+  await screen.findByRole('article', {}, { timeout: 10000 })
+  const photo = () => document.querySelector('.terrace-piece')
+  expect(photo().getAttribute('src')).toBe(saved.img)
+  fireEvent.error(photo())
+  expect(photo().getAttribute('src')).toBe(currentPhoto(saved))
+  expect(currentPhoto(saved)).toMatch(/^\/product-images\//)
 }, 15000)
 
 it('names an angle after the piece it shows', () => {

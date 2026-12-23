@@ -1,4 +1,4 @@
-// Run after studio-fabrics.mjs. Inputs are the same publishable records as the shop.
+// Cut-outs of the catalogue photographs. Inputs are the same publishable records as the shop.
 import sharp from 'sharp'
 import { createServer } from 'vite'
 import { writeFile } from 'node:fs/promises'
@@ -8,12 +8,12 @@ const server = await createServer({configFile:false, appType:'custom', logLevel:
 const urls = {}, queue = new Map()
 try {
   const {publicSearchProducts}=await server.ssrLoadModule('/src/data/productCatalog.js')
-  const {productThumbnail}=await server.ssrLoadModule('/src/utils/productThumbnail.js')
+  const {mainPhotograph}=await server.ssrLoadModule('/src/utils/productThumbnail.js')
   const {colourTargets}=await server.ssrLoadModule('/src/dev/colour-preview/targets.js')
   const bases = new Map(colourTargets.filter(p=>p.model!=='berlin'&&p.key!=='luanda-armchair').map(p=>[p.original,p.key]))
   for(const product of publicSearchProducts){
     if(product.id==='duna'||product.id==='florida-dining')continue
-    const list=product.category==='shade'?[productThumbnail(product)]:(product.images||[product.img])
+    const list=product.category==='shade'?[mainPhotograph(product)]:(product.images||[product.img])
     for(const [index,url] of list.entries()){
       if(!url || url===product.settingImage)continue
       const name=bases.has(url)?'base-'+bases.get(url):'photo-'+product.id+'-'+(index+1)
@@ -22,7 +22,7 @@ try {
         if(!bases.has(url))queue.set(name,url)
       }
     }
-    urls[productThumbnail(product)]=urls[list[0]]
+    urls[mainPhotograph(product)]=urls[list[0]]
   }
   for(const part of ['corner','centre','ottoman']){
     const id=part==='ottoman'?part:part+'-module'

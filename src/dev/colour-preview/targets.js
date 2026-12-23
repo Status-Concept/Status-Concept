@@ -1,3 +1,5 @@
+import { approvedWhitePhoto } from '../../data/approvedWhitePhotos'
+
 const studioOriginals = import.meta.glob('./images/*-original-*.webp', { eager: true, query: '?url', import: 'default' })
 const catalogueOriginals = import.meta.glob('/src/assets/images/sicily-*.jpg', { eager: true, query: '?url', import: 'default' })
 export const colourTargets = [
@@ -7,7 +9,7 @@ export const colourTargets = [
   { key: 'berlin-u', model: 'berlin', label: 'U-shaped sofa', ptLabel: 'Sofá em U', original: '/product-images/berlin-catalogue/modular-u-studio.webp' },
   { key: 'berlin-front', model: 'berlin', label: 'Front view', ptLabel: 'Vista frontal', original: '/product-images/berlin-catalogue/modular-front-studio.webp' },
   { key: 'berlin-side', model: 'berlin', label: 'Side view', ptLabel: 'Vista lateral', original: '/product-images/berlin-catalogue/modular-side-studio.webp' },
-  { key: 'berlin-armchair', model: 'berlin', label: 'Armchair', ptLabel: 'Poltrona', original: '/product-images/berlin-catalogue/armchair-studio.webp' },
+  { key: 'berlin-armchair', model: 'berlin', label: 'Armchair', ptLabel: 'Poltrona', original: '/product-images/berlin-catalogue/armchair-v2-studio.webp' },
   { key: 'berlin-armchair-front', model: 'berlin', label: 'Armchair front', ptLabel: 'Poltrona de frente', original: '/product-images/collection-originals/berlin-armchair-2.webp' },
   { key: 'berlin-armchair-side', model: 'berlin', label: 'Armchair side', ptLabel: 'Poltrona de lado', original: '/product-images/collection-originals/berlin-armchair-3.webp' },
   { key: 'berlin-three-front', model: 'berlin', label: 'Three-seater front', ptLabel: 'Sofá de frente', original: '/product-images/collection-originals/berlin-three-seater-2.webp' },
@@ -18,14 +20,14 @@ export const colourTargets = [
   { key: 'luanda', model: 'luanda', label: 'Lounge set', ptLabel: 'Conjunto lounge', original: '/product-images/corrections/264-luanda-2.webp' },
   { key: 'luanda-lounge', model: 'luanda', label: 'Corner sofa', ptLabel: 'Sofá de canto', original: '/product-images/corrections/270-luanda.webp' },
   { key: 'luanda-armchair', model: 'luanda', label: 'Armchair', ptLabel: 'Poltrona', original: '/product-images/catalogue-photos/luanda-chair-1.webp' },
-  { key: 'antigua-xl', model: 'antigua', label: 'XL corner sofa', ptLabel: 'Sofá de canto XL', original: '/src/dev/colour-preview/images/antigua-xl-original-v3.webp' },
+  { key: 'antigua-xl', model: 'antigua', label: 'XL corner sofa', ptLabel: 'Sofá de canto XL', original: '/src/dev/colour-preview/images/antigua-xl-original-v5.webp' },
   { key: 'oxford', model: 'oxford', label: 'Sofa set', ptLabel: 'Conjunto de sofás', original: '/src/dev/colour-preview/images/oxford-original-v3.webp' },
   { key: 'oxford-modular', model: 'oxford', label: 'Modular sofa', ptLabel: 'Sofá modular', original: '/src/dev/colour-preview/images/oxford-modular-original-v3.webp' },
   { key: 'oxford-daybed', model: 'oxford', label: 'Daybed', ptLabel: 'Cama de dia', original: '/src/dev/colour-preview/images/oxford-daybed-original-v3.webp' },
-  { key: 'bali', model: 'bali', label: 'Armchair & footstool', ptLabel: 'Poltrona e apoio de pés', original: '/product-images/bali-reference-v2/armchair-studio.webp' },
-  { key: 'bali-single', model: 'bali', label: 'Single sun lounger', ptLabel: 'Espreguiçadeira simples', original: '/product-images/bali-reference-v2/single-studio.webp' },
-  { key: 'bali-double', model: 'bali', label: 'Double sun lounger', ptLabel: 'Espreguiçadeira dupla', original: '/product-images/bali-reference-v2/double-studio.webp' },
-  { key: 'gibraltar', model: 'gibraltar', label: 'Double sun lounger', ptLabel: 'Espreguiçadeira dupla', original: '/src/dev/colour-preview/images/gibraltar-original-v4.webp' },
+  { key: 'bali', model: 'bali', label: 'Armchair & footstool', ptLabel: 'Poltrona e apoio de pés', original: '/product-images/bali-reference-v2/armchair-v2-studio.webp' },
+  { key: 'bali-single', model: 'bali', label: 'Single sun lounger', ptLabel: 'Espreguiçadeira simples', original: '/product-images/bali-reference-v2/single-v2-studio.webp' },
+  { key: 'bali-double', model: 'bali', label: 'Double sun lounger', ptLabel: 'Espreguiçadeira dupla', original: '/product-images/bali-reference-v2/double-v2-studio.webp' },
+  { key: 'gibraltar', model: 'gibraltar', label: 'Double sun lounger', ptLabel: 'Espreguiçadeira dupla', original: '/src/dev/colour-preview/images/gibraltar-original-v5.webp' },
   { key: 'crete', model: 'crete', label: 'Daybed', ptLabel: 'Cama de dia', original: '/src/dev/colour-preview/images/crete-original-v3.webp' },
 ].map(target => ({ ...target, original: studioOriginals[`./images/${target.original.split('/').at(-1)}`] || catalogueOriginals[target.original] || target.original }))
 
@@ -47,43 +49,39 @@ export const productColourViews = {
 // Fabric studies made from one exact catalogue photograph of the product (digital estimates).
 // A study replaces only that photograph; frames, tables and accent cushions stay as photographed.
 const studyFabrics = ['Lead Chine', 'Sooty', 'Nature Grey']
-const whitePhoto = code => `/product-images/catalogue-white/${code}.webp`
 const originalPhoto = name => `/product-images/collection-originals/${name}.webp`
 export const fabricStudies = Object.fromEntries(Object.entries({
-  'antalya-daybed': whitePhoto('P01'), athens: whitePhoto('S01'), 'bora-bora-slim': whitePhoto('B03'), zagreb: whitePhoto('B08'),
-  dakkar: whitePhoto('L10'), dijon: whitePhoto('L11'), 'tahiti-2': whitePhoto('L26-v2'), tahiti: whitePhoto('S08'),
-  'aruba-s-lounge': whitePhoto('L04'), 'armona-lounge': whitePhoto('L03'), 'dunbar-lounge': whitePhoto('L12'),
-  'santorini-lounge': whitePhoto('L24'), 'tokyo-lounge': whitePhoto('L27'), 'versailles-lounge': whitePhoto('L28'),
-  'orland-dining-set': whitePhoto('D06'), 'lisbon-dining-table-lisbon-armchair': whitePhoto('D10'), 'zanzibar-dinning': whitePhoto('D16'),
+  // Made from the product's white cover.
+  ...Object.fromEntries([
+    'antalya-daybed', 'athens', 'bora-bora-slim', 'zagreb', 'dakkar', 'dijon', 'tahiti-2', 'tahiti', 'aruba-s-lounge', 'armona-lounge',
+    'dunbar-lounge', 'santorini-lounge', 'tokyo-lounge', 'versailles-lounge', 'orland-dining-set', 'lisbon-dining-table-lisbon-armchair',
+    'zanzibar-dinning', 'crete-sun-lounger', 'seville', 'manila', 'cairo-sofa-set', 'zanzibar-2', 'laguna-dining-set',
+  ].map(id => [id, approvedWhitePhoto(id)])),
+  // Made from another photograph of the product.
+  duna: '/product-images/catalogue-white/duna.webp',
   'local-product-26644af809e8': '/product-images/catalogue-photos/lisbon-round-1.webp',
   'local-product-0de81c3d00cb': '/product-images/corrections/30-local-product-0de81c3d00cb.webp',
-  'crete-sun-lounger': whitePhoto('S05'),
-  // Recoloured by scripts/fabric-studies-from-guides.py, clipped to the photograph's own outline.
-  seville: whitePhoto('B07'),
   'local-product-curated-celia-dining-armchair-artie-ivory-white-dune': '/product-images/catalogue-photos/celia-dining-1.webp',
   'local-product-curated-celia-living-armchair-artie-ivory-white-dune': '/product-images/catalogue-photos/celia-living-1.webp',
   'local-product-c014dbcbcb5b': '/product-images/catalogue-photos/reno-bar-set-1.webp',
-  // Reupholstered as a whole set, then laid back over the photograph's own background and floor.
-  duna: whitePhoto('duna'), manila: whitePhoto('L17'), 'cairo-sofa-set': whitePhoto('L09'),
-  'zanzibar-2': whitePhoto('D15'), 'laguna-dining-set': whitePhoto('D07'),
   'local-product-d4a5fba0f1ba': '/product-images/catalogue-photos/miami-1.webp',
-  // Recoloured from the photograph itself; a generated recolour only marks the fabric.
   // Only fabrics without a real photograph: the photographed fabric keeps its own photos.
   'antigua-two-seater': [originalPhoto('antigua-two-seater-1'), ['Nature Grey']],
   'antigua-open-frame': [originalPhoto('antigua-open-frame-1'), ['Lead Chine']],
   'berlin-sun-lounger': originalPhoto('berlin-sun-lounger-1'),
-  'sicily-chaise': ['/product-images/catalogue-white/sicily-chaise.webp', ['Savane Whisper', 'Lungo 002', 'Lead Chine']],
+  'sicily-chaise': ['/product-images/catalogue-white/sicily-chaise-v2.webp', ['Savane Whisper', 'Lungo 002', 'Lead Chine']],
 }).map(([id, value]) => {
   const [original, colours = studyFabrics] = [].concat(value)
   return [id, { key: 'study-' + id, original, colours }]
 }))
 
 // Configurations approved for publication; no dimensions or specifications inferred from photographs.
+// `setting` names a repaired copy of the photograph in its setting.
 export const localColourPages = {
   'antigua-xl-lounge': { key: 'antigua-xl', name: 'Antigua Corner Sofa', category: 'lounge' },
-  'oxford-2': { key: 'oxford', name: 'Oxford Lounge Set', ptName: 'Conjunto Oxford', category: 'lounge' },
-  'oxford-modular-sofa': { key: 'oxford-modular', name: 'Oxford Modular Sofa', category: 'lounge' },
-  oxford: { key: 'oxford-daybed', name: 'Oxford Daybed', ptName: 'Cama de exterior Oxford', category: 'sunlounger' },
+  'oxford-2': { key: 'oxford', name: 'Oxford Lounge Set', ptName: 'Conjunto Oxford', category: 'lounge', setting: '01-v2' },
+  'oxford-modular-sofa': { key: 'oxford-modular', name: 'Oxford Modular Sofa', category: 'lounge', setting: '01-v2' },
+  oxford: { key: 'oxford-daybed', name: 'Oxford Daybed', ptName: 'Cama de exterior Oxford', category: 'sunlounger', setting: '01-v2' },
   gibraltar: { key: 'gibraltar', name: 'Gibraltar Double Sun Lounger', category: 'sunlounger' },
   'crete-lounger': { key: 'crete', name: 'Crete Day Bed', category: 'sunlounger' },
 }
@@ -92,7 +90,7 @@ export function getLocalColourProduct(id) {
   if (!Object.hasOwn(localColourPages, id)) return null
   const page = localColourPages[id]
   const target = colourTargets.find(item => item.key === page.key)
-  const settingImage = `/product-images/catalog/${id}/01.webp`
+  const settingImage = `/product-images/catalog/${id}/${page.setting || '01'}.webp`
   return {
     id, name: page.name, ptName: page.ptName, category: page.category,
     collection: target.model, collectionSlug: target.model,

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { diningPieces, separateDining } from './diningPieces'
 import { getProductFacets } from './productTaxonomy'
+import { tableChoice } from './tableFinishes'
 
 describe('dining catalogue', () => {
   it('links each view to its own component of the original set', () => {
@@ -35,6 +36,15 @@ describe('dining catalogue', () => {
       expect(illustration.originalPhotos).toBe(false)
       expect(illustration.img).toMatch(/-v2\.webp$/)
     }
+  })
+
+  it('names the chairs with armrests as the set does and shows the table as its page opens', () => {
+    const names = id => diningPieces(id).map(piece => [piece.name, piece.ptName])
+    expect(names('local-product-26644af809e8')).toEqual([['Round Dining Table', 'Mesa redonda'], ['Lisbon Dining Armchair · Old Grey', 'Cadeira Lisbon com braços · Old Grey']])
+    expect(names('local-product-7bd1a805d19d')[1]).toEqual(['Reno Dining Armchair', 'Cadeira Reno com braços'])
+    expect(names('local-product-694810e0af53')[1]).toEqual(['Oporto · White Bar Chair', 'Cadeira alta Oporto · Branco'])
+    const id = 'local-product-7bd1a805d19d'
+    expect(diningPieces(id)[0].img).toBe(tableChoice(id, new URLSearchParams('part=table')).image)
   })
 
   it('separates high tables and bar chairs even if the collection mentions both', () => {

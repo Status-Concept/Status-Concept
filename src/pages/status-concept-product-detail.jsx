@@ -17,7 +17,7 @@ import { glatzProductDetails } from "../data/glatzProducts";
 import { kitchenCollectionPhotos } from "../data/kitchenHero";
 import { kitchenDetails } from "../data/kitchenDetails";
 import { demoProducts, demoProductIds } from "../data/demoProducts";
-import { approvedExtraPhoto, approvedWhitePhoto, isApprovedWhitePhoto } from '../data/approvedWhitePhotos'
+import { approvedExtraPhoto, approvedWhitePhoto, isApprovedWhitePhoto, parasolPhoto } from '../data/approvedWhitePhotos'
 import { dunaProduct, publishedCorrectionProducts, publicSearchProducts, selectedCatalogueProduct } from "../data/productCatalog";
 import { baliProductById, retiredBaliProductIds } from "../data/baliCollection";
 import { floridaProductById, retiredFloridaProductIds } from "../data/floridaCollection";
@@ -47,13 +47,6 @@ import { earlierSavedId, terraceItem, selectionLine, fabricFor, fabricCode } fro
 import { finishLibrary } from '../data/fabrics';
 
 const ProductColourPicker = lazy(() => import('../dev/colour-preview/ProductColourPicker'));
-
-// These are exact existing catalogue cards of the named Glatz model, not
-// evidence of the finish of a particular frame or fabric selection.
-const glatzProductCovers = new Set([
-  'glatz-sombrano-s-plus', 'glatz-alu-smart', 'glatz-alu-twist',
-  'glatz-castello-pro', 'glatz-palazzo-noblesse',
-]);
 
 const displayDimension = (value) => /^(todo:|see source sheet)/i.test(String(value || '').trim())
   ? 'Available on request'
@@ -310,12 +303,11 @@ const PRODUCT_DETAIL = () => {
     .filter(image => !settingFailed || image !== product.settingImage);
   // A fabric study is made from one exact photograph, usually the approved white cover,
   // so that photograph stays in the gallery while a study fabric is selected.
-  const studyView = productColourViews[id] ? null : getStudyView(id, requestedFabric);
+  // A table alone has no fabric to choose: its study would swap the table for the whole set.
+  const studyView = productColourViews[id] || piece?.part === 'table' ? null : getStudyView(id, requestedFabric);
   const usesDefaultPhotos = !selectedPart && !table && requestedView === null
     && !requestedFinish && !requestedFrame && (!requestedFabric || Boolean(studyView));
-  const approvedMain = usesDefaultPhotos
-    ? approvedWhitePhoto(id) || (glatzProductCovers.has(id) && !requestedSize ? '/product-images/cards-white-v1/' + id + '.webp' : undefined)
-    : undefined;
+  const approvedMain = usesDefaultPhotos ? approvedWhitePhoto(id) || (requestedSize ? undefined : parasolPhoto(id)) : undefined;
   const approvedExtra = usesDefaultPhotos ? approvedExtraPhoto(id) : undefined;
   // Start with the camera view used by the fabric renderer. A catalogue
   // cover can show a different number of pieces or another frame finish.
@@ -564,7 +556,6 @@ const PRODUCT_DETAIL = () => {
             ))}
           </div>
           <div ref={mainPhoto} className="rd-main-photo">
-            {product.tag && <span className={`tag ${product.tag === "New" ? "tag-new" : "tag-popular"}`} style={{ position: "absolute", top: 16, left: 16, zIndex: 3 }}>{product.tag}</span>}
             <div ref={mobileGallery} className="rd-mobile-gallery-track" aria-label={pt ? "Deslize para ver as imagens" : "Swipe through product images"} onScroll={event => {
 
               const track = event.currentTarget;
@@ -588,6 +579,7 @@ const PRODUCT_DETAIL = () => {
         </section>
 
         <aside className="rd-product-panel">
+          {product.tag && <span className={`tag ${product.tag === "New" ? "tag-new" : "tag-popular"}`}>{product.tag}</span>}
           {!product.standalone && !pieces.length && <span className="rd-kicker fs" data-no-translate>{currentLang === "pt" ? `Linha ${product.collection}` : `${product.collection} Collection`}</span>}
           <h1 className="rd-title ff" data-no-translate style={{ color: "var(--text-dark)", fontSize: "clamp(32px, 4vw, 48px)", fontWeight: 400 }}>{displayName}</h1>
           {table && <TableFinishes choice={table} pt={pt} onChange={switchFinish} />}

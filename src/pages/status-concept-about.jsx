@@ -46,7 +46,8 @@ const ABOUT_PAGE = () => {
         <div className="statvs-showroom-grid">
           {SHOWROOMS.map((showroom, index) => (
             <article key={showroom.key}>
-              <img src={index ? "/photography/showroom-almancil-original-clean-1440.webp" : showroomQuintaImg} alt={`Showroom ${showroom.name}`} loading={index ? "lazy" : "eager"} decoding="async" />
+              <img src={index ? "/photography/showroom-almancil-original-clean-1440.webp" : showroomQuintaImg} alt={`Showroom ${showroom.name}`} loading={index ? "lazy" : "eager"} decoding="async"
+                style={index ? { objectPosition: "82% 50%" } : undefined} />
               <h2>{showroom.name}</h2>
               <address>{showroom.address}</address>
               <a href={`tel:${showroom.phone.replaceAll(" ", "")}`}>{showroom.phone}</a>

@@ -39,6 +39,15 @@ describe('SearchPanel', () => {
     expect(screen.queryByRole('option', { name: /Bermuda/i })).toBeNull()
   })
 
+  it('shows a matching collection as a small card', async () => {
+    renderSearch()
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'lisbon' } })
+    const card = await screen.findByRole('option', { name: /Open collection/ })
+    expect(card.className).toContain('site-search-collection-result')
+    fireEvent.mouseEnter(card)
+    expect(card.className).toBe('site-search-collection-result is-active')
+  })
+
   it('submits search with Enter', async () => {
     const onClose = renderSearch()
     const input = screen.getByRole('combobox')

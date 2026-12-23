@@ -1,3 +1,5 @@
+import { tableChoice } from './tableFinishes'
+
 // A component is a view of a set, not a new SKU. Keep the parent route and
 // original photos for context, and never infer pricing or availability.
 const sets = new Map([
@@ -17,7 +19,7 @@ const originals = {
   'round-chair': 'lisbon-old-grey',
   'reno-table': 'reno-bar-table-1',
 }
-const revisedIllustrations = new Set(['oporto-white-table', 'reno-chair'])
+const revisedIllustrations = new Set(['oporto-white-table', 'reno-chair', 'round-table', 'laguna-chair'])
 
 export function diningPieces(id) {
   if (!sets.has(id)) return []
@@ -27,11 +29,15 @@ export function diningPieces(id) {
     const photo = originals[asset]
     const isTable = part === 'table'
     const type = bar ? (isTable ? 'bar-table' : 'bar-stool') : part
-    const name = (isTable ? table : chair) + (bar ? ' Bar ' : ' Dining ') + (isTable ? 'Table' : 'Chair')
-    const ptName = isTable ? (bar ? 'Mesa alta ' : 'Mesa ') + mesa : (bar ? 'Cadeira alta ' : 'Cadeira ') + cadeira
+    // The dining chairs all have armrests: "Lisbon Dining Armchair · Old Grey".
+    const armchair = (before, after) => chair.replace(/^\S+/, model => before + model + after)
+    const name = isTable ? table + (bar ? ' Bar Table' : ' Dining Table') : bar ? chair + ' Bar Chair' : armchair('', ' Dining Armchair')
+    const ptName = isTable ? (bar ? 'Mesa alta ' : 'Mesa ') + mesa : bar ? 'Cadeira alta ' + cadeira : armchair('Cadeira ', ' com braços')
+    // A table with a choice of finishes shows the one its page opens on.
+    const preview = tableChoice(id, new URLSearchParams({ part }))?.image
     return {
       id: id + '-' + part, parentId: id, part, category: 'dining', productType: [type], name, ptName,
-      img: photo ? '/product-images/catalogue-photos/' + photo + '.webp'
+      img: isTable && preview ? preview : photo ? '/product-images/catalogue-photos/' + photo + '.webp'
         : '/photography/dining/' + asset + (revisedIllustrations.has(asset) ? '-v2' : '') + '.webp',
       curatedImages: true, originalPhotos: Boolean(photo),
       route: '/product/' + id + '?part=' + part,

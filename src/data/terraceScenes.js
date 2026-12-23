@@ -50,11 +50,7 @@ const ids = [
   'dunbar-lounge',
   'florida-dining',
   'gibraltar',
-  'glatz-alu-smart',
-  'glatz-alu-twist',
   'glatz-castello-pro',
-  'glatz-palazzo-noblesse',
-  'glatz-sombrano-s-plus',
   'laguna-dining-set',
   'lisbon-dining-armchair',
   'lisbon-dining-table-lisbon-armchair',
@@ -132,6 +128,28 @@ const ids = [
   'zanzibar-dinning',
 ]
 // Redone illustrations take a new name so cached copies are not shown.
-const revised = { 'tahiti-2': '-v2', 'sicily-chaise': '-v2', 'sicily-modular-set': '-v3' }
-export const terraceScenes = Object.fromEntries(ids.map(id => [id, `/product-images/terrace/${id}${revised[id] || ''}.webp`]))
+const revised = new Set([
+  'antigua-open-frame', 'bali', 'berlin-armchair', 'cairo-sofa-set', 'dakkar', 'dijon', 'duna', 'florida-dining',
+  'local-product-2c87b088d9e8', 'local-product-d4a5fba0f1ba', 'manila', 'seville', 'sicily-chaise', 'tahiti-2',
+  '4-burner-black-stainless-steel-gas-barbecue',
+  'black-stainless-steel-double-fridge-cabinet-with-granite-top',
+  'teak-carbon-line-4-burner-black-stainless-steel-bbq-cabinet-with-ceramic-top',
+  'teak-carbon-line-black-double-fridge-cabinet-with-ceramic-top',
+  'teak-carbon-line-black-solid-stainless-single-fridge-cabinet-with-ceramic-top',
+  'teak-carbon-line-kamado-table',
+  'teak-carbon-line-modular-outdoor-kitchen-3-drawer-unit-with-ceramic-top',
+  'teak-carbon-line-modular-outdoor-kitchen-add-on-double-shelf',
+  'teak-carbon-line-outdoor-kitchen-2-door-add-on-cabinet-with-ceramic-top',
+  'teak-carbon-line-outdoor-kitchen-island-unit-with-ceramic-top',
+  'teak-carbon-line-side-burner-cabinet-with-ceramic-top',
+  'teak-carbon-line-solid-stainless-steel-double-fridge-cabinet-with-ceramic-top',
+  'teak-carbon-line-solid-stainless-steel-single-fridge-cabinet-with-ceramic-top',
+  'teak-carbon-line-stainless-steel-double-fridge-cabinet-with-ceramic-top',
+  'teak-modular-outdoor-kitchen-barbecue-unit-with-4-burner-barbecue',
+  'teak-modular-outdoor-kitchen-double-fridge-cabinet-with-ceramic-top',
+  'teak-modular-outdoor-kitchen-single-fridge-cabinet-with-ceramic-top',
+  'teak-modular-outdoor-kitchen-sink-cabinet-with-ceramic-top',
+])
+const revision = id => id === 'sicily-modular-set' ? '-v3' : revised.has(id) ? '-v2' : ''
+export const terraceScenes = Object.fromEntries(ids.map(id => [id, `/product-images/terrace/${id}${revision(id)}.webp`]))
 export const terraceScene = id => (Object.hasOwn(terraceScenes, id) ? terraceScenes[id] : undefined)

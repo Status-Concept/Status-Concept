@@ -6,6 +6,7 @@ import { createServer } from 'vite'
 import { CATEGORY_SLUGS } from '../src/utils/categoryPaths.js'
 import { PAGE_DESCRIPTIONS, PAGE_TITLES, DESCRIPTIONS, alternatePaths, productDescription, productText, origin } from '../src/utils/siteMetadata.js'
 import { ptTaglines } from '../src/data/productCopyPt.js'
+import { listCover, publicPhoto } from '../src/data/listCovers.js'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const dist = path.join(root, 'dist')
@@ -40,9 +41,10 @@ await sharp(path.join(root, 'public/photography/showroom-quinta-1440.webp'))
   .resize(1200, 630, { fit: 'cover' }).jpeg({ quality: 82 }).toFile(path.join(social, 'default.jpg'))
 const socialImages = new Map()
 for (const product of publicProducts.values()) {
-  if (!product.img?.startsWith('/product-images/')) continue
+  const photo = listCover(product.id) || publicPhoto(product)
+  if (!photo) continue
   const file = encodeURIComponent(product.id) + '.jpg'
-  await sharp(path.join(root, 'public', product.img)).flatten({ background: '#ffffff' })
+  await sharp(path.join(dist, photo)).flatten({ background: '#ffffff' })
     .resize(1200, 630, { fit: 'contain', background: '#ffffff' }).jpeg({ quality: 82 }).toFile(path.join(social, file))
   socialImages.set(product.id, '/social/' + file)
 }
@@ -105,7 +107,7 @@ function renderPage(page, locale) {
     '<meta name="twitter:card" content="summary_large_image" />',
     ...preloads(page),
     hidden ? '<meta name="robots" content="noindex,follow" />' : '',
-    product ? '<script id="product-json" type="application/ld+json">' + JSON.stringify({'@context':'https://schema.org','@type':'Product',name:label,url:links[lang],sku:product.sku || undefined,image:product.img?.startsWith('/product-images/') ? origin+product.img : undefined}).replaceAll('<','\\u003c') + '</script>' : ''
+    product ? '<script id="product-json" type="application/ld+json">' + JSON.stringify({'@context':'https://schema.org','@type':'Product',name:label,url:links[lang],sku:product.sku || undefined,image:publicPhoto(product) ? origin+publicPhoto(product) : undefined}).replaceAll('<','\\u003c') + '</script>' : ''
   ]
   // Readers without JavaScript, some search engines included, still get the product.
   const content = product ? '<noscript><h1>' + escape(label) + '</h1>' + (text ? '<p>' + escape(text) + '</p>' : '')

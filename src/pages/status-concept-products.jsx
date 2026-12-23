@@ -2,7 +2,7 @@ import StudioImage from '../components/StudioImage'
 import AmbientPhoto from "../components/AmbientPhoto";
 import { terraceScene } from "../data/terraceScenes";
 import { separateDining, isDiningSet } from "../data/diningPieces";
-import { FilmPlayer, LoopingFilm } from "../components/CollectionFilm";
+import { LoopingFilm } from "../components/CollectionFilm";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import PhotoViewer from "../components/PhotoViewer";
@@ -21,8 +21,6 @@ import { publicSearchProducts as allProducts, routableProducts } from "../data/p
 import { discontinuedCatalogueProductIds } from "../data/discontinuedCatalogueProducts";
 import { baliCollectionHero } from "../data/baliCollection";
 import { floridaProductById } from "../data/floridaCollection";
-import { approvedWhitePhoto } from "../data/approvedWhitePhotos";
-import { berlinCollectionHero } from "../data/berlinCollection";
 import { noImageProducts } from "../data/productImageStatus";
 import { findProductCollectionMatch, searchProducts } from "../utils/productSearch";
 import { productCollectionLabel } from "../utils/productLabels";
@@ -41,7 +39,8 @@ import sicilyCentreImg from "../assets/images/sicily-centre.jpg";
 import { filterLabelsPt } from "../data/filterLabelsPt";
 import sicilyOttomanImg from "../assets/images/sicily-ottoman.jpg";
 
-const shadeChipImg = "/product-images/glatz/sombrano-s-plus/05.webp";
+const shadeChipImg = "/product-images/glatz/sombrano-s-plus/08.webp";
+const loungerChipImg = "/product-images/catalog/gibraltar/01.webp";
 const COLLECTION_VIDEOS = {
   luanda: "luanda-collection-hero",
   florida: "florida-collection-hero",
@@ -52,13 +51,12 @@ const COLLECTION_VIDEOS = {
 // Reviewed families with distinct published pieces/configurations, not colour/photo counts.
 // Collection covers share one 16:9 white frame, so every collection shows at the same scale.
 const collectionCover = key => `/product-images/collection-covers/${key}.webp`;
-const sicilySetPhoto = collectionCover("sicily-v3");
 const collectionCovers = new Map([
-  ["bali", approvedWhitePhoto("bali-lounge-2")],
+  ["bali", collectionCover("bali")],
   ["florida", floridaProductById.get("florida-dining").img],
-  ["sicily", sicilySetPhoto],
-  ["luanda", "/product-images/catalogue-photos/luanda-corner-1.webp"],
-  ["berlin", collectionCover("berlin")],
+  ["sicily", collectionCover("sicily-v3")],
+  ["luanda", collectionCover("luanda")],
+  ["berlin", collectionCover("berlin-v2")],
   ["antigua", collectionCover("antigua")],
   ["oxford", collectionCover("oxford")],
 ]);
@@ -152,15 +150,18 @@ export const refineProductResults = (products, { category, collection, subcatego
 export const productHasImage = (product) => product.curatedImages || product.publishedCorrection || product.category === "kitchen" || product.category === "shade" || !noImageProducts.has(product.id);
 
 const isSicilySetCard = product => product.id === "sicily-modular-set" && !product.part
-const cataloguePhoto = product => isSicilySetCard(product)
-  ? sicilySetPhoto
-  : productThumbnail(product);
+const cataloguePhoto = productThumbnail;
 
 // The same product in a setting, shown when the pointer is on its white card.
 // Kitchens keep the white photo: the setting is only shown on the product page.
-const ambientPhoto = product => product.category === "kitchen" ? undefined : terraceScene(product.id) || product.settingImage;
+// A parasol without an illustration shows the maker's own outdoor photograph.
+const ambientPhoto = product => product.category === "kitchen" ? undefined
+  : terraceScene(product.id) || product.settingImage || (product.id?.startsWith("glatz-") ? product.images?.[0] : undefined);
 
-const productCount = (count, pt) => `${count} ${pt ? (count === 1 ? "produto" : "produtos") : "products"}`;
+// The supplier's file writes some collection names in capitals.
+const plainCapitals = name => name === name.toUpperCase() ? name.replace(/\S+/g, word => word[0] + word.slice(1).toLowerCase()) : name;
+
+const productCount = (count, pt) => `${count} ${pt ? (count === 1 ? "produto" : "produtos") : (count === 1 ? "product" : "products")}`;
 
 const SICILY_MODULES = [
   { id: "sicily-corner-module", part: "corner", img: sicilyCornerImg, productType: ["modular", "corner"] },
@@ -240,7 +241,7 @@ function CategoryGrid({ categories, label }) {
     <nav className="cat-strip landing" aria-label={label}>
       {categories.map((category, index) => (
         <LocalizedLink key={category.key} className="cat-chip" to={`/products?cat=${category.key}`}>
-          <span className="cat-chip-img"><img src={category.chip} srcSet={category.chipSrcSet || productSrcSet(category.chip)} sizes="(max-width: 760px) calc(50vw - 24px), 33vw" alt="" loading={index < 4 ? "eager" : "lazy"} /></span>
+          <span className="cat-chip-img"><img src={category.chip} srcSet={category.chipSrcSet || productSrcSet(category.chip)} sizes="(max-width: 760px) calc(75vw - 24px), 38vw" style={{ objectPosition: category.chipPosition }} alt="" loading={index < 4 ? "eager" : "lazy"} /></span>
           <span className="lbl">{category.label}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
         </LocalizedLink>
       ))}
@@ -296,7 +297,7 @@ const PRODUCTS_PAGE = () => {
     { key: "lounge", label: "Lounge", chip: "/photography/berlin-800.webp", chipSrcSet: photographySrcSet("berlin"), banner: sicilyModularSetFullImg, title: "Lounge", copy: "Sofas, lounge sets and armchairs made for long Algarve afternoons." },
     { key: "dining", label: "Dining", chip: "/photography/florida-orlando-800.webp", chipSrcSet: photographySrcSet("florida-orlando"), banner: catalogImg("dining"), title: "Dining", copy: "Outdoor dining sets, tables and chairs for terrace meals from breakfast to late dinner." },
     { key: "tables", label: "Coffee & Side Tables", chip: "/product-images/collection-originals/berlin-coffee-table-1.webp", banner: catalogImg("tables"), title: "Coffee & Side Tables", copy: "Coffee and side tables for outdoor living." },
-    { key: "sunlounger", label: "Sun Loungers", chip: catalogImg("sunlounger"), banner: catalogImg("sunlounger"), title: "Sun Loungers & Day Beds", copy: "Poolside loungers and day beds built for Algarve summers." },
+    { key: "sunlounger", label: "Sun Loungers", chip: loungerChipImg, chipPosition: "42% center", banner: catalogImg("sunlounger"), title: "Sun Loungers & Day Beds", copy: "Poolside loungers and day beds built for Algarve summers." },
     { key: "shade", label: "Shade Solutions", chip: shadeChipImg, banner: shadeHeroLifestyleImg, bannerPosition: "center 34%", title: "Shade Solutions", copy: "Pergolas, parasols and awnings for gardens, terraces and outdoor rooms." },
     { key: "kitchen", label: "Outdoor Kitchens", chip: kitchenHero.src, chipSrcSet: kitchenHero.srcSet, banner: kitchenHero.src, title: "Modular Outdoor Kitchen", copy: "Modular kitchens, built-in kitchens, BBQs and the accessories that make outdoor cooking work." },
     { key: "decor", label: pt ? "Acessórios" : "Accessories", chip: decorCategoryImg, banner: decorCategoryImg, title: pt ? "Acessórios" : "Accessories", copy: pt ? "Confirme a compatibilidade das peças com a nossa equipa." : "Ask our team to check the fit of accessories for your furniture." },
@@ -335,6 +336,8 @@ const PRODUCTS_PAGE = () => {
     || !EDITORIAL_COLLECTION_KEYS.has(unfilteredCollectionMatch?.key)
     ? null
     : unfilteredCollectionMatch;
+  // The whole collection, not its first piece.
+  const collectionSearchImage = collectionCovers.get(collectionSearchMatch?.key) || collectionSearchMatch?.image;
   const searchCountProducts = expandProductCollection(
     ["bali","berlin"].includes(unfilteredCollectionMatch?.key) ? unfilteredCollectionMatch.products : searchMatches,
     unfilteredCollectionMatch?.key || "",
@@ -450,8 +453,8 @@ const PRODUCTS_PAGE = () => {
     const originalName = product.collectionName || product.collection;
     const prefix = originalName.trim().split(/\s+/)[0];
     const grouped = collectionPrefixes[prefix] > 1;
-    const name = grouped ? prefix : originalName;
-    const key = slug(name);
+    const key = slug(grouped ? prefix : originalName);
+    const name = plainCapitals(grouped ? prefix : originalName);
     return [key, { key, name, productId: product.standalone ? product.id : null, image: collectionCovers.get(key) || cataloguePhoto(product) }];
   })).values()]
     .map((collection) => ({
@@ -476,12 +479,16 @@ const PRODUCTS_PAGE = () => {
     ...(isKitchenCategory && !isBuiltInKitchen && hasSearch ? [{ key: "collection", label: pt ? "Gama" : "Range", value: collectionParam, options: kitchenCollections.map(({ key, label }) => ({ value: key, label })) }] : []),
   ];
   const hasImage = productHasImage;
-  const activeBanner = collectionParam === "sicily" ? sicilySetPhoto : collectionParam === "bali" ? baliCollectionHero : collectionParam === "florida" ? collectionCovers.get("florida") : collectionParam === "berlin" ? berlinCollectionHero : selectedCategory?.banner;
+  // Without a cover of its own, a collection opens with one of its own pieces in a setting, never with another collection.
+  const ownBanner = collectionCovers.get(collectionParam) || displayedProducts.map(ambientPhoto).find(Boolean);
+  const activeBanner = collectionParam === "bali" ? baliCollectionHero : isSpecificCollectionPage ? ownBanner : selectedCategory?.banner;
   const collectionHeroVideo = (activeCategory === "lounge" || collectionParam === "florida") && !hasSearch
     ? COLLECTION_VIDEOS[collectionParam]
     : null;
   const collectionHeroPoster = collectionHeroVideo ? `/videos/${collectionHeroVideo}-poster.jpg` : activeBanner;
   const compactCollection = isSpecificCollectionPage && displayedProducts.length <= 4 && !typeParam && !activeSubcategory && !familyParam;
+  // A collection opens with its name beside the picture. Only a film above a longer list fills the page.
+  const compactIntro = compactCollection || (isSpecificCollectionPage && !collectionHeroVideo);
   const prefersReducedMotion = typeof window !== "undefined"
     && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
@@ -522,7 +529,7 @@ const PRODUCTS_PAGE = () => {
               <LocalizedLink key={key} className="collection-index-card" to={`/products?${new URLSearchParams({ cat: activeCategory, collection: key })}`}>
                 {image && <StudioImage src={image} srcSet={productSrcSet(image)} sizes="(max-width: 760px) 100vw, 50vw" alt="" loading={index ? "lazy" : "eager"} decoding="async" />}
                 <div className="collection-index-caption">
-                  <h2>{key === "luanda" ? "Luanda" : name}</h2>
+                  <h2>{name}</h2>
                   <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.25">
                     <path d="M2.5 8h10.75M9 3.75 13.25 8 9 12.25" />
                   </svg>
@@ -556,15 +563,13 @@ const PRODUCTS_PAGE = () => {
         </main>
       ) : (
         <>
-          <div className={compactCollection ? "collection-compact-intro statvs-frame" : undefined}>
-          {!hasSearch && activeBanner && (isSpecificCollectionPage || isBuiltInKitchen || activeCategory === "statues") && (
-            <section className={`prod-banner ${isSpecificCollectionPage ? "collection-hero-banner" : "catalogue-category-banner"} ${compactCollection ? "collection-hero-compact" : ""} ${collectionParam === "bali" ? "bali-collection-hero" : ""} ${collectionParam === "florida" ? "florida-collection-hero" : ""} ${collectionParam === "berlin" ? "berlin-collection-hero" : ""}`} style={["antigua", "oxford"].includes(collectionParam) ? { height: "auto", aspectRatio: "16 / 9" } : undefined}>
-              {collectionHeroVideo && !prefersReducedMotion && ["antigua", "oxford"].includes(collectionParam) ? (
-                <FilmPlayer key={collectionHeroVideo} file={collectionHeroVideo} label={collectionParam === "antigua" ? "Antigua" : "Oxford"} />
-              ) : collectionHeroVideo && !prefersReducedMotion ? (
+          <div className={compactIntro ? "collection-compact-intro statvs-frame" : undefined}>
+          {!hasSearch && activeBanner && (isSpecificCollectionPage || activeCategory === "statues") && (
+            <section className={`prod-banner ${isSpecificCollectionPage ? "collection-hero-banner" : "catalogue-category-banner"} ${compactIntro ? "collection-hero-compact" : ""} ${collectionParam === "bali" ? "bali-collection-hero" : ""} ${collectionParam === "florida" ? "florida-collection-hero" : ""} ${collectionParam === "berlin" ? "berlin-collection-hero" : ""}`}>
+              {collectionHeroVideo && !prefersReducedMotion ? (
                 <LoopingFilm key={collectionHeroVideo} file={collectionHeroVideo} poster={collectionHeroPoster} pt={pt} />
               ) : (
-                <StudioImage src={collectionHeroPoster} srcSet={productSrcSet(collectionHeroPoster)} sizes="100vw" alt="" decoding="async" fetchPriority="high" style={{ objectFit: collectionParam === "sicily" || ["antigua", "oxford"].includes(collectionParam) ? "contain" : undefined, objectPosition: selectedCategory.bannerPosition || "center" }} />
+                <StudioImage src={collectionHeroPoster} srcSet={productSrcSet(collectionHeroPoster)} sizes="100vw" alt="" decoding="async" fetchPriority="high" style={{ objectFit: !collectionHeroVideo && activeBanner === collectionCovers.get(collectionParam) ? "contain" : undefined, objectPosition: selectedCategory.bannerPosition || "center" }} />
               )}
             </section>
           )}
@@ -680,7 +685,7 @@ const PRODUCTS_PAGE = () => {
                     className="rd-collection-choice-card"
                     onClick={() => goTo(collectionSearchMatch.path)}
                   >
-                    {collectionSearchMatch.image && <StudioImage src={collectionSearchMatch.image} srcSet={productSrcSet(collectionSearchMatch.image)} sizes="(max-width: 760px) 100vw, 40vw" alt="" loading="lazy" decoding="async" />}
+                    {collectionSearchImage && <StudioImage src={collectionSearchImage} srcSet={productSrcSet(collectionSearchImage)} sizes="(max-width: 640px) 100vw, 40vw" alt="" loading="lazy" decoding="async" />}
                     <div>
                       <span className="rd-kicker fs">Collection</span>
                       <h3 className="ff">{collectionSearchMatch.name}</h3>
@@ -720,7 +725,7 @@ const PRODUCTS_PAGE = () => {
               ) : viewMode === "grid" ? (
                 <div className={`rd-product-grid editorial${compactCollection && displayedProducts.length === 2 ? " collection-pair" : ""}`}>
                   {displayedProducts.map((product, index) => {
-                    const thumbnail = compactCollection && product.curatedImages ? product.img : cataloguePhoto(product);
+                    const thumbnail = cataloguePhoto(product);
                     const ambient = hasImage(product) ? ambientPhoto(product) : undefined;
                     // Phones show two columns, except for a collection of two pieces.
                     const phoneSize = compactCollection && displayedProducts.length === 2 ? "90vw" : "calc(50vw - 24px)";

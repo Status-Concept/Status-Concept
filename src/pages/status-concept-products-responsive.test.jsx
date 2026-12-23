@@ -131,11 +131,11 @@ describe('responsive collection presentation', () => {
     expect(await screen.findByRole('heading', { name: 'Duna', exact: true })).toBeTruthy()
     expect(screen.queryByRole('region', { name: 'Matching collection' })).toBeNull()
   })
-  it.each(['berlin', 'berlin-modular'])('keeps the original styled Berlin image for %s and omits the mismatched table video', async (collection) => {
+  it.each(['berlin', 'berlin-modular'])('opens %s with its white Lead Chiné picture beside the name, without a film', async (collection) => {
     renderProductsAt(`/en/products?cat=lounge&collection=${collection}`)
     await screen.findByRole('heading', { name: 'Berlin Modular Sofa', exact: true }, { timeout: 5000 })
     expect(document.querySelector('.berlin-collection-hero video')).toBeNull()
-    expect(document.querySelector('.berlin-collection-hero img').getAttribute('src')).toBe('/product-images/berlin-catalogue/modular-styled.webp')
+    expect(document.querySelector('.collection-compact-intro .berlin-collection-hero img').getAttribute('src')).toBe('/product-images/collection-covers/berlin-v2.webp')
     expect(screen.getAllByRole('article')).toHaveLength(8)
   })
 
@@ -144,7 +144,7 @@ describe('responsive collection presentation', () => {
     renderProductsAt('/en/products?cat=lounge&collection=berlin')
     await screen.findByRole('heading', { name: 'Berlin Modular Sofa', exact: true }, { timeout: 5000 })
     expect(document.querySelector('.berlin-collection-hero video')).toBeNull()
-    expect(document.querySelector('.berlin-collection-hero img').getAttribute('src')).toBe('/product-images/berlin-catalogue/modular-styled.webp')
+    expect(document.querySelector('.berlin-collection-hero img').getAttribute('src')).toBe('/product-images/collection-covers/berlin-v2.webp')
   })
 
   it.each([
@@ -174,7 +174,7 @@ describe('responsive collection presentation', () => {
     renderProductsAt(`/en/products?cat=${category}&browse=collections`)
     const collections = await screen.findByRole('region', { name: 'Collections' })
     const cover = within(collections).getByRole('link', { name: 'Bali', exact: true })
-    expect(cover.querySelector('img').getAttribute('src')).toBe('/product-images/catalogue-white/B01.webp')
+    expect(cover.querySelector('img').getAttribute('src')).toBe('/product-images/collection-covers/bali.webp')
   })
   it('keeps individual product cards on white without old lifestyle swaps or shrinking transforms', async () => {
     renderProductsAt('/en/products?q=Miami%20Sofa&cat=lounge')
@@ -212,7 +212,7 @@ describe('responsive collection presentation', () => {
     expect(card.querySelector('.rd-product-ambient img')).toBeNull()
     fireEvent.pointerEnter(card)
     const ambient = card.querySelector('.rd-product-ambient img')
-    expect(ambient.getAttribute('src')).toBe('/product-images/terrace/berlin-armchair.webp')
+    expect(ambient.getAttribute('src')).toBe('/product-images/terrace/berlin-armchair-v2.webp')
     expect(ambient.getAttribute('alt')).toBe('')
     expect(card.querySelector('.rd-product-ambient').getAttribute('aria-hidden')).toBe('true')
   })

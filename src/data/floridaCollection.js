@@ -1,3 +1,5 @@
+import { tableChoice } from './tableFinishes'
+
 // Reference selection confirmed by the catalogue owner; preserve canonical URLs.
 export const retiredFloridaProductIds = new Set([
   'local-product-2cffe7e17f3e', 'local-product-031eca09e980',
@@ -9,6 +11,8 @@ export const retiredFloridaProductIds = new Set([
 ])
 
 const root = '/product-images/florida-reference-v2'
+// The table opens on the finish its page selects first.
+const tablePhoto = tableChoice('florida-dining', new URLSearchParams()).image
 export const floridaCollectionCover = `${root}/collection-cover.webp`
 export const floridaCollectionHero = `${root}/set-minimal.webp`
 export const floridaProducts = [
@@ -21,8 +25,8 @@ export const floridaProducts = [
   ...product,
   collection: 'florida', collectionName: 'Florida',
   category: 'dining', categoryLabel: 'Dining',
-  img: key === 'table' ? '/product-images/studio/table-florida-240-P1-snow-mountain.webp' : `${root}/${studio}-studio.webp`,
-  images: key === 'table' ? ['/product-images/studio/table-florida-240-P1-snow-mountain.webp'] : [studio, ...finishes].map((name) => `${root}/${name}-studio.webp`),
+  img: key === 'table' ? tablePhoto : `${root}/${studio}-studio.webp`,
+  images: key === 'table' ? [tablePhoto] : [studio, ...finishes].map((name) => `${root}/${name}-studio.webp`),
   heroImage: `${root}/${key}-minimal.webp`,
   curatedImages: true, hoverOnly: true, fit: 'contain',
 }))

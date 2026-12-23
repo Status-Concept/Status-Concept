@@ -11,9 +11,10 @@ const ImageArchive = lazy(() => import('../components/ImageArchive'))
 
 // The names are written here so this page does not load the whole catalogue.
 // status-concept-images.test.jsx compares them with it.
-const parasol = '/product-images/glatz/sombrano-s-plus/05.webp'
+const parasol = '/product-images/glatz/sombrano-s-plus/02.webp'
+const sicily = '/product-images/terrace/sicily-modular-set-v3.webp'
 const featured = [
-  { id: 'sicily-modular-set', name: 'Sicily Modular Set', ptName: 'Conjunto modular Sicily', image: '/photography/sicily-800.webp', srcSet: photographySrcSet('sicily') },
+  { id: 'sicily-modular-set', name: 'Sicily Modular Set', ptName: 'Conjunto modular Sicily', image: sicily, srcSet: productSrcSet(sicily) },
   { id: 'berlin-modular-sofa', name: 'Berlin Modular Sofa', ptName: 'Sofá modular Berlin', image: '/photography/berlin-800.webp', srcSet: photographySrcSet('berlin') },
   { id: 'glatz-sombrano-s-plus', name: 'SOMBRANO® S+', ptName: 'SOMBRANO® S+', image: parasol, srcSet: productSrcSet(parasol) },
 ]

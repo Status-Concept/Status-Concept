@@ -5,7 +5,7 @@ import sharp from 'sharp'
 
 // Only exact, high-neutral pixels connected to the outside of these opaque
 // Berlin photos can be normalized. Keep the furniture, seams and shadows.
-const berlinOriginals = [1, 2, 3].map(n => 'berlin-nature-grey-set-' + n + '.webp')
+const berlinOriginals = [1, '2-v2', 3].map(n => 'berlin-nature-grey-set-' + n + '.webp')
 function whitenBorder(data, width, height, channels, floor = false) {
   const count = width * height
   const tested = new Uint8Array(count)
@@ -47,20 +47,19 @@ export async function generateCatalogueOpaque(sourcePublic, outputPublic) {
   const target = path.join(outputPublic,'product-images','catalogue-opaque')
   await mkdir(target,{recursive:true})
   const files=(await readdir(source)).filter(f => /\.webp$/.test(f) && !/-w(?:400|800|1600)\.webp$/.test(f))
-  const isSicilyModule = name => /^(?:base-sicily(?:-centre|-ottoman)?|sicily(?:-centre|-ottoman)?-(?:lead-chine|lungo-002|savanna-whisper)(?:-v3)?)\.webp$/.test(name)
+  const isSicilyModule = name => /^(?:base-sicily(?:-centre|-ottoman)?|sicily(?:-centre|-ottoman)?-(?:lead-chine|lungo-002|savane-whisper)-v5)\.webp$/.test(name)
   const queue=files.map(name=>({name,input:path.join(source,name),floor:isSicilyModule(name)}))
   queue.push(...berlinOriginals.map(name=>({name,input:path.join(sourcePublic,'product-images','collection-originals',name),border:true})))
   let total=0
   async function worker() {
     for(let item; (item=queue.pop());){
       const size=await sharp(item.input).metadata()
-      const photo=sharp(item.input).toColourspace('srgb').flatten({background:'#ffffff'}).removeAlpha()
-      let sourceImage=photo
-      if(item.border || item.floor){
-        const {data,info}=await photo.raw().toBuffer({resolveWithObject:true})
-        whitenBorder(data,info.width,info.height,info.channels,item.floor)
-        sourceImage=sharp(data,{raw:info})
-      }
+      // Lay the full-size picture on white first. Shrinking a transparent WebP while it is
+      // read leaves a dotted outline around soft floor shadows in the smaller copies.
+      const {data,info}=await sharp(item.input).toColourspace('srgb').flatten({background:'#ffffff'}).removeAlpha()
+        .raw().toBuffer({resolveWithObject:true})
+      if(item.border || item.floor) whitenBorder(data,info.width,info.height,info.channels,item.floor)
+      const sourceImage=sharp(data,{raw:info})
       for(const width of [null,400,800]){
         const out=sourceImage.clone()
         if(width) out.resize({width,withoutEnlargement:true})

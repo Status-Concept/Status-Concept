@@ -6,7 +6,12 @@ import { publicSearchProducts } from './productCatalog'
 it('links the supplied studio views to distinct public product pages', () => {
   expect(collectionOriginals).toHaveLength(13)
   const views = collectionOriginals.flatMap(p => p.images)
-  expect(new Set(views).size).toBe(84)
+  expect(new Set(views).size).toBe(73)
+  // Views that repeated the first photograph or showed another chair, set or sofa stay out.
+  for (const view of [
+    'berlin-coffee-table-3', 'berlin-side-table-3', 'berlin-sun-lounger-3', 'berlin-nature-grey-set-3', 'antigua-two-seater-2',
+    'white-brown-taupe-4', 'white-brown-white-3', 'white-grey-white-2', 'white-white-taupe-3', 'white-white-white-3', 'charcoal-white-grey-3',
+  ]) expect(views.filter(path => path.endsWith('/' + view + '.webp')), view).toEqual([])
   for (const product of collectionOriginals) {
     expect(publicSearchProducts.filter(p => p.id === product.id)).toEqual([product])
     expect(product.images[0]).toBe(product.img)

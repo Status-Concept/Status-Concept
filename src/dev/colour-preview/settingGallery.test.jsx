@@ -37,7 +37,7 @@ const pressPhoto = photo => {
 
 it.each(Object.keys(localColourPages))('keeps the %s setting separate from all studio finishes', async id => {
   const product = getLocalColourProduct(id)
-  const source = `/product-images/catalog/${id}/01.webp`
+  const source = `/product-images/catalog/${id}/${localColourPages[id].setting || '01'}.webp`
   expect(product.settingImage).toBe(source)
   expect(product.images).toEqual([product.img, source])
   await open(id)
@@ -78,7 +78,7 @@ it('compares supplier samples and applies the choice to the correct photo', asyn
   expect(src(sooty.querySelector('img'))).toBe('/materials/sunbrella/sooty-3758.webp')
   fireEvent.click(sooty)
   expect(screen.queryByRole('dialog')).toBeNull()
-  expect(src(photo)).toContain('gibraltar-sooty-v4')
+  expect(src(photo)).toContain('gibraltar-sooty-v5')
   expect(screen.getByRole('button', { name: 'Sooty' }).getAttribute('aria-pressed')).toBe('true')
 })
 

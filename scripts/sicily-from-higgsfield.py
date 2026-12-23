@@ -8,7 +8,8 @@ For each colour the fabric is brought to the confirmed upholstery tone in
 src/dev/colour-preview/fabricDisplay.js (the simulations drew Lead Chine about 40 levels too
 dark); the plinth is left as generated. The ivory master becomes base-sicily*.webp, and all four
 views of a module share one alpha (the site's tests require it), so the white backdrop drops out
-and the floor shadow stays as partial alpha. scripts/studio-fabrics.mjs no longer writes Sicily.
+and the floor shadow stays as partial alpha. The site takes only the ivory masters from here: the
+three colours it shows are made from them by scripts/fabric-previews.py.
 
   SICILY_SOURCES=<folder with corner-master.png, corner-lead-chine.png, ...> python scripts/sicily-from-higgsfield.py
 

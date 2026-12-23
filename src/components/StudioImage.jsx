@@ -1,19 +1,19 @@
 import { useContext } from 'react'
 import { CatalogueWhitePhotos } from '../utils/catalogueWhitePhotos'
-import { studioPhotos } from '../data/studioPhotos.generated'
+import { studioLayers } from '../data/studioLayers'
 import { productSrcSet } from '../utils/imageVariants'
 import './studio.css'
 
 // Vite hashes module assets on production builds. Resolve those URLs through its own imports.
 const modules = import.meta.glob(['/src/assets/images/sicily-*.jpg','/src/dev/colour-preview/images/*-original-*.webp'], {eager:true,query:'?url',import:'default'})
-const layers = new Map(Object.entries(studioPhotos).map(([path, name]) =>
+const layers = new Map(Object.entries(studioLayers).map(([path, name]) =>
   [modules[path] || path, '/product-images/studio/' + name + '.webp']))
 
 export default function StudioImage({ src, srcSet, sizes, whiteCanvas = false, ...props }) {
   const useWhite = useContext(CatalogueWhitePhotos) || whiteCanvas
   // These Berlin cut-outs have patches in their furniture gaps. The opaque
   // catalogue build uses the original color-correct images for these views.
-  const berlinOriginal = /^\/product-images\/collection-originals\/berlin-nature-grey-set-[123]\.webp$/.test(src)
+  const berlinOriginal = /^\/product-images\/collection-originals\/berlin-nature-grey-set-(?:1|2-v2|3)\.webp$/.test(src)
   // Use the reviewed opaque product cut-outs for the five current Glatz
   // listings; their official, contextual photos remain separate gallery views.
   if (useWhite && /^\/product-images\/cards-white-v1\/glatz-(?:sombrano-s-plus|alu-smart|alu-twist|castello-pro|palazzo-noblesse)\.webp$/.test(src)) {

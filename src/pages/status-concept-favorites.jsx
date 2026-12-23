@@ -6,8 +6,14 @@ import LocalizedLink from '../components/LocalizedLink'
 import { useFavorites } from '../FavoritesContext'
 import { enquiryWhatsapp, pasteNotice } from '../utils/enquiryLink'
 import { getLangFromPath } from '../utils/language'
-import { inLanguage, selectionLine, terraceMessage, fabricFor, fabricCode } from '../utils/terrace'
-import { productThumbnail } from '../utils/productThumbnail'
+import { currentPhoto, inLanguage, selectionLine, terraceMessage, fabricFor, fabricCode } from '../utils/terrace'
+
+// A saved piece keeps the address of its picture. A later repair gives that picture a new one.
+function SavedPhoto({ item }) {
+  const [gone, setGone] = useState(false)
+  const image = (!gone && item.img) || currentPhoto(item) || item.image
+  return image && <StudioImage className="terrace-piece" src={image} alt="" onError={() => setGone(true)} />
+}
 
 export default function Terrace() {
   const { favorites, removeFavorite, clearFavorites, setQuantity } = useFavorites()
@@ -26,12 +32,11 @@ export default function Terrace() {
         <div>
           {favorites.map(saved => {
             const item = inLanguage(saved, pt)
-            const image = item.img || productThumbnail(item)
             const swatch = fabricFor(fabricCode(item.fabric))
             const quantity = item.quantity || 1
             return <article className="terrace-line" key={item.id}>
               <LocalizedLink to={item.route || '/product/' + item.id} aria-label={item.name || item.id}>
-                {image && <StudioImage className="terrace-piece" src={image} alt="" />}
+                <SavedPhoto item={item} />
               </LocalizedLink>
               <div>
                 <h2><LocalizedLink to={item.route || '/product/' + item.id}>{item.name || item.id}</LocalizedLink></h2>

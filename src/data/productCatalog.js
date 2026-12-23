@@ -103,7 +103,8 @@ const selectedCataloguePtNames = {
   'tahiti-2': 'Conjunto lounge Tahiti',
   tahiti: 'Espreguiçadeira Tahiti',
 }
-const originalPanamaPhoto = '/product-images/catalogue-white/P07-original.jpg'
+// The evening photograph with its blue cast taken out.
+const originalPanamaPhoto = '/product-images/catalogue-white/P07-evening.webp'
 export const selectedCatalogueProducts = [
   ...catalogProducts.filter(p => selectedCatalogueIds.has(p.id) && !discontinuedCatalogueProductIds.has(p.id) && !isRattanProduct(p)),
   {

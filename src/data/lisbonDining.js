@@ -2,18 +2,19 @@ import { finishName } from './finishNames'
 
 // Only combinations documented in the STATVS Lisbon archive. The first
 // photograph in each group shows the entire chair, followed by alternate views.
+// A count stops before a view that shows another chair or cuts off the legs.
 const finishes = [
-  ['White', 'Brown', 'Taupe', 4],
-  ['White', 'Brown', 'White', 3],
+  ['White', 'Brown', 'Taupe', 3],
+  ['White', 'Brown', 'White', 2],
   ['White', 'Grey', 'Grey', 3],
-  ['White', 'Grey', 'White', 2],
+  ['White', 'Grey', 'White', 1],
   ['White', 'White', 'Grey', 3],
-  ['White', 'White', 'Taupe', 3],
-  ['White', 'White', 'White', 3],
+  ['White', 'White', 'Taupe', 2],
+  ['White', 'White', 'White', 2],
   ['Charcoal', 'Brown', 'Taupe', 1],
   ['Charcoal', 'Grey', 'Grey', 2],
   ['Charcoal', 'Grey', 'White', 3],
-  ['Charcoal', 'White', 'Grey', 3],
+  ['Charcoal', 'White', 'Grey', 2],
   ['Charcoal', 'White', 'White', 2],
   ['Permateak', 'Brown', 'Taupe', 2],
   ['Permateak', 'Brown', 'White', 2],

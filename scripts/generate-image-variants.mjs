@@ -46,7 +46,10 @@ for await (const file of walk(ROOT)) {
     const out = `${base}-w${w}.webp`
     if (await newerThan(out, file)) { skipped += 1; continue }
     try {
-      await sharp(file).resize({ width: w, withoutEnlargement: true }).webp({ quality: QUALITY }).toFile(out)
+      // Read the whole picture before shrinking it: a transparent WebP that is shrunk while it is
+      // read gets a dotted outline around soft floor shadows.
+      const { data, info } = await sharp(file).raw().toBuffer({ resolveWithObject: true })
+      await sharp(data, { raw: info }).resize({ width: w, withoutEnlargement: true }).webp({ quality: QUALITY }).toFile(out)
       generated += 1
     } catch (err) {
       failed.push(`${file}: ${err.message}`)
