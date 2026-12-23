@@ -466,6 +466,33 @@ it('keeps the photographed Tray frame and angles together in a bespoke request',
   expect(screen.queryByText('Photographed finish')).toBeNull()
 })
 
+const openThumb = () => document.querySelector('.rd-thumbs [aria-pressed="true"]').getAttribute('aria-label')
+
+it.each([
+  ['sicily-modular-set?part=centre', 'View image 2'],
+  ['sicily-modular-set?part=ottoman', 'View image 3'],
+  ['berlin?view=2', 'View image 3'],
+])('opens %s on its own picture, without showing another one first', (address, picture) => {
+  const watcher = new MutationObserver(() => {})
+  watcher.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['src'], attributeOldValue: true })
+  renderProduct(address)
+  const earlier = watcher.takeRecords().filter(record => record.target.closest('.rd-desktop-main-image')).map(record => record.oldValue)
+  watcher.disconnect()
+  const main = document.querySelector('.rd-desktop-main-image img').getAttribute('src')
+  expect(openThumb()).toBe(picture)
+  expect(earlier.filter(src => src !== main)).toEqual([])
+})
+
+it('starts afresh when another module is opened from the page', () => {
+  renderProduct('sicily-modular-set?part=ottoman')
+  const openTab = () => document.querySelector('.rd-tab-btn.active').textContent
+  fireEvent.click(screen.getByRole('button', { name: 'View image 1' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Dimensions' }))
+  expect([openThumb(), openTab()]).toEqual(['View image 1', 'Dimensions'])
+  fireEvent.click(document.querySelector('.related-link[href$="part=centre"]'))
+  expect([openThumb(), openTab()]).toEqual(['View image 2', 'Specs'])
+})
+
 it('offers only photographed Lisbon combinations and links to the selected finish', () => {
   renderProduct('lisbon-dining-armchair')
   const pick = (label,value) => fireEvent.change(screen.getByLabelText(label),{target:{value}})

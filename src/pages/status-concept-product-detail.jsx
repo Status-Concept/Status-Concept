@@ -3,7 +3,7 @@ import { tableChoice } from '../data/tableFinishes'
 import TableFinishes from '../components/TableFinishes'
 import { diningPieces } from '../data/diningPieces';
 import ChairFinishes from "../components/ChairFinishes";
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { lazy, Suspense, useLayoutEffect, useRef, useState } from "react";
 import { Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import Layout from "../components/Layout";
 import LocalizedLink from "../components/LocalizedLink";
@@ -101,7 +101,13 @@ const PRODUCT_DETAIL = () => {
   const requestedFrame = params.get('frame');
   const frameFinish = finishLibrary.base.find(item => item.name === requestedFrame && !item.study)?.name || '';
   const currentLang = getLangFromPath(location.pathname);
-  const [activeImg, setActiveImg] = useState(0);
+  // The picture this address opens on: a numbered view, one Sicily module, or the first.
+  const viewIndex = Number(requestedView);
+  const partIndex = id === "sicily-modular-set"
+    ? ({ corner: 0, centre: 1, ottoman: 2 }[selectedPart] ?? 0)
+    : 0;
+  const openingImg = requestedView !== null && Number.isInteger(viewIndex) && viewIndex >= 0 && viewIndex < (productColourViews[id]?.length || 0) ? viewIndex : partIndex;
+  const [activeImg, setActiveImg] = useState(openingImg);
   const [settingFailed, setSettingFailed] = useState(false);
   const [previewError, setPreviewError] = useState(false);
   const mobileGallery = useRef(null);
@@ -109,20 +115,22 @@ const PRODUCT_DETAIL = () => {
   const [activeTab, setActiveTab] = useState("specs");
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [activeRelatedFilter, setActiveRelatedFilter] = useState(null);
-  useEffect(() => {
-    const partIndex = id === "sicily-modular-set"
-      ? ({ corner: 0, centre: 1, ottoman: 2 }[selectedPart] ?? 0)
-      : 0;
-    const index = Number(requestedView);
-    setActiveImg(requestedView !== null && Number.isInteger(index) && index >= 0 && index < (productColourViews[id]?.length || 0) ? index : partIndex);
+  // Another address starts the page afresh. This happens while rendering, not in an effect:
+  // an effect runs once the page is already on screen and would undo a click made by then.
+  const address = JSON.stringify([id, selectedPart, requestedView]);
+  const [openedAddress, setOpenedAddress] = useState(address);
+  if (openedAddress !== address) {
+    setOpenedAddress(address);
+    setActiveImg(openingImg);
     setSettingFailed(false);
     setPreviewError(false);
     setActiveTab("specs");
     setLightboxOpen(false);
     setActiveRelatedFilter(null);
-  }, [id, selectedPart, requestedView]);
+  }
 
-  useEffect(() => {
+  // Before the page is painted, so that the strip on phones never reports its old position.
+  useLayoutEffect(() => {
 
     const alignSelectedImage = () => {
       const track = mobileGallery.current;
