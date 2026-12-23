@@ -63,14 +63,15 @@ export async function generateCatalogueOpaque(sourcePublic, outputPublic) {
     for(let item; (item=queue.pop());){
       const key=createHash('sha256').update(recipe).update(sharp.versions.vips).update(JSON.stringify([item.border,item.floor]))
         .update(await readFile(item.input)).digest('hex').slice(0,32)
-      const outputs=[null,400,800].map(width=>({width,cached:path.join(cache,key+(width?'-w'+width:'')+'.webp'),
+      const size=await sharp(item.input).metadata()
+      // The same copies as scripts/generate-image-variants.mjs.
+      const outputs=[null,400,800,...(size.width>1900?[1600]:[])].map(width=>({width,cached:path.join(cache,key+(width?'-w'+width:'')+'.webp'),
         destination:path.join(target,width?item.name.replace('.webp','-w'+width+'.webp'):item.name)}))
       total+=outputs.length
       if((await Promise.all(outputs.map(({cached})=>exists(cached)))).every(Boolean)){
         await Promise.all(outputs.map(({cached,destination})=>copyFile(cached,destination)))
         continue
       }
-      const size=await sharp(item.input).metadata()
       // Lay the full-size picture on white first. Shrinking a transparent WebP while it is
       // read leaves a dotted outline around soft floor shadows in the smaller copies.
       const {data,info}=await sharp(item.input).toColourspace('srgb').flatten({background:'#ffffff'}).removeAlpha()

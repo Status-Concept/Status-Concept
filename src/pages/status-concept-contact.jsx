@@ -12,8 +12,7 @@ import { enquiryText, INTERESTS, isEmail } from "../utils/enquiryText";
 import { sendEnquiry } from "../utils/sendEnquiry";
 import { getLangFromPath } from "../utils/language";
 import "../styles/contact.css";
-const showroomAlmancilImg = "/photography/showroom-almancil-original-clean-1440.webp";
-const showroomQuintaImg = "/photography/showroom-quinta-1440.webp";
+import { quintaFromAbove, showroomPhotos } from "../data/showroomPhotos";
 
 const FieldError = ({ field, text }) => text
   ? <p id={`enquiry-${field}-error`} className="rd-field-error fs" data-no-translate>{text}</p> : null;
@@ -63,8 +62,8 @@ const CONTACT_PAGE = () => {
   // Shared name/address/phone/maps come from the single-source data module;
   // the contact-page-specific fields (mobile, gps and image) stay here.
   const showroomExtra = {
-    "quinta-do-lago": { mobile: CONTACT.mobile, gps: "37.062229, -8.038336", img: showroomQuintaImg },
-    "almancil": { mobile: CONTACT.mobile, gps: "37.0927, -8.0400", img: showroomAlmancilImg },
+    "quinta-do-lago": { mobile: CONTACT.mobile, gps: "37.062229, -8.038336", photo: quintaFromAbove },
+    "almancil": { mobile: CONTACT.mobile, gps: "37.0927, -8.0400", photo: showroomPhotos.almancil },
   };
   useEffect(() => setActiveShowroom(searchParams.get("showroom") === "almancil" ? 1 : 0), [searchParams]);
   const showrooms = SHOWROOMS.map((s) => ({ name: s.name, address: s.address, phone: s.phone, maps: s.maps, ...showroomExtra[s.key] }));
@@ -145,7 +144,7 @@ const CONTACT_PAGE = () => {
               <a {...whatsappProps(formData.message || (pt ? "Olá STATVS, gostaria de ajuda com o meu espaço exterior." : "Hello STATVS, I'd like help with my outdoor space."))}><span>WhatsApp</span><span>Send a message ↗</span></a>
               {copyStatus && status !== "prepared" && <p data-no-translate>{copyStatus}</p>}
             </div>
-            <img className="contact-terrace" src="/photography/showroom-quinta-1440.webp" alt="" loading="lazy" />
+            <img className="contact-terrace" {...showroomPhotos["quinta-do-lago"]} sizes="40vw" alt="" loading="lazy" />
           </div>}
         <div className="contact-form-panel">
           {enquiryProduct && <p className="contact-form-context fs" data-no-translate title={enquiryProduct}>{enquiryProduct}</p>}
@@ -241,7 +240,7 @@ const CONTACT_PAGE = () => {
             <dl className="contact-hours fs">{HOURS.map((hour) => <div key={hour.label}><dt>{hour.label}</dt><dd>{hour.value}</dd></div>)}</dl>
           </div>
           <figure className={`contact-visit-photo${activeShowroom === 1 ? " contact-visit-photo--almancil" : ""}`}>
-            <img src={activeShowroom === 0 ? "/photography/showroom-quinta-2-1440.webp" : active.img} srcSet={activeShowroom === 1 ? "/photography/showroom-almancil-original-clean-800.webp 800w, /photography/showroom-almancil-original-clean-1440.webp 1440w" : undefined} sizes="(max-width: 760px) 100vw, 55vw" alt="" loading="lazy" width="1440" height={activeShowroom === 1 ? "481" : "808"} />
+            <img {...active.photo} sizes="(max-width: 760px) 100vw, 55vw" alt="" loading="lazy" width="1440" height={activeShowroom === 1 ? "481" : "808"} />
             <figcaption className="fs"><span>{active.name}</span>{activeShowroom === 1 && <span>AI-retouched photograph</span>}</figcaption>
           </figure>
         </section>

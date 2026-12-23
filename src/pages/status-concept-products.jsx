@@ -1,4 +1,6 @@
 import StudioImage from '../components/StudioImage'
+import SetTables from '../components/SetTables'
+import { setsWithTable } from '../data/setTables'
 import AmbientPhoto from "../components/AmbientPhoto";
 import { terraceScene } from "../data/terraceScenes";
 import { separateDining, isDiningSet } from "../data/diningPieces";
@@ -249,7 +251,7 @@ const PRODUCTS_PAGE = () => {
   const categories = [
     { key: "lounge", label: "Lounge", chip: "/photography/berlin-800.webp", chipSrcSet: photographySrcSet("berlin"), banner: sicilyModularSetFullImg, title: "Lounge", copy: "Sofas, lounge sets and armchairs made for long Algarve afternoons." },
     { key: "dining", label: "Dining", chip: "/photography/florida-orlando-800.webp", chipSrcSet: photographySrcSet("florida-orlando"), banner: catalogImg("dining"), title: "Dining", copy: "Outdoor dining sets, tables and chairs for terrace meals from breakfast to late dinner." },
-    { key: "tables", label: "Coffee & Side Tables", chip: "/product-images/collection-originals/berlin-coffee-table-1.webp", banner: catalogImg("tables"), title: "Coffee & Side Tables", copy: "Coffee and side tables for outdoor living." },
+    { key: "tables", label: "Coffee & Side Tables", chip: "/photography/bella-800.webp", chipSrcSet: photographySrcSet("bella"), chipPosition: "62% center", banner: catalogImg("tables"), title: "Coffee & Side Tables", copy: "Coffee and side tables for outdoor living." },
     { key: "sunlounger", label: "Sun Loungers", chip: loungerChipImg, chipPosition: "42% center", banner: catalogImg("sunlounger"), title: "Sun Loungers & Daybeds", copy: "Poolside loungers and daybeds built for Algarve summers." },
     { key: "shade", label: "Shade Solutions", chip: shadeChipImg, banner: shadeHeroLifestyleImg, bannerPosition: "center 34%", title: "Shade Solutions", copy: "Pergolas, parasols and awnings for gardens, terraces and outdoor rooms." },
     { key: "kitchen", label: "Outdoor Kitchens", chip: kitchenHero.src, chipSrcSet: kitchenHero.srcSet, banner: kitchenHero.src, title: "Modular Outdoor Kitchen", copy: "Modular kitchens, built-in kitchens, BBQs and the accessories that make outdoor cooking work." },
@@ -721,6 +723,8 @@ const PRODUCTS_PAGE = () => {
                   ))}
                 </div>
               )}
+              {activeCategory === "tables" && !hasSearch && !isSpecificCollectionPage && typeParam !== "side-table"
+                && <SetTables sets={allProducts.filter(product => setsWithTable.has(product.id))} titleOf={titleOf} pt={pt} />}
             </section>
           </div>
           {preview && <PhotoViewer products pt={pt} index={previewIndex} count={previews.length}

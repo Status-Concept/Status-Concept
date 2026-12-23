@@ -36,7 +36,7 @@ import { withDisplayOverride } from '../data/displayOverrides'
 import { savedAs, savedView } from '../data/savedViews'
 import { getColourTarget, getLocalColourProduct, productColourViews } from '../dev/colour-preview/targets';
 import { getFabricView, getStudyView } from '../dev/colour-preview/variants';
-import { terraceScene } from '../data/terraceScenes';
+import { setScene, terraceScene } from '../data/terraceScenes';
 import { ptKitchenNames } from '../data/kitchenNamesPt';
 import { ptTaglines, ptSpecValue, sicilyPartNames } from '../data/productCopyPt';
 import { shortTexts, shownWith } from '../data/productTexts';
@@ -339,15 +339,18 @@ const PRODUCT_DETAIL = () => {
   // catalogue fabric, so it is left out while another fabric's own photographs are open.
   // It shows the frame the page opens with too: another finish has its own illustration or none.
   const openingFrame = !requestedFrame || (product.photosByFrame && photographedFrame === product.photographedFrame);
-  const sceneImage = !selectedPart && !table && !requestedFinish && !separateFabricPhotos ? terraceScene(id, openingFrame ? undefined : requestedFrame) : undefined;
-  const originals = [...new Set([...galleryOrder, sceneImage].filter(Boolean))];
+  // A table's shows the finishes it opens with. A piece of a set has the illustration of the set.
+  const showsScenes = !requestedFinish && !separateFabricPhotos;
+  const ownScene = !selectedPart && (!table || table.original) ? terraceScene(id, table || openingFrame ? undefined : requestedFrame) : undefined;
+  const scenes = showsScenes ? [ownScene, setScene(id)].filter(Boolean) : [];
+  const originals = [...new Set([...galleryOrder, ...scenes].filter(Boolean))];
   const studioPosition = index => Math.max(0, currentGallery.indexOf(originals[index]));
   const safeActiveImg = activeImg < originals.length ? activeImg : 0;
-  const onScene = Boolean(sceneImage) && originals[safeActiveImg] === sceneImage;
+  const onScene = scenes.includes(originals[safeActiveImg]);
   const inSetting = onScene || Boolean(product.settingImage && originals[safeActiveImg] === product.settingImage);
   // Catalogue photographs take priority over older colour studies with different geometry.
   const views = originals.map((image, index) => {
-    if (image === sceneImage || image === wholeSet) return {};
+    if (scenes.includes(image) || image === wholeSet) return {};
     if (studyView) return image === studyView.model.original ? studyView : {};
     const view = getFabricView(getColourTarget(id, null, studioPosition(index)), requestedFabric);
     return isApprovedWhitePhoto(image) || view.model?.sampleOnly || product.sampleOnly ? { ...view, referenceOnly: true } : view;
@@ -503,7 +506,7 @@ const PRODUCT_DETAIL = () => {
   const dimensionText = (value) => (pt ? ptSpecValue : specText)(displayDimension(value))
   const viewName = image => !product.settingImage ? ''
     : image === product.settingImage ? (pt ? 'Ambiente' : 'In setting')
-      : image === sceneImage ? (pt ? 'Ilustração IA' : 'AI illustration') : (pt ? 'Estúdio' : 'Studio');
+      : scenes.includes(image) ? (pt ? 'Ilustração IA' : 'AI illustration') : (pt ? 'Estúdio' : 'Studio');
   // Always on the page: a screen reader only speaks a change in a region it already knows.
   const news = [
     photographedFabric && !previewColour && `${pt ? 'Tecido na fotografia' : 'Photographed fabric'}: ${photographedFabric.replace('Lead Chine', 'Lead Chiné')}`,
@@ -615,7 +618,7 @@ const PRODUCT_DETAIL = () => {
               ))}
             </div>
             <button className="rd-desktop-main-image" type="button" aria-label={pt ? "Ampliar fotografia" : "Open full-size image"} onClick={() => setLightboxOpen(true)} style={{ padding: 0, border: "none", background: "none", cursor: "zoom-in", display: "block", width: "100%" }}>
-              <FabricImage view={views[safeActiveImg]} src={images[safeActiveImg]} loading="lazy" fetchPriority="high" alt={piece && safeActiveImg ? imageAlt(safeActiveImg) : displayName} onError={() => previewImageError(safeActiveImg)} />
+              <FabricImage view={views[safeActiveImg]} src={images[safeActiveImg]} srcSet={productSrcSet(images[safeActiveImg])} sizes="(max-width: 1100px) 94vw, 52vw" loading="lazy" fetchPriority="high" alt={piece && safeActiveImg ? imageAlt(safeActiveImg) : displayName} onError={() => previewImageError(safeActiveImg)} />
             </button>
             <span className="open-photo-mark" aria-hidden="true">
               {images.length > 1 && <span>{safeActiveImg + 1} / {images.length}</span>}

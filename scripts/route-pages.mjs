@@ -1,3 +1,4 @@
+import { heroImages } from '../src/data/homeHero.js'
 import { CATEGORY_SLUGS } from '../src/utils/categoryPaths.js'
 import { PAGE_DESCRIPTIONS, PAGE_TITLES, CATEGORY_TITLES, DESCRIPTIONS, alternatePaths, productText, origin } from '../src/utils/siteMetadata.js'
 import { productName, productSchema, productSummary, productTitle } from '../src/utils/productPage.js'
@@ -87,6 +88,10 @@ function plainContent(page, lang, { heading, description, publicProducts }) {
       link('about', PAGE_TITLES['/about'][pt ? 1 : 0]), link('contact', PAGE_TITLES['/contact'][pt ? 1 : 0])]) + '</nav></noscript>'
 }
 
+// The largest picture of the first screen: the browser asks for it before the code arrives.
+const [first] = heroImages
+const firstPhotograph = '<link rel="preload" as="image" fetchpriority="high" href="' + first.src + '" imagesrcset="' + first.srcSet + '" imagesizes="' + first.sizes + '" />'
+
 // `closed`: the site is still behind the development screen, so no page asks to be listed.
 export function renderPage(page, locale, { html, publicProducts, socialImages, preloads = () => [], closed = false }) {
   const pt = locale === 'pt'
@@ -110,6 +115,8 @@ export function renderPage(page, locale, { html, publicProducts, socialImages, p
     '<meta property="og:image:alt" content="' + escapeHtml(label) + '" />',
     '<meta name="twitter:card" content="summary_large_image" />',
     ...preloads(page),
+    // Behind the development screen it would be downloaded for nothing.
+    page || closed ? '' : firstPhotograph,
     closed || isHidden(page, publicProducts) ? '<meta name="robots" content="noindex,follow" />' : '',
     product ? '<script id="product-json" type="application/ld+json">' + structuredProduct(product, pt, links[lang]) + '</script>' : '',
   ]

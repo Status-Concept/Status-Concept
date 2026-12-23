@@ -1,6 +1,7 @@
 // Generate downscaled -w400 and -w800 webp variants for every catalogue image
 // under public/product-images, so grids and thumbnails fetch small files while
-// the lightbox keeps the full-res original. Only makes the variants that are missing:
+// the lightbox keeps the full-res original. Pictures wider than 1900 px also get a -w1600 copy.
+// Only makes the variants that are missing:
 // Git does not keep file dates, so a date says nothing about which picture changed.
 //
 // Run after adding product images:  node scripts/generate-image-variants.mjs
@@ -11,9 +12,12 @@ import { readdir } from 'node:fs/promises'
 import { join, dirname, basename } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
+import { writeImageWidths } from './generate-image-widths.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'product-images')
 const WIDTHS = [400, 800]
+// src/utils/imageVariants.js uses the same limit.
+const WIDE = 1900
 const QUALITY = 78
 
 async function* walk(dir) {
@@ -38,7 +42,8 @@ for await (const file of walk(ROOT)) {
   if (!file.endsWith('.webp') || isVariant(basename(file))) continue
   sources += 1
   const base = file.slice(0, -'.webp'.length)
-  for (const w of WIDTHS) {
+  const { width } = await sharp(file).metadata()
+  for (const w of width > WIDE ? [...WIDTHS, 1600] : WIDTHS) {
     const out = `${base}-w${w}.webp`
     if (existsSync(out) && !wanted(file)) { skipped += 1; continue }
     try {
@@ -58,3 +63,4 @@ if (failed.length) {
   console.log('FAILED (skipped, not fatal):')
   failed.forEach((f) => console.log('  ' + f))
 }
+console.log(`widths written: ${await writeImageWidths()}`)

@@ -4,7 +4,7 @@ import { useLocation } from "react-router-dom";
 import { SHOWROOMS, HOURS } from "../data/showrooms";
 import { FURNITURE_PIECES } from "../data/catalogueFacts";
 import { getLangFromPath } from "../utils/language";
-const showroomQuintaImg = "/photography/showroom-quinta-1440.webp";
+import { showroomPhotos } from "../data/showroomPhotos";
 import whyStatusImg from "../assets/images/why-status.jpg";
 
 const ABOUT_PAGE = () => {
@@ -46,7 +46,7 @@ const ABOUT_PAGE = () => {
         <div className="statvs-showroom-grid">
           {SHOWROOMS.map((showroom, index) => (
             <article key={showroom.key}>
-              <img src={index ? "/photography/showroom-almancil-original-clean-1440.webp" : showroomQuintaImg} alt={`Showroom ${showroom.name}`} loading={index ? "lazy" : "eager"} decoding="async"
+              <img {...showroomPhotos[showroom.key]} sizes="(max-width: 760px) 100vw, 48vw" alt={`Showroom ${showroom.name}`} loading={index ? "lazy" : "eager"} decoding="async"
                 style={index ? { objectPosition: "82% 50%" } : undefined} />
               <h2>{showroom.name}</h2>
               <address>{showroom.address}</address>

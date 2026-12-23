@@ -104,6 +104,11 @@ describe('static route pages', () => {
     expect(notFoundPage(html)).toContain('content="noindex,follow"')
   })
 
+  it('names the first photograph of the homepage once the site is open, and nowhere else', () => {
+    expect(renderPage('', 'en', context)).toContain('<link rel="preload" as="image" fetchpriority="high" href="/photography/hero-terrace-lisbon-miami-1920.webp"')
+    expect(renderPage('', 'en', { ...context, closed: true })).not.toContain('as="image"')
+    expect(renderPage('products', 'en', context)).not.toContain('as="image"')
+  })
   it('asks search engines to stay out of every page while the site is closed, and only then', () => {
     for (const page of ['', 'contact', 'products/lounge', 'product/bali']) {
       expect(renderPage(page, 'en', { ...context, closed: true })).toContain('<meta name="robots" content="noindex,follow" />')
