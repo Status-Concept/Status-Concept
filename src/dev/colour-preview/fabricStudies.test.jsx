@@ -39,13 +39,13 @@ it('ties every fabric study to one public product and to the exact photograph it
     expect(model.colours.map(colour => colour.name)).toEqual(study.colours)
     for (const colour of model.colours) {
       expect(colour.swatch, colour.name).toMatch(/^\/materials\/(sunbrella|divano)\//)
-      expect(colour.image).toBe(`/product-images/studio/study-${id}-${colour.name.toLowerCase().replaceAll(' ', '-')}-v5.webp`)
+      expect(colour.image).toMatch(new RegExp(`^/product-images/studio/study-${id}-${colour.name.toLowerCase().replaceAll(' ', '-')}-v[56]\\.webp$`))
       for (const width of [400, 800]) expect(existsSync('public' + colour.image.replace('.webp', `-w${width}.webp`)), colour.image).toBe(true)
       const preview = await sharp('public' + colour.image).metadata()
       expect([preview.width, preview.height], colour.image).toEqual([original.width, original.height])
     }
   }
-  expect(fabricStudies['crete-sun-lounger'].colours).toEqual(['Lead Chine', 'Sooty', 'Nature Grey'])
+  expect(fabricStudies['crete-sun-lounger'].colours).toEqual(['Lead Chine', 'Sooty'])
   expect(getStudyView('berlin', 'Sooty')).toBeNull()
   // Every study is in a base colour: nothing outside the confirmed fabrics.
   const base = ['Lead Chine', 'Sooty', 'Nature Grey', 'Savane Whisper', 'Lungo 002']

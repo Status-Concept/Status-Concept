@@ -189,18 +189,18 @@ describe('responsive collection presentation', () => {
   })
 
   it.each([
-    ['bali-lounge-2', 'Bali Lounge Armchair & Footstool'],
-    ['bali', 'Bali Sun Lounger'],
-    ['bali-double-sun-lounger', 'Bali Double Sun Lounger'],
-  ])('opens the curated product page for %s', async (id, name) => {
+    ['bali-lounge-2', 'Bali Lounge Armchair & Footstool', ['/catalogue-white/', '/terrace/']],
+    ['bali', 'Bali Sun Lounger', ['/catalogue-white/', '/terrace/']],
+    ['bali-double-sun-lounger', 'Bali Double Sun Lounger', ['/terrace/']],
+  ])('opens the curated product page for %s', async (id, name, others) => {
     renderProductsAt(`/en/product/${id}`)
     expect(await screen.findByRole('heading', { level: 1, name })).toBeTruthy()
     const gallery = screen.getByRole('region', { name: 'Product gallery' })
     expect(within(gallery).getByRole('button', { name: 'Open full-size image' })).toBeTruthy()
-    expect(within(gallery).getAllByRole('button', { name: /^Open image / })).toHaveLength(3)
+    expect(within(gallery).getAllByRole('button', { name: /^Open image / })).toHaveLength(1 + others.length)
     expect(gallery.querySelector('.rd-desktop-main-image img').getAttribute('src')).toContain('/bali-reference-v2/')
     fireEvent.click(within(gallery).getByRole('button', { name: 'View image 2', exact: true }))
-    expect(gallery.querySelector('.rd-desktop-main-image img').getAttribute('src')).toContain('/catalogue-white/')
+    expect(gallery.querySelector('.rd-desktop-main-image img').getAttribute('src')).toContain(others[0])
     expect(gallery.querySelector('img[src$="-minimal.webp"]')).toBeNull()
   })
 

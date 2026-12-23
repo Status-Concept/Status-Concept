@@ -31,7 +31,7 @@ it.each([
   ['Sicily', 'collection-covers/sicily-v3'],
   ['Luanda', 'collection-covers/luanda'],
   ['Berlin', 'collection-covers/berlin-v2'],
-  ['Antigua', 'collection-covers/antigua'],
+  ['Antigua', 'collection-covers/antigua-v2'],
   ['Oxford', 'collection-covers/oxford'],
 ])('uses the white cover for the %s collection card', async (name, path) => {
   render(<MemoryRouter initialEntries={['/en/products?cat=lounge&browse=collections']}><App /></MemoryRouter>)

@@ -1,5 +1,5 @@
 {
-  "antigua-xl": {"photograph": "studio/base-antigua-xl-v2.webp", "fabrics": ["lead-chine", "nature-grey"]},
+  "antigua-xl": {"photograph": "studio/base-antigua-xl-v3.webp", "fabrics": ["lead-chine", "nature-grey"]},
   "bali": {"photograph": "studio/base-bali-v2.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"]},
   "bali-double": {"photograph": "studio/base-bali-double-v2.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"]},
   "bali-single": {"photograph": "studio/base-bali-single-v2.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"]},
@@ -1404,7 +1404,7 @@
     [1723.69, 752.63, 1735.52, 750.88, -0.14682, -0.98916, [0.02, -0.06, -0.046], 2.6],
     [1735.52, 750.88, 1747.45, 750.19, -0.0575, -0.99835, [-0.21, -0.019, 0.183], 2.6]
   ]}},
-  "study-crete-sun-lounger": {"photograph": "catalogue-white/S05.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"along": 1.5, "need": [100, 150], "outer": 1, "sigma": 1.2}, "lines": [
+  "study-crete-sun-lounger": {"photograph": "catalogue-white/S05.webp", "fabrics": ["sooty"], "settings": {"edge": {"along": 1.5, "need": [100, 150], "outer": 1, "sigma": 1.2}, "lines": [
     [215.24, 275.71, 165.83, 301.81, -0.46701, -0.88425, [-0.11, -0.39, 0.172, 0.406], 2.2],
     [165.83, 301.81, 139.04, 320.75, -0.57727, -0.81656, [-0.291, -1.17, 0.254, 1.182], 2.2],
     [139.04, 320.75, 111.08, 357.5, -0.79593, -0.60538, [0.555, -2.273, -0.523, 2.207], 2.2],
@@ -1569,7 +1569,7 @@
   "study-laguna-dining-set": {"photograph": "catalogue-white/D07.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"along": 1.0, "outer": 1, "sigma": 0.55, "inner": 2, "need": [30, 65]}}},
   "study-lisbon-dining-table-lisbon-armchair": {"photograph": "catalogue-white/D10-v2.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"along": 1.0, "outer": 1, "sigma": 1.2, "inner": 2, "need": [45, 110]}}},
   "study-local-product-0de81c3d00cb": {"photograph": "studio/photo-local-product-0de81c3d00cb-1.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"along": 1.0, "outer": 1, "sigma": 0.7, "inner": 2, "need": [45, 110]}}},
-  "study-local-product-26644af809e8": {"photograph": "studio/photo-local-product-26644af809e8-1.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"along": 1.0, "outer": 1, "sigma": 0.7, "inner": 2, "need": [30, 65]}}},
+  "study-local-product-26644af809e8": {"photograph": "studio/photo-local-product-26644af809e8-1-v2.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"along": 1.0, "outer": 1, "sigma": 0.7, "inner": 2, "need": [30, 65]}}},
   "study-local-product-c014dbcbcb5b": {"photograph": "studio/photo-local-product-c014dbcbcb5b-1.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"along": 1.0, "outer": 1, "sigma": 1.2, "inner": 2, "need": [45, 110]}}},
   "study-local-product-curated-celia-dining-armchair-artie-ivory-white-dune": {"photograph": "studio/photo-local-product-curated-celia-dining-armchair-artie-ivory-white-dune-1.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"along": 1.0, "outer": 0, "sigma": 0.7, "inner": 2, "need": [60, 120]}}},
   "study-local-product-curated-celia-living-armchair-artie-ivory-white-dune": {"photograph": "studio/photo-local-product-curated-celia-living-armchair-artie-ivory-white-dune-1.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"along": 1.0, "outer": 1, "sigma": 2.0, "inner": 2, "need": [180, 220], "push": 0}}},

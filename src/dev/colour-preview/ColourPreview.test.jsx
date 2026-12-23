@@ -10,13 +10,16 @@ import { fabrics } from '../../data/fabrics'
 
 afterEach(cleanup)
 
-it('uses revised studio originals and one name for every remade preview', () => {
+it('uses revised studio originals and a new name for every remade preview', () => {
   for (const key of ['antigua-xl', 'oxford', 'oxford-modular', 'oxford-daybed', 'gibraltar', 'crete']) {
     const revision = ['antigua-xl', 'gibraltar'].includes(key) ? 'v5' : 'v3'
     expect(colourConfigurations.find(item => item.key === key).original).toBe(`/src/dev/colour-preview/images/${key}-original-${revision}.webp`)
   }
   for (const { key, colours } of colourConfigurations) {
-    for (const colour of colours) expect(colour.image).toBe(`/product-images/studio/${key}-${colour.name.toLowerCase().replaceAll(' ', '-')}-v5.webp`)
+    for (const colour of colours) {
+      const version = colour.name === 'Savane Whisper' ? 'v6' : 'v5'
+      expect(colour.image).toBe(`/product-images/studio/${key}-${colour.name.toLowerCase().replaceAll(' ', '-')}-${version}.webp`)
+    }
   }
 })
 

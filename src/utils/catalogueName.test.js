@@ -35,7 +35,7 @@ it('writes the registered sign in the descriptions too', () => {
 
 it('names and describes the Snooze by what the photographs show', () => {
   const snooze = routableProducts.find(({ id }) => id === 'snooze-emu')
-  expect(snooze).toMatchObject({ name: 'Snooze Sun Lounger', ptName: 'Espreguiçadeira Snooze', productType: ['sun-lounger'] })
+  expect(snooze).toMatchObject({ name: 'Snooze Deck Chair', ptName: 'Cadeira de repouso Snooze', productType: ['sun-lounger'] })
   expect(snooze.desc).toBe(snooze.tagline)
   expect(snooze.desc).not.toMatch(/Emu|based on/)
   expect(routableProducts.find(({ id }) => id === 'panama-sun-lounger').ptName).toBe('Espreguiçadeira Panama')

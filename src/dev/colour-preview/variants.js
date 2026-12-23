@@ -1,8 +1,13 @@
 import { fabricOptionsByModel, fabrics } from '../../data/fabrics'
 import { colourTargets, fabricStudies } from './targets'
 
-// All previews were remade in December 2026. The new name keeps cached copies of earlier ones from showing.
-const previewImage = (key, fabric) => `/product-images/studio/${key}-${fabric.toLowerCase().replaceAll(' ', '-')}-v5.webp`
+// All previews were remade in December 2026, and these once more. The new name keeps cached copies of earlier ones
+// from showing. The same list is in scripts/fabric-previews.py.
+const remade = /-savane-whisper$|^study-crete-sun-lounger-lead-chine$|^study-local-product-26644af809e8-/
+const previewImage = (key, fabric) => {
+  const name = `${key}-${fabric.toLowerCase().replaceAll(' ', '-')}`
+  return `/product-images/studio/${name}-${remade.test(name) ? 'v6' : 'v5'}.webp`
+}
 const modelNames = { berlin: 'Berlin', sicily: 'Sicily', luanda: 'Luanda', antigua: 'Antigua', oxford: 'Oxford', bali: 'Bali', gibraltar: 'Gibraltar', crete: 'Crete Daybed' }
 export const colourConfigurations = colourTargets.map(target => ({
   ...target, name: modelNames[target.model],

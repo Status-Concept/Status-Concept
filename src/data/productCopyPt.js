@@ -3,6 +3,7 @@
 // specification values are keyed by their exact English text. Brand, model names,
 // codes and measurements stay as supplied.
 export const ptTaglines = {
+  "santorini-lounge": "Um sofá de canto modular estofado em tecido Sunbrella, com assentos e encostos de firmeza média. O conjunto tem um módulo com braço esquerdo, um com braço direito, um de canto e três assentos individuais. O pufe, aqui usado como mesa de centro, e as almofadas decorativas estão disponíveis em separado.",
   "snooze-emu": "Uma cadeira baixa de exterior com encosto reclinado, assento em tecido de malha aberta, braços finos e pernas cruzadas, mostrada em várias cores.",
   "6-burner-black-stainless-steel-gas-barbecue": "O barbecue Draco Grills Nero de 6 queimadores em aço inoxidável preto é uma adição luxuosa a qualquer espaço exterior, aliando um design elegante a um desempenho de alto nível. Fabricado em aço inoxidável preto de alta qualidade, de grau 304, este barbecue não só tem um aspeto deslumbrante como foi construído para resistir aos elementos.",
   "4-burner-black-stainless-steel-gas-barbecue": "O barbecue Draco Grills Nero de 4 queimadores em aço inoxidável preto é o expoente do luxo e do design moderno, o que faz dele uma peça central deslumbrante para qualquer espaço exterior. No coração do barbecue Nero estão grelhas de cozedura robustas em aço inoxidável, que asseguram uma retenção de calor superior e uma cozedura uniforme.",
