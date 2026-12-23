@@ -418,7 +418,7 @@ it('keeps the photographed Tray frame and angles together in a bespoke request',
     expect(screen.getByText('Photographed finish')).toBeTruthy()
   }
   fireEvent.click(screen.getByRole('button',{name:'Beige'}))
-  expect(selectedPhoto()).toContain('/studio/study-side-table-tray-beige-1.webp')
+  expect(selectedPhoto()).toContain('/studio/study-side-table-tray-beige-1-v2.webp')
   expect(screen.getByText('Colour study made from the photographs. Check it against a physical sample.')).toBeTruthy()
   expect(screen.queryByText('Photographed finish')).toBeNull()
 })

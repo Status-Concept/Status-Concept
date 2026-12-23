@@ -12,12 +12,16 @@ await fs.mkdir('public/materials/table',{recursive:true})
 // Samples are matched by finish code, so the offered list can change without shifting them.
 const sampleFile={'snow-mountain':'Ceramic_0003_Snow-Mountain','armani-grey':'Ceramic_0004_Armani-Grey','australia-sandstone':'Ceramic_0005_Australia-Sandstone','beige-cement':'Ceramic_0006_Beige-Cement',P2:'Aluminium-Frame_0013_Matte-White',
   P1:'Aluminium-Frame_0014_Matte-Charcoal',PW1:'Aluminium-Frame_0016_Perma-Teak',P3:'Aluminium-Frame_0012_Matte-Black',P4:'Aluminium-Frame_0011_Matte-Beige'}
+// The Beige sample photograph is darker and greyer than the finish: the owner confirmed the light warm
+// beige of the tables on 23 December 2026, so the sample is brought to their average tone.
+const tone={P4:[161,150,134]}
 for (const finish of [...ceramic,...aluminium]) {
   const img=sharp(source+sampleFile[finish.code]+'.jpg').removeAlpha()
   const data=await img.clone().blur(.75).raw().toBuffer()
   const {channels}=await img.stats()
   samples[finish.code]={data,mean:channels.map(c=>c.mean)}
-  if (!process.argv.slice(2).some(a=>a!=='--legacy')) await img.webp({quality:94}).toFile('public'+finish.image)
+  const shown=tone[finish.code]?img.clone().linear(tone[finish.code].map((t,i)=>t/channels[i].mean),[0,0,0]):img
+  if (!process.argv.slice(2).some(a=>a!=='--legacy')) await shown.webp({quality:94}).toFile('public'+finish.image)
 }
 // The Lisbon, Florida and Laguna photographs come from scripts/process-table-photos.py, which works
 // from Higgsfield edits of each table's own photograph. Only the swatches above are written, unless the old renders are asked for.
