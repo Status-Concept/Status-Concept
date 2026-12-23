@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import Layout from "../components/Layout";
 import LocalizedLink from "../components/LocalizedLink";
-import { SITE_FEATURES } from "../config/sitePhase";
+import RobotCheck from "../components/RobotCheck";
+import { ROBOT_CHECK_KEY, SITE_FEATURES } from "../config/sitePhase";
 import { SHOWROOMS, CONTACT, HOURS } from "../data/showrooms";
 import { useFavorites } from "../FavoritesContext";
 import { bespokeMessage } from "../utils/bespoke";
@@ -13,6 +14,8 @@ import { sendEnquiry } from "../utils/sendEnquiry";
 import { getLangFromPath } from "../utils/language";
 import "../styles/contact.css";
 import { quintaFromAbove, showroomPhotos } from "../data/showroomPhotos";
+
+const checksRobots = SITE_FEATURES.enquiryEmail && Boolean(ROBOT_CHECK_KEY);
 
 const FieldError = ({ field, text }) => text
   ? <p id={`enquiry-${field}-error`} className="rd-field-error fs" data-no-translate>{text}</p> : null;
@@ -38,6 +41,8 @@ const CONTACT_PAGE = () => {
   // From the latest values: typing at once must not undo what the page has just filled in.
   const change = ({ target: { name, value } }) => setFormData((prev) => ({ ...prev, [name]: value }));
   const [status, setStatus] = useState("idle"); // idle | sending | sent | error | prepared
+  const [robotAnswer, setRobotAnswer] = useState("");
+  const [attempt, setAttempt] = useState(0);
   const sentTitle = useRef(null);
   // The form is gone by then: without this the focus falls back to the top of the page.
   useEffect(() => { if (status === "sent") sentTitle.current?.focus(); }, [status]);
@@ -101,7 +106,8 @@ const CONTACT_PAGE = () => {
       return;
     }
     setStatus("sending");
-    const enquiry = { ...formData, product: enquiryProduct, lang: pt ? "pt" : "en", leave_empty: event.currentTarget.elements.leave_empty.value };
+    const enquiry = { ...formData, product: enquiryProduct, lang: pt ? "pt" : "en", leave_empty: event.currentTarget.elements.leave_empty.value,
+      ...(checksRobots && { robot_check: robotAnswer }) };
     try {
       await sendEnquiry(enquiry);
       setStatus("sent");
@@ -111,6 +117,9 @@ const CONTACT_PAGE = () => {
       // contact routes, keeping the user's input so they can retry.
       setStatus("error");
     }
+    // The answer of the check serves once.
+    setRobotAnswer("");
+    setAttempt((count) => count + 1);
   };
 
   // Pre-composed mailto so a failed submit still has a one-click manual route.
@@ -187,6 +196,7 @@ const CONTACT_PAGE = () => {
               </div>
               {/* Only programs that fill in every field reach this one. */}
               <div className="contact-trap" aria-hidden="true"><input name="leave_empty" tabIndex={-1} autoComplete="off" /></div>
+              {checksRobots && <RobotCheck key={attempt} onAnswer={setRobotAnswer} />}
               <button type="submit" className="cb cg" style={{ alignSelf: "start", opacity: status === "sending" ? 0.6 : 1 }} disabled={status === "sending"}>
                 {status === "sending" ? "Sending…" : (SITE_FEATURES.enquiryEmail ? "Send enquiry" : "Prepare email enquiry")}
               </button>

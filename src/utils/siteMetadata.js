@@ -1,3 +1,4 @@
+import { SITE_FEATURES } from '../config/sitePhase.js'
 import { CATEGORY_SLUGS } from './categoryPaths.js'
 
 export const PAGE_TITLES = {
@@ -76,6 +77,18 @@ for (const [key, [titles, descriptions]] of Object.entries(CATEGORY_PAGES)) {
   PAGE_TITLES['/products/' + CATEGORY_SLUGS[key]] = titles
   PAGE_DESCRIPTIONS['/products/' + CATEGORY_SLUGS[key]] = descriptions
 }
+
+// Their pages exist only while accounts are on, and stay out of search engines.
+export const ACCOUNT_TITLES = SITE_FEATURES.accounts ? {
+  '/login': ['Sign in', 'Entrar'],
+  '/register': ['Create an account', 'Criar conta'],
+  '/registar': ['Create an account', 'Criar conta'],
+  '/reset-password': ['Reset your password', 'Repor a palavra-passe'],
+  '/cliente': ['Client area', 'Área de cliente'],
+  '/cliente/perfil': ['Profile', 'Perfil'],
+  '/cliente/favoritos': ['Favourites', 'Favoritos'],
+} : {}
+Object.assign(PAGE_TITLES, ACCOUNT_TITLES)
 
 export const DESCRIPTIONS = {
   en: "Outdoor furniture, shade and outdoor kitchens for Algarve homes, with showrooms in Quinta do Lago and Almancil.",

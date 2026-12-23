@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ACTIVE_PHASE, SITE_FEATURES } from './sitePhase'
+import { ACTIVE_PHASE, ROBOT_CHECK_KEY, SITE_FEATURES } from './sitePhase'
 
 describe('site phase guard', () => {
   it('keeps the public site on the approved phase-one scope', () => {
@@ -8,6 +8,10 @@ describe('site phase guard', () => {
     expect(SITE_FEATURES.search).toBe(true)
     expect(SITE_FEATURES.showrooms).toBe(true)
     expect(SITE_FEATURES.enquiries).toBe(true)
+  })
+
+  it('emails enquiries only with the check against robots', () => {
+    expect(!SITE_FEATURES.enquiryEmail || Boolean(ROBOT_CHECK_KEY)).toBe(true)
   })
 
   it('enables terrace planning and care while keeping private features disabled', () => {

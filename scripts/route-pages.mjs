@@ -1,6 +1,7 @@
+import { ROBOT_CHECK_KEY, SITE_FEATURES } from '../src/config/sitePhase.js'
 import { heroImages } from '../src/data/homeHero.js'
 import { CATEGORY_SLUGS } from '../src/utils/categoryPaths.js'
-import { PAGE_DESCRIPTIONS, PAGE_TITLES, CATEGORY_TITLES, DESCRIPTIONS, alternatePaths, productText, origin } from '../src/utils/siteMetadata.js'
+import { ACCOUNT_TITLES, PAGE_DESCRIPTIONS, PAGE_TITLES, CATEGORY_TITLES, DESCRIPTIONS, alternatePaths, productText, origin } from '../src/utils/siteMetadata.js'
 import { productName, productSchema, productSummary, productTitle } from '../src/utils/productPage.js'
 import { ptTaglines } from '../src/data/productCopyPt.js'
 import { publicPhoto } from '../src/data/listCovers.js'
@@ -13,6 +14,11 @@ export const pageModules = {
   about: 'status-concept-about', contact: 'status-concept-contact', 'fabric-library': 'fabric-library',
   favorites: 'status-concept-favorites', privacy: 'status-concept-legal', privacidade: 'status-concept-legal',
   cookies: 'status-concept-legal', terms: 'status-concept-legal',
+  // Personal pages: none of them belongs in a search engine.
+  ...(SITE_FEATURES.accounts && {
+    login: 'Login', register: 'Register', registar: 'Register', 'reset-password': 'ResetPassword', cliente: 'client/ClientLayout',
+    'cliente/perfil': 'client/ClientProfile', 'cliente/favoritos': 'client/ClientFavorites',
+  }),
 }
 
 export const LOCALES = ['', 'en', 'pt']
@@ -33,7 +39,7 @@ const productOf = (page, publicProducts) => page.startsWith('product/')
 
 // Saved pieces belong to one visitor, and withdrawn products only answer old links.
 export function isHidden(page, publicProducts) {
-  return page === 'favorites' || (page.startsWith('product/') && !productOf(page, publicProducts))
+  return page === 'favorites' || Object.hasOwn(ACCOUNT_TITLES, '/' + page) || (page.startsWith('product/') && !productOf(page, publicProducts))
 }
 
 export function sitemapUrls(pages, publicProducts) {
@@ -50,12 +56,17 @@ export function sitemapXml(urls) {
 }
 
 // GitHub Pages sends no headers of our own, so the pages carry the policies a <meta> can hold: only our own
-// files, plus the database when accounts are on. The development server needs inline code, so it goes without.
-const POLICY = ["default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:",
-  "font-src 'self' data:", "connect-src 'self' https://*.supabase.co", "worker-src 'self' blob:", "frame-src 'none'",
-  "object-src 'none'", "base-uri 'self'", "form-action 'self'"].join('; ')
+// files, plus the database while accounts are on and the check against robots while the form emails enquiries.
+// The development server needs inline code, so it goes without.
+export function contentPolicy({ accounts, enquiryEmail } = SITE_FEATURES, robotCheck = ROBOT_CHECK_KEY) {
+  const check = enquiryEmail && robotCheck ? 'https://challenges.cloudflare.com' : ''
+  return ["default-src 'self'", `script-src 'self' ${check}`, "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:",
+    "font-src 'self' data:", `connect-src 'self' ${accounts ? 'https://*.supabase.co' : ''}`, "worker-src 'self' blob:",
+    `frame-src ${check || "'none'"}`, "object-src 'none'", "base-uri 'self'", "form-action 'self'"]
+    .map(rule => rule.trim()).join('; ')
+}
 export const withPolicies = html => html.replace(/<meta charset="[^"]*" ?\/?>/, tag => tag
-  + '<meta http-equiv="Content-Security-Policy" content="' + POLICY + '" />'
+  + '<meta http-equiv="Content-Security-Policy" content="' + contentPolicy() + '" />'
   + '<meta name="referrer" content="strict-origin-when-cross-origin" />')
 
 /** robots.txt names the sitemap only when there is one. */

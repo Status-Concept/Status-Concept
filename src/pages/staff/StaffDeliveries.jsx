@@ -68,7 +68,7 @@ export default function StaffDeliveries() {
         <span className="staff-badge fs">{profile?.role}</span>
       </div>
 
-      {!isSupabaseConfigured && <div className="staff-notice fs">Supabase is not configured in this local environment. Add the local keys and apply <code>supabase-schema.sql</code> to enable the staff workspace.</div>}
+      {!isSupabaseConfigured && <div className="staff-notice fs">Deliveries are not available right now.</div>}
       {error && <div className="staff-error fs" role="alert">{error}</div>}
 
       {profile?.role === 'admin' && (

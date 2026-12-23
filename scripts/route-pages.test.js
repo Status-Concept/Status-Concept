@@ -7,7 +7,7 @@ import { catalogueAliases } from '../src/data/catalogueAliases'
 import { publicSearchProducts, routableProducts } from '../src/data/productCatalog'
 import { CATEGORY_SLUGS } from '../src/utils/categoryPaths'
 import { PAGE_TITLES } from '../src/utils/siteMetadata'
-import { isHidden, listPages, notFoundPage, pageModules, renderPage, robotsText, sitemapUrls, sitemapXml, withPolicies } from './route-pages.mjs'
+import { contentPolicy, isHidden, listPages, notFoundPage, pageModules, renderPage, robotsText, sitemapUrls, sitemapXml, withPolicies } from './route-pages.mjs'
 
 const app = readFileSync('src/App.jsx', 'utf8')
 const html = readFileSync('index.html', 'utf8')
@@ -15,7 +15,7 @@ const publicProducts = new Map(publicSearchProducts.map(product => [product.id, 
 const productIds = new Set([...catalogueAliases.keys(), ...routableProducts.map(product => product.id)])
 const pages = listPages(productIds)
 const context = { html, publicProducts, socialImages: new Map([['bali', '/social/bali.jpg']]) }
-const switchedOff = SITE_FEATURES.accounts ? [] : ['login', 'register', 'registar']
+const switchedOff = SITE_FEATURES.accounts ? [] : ['login', 'register', 'registar', 'reset-password', 'cliente']
 
 // path → page file, read from the routes themselves.
 const imports = new Map([...app.matchAll(/const (\w+) = lazy\(\(\) => import\('\.\/pages\/([\w-]+)'\)\)/g)].map(([, name, file]) => [name, file]))
@@ -118,6 +118,17 @@ describe('static route pages', () => {
     expect(robotsText(robots, false)).toContain('Sitemap: https://statusconcept.site/sitemap.xml')
     expect(robotsText(robots, true)).not.toContain('Sitemap')
     expect(robotsText(robots, true)).toContain('User-agent: *\nAllow: /'.replace('\n', robots.includes('\r\n') ? '\r\n' : '\n'))
+  })
+
+  it('opens the policy to other addresses only for what is switched on', () => {
+    const off = contentPolicy({ accounts: false, enquiryEmail: false }, 'public-key')
+    expect(off).not.toContain('https://')
+    expect(off).toContain("connect-src 'self';")
+    expect(off).toContain("frame-src 'none'")
+    const on = contentPolicy({ accounts: true, enquiryEmail: true }, 'public-key')
+    expect(on).toContain("script-src 'self' https://challenges.cloudflare.com;")
+    expect(on).toContain('frame-src https://challenges.cloudflare.com;')
+    expect(on).toContain("connect-src 'self' https://*.supabase.co;")
   })
 
   it('lets a page load only its own files', () => {

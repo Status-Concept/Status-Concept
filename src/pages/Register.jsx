@@ -5,6 +5,7 @@ import { useToast } from '../context/ToastContext'
 import LocalizedLink from '../components/LocalizedLink'
 import { getLangFromPath, withLang } from '../utils/language'
 import BrandLogo from '../components/BrandLogo'
+import { accountError } from '../utils/accountError'
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -43,21 +44,21 @@ export default function Register() {
         : (isPortuguese ? 'Conta criada. Confirme o email para entrar.' : 'Account created. Confirm your email to sign in.'))
       navigate(withLang(data.session ? '/cliente' : '/login', lang))
     } catch (error) {
-      showToast(error.message || (isPortuguese ? 'Não foi possível criar a conta.' : 'Unable to create the account.'), 'error')
+      showToast(accountError(error, isPortuguese, ['We could not create the account. Try again in a moment.', 'Não foi possível criar a conta. Tente novamente daqui a pouco.']), 'error')
     } finally {
       setSubmitting(false)
     }
   }
 
   return (
-    <main className="auth-page">
+    <main className="auth-page" data-no-translate>
       <section className="auth-card">
         <LocalizedLink to="/" className="auth-logo" aria-label={isPortuguese ? 'STATVS, página inicial' : 'STATVS home'}>
           <BrandLogo alt="" />
         </LocalizedLink>
         <span className="fs sl">{isPortuguese ? 'Nova conta' : 'New account'}</span>
         <h1 className="ff">{isPortuguese ? 'Criar área de cliente' : 'Create your client account'}</h1>
-        <p className="fs auth-copy">{isPortuguese ? 'Guarde favoritos, prepare pedidos de proposta e mantenha os seus dados atualizados.' : 'Save favorites, prepare proposal requests and keep your details up to date.'}</p>
+        <p className="fs auth-copy">{isPortuguese ? 'Guarde favoritos e mantenha os seus dados atualizados.' : 'Save favourites and keep your details up to date.'}</p>
 
         {!isSupabaseConfigured && (
           <div className="form-alert fs">{isPortuguese ? 'As contas ainda não estão disponíveis. Contacte o showroom e ajudamos.' : 'Accounts are not available yet. Contact the showroom and we will help.'}</div>
@@ -98,6 +99,11 @@ export default function Register() {
             {submitting ? (isPortuguese ? 'A processar...' : 'Creating account...') : (isPortuguese ? 'Criar conta' : 'Create account')}
           </button>
         </form>
+
+        <p className="fs auth-switch">
+          {isPortuguese ? 'Usamos estes dados para manter a sua conta. Leia a ' : 'We use these details to keep your account. Read the '}
+          <LocalizedLink to="/privacy">{isPortuguese ? 'Política de privacidade' : 'Privacy Policy'}</LocalizedLink>.
+        </p>
 
         <p className="fs auth-switch">
           {isPortuguese ? 'Já tem conta? ' : 'Already have an account? '}

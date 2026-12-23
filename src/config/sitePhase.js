@@ -2,6 +2,10 @@
 // enabled deliberately instead of leaking into the public navigation.
 export const ACTIVE_PHASE = 1
 
+// The public key of the check against robots on the contact form. It goes with `enquiryEmail`: how to get it
+// is in workers/enquiry/README.md. The other half, the secret, is only ever kept by Cloudflare.
+export const ROBOT_CHECK_KEY = ''
+
 export const SITE_FEATURES = Object.freeze({
   // On: the site opens behind the development screen, every page asks search engines to stay out and the
   // build leaves the sitemap out. Turn it off to open the site: all three change together.
@@ -30,8 +34,8 @@ export const SITE_FEATURES = Object.freeze({
   gallery: false,
   glatz: false,
   catalogue: false,
-  // Until then /login and /register answer with the 404 page. Switching accounts on also
-  // needs their titles in siteMetadata.js and their pages in build-route-pages.mjs.
+  // Customer accounts. While off, /login, /register and /cliente answer with the 404 page and nobody downloads
+  // the database code. Turning it on brings the pages, their titles and the part of the privacy policy about them.
   accounts: false,
   staffDeliveries: false,
 })

@@ -23,28 +23,24 @@ create table if not exists public.products (
   updated_at timestamptz not null default now()
 );
 
--- Public enquiry submissions from the contact form.
-create table if not exists public.enquiries (
-  id uuid default gen_random_uuid() primary key,
-  name text not null check (char_length(name) <= 200),
-  email text not null check (char_length(email) <= 320),
-  phone text check (char_length(phone) <= 40),
-  interest text check (char_length(interest) <= 100),
-  message text check (char_length(message) <= 4000),
-  source text check (char_length(source) <= 60),
-  -- Stamped when a logged-in user submits, so the account can later show its
-  -- own enquiry history (see docs/design/enquiry-loop.md). Null for anonymous.
-  user_id uuid references auth.users(id) on delete set null,
-  created_at timestamptz not null default now()
-);
-
--- Newsletter signups from the homepage.
-create table if not exists public.subscribers (
-  id uuid default gen_random_uuid() primary key,
-  email text not null unique check (char_length(email) <= 320),
-  source text check (char_length(source) <= 60),
-  created_at timestamptz not null default now()
-);
+-- The contact form emails the showroom (workers/enquiry) and nothing on the site signs up for a
+-- newsletter, so neither has a table here. A newsletter would need its own server function: with a
+-- check against robots, an address confirmed by its owner, and a date after which it is deleted.
+-- An older database may still have both tables. They are closed, and what they hold stays there.
+do $$
+declare
+  old_table text;
+begin
+  foreach old_table in array array['enquiries', 'subscribers'] loop
+    if to_regclass('public.' || old_table) is not null then
+      execute format('alter table public.%I enable row level security', old_table);
+      execute format('drop policy if exists "Anyone can subscribe" on public.%I', old_table);
+      execute format('drop policy if exists "Anyone can submit an enquiry" on public.%I', old_table);
+      execute format('revoke all on table public.%I from public, anon, authenticated', old_table);
+    end if;
+  end loop;
+end;
+$$;
 
 -- User profiles, extending Supabase Auth users.
 create table if not exists public.profiles (
@@ -68,9 +64,14 @@ create table if not exists public.favorites (
   id uuid default gen_random_uuid() primary key,
   user_id uuid references public.profiles(id) on delete cascade not null,
   product_id text not null,
+  quantity integer not null default 1,
   created_at timestamptz default now(),
   unique(user_id, product_id)
 );
+
+alter table public.favorites add column if not exists quantity integer not null default 1;
+alter table public.favorites drop constraint if exists favorites_quantity_check;
+alter table public.favorites add constraint favorites_quantity_check check (quantity between 1 and 99);
 
 -- Internal delivery record. There is deliberately no client_id or public
 -- read path in this MVP: the delivery team and administrators are the only
@@ -107,34 +108,18 @@ create table if not exists public.delivery_photos (
 alter table public.products enable row level security;
 alter table public.profiles enable row level security;
 alter table public.favorites enable row level security;
-alter table public.enquiries enable row level security;
-alter table public.subscribers enable row level security;
 alter table public.deliveries enable row level security;
 alter table public.delivery_photos enable row level security;
 
+-- Only what the screens use. A new project may start with wider grants, so they are removed first.
+revoke all on public.products, public.profiles, public.favorites, public.deliveries, public.delivery_photos
+  from public, anon, authenticated;
 grant usage on schema public to anon, authenticated;
 grant select on public.products to anon, authenticated;
-grant insert on public.enquiries to anon, authenticated;
-grant insert on public.subscribers to anon, authenticated;
+grant select, insert (id, name, phone), update (name, phone, updated_at) on public.profiles to authenticated;
+grant select, insert, update, delete on public.favorites to authenticated;
 grant select, insert, update on public.deliveries to authenticated;
 grant select, insert, update on public.delivery_photos to authenticated;
-
--- Newsletter is insert-only from the public site, like enquiries.
-drop policy if exists "Anyone can subscribe" on public.subscribers;
-create policy "Anyone can subscribe"
-  on public.subscribers
-  for insert
-  to anon, authenticated
-  with check (true);
-
--- Enquiries are write-only from the public site: anyone may submit, nobody
--- (anon or authenticated) may read them back. No select/update/delete policy.
-drop policy if exists "Anyone can submit an enquiry" on public.enquiries;
-create policy "Anyone can submit an enquiry"
-  on public.enquiries
-  for insert
-  to anon, authenticated
-  with check (user_id is null or user_id = (select auth.uid()));
 
 drop policy if exists "Anyone can view active products" on public.products;
 create policy "Anyone can view active products"
@@ -167,12 +152,10 @@ create policy "Users can update own profile"
   with check ((select auth.uid()) = id);
 
 -- Profile owners may edit their contact details, but role changes are
--- administrator-controlled. The column revoke protects direct table writes;
--- the trigger also protects deployments where broader grants already exist.
+-- administrator-controlled. The grants above leave the role out; the trigger
+-- also protects a database where someone grants the whole table again.
 -- It is not security definer: current_user must be the role making the request,
 -- so an administrator can still promote someone from the SQL editor.
-revoke update (role) on table public.profiles from anon, authenticated;
-
 create or replace function private.prevent_profile_role_change()
 returns trigger
 language plpgsql
@@ -195,6 +178,7 @@ create trigger prevent_profile_role_change
 
 drop policy if exists "Users can view own favorites" on public.favorites;
 drop policy if exists "Users can insert own favorites" on public.favorites;
+drop policy if exists "Users can update own favorites" on public.favorites;
 drop policy if exists "Users can delete own favorites" on public.favorites;
 
 create policy "Users can view own favorites"
@@ -207,6 +191,13 @@ create policy "Users can insert own favorites"
   on public.favorites
   for insert
   to authenticated
+  with check ((select auth.uid()) = user_id);
+
+create policy "Users can update own favorites"
+  on public.favorites
+  for update
+  to authenticated
+  using ((select auth.uid()) = user_id)
   with check ((select auth.uid()) = user_id);
 
 create policy "Users can delete own favorites"
@@ -239,7 +230,8 @@ create policy "Admins can create deliveries"
   for insert
   to authenticated
   with check (
-    exists (
+    created_by = (select auth.uid())
+    and exists (
       select 1 from public.profiles p
       where p.id = (select auth.uid()) and p.role = 'admin'
     )
@@ -314,6 +306,40 @@ create policy "Admins can invalidate delivery photos"
     )
   );
 
+-- Whoever delivers changes the state and the notes of a delivery. Its reference,
+-- customer, address, date and people belong to the administrators.
+create or replace function private.limit_delivery_changes()
+returns trigger
+language plpgsql
+set search_path = pg_catalog, pg_temp
+as $$
+begin
+  if current_user in ('anon', 'authenticated')
+    and (new.id, new.reference, new.customer_name, new.location, new.delivery_date, new.assigned_to, new.created_by, new.created_at)
+      is distinct from (old.id, old.reference, old.customer_name, old.location, old.delivery_date, old.assigned_to, old.created_by, old.created_at)
+    and not exists (
+      select 1 from public.profiles p
+      where p.id = (select auth.uid()) and p.role = 'admin'
+    )
+  then
+    raise exception 'Only the state and the notes of a delivery can be changed';
+  end if;
+  return new;
+end;
+$$;
+
+revoke all on function private.limit_delivery_changes() from public, anon, authenticated;
+
+drop trigger if exists limit_delivery_changes on public.deliveries;
+create trigger limit_delivery_changes
+  before update on public.deliveries
+  for each row execute function private.limit_delivery_changes();
+
+-- A photo belongs to the folder of its own delivery.
+alter table public.delivery_photos drop constraint if exists delivery_photos_path_check;
+alter table public.delivery_photos add constraint delivery_photos_path_check
+  check (storage_path like delivery_id::text || '/%');
+
 -- Keep the completion rule true even if a future staff client bypasses the
 -- current React validation.
 create or replace function private.require_delivery_photos()
@@ -354,9 +380,11 @@ create trigger require_delivery_photos
 
 -- Private storage bucket. Supabase Storage policies below only allow staff to
 -- access paths whose first segment is the delivery UUID.
-insert into storage.buckets (id, name, public)
-values ('delivery-photos', 'delivery-photos', false)
-on conflict (id) do update set public = false;
+-- The screen makes every photo a JPEG of at most 1800 px, far below 5 MB.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('delivery-photos', 'delivery-photos', false, 5242880, array['image/jpeg'])
+on conflict (id) do update
+  set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists "Staff can read delivery photo objects" on storage.objects;
 drop policy if exists "Staff can upload delivery photo objects" on storage.objects;

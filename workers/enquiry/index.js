@@ -8,6 +8,7 @@ const SITE = 'https://statusconcept.site'
 const SENDER = { email: 'website@mail.statusconcept.site', name: 'STATVS website' }
 // More than the longest saved list needs. A longer enquiry is refused, never cut short.
 const MAX_LENGTH = 30000
+const ROBOT_CHECK = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
 
 const answer = status => Response.json({ ok: status === 200 }, { status, headers: { 'Cache-Control': 'no-store' } })
 
@@ -15,6 +16,23 @@ const answer = status => Response.json({ ok: status === 200 }, { status, headers
 const paragraphs = value => typeof value === 'string'
   ? value.replace(/\r\n?/g, '\n').replace(/[^\P{Cc}\n]/gu, ' ').trim() : ''
 const line = (value, length) => paragraphs(value).replace(/\s+/g, ' ').slice(0, length)
+
+// The form carries the answer of the check that a person filled it in (src/components/RobotCheck.jsx).
+// Without the secret, or without an answer from the check, nothing is sent: the form then offers
+// phone, WhatsApp and email.
+async function byPerson(token, request, env) {
+  if (!env.ROBOT_CHECK_SECRET) throw new Error('ROBOT_CHECK_SECRET is missing')
+  if (typeof token !== 'string' || !token || token.length > 2048) return false
+  const response = await fetch(ROBOT_CHECK, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      secret: env.ROBOT_CHECK_SECRET, response: token, remoteip: request.headers.get('CF-Connecting-IP') || undefined,
+    }),
+  })
+  const { success, hostname, action } = await response.json()
+  return success === true && hostname === new URL(SITE).hostname && action === 'enquiry'
+}
 
 export default {
   async fetch(request, env) {
@@ -43,6 +61,15 @@ export default {
     }
     // Nobody sees the leave_empty field, so only a program fills it in.
     if (form.leave_empty || !enquiry.name || !isEmail(enquiry.email) || !enquiry.message) return answer(400)
+
+    try {
+      if (!await byPerson(form.robot_check, request, env)) return answer(403)
+    } catch (error) {
+      console.error('Robot check not made:', error.message)
+      return answer(503)
+    }
+    // Whoever passes the check from many connections still cannot fill the inbox.
+    if (!(await env.TOTAL.limit({ key: 'all' })).success) return answer(429)
 
     const pt = form.lang === 'pt'
     const { subject, body } = enquiryText(enquiry, pt)

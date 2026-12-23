@@ -34,6 +34,7 @@ function MenuLinks({ close, pt }) {
       ...(SITE_FEATURES.projects ? [["Plan your terrace", "/projects"]] : []),
       ...(SITE_FEATURES.afterCare ? [["Furniture care", "/after-care"]] : []),
     ].map(([label, path]) => <LocalizedLink key={path} to={path} aria-current={here(label === 'Collections' ? inSets : page === path)} onClick={close}>{label}</LocalizedLink>)}
+    {SITE_FEATURES.accounts && <LocalizedLink data-no-translate to="/cliente" onClick={close}>{pt ? 'A minha conta' : 'My account'}</LocalizedLink>}
   </nav>
 }
 

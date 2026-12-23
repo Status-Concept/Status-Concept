@@ -10,6 +10,7 @@ import ScrollToTop from './ScrollToTop'
 import RouteMetadata from './components/RouteMetadata'
 import PageErrorBoundary from './components/PageErrorBoundary'
 import PageLoading from './components/PageLoading'
+import ProtectedRoute from './components/ProtectedRoute'
 import { SITE_FEATURES } from './config/sitePhase'
 import { CATEGORY_SLUGS } from './utils/categoryPaths'
 
@@ -28,6 +29,11 @@ const Contact = lazy(() => import('./pages/status-concept-contact'))
 const Legal = lazy(() => import('./pages/status-concept-legal'))
 const Login = lazy(() => import('./pages/Login'))
 const Register = lazy(() => import('./pages/Register'))
+const ResetPassword = lazy(() => import('./pages/ResetPassword'))
+const ClientLayout = lazy(() => import('./pages/client/ClientLayout'))
+const ClientDashboard = lazy(() => import('./pages/client/ClientDashboard'))
+const ClientProfile = lazy(() => import('./pages/client/ClientProfile'))
+const ClientFavorites = lazy(() => import('./pages/client/ClientFavorites'))
 const FuturePhase = lazy(() => import('./pages/FuturePhase'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 const DraftCataloguePage = import.meta.env.DEV
@@ -65,6 +71,14 @@ const routesFor = (prefix = '') => (
     <Route path={`${prefix}/login`} element={SITE_FEATURES.accounts ? <Login /> : <NotFound />} />
     <Route path={`${prefix}/register`} element={SITE_FEATURES.accounts ? <Register /> : <NotFound />} />
     <Route path={`${prefix}/registar`} element={SITE_FEATURES.accounts ? <Register /> : <NotFound />} />
+    <Route path={`${prefix}/reset-password`} element={SITE_FEATURES.accounts ? <ResetPassword /> : <NotFound />} />
+    {SITE_FEATURES.accounts && (
+      <Route path={`${prefix}/cliente`} element={<ProtectedRoute><ClientLayout /></ProtectedRoute>}>
+        <Route index element={<ClientDashboard />} />
+        <Route path="perfil" element={<ClientProfile />} />
+        <Route path="favoritos" element={<ClientFavorites />} />
+      </Route>
+    )}
     <Route path={`${prefix}/privacy`} element={<Legal doc="privacy" />} />
     <Route path={`${prefix}/privacidade`} element={<Legal doc="privacy" />} />
     <Route path={`${prefix}/cookies`} element={<Legal doc="cookies" />} />

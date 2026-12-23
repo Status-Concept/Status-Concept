@@ -1,8 +1,13 @@
 import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
+import { CONTACT } from '../../data/showrooms'
+import { accountError } from '../../utils/accountError'
+import { getLangFromPath } from '../../utils/language'
 
 export default function ClientProfile() {
+  const pt = getLangFromPath(useLocation().pathname) === 'pt'
   const { profile, user, updateProfile } = useAuth()
   const { showToast } = useToast()
   const [values, setValues] = useState({ name: '', phone: '' })
@@ -15,7 +20,7 @@ export default function ClientProfile() {
 
   const validate = () => {
     const next = {}
-    if (!values.name.trim()) next.name = 'O nome e obrigatorio.'
+    if (!values.name.trim()) next.name = pt ? 'O nome é obrigatório.' : 'Name is required.'
     setErrors(next)
     return Object.keys(next).length === 0
   }
@@ -26,9 +31,9 @@ export default function ClientProfile() {
     setSubmitting(true)
     try {
       await updateProfile(values)
-      showToast('Perfil atualizado.')
+      showToast(pt ? 'Perfil atualizado.' : 'Profile updated.')
     } catch (error) {
-      showToast(error.message || 'Nao foi possivel atualizar o perfil.', 'error')
+      showToast(accountError(error, pt, ['We could not save your details. Try again.', 'Não foi possível guardar os seus dados. Tente novamente.']), 'error')
     } finally {
       setSubmitting(false)
     }
@@ -36,13 +41,13 @@ export default function ClientProfile() {
 
   return (
     <div className="account-panel">
-      <span className="fs sl">Dados pessoais</span>
-      <h2 className="ff">Perfil</h2>
-      <p className="fs account-copy">Mantem os teus dados atualizados para futuras propostas e contactos da equipa STATVS.</p>
+      <span className="fs sl">{pt ? 'Dados pessoais' : 'Personal details'}</span>
+      <h2 className="ff">{pt ? 'Perfil' : 'Profile'}</h2>
+      <p className="fs account-copy">{pt ? 'Mantenha os seus dados atualizados, para o podermos contactar.' : 'Keep your details up to date, so that we can reach you.'}</p>
 
       <form className="auth-form profile-form" onSubmit={handleSubmit} noValidate>
         <label className="form-field">
-          <span className="fs">Nome</span>
+          <span className="fs">{pt ? 'Nome' : 'Name'}</span>
           <input className={errors.name ? 'invalid' : ''} value={values.name} onChange={(e) => setValues({ ...values, name: e.target.value })} />
           {errors.name && <small>{errors.name}</small>}
         </label>
@@ -53,14 +58,19 @@ export default function ClientProfile() {
         </label>
 
         <label className="form-field">
-          <span className="fs">Telefone</span>
+          <span className="fs">{pt ? 'Telefone' : 'Phone'}</span>
           <input value={values.phone} onChange={(e) => setValues({ ...values, phone: e.target.value })} />
         </label>
 
         <button type="submit" className="cb cg auth-submit" disabled={submitting}>
-          {submitting ? 'A processar...' : 'Guardar alteracoes'}
+          {submitting ? (pt ? 'A guardar…' : 'Saving…') : (pt ? 'Guardar alterações' : 'Save changes')}
         </button>
       </form>
+
+      <p className="fs account-copy">
+        {pt ? 'Para apagar a conta e os favoritos que ela guarda, escreva-nos com o email da conta: ' : 'To delete your account and the favourites in it, write to us from the email of the account: '}
+        <a href={`mailto:${CONTACT.email}?subject=${encodeURIComponent(pt ? 'Apagar a minha conta' : 'Delete my account')}`}>{CONTACT.email}</a>.
+      </p>
     </div>
   )
 }

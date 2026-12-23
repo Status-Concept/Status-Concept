@@ -1,7 +1,8 @@
 // TODO: legal review — copy pending counsel sign-off. Company facts live in src/data/company.js.
 // Authored bilingually in-component (keyed off the URL lang) because long-form
 // legal prose does not fit the exact-string TranslationLayer dictionary.
-// Add accounts and Supabase again before enabling them (src/config/sitePhase.js).
+// The part about accounts appears with the `accounts` switch (src/config/sitePhase.js). Before turning it on,
+// confirm in it the country where the database is kept.
 import { useLocation } from "react-router-dom";
 import Layout from "../components/Layout";
 import LocalizedLink from "../components/LocalizedLink";
@@ -38,10 +39,10 @@ const form = {
 };
 const cloudflare = {
   en: byEmail
-    ? "and Cloudflare, which delivers and protects it. Cloudflare also passes the enquiries sent with the form to our inbox. In case one does not arrive, it keeps a copy for about a week and the subject line, with your name, for about a month."
+    ? "and Cloudflare, which delivers and protects it. Cloudflare also passes the enquiries sent with the form to our inbox. In case one does not arrive, it keeps a copy for about a week and the subject line, with your name, for about a month. When you open the form, its Turnstile check looks at technical details of your browser and connection to tell people from robots."
     : "and Cloudflare, which delivers and protects it.",
   pt: byEmail
-    ? "e a Cloudflare, que o distribui e protege. A Cloudflare também entrega na nossa caixa de email os pedidos enviados pelo formulário. Para o caso de algum não chegar, guarda uma cópia durante cerca de uma semana e a linha de assunto, com o seu nome, durante cerca de um mês."
+    ? "e a Cloudflare, que o distribui e protege. A Cloudflare também entrega na nossa caixa de email os pedidos enviados pelo formulário. Para o caso de algum não chegar, guarda uma cópia durante cerca de uma semana e a linha de assunto, com o seu nome, durante cerca de um mês. Quando abre o formulário, a verificação Turnstile lê dados técnicos do seu navegador e da sua ligação para distinguir pessoas de robôs."
     : "e a Cloudflare, que o distribui e protege.",
 };
 
@@ -64,6 +65,12 @@ const CONTENT = {
           <>The products you save and your material choices stay in your own browser. They reach us only if you include them in an enquiry. See the <LocalizedLink to="/cookies">Cookie Policy</LocalizedLink>.</>,
           "We do not take payments or collect payment details on this website.",
         ]],
+        ...(SITE_FEATURES.accounts ? [["If you create an account", [
+          "Your account holds your name, email, phone number if you give it, and the products you save. We use them only to give you the account you asked for (GDPR, article 6(1)(b)).",
+          "Supabase keeps the accounts for us. Your password is stored in a form that nobody can read, not even us.",
+          "While you are signed in, your browser keeps a session key. Signing out deletes it.",
+          <>We keep the account until you ask us to delete it: email {mail} from the address of the account.</>,
+        ]]] : []),
         ["Why we use it", [
           "To answer your enquiry and prepare a proposal: these are steps you ask us to take before a possible contract (GDPR, article 6(1)(b)).",
           "To answer other questions and messages: our legitimate interest in replying to people who contact us (article 6(1)(f)).",
@@ -110,6 +117,12 @@ const CONTENT = {
           <>Os produtos que guarda e as suas escolhas de materiais ficam no seu navegador. Só nos chegam se os incluir num pedido. Consulte a <LocalizedLink to="/cookies">Política de cookies</LocalizedLink>.</>,
           "Não recebemos pagamentos nem recolhemos dados de pagamento neste site.",
         ]],
+        ...(SITE_FEATURES.accounts ? [["Se criar uma conta", [
+          "A conta guarda o seu nome, o email, o telefone se o indicar, e os produtos que escolher. Usamo-los apenas para lhe dar a conta que pediu (RGPD, artigo 6.º, n.º 1, alínea b)).",
+          "A Supabase guarda as contas por nós. A sua palavra-passe fica guardada de uma forma que ninguém consegue ler, nem nós.",
+          "Enquanto tem a sessão iniciada, o seu navegador guarda uma chave de sessão. Ao terminar a sessão, a chave é apagada.",
+          <>Guardamos a conta até nos pedir para a apagar: escreva para {mail} a partir do email da conta.</>,
+        ]]] : []),
         ["Porque os usamos", [
           "Para responder ao seu pedido e preparar uma proposta: são diligências que nos pede antes de um eventual contrato (RGPD, artigo 6.º, n.º 1, alínea b)).",
           "Para responder a outras perguntas e mensagens: o nosso interesse legítimo em responder a quem nos contacta (artigo 6.º, n.º 1, alínea f)).",

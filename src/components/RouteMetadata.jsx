@@ -5,7 +5,7 @@ import { getLangFromPath, stripLangFromPath } from '../utils/language'
 import { excludedRattanIds } from '../data/productExclusions'
 
 import { categoryFromPath } from '../utils/categoryPaths'
-import { PAGE_DESCRIPTIONS, PAGE_TITLES, DESCRIPTIONS, alternatePaths, collectionDescription, collectionTitle, productDescription } from '../utils/siteMetadata'
+import { ACCOUNT_TITLES, PAGE_DESCRIPTIONS, PAGE_TITLES, DESCRIPTIONS, alternatePaths, collectionDescription, collectionTitle, productDescription } from '../utils/siteMetadata'
 
 const titleizeSlug = (value) => value
   .split('-')
@@ -45,7 +45,7 @@ export default function RouteMetadata() {
     const title = `${pageTitle || (lang === 'pt' ? 'Página não encontrada' : 'Page Not Found')} | STATVS`
     const description = collectionText || (path.startsWith('/product/') && pageTitle ? productDescription(pageTitle, lang === 'pt') : PAGE_DESCRIPTIONS[path]?.[lang === 'pt' ? 1 : 0] || DESCRIPTIONS[lang])
     const links = alternatePaths(path)
-    const hidden = !pageTitle || query || ['/favorites','/colour-preview'].includes(path)
+    const hidden = !pageTitle || query || ['/favorites', '/colour-preview', ...Object.keys(ACCOUNT_TITLES)].includes(path)
     const updateTag = (selector, tag, attributes) => {
       const node = document.querySelector(selector) || document.createElement(tag)
       Object.entries(attributes).forEach(([key, value]) => node.setAttribute(key, value))

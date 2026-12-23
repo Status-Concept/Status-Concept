@@ -151,7 +151,7 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
           ))}
         </nav>
         <div className="header-actions">
-          {SITE_FEATURES.accounts && <LocalizedLink to={isAuthenticated ? "/cliente" : "/login"}>{isAuthenticated ? firstName : "Login"}</LocalizedLink>}
+          {SITE_FEATURES.accounts && <LocalizedLink data-no-translate to={isAuthenticated ? "/cliente" : "/login"}>{isAuthenticated ? firstName : currentLang === "pt" ? "Entrar" : "Sign in"}</LocalizedLink>}
           <LocalizedLink className="terrace-nav" to="/favorites" aria-label={(currentLang === 'pt' ? 'O meu terraço' : 'My Terrace') + ' (' + favorites.length + ')'} title={currentLang === 'pt' ? 'O meu terraço' : 'My Terrace'}>
             <svg viewBox="0 0 24 24" aria-hidden="true" width="21" height="21" fill={favorites.length ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.5"><path d="M12 21 3.6 12.5C-2 6.4 6.3-1 12 5.4 17.7-1 26 6.4 20.4 12.5Z"/></svg>
             {favorites.length > 0 && <span>{favorites.length}</span>}
