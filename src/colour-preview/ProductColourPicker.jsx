@@ -59,7 +59,7 @@ export default function ProductColourPicker({ model, selected, onChange, pt, inS
               aria-pressed={selected?.name === colour.name} onClick={() => { close(); onChange(colour) }}>
               <img src={colour.swatch} alt="" />
               <strong>{colour.name.replace('Lead Chine', 'Lead Chiné')}</strong>
-              <span>{[fabric?.supplier || fabric?.manufacturer, fabric?.range, fabric?.code].filter(Boolean).join(' · ')}</span>
+              <span>{[fabric?.manufacturer, fabric?.range, fabric?.code].filter(Boolean).join(' · ')}</span>
             </button>
           })}
         </div>

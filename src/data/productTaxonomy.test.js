@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { refineProductResults } from '../utils/productList'
-import { allProducts, publicSearchProducts, routableProducts } from './productCatalog'
+import { allProducts } from './productCatalog.source'
+import { publicSearchProducts, routableProducts } from './productCatalog'
 import { demoProducts, demoProductIds } from './demoProducts'
 import { MAX_DEMO_PRODUCTS } from '../config/contentLimits'
 import { validateCatalogProducts } from './catalogValidation'

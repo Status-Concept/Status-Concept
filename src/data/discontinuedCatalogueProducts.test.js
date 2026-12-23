@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
 import { discontinuedCatalogueProductIds } from './discontinuedCatalogueProducts'
-import { publicSearchProducts, routableProducts, referenceOnlyIds } from './productCatalog'
+import { referenceOnlyIds } from './productCatalog.source'
+import { publicSearchProducts, routableProducts } from './productCatalog'
 import { isWithdrawnSet } from './productExclusions'
 
 it('restores only the Florida table and permanently excludes the withdrawn rectangular set', () => {

@@ -38,7 +38,7 @@ it('ties every fabric study to one public product and to the exact photograph it
     const { model } = getStudyView(id)
     expect(model.colours.map(colour => colour.name)).toEqual(study.colours)
     for (const colour of model.colours) {
-      expect(colour.swatch, colour.name).toMatch(/^\/materials\/(sunbrella|divano)\//)
+      expect(colour.swatch, colour.name).toMatch(/^\/materials\/(sunbrella|fabric)\//)
       expect(colour.image).toMatch(new RegExp(`^/product-images/studio/study-${id}-${colour.name.toLowerCase().replaceAll(' ', '-')}-v[56]\\.webp$`))
       for (const width of [400, 800]) expect(existsSync('public' + colour.image.replace('.webp', `-w${width}.webp`)), colour.image).toBe(true)
       const preview = await sharp('public' + colour.image).metadata()

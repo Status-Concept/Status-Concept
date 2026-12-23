@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { existsSync } from 'node:fs'
 import { baliCollectionHero, baliProducts, retiredBaliProductIds } from './baliCollection'
-import { allProducts, publicSearchProducts } from './productCatalog'
+import { allProducts } from './productCatalog.source'
+import { publicSearchProducts } from './productCatalog'
 import { refineProductResults, productHasImage } from '../utils/productList'
 import { findProductCollectionMatch } from '../utils/productSearch'
 

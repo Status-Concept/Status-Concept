@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { existsSync } from 'node:fs'
 import { floridaProducts, retiredFloridaProductIds } from './floridaCollection'
-import { allProducts, publicSearchProducts, routableProducts } from './productCatalog'
+import { allProducts } from './productCatalog.source'
+import { publicSearchProducts, routableProducts } from './productCatalog'
 
 describe('reference-based Florida collection', () => {
   it('lists only the standalone Florida table in product discovery', () => {

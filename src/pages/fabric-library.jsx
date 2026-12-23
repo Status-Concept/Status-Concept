@@ -284,7 +284,7 @@ export default function FabricLibrary() {
                 {pt ? 'Ver na mesa ' + t.name : 'View on the ' + t.name + ' table'} <span aria-hidden="true">↗</span>
               </LocalizedLink>)}</p>}
             {selected.tables && <p>{pt ? 'Fotografado a partir da amostra do showroom.' : 'Photographed from the showroom sample.'}</p>}
-            {selected.supplier === 'Able' && <p>{pt ? 'Peça ao showroom a referência desta corda.' : 'Ask the showroom for the reference of this rope.'}</p>}
+            {selected.askReference && <p>{pt ? 'Peça ao showroom a referência desta corda.' : 'Ask the showroom for the reference of this rope.'}</p>}
             {selected.sizes && <p>{pt
               ? `Disponível em corda de ${joinSizes(selected.sizes, ' e ')}. As imagens são estudos digitais de cor: confirme com a amostra física.`
               : `Available in ${joinSizes(selected.sizes, ' and ')} rope. The swatches are digital colour studies: check the physical rope sample.`}</p>}

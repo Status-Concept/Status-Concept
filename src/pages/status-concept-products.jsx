@@ -19,14 +19,13 @@ import { collectionCovers } from '../data/collectionCovers'
 import { familySlug } from '../data/collectionNames'
 import { filterLabelsPt } from '../data/filterLabelsPt'
 import { kitchenCollectionPhotos, kitchenHero } from '../data/kitchenHero'
-import { kitchenCollectionMeta } from '../data/kitchenProducts'
+import { kitchenRanges } from '../data/kitchenRanges'
 import { publicSearchProducts as allProducts } from '../data/productCatalog'
 import { CATEGORY_ALIASES, PRODUCT_CATEGORIES, getProductFacets } from '../data/productTaxonomy'
 import { setsWithTable } from '../data/setTables'
 import { categoryFromPath } from '../utils/categoryPaths'
 import { photographySrcSet, productSrcSet } from '../utils/imageVariants'
 import { getLangFromPath, withLang } from '../utils/language'
-import { kitchenRangeName } from '../utils/productLabels'
 import {
   EDITORIAL_COLLECTION_KEYS, SUBCATEGORIES, TYPE_ALIASES, ambientPhoto, collectionGroups, diningPool,
   expandProductCollection, refineProductResults, sortProducts, titleOf,
@@ -62,9 +61,8 @@ const DINING_TYPES = [
 // A category is offered once the catalogue has a product for it.
 const stockedCategories = new Set(allProducts.map(product => getProductFacets(product).category))
 
-const kitchenCollections = kitchenCollectionMeta.map(({ key, label }) => ({
-  key,
-  label: kitchenRangeName(label),
+const kitchenCollections = kitchenRanges.map(({ key, label }) => ({
+  key, label,
   count: allProducts.filter(product => product.category === 'kitchen' && product.collection === key).length,
 }))
 

@@ -37,8 +37,9 @@ export const fabrics = [...new Set(Object.values(fabricOptionsByModel).flat())].
     source: 'https://sunbrella.dickson-constant.com/en/natte-nature-grey-10040.html',
   } : {}),
   ...(name === 'Lungo 002' ? {
-    image: '/materials/divano/lungo-002.webp',
-    source: 'https://divanolounge.online/', supplier: 'Divano',
+    // Its maker is still to be confirmed, so the page names none.
+    manufacturer: undefined,
+    image: '/materials/fabric/lungo-002.webp',
   } : {}),
 }))
 // Rope colours confirmed by the user. The swatches are digital colour studies, one weave per
@@ -56,7 +57,7 @@ export const ropes = [
   ropeSizes('Light Grey', [6, 10, 30]),
   ropeSizes('Sooty', [10, 30]),
   ropeSample('Ivory'),
-  ropeSample('Biscuit', { supplier: 'Able' }),
+  ropeSample('Biscuit', { askReference: true }),
   // The labels hide the names of these two: "Brown" and "Olive Green" only describe the colour, so the page asks for the reference.
   ropeSample('Brown', { material: 'Polyester', mm: 6, unnamed: true }),
   ropeSample('Olive Green', { material: 'Olefin', mm: 6, unnamed: true }),
@@ -64,7 +65,7 @@ export const ropes = [
   ropeSample('Blue Grey'),
   ropeSample('Mid Grey', { material: 'Olefin' }),
   ropeSample('Carbon', { material: 'Olefin', mm: 6 }),
-  { name: 'Carbon Grey', kind: 'rope', supplier: 'Able' },
+  { name: 'Carbon Grey', kind: 'rope', askReference: true },
 ]
 // Ceramic table tops photographed from the showroom samples. A palette keeps the code
 // (the same value the table pages use in ?top=), so `key` is what a selection stores.
@@ -76,7 +77,7 @@ export const finishLibrary = {
   fabric: fabrics, rope: ropes,
   base: Object.keys(traySideTable.photosByFrame).map(name => ({
     example: traySideTable.photosByFrame[name][0],
-    name, kind: 'base', supplier: 'Divano', material: 'Aluminium',
+    name, kind: 'base', material: 'Aluminium',
     // Beige is shown on the Tray and the Duna: the showroom confirms it for other models.
     ...(traySideTable.studyFrames.includes(name) ? { study: true } : {}),
   })),

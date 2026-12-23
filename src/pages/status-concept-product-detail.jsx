@@ -16,7 +16,6 @@ import RelatedProducts from '../components/product/RelatedProducts'
 import TableFinishes from '../components/TableFinishes'
 import { catalogueRedirect } from '../data/catalogueAliases'
 import { diningPieces, photosOfPiece } from '../data/diningPieces'
-import { withDisplayOverride } from '../data/displayOverrides'
 import { finishLibrary } from '../data/fabrics'
 import { fixedFrames } from '../data/fixedFrames'
 import { kitchenCollectionPhotos } from '../data/kitchenHero'
@@ -115,7 +114,7 @@ function ProductPage({ id, baseProduct }) {
 
   const pieces = diningPieces(id)
   const piece = pieces.find(item => item.part === selectedPart)
-  const product = piece ? pieceProduct(id, piece, baseProduct) : withDisplayOverride(baseProduct)
+  const product = piece ? pieceProduct(id, piece, baseProduct) : baseProduct
   const choice = chosenFinishes(id, product, params)
   const { finish, photographedFinish, photographedFabric, photographedFrame, requestedFrame, selectedFabric } = choice
   const table = tableChoice(id, params)

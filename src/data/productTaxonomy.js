@@ -140,7 +140,7 @@ const fieldValues = (value) => {
   return value == null || value === '' ? [] : [String(value)]
 }
 
-const textOf = (product) => normalized([
+const textOf = (product, evidence) => normalized([
   product.name,
   product.id,
   product.collectionName,
@@ -148,8 +148,7 @@ const textOf = (product) => normalized([
   product.categoryLabel,
   product.category,
   product.sourceCategory,
-  product.sourcePath,
-  product.supplier,
+  ...evidence,
   product.description,
   product.desc,
   product.tagline,
@@ -293,9 +292,9 @@ export function getProductFacets(product = {}) {
   return facetsOf.get(product)
 }
 
-function readFacets(product) {
+function readFacets(product, evidence = []) {
   const category = canonicalCategory(product)
-  const text = textOf(product)
+  const text = textOf(product, evidence)
   const collectionName = product.collectionName || product.collection || product.sourceCollection || ''
   const collection = slugify(collectionName)
   const images = fieldValues(product.images || product.image || product.img)
@@ -323,9 +322,9 @@ function readFacets(product) {
   }
 }
 
-export function normalizeProduct(product = {}) {
-  return { ...product, ...getProductFacets(product) }
-}
+/** The same for a record of the imported catalogue: its folder and its supplier also say what the piece is. */
+export const sourceFacets = product => readFacets(product, [product.sourcePath, product.supplier])
+export const normalizeSource = product => ({ ...product, ...sourceFacets(product) })
 
 export function formatFacetLabel(value) {
   const labels = {
