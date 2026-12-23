@@ -13,8 +13,8 @@ function lounge(id, name, ptName, views, en, pt, extra = {}) {
 }
 
 // Bella comes with dark or beige cushions and a dark or beige ceramic top, chosen
-// separately. One combination per set is a photograph: dark with dark for the lounge
-// sets, beige with beige for the dining set. The other three are edits of it
+// separately. One combination per set is a photograph: dark with dark for the reclining
+// sofa set, beige with beige for the two-seater and the dining set. The other three are edits of it
 // (Higgsfield, December 2026) with colours matched to the supplier's photos.
 // revision: added to the names of previews that were made again, so cached copies are not shown.
 const bellaOptions = (id, photos, base = 'dark', revision = '') => {
@@ -36,9 +36,9 @@ export const bella = (...set) => {
 }
 
 // The dark set's own terrace photograph follows its white cover.
-const bellaPhotos = (id, cover) => ['/product-images/catalogue-white/' + cover + '.webp', '/product-images/catalog/' + id + '/01.webp']
-const reclining = ['bella-reclining-sofa-set', bellaPhotos('bella-reclining-sofa-set', 'L05-v2'), 'dark', '-v2']
-const twoSeater = ['bella-reclining-sofa-set-dining-set', bellaPhotos('bella-reclining-sofa-set-dining-set', 'L06')]
+const reclining = ['bella-reclining-sofa-set', ['/product-images/catalogue-white/L05-v2.webp', '/product-images/catalog/bella-reclining-sofa-set/01.webp'], 'dark', '-v2']
+// The maker's photograph of this set with its height-adjustable table.
+const twoSeater = ['bella-reclining-sofa-set-dining-set', ['/product-images/catalogue-white/L06-v2.webp'], 'beige', '-v2']
 
 export const loungeSets = [
   lounge('aruba-s-lounge', 'Aruba S Corner Sofa', 'Sofá de canto Aruba S', [1],
@@ -54,8 +54,8 @@ export const loungeSets = [
     bella(...reclining)),
   lounge('bella-reclining-sofa-set-dining-set', 'Bella Two-Seater Set with Adjustable Table', 'Conjunto Bella de dois lugares com mesa regulável',
     bellaOptions(...twoSeater).flatMap(f => f.images),
-    'Two reclining armchairs flank the compact two-seat sofa. The adjustable table has a dark rectangular top with rounded corners.',
-    'Duas poltronas reclináveis ladeiam o sofá compacto de dois lugares. A mesa regulável tem um tampo escuro retangular com cantos arredondados.',
+    'Two reclining armchairs flank the compact two-seat sofa. The table has a rectangular ceramic top, and its two columns adjust in height.',
+    'Duas poltronas reclináveis ladeiam o sofá compacto de dois lugares. A mesa tem um tampo cerâmico retangular e duas colunas reguláveis em altura.',
     bella(...twoSeater)),
   lounge('cairo-sofa-set', 'Cairo Sofa Set', 'Conjunto de sofás Cairo', ['01-v2'],
     'Rounded seats in ivory, cinnamon and ochre face a central ottoman. Low cylindrical backrests follow the curves of the sofas.',

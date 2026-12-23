@@ -7,7 +7,7 @@ import { productThumbnail } from '../utils/productThumbnail'
 
 it('shows the closer crop in lists only, on products that exist', async () => {
   const cropped = publicSearchProducts.filter(product => listCover(product.id))
-  expect(cropped).toHaveLength(44)
+  expect(cropped).toHaveLength(43)
   for (const product of cropped) {
     const cover = listCover(product.id)
     expect(productThumbnail(product)).toBe(cover)
