@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { getLangFromPath, stripLangFromPath, withLang } from '../utils/language'
@@ -24,6 +24,7 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
   const [searchOpen, setSearchOpen] = useState(false)
   const [SearchPanel, setSearchPanel] = useState(searchPanel)
   const searchTrigger = useRef(null)
+  const closeSearch = useCallback(() => setSearchOpen(false), [])
   const closeFailedSearch = () => {
     setSearchOpen(false)
     setSearchPanel(searchPanel())
@@ -52,6 +53,8 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
     const handleSearchShortcut = (event) => {
       if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'k') return
       event.preventDefault()
+      // Behind an enlarged photograph the search would open unseen.
+      if (document.querySelector('dialog[open]')) return
       setSearchOpen(true)
     }
     document.addEventListener('keydown', handleSearchShortcut)
@@ -79,8 +82,8 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
   }, [langOpen])
 
   const changeLanguage = (lang) => {
-    const currentPath = `${stripLangFromPath(location.pathname)}${location.search}`
-    navigate(withLang(currentPath, lang))
+    // The same page in another language takes the place of this one, so Back goes to the page before.
+    navigate(withLang(`${stripLangFromPath(location.pathname)}${location.search}${location.hash}`, lang), { replace: true, state: location.state })
     setLangOpen(false)
   }
 
@@ -206,7 +209,7 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
     {searchOpen && (
       <PageErrorBoundary fallback={<SearchFailed pt={currentLang === 'pt'} onClose={closeFailedSearch} />}>
         <Suspense fallback={<div className="site-search-loading" role="status">Loading search</div>}>
-          <SearchPanel open={searchOpen} onClose={() => setSearchOpen(false)} />
+          <SearchPanel open={searchOpen} onClose={closeSearch} />
         </Suspense>
       </PageErrorBoundary>
     )}

@@ -50,7 +50,8 @@ export default {
       await env.EMAIL.send({
         to: CONTACT.email,
         from: SENDER,
-        replyTo: enquiry.email,
+        // Email travels with the plain form of a domain that has accents.
+        replyTo: enquiry.email.replace(/[^@]+$/, domain => new URL('https://' + domain).hostname),
         subject,
         text: body + '\n\n———\n' + (pt
           ? 'Enviado pelo formulário de statusconcept.site. Responda a este email para escrever ao visitante.'

@@ -48,8 +48,8 @@ const CONTACT_PAGE = () => {
   const previousDraft = useRef('');
   const draft = terrace || bespokeMessage(searchParams, pt) || (enquiryProduct ? (
     dimensions
-      ? (pt ? 'Gostaria de saber as medidas de ' : 'Please send me the dimensions for ') + enquiryProduct + '.'
-      : (pt ? 'Gostaria de pedir uma proposta para: ' : "I'd like a proposal for the ") + enquiryProduct + '.'
+      ? (pt ? 'Gostaria de saber as medidas de: ' : 'Please send me the dimensions of: ') + enquiryProduct + '.'
+      : (pt ? 'Gostaria de pedir uma proposta para: ' : "I'd like a proposal for: ") + enquiryProduct + '.'
   ) : '');
   useEffect(() => {
     const previous = previousDraft.current;
@@ -182,7 +182,7 @@ const CONTACT_PAGE = () => {
               </div>
               <div className="rd-field">
                 <label htmlFor="enquiry-message">Message</label>
-                <textarea id="enquiry-message" name="message" rows={terrace ? Math.min(favorites.length * 3 + 3, 14) : 5} maxLength={4000} value={formData.message} onChange={change} required {...errorProps("message")} />
+                <textarea id="enquiry-message" name="message" rows={terrace ? Math.min(favorites.length * 3 + 3, 14) : 5} maxLength={20000} value={formData.message} onChange={change} required {...errorProps("message")} />
                 <FieldError field="message" text={shownErrors.message} />
               </div>
               {/* Only programs that fill in every field reach this one. */}

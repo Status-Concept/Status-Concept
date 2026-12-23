@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import LocalizedLink from './LocalizedLink'
 import { getLangFromPath } from '../utils/language'
+import { useBackToClose } from '../hooks/useBackToClose'
 import { SITE_FEATURES } from '../config/sitePhase'
 import { PRODUCT_MENU } from '../data/productMenu'
 
@@ -36,6 +37,7 @@ export default function MobileMenu({ open, onClose }) {
   const previousFocusRef = useRef(null)
   const location = useLocation()
   const isPortuguese = getLangFromPath(location.pathname) === 'pt'
+  useBackToClose(open, onClose)
 
   useEffect(() => {
     if (!open) return undefined

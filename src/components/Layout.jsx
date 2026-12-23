@@ -1,5 +1,5 @@
 import { CatalogueWhitePhotos } from '../utils/catalogueWhitePhotos'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import Header from './Header'
 import MobileMenu from './MobileMenu'
@@ -9,6 +9,8 @@ import { getLangFromPath, stripLangFromPath, withLang } from '../utils/language'
 
 export default function Layout({ children }) {
   const [menuOpen, setMenuOpen] = useState(false)
+  // The same function at each redraw: a new one would move the focus back to the start of the menu.
+  const closeMenu = useCallback(() => setMenuOpen(false), [])
   const location = useLocation()
   const navigate = useNavigate()
   const pagePath = stripLangFromPath(location.pathname)
@@ -49,7 +51,7 @@ export default function Layout({ children }) {
         content?.scrollIntoView({ block: 'start' })
       }}>{getLangFromPath(location.pathname) === 'pt' ? 'Saltar para o conteúdo' : 'Skip to content'}</a>
       <Header overlayOnHome={isHome} onOpenMenu={() => setMenuOpen(true)} />
-      <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
+      <MobileMenu open={menuOpen} onClose={closeMenu} />
       {showHistoryBack && (
         <div className="site-history-back-wrap">
           <button type="button" className="rd-detail-back" onClick={goBack}>

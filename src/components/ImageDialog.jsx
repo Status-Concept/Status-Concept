@@ -1,9 +1,11 @@
 import { useEffect, useRef } from 'react'
+import { useBackToClose } from '../hooks/useBackToClose'
 
 // Mounted only while open. Native modal dialogs keep keyboard focus inside,
 // make the background inert and support Escape without a custom focus trap.
 export default function ImageDialog({ className, label, onClose, onKeyDown, children }) {
   const ref = useRef(null)
+  useBackToClose(true, onClose)
   useEffect(() => {
     const previousFocus = document.activeElement
     const previousOverflow = document.body.style.overflow

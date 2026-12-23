@@ -55,7 +55,7 @@ export default function CatalogueToolbar({ fields, count, hasSearch, pt, sort, v
               <option value="name">{pt ? "Nome (A–Z)" : "Name (A–Z)"}</option>
             </select>
           )}
-          {open && fields.length > 0 && (
+          {(open || fields.length === 0) && (
             <details className="catalogue-more">
               <summary>{pt ? "Mais" : "More"}</summary>
               <div className="catalogue-more-panel">

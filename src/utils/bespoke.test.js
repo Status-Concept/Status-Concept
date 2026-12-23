@@ -1,10 +1,18 @@
 import { expect, it } from 'vitest'
 import { bespokeMessage, selectionFromProduct, validateSelection } from './bespoke'
+import { finishLibrary, finishValue } from '../data/fabrics'
 
 it('uses the photographed fabric for a product and validates the finish families', () => {
   expect(selectionFromProduct(new URLSearchParams('piece=berlin-armchair'), {fabric:'Sooty',base:'White'}))
     .toEqual({piece:'berlin-armchair',fabric:'Lead Chine',base:'White'})
   expect(validateSelection({piece:'made-up',base:'Sooty',rope:'White',fabric:'Biscuit'})).toEqual({})
+})
+
+it('leaves the choices of the last piece behind and keeps those of the same one', () => {
+  const [{ value: rope }] = finishLibrary.rope.map(item => ({ value: finishValue(item) }))
+  const from = saved => selectionFromProduct(new URLSearchParams('piece=berlin-armchair'), saved)
+  expect(from({ piece: 'made-up-table', base: 'White', rope })).toEqual({ piece: 'berlin-armchair', fabric: 'Lead Chine' })
+  expect(from({ piece: 'berlin-armchair', base: 'White', rope })).toEqual({ piece: 'berlin-armchair', fabric: 'Lead Chine', base: 'White', rope })
 })
 
 it('only drafts a quote for valid catalogue selections and keeps the original codes in both languages', () => {

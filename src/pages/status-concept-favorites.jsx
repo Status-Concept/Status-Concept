@@ -4,6 +4,7 @@ import { useLocation } from 'react-router-dom'
 import Layout from '../components/Layout'
 import LocalizedLink from '../components/LocalizedLink'
 import { useFavorites } from '../FavoritesContext'
+import { CONTACT } from '../data/showrooms'
 import { enquiryWhatsapp, pasteNotice } from '../utils/enquiryLink'
 import { getLangFromPath } from '../utils/language'
 import { currentPhoto, inLanguage, selectionLine, terraceMessage, fabricFor, fabricCode } from '../utils/terrace'
@@ -19,8 +20,17 @@ export default function Terrace() {
   const { favorites, removeFavorite, clearFavorites, setQuantity } = useFavorites()
   const [confirm, setConfirm] = useState(false)
   const pt = getLangFromPath(useLocation().pathname) === 'pt'
+  const [copied, setCopied] = useState('')
   const message = terraceMessage(favorites, pt)
   const whatsapp = enquiryWhatsapp({ body: message, notice: pasteNotice(pt) })
+  const copyList = async () => {
+    try {
+      await navigator.clipboard.writeText(message)
+      setCopied(pt ? 'Lista copiada. Cole-a no seu email ou mensagem.' : 'List copied. Paste it into your email or message.')
+    } catch {
+      setCopied(pt ? 'Não foi possível copiar. Use Rever pedido.' : 'Could not copy. Use Review enquiry.')
+    }
+  }
   return <Layout>
     <main className="my-terrace" data-no-translate>
       <span className="terrace-eyebrow">{pt ? 'Seleção guardada neste dispositivo' : 'Saved on this device'}</span>
@@ -60,10 +70,14 @@ export default function Terrace() {
         <aside>
           <h2>{pt ? 'Pedir proposta' : 'Request a quotation'}</h2>
           <p>{pt ? 'A nossa equipa confirma as medidas, os acabamentos e a disponibilidade das peças.' : 'Our showroom team will check dimensions, finishes and availability for each piece.'}</p>
-          {message.length <= 4000 ? <LocalizedLink className="cb cg" to="/contact?enquiry=1&terrace=1">{pt ? 'Rever pedido' : 'Review enquiry'} →</LocalizedLink> : <p>{pt ? 'Divida o pedido em listas mais pequenas.' : 'Please split this enquiry into smaller lists.'}</p>}
-          {whatsapp.complete
-            ? <a className="cb cd" href={whatsapp.href} target="_blank" rel="noopener noreferrer">WhatsApp <span aria-hidden="true">↗</span></a>
-            : message.length <= 4000 && <p>{pt ? 'Esta lista é demasiado longa para o WhatsApp. Use Rever pedido.' : 'This list is too long for WhatsApp. Use Review enquiry.'}</p>}
+          <LocalizedLink className="cb cg" to="/contact?enquiry=1&terrace=1">{pt ? 'Rever pedido' : 'Review enquiry'} →</LocalizedLink>
+          <a className="cb cd" href={whatsapp.href} target="_blank" rel="noopener noreferrer" onClick={whatsapp.complete ? undefined : copyList}>WhatsApp <span aria-hidden="true">↗</span></a>
+          <button type="button" className="terrace-copy" onClick={copyList}>{pt ? 'Copiar a lista' : 'Copy the list'}</button>
+          {!whatsapp.complete && <p>{pt
+            ? 'A lista é longa: ao abrir o WhatsApp ou o email fica copiada, e basta colar.'
+            : 'This is a long list: opening WhatsApp or the email copies it, so you only have to paste it.'}</p>}
+          {copied && <p role="status">{copied}</p>}
+          <p><a href={CONTACT.emailHref}>{CONTACT.email}</a> · <a href={CONTACT.phoneHref}>{CONTACT.phone}</a></p>
           <LocalizedLink to="/contact">{pt ? 'Visitar um showroom' : 'Visit a showroom'}</LocalizedLink>
         </aside>
       </div>}

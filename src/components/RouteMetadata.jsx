@@ -55,20 +55,31 @@ export default function RouteMetadata() {
       const hreflang = locale === 'pt' ? 'pt-PT' : 'en'
       updateTag('link[hreflang="' + hreflang + '"]', 'link', { rel: 'alternate', hreflang, href })
     }
+    updateTag('link[hreflang="x-default"]', 'link', { rel: 'alternate', hreflang: 'x-default', href: links.en })
+    const share = (property, content) => updateTag('meta[property="' + property + '"]', 'meta', { property, content })
+    share('og:url', links[lang])
+    share('og:image', new URL('/social/default.jpg', links.en).href)
+    share('og:image:alt', pageTitle || 'STATVS')
     document.getElementById('product-json')?.remove()
     let current = true
     if (path.startsWith('/product/')) {
-      Promise.all([import('../data/productCatalog'), import('../data/productCopyPt'), import('../data/listCovers')]).then(([{ publicSearchProducts }, { ptTaglines }, { publicPhoto }]) => {
+      Promise.all([import('../data/productCatalog'), import('../data/productCopyPt'), import('../data/listCovers')]).then(([{ publicSearchProducts, routableProducts }, { ptTaglines }, { publicPhoto }]) => {
         if (!current) return
-        const product = publicSearchProducts.find(item => item.id === path.slice(9))
+        const sameId = item => item.id === path.slice(9)
+        const product = publicSearchProducts.find(sameId)
+        // A withdrawn product keeps its name. An address nobody made has none to show.
+        const known = product || routableProducts.find(sameId)
+        const name = known ? (lang === 'pt' && known.ptName) || known.name : (lang === 'pt' ? 'Produto não encontrado' : 'Product not found')
+        const label = name + ' | STATVS'
+        document.title = label
+        document.querySelector('meta[property="og:title"]')?.setAttribute('content', label)
+        share('og:image:alt', name)
         if (!product) {
           document.querySelector('meta[name=robots]').content = 'noindex,follow'
           return
         }
-        const name = lang === 'pt' && product.ptName ? product.ptName : product.name
-        const label = name + ' | STATVS'
-        document.title = label
-        document.querySelector('meta[property="og:title"]')?.setAttribute('content', label)
+        // scripts/build-route-pages.mjs makes one of these for each product with a photograph.
+        if (publicPhoto(product)) share('og:image', new URL('/social/' + encodeURIComponent(product.id) + '.jpg', links.en).href)
         const copy = productDescription(name, lang === 'pt', productText(product, lang === 'pt', ptTaglines))
         document.querySelector('meta[name="description"]')?.setAttribute('content', copy)
         document.querySelector('meta[property="og:description"]')?.setAttribute('content', copy)

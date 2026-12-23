@@ -29,7 +29,7 @@ it('says what the enquiry is about when the message does not', () => {
   expect(about("I'd like a proposal for the Teak module.", false)).not.toContain('About:')
 })
 
-it.each(['visitor@example.com', 'maria.silva+casa@exemplo.com.pt', "o'brien@mail-1.example.co.uk", 'A_1@xn--bcher-kva.example'])(
+it.each(['visitor@example.com', 'maria.silva+casa@exemplo.com.pt', "o'brien@mail-1.example.co.uk", 'A_1@xn--bcher-kva.example', 'joao@cerâmica.pt'])(
   'accepts the address %s', address => expect(isEmail(address)).toBe(true))
 
 it.each(['', 'visitor', 'visitor@example', 'visitor@example.', 'visitor@example.com,', 'maria.@example.com', 'maria..silva@example.com',

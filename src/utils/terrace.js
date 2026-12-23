@@ -95,11 +95,12 @@ export function inLanguage(saved, pt) {
   return { ...item, name, reference: product.category === 'kitchen' && name !== product.name ? product.name : undefined }
 }
 
-export function selectionLine(item, pt) {
+// `counted` puts the quantity first, as the lists of several pieces need. A single product goes without it.
+export function selectionLine(item, pt, counted = true) {
   const fabric = item.fabric?.replace('Lead Chine','Lead Chiné')
   const code = fabricCode(item.fabric)
   return [
-    (item.quantity || 1) + ' × ' + (item.name || item.id), item.reference,
+    (counted ? (item.quantity || 1) + ' × ' : '') + (item.name || item.id), item.reference,
     item.configuration?.[pt ? 1 : 0], item.size,
     item.sku && 'SKU ' + item.sku,
     fabric && [pt ? 'Tecido' : 'Fabric', fabric, !fabric.endsWith(code) && code].filter(Boolean).join(' '),

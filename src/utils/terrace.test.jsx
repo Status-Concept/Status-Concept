@@ -1,4 +1,4 @@
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../App'
@@ -130,11 +130,19 @@ it('joins the angles of a list saved earlier and loses nothing', async () => {
   expect(list[1].quantity).toBe(3)
 }, 15000)
 
-it('says when a list is too long for WhatsApp', async () => {
+it('still offers every way to send a list that is too long for a link', async () => {
   localStorage.setItem(FAVOURITES, JSON.stringify(Array.from({ length: 20 }, (_, i) => ({ id: 'kitchen-' + i, name: 'Teak Modular Outdoor Kitchen Coffee Bar with Ceramic Top ' + i }))))
   openPage('/en/favorites')
-  expect(await screen.findByText('This list is too long for WhatsApp. Use Review enquiry.', {}, { timeout: 10000 })).toBeTruthy()
-  expect(document.querySelector('.my-terrace a[href*="wa.me"]')).toBeNull()
+  const copy = await screen.findByRole('button', { name: 'Copy the list' }, { timeout: 10000 })
+  const written = vi.fn().mockResolvedValue()
+  vi.stubGlobal('navigator', Object.create(navigator, { clipboard: { value: { writeText: written } } }))
+  fireEvent.click(copy)
+  expect(await screen.findByText(/List copied/)).toBeTruthy()
+  expect(written.mock.calls[0][0].match(/Teak Modular Outdoor Kitchen/g)).toHaveLength(20)
+  vi.unstubAllGlobals()
+  const side = document.querySelector('.my-terrace aside')
+  expect([...side.querySelectorAll('a')].map(link => link.getAttribute('href').split(/[?:]/)[0])).toEqual(['/en/contact', 'https', 'mailto', 'tel', '/en/contact'])
+  expect(side.textContent).toContain('This is a long list')
 }, 15000)
 
 // A table with lengths, a parasol with sizes, a kitchen with sizes, a set's own table and a module.

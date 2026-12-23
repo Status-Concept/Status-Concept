@@ -1,5 +1,5 @@
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom'
 import { afterEach, expect, it, vi } from 'vitest'
 import { FavoritesProvider } from '../FavoritesContext'
 import { AuthProvider } from '../context/AuthContext'
@@ -47,4 +47,26 @@ it('says which language is chosen and changes it', () => {
   fireEvent.click(list.getByRole('button', { name: 'PT' }))
   expect(languages()).toBeNull()
   expect(trigger().textContent).toContain('PT')
+})
+
+it('puts the other language in the place of this page, with the same filters and data', () => {
+  let place, go
+  const Spy = () => { place = useLocation(); go = useNavigate(); return null }
+  render(<MemoryRouter initialEntries={['/en/about', { pathname: '/en/contact', search: '?enquiry=1', hash: '#form', state: { product: 'Teak' } }]}><AuthProvider><FavoritesProvider>
+    <Header onOpenMenu={() => {}} /><Spy /></FavoritesProvider></AuthProvider></MemoryRouter>)
+  fireEvent.click(open().getByRole('button', { name: 'PT' }))
+  expect([place.pathname, place.search, place.hash, place.state]).toEqual(['/pt/contact', '?enquiry=1', '#form', { product: 'Teak' }])
+  act(() => go(-1))
+  expect(place.pathname).toBe('/en/about')
+})
+
+it('does not open the search behind an enlarged photograph', async () => {
+  mount()
+  const photo = document.body.appendChild(document.createElement('dialog'))
+  photo.setAttribute('open', '')
+  fireEvent.keyDown(document, { key: 'k', ctrlKey: true })
+  expect(document.querySelector('.site-search-panel, .site-search-loading')).toBeNull()
+  photo.remove()
+  fireEvent.keyDown(document, { key: 'k', ctrlKey: true })
+  await waitFor(() => expect(document.querySelector('.site-search-panel, .site-search-loading')).toBeTruthy())
 })

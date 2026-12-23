@@ -30,11 +30,11 @@ const companyLabels = {
 const byEmail = SITE_FEATURES.enquiryEmail;
 const form = {
   en: byEmail
-    ? "The contact form sends them to our email inbox when you press “Send enquiry”. WhatsApp opens with the text ready, and we receive it only if you send it."
-    : "The contact form does not send anything by itself. It opens your own email program with the text ready, and we receive it only if you send that email. The same happens with WhatsApp.",
+    ? "The contact form sends them to our email inbox when you press “Send enquiry”. The WhatsApp link hands the text you wrote, with your contact details, to WhatsApp as soon as you open it. We receive it only if you send it."
+    : "The contact form does not send anything by itself. It opens your own email program with the text ready, and we receive it only if you send that email. The WhatsApp link hands the text you wrote, with your contact details, to WhatsApp as soon as you open it. We receive it only if you send it.",
   pt: byEmail
-    ? "O formulário de contacto envia-os para a nossa caixa de email quando carrega em “Enviar pedido”. O WhatsApp abre com o texto pronto, e só o recebemos se o enviar."
-    : "O formulário de contacto não envia nada sozinho. Abre o seu próprio programa de email com o texto pronto, e só o recebemos se enviar esse email. O mesmo acontece com o WhatsApp.",
+    ? "O formulário de contacto envia-os para a nossa caixa de email quando carrega em “Enviar pedido”. A ligação do WhatsApp entrega ao WhatsApp, assim que a abre, o texto que escreveu com os seus contactos. Só o recebemos se o enviar."
+    : "O formulário de contacto não envia nada sozinho. Abre o seu próprio programa de email com o texto pronto, e só o recebemos se enviar esse email. A ligação do WhatsApp entrega ao WhatsApp, assim que a abre, o texto que escreveu com os seus contactos. Só o recebemos se o enviar.",
 };
 const cloudflare = {
   en: byEmail

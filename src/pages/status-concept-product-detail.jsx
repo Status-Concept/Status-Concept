@@ -409,7 +409,7 @@ const PRODUCT_DETAIL = () => {
   });
   const entry = savedAs(selection, earlierSavedId({ product, part: selectedPart }, selection.id), isFavorite);
   const saved = isFavorite(entry.id);
-  const enquiryName = selectionLine(selection, pt);
+  const enquiryName = selectionLine(selection, pt, false);
   const proposalPath = `/contact?${new URLSearchParams({ enquiry: "1", product: enquiryName, interest })}`;
 
   const kitchenRange = product.collectionSlug || passedProduct?.collection;
@@ -722,7 +722,7 @@ const PRODUCT_DETAIL = () => {
           <div className="statvs-product-actions">
             <LocalizedLink className="cb cg" to={proposalPath}>Request a proposal</LocalizedLink>
             <LocalizedLink className="cb cd" to="/about">{currentLang === "pt" ? "Visitar showroom" : "Visit a showroom"}</LocalizedLink>
-            <a className="cb cd" href={whatsappUrl((pt ? 'Olá STATVS, gostaria de receber uma proposta. ' : 'Hello STATVS, please send me a quotation. ') + enquiryName)} target="_blank" rel="noopener noreferrer">WhatsApp us</a>
+            <a className="cb cd" href={whatsappUrl((pt ? 'Olá STATVS, gostaria de receber uma proposta para: ' : 'Hello STATVS, please send me a quotation for: ') + enquiryName)} target="_blank" rel="noopener noreferrer">WhatsApp us</a>
           </div>
           </>}
 

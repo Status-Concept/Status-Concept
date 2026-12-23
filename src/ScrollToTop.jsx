@@ -1,10 +1,13 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { useLocation, useNavigationType } from 'react-router-dom'
+import { skipClosedOverlays } from './hooks/useBackToClose'
+import { stripLangFromPath } from './utils/language'
 
 export default function ScrollToTop() {
   const { pathname, search, key, state } = useLocation()
   const navigationType = useNavigationType()
   const positions = useRef(new Map())
+  useEffect(skipClosedOverlays, [])
   // Layout effects stop listening before the next page is laid out. A shorter page moves
   // the scroll position, and that event must not replace the place the visitor left.
   useLayoutEffect(() => {
@@ -41,7 +44,9 @@ export default function ScrollToTop() {
     }
     // A module of the same set changes only the query, but opens as a new page.
     const openedPiece = navigationType !== 'POP' && state?.fromTop && key !== previous?.key
-    if (!previous || pathname !== previous.pathname || openedCollection || openedPiece) {
+    const samePage = previous && stripLangFromPath(pathname) === stripLangFromPath(previous.pathname)
+    // Changing the language keeps the visitor at the same place of the page.
+    if (!samePage || openedCollection || openedPiece) {
       window.scrollTo(0, 0)
     }
 

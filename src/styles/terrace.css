@@ -178,6 +178,8 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
 .terrace-piece {width:100%;height:auto;max-height:230px;object-fit:contain}
 .terrace-tools {display:flex; align-items:center;gap:10px;font-size:14px;flex-wrap:wrap}
 .terrace-tools button {min-width:44px;font-size:15px}
+.terrace-copy {justify-self:start;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:15px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.terrace-copy:hover {color:var(--accent)}
 .terrace-tools button:last-child {margin-left:auto;text-decoration:underline;text-underline-offset:4px}
 .terrace-tools button:disabled {opacity:.4}
 .terrace-layout aside,.terrace-empty {background:var(--paper);padding:clamp(23px,3vw,54px)}

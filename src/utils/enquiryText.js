@@ -8,8 +8,10 @@ export const INTERESTS = {
 }
 
 // Stricter than "something@something": nobody can answer an address with a slip in it.
-const word = "[\\w!#$%&'*+/=?^`{|}~-]+"
-const EMAIL = new RegExp(`^${word}(?:\\.${word})*@(?:[a-z\\d](?:[a-z\\d-]*[a-z\\d])?\\.)+[a-z][a-z\\d-]*[a-z\\d]$`, 'i')
+// A domain may have accents. Before the @ an accent is nearly always a slip, so the page asks.
+const word = "[\\w!#$%&'*+/=?^`{|}~\\-]+"
+const letter = '\\p{L}\\p{M}\\d'
+const EMAIL = new RegExp(`^${word}(?:\\.${word})*@(?:[${letter}](?:[${letter}\\-]*[${letter}])?\\.)+\\p{L}[${letter}\\-]*[${letter}]$`, 'u')
 export const isEmail = value => EMAIL.test(value)
 
 export function enquiryText({ name, email, phone, interest, message, product }, pt) {

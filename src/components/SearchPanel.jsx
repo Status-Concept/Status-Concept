@@ -4,6 +4,7 @@ import { useLocation } from 'react-router-dom'
 import LocalizedLink from './LocalizedLink'
 import { publicSearchProducts } from '../data/productCatalog'
 import { useLocalizedNavigate } from '../hooks/useLocalizedNavigate'
+import { useBackToClose } from '../hooks/useBackToClose'
 import { findProductCollectionMatch, normalizeSearchText, popularSearches, searchProducts } from '../utils/productSearch'
 import { getLangFromPath } from '../utils/language'
 import { productSrcSet } from '../utils/imageVariants'
@@ -51,6 +52,7 @@ export default function SearchPanel({ open, onClose }) {
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(-1)
   const isPortuguese = getLangFromPath(location.pathname) === 'pt'
+  useBackToClose(open, onClose)
   const searchPlaceholder = isPortuguese ? 'Pesquisar produtos, conjuntos ou materiais' : 'Search products, collections or materials'
 
   const collectionMatch = useMemo(() => findProductCollectionMatch(publicSearchProducts, query), [query])

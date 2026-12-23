@@ -40,7 +40,9 @@ export function selectionFromProduct(params, saved) {
   if (table && !table.model.part) return { piece: piece.id, base: table.frame.name, top: table.top.code, ...(table.size && { size: table.size.sku }) }
   if (piece.finishes) return validateSelection({ piece: piece.id, finish: params.get('finish') })
   const fabric = params.get('sample') || piece.photographedFabric
-  return validateSelection({ ...saved, piece: piece.id, fabric, base: params.get('frame') || piece.photographedFrame || saved.base })
+  // What was chosen for another piece stays with it: a sofa takes no ceramic top or rope from the last table.
+  const own = saved.piece === piece.id ? saved : saved.piece ? {} : { base: saved.base }
+  return validateSelection({ ...own, piece: piece.id, fabric, base: params.get('frame') || piece.photographedFrame || own.base })
 }
 
 export function bespokeMessage(params, pt) {

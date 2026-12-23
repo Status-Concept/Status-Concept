@@ -12,7 +12,7 @@ describe('legacy hash links', () => {
       .toBe('/en/sales?offer=new&utm_source=email#catalogue')
   })
   it('leaves clean URLs and normal anchors alone and rejects external targets', () => {
-    for (const suffix of ['/en/sales', '/en/sales#catalogue', '/#//example.com/path', '/#/\\example.com/path', '/#https://example.com']) {
+    for (const suffix of ['/en/sales', '/en/sales#catalogue', '/#//example.com/path', '/#/\\example.com/path', '/#https://example.com', '/#/%2e//example.com', '/#/.//en/sales']) {
       expect(legacyUrlTarget(`https://statusconcept.site${suffix}`)).toBeNull()
     }
   })

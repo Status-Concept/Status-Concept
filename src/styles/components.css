@@ -58,8 +58,8 @@
 .cl { color: #fff; border-color: rgba(255,255,255,.6); background: transparent; }
 .cl:hover { background: #fff; color: var(--text-dark); border-color: #fff; }
 
-.cd { color: var(--text-dark); border-color: var(--mid-grey); background: transparent; }
-.cd:hover { background: var(--black); color: #fff; border-color: var(--black); }
+.cd, .co { color: var(--text-dark); border-color: var(--mid-grey); background: transparent; }
+.cd:hover, .co:hover { background: var(--black); color: #fff; border-color: var(--black); }
 
 .cg { color: #fff; border-color: var(--black); background: var(--black); }
 .cg:hover { background: var(--accent); border-color: var(--accent); }
@@ -769,9 +769,6 @@
 .site-search-failed p {
   flex-basis: 100%;
   margin: 0;
-}
-.site-search-failed .co {
-  background: transparent;
 }
 .site-search-layer {
   position: fixed;

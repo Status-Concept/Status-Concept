@@ -49,3 +49,22 @@ it('describes a product with its own text and restores the general one when leav
   expect(meta.content).toContain('Outdoor furniture, shade and outdoor kitchens')
   meta.remove()
 })
+
+it('says when a product does not exist instead of making a name from the address', async () => {
+  render(<MemoryRouter initialEntries={['/pt/product/abc']}><RouteMetadata /></MemoryRouter>)
+  await waitFor(() => expect(document.title).toBe('Produto não encontrado | STATVS'), { timeout: 10000 })
+  expect(document.querySelector('meta[name=robots]').content).toBe('noindex,follow')
+})
+
+it('shares the address and the picture of the page on screen', async () => {
+  let go
+  const Navigator = () => { go = useNavigate(); return null }
+  render(<MemoryRouter initialEntries={['/pt/product/berlin-armchair']}><RouteMetadata /><Navigator /></MemoryRouter>)
+  const share = name => document.querySelector(`meta[property="og:${name}"]`)?.content
+  await waitFor(() => expect(share('image')).toBe('https://statusconcept.site/social/berlin-armchair.jpg'), { timeout: 10000 })
+  expect(share('url')).toBe('https://statusconcept.site/pt/product/berlin-armchair/')
+  act(() => go('/en/contact'))
+  expect([share('url'), share('image')]).toEqual(['https://statusconcept.site/en/contact/', 'https://statusconcept.site/social/default.jpg'])
+  expect(document.querySelectorAll('meta[property="og:image"]')).toHaveLength(1)
+  expect(document.querySelector('link[hreflang="x-default"]').href).toBe('https://statusconcept.site/en/contact/')
+})
