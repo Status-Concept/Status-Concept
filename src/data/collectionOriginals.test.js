@@ -2,6 +2,7 @@ import { expect, it } from 'vitest'
 import { existsSync } from 'node:fs'
 import { collectionOriginals } from './collectionOriginals'
 import { publicSearchProducts } from './productCatalog'
+import { traySideTable } from './traySideTable'
 
 it('links the supplied studio views to distinct public product pages', () => {
   expect(collectionOriginals).toHaveLength(13)
@@ -23,4 +24,11 @@ it('links the supplied studio views to distinct public product pages', () => {
       }
     }
   }
+})
+
+it('ships every Tray Side Table picture with its small copies', () => {
+  const pictures = Object.values(traySideTable.photosByFrame).flat()
+  expect(pictures).toHaveLength(8)
+  for (const path of pictures) for (const size of ['', '-w400', '-w800'])
+    expect(existsSync('public' + path.replace('.webp', size + '.webp')), path + size).toBe(true)
 })

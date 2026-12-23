@@ -4,7 +4,7 @@ const photos = Array.from({ length: 6 }, (_, index) =>
   '/product-images/collection-originals/side-table-tray-' + (index + 1) + '.webp')
 // Beige (P4) has no photograph in the right tone. scripts/tray-beige-study.py recolours the two white
 // views in the beige of the Lisbon, Florida and Laguna tables: a colour study, not a photograph.
-const beigeStudy = [1, 2].map(n => '/product-images/studio/study-side-table-tray-beige-' + n + '-v2.webp')
+const beigeStudy = ['1-v2', '2-v3'].map(view => '/product-images/studio/study-side-table-tray-beige-' + view + '.webp')
 
 export const traySideTable = {
   id: 'side-table-tray', name: 'Tray Side Table', ptName: 'Mesa de apoio Tray',
