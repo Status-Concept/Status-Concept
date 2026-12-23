@@ -15,7 +15,7 @@ import { SHOWROOMS } from '../data/showrooms'
 import { traySideTable } from '../data/traySideTable'
 import { productSrcSet, fabricSrcSet } from '../utils/imageVariants'
 import { fabricCode } from '../utils/terrace'
-import { fabricStudies, getColourTarget } from '../dev/colour-preview/targets'
+import { fabricStudies, getColourTarget } from '../colour-preview/targets'
 import '../styles/fabric-library.css'
 
 import { labelsFor, pieceName, pieces, finishName, validateSelection, selectionFromProduct, bespokeMessage } from '../utils/bespoke'

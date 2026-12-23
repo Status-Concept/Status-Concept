@@ -5,7 +5,7 @@ from it on 18 December 2026 (Higgsfield, gpt_image_2_6, 2336 x 1744, white studi
 versions line up with their master to within a few pixels, so all three share one outline.
 
 For each colour the fabric is brought to the confirmed upholstery tone in
-src/dev/colour-preview/fabricDisplay.js (the simulations drew Lead Chine about 40 levels too
+src/colour-preview/fabricDisplay.js (the simulations drew Lead Chine about 40 levels too
 dark); the plinth is left as generated. The ivory master becomes base-sicily*.webp, and all four
 views of a module share one alpha (the site's tests require it), so the white backdrop drops out
 and the floor shadow stays as partial alpha. The site takes only the ivory masters from here: the
@@ -29,7 +29,7 @@ STUDIO = os.path.join(ROOT, 'public', 'product-images', 'studio')
 SOURCES = os.environ['SICILY_SOURCES']
 CHECK = os.environ.get('SICILY_CHECK')
 
-# Keep in step with upholsteryRGB in src/dev/colour-preview/fabricDisplay.js.
+# Keep in step with upholsteryRGB in src/colour-preview/fabricDisplay.js.
 TONE = {'lead-chine': (167, 166, 169), 'savanna-whisper': (161, 164, 162), 'lungo-002': (192, 188, 179)}
 # Site file names: the corner and centre keep their -v3 names, the ottoman never had one.
 NAME = {'corner': 'sicily-{}-v3', 'centre': 'sicily-centre-{}-v3', 'ottoman': 'sicily-ottoman-{}'}

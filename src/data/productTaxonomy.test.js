@@ -6,7 +6,7 @@ import { MAX_DEMO_PRODUCTS } from '../config/contentLimits'
 import { validateCatalogProducts } from './catalogValidation'
 import { getProductFacets } from './productTaxonomy'
 import { fixedFrames } from './fixedFrames'
-import { productColourViews } from '../dev/colour-preview/targets'
+import { productColourViews } from '../colour-preview/targets'
 import { searchProducts } from '../utils/productSearch'
 
 const isIn = (product, { category, type }) => {

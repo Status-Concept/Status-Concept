@@ -1,4 +1,4 @@
-import { approvedWhitePhoto } from '../../data/approvedWhitePhotos'
+import { approvedWhitePhoto } from '../data/approvedWhitePhotos'
 
 const studioOriginals = import.meta.glob('./images/*-original-*.webp', { eager: true, query: '?url', import: 'default' })
 const catalogueOriginals = import.meta.glob('/src/assets/images/sicily-*.jpg', { eager: true, query: '?url', import: 'default' })
@@ -20,15 +20,15 @@ export const colourTargets = [
   { key: 'luanda', model: 'luanda', label: 'Lounge set', ptLabel: 'Conjunto lounge', original: '/product-images/corrections/264-luanda-2.webp' },
   { key: 'luanda-lounge', model: 'luanda', label: 'Corner sofa', ptLabel: 'Sofá de canto', original: '/product-images/corrections/270-luanda.webp' },
   { key: 'luanda-armchair', model: 'luanda', label: 'Armchair', ptLabel: 'Poltrona', original: '/product-images/catalogue-photos/luanda-chair-1.webp' },
-  { key: 'antigua-xl', model: 'antigua', label: 'XL corner sofa', ptLabel: 'Sofá de canto XL', original: '/src/dev/colour-preview/images/antigua-xl-original-v5.webp' },
-  { key: 'oxford', model: 'oxford', label: 'Sofa set', ptLabel: 'Conjunto de sofás', original: '/src/dev/colour-preview/images/oxford-original-v3.webp' },
-  { key: 'oxford-modular', model: 'oxford', label: 'Modular sofa', ptLabel: 'Sofá modular', original: '/src/dev/colour-preview/images/oxford-modular-original-v3.webp' },
-  { key: 'oxford-daybed', model: 'oxford', label: 'Daybed', ptLabel: 'Cama de exterior', original: '/src/dev/colour-preview/images/oxford-daybed-original-v3.webp' },
+  { key: 'antigua-xl', model: 'antigua', label: 'XL corner sofa', ptLabel: 'Sofá de canto XL', original: '/src/colour-preview/images/antigua-xl-original-v5.webp' },
+  { key: 'oxford', model: 'oxford', label: 'Sofa set', ptLabel: 'Conjunto de sofás', original: '/src/colour-preview/images/oxford-original-v3.webp' },
+  { key: 'oxford-modular', model: 'oxford', label: 'Modular sofa', ptLabel: 'Sofá modular', original: '/src/colour-preview/images/oxford-modular-original-v3.webp' },
+  { key: 'oxford-daybed', model: 'oxford', label: 'Daybed', ptLabel: 'Cama de exterior', original: '/src/colour-preview/images/oxford-daybed-original-v3.webp' },
   { key: 'bali', model: 'bali', label: 'Armchair & footstool', ptLabel: 'Poltrona e repousa-pés', original: '/product-images/bali-reference-v2/armchair-v2-studio.webp' },
   { key: 'bali-single', model: 'bali', label: 'Single sun lounger', ptLabel: 'Espreguiçadeira simples', original: '/product-images/bali-reference-v2/single-v2-studio.webp' },
   { key: 'bali-double', model: 'bali', label: 'Double sun lounger', ptLabel: 'Espreguiçadeira dupla', original: '/product-images/bali-reference-v2/double-v2-studio.webp' },
-  { key: 'gibraltar', model: 'gibraltar', label: 'Double sun lounger', ptLabel: 'Espreguiçadeira dupla', original: '/src/dev/colour-preview/images/gibraltar-original-v5.webp' },
-  { key: 'crete', model: 'crete', label: 'Daybed', ptLabel: 'Cama de exterior', original: '/src/dev/colour-preview/images/crete-original-v3.webp' },
+  { key: 'gibraltar', model: 'gibraltar', label: 'Double sun lounger', ptLabel: 'Espreguiçadeira dupla', original: '/src/colour-preview/images/gibraltar-original-v5.webp' },
+  { key: 'crete', model: 'crete', label: 'Daybed', ptLabel: 'Cama de exterior', original: '/src/colour-preview/images/crete-original-v3.webp' },
 ].map(target => ({ ...target, original: studioOriginals[`./images/${target.original.split('/').at(-1)}`] || catalogueOriginals[target.original] || target.original }))
 
 // Fixed-colour catalogue records stay unchanged; prepared views are matched explicitly.

@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import ImageDialog from '../../components/ImageDialog'
-import { fabricCode } from '../../utils/terrace'
-import { fabrics } from '../../data/fabrics'
+import ImageDialog from '../components/ImageDialog'
+import { fabricCode } from '../utils/terrace'
+import { fabrics } from '../data/fabrics'
 import ColourSwatches from './ColourSwatches'
 import './colour-preview.css'
 

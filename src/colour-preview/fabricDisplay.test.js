@@ -1,9 +1,9 @@
-import { studioLayers } from '../../data/studioLayers'
+import { studioLayers } from '../data/studioLayers'
 import { it, expect } from 'vitest'
 import sharp from 'sharp'
 import { sampleRGB, upholsteryRGB } from './fabricDisplay'
 import { colourConfigurations } from './variants'
-import { fabrics } from '../../data/fabrics'
+import { fabrics } from '../data/fabrics'
 
 it.each(fabrics)('uses the channel means of the actual $name sample', async fabric => {
   const { channels } = await sharp('public' + fabric.image).stats()

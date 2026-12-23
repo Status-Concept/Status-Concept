@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import sharp from 'sharp'
-import { studioLayers } from '../../data/studioLayers'
+import { studioLayers } from '../data/studioLayers'
 import { fabricStudies, frameStudies } from './targets'
 import { colourConfigurations, getStudyView } from './variants'
 

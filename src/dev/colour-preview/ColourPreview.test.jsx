@@ -2,8 +2,8 @@ import { afterEach, expect, it } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../../App'
-import { colourModels, colourConfigurations } from './variants'
-import { getColourTarget, getLocalColourProduct } from './targets'
+import { colourModels, colourConfigurations } from '../../colour-preview/variants'
+import { getColourTarget, getLocalColourProduct } from '../../colour-preview/targets'
 import { demoProductIds } from '../../data/demoProducts'
 import { publishedCorrectionProducts, publicSearchProducts } from '../../data/productCatalog'
 import { fabrics } from '../../data/fabrics'
@@ -14,7 +14,7 @@ afterEach(cleanup)
 it('uses revised studio originals and a new name for every remade preview', () => {
   for (const key of ['antigua-xl', 'oxford', 'oxford-modular', 'oxford-daybed', 'gibraltar', 'crete']) {
     const revision = ['antigua-xl', 'gibraltar'].includes(key) ? 'v5' : 'v3'
-    expect(colourConfigurations.find(item => item.key === key).original).toBe(`/src/dev/colour-preview/images/${key}-original-${revision}.webp`)
+    expect(colourConfigurations.find(item => item.key === key).original).toBe(`/src/colour-preview/images/${key}-original-${revision}.webp`)
   }
   for (const { key, colours } of colourConfigurations) {
     for (const colour of colours) {

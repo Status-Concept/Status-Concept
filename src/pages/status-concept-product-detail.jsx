@@ -34,15 +34,15 @@ import sicilyCentreImg from "../assets/images/sicily-centre.jpg";
 import sicilyOttomanImg from "../assets/images/sicily-ottoman.jpg";
 import { withDisplayOverride } from '../data/displayOverrides'
 import { savedAs, savedView } from '../data/savedViews'
-import { getColourTarget, getLocalColourProduct, productColourViews } from '../dev/colour-preview/targets';
-import { getFabricView, getStudyView } from '../dev/colour-preview/variants';
+import { getColourTarget, getLocalColourProduct, productColourViews } from '../colour-preview/targets';
+import { getFabricView, getStudyView } from '../colour-preview/variants';
 import { setScene, terraceScene } from '../data/terraceScenes';
 import { ptKitchenNames } from '../data/kitchenNamesPt';
 import { ptTaglines, ptSpecValue, sicilyPartNames } from '../data/productCopyPt';
 import { shortTexts, shownWith } from '../data/productTexts';
 import { finishName } from '../data/finishNames';
 import { filterLabelsPt } from '../data/filterLabelsPt';
-import FabricImage from '../dev/colour-preview/FabricImage';
+import FabricImage from '../colour-preview/FabricImage';
 import { catalogueRedirect } from '../data/catalogueAliases';
 import { cataloguePhotos } from '../data/cataloguePhotos';
 import { originalById } from '../data/collectionOriginals';
@@ -52,7 +52,7 @@ import { useFavorites } from '../FavoritesContext';
 import { earlierSavedId, terraceItem, selectionLine, fabricFor, fabricCode } from '../utils/terrace';
 import { finishLibrary } from '../data/fabrics';
 
-const ProductColourPicker = lazy(() => import('../dev/colour-preview/ProductColourPicker'));
+const ProductColourPicker = lazy(() => import('../colour-preview/ProductColourPicker'));
 
 const displayDimension = (value) => /^(todo:|see source sheet)/i.test(String(value || '').trim())
   ? 'Available on request'

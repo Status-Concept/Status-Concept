@@ -1,9 +1,9 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import App from '../../App'
+import App from '../App'
 import { localColourPages } from './targets'
-import { fixedFrames } from '../../data/fixedFrames'
+import { fixedFrames } from '../data/fixedFrames'
 
 afterEach(() => { cleanup(); vi.unstubAllEnvs() })
 

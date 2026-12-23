@@ -22,7 +22,7 @@ import sicilyModularSetFullImg from '../assets/images/sicily-modular-set-full.we
 import sicilyCornerImg from '../assets/images/sicily-corner.jpg'
 import sicilyCentreImg from '../assets/images/sicily-centre.jpg'
 import sicilyOttomanImg from '../assets/images/sicily-ottoman.jpg'
-import { frameStudies, localColourPages, getLocalColourProduct } from '../dev/colour-preview/targets'
+import { frameStudies, localColourPages, getLocalColourProduct } from '../colour-preview/targets'
 
 const sicilyModularSet = {
   id: 'sicily-modular-set',

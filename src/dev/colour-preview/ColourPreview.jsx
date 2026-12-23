@@ -4,11 +4,11 @@ import { useLocation, useSearchParams } from 'react-router-dom'
 import Layout from '../../components/Layout'
 import LocalizedLink from '../../components/LocalizedLink'
 import { getLangFromPath } from '../../utils/language'
-import { colourModels } from './variants'
-import { localColourPages } from './targets'
-import ColourSwatches from './ColourSwatches'
-import FabricImage from './FabricImage'
-import './colour-preview.css'
+import { colourModels } from '../../colour-preview/variants'
+import { localColourPages } from '../../colour-preview/targets'
+import ColourSwatches from '../../colour-preview/ColourSwatches'
+import FabricImage from '../../colour-preview/FabricImage'
+import '../../colour-preview/colour-preview.css'
 
 function Configurator({ model, pt }) {
   const [selected, setSelected] = useState(null)
