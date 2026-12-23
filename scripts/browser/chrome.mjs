@@ -88,6 +88,11 @@ export async function launchChrome() {
           scrollTo({ top: 0, behavior: 'instant' }) })()`)
         await sleep(200)
       },
+      // `element` is an expression, as in evaluate.
+      async hover(element) {
+        const { x, y, width: w, height: h } = await evaluate(`(${element}).getBoundingClientRect().toJSON()`)
+        await call('Input.dispatchMouseEvent', { type: 'mouseMoved', x: x + w / 2, y: y + h / 2 })
+      },
       async screenshot(file) {
         const { data } = await call('Page.captureScreenshot', { format: 'png' })
         writeFileSync(file, Buffer.from(data, 'base64'))

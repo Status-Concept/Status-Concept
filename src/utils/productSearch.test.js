@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { findProductCollectionMatch, normalizeSearchText, searchProducts } from './productSearch'
+import { collectionCovers } from '../data/collectionCovers'
 import { publicSearchProducts } from '../data/productCatalog'
 
 const products = [
@@ -65,6 +66,11 @@ describe('product search', () => {
       path: '/products?cat=lounge&collection=bermuda',
     })
     expect(findProductCollectionMatch(products, 'bermuda collection')?.key).toBe('bermuda')
+  })
+
+  it('shows the whole collection in the suggestion, as on the results page', () => {
+    for (const key of ['bali', 'berlin', 'luanda', 'antigua', 'oxford', 'sicily'])
+      expect(findProductCollectionMatch(publicSearchProducts, key)?.image, key).toBe(collectionCovers.get(key))
   })
 
   it('returns no results for an empty or unrelated query', () => {

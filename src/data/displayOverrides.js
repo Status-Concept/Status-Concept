@@ -39,7 +39,7 @@ const overrides = new Map([
   // Its third file repeats the first photograph.
   ['antalya-daybed', {
     ...pt('Cama de exterior Antalya'),
-    images: ['/product-images/catalog/antalya-daybed/01.webp', '/product-images/catalog/antalya-daybed/02.webp'],
+    images: ['/product-images/catalog/antalya-daybed/01.webp', '/product-images/catalog/antalya-daybed/02-v2.webp'],
   }],
   ['antigua-xl-lounge', pt('Sofá de canto Antigua')],
   ['athens', pt('Espreguiçadeira Athens')],

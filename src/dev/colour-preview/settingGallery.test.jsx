@@ -99,7 +99,7 @@ it('preserves the selected fabric and frame if the setting fails in Portuguese',
 
 it('ignores a failed hidden variant and keeps the selected module in the lightbox', async () => {
   const photo = await open('sicily-modular-set')
-  press('View image 3')
+  press('View image 4')
   press('Lead Chiné')
   fireEvent.error(document.querySelector('.rd-mobile-gallery-track img'))
   expect(src(photo)).toContain('sicily-ottoman-lead-chine')
@@ -146,7 +146,9 @@ it('matches a dedicated original to each mapped gallery slot', () => {
 it.each(Object.entries(productColourViews))('switches every prepared fabric on each %s view', async (id, keys) => {
   const photo = await open(id)
   const track = document.querySelector('.rd-mobile-gallery-track')
-  for (const [index, key] of keys.entries()) {
+  for (const [view, key] of keys.entries()) {
+    // The Sicily page opens with the whole set, before its modules.
+    const index = id === 'sicily-modular-set' ? view + 1 : view
     if (track.children.length > 1) press(`View image ${index + 1}`)
     else expect(index).toBe(0)
     const model = colourConfigurations.find(item => item.key === key)

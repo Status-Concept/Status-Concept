@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import { useLocation, useNavigationType } from 'react-router-dom'
 
 export default function ScrollToTop() {
-  const { pathname, search, key } = useLocation()
+  const { pathname, search, key, state } = useLocation()
   const navigationType = useNavigationType()
   const positions = useRef(new Map())
   // Layout effects stop listening before the next page is laid out. A shorter page moves
@@ -36,15 +36,17 @@ export default function ScrollToTop() {
       })
       observer.observe(document.body)
       const timeout = setTimeout(() => observer.disconnect(), 2000)
-      previousLocation.current = { pathname, search }
+      previousLocation.current = { pathname, search, key }
       return () => { observer.disconnect(); clearTimeout(timeout) }
     }
-    if (!previous || pathname !== previous.pathname || openedCollection) {
+    // A module of the same set changes only the query, but opens as a new page.
+    const openedPiece = navigationType !== 'POP' && state?.fromTop && key !== previous?.key
+    if (!previous || pathname !== previous.pathname || openedCollection || openedPiece) {
       window.scrollTo(0, 0)
     }
 
-    previousLocation.current = { pathname, search }
-  }, [pathname, search, key, navigationType])
+    previousLocation.current = { pathname, search, key }
+  }, [pathname, search, key, state, navigationType])
 
   return null
 }

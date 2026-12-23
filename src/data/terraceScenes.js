@@ -129,7 +129,7 @@ const ids = [
 ]
 // Redone illustrations take a new name so cached copies are not shown.
 const revised = new Set([
-  'antigua-open-frame', 'bali', 'bali-double-sun-lounger', 'bella-reclining-sofa-set-dining-set', 'berlin-armchair', 'cairo-sofa-set', 'dakkar', 'dijon', 'duna', 'florida-dining',
+  'antigua-open-frame', 'bali', 'bali-double-sun-lounger', 'bella-reclining-sofa-set-dining-set', 'berlin-armchair', 'bora-bora-slim', 'cairo-sofa-set', 'dakkar', 'dijon', 'duna', 'florida-dining',
   'local-product-0b480251a4ef', 'local-product-26644af809e8', 'local-product-2c87b088d9e8', 'local-product-3bc4a92b4f03', 'local-product-d4a5fba0f1ba',
   'manila', 'maui', 'sicily-chaise', 'tahiti-2',
   '4-burner-black-stainless-steel-gas-barbecue',

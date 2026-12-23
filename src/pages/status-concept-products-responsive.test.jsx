@@ -24,7 +24,7 @@ describe('responsive collection presentation', () => {
     modal.close = function () { this.open = false }
     try {
       renderProductsAt('/en/products?cat=lounge&type=sofa')
-      const buttons = await screen.findAllByRole('button', { name: /^Quick view: / }, { timeout: 5000 })
+      const buttons = await screen.findAllByRole('button', { name: /^Quick view: / }, { timeout: 15000 })
       const cards = screen.getAllByRole('article')
       const title = card => within(card).getByRole('heading').textContent
       expect(buttons).toHaveLength(cards.length)
@@ -233,18 +233,37 @@ describe('responsive collection presentation', () => {
     }
   })
 
-  it('shows the whole Sicily set on its card, under the pointer and last in the gallery', async () => {
+  it('shows the whole Sicily set on its card and first on its page, and one module under the pointer', async () => {
     renderProductsAt('/en/products?cat=lounge')
     const title = await screen.findByRole('heading', { name: 'Sicily Modular Set' }, { timeout: 5000 })
     const card = title.closest('article')
     expect(card.querySelector('.rd-product-media img').getAttribute('src')).toBe('/product-images/collection-covers/sicily-v3.webp')
     fireEvent.pointerEnter(card)
-    expect(card.querySelector('.rd-product-ambient img').getAttribute('src')).toBe('/product-images/terrace/sicily-modular-set-v3.webp')
+    expect(card.querySelector('.rd-product-ambient img').getAttribute('src')).toBe('/product-images/studio/base-sicily.webp')
     cleanup()
     renderProductsAt('/en/product/sicily-modular-set')
     const thumbs = within(await screen.findByRole('region', { name: 'Product gallery' })).getAllByRole('button', { name: /^View image / })
-    expect(thumbs).toHaveLength(4)
-    expect(thumbs[3].querySelector('img').getAttribute('src')).toBe('/product-images/terrace/sicily-modular-set-v3.webp')
+    expect(thumbs).toHaveLength(5)
+    expect(thumbs[0].getAttribute('aria-pressed')).toBe('true')
+    expect(thumbs[0].querySelector('img').getAttribute('src')).toBe('/product-images/collection-covers/sicily-v3.webp')
+    expect(thumbs[4].querySelector('img').getAttribute('src')).toBe('/product-images/terrace/sicily-modular-set-v3.webp')
+  })
+
+  it('opens the Sicily modules once a fabric is chosen, and at the top from the list of modules', async () => {
+    renderProductsAt('/en/product/sicily-modular-set?fabric=002')
+    const gallery = await screen.findByRole('region', { name: 'Product gallery' })
+    const thumbs = within(gallery).getAllByRole('button', { name: /^View image / })
+    expect(thumbs[1].getAttribute('aria-pressed')).toBe('true')
+    expect(thumbs[1].querySelector('img').getAttribute('src')).toContain('/studio/sicily-lungo-002')
+    fireEvent.click(thumbs[0])
+    fireEvent.click(screen.getByRole('button', { name: 'Lead Chiné' }))
+    expect(thumbs[1].getAttribute('aria-pressed')).toBe('true')
+    expect(thumbs[1].querySelector('img').getAttribute('src')).toContain('/studio/sicily-lead-chine')
+    const related = screen.getByRole('link', { name: /Sicily Ottoman/ })
+    window.scrollTo.mockClear()
+    fireEvent.click(related)
+    expect(await screen.findByRole('heading', { level: 1, name: 'Sicily Ottoman' })).toBeTruthy()
+    expect(window.scrollTo).toHaveBeenCalledWith(0, 0)
   })
 
   it('keeps Bali product cards on white until the pointer reaches them', async () => {

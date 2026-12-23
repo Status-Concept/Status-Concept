@@ -17,6 +17,7 @@ import { glatzProductDetails } from "../data/glatzProducts";
 import { kitchenCollectionPhotos } from "../data/kitchenHero";
 import { kitchenDetails } from "../data/kitchenDetails";
 import { demoProducts, demoProductIds } from "../data/demoProducts";
+import { listCover } from '../data/listCovers'
 import { approvedExtraPhoto, approvedWhitePhoto, isApprovedWhitePhoto, parasolPhoto } from '../data/approvedWhitePhotos'
 import { dunaProduct, publishedCorrectionProducts, publicSearchProducts, selectedCatalogueProduct } from "../data/productCatalog";
 import { baliProductById, retiredBaliProductIds } from "../data/baliCollection";
@@ -101,12 +102,15 @@ const PRODUCT_DETAIL = () => {
   const requestedFrame = params.get('frame');
   const frameFinish = finishLibrary.base.find(item => item.name === requestedFrame && !item.study)?.name || '';
   const currentLang = getLangFromPath(location.pathname);
+  // The Sicily set opens on all its modules together, as on its card, so its numbered views start one later.
+  // That photograph has no fabric versions: with a fabric the page opens on the first module.
+  const setFirst = id === "sicily-modular-set" && !selectedPart ? 1 : 0;
   // The picture this address opens on: a numbered view, one Sicily module, or the first.
   const viewIndex = Number(requestedView);
   const partIndex = id === "sicily-modular-set"
     ? ({ corner: 0, centre: 1, ottoman: 2 }[selectedPart] ?? 0)
     : 0;
-  const openingImg = requestedView !== null && Number.isInteger(viewIndex) && viewIndex >= 0 && viewIndex < (productColourViews[id]?.length || 0) ? viewIndex : partIndex;
+  const openingImg = requestedView !== null && Number.isInteger(viewIndex) && viewIndex >= 0 && viewIndex < (productColourViews[id]?.length || 0) ? viewIndex + setFirst : requestedFabric ? partIndex + setFirst : partIndex;
   const [activeImg, setActiveImg] = useState(openingImg);
   const [settingFailed, setSettingFailed] = useState(false);
   const [previewError, setPreviewError] = useState(false);
@@ -319,8 +323,9 @@ const PRODUCT_DETAIL = () => {
   const approvedExtra = usesDefaultPhotos ? approvedExtraPhoto(id) : undefined;
   // Start with the camera view used by the fabric renderer. A catalogue
   // cover can show a different number of pieces or another frame finish.
+  const wholeSet = setFirst ? listCover(id) : undefined;
   const galleryOrder = productColourViews[id]
-    ? [...currentGallery, approvedMain, approvedExtra]
+    ? [wholeSet, ...currentGallery, approvedMain, approvedExtra]
     : [approvedMain, ...currentGallery, approvedExtra];
   // A labelled digital terrace illustration closes the standard gallery. It shows the
   // catalogue fabric, so it is left out while another fabric's own photographs are open.
@@ -334,13 +339,15 @@ const PRODUCT_DETAIL = () => {
   const inSetting = onScene || Boolean(product.settingImage && originals[safeActiveImg] === product.settingImage);
   // Catalogue photographs take priority over older colour studies with different geometry.
   const views = originals.map((image, index) => {
-    if (image === sceneImage) return {};
+    if (image === sceneImage || image === wholeSet) return {};
     if (studyView) return image === studyView.model.original ? studyView : {};
     const view = getFabricView(getColourTarget(id, null, studioPosition(index)), requestedFabric);
     return isApprovedWhitePhoto(image) || view.model?.sampleOnly || product.sampleOnly ? { ...view, referenceOnly: true } : view;
   });
   const onStudyPhoto = Boolean(studyView) && originals[safeActiveImg] === studyView.model.original;
-  const { model: previewTarget, colour: previewColour } = studyView || views[inSetting ? 0 : safeActiveImg];
+  // Photographs without a view of their own offer the choices of the first one that has.
+  const onWholeSet = Boolean(wholeSet) && originals[safeActiveImg] === wholeSet;
+  const { model: previewTarget, colour: previewColour } = studyView || views[inSetting || onWholeSet ? setFirst : safeActiveImg];
   const hasColourPreview = Boolean(previewTarget);
   const images = originals.map((image, index) => views[index].referenceOnly ? image : views[index].colour?.image || image);
   // Lightbox, gallery and quote use the same choice, including after a refresh.
@@ -348,13 +355,13 @@ const PRODUCT_DETAIL = () => {
     const next = new URLSearchParams(location.search);
     if (value) next.set(key, value);
     else next.delete(key);
-    if (!studyView && !inSetting && (safeActiveImg || selectedPart || next.has('view'))) next.set('view', String(studioPosition(safeActiveImg)));
-    if (inSetting && key === 'fabric') next.delete('view');
+    if (!studyView && !inSetting && !onWholeSet && (safeActiveImg || selectedPart || next.has('view'))) next.set('view', String(studioPosition(safeActiveImg)));
+    if ((inSetting || onWholeSet) && key === 'fabric') next.delete('view');
     navigate({ search: next.toString(), hash: location.hash }, { replace: true, state: location.state });
   };
   const chooseFabric = colour => {
     if (studyView) setActiveImg(Math.max(0, originals.indexOf(studyView.model.original)));
-    else if (inSetting || !currentGallery.includes(originals[safeActiveImg])) setActiveImg(0);
+    else if (inSetting || !currentGallery.includes(originals[safeActiveImg])) setActiveImg(setFirst);
     updatePreference('fabric', colour ? fabricCode(colour.name) : '');
     setPreviewError(false);
   };
@@ -386,7 +393,7 @@ const PRODUCT_DETAIL = () => {
   const interest = { shade: "Shade Solutions", kitchen: "Outdoor Kitchens" }[product.category] || "Outdoor Furniture";
   const selectedSize = product.sizeOptions?.find((option) => option.sku === requestedSize) || product.sizeOptions?.[0];
   const studioIndex = inSetting ? 0 : studioPosition(safeActiveImg);
-  const configuration = tableSelection ? ['Ceramic top · ' + tableSelection.top.name, 'Tampo cerâmico · ' + tableSelection.top.pt] : finish?.captions || product.captions?.[studioIndex] || (previewTarget?.label ? [previewTarget.label, previewTarget.ptLabel] : null);
+  const configuration = tableSelection ? ['Ceramic top · ' + tableSelection.top.name, 'Tampo cerâmico · ' + tableSelection.top.pt] : finish?.captions || product.captions?.[studioIndex] || (previewTarget?.label && !onWholeSet ? [previewTarget.label, previewTarget.ptLabel] : null);
   const photoFabric = product.photoFabrics?.[studioIndex];
   const selection = terraceItem({
     product, name: displayName, image: (tableSelection?.model.part && tableSelection.image) || piece?.img || finish?.images[0] || images[inSetting ? 0 : safeActiveImg], top: tableSelection?.top.code, configuration, finish: finish?.key, part: selectedPart,
@@ -423,7 +430,7 @@ const PRODUCT_DETAIL = () => {
         { id: "sicily-corner-module", part: "corner", name: sicilyPartNames.corner[0], ptName: sicilyPartNames.corner[1], collectionName: "Sicily", category: "lounge", productType: ["modular"], img: sicilyCornerImg },
         { id: "sicily-centre-module", part: "centre", name: sicilyPartNames.centre[0], ptName: sicilyPartNames.centre[1], collectionName: "Sicily", category: "lounge", productType: ["modular"], img: sicilyCentreImg },
         { id: "sicily-ottoman", part: "ottoman", name: sicilyPartNames.ottoman[0], ptName: sicilyPartNames.ottoman[1], collectionName: "Sicily", category: "lounge", productType: ["pouf"], img: sicilyOttomanImg },
-      ].filter((piece) => piece.part !== (selectedPart || "corner"))
+      ].filter((piece) => piece.part !== selectedPart)
         .map((piece) => ({ ...piece, route: `/product/sicily-modular-set?part=${piece.part}` }));
     }
     const currentFacets = getProductFacets(product);
@@ -767,7 +774,7 @@ const PRODUCT_DETAIL = () => {
         )}
         <div className="rd-horizontal-scroll">
           {visibleRelatedProducts.map((item) => (
-            <LocalizedLink key={item.id} to={item.route || '/product/' + item.id} state={{ product: item }}
+            <LocalizedLink key={item.id} to={item.route || '/product/' + item.id} state={{ product: item, fromTop: true }}
               className={`related-link rd-product-card ${item.category === "kitchen" ? "kitchen-product" : ""}`}
               data-no-translate
             >

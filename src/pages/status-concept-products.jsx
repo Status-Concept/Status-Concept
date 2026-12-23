@@ -20,7 +20,7 @@ import { catalogProducts } from "../data/catalogProducts";
 import { publicSearchProducts as allProducts, routableProducts } from "../data/productCatalog";
 import { discontinuedCatalogueProductIds } from "../data/discontinuedCatalogueProducts";
 import { baliCollectionHero } from "../data/baliCollection";
-import { floridaProductById } from "../data/floridaCollection";
+import { collectionCovers } from "../data/collectionCovers";
 import { noImageProducts } from "../data/productImageStatus";
 import { findProductCollectionMatch, searchProducts } from "../utils/productSearch";
 import { productCollectionLabel } from "../utils/productLabels";
@@ -49,17 +49,6 @@ const COLLECTION_VIDEOS = {
 };
 
 // Reviewed families with distinct published pieces/configurations, not colour/photo counts.
-// Collection covers share one 16:9 white frame, so every collection shows at the same scale.
-const collectionCover = key => `/product-images/collection-covers/${key}.webp`;
-const collectionCovers = new Map([
-  ["bali", collectionCover("bali")],
-  ["florida", floridaProductById.get("florida-dining").img],
-  ["sicily", collectionCover("sicily-v3")],
-  ["luanda", collectionCover("luanda")],
-  ["berlin", collectionCover("berlin-v2")],
-  ["antigua", collectionCover("antigua-v2")],
-  ["oxford", collectionCover("oxford")],
-]);
 const EDITORIAL_COLLECTION_KEYS = new Set(["sicily", "bermuda", "berlin", "bali", "luanda", "antigua", "oxford", "florida", "maya"]);
 const slug = (value) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 const VALID_CATEGORIES = PRODUCT_CATEGORIES.map(category => category.key);
@@ -155,7 +144,9 @@ const cataloguePhoto = productThumbnail;
 // The same product in a setting, shown when the pointer is on its white card.
 // Kitchens keep the white photo: the setting is only shown on the product page.
 // A parasol without an illustration shows the maker's own outdoor photograph.
+// The Sicily set shows all its modules on the card, then one module by itself.
 const ambientPhoto = product => product.category === "kitchen" ? undefined
+  : isSicilySetCard(product) ? "/product-images/studio/base-sicily.webp"
   : terraceScene(product.id) || product.settingImage || (product.id?.startsWith("glatz-") ? product.images?.[0] : undefined);
 
 // The supplier's file writes some collection names in capitals.
@@ -336,8 +327,7 @@ const PRODUCTS_PAGE = () => {
     || !EDITORIAL_COLLECTION_KEYS.has(unfilteredCollectionMatch?.key)
     ? null
     : unfilteredCollectionMatch;
-  // The whole collection, not its first piece.
-  const collectionSearchImage = collectionCovers.get(collectionSearchMatch?.key) || collectionSearchMatch?.image;
+  const collectionSearchImage = collectionSearchMatch?.image;
   const searchCountProducts = expandProductCollection(
     ["bali","berlin"].includes(unfilteredCollectionMatch?.key) ? unfilteredCollectionMatch.products : searchMatches,
     unfilteredCollectionMatch?.key || "",

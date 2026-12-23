@@ -1,3 +1,4 @@
+import { collectionCovers } from '../data/collectionCovers'
 import { productThumbnail } from './productThumbnail'
 
 const synonymGroups = [
@@ -200,7 +201,8 @@ export function findProductCollectionMatch(products, query) {
   return {
     ...match,
     count: splitCount,
-    image: productThumbnail(match.products[0]),
+    // The whole collection, not its first piece.
+    image: collectionCovers.get(slug) || productThumbnail(match.products[0]),
     path: `/products?cat=${encodeURIComponent(match.category || 'lounge')}&collection=${encodeURIComponent(slug)}`,
   }
 }
