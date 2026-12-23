@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { existsSync } from 'node:fs'
 import { baliCollectionHero, baliProducts, retiredBaliProductIds } from './baliCollection'
 import { allProducts, publicSearchProducts } from './productCatalog'
-import { refineProductResults, productHasImage } from '../pages/status-concept-products'
+import { refineProductResults, productHasImage } from '../utils/productList'
 import { findProductCollectionMatch } from '../utils/productSearch'
 
 describe('reference-based Bali collection', () => {

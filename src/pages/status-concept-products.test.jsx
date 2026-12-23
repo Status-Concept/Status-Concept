@@ -1,7 +1,7 @@
 import { publicSearchProducts } from '../data/productCatalog'
 import { getProductFacets } from '../data/productTaxonomy'
 import { describe, expect, it } from "vitest";
-import { expandProductCollection, matchesSubcategory, productBrandLabel, productHasImage, refineProductResults } from "./status-concept-products";
+import { expandProductCollection, matchesSubcategory, productBrandLabel, productHasImage, refineProductResults } from "../utils/productList";
 import { kitchenCollectionPhotos } from "../data/kitchenHero";
 import { kitchenProducts } from "../data/kitchenProducts";
 import { PRODUCT_MENU } from "../data/productMenu";

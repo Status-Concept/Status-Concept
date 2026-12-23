@@ -24,7 +24,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const server = await createServer({ server: { middlewareMode: true }, appType: 'custom' })
   try {
     const { routableProducts } = await server.ssrLoadModule('/src/data/productCatalog.js')
-    const { expandProductCollection, productHasImage } = await server.ssrLoadModule('/src/pages/status-concept-products.jsx')
+    const { expandProductCollection, productHasImage } = await server.ssrLoadModule('/src/utils/productList.js')
     const products = expandProductCollection(expandProductCollection(routableProducts, 'sicily'), 'bermuda').filter(productHasImage)
     const cutouts = new Set(['sicily-corner-module', 'sicily-centre-module', 'sicily-ottoman', 'bermuda-left-chair', 'bermuda-ottoman', 'bermuda-right-chair', 'glatz-sombrano-s-plus', 'glatz-alu-smart', 'glatz-alu-twist', 'glatz-castello-pro', 'glatz-palazzo-noblesse'])
     const target = 'public/product-images/cards-white-v1'

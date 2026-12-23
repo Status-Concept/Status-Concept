@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { refineProductResults } from '../pages/status-concept-products'
+import { refineProductResults } from '../utils/productList'
 import { allProducts, publicSearchProducts, routableProducts } from './productCatalog'
 import { demoProducts, demoProductIds } from './demoProducts'
 import { MAX_DEMO_PRODUCTS } from '../config/contentLimits'

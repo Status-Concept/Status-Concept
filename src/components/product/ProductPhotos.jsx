@@ -1,0 +1,75 @@
+import { useLayoutEffect, useRef } from 'react'
+import FabricImage from '../../colour-preview/FabricImage'
+import { productSrcSet } from '../../utils/imageVariants'
+
+const plainButton = cursor => ({ padding: 0, border: 'none', background: 'none', cursor, display: 'block' })
+
+/**
+ * The photographs of a product: small ones to choose from, the open one, and a strip to swipe on
+ * phones. `photos` has, for each one, its `image`, `original`, `view`, `alt` and `label`.
+ * `piece` says which product, or part of a set, they belong to.
+ */
+export default function ProductPhotos({ photos, active, activeImg, piece, className, mainAlt, mainPhoto, pt, onSelect, onOpen, onError }) {
+  const mobileGallery = useRef(null)
+  const open = photos[active]
+
+  // Before the page is painted, so that the strip on phones never reports its old position.
+  useLayoutEffect(() => {
+    const alignSelectedImage = () => {
+      const track = mobileGallery.current
+      const image = track?.children[activeImg] || track?.firstElementChild
+      if (image) track.scrollLeft = image.offsetLeft - track.firstElementChild.offsetLeft
+    }
+    alignSelectedImage()
+    window.addEventListener('resize', alignSelectedImage)
+    return () => window.removeEventListener('resize', alignSelectedImage)
+  }, [piece, activeImg])
+
+  const readSwipe = event => {
+    const track = event.currentTarget
+    const index = [...track.children].findIndex(image => Math.abs(image.offsetLeft - track.firstElementChild.offsetLeft - track.scrollLeft) < 2)
+    if (index >= 0 && index !== activeImg) onSelect(index)
+  }
+
+  return <section className={`rd-gallery-sticky${className}`} aria-label={pt ? 'Fotografias do produto' : 'Product gallery'}>
+    <div className="rd-thumbs" hidden={photos.length < 2}>
+      {photos.map(({ image, original, view, alt, label }, index) => (
+        <button
+          key={original}
+          type="button"
+          aria-label={(pt ? `Ver imagem ${index + 1}` : `View image ${index + 1}`) + (label ? `, ${label}` : '')}
+          aria-pressed={active === index}
+          onClick={() => onSelect(index)}
+          style={plainButton('pointer')}
+        >
+          <FabricImage view={view}
+            src={image}
+            srcSet={productSrcSet(image)}
+            sizes="72px"
+            alt={alt}
+            className={`rd-thumb ${active === index ? 'active' : ''}`}
+            loading="lazy"
+            decoding="async"
+          />
+          {label && <span className="colour-view-label" data-no-translate>{label}</span>}
+        </button>
+      ))}
+    </div>
+    <div ref={mainPhoto} className="rd-main-photo">
+      <div ref={mobileGallery} className="rd-mobile-gallery-track" role="group" aria-label={pt ? 'Deslize para ver as imagens' : 'Swipe through product images'} onScroll={readSwipe}>
+        {photos.map(({ image, original, view, alt }, index) => (
+          <button key={original} type="button" onClick={() => onOpen(index)} aria-label={pt ? `Ampliar imagem ${index + 1}` : `Open image ${index + 1}`}>
+            <FabricImage view={view} src={image} srcSet={productSrcSet(image)} sizes="88vw" alt={alt} loading={index === 0 ? 'eager' : 'lazy'} fetchPriority={index === 0 ? 'high' : 'auto'} decoding="async" onError={() => onError(index)} />
+          </button>
+        ))}
+      </div>
+      <button className="rd-desktop-main-image" type="button" aria-label={pt ? 'Ampliar fotografia' : 'Open full-size image'} onClick={() => onOpen(activeImg)} style={{ ...plainButton('zoom-in'), width: '100%' }}>
+        <FabricImage view={open.view} src={open.image} srcSet={productSrcSet(open.image)} sizes="(max-width: 1100px) 94vw, 52vw" loading="lazy" fetchPriority="high" alt={mainAlt} onError={() => onError(active)} />
+      </button>
+      <span className="open-photo-mark" aria-hidden="true">
+        {photos.length > 1 && <span>{active + 1} / {photos.length}</span>}
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg>
+      </span>
+    </div>
+  </section>
+}

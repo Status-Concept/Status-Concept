@@ -5,9 +5,7 @@ export const translations = {
   'Modular Outdoor Kitchen': 'Cozinha modular de exterior',
   'Sculptural accents for gardens, terraces and considered outdoor settings.': 'Esculturas para jardins e terraços.',
   'Finishing pieces selected to give an outdoor space its character.': 'Peças de decoração para o seu espaço exterior.',
-  'Modular kitchens, built-in kitchens, BBQs and the accessories that make outdoor cooking work.': 'Cozinhas modulares e de encastrar, churrasqueiras e acessórios para cozinhar ao ar livre.',
   'Built-in kitchen products are being curated. Contact the showroom for current options.': 'Consulte o showroom para conhecer as cozinhas de encastrar disponíveis.',
-  'Poolside loungers and daybeds built for Algarve summers.': 'Espreguiçadeiras e camas de exterior para a piscina.',
   'Swiss shade engineering': 'Soluções de sombra suíças',
   'Configure your Glatz with us': 'Configure o seu Glatz connosco',
   '70 colours. Three fabric qualities.': '70 cores e três gamas de tecidos.',
@@ -177,8 +175,6 @@ export const translations = {
   'Outdoor furniture specialists since 2013. Two Algarve showrooms and European makers, selected for life outside.': 'Especialistas em mobiliário de exterior desde 2013. Dois showrooms no Algarve e fabricantes europeus, selecionados para a vida ao ar livre.',
   'Sun Loungers & Daybeds': 'Espreguiçadeiras e camas de exterior',
   // Category descriptions
-  'Sofas, lounge sets and armchairs made for long Algarve afternoons.': 'Sofás, conjuntos de lounge e poltronas para longas tardes algarvias.',
-  'Outdoor dining sets, tables and chairs for terrace meals from breakfast to late dinner.': 'Conjuntos de jantar, mesas e cadeiras para refeições no terraço, do pequeno-almoço ao jantar.',
   // Kitchen collection descriptions
   'Nero black stainless steel modules with granite tops, high-output BBQs, fridges, sinks, storage and corner units.': 'Módulos em aço inoxidável preto Nero com tampos de granito, churrasqueiras de alta potência, frigoríficos, lava-loiças, arrumação e módulos de canto.',
   'Black-finish reclaimed teak kitchen modules with ceramic tops, premium BBQ cabinets, fridges and modular add-ons.': 'Módulos de cozinha em teca recuperada de acabamento preto, tampos cerâmicos, armários com churrasqueira, frigoríficos e extras modulares.',

@@ -1,0 +1,109 @@
+import AmbientPhoto from '../AmbientPhoto'
+import LocalizedLink from '../LocalizedLink'
+import NoImagePlaceholder from '../NoImagePlaceholder'
+import PhotoViewer from '../PhotoViewer'
+import StudioImage from '../StudioImage'
+import FavoriteButton from '../../FavoriteButton'
+import { ptTaglines } from '../../data/productCopyPt'
+import { cardSelection, earlierCardId } from '../../utils/cardSelection'
+import { productSrcSet } from '../../utils/imageVariants'
+import { ambientPhoto, isIllustrated, isSicilySetCard, isSoldAsSet, productBrandLabel, productHasImage, productRoute, titleOf } from '../../utils/productList'
+import { productThumbnail } from '../../utils/productThumbnail'
+
+const illustrationLabel = pt => (pt ? 'Ilustração IA' : 'AI illustration')
+const setLabel = pt => (pt ? 'Conjunto' : 'Set')
+
+function cardLabel(product, showBrand, pt) {
+  if (isIllustrated(product)) return illustrationLabel(pt)
+  if (isSoldAsSet(product)) return setLabel(pt)
+  if (product.publishedCorrection) return illustrationLabel(pt)
+  return showBrand || product.supplier ? productBrandLabel(product) : ''
+}
+
+const Heart = ({ product, pt, ...props }) => <FavoriteButton product={cardSelection(product, pt)} earlierId={earlierCardId(product)} {...props} />
+
+const Name = ({ product, pt }) => <h2 className="ff"><LocalizedLink className="rd-card-link" data-no-translate to={productRoute(product)} state={{ product }}>{titleOf(product, pt)}</LocalizedLink></h2>
+
+function Card({ product, index, sizes, showBrand, pt, onPreview }) {
+  const hasImage = productHasImage(product)
+  const thumbnail = productThumbnail(product)
+  const ambient = hasImage ? ambientPhoto(product) : undefined
+  const showsAmbient = ambient && ambient !== thumbnail
+  const label = cardLabel(product, showBrand, pt)
+  const first = index < 4
+  return (
+    <article className={`rd-product-card studio-product product-white-card${showsAmbient ? ' has-ambient' : ''}`}>
+      <div className="rd-product-media">
+        <Heart product={product} pt={pt} size={16} style={{ position: 'absolute', top: 12, right: 12 }} />
+        {hasImage
+          ? <StudioImage src={thumbnail} srcSet={productSrcSet(thumbnail)} whiteCanvas={isSicilySetCard(product)} sizes={sizes} alt="" loading={first ? 'eager' : 'lazy'} fetchPriority={first ? 'high' : 'auto'} decoding="async" />
+          : <NoImagePlaceholder />}
+        {showsAmbient && <AmbientPhoto src={ambient} sizes={sizes} />}
+        {hasImage && <button className="quick-look" type="button" aria-haspopup="dialog"
+          aria-label={(pt ? 'Vista rápida: ' : 'Quick view: ') + titleOf(product, pt)}
+          onClick={() => onPreview(product.id)}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+            <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/>
+          </svg>
+        </button>}
+      </div>
+      <div className="rd-product-info">
+        {label && <span className="rd-product-cat fs">{label}</span>}
+        <Name product={product} pt={pt} />
+      </div>
+    </article>
+  )
+}
+
+/** `compact` is a collection of a few pieces; two of them share the row, on phones too. */
+export function ProductGrid({ products, compact, showBrand, pt, onPreview }) {
+  const pair = compact && products.length === 2
+  // Phones show two columns, except for a collection of two pieces.
+  const sizes = `(max-width: 760px) ${pair ? '90vw' : 'calc(50vw - 24px)'}, ` + (compact ? '50vw' : '(max-width: 1100px) 50vw, 33vw')
+  return <div className={`rd-product-grid editorial${pair ? ' collection-pair' : ''}`}>
+    {products.map((product, index) => <Card key={product.id || product.name} product={product} index={index} sizes={sizes} showBrand={showBrand} pt={pt} onPreview={onPreview} />)}
+  </div>
+}
+
+export function ProductRows({ products, pt }) {
+  return <div className="rd-product-list">
+    {products.map(product => (
+      <article key={product.id || product.name} className="rd-product-row studio-product product-white-card">
+        {productHasImage(product)
+          ? <StudioImage src={productThumbnail(product)} srcSet={productSrcSet(productThumbnail(product))} whiteCanvas={isSicilySetCard(product)} sizes="(max-width: 760px) calc(100vw - 48px), 220px" alt="" loading="lazy" decoding="async" />
+          : <NoImagePlaceholder list />}
+        <div>
+          <span className="rd-kicker fs">{isIllustrated(product) ? illustrationLabel(pt) : isSoldAsSet(product) ? setLabel(pt) : productBrandLabel(product)}</span>
+          <Name product={product} pt={pt} />
+          {product.desc && <p className="rd-lede fs">{(pt && ptTaglines[product.id]) || product.copy?.[pt ? 1 : 0] || product.desc}</p>}
+        </div>
+        <Heart product={product} pt={pt} size={16} style={{ position: 'relative' }} />
+      </article>
+    ))}
+  </div>
+}
+
+/** One product of the list opened large, with the arrows going through the others. */
+export function QuickView({ products, openId, showBrand, pt, onOpen }) {
+  const items = openId ? products.filter(productHasImage) : []
+  const index = items.findIndex(item => item.id === openId)
+  const product = items[index]
+  if (!product) return null
+  const title = titleOf(product, pt)
+  return <PhotoViewer products pt={pt} index={index} count={items.length}
+    label={title} onSelect={next => onOpen(items[next].id)} onClose={() => onOpen(null)}
+    caption={<>
+      <div className="viewer-name" aria-live="polite">
+        {(isIllustrated(product) || product.publishedCorrection) && <small>{cardLabel(product, showBrand, pt)}</small>}
+        {title}
+      </div>
+      <div className="viewer-actions">
+        <Heart product={product} pt={pt} size={18} />
+        <LocalizedLink className="viewer-link" to={productRoute(product)} state={{ product }}>
+          {pt ? 'Ver produto' : 'View product'} <span aria-hidden="true">→</span>
+        </LocalizedLink>
+      </div>
+    </>}>
+    <StudioImage key={product.id} src={productThumbnail(product)} whiteCanvas={isSicilySetCard(product)} alt={title} />
+  </PhotoViewer>
+}

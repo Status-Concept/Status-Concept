@@ -1,0 +1,13 @@
+import LocalizedLink from '../LocalizedLink'
+
+/** The whole kitchen a module belongs to. */
+export default function KitchenBanner({ photo, name, range, pt }) {
+  return <section className="rd-kitchen-hero" aria-label={pt ? `Cozinha de exterior ${name} completa` : `${name} complete outdoor kitchen`}>
+    <img {...photo} sizes="100vw" loading="lazy" decoding="async" alt={pt ? `Cozinha modular de exterior ${name}, montada por completo` : `${name} modular outdoor kitchen, fully assembled`} />
+    <div className="rd-kitchen-hero-content">
+      <span className="rd-kicker fs" data-no-translate>{name} · {pt ? 'Cozinha modular de exterior' : 'Modular Outdoor Kitchen'}</span>
+      <h2 className="ff" data-no-translate>{pt ? `A cozinha ${name} completa` : `The complete ${name} kitchen`}</h2>
+      <p className="rd-lede fs"><LocalizedLink to={'/products?cat=kitchen&collection=' + encodeURIComponent(range)}>{pt ? 'Ver módulos' : 'View modules'} →</LocalizedLink></p>
+    </div>
+  </section>
+}
