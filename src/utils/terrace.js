@@ -7,6 +7,7 @@ import { diningPieces } from '../data/diningPieces'
 import { getColourTarget, productColourViews } from '../dev/colour-preview/targets'
 import { getFabricView, getStudyView } from '../dev/colour-preview/variants'
 import { productThumbnail } from './productThumbnail'
+import { isInternalCode } from './productLabels'
 
 export const fabricCode = name => fabrics.find(f => f.name === name)?.code || (name === 'Lungo 002' ? '002' : '')
 export const fabricFor = code => code && fabrics.find(f => fabricCode(f.name) === code)
@@ -103,7 +104,7 @@ export function selectionLine(item, pt, counted = true) {
   return [
     (counted ? (item.quantity || 1) + ' × ' : '') + (item.name || item.id), item.reference,
     item.configuration?.[pt ? 1 : 0], sizeText(item.size, pt),
-    item.sku && (pt ? 'Ref. ' : 'SKU ') + item.sku,
+    item.sku && !isInternalCode(item.sku) && (pt ? 'Ref. ' : 'SKU ') + item.sku,
     fabric && [pt ? 'Tecido' : 'Fabric', fabric, !fabric.endsWith(code) && code].filter(Boolean).join(' '),
     item.frame && (pt ? 'Estrutura a confirmar · ' : 'Frame to confirm · ') + finishName(item.frame, pt)
   ].filter(Boolean).join(' · ')

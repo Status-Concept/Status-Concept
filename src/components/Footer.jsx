@@ -66,7 +66,7 @@ export default function Footer() {
         ))}
       </div>
       <div className="fs" style={{display:"flex",justifyContent:"space-between",alignItems:"center",maxWidth:"var(--max-width)",margin:"0 auto",paddingTop:24,fontSize:12,color:"rgba(255,255,255,.62)",letterSpacing:1,flexWrap:"wrap",gap:12}}>
-        <span>© 2026 STATVS. All rights reserved.</span>
+        <span><span data-no-translate>© {new Date().getFullYear()} STATVS.</span> <span>All rights reserved.</span></span>
         <div style={{display:"flex",gap:24}}>
           <LocalizedLink to="/privacy" style={{color:"inherit",textDecoration:"none"}}>Privacy Policy</LocalizedLink>
           <LocalizedLink to="/cookies" style={{color:"inherit",textDecoration:"none"}}>Cookie Policy</LocalizedLink>

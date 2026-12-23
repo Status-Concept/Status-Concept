@@ -57,9 +57,9 @@ export const ropes = [
   ropeSizes('Sooty', [10, 30]),
   ropeSample('Ivory'),
   ropeSample('Biscuit', { supplier: 'Able' }),
-  // The labels hide the names of these two: "Brown" and "Olive Green" are placeholders.
-  ropeSample('Brown', { material: 'Polyester', mm: 6 }),
-  ropeSample('Olive Green', { material: 'Olefin', mm: 6 }),
+  // The labels hide the names of these two: "Brown" and "Olive Green" only describe the colour, so the page asks for the reference.
+  ropeSample('Brown', { material: 'Polyester', mm: 6, unnamed: true }),
+  ropeSample('Olive Green', { material: 'Olefin', mm: 6, unnamed: true }),
   ropeSample('Orange Sunset', { material: 'Olefin', mm: 6 }),
   ropeSample('Blue Grey'),
   ropeSample('Mid Grey', { material: 'Olefin' }),

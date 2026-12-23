@@ -1,14 +1,14 @@
 import { expect, it } from 'vitest'
 import { publicSearchProducts } from './productCatalog'
-import { kitchenProductDetails } from './kitchenProducts'
-import { glatzProductDetails } from './glatzProducts'
+import { glatzDetails } from './glatzDetails'
 import { ptKitchenNames } from './kitchenNamesPt'
 import { ptTaglines, ptSpecValue, ptSpecValues } from './productCopyPt'
 import { kitchenDetails } from './kitchenDetails'
+import { specText } from '../utils/specText'
 
-const details = { ...kitchenProductDetails, ...glatzProductDetails }
+const details = { ...kitchenDetails, ...glatzDetails }
 const published = publicSearchProducts.filter(product => ['kitchen', 'shade'].includes(product.category))
-const fixed = new Set(['Sku', 'Dimensions', 'Heat Output', 'Cooking Area'])
+const fixed = new Set(['Sku', 'Type', 'Dimensions', 'Heat Output', 'Cooking Area'])
 
 it('has Portuguese copy for every published kitchen and parasol product', () => {
   expect(published.length).toBeGreaterThan(0)
@@ -21,13 +21,17 @@ it('has Portuguese copy for every published kitchen and parasol product', () => 
   expect(Object.keys(ptTaglines).sort()).toEqual([...published.map(product => product.id), 'santorini-lounge', 'snooze-emu'].sort())
 })
 
-it('writes kitchen measurements with the Portuguese letters and the same numbers', () => {
-  expect(ptSpecValue('119cm (H) x 110cm (W) x 73.5cm (D)')).toBe('119 cm (A) × 110 cm (L) × 73,5 cm (P)')
-  expect(ptSpecValue('81cm (L) x 53.3cm (H) x 63cm (D)')).toBe('81 cm (L) × 53,3 cm (A) × 63 cm (P)')
+it('writes every line of a kitchen sheet with the numbers the supplier gives, in both languages', () => {
+  expect(ptSpecValue('119cm (H) x 110cm (W) x 73.5cm (D)')).toBe('110 × 73,5 × 119 cm (L × P × A)')
+  expect(specText('119cm (H) x 110cm (W) x 73.5cm (D)')).toBe('110 × 73.5 × 119 cm (W × D × H)')
+  const numbers = text => new Set(text.replace(/\b([1-9]\d{0,2})[,\u00a0](?=\d{3}(?!\d))/g, '$1').replace(/(\d),(\d)/g, '$1.$2').match(/\d+(\.\d+)?/g))
   for (const [id, product] of Object.entries(kitchenDetails)) {
     for (const value of [...product.specs.map(spec => spec.value), ...product.dims.map(row => row.note)].filter(Boolean)) {
-      expect(ptSpecValue(value), id).not.toMatch(/\((W|H|D)\b|\b(per|when|burner)\b/)
-      if (/\([WLHD]\b/.test(value)) expect(ptSpecValue(value).replace(/(\d),(\d)/g, '$1.$2').match(/\d+(\.\d+)?/g), id).toEqual(value.match(/\d+(\.\d+)?/g))
+      const pt = ptSpecValue(value), en = specText(value)
+      expect(pt, id).not.toMatch(/\((W|H|D)\b|\b(per|when|burner)\b/)
+      expect(en + pt, id).not.toMatch(/ > |KW|SqM|cm2|\dcm/)
+      expect(numbers(pt), id).toEqual(numbers(en))
+      for (const number of numbers(en)) expect([...numbers(value)], id + ' · ' + value).toContain(number)
     }
   }
 })

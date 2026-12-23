@@ -46,7 +46,7 @@ const CATEGORIES = [
 
 const WHY = [
   { n: "1895", l: "Year Glatz was founded in Switzerland" },
-  { n: "19", l: "Models: the world's largest range" },
+  { n: String(glatzProducts.length), l: "Parasol models" },
   { n: "20,000+", l: "Possible combinations" },
   { n: ">98%", l: "UV filtered: SPF 50 equivalent" },
 ];

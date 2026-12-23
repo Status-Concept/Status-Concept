@@ -98,6 +98,7 @@ const ropeMaterials = { Olefin: 'Olefina', Polyester: 'Poliéster' }
 const ropeLabel = (finish, pt) => finish.kind === 'rope' ? [
   pt ? ropeMaterials[finish.material] : finish.material,
   (finish.sizes || (finish.mm ? [finish] : [])).map(size => size.mm + ' mm').join(' / '),
+  finish.unnamed && (pt ? 'Peça ao showroom a referência' : 'Ask the showroom for the reference'),
 ].filter(Boolean).join(' · ') : ''
 const joinSizes = (sizes, and) => sizes.map(size => size.mm + ' mm').join(', ').replace(/, ([^,]+)$/, and + '$1')
 

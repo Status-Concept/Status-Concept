@@ -47,7 +47,7 @@ it('shows the measurements of a kitchen in their own columns', () => {
   ])
   cleanup()
   expect(table('teak-modular-outdoor-kitchen-barbecue-unit-with-6-burner-barbecue')[1].slice(1)).toEqual(['110 cm*', '57.5 cm*', '54 cm*'])
-  expect(document.querySelector('.rd-dim-table + p').textContent).toContain('* 54 cm (H) × 110 cm (W)')
+  expect(document.querySelector('.rd-dim-table + p').textContent).toBe('* 110 × 57.5 × 54 cm (W × D × H). The depth leaves out the hood and the controls, which stick out; with the hood open it is 68 cm')
 })
 
 it.each(['glatz-castello-pro', 'teak-carbon-line-kamado-table'])('shows no empty measurements for %s, which has sizes to choose', id => {
@@ -504,4 +504,19 @@ it('offers only photographed Lisbon combinations and links to the selected finis
   expect(document.querySelector('.bespoke-entry').getAttribute('href')).toContain('finish=permateak-white-white')
   pick('Frame','Old Grey')
   expect(within(screen.getByLabelText('Rope')).queryByText('Brown')).toBeNull()
+})
+
+it.each([
+  ['bali', 'Single sun lounger with a thick grey cushion on a dark frame. The back reclines.'],
+  ['oxford', 'Shown with a parasol. Ask the showroom what is included.'],
+  ['zagreb', 'Shown with a footstool. Ask the showroom what is included.'],
+])('describes what the photograph of %s shows', (id, text) => {
+  renderProduct(id)
+  expect(screen.getByText(text)).toBeTruthy()
+})
+
+it('leaves the size numbers of a parasol and the doubtful fabric count off the page', () => {
+  renderProduct('glatz-palazzo-noblesse')
+  expect(document.querySelectorAll('[data-size]').length).toBeGreaterThan(5)
+  expect(document.body.textContent).not.toMatch(/PALAZZO-NOBLESSE-\d|Fabric quality/)
 })

@@ -44,7 +44,7 @@ it('describes a product with its own text and restores the general one when leav
   const Navigator = () => { go = useNavigate(); return null }
   render(<MemoryRouter initialEntries={['/en/product/teak-carbon-line-kamado-table']}><RouteMetadata /><Navigator /></MemoryRouter>)
   expect(meta.content).toContain('Explore the details')
-  await waitFor(() => expect(meta.content).toContain('Egg sold separately.'), { timeout: 10000 })
+  await waitFor(() => expect(meta.content).toContain('The Egg is sold separately.'), { timeout: 10000 })
   act(() => go('/en/contact'))
   expect(meta.content).toContain('Outdoor furniture, shade and outdoor kitchens')
   meta.remove()

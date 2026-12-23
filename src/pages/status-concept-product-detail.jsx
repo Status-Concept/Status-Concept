@@ -11,10 +11,11 @@ import PhotoViewer from "../components/PhotoViewer";
 import NotFound from "./NotFound";
 import { whatsappUrl } from "../utils/whatsapp";
 import { productSrcSet } from "../utils/imageVariants";
-import { measureText, sizeText } from "../utils/sizeText";
+import { sizeText } from "../utils/sizeText";
+import { specText } from "../utils/specText";
 import { productThumbnail } from "../utils/productThumbnail";
-import { productCollectionLabel } from "../utils/productLabels";
-import { glatzProductDetails } from "../data/glatzProducts";
+import { isInternalCode, productCollectionLabel } from "../utils/productLabels";
+import { glatzDetails } from "../data/glatzDetails";
 import { kitchenCollectionPhotos } from "../data/kitchenHero";
 import { kitchenDetails } from "../data/kitchenDetails";
 import { demoProducts, demoProductIds } from "../data/demoProducts";
@@ -37,7 +38,8 @@ import { getColourTarget, getLocalColourProduct, productColourViews } from '../d
 import { getFabricView, getStudyView } from '../dev/colour-preview/variants';
 import { terraceScene } from '../data/terraceScenes';
 import { ptKitchenNames } from '../data/kitchenNamesPt';
-import { ptTaglines, ptSpecValue, ptSpecValues, sicilyPartNames } from '../data/productCopyPt';
+import { ptTaglines, ptSpecValue, sicilyPartNames } from '../data/productCopyPt';
+import { shortTexts, shownWith } from '../data/productTexts';
 import { finishName } from '../data/finishNames';
 import { filterLabelsPt } from '../data/filterLabelsPt';
 import FabricImage from '../dev/colour-preview/FabricImage';
@@ -183,7 +185,7 @@ const PRODUCT_DETAIL = () => {
 
   const demoKitchenProductDetails = Object.fromEntries(demoKitchenProducts.map((product) => [product.id, kitchenDetails[product.id]]).filter(([, product]) => product)
     .map(([key, product]) => [key, { ...product, ptName: ptKitchenNames[key] }]));
-  const demoGlatzProductDetails = Object.fromEntries(demoGlatzProducts.map((product) => [product.id, glatzProductDetails[product.id]]).filter(([, product]) => product));
+  const demoGlatzProductDetails = Object.fromEntries(demoGlatzProducts.map((product) => [product.id, glatzDetails[product.id]]).filter(([, product]) => product));
 
   const allProducts = {
     ...catalogProductDetails,
@@ -498,7 +500,7 @@ const PRODUCT_DETAIL = () => {
     selected={photographedFrame} photographed studies={product.studyFrames} onChange={name => switchFinish('frame', name)} />;
   // A parasol lists the classes of its fabrics where other products list colours.
   const fabricClasses = product.colors?.length && product.colors.every(({ name }) => /^Class \d$/.test(name)) && product.colors.map(({ name }) => name.slice(6)).reverse();
-  const dimensionText = (value) => { const text = displayDimension(value); return pt ? ptSpecValue(ptSpecValues[text] ? text : sizeText(text, true)) : sizeText(text) }
+  const dimensionText = (value) => (pt ? ptSpecValue : specText)(displayDimension(value))
   const viewName = image => !product.settingImage ? ''
     : image === product.settingImage ? (pt ? 'Ambiente' : 'In setting')
       : image === sceneImage ? (pt ? 'Ilustração IA' : 'AI illustration') : (pt ? 'Estúdio' : 'Studio');
@@ -542,7 +544,7 @@ const PRODUCT_DETAIL = () => {
         <div className="rd-spec-list fs">
           {(product.materials || []).map((material) => (
             <div key={material}>
-              <span data-no-translate>{pt ? ptSpecValue(material) : measureText(material)}</span>
+              <span data-no-translate>{pt ? ptSpecValue(material) : specText(material)}</span>
             </div>
           ))}
         </div>
@@ -554,7 +556,7 @@ const PRODUCT_DETAIL = () => {
         {(product.specs || []).map((spec) => (
           <div key={spec.label}>
             <span>{spec.label}</span>
-            <strong data-no-translate>{pt ? ptSpecValue(spec.value) : measureText(spec.value)}</strong>
+            <strong data-no-translate>{pt ? ptSpecValue(spec.value) : specText(spec.value)}</strong>
           </div>
         ))}
       </div>
@@ -673,6 +675,10 @@ const PRODUCT_DETAIL = () => {
           {product.tagline && !withdrawn && !product.copy && !product.captions && (pt && ptTaglines[product.id]
             ? <p className="rd-lede fs" data-no-translate>{ptTaglines[product.id]}</p>
             : <p className="rd-lede fs">{product.tagline}</p>)}
+          {shortTexts[id] && <p className="rd-lede fs" data-no-translate>{shortTexts[id][pt ? 1 : 0]}</p>}
+          {shownWith[id] && <p className="rd-lede fs shown-with" data-no-translate>{pt
+            ? `Fotografado com ${shownWith[id][1]}. Pergunte ao showroom o que está incluído.`
+            : `Shown with ${shownWith[id][0]}. Ask the showroom what is included.`}</p>}
           {onScene && <p className="rd-lede fs" data-no-translate>{pt
             ? 'Ilustração IA de ambiente, criada a partir da fotografia do produto. Confirme a peça e os acabamentos no showroom.'
             : 'AI illustration of a setting, made from the product photograph. Check the piece and finishes in the showroom.'}</p>}
@@ -717,7 +723,7 @@ const PRODUCT_DETAIL = () => {
                       <span style={{ fontSize: 14, fontWeight: 500, color: "var(--text-dark)", display: "block" }}>{sizeText(opt.label, pt)}</span>
                       {opt.dimensions !== opt.label && <span style={{ fontSize: 12, color: "var(--text-grey)", marginTop: 2, display: "block" }}>{dimensionText(opt.dimensions)}</span>}
                     </div>
-                    <span style={{ fontSize: 12, letterSpacing: 1.5, textTransform: "uppercase", color: "var(--text-grey)", whiteSpace: "nowrap" }}>{pt ? 'Referência' : 'SKU'}: {opt.sku}</span>
+                    {!isInternalCode(opt.sku) && <span style={{ fontSize: 12, letterSpacing: 1.5, textTransform: "uppercase", color: "var(--text-grey)", whiteSpace: "nowrap" }}>{pt ? 'Referência' : 'SKU'}: {opt.sku}</span>}
                   </button>
                 ))}
               </div>

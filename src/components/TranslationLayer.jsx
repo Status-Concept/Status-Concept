@@ -356,7 +356,7 @@ const translations = {
     'Privacy Policy': 'Política de privacidade',
     'Cookie Policy': 'Política de cookies',
     Terms: 'Termos',
-    '© 2026 STATVS. All rights reserved.': '© 2026 STATVS. Todos os direitos reservados.',
+    'All rights reserved.': 'Todos os direitos reservados.',
     // Footer tagline (rewritten)
     'Outdoor furniture specialists since 2013. Two Algarve showrooms, European makers, and After Care that continues long after delivery.': 'Especialistas em mobiliário de exterior desde 2013. Dois showrooms no Algarve, fabricantes europeus e After Care que continua muito depois da entrega.',
     'Outdoor furniture specialists since 2013. Two Algarve showrooms and European makers, selected for life outside.': 'Especialistas em mobiliário de exterior desde 2013. Dois showrooms no Algarve e fabricantes europeus, selecionados para a vida ao ar livre.',
@@ -505,7 +505,6 @@ const translations = {
     'Ready for a proposal': 'Pronto para proposta',
     Saved: 'Guardado',
     // Glatz page
-    "The world's largest parasol range. Wind-tunnel tested Swiss shade engineering, supplied and cared for in the Algarve by STATVS.": 'A maior gama de chapéus de sol do mundo. Engenharia suíça de sombra testada em túnel de vento, fornecida e cuidada no Algarve pela STATVS.',
     'Wind-Tunnel Tested': 'Testado em túnel de vento',
     'UV Protection SPF 50': 'Proteção UV SPF 50',
     'PFAS-Free Fabrics': 'Tecidos sem PFAS',
@@ -549,7 +548,7 @@ const translations = {
     New: 'Novo',
     'Why Glatz': 'Porquê a Glatz?',
     'Year Glatz was founded in Switzerland': 'Ano de fundação da Glatz, na Suíça',
-    "Models: the world's largest range": 'Modelos: a maior gama do mundo',
+    'Parasol models': 'Modelos de chapéus de sol',
     'Possible combinations': 'Combinações possíveis',
     'UV filtered: SPF 50 equivalent': 'UV filtrado: equivalente a SPF 50',
     'Made to measure': 'Por medida',
