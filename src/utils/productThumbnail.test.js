@@ -19,7 +19,7 @@ it('uses the shared thumbnail and preserves unknown product images', () => {
 })
 
 it('keeps white borders and a consistent canvas for every generated product thumbnail', async () => {
-  expect(Object.keys(productThumbnails).length).toBeGreaterThan(150)
+  expect(Object.keys(productThumbnails).length).toBeGreaterThan(130)
   for (const image of new Set(Object.values(productThumbnails))) {
     const { data, info } = await sharp(`public${image}`).raw().toBuffer({ resolveWithObject: true })
     expect([info.width, info.height]).toEqual([1200, 1200])

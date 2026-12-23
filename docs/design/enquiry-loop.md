@@ -3,8 +3,9 @@
 **Status:** design spike + a shipped proof-of-concept (`user_id` on enquiries).
 **Author:** advisor/executor, 2026-07-07.
 **Depends on:** the versioned `enquiries` table (plans/002).
-**Since December 2026:** enquiries go by email (see `workers/enquiry`) and no longer to this
-table. Building this design means saving them there again.
+**Since December 2026:** enquiries go by email (see `workers/enquiry`), and the table is no
+longer in `supabase-schema.sql`. Building this design means creating it there again. The rest
+of this page describes the code of July.
 
 The contact form is the site's core conversion, but today it is write-only:
 `public.enquiries` has no `user_id`, no status, and no read surface. The client

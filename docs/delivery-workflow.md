@@ -1,6 +1,6 @@
 # Delivery photo workflow
 
-The staff pages for this workflow exist in `src/pages/staff/`, switched off by `staffDeliveries: false` in `src/config/sitePhase.js`. Delivery records contain customer and project information, so access depends on the role of the signed-in person.
+The staff pages for this workflow exist in `src/pages/staff/`, but no address in `src/App.jsx` opens them yet. They also need customer accounts (`accounts` in `src/config/sitePhase.js`). Delivery records contain customer and project information, so access depends on the role of the signed-in person.
 
 ## MVP workflow
 
@@ -28,4 +28,4 @@ The staff pages for this workflow exist in `src/pages/staff/`, switched off by `
 - Support offline-friendly draft notes where practical.
 - Never expose private delivery photos through public URLs.
 
-Before setting `staffDeliveries` or `accounts` to `true`, apply the schema to a test project and check the row-level security with one account of each role, signed in through the browser. The service role skips those rules, so a check made with it proves nothing.
+Before setting `accounts` to `true` or giving the staff pages an address, apply the schema to a test project and check the row-level security with one account of each role, signed in through the browser. The service role skips those rules, so a check made with it proves nothing.

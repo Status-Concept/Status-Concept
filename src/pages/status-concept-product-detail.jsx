@@ -214,8 +214,6 @@ const PRODUCT_DETAIL = () => {
         { piece: "Ottoman", w: "75", d: "75", h: "42", sh: "-" },
       ],
       materials: ["Sunbrella fabric", "Interpon powder coated aluminium", "Quick-dry foam cushions", "Weather resistant outdoor construction"],
-      colorLabel: "Fabric colours",
-      colors: [{ name: "Charcoal", hex: "#3a3a3a" }, { name: "Mist", hex: "#dce1e5" }, { name: "Sand", hex: "#c8b99d" }],
     },
   };
 
