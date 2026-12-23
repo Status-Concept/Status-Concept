@@ -66,6 +66,5 @@ which is set up and deployed on its own: see `workers/enquiry/README.md`.
 ## Working in this repo
 
 See `CLAUDE.md` for the conventions agents/contributors must follow (links,
-i18n contract, Supabase accessor, generated data, image variants). Planning and
-research artefacts live in `docs/archive/` and are historical, not
-authoritative; active improvement plans are in `plans/`.
+i18n contract, Supabase accessor, generated data, image variants).
+Improvement plans are in `plans/`.

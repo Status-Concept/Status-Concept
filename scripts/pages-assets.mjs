@@ -19,7 +19,6 @@ export function pagesAssets() {
       const source = path.join(root, 'public')
       const archive = 'status-concept-images'
       for (const entry of await readdir(source)) {
-        if (entry === 'sales') continue
         if (entry !== archive) {
           await cp(path.join(source, entry), path.join(dir, entry), { recursive: true, filter: src => path.basename(src) !== 'catalogue-opaque' && !isWithdrawnSet({ src: path.basename(src) }) })
         }

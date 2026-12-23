@@ -5,7 +5,9 @@ import { fileURLToPath } from 'node:url'
 const root = fileURLToPath(new URL('../', import.meta.url))
 const manifestPath = path.join(root, 'src/data/statusConceptImages.json')
 const publicRoot = path.resolve(root, 'public/status-concept-images')
-const archive = path.resolve('C:/Users/Santi/Documents/Codex/2026-08-15/so/work/status-client-image-quarantine')
+// The folder that receives the pictures, outside the repository.
+if (!process.argv[2]) throw new Error('Usage: node scripts/quarantine-client-images.mjs <folder>')
+const archive = path.resolve(process.argv[2])
 const records = JSON.parse(await readFile(manifestPath, 'utf8'))
 const privateImage = (image) => /04 - WHATSAPP/i.test(`${image.sourceReferencePath} ${image.originalFolder}`)
 const excluded = records.filter(privateImage)

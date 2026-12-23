@@ -42,7 +42,7 @@ Local audit of the existing Status Concept React/Vite website. Existing photogra
 - Product configuration enquiry, product Back and product image-modal checks performed in browser.
 - 532 unique catalogue image paths checked for filesystem existence. This does not certify that every image depicts the correct product or that all offscreen lazy images render.
 - Public image manifest: 774 records, zero remaining WhatsApp-origin records.
-- Recovery archive: `C:/Users/Santi/Documents/Codex/2026-08-15/so/work/status-client-image-quarantine/`, including `excluded-records.json`. Files are recoverable and were not permanently deleted.
+- Recovery archive: a folder on the computer that did the work, including `excluded-records.json`. Files are recoverable and were not permanently deleted.
 
 These are sampled browser checks plus source/build/regression checks, not a certification of every device, supplier specification, external link, WCAG conformance or production delivery service.
 
