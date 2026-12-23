@@ -17,8 +17,8 @@ it('has Portuguese copy for every published kitchen and parasol product', () => 
     expect(ptTaglines[id], id).not.toBe(details[id].tagline)
     for (const spec of details[id].specs.filter(item => !fixed.has(item.label))) expect(ptSpecValues[spec.value], id + ' · ' + spec.value).toBeTruthy()
   }
-  // The Snooze is described by hand in both languages; any other extra entry is a leftover.
-  expect(Object.keys(ptTaglines).sort()).toEqual([...published.map(product => product.id), 'snooze-emu'].sort())
+  // The Snooze and the Santorini are described by hand in both languages; any other extra entry is a leftover.
+  expect(Object.keys(ptTaglines).sort()).toEqual([...published.map(product => product.id), 'santorini-lounge', 'snooze-emu'].sort())
 })
 
 it('writes kitchen measurements with the Portuguese letters and the same numbers', () => {

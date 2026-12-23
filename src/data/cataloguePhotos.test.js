@@ -35,6 +35,7 @@ it('keeps the original galleries behind the approved catalogue covers', () => {
     if (record.finishes) expect(record.finishes.flatMap(f => f.images)).toEqual(record.images)
     photos.push(...product.images)
   }
-  expect(photos).toHaveLength(58)
-  expect(new Set(photos).size).toBe(58)
+  // The close-up of the Reno top belongs to the bar set and to its table.
+  expect(photos).toHaveLength(52)
+  expect(new Set(photos).size).toBe(51)
 })

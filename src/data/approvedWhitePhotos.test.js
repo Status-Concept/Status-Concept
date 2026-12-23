@@ -32,5 +32,5 @@ test('the verified white catalogue assets resolve without changing withdrawn var
     for (const variant of [path, path.replace('.webp','-w400.webp'),path.replace('.webp','-w800.webp')])
       expect(existsSync('public' + variant), variant).toBe(true)
   }
-  expect(assets).toHaveLength(35)
+  expect(assets).toHaveLength(34)
 })

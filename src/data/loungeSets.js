@@ -12,28 +12,26 @@ function lounge(id, name, ptName, views, en, pt, extra = {}) {
   }]
 }
 
-// Bella comes with dark or beige cushions and a dark or beige ceramic top, chosen
-// separately. One combination per set is a photograph: dark with dark for the reclining
-// sofa set, beige with beige for the two-seater and the dining set. The other three are edits of it
-// (Higgsfield, December 2026) with colours matched to the supplier's photos.
+// Bella comes in beige or dark, with the cushions and the ceramic top always in the same colour.
+// One colour per set is a photograph: dark for the reclining sofa set, beige for the two-seater and
+// the dining set. The other one is an edit of it (Higgsfield, December 2026) with colours matched to
+// the supplier's photos.
 // revision: added to the names of previews that were made again, so cached copies are not shown.
-const bellaOptions = (id, photos, base = 'dark', revision = '') => {
-  const other = base === 'dark' ? 'beige' : 'dark'
-  return [[base, base], [base, other], [other, base], [other, other]].map(([cushion, top]) => {
-    const words = { dark: ['Dark', 'Escuro', 'dark', 'escuras', 'escuro'], beige: ['Beige', 'Bege', 'beige', 'bege', 'bege'] }
-    const photographed = cushion === base && top === base
-    const en = words[cushion][0] + ' cushions with a ' + words[top][2] + ' ceramic top' + (photographed ? '' : ' · digital preview')
-    const pt = 'Almofadas ' + words[cushion][3] + ' com tampo cerâmico ' + words[top][4] + (photographed ? '' : ' · pré-visualização digital')
-    return {
-      key: cushion + '-' + top, cushion: words[cushion][0], top: words[top][0], captions: [en, pt],
-      images: photographed ? photos : ['/product-images/studio/' + id + '-' + cushion + '-' + top + revision + '.webp'],
-    }
-  })
+const bellaColours = {
+  beige: ['Beige', 'Beige cushions with a beige ceramic top', 'Almofadas bege com tampo cerâmico bege'],
+  dark: ['Dark', 'Dark cushions with a dark ceramic top', 'Almofadas escuras com tampo cerâmico escuro'],
 }
-export const bella = (...set) => {
-  const finishes = bellaOptions(...set)
-  return { finishes, finishFields: ['cushion', 'top'], fixedFinishes: true, sampleOnly: false }
-}
+const bellaOptions = (id, photos, base = 'dark', revision = '') => [base, base === 'dark' ? 'beige' : 'dark'].map(key => {
+  const [colour, en, pt] = bellaColours[key]
+  const photographed = key === base
+  return {
+    // The key names the cushions and the top, as in links saved while they were separate choices.
+    key: key + '-' + key, colour,
+    captions: photographed ? [en, pt] : [en + ' · digital preview', pt + ' · pré-visualização digital'],
+    images: photographed ? photos : ['/product-images/studio/' + id + '-' + key + '-' + key + revision + '.webp'],
+  }
+})
+export const bella = (...set) => ({ finishes: bellaOptions(...set), finishFields: ['colour'], fixedFinishes: true, sampleOnly: false })
 
 // The dark set's own terrace photograph follows its white cover.
 const reclining = ['bella-reclining-sofa-set', ['/product-images/catalogue-white/L05-v2.webp', '/product-images/catalog/bella-reclining-sofa-set/01.webp'], 'dark', '-v2']
@@ -49,8 +47,8 @@ export const loungeSets = [
     'Um detalhe horizontal marca cada almofada de encosto. Os assentos compridos encontram-se no canto e os pés escuros inclinados ficam à vista sob os braços.'),
   lounge('bella-reclining-sofa-set', 'Bella Reclining Sofa Set', 'Conjunto de sofás reclináveis Bella',
     bellaOptions(...reclining).flatMap(f => f.images),
-    'The three backrests recline independently. Two matching armchairs face the sofa across a low table with a dark top.',
-    'Os três encostos reclinam de forma independente. Duas poltronas a condizer ficam de frente para o sofá, em redor de uma mesa baixa de tampo escuro.',
+    'The three backrests recline independently. Two matching armchairs face the sofa across a low table.',
+    'Os três encostos reclinam de forma independente. Duas poltronas a condizer ficam de frente para o sofá, em redor de uma mesa baixa.',
     bella(...reclining)),
   lounge('bella-reclining-sofa-set-dining-set', 'Bella Two-Seater Set with Adjustable Table', 'Conjunto Bella de dois lugares com mesa regulável',
     bellaOptions(...twoSeater).flatMap(f => f.images),

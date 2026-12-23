@@ -47,7 +47,7 @@ export async function generateCatalogueOpaque(sourcePublic, outputPublic) {
   const target = path.join(outputPublic,'product-images','catalogue-opaque')
   await mkdir(target,{recursive:true})
   const files=(await readdir(source)).filter(f => /\.webp$/.test(f) && !/-w(?:400|800|1600)\.webp$/.test(f))
-  const isSicilyModule = name => /^(?:base-sicily(?:-centre|-ottoman)?|sicily(?:-centre|-ottoman)?-(?:lead-chine|lungo-002|savane-whisper)-v5)\.webp$/.test(name)
+  const isSicilyModule = name => /^(?:base-sicily(?:-centre|-ottoman)?|sicily(?:-centre|-ottoman)?-(?:lead-chine|lungo-002|savane-whisper)-v[56])\.webp$/.test(name)
   const queue=files.map(name=>({name,input:path.join(source,name),floor:isSicilyModule(name)}))
   queue.push(...berlinOriginals.map(name=>({name,input:path.join(sourcePublic,'product-images','collection-originals',name),border:true})))
   let total=0

@@ -57,7 +57,7 @@ const collectionCovers = new Map([
   ["sicily", collectionCover("sicily-v3")],
   ["luanda", collectionCover("luanda")],
   ["berlin", collectionCover("berlin-v2")],
-  ["antigua", collectionCover("antigua")],
+  ["antigua", collectionCover("antigua-v2")],
   ["oxford", collectionCover("oxford")],
 ]);
 const EDITORIAL_COLLECTION_KEYS = new Set(["sicily", "bermuda", "berlin", "bali", "luanda", "antigua", "oxford", "florida", "maya"]);

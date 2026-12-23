@@ -15,6 +15,6 @@ export const upholsteryRGB = {
   'Lead Chine': [167, 166, 169],
   'Nature Grey': [153, 146, 142], // owner's daylight photo, 21-12-2026
   Sooty: [51, 51, 53],
-  'Savane Whisper': [161, 164, 162],
+  'Savane Whisper': [180, 183, 181], // clearly lighter than Lead Chiné, as the two samples are
   'Lungo 002': [192, 188, 179],
 }

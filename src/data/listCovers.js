@@ -12,11 +12,13 @@ const cropped = new Set([
   'local-product-0de81c3d00cb', 'local-product-2c87b088d9e8', 'local-product-3bc4a92b4f03', 'local-product-79d24eb70f26',
   'local-product-curated-celia-dining-armchair-artie-ivory-white-dune', 'local-product-curated-celia-living-armchair-artie-ivory-white-dune',
 ])
+// Corrected crops take a new name so cached copies are not shown.
+const revised = new Set(['antigua-xl-lounge', 'bali-double-sun-lounger', 'maui'])
 
 // The Sicily set's own first photograph is a single module: lists show the whole set, as its collection card does.
 const sicilySet = '/product-images/collection-covers/sicily-v3.webp'
 
-export const listCover = id => cropped.has(id) ? '/product-images/list-covers/' + id + '.webp'
+export const listCover = id => cropped.has(id) ? '/product-images/list-covers/' + id + (revised.has(id) ? '-v2' : '') + '.webp'
   : id === 'sicily-modular-set' ? sicilySet : undefined
 
 // The picture for search engines, which need a public address: some main photographs are bundled assets.

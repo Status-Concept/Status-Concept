@@ -129,8 +129,9 @@ const ids = [
 ]
 // Redone illustrations take a new name so cached copies are not shown.
 const revised = new Set([
-  'antigua-open-frame', 'bali', 'bella-reclining-sofa-set-dining-set', 'berlin-armchair', 'cairo-sofa-set', 'dakkar', 'dijon', 'duna', 'florida-dining',
-  'local-product-2c87b088d9e8', 'local-product-d4a5fba0f1ba', 'manila', 'seville', 'sicily-chaise', 'tahiti-2',
+  'antigua-open-frame', 'bali', 'bali-double-sun-lounger', 'bella-reclining-sofa-set-dining-set', 'berlin-armchair', 'cairo-sofa-set', 'dakkar', 'dijon', 'duna', 'florida-dining',
+  'local-product-0b480251a4ef', 'local-product-26644af809e8', 'local-product-2c87b088d9e8', 'local-product-3bc4a92b4f03', 'local-product-d4a5fba0f1ba',
+  'manila', 'maui', 'sicily-chaise', 'tahiti-2',
   '4-burner-black-stainless-steel-gas-barbecue',
   'black-stainless-steel-double-fridge-cabinet-with-granite-top',
   'teak-carbon-line-4-burner-black-stainless-steel-bbq-cabinet-with-ceramic-top',
@@ -150,6 +151,7 @@ const revised = new Set([
   'teak-modular-outdoor-kitchen-single-fridge-cabinet-with-ceramic-top',
   'teak-modular-outdoor-kitchen-sink-cabinet-with-ceramic-top',
 ])
-const revision = id => id === 'sicily-modular-set' ? '-v3' : revised.has(id) ? '-v2' : ''
+const twice = new Set(['seville', 'sicily-modular-set'])
+const revision = id => twice.has(id) ? '-v3' : revised.has(id) ? '-v2' : ''
 export const terraceScenes = Object.fromEntries(ids.map(id => [id, `/product-images/terrace/${id}${revision(id)}.webp`]))
 export const terraceScene = id => (Object.hasOwn(terraceScenes, id) ? terraceScenes[id] : undefined)

@@ -55,16 +55,19 @@ export const fabricStudies = Object.fromEntries(Object.entries({
   ...Object.fromEntries([
     'antalya-daybed', 'athens', 'bora-bora-slim', 'zagreb', 'dakkar', 'dijon', 'tahiti-2', 'tahiti', 'aruba-s-lounge', 'armona-lounge',
     'dunbar-lounge', 'santorini-lounge', 'tokyo-lounge', 'versailles-lounge', 'orland-dining-set', 'lisbon-dining-table-lisbon-armchair',
-    'zanzibar-dinning', 'crete-sun-lounger', 'seville', 'manila', 'cairo-sofa-set', 'zanzibar-2', 'laguna-dining-set',
+    'zanzibar-dinning', 'manila', 'cairo-sofa-set', 'zanzibar-2', 'laguna-dining-set',
   ].map(id => [id, approvedWhitePhoto(id)])),
   // Made from another photograph of the product.
   duna: '/product-images/catalogue-white/duna.webp',
+  seville: '/product-images/catalogue-white/B07-v2.webp',
   'local-product-26644af809e8': '/product-images/catalogue-photos/lisbon-round-1.webp',
   'local-product-0de81c3d00cb': '/product-images/corrections/30-local-product-0de81c3d00cb.webp',
   'local-product-curated-celia-dining-armchair-artie-ivory-white-dune': '/product-images/catalogue-photos/celia-dining-1.webp',
   'local-product-curated-celia-living-armchair-artie-ivory-white-dune': '/product-images/catalogue-photos/celia-living-1.webp',
   'local-product-c014dbcbcb5b': '/product-images/catalogue-photos/reno-bar-set-1.webp',
   'local-product-d4a5fba0f1ba': '/product-images/catalogue-photos/miami-1.webp',
+  // Two fabrics on one lounger: Lead Chiné changes both the body and the stripe, as on the maker's photograph.
+  'crete-sun-lounger': [approvedWhitePhoto('crete-sun-lounger'), ['Lead Chine', 'Sooty']],
   // Only fabrics without a real photograph: the photographed fabric keeps its own photos.
   'antigua-two-seater': [originalPhoto('antigua-two-seater-1'), ['Nature Grey']],
   'antigua-open-frame': [originalPhoto('antigua-open-frame-1'), ['Lead Chine']],
@@ -78,7 +81,7 @@ export const fabricStudies = Object.fromEntries(Object.entries({
 // Configurations approved for publication; no dimensions or specifications inferred from photographs.
 // `setting` names a repaired copy of the photograph in its setting.
 export const localColourPages = {
-  'antigua-xl-lounge': { key: 'antigua-xl', name: 'Antigua Corner Sofa', category: 'lounge' },
+  'antigua-xl-lounge': { key: 'antigua-xl', name: 'Antigua Corner Sofa', category: 'lounge', setting: '01-v2' },
   'oxford-2': { key: 'oxford', name: 'Oxford Lounge Set', ptName: 'Conjunto Oxford', category: 'lounge', setting: '01-v2' },
   'oxford-modular-sofa': { key: 'oxford-modular', name: 'Oxford Modular Sofa', category: 'lounge', setting: '01-v2' },
   oxford: { key: 'oxford-daybed', name: 'Oxford Daybed', ptName: 'Cama de exterior Oxford', category: 'sunlounger', setting: '01-v2' },

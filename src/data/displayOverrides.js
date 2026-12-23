@@ -4,11 +4,13 @@ const pt = ptName => ({ ptName })
 const describe = text => ({ desc: text, tagline: text })
 const glatz = (model, ...photos) => photos.map(photo => `/product-images/glatz/${model}/${photo}.webp`)
 const snooze = 'A low outdoor chair with a reclined back, an open-weave seat, slim armrests and crossed legs, shown in several colours.'
+// The parts of the set as the previous website listed them. The pictures show its ottoman in place of a coffee table.
+const santorini = 'A modular corner sofa upholstered in Sunbrella fabric, with medium-firm seats and backrests. The set has a left arm, a right arm, a corner and three single seats. The ottoman, shown here as a coffee table, and the scatter cushions are available separately.'
 
 // One entry for each product: a second one with the same id would replace the first.
 const overrides = new Map([
   // Types read from the photographs, for products whose name does not say what they are.
-  ['snooze-emu', { name: 'Snooze Sun Lounger', ...describe(snooze), ...type('sun-lounger'), ...pt('Espreguiçadeira Snooze') }],
+  ['snooze-emu', { name: 'Snooze Deck Chair', ...describe(snooze), ...type('sun-lounger'), ...pt('Cadeira de repouso Snooze') }],
   ['bora-bora-slim', { category: 'dining', categoryLabel: 'Dining', ...type('dining-set'), ...pt('Mesa alta e cadeiras Bora Bora Slim') }],
   ['bella-reclining-dining-set', { ...type('dining-set'), ...pt('Conjunto de refeição reclinável Bella') }],
   ['bern', type('dining-set')],
@@ -21,7 +23,7 @@ const overrides = new Map([
   ['dijon', { ...type('sofa', 'armchair'), images: ['/product-images/catalog/dijon/01-v2.webp'] }],
   ['dunbar-lounge', { ...type('sofa', 'armchair'), ...pt('Conjunto Dunbar') }],
   ['duna', type('sofa', 'armchair')],
-  ['santorini-lounge', { ...type('modular'), ...pt('Sofá modular Santorini') }],
+  ['santorini-lounge', { ...describe(santorini), ...type('modular'), ...pt('Sofá modular Santorini') }],
   ['zagreb', type('armchair')],
   // The supplier's file writes the registered sign as (R).
   ['glatz-castello-pro', { name: 'CASTELLO® Pro' }],
@@ -47,14 +49,18 @@ const overrides = new Map([
   ['berlin-modular-sofa', pt('Sofá modular Berlin')],
   ['corsica', pt('Espreguiçadeira Corsica')],
   ['crete-lounger', pt('Cama de exterior Crete')],
-  ['crete-sun-lounger', pt('Espreguiçadeira Crete')],
+  // The lighter photograph shows Lead Chiné: a light body with a grey stripe. Slots 3 to 5 are colour samples.
+  ['crete-sun-lounger', {
+    ...pt('Espreguiçadeira Crete'),
+    images: ['/product-images/catalogue-white/crete-lead-chine.webp', '/product-images/catalog/crete-sun-lounger/01.webp', '/product-images/catalog/crete-sun-lounger/02.webp'],
+  }],
   ['gibraltar', pt('Espreguiçadeira dupla Gibraltar')],
   ['lisbon-dining-table-lisbon-armchair', pt('Mesa de jantar e cadeiras com braços Lisbon')],
   ['oxford-modular-sofa', pt('Sofá modular Oxford')],
-  // Its first photograph was repaired. Slots 3 to 6 are colour samples.
+  // The page opens on the chair in Lead Chiné, then the set in other colours. Slots 3 to 6 are colour samples.
   ['seville', {
     ...pt('Poltrona lounge e repousa-pés Seville'),
-    images: ['/product-images/catalog/seville/01-v2.webp', '/product-images/catalog/seville/02.webp'],
+    images: ['/product-images/catalogue-white/B07-v2.webp', '/product-images/catalog/seville/01-v2.webp', '/product-images/catalog/seville/02.webp'],
   }],
   ['sicily-modular-set', pt('Conjunto modular Sicily')],
 ])

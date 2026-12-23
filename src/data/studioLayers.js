@@ -4,7 +4,7 @@ import { studioPhotos } from './studioPhotos.generated.js'
 // They are listed by photograph, not by layer: a new run of scripts/studio-catalogue.mjs may number its
 // layers differently and must neither lose nor misplace them. -v2 keeps cached copies from showing.
 const repaired = {
-  '/src/dev/colour-preview/images/antigua-xl-original-v5.webp': 'base-antigua-xl-v2',
+  '/src/dev/colour-preview/images/antigua-xl-original-v5.webp': 'base-antigua-xl-v3',
   '/product-images/bali-reference-v2/armchair-v2-studio.webp': 'base-bali-v2',
   '/product-images/bali-reference-v2/double-v2-studio.webp': 'base-bali-double-v2',
   '/product-images/bali-reference-v2/single-v2-studio.webp': 'base-bali-single-v2',
@@ -34,6 +34,7 @@ const repaired = {
   '/product-images/collection-originals/berlin-three-seater-2.webp': 'photo-berlin-three-seater-2-v2',
   '/product-images/collection-originals/berlin-three-seater-3.webp': 'photo-berlin-three-seater-3-v2',
   '/product-images/lisbon-chair/white-brown-taupe-2.webp': 'photo-lisbon-dining-armchair-2-v2',
+  '/product-images/catalogue-photos/lisbon-round-1.webp': 'photo-local-product-26644af809e8-1-v2',
   '/product-images/catalogue-photos/luanda-corner-1.webp': 'photo-local-product-0b480251a4ef-1-v2',
   '/product-images/catalogue-photos/luanda-corner-2.webp': 'photo-local-product-0b480251a4ef-2-v2',
   '/product-images/catalogue-photos/luanda-corner-3.webp': 'photo-local-product-0b480251a4ef-3-v2',
