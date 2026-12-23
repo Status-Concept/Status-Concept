@@ -277,7 +277,7 @@ export default function FabricLibrary() {
               : (pt ? 'Disponível em todos os modelos Divano.' : 'Available on all Divano models.')}</p>}
             {selected.grade && <p>{pt ? 'Nível do fornecedor' : 'Supplier grade'} {selected.grade}</p>}
             {selected.example && <p>{selected.study
-              ? (pt ? 'Estudo de cor: as fotografias da mesa em antracite, pintadas no bege medido numa fotografia da mesa bege. Confirme a cor com uma amostra física.' : 'Colour study: the charcoal table photographs, repainted in the beige measured from a photograph of the beige table. Check the colour against a physical sample.')
+              ? (pt ? 'Estudo de cor: as fotografias da mesa branca, recoloridas no bege das nossas mesas de jantar. Confirme a cor com uma amostra física.' : 'Colour study: the photographs of the white table, recoloured in the beige of our dining tables. Check the colour against a physical sample.')
               : (pt ? 'Fotografia da peça. Confirme a cor com uma amostra física.' : 'This is a product photograph. Check the colour against a physical sample.')}</p>}
             {selected.tables && <p className="top-tables">{selected.tables.map(t =>
               <LocalizedLink key={t.id} className="tray-example" to={'/product/' + t.id + '?top=' + selected.key}>

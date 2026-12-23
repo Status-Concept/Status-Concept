@@ -2,8 +2,9 @@
 // Codes are the original Status Concept swatch codes. Florida requests require showroom confirmation.
 export const aluminium = [
   ['PW1','Permateak','Permateak'], ['P1','Charcoal','Antracite'], ['P2','White','Branco'],
-  ['P3','Matte Black','Preto mate'], ['P4','Beige','Bege'],
-].map(([code,name,pt]) => ({code,name,pt,image:'/materials/table/'+code+'.webp'}))
+  // Beige is the light warm beige of the tables: its sample is toned to match (scripts/studio-tables.mjs).
+  ['P3','Matte Black','Preto mate'], ['P4','Beige','Bege','P4-v2'],
+].map(([code,name,pt,sample=code]) => ({code,name,pt,image:'/materials/table/'+sample+'.webp'}))
 // Ceramic tops photographed from the showroom samples and confirmed by the user. More will follow.
 export const ceramic = [
   ['snow-mountain','Snow Mountain'],['armani-grey','Armani Grey'],
