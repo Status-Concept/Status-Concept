@@ -24,7 +24,12 @@ it('sends the answer of the check with the enquiry, and asks again after each at
     expect(found).not.toBeNull()
     return found
   })
-  const script = document.head.querySelector('script[src^="https://challenges.cloudflare.com/"]')
+  // The page adds the script after the form is on screen.
+  const script = await waitFor(() => {
+    const found = document.head.querySelector('script[src^="https://challenges.cloudflare.com/"]')
+    expect(found).not.toBeNull()
+    return found
+  })
   await act(async () => script.onload())
   await waitFor(() => expect(widgets).toHaveLength(1))
   expect(widgets[0]).toMatchObject({ sitekey: 'public-key', action: 'enquiry' })
