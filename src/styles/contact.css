@@ -164,7 +164,7 @@
 .contact-prepared pre { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--contact-rule); font: inherit; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .contact-form-panel .rd-field input,
 .contact-form-panel .rd-field select,
-.contact-form-panel .rd-field textarea { min-height: 50px; border-color: var(--contact-rule); }
+.contact-form-panel .rd-field textarea { min-height: 58px; padding-top: 28px; border-color: var(--contact-rule); }
 .contact-form-panel .rd-field label { color: var(--contact-ink); }
 .contact-form-panel .rd-field textarea { min-height: 132px; }
 .contact-form-panel .rd-field [aria-invalid] { border-color: #9c3b2c; }

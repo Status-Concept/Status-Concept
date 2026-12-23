@@ -34,17 +34,21 @@ export function FilmPlayer({ file, label }) {
   </video>
 }
 
+// A film weighs about 5 MB, so a phone and a visitor saving data get the picture and start it themselves.
+const startsAlone = () => !navigator.connection?.saveData && !window.matchMedia?.('(max-width: 760px)')?.matches
+
 // A silent film that repeats behind the collection heading. It never stops by itself, so it has a button.
 export function LoopingFilm({ file, poster, pt }) {
   const ref = useRef(null)
   const [playing, setPlaying] = useState(false)
+  const [auto] = useState(startsAlone)
   const toggle = () => {
     const player = ref.current
     if (player.paused) player.play().catch(() => {}) // Browser policy may refuse.
     else player.pause()
   }
   return <>
-    <video ref={ref} autoPlay loop muted playsInline preload="metadata" poster={poster} aria-hidden="true"
+    <video ref={ref} autoPlay={auto} loop muted playsInline preload={auto ? 'metadata' : 'none'} poster={poster} aria-hidden="true"
       onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}>
       <source src={`/videos/${file}.mp4`} type="video/mp4" />
     </video>

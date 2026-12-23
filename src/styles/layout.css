@@ -208,7 +208,7 @@
 .rd-related-empty { margin: 4px 0 0; color: var(--text-grey); font-size: 14px; }
 .rd-results-search {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 16px;
   margin-bottom: 22px;
@@ -228,7 +228,8 @@
 }
 .rd-results-search input::placeholder { color: #625e56; opacity: 1; }
 .rd-results-search input::-webkit-search-cancel-button { display: none; }
-.rd-results-search > button {
+.rd-results-search > button[type="submit"] {
+  grid-column: 4;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -244,7 +245,7 @@
   cursor: pointer;
   transition: background .2s ease, border-color .2s ease, transform .2s ease;
 }
-.rd-results-search > button:hover { background: var(--accent-hover); border-color: var(--accent-hover); transform: translateY(-1px); }
+.rd-results-search > button[type="submit"]:hover { background: var(--accent-hover); border-color: var(--accent-hover); transform: translateY(-1px); }
 .rd-search-scopes {
   display: flex;
   gap: 1px;
@@ -257,6 +258,8 @@
 .rd-search-scopes button:not(:last-child) { border-right: 1px solid var(--mid-grey); }
 .rd-search-scopes button {
   display: inline-flex;
+  flex: 0 0 auto;
+  white-space: nowrap;
   justify-content: space-between;
   align-items: center;
   gap: 18px;
@@ -1681,9 +1684,9 @@
   .rd-story-grid { grid-template-columns: 1fr; }
   .rd-products-toolbar { align-items: flex-start; flex-direction: column; }
   .rd-page-head.search-head { padding-top: 48px; }
-  .rd-results-search { grid-template-columns: auto minmax(0, 1fr); gap: 10px; }
+  .rd-results-search { grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; }
   .rd-results-search input { font-size: 22px; }
-  .rd-results-search > button { grid-column: 1 / -1; justify-content: center; width: 100%; }
+  .rd-results-search > button[type="submit"] { grid-column: 1 / -1; justify-content: center; width: 100%; }
   .rd-search-scopes { margin-right: -24px; margin-bottom: 34px; }
   .rd-search-scopes button { min-width: 116px; }
   .rd-view-toggle button { min-width: 44px; min-height: 44px; }

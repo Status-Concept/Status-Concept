@@ -184,12 +184,8 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
             </button>
             {langOpen && (
               <div className="header-language-popover" role="group" aria-label={currentLang === 'pt' ? 'Idiomas' : 'Languages'} style={{ position: "absolute", top: "100%", right: 0, marginTop: 8, background: "var(--cream)", border: "1px solid var(--mid-grey)", padding: "8px 0", minWidth: 80, boxShadow: "0 8px 24px rgba(0,0,0,.08)" }}>
-                {["EN", "PT"].map(l => (
-                  <button key={l} type="button" aria-pressed={currentLang === l.toLowerCase()} className="fs" style={{ display: 'block', width: '100%', padding: "8px 16px", border: 0, background: 'transparent', textAlign: 'left', fontSize: "11px", letterSpacing: "2px", cursor: "pointer", color: "var(--text-body)", transition: "color .2s" }}
-                    onClick={() => changeLanguage(l.toLowerCase())}
-                    onMouseEnter={e => e.currentTarget.style.color = "var(--accent)"}
-                    onMouseLeave={e => e.currentTarget.style.color = "var(--text-body)"}
-                  >{l}</button>
+                {[["en", "English"], ["pt", "Português"]].map(([lang, name]) => (
+                  <button key={lang} type="button" lang={lang} aria-pressed={currentLang === lang} className="fs header-language" onClick={() => changeLanguage(lang)}>{name}</button>
                 ))}
               </div>
             )}

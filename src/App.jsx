@@ -9,6 +9,7 @@ import Homepage from './pages/status-concept-homepage'
 import ScrollToTop from './ScrollToTop'
 import RouteMetadata from './components/RouteMetadata'
 import PageErrorBoundary from './components/PageErrorBoundary'
+import PageLoading from './components/PageLoading'
 import { SITE_FEATURES } from './config/sitePhase'
 import { CATEGORY_SLUGS } from './utils/categoryPaths'
 
@@ -81,7 +82,7 @@ function App() {
           <RouteMetadata />
           <TranslationLayer />
           <PageErrorBoundary resetKey={pathname}>
-            <Suspense fallback={<div style={{ minHeight: '100vh', background: 'var(--cream)' }} aria-busy="true" />}>
+            <Suspense fallback={<PageLoading />}>
               <Routes>
                 {routesFor()}
                 {routesFor('/en')}

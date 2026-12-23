@@ -22,7 +22,7 @@
 .fabric-library-sample {position:relative;display:grid;place-items:center;aspect-ratio:1.32;width:100%;background:var(--paper)!important}
 .fabric-library-sample img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .fabric-library-sample svg {width:40%;color:#645b4e}
-.fabric-library-expand {position:absolute;bottom:10px;right:10px;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;background:#fffc;font:22px var(--display)}
+.fabric-library-expand {position:absolute;bottom:10px;right:10px;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;background:#fffc}
 .fabric-library-sample:hover .fabric-library-expand {background:white}
 .fabric-library-caption {padding:15px 0;flex:1;color:var(--text-grey);font-size:13px}
 .fabric-library-caption h2 {margin:0 0 6px;font:400 clamp(19px,1.6vw,27px)/1.15 var(--display);color:var(--ink)}
@@ -57,10 +57,10 @@
   .fabric-library-heading>div:first-child {padding:22px}
   .fabric-library h1 {font-size:36px;margin-block:12px}
   .fabric-library-heading p {font-size:15px}
-  .material-tabs {gap:14px;flex-wrap:wrap}
+  .material-tabs {gap:4px clamp(8px,2.8vw,14px);flex-wrap:wrap}
   .material-tabs sup {display:none}
-  .material-tabs button {font-size:18px}
-  .material-tabs a {font-size:13px}
+  .material-tabs button {font-size:clamp(15px,4.2vw,18px);white-space:nowrap}
+  .material-tabs a {flex-basis:100%;text-align:right;font-size:14px}
   .fabric-library-grid {gap:24px 14px}
   .fabric-library-sample {aspect-ratio:1.1}
   .fabric-library-tools {margin:6px 0 12px}

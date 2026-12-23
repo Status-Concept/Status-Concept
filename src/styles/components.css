@@ -735,6 +735,9 @@
   cursor: pointer;
 }
 
+.header-language { display: block; width: 100%; min-height: 44px; padding: 8px 16px; border: 0; background: transparent; color: var(--text-body); font-size: 14px; text-align: left; cursor: pointer; }
+.header-language:hover { color: var(--accent); }
+.header-language[aria-pressed="true"] { color: var(--text-dark); font-weight: 500; }
 .header-actions :is(.header-search-trigger, .header-language-trigger):hover { color: var(--accent); }
 .header-main :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .header-over-hero :is(.nav-desktop .nl, .header-actions .header-search-trigger, .header-actions .header-language-trigger) { color: var(--white); }
@@ -842,15 +845,18 @@
 .site-search-form input::placeholder { color: #625e56; opacity: 1; }
 .site-search-form input::-webkit-search-cancel-button { display: none; }
 .site-search-clear {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
   border: 0;
-  border-bottom: 1px solid currentColor;
   background: none;
   color: var(--text-grey);
-  font-size: 12px;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
   cursor: pointer;
 }
+.site-search-clear:hover { color: var(--text-dark); }
 .site-search-close {
   display: grid;
   place-items: center;
@@ -1114,8 +1120,6 @@
   .site-search-heading { display: none; }
   .site-search-form { grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 10px; padding-bottom: 13px; }
   .site-search-form input { font-size: 22px; }
-  .site-search-clear { display: none; }
-  .site-search-close { width: 40px; height: 40px; }
   .site-search-content { padding-top: 24px; }
   .site-search-start,
   .site-search-results { grid-template-columns: 1fr; gap: 32px; }

@@ -27,7 +27,7 @@
 .site-nav.header-over-hero .header-main {border-bottom: 1px solid #ffffff47}
 .site-nav .header-main {width: min(100% - 2 * var(--terrace-edge), 1744px); padding: 0}
 .header-main .nav-desktop {font-size: .94rem; gap: clamp(20px,2.1vw,38px)}
-.header-actions .header-language-trigger {font-size: .8rem; letter-spacing: .06em; padding-right: 0}
+.header-actions .header-language-trigger {font-size: .875rem; letter-spacing: .06em; padding-right: 0}
 .header-main .brand-logo--header {width: clamp(132px,11vw,168px)}
 .header-actions .header-search-trigger svg {width: 22px; height: 22px}
 .nav-products {position:relative}
@@ -141,7 +141,6 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
   .header-main {gap:4px;padding-inline:16px}
   .header-main .brand-logo--header {width:clamp(88px,25vw,120px)}
   .header-actions {gap:0}
-  .header-actions .nav-burger {width:35px!important}
   .terrace-feature {grid-template-columns:1fr}
   .terrace-feature>div {padding:32px var(--terrace-edge)}
   .terrace-home .home-section-heading {align-items:start;flex-wrap:wrap;gap:14px}

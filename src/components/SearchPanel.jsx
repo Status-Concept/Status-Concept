@@ -200,7 +200,7 @@ export default function SearchPanel({ open, onClose }) {
               onKeyDown={handleInputKeyDown}
             />
             {query && (
-              <button type="button" className="site-search-clear fs" onClick={() => setQuery('')}>Clear</button>
+              <button type="button" className="site-search-clear fs" onClick={() => { setQuery(''); inputRef.current?.focus() }}>Clear</button>
             )}
             <button type="button" className="site-search-close" aria-label={isPortuguese ? 'Fechar pesquisa' : 'Close search'} onClick={onClose}>
               <span aria-hidden="true">×</span>

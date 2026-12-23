@@ -560,9 +560,10 @@ const PRODUCTS_PAGE = () => {
                       placeholder={currentLang === "pt" ? "Pesquisar produtos, conjuntos ou materiais" : "Search products, collections or materials"}
                       onChange={(event) => setSearchInput(event.target.value)}
                     />
+                    {searchInput && <button type="button" className="site-search-clear fs" onClick={() => { setSearchInput(""); document.getElementById("results-search-input").focus(); }}>Clear</button>}
                     <button type="submit" className="fs">Search <span aria-hidden="true">→</span></button>
                   </form>
-                  <div className="rd-search-scopes" role="group" aria-label={currentLang === "pt" ? "Filtrar resultados por categoria" : "Filter search results by category"}>
+                  {(searchCountProducts.length > 0 || activeCategory) && <div className="rd-search-scopes" role="group" aria-label={currentLang === "pt" ? "Filtrar resultados por categoria" : "Filter search results by category"}>
                     <button type="button" className={!activeCategory ? "active" : ""} aria-pressed={!activeCategory} onClick={() => setSearchScope(null)}>
                       <span>All</span><small data-no-translate>{searchCountProducts.length}</small>
                     </button>
@@ -571,7 +572,7 @@ const PRODUCTS_PAGE = () => {
                         <span>{category.label}</span><small data-no-translate>{category.count}</small>
                       </button>
                     ))}
-                  </div>
+                  </div>}
                 </>
               )}
 

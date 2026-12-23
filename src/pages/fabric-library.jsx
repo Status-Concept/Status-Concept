@@ -199,7 +199,9 @@ export default function FabricLibrary() {
                       </svg>
                       {pt ? 'Ver' : 'View'} {f.name}
                     </span>}
-                  {(f.image || f.example) && <span className="fabric-library-expand" aria-hidden="true">+</span>}
+                  {(f.image || f.example) && <span className="fabric-library-expand" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg>
+                  </span>}
                 </button>
                 <div className="fabric-library-caption">
                   <h2>{finishName(f.name)}</h2><span>{[f.supplier || f.manufacturer, f.code, ropeLabel(f, pt)].filter(Boolean).join(' · ')}</span>
