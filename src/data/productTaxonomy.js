@@ -327,40 +327,6 @@ export function normalizeProduct(product = {}) {
   return { ...product, ...getProductFacets(product) }
 }
 
-export function productMatchesFilters(product, filters = {}) {
-  const facets = getProductFacets(product)
-  const category = CATEGORY_ALIASES[filters.category] || filters.category
-  const type = asValue(filters.type || filters.productType)
-  const material = asValue(filters.material || filters.materialFamily)
-  const collection = asValue(filters.collection)
-  const subcategory = asValue(filters.subcategory)
-  const supplier = asValue(filters.supplier)
-
-  if (category && facets.category !== category) return false
-  if (type && !facets.productType.includes(type)) return false
-  if (material && !facets.materialFamilies.includes(material)) return false
-  if (collection && facets.collection !== collection) return false
-  if (subcategory && facets.subcategory !== subcategory) return false
-  if (supplier && asValue(facets.supplier) !== supplier) return false
-  return true
-}
-
-export function getFacetOptions(products, category, field) {
-  const values = new Map()
-  products
-    .filter((product) => !category || getProductFacets(product).category === category)
-    .forEach((product) => {
-      const facets = getProductFacets(product)
-      const entries = field === 'material' ? facets.materialFamilies : facets.productType
-      entries.forEach((value) => {
-        if (!values.has(value)) values.set(value, formatFacetLabel(value))
-      })
-    })
-  return [...values.entries()]
-    .map(([value, label]) => ({ value, label }))
-    .sort((a, b) => a.label.localeCompare(b.label))
-}
-
 export function formatFacetLabel(value) {
   const labels = {
     'bar-stool': 'Bar Chairs', 'day-bed': 'Daybeds', daybed: 'Daybeds',
@@ -375,8 +341,4 @@ export function formatFacetLabel(value) {
     .split('-')
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(' ')
-}
-
-export function getCategory(key) {
-  return PRODUCT_CATEGORIES.find((category) => category.key === (CATEGORY_ALIASES[key] || key))
 }

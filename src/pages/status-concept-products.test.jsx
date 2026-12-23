@@ -1,7 +1,7 @@
 import { publicSearchProducts } from '../data/productCatalog'
 import { getProductFacets } from '../data/productTaxonomy'
 import { describe, expect, it } from "vitest";
-import { expandProductCollection, filterKitchenProducts, matchesSubcategory, productBrandLabel, productHasImage, refineProductResults } from "./status-concept-products";
+import { expandProductCollection, matchesSubcategory, productBrandLabel, productHasImage, refineProductResults } from "./status-concept-products";
 import { kitchenCollectionPhotos } from "../data/kitchenHero";
 import { kitchenProducts } from "../data/kitchenProducts";
 import { PRODUCT_MENU } from "../data/productMenu";
@@ -160,12 +160,12 @@ describe("product catalogue helpers", () => {
     }
   });
 
-  it("keeps Browse by filtering inside the selected kitchen collection", () => {
-    const carbonBarbecues = filterKitchenProducts(kitchenProducts, "carbon-line-teak", "bbq");
+  it("finds the barbecues of a kitchen range, and not the rest of it", () => {
+    const range = kitchenProducts.filter((product) => product.collection === "carbon-line-teak");
+    const barbecues = range.filter((product) => matchesSubcategory(product, "bbq"));
 
-    expect(carbonBarbecues.length).toBeGreaterThan(0);
-    expect(carbonBarbecues.every((product) => product.collection === "carbon-line-teak")).toBe(true);
-    expect(carbonBarbecues.every((product) => matchesSubcategory(product, "bbq"))).toBe(true);
+    expect(barbecues.length).toBeGreaterThan(0);
+    expect(barbecues.length).toBeLessThan(range.length);
   });
 
   it("leaves the empty built-in kitchens out of the menu", () => {

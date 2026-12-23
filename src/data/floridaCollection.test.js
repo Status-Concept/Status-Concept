@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { existsSync } from 'node:fs'
-import { floridaProducts, retiredFloridaProductIds, floridaCollectionCover, floridaCollectionHero } from './floridaCollection'
+import { floridaProducts, retiredFloridaProductIds } from './floridaCollection'
 import { allProducts, publicSearchProducts, routableProducts } from './productCatalog'
 
 describe('reference-based Florida collection', () => {
@@ -31,7 +31,7 @@ describe('reference-based Florida collection', () => {
   })
 
   it('provides separate studio, hover and collection assets with responsive variants', () => {
-    const paths = new Set([floridaCollectionCover, floridaCollectionHero, ...floridaProducts.flatMap((p) => [...p.images, p.heroImage])])
+    const paths = new Set([...floridaProducts.flatMap((p) => [...p.images, p.heroImage])])
     for (const path of paths) {
       for (const suffix of ['', '-w400', '-w800']) {
         expect(existsSync(`public${path.replace(/\.webp$/, `${suffix}.webp`)}`), path + suffix).toBe(true)

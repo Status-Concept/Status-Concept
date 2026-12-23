@@ -18,9 +18,7 @@ import FavoriteButton from "../FavoriteButton";
 import { photographySrcSet, productSrcSet } from "../utils/imageVariants";
 import { productThumbnail } from "../utils/productThumbnail";
 import { kitchenCollectionMeta } from "../data/kitchenProducts";
-import { catalogProducts } from "../data/catalogProducts";
 import { publicSearchProducts as allProducts } from "../data/productCatalog";
-import { discontinuedCatalogueProductIds } from "../data/discontinuedCatalogueProducts";
 import { baliCollectionHero } from "../data/baliCollection";
 import { collectionCovers } from "../data/collectionCovers";
 import { familySlug } from "../data/collectionNames";
@@ -33,11 +31,8 @@ import { getLangFromPath, withLang } from "../utils/language";
 import { categoryFromPath } from "../utils/categoryPaths";
 import { CATEGORY_TITLES } from "../utils/siteMetadata";
 import { kitchenCollectionPhotos, kitchenHero } from "../data/kitchenHero";
-import furnitureSeriesImg from "../assets/images/enhanced/furniture-series-golf-hero.webp";
-import shadeHeroLifestyleImg from "../assets/images/enhanced/shade-glatz-realistic-hero.webp";
 import decorCategoryImg from "../assets/images/enhanced/category-decor-studio.webp";
 import statuesCategoryImg from "../assets/images/enhanced/category-statues-studio.webp";
-import sicilyModularSetFullImg from "../assets/images/sicily-modular-set-full.webp";
 import sicilyCornerImg from "../assets/images/sicily-corner.jpg";
 import sicilyCentreImg from "../assets/images/sicily-centre.jpg";
 import { filterLabelsPt } from "../data/filterLabelsPt";
@@ -83,11 +78,6 @@ export const matchesSubcategory = (product, key) => {
   if (facets.category === "shade") return facets.productType.includes(SHADE_TYPES[key] || key);
   return facets.materialFamilies.includes(key);
 };
-
-export const filterKitchenProducts = (products, collection, subcategory) => products.filter((product) => (
-  (!collection || product.collection === collection)
-  && (!subcategory || matchesSubcategory(product, subcategory))
-));
 
 // Sets shown in one photograph, whether or not their pieces also have their own cards.
 export const isSoldAsSet = (product) => isDiningSet(product)
@@ -246,16 +236,14 @@ const PRODUCTS_PAGE = () => {
     setSearchInput(queryParam);
   }
 
-  const catalogImg = (category) => catalogProducts.find((product) => !discontinuedCatalogueProductIds.has(product.id) && getProductFacets(product).category === category)?.img || furnitureSeriesImg;
-
   const categories = [
-    { key: "lounge", label: "Lounge", chip: "/photography/berlin-800.webp", chipSrcSet: photographySrcSet("berlin"), banner: sicilyModularSetFullImg, title: "Lounge", copy: "Sofas, lounge sets and armchairs made for long Algarve afternoons." },
-    { key: "dining", label: "Dining", chip: "/photography/florida-orlando-800.webp", chipSrcSet: photographySrcSet("florida-orlando"), banner: catalogImg("dining"), title: "Dining", copy: "Outdoor dining sets, tables and chairs for terrace meals from breakfast to late dinner." },
-    { key: "tables", label: "Coffee & Side Tables", chip: "/photography/bella-800.webp", chipSrcSet: photographySrcSet("bella"), chipPosition: "62% center", banner: catalogImg("tables"), title: "Coffee & Side Tables", copy: "Coffee and side tables for outdoor living." },
-    { key: "sunlounger", label: "Sun Loungers", chip: loungerChipImg, chipPosition: "42% center", banner: catalogImg("sunlounger"), title: "Sun Loungers & Daybeds", copy: "Poolside loungers and daybeds built for Algarve summers." },
-    { key: "shade", label: "Shade Solutions", chip: shadeChipImg, banner: shadeHeroLifestyleImg, bannerPosition: "center 34%", title: "Shade Solutions", copy: "Pergolas, parasols and awnings for gardens, terraces and outdoor rooms." },
+    { key: "lounge", label: "Lounge", chip: "/photography/berlin-800.webp", chipSrcSet: photographySrcSet("berlin"), title: "Lounge", copy: "Sofas, lounge sets and armchairs made for long Algarve afternoons." },
+    { key: "dining", label: "Dining", chip: "/photography/florida-orlando-800.webp", chipSrcSet: photographySrcSet("florida-orlando"), title: "Dining", copy: "Outdoor dining sets, tables and chairs for terrace meals from breakfast to late dinner." },
+    { key: "tables", label: "Coffee & Side Tables", chip: "/photography/bella-800.webp", chipSrcSet: photographySrcSet("bella"), chipPosition: "62% center", title: "Coffee & Side Tables", copy: "Coffee and side tables for outdoor living." },
+    { key: "sunlounger", label: "Sun Loungers", chip: loungerChipImg, chipPosition: "42% center", title: "Sun Loungers & Daybeds", copy: "Poolside loungers and daybeds built for Algarve summers." },
+    { key: "shade", label: "Shade Solutions", chip: shadeChipImg, title: "Shade Solutions", copy: "Pergolas, parasols and awnings for gardens, terraces and outdoor rooms." },
     { key: "kitchen", label: "Outdoor Kitchens", chip: kitchenHero.src, chipSrcSet: kitchenHero.srcSet, banner: kitchenHero.src, title: "Modular Outdoor Kitchen", copy: "Modular kitchens, built-in kitchens, BBQs and the accessories that make outdoor cooking work." },
-    { key: "decor", label: pt ? "Acessórios" : "Accessories", chip: decorCategoryImg, banner: decorCategoryImg, title: pt ? "Acessórios" : "Accessories", copy: pt ? "Confirme a compatibilidade das peças com a nossa equipa." : "Ask our team to check the fit of accessories for your furniture." },
+    { key: "decor", label: pt ? "Acessórios" : "Accessories", chip: decorCategoryImg, title: pt ? "Acessórios" : "Accessories", copy: pt ? "Confirme a compatibilidade das peças com a nossa equipa." : "Ask our team to check the fit of accessories for your furniture." },
     { key: "statues", label: "Statues", chip: statuesCategoryImg, banner: statuesCategoryImg, title: "Statues", copy: "Sculptural accents for gardens, terraces and considered outdoor settings." },
   ];
 
@@ -520,7 +508,7 @@ const PRODUCTS_PAGE = () => {
               {collectionHeroVideo && !prefersReducedMotion ? (
                 <LoopingFilm key={collectionHeroVideo} file={collectionHeroVideo} poster={collectionHeroPoster} pt={pt} />
               ) : (
-                <StudioImage src={collectionHeroPoster} srcSet={productSrcSet(collectionHeroPoster)} sizes="100vw" alt="" decoding="async" fetchPriority="high" style={{ objectFit: !collectionHeroVideo && activeBanner === collectionCovers.get(collectionParam) ? "contain" : undefined, objectPosition: selectedCategory.bannerPosition || "center" }} />
+                <StudioImage src={collectionHeroPoster} srcSet={productSrcSet(collectionHeroPoster)} sizes="100vw" alt="" decoding="async" fetchPriority="high" style={{ objectFit: !collectionHeroVideo && activeBanner === collectionCovers.get(collectionParam) ? "contain" : undefined }} />
               )}
             </section>
           )}

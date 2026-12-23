@@ -190,7 +190,6 @@
 .statvs-content :is(.images-toolbar, .fabric-library-tools) { background: var(--off-white); }
 .statvs-content :is(.images-toolbar, .fabric-library-tools) { padding-inline: clamp(12px, 2vw, 22px); }
 .statvs-content .fabric-library-heading { gap: 20px 40px; }
-.statvs-content .contact-intro h1 { text-wrap: balance; }
 .statvs-content .contact-enquiry { background: var(--editorial-paper); }
 .statvs-content .contact-form-panel { background: var(--white); }
 .statvs-content .rd-partner-track { animation: none; flex-wrap: wrap; justify-content: center; width: auto; }

@@ -95,11 +95,6 @@
 .terrace-home .home-category-image {aspect-ratio:4/5}
 .terrace-home .home-category-name {display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:clamp(1.25rem,1.9vw,2rem)}
 .home-category-name span {font:1.1rem var(--font-body)}
-.terrace-home .home-visit {max-width:1920px; margin:auto; padding:var(--editorial-space) var(--terrace-edge); grid-template-columns: .8fr 1.2fr; align-items:center; background:white}
-.terrace-home .home-visit-image {order:1; min-height:0; aspect-ratio:1.66}
-.terrace-home .home-visit-copy {padding:0 9% 0 0}
-.terrace-home .home-visit h2 {margin:20px 0}
-.terrace-home .home-visit-copy p {font-size:1rem; color:var(--text-body)}
 @media(max-width:760px) {
   .terrace-home.home-authentic-photography .home-hero-copy h1 {font-size:clamp(2.65rem,11.9vw,4.5rem); margin-bottom:24px}
   .terrace-home .home-hero-copy>span {font-size:12px;letter-spacing:.14em}
@@ -112,9 +107,6 @@
   .terrace-cta {padding-inline:14px;gap:12px}
   .terrace-visit {margin-left:14px}
   .terrace-home .home-section-heading {margin-bottom:20px;align-items:start;flex-wrap:wrap;gap:8px}
-  .terrace-home .home-visit {grid-template-columns:1fr;gap:26px}
-  .terrace-home .home-visit-image {order:0}
-  .terrace-home .home-visit-copy {padding:0}
   .terrace-home .home-category-name {font-size:1.15rem;gap:4px}
 }
 
@@ -229,8 +221,6 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
 .statvs-content .statvs-showroom-grid article a {min-height:38px;display:inline-flex;align-items:center}
 .statvs-content .statvs-showroom-grid article a:last-child {margin-left:20px}
 
-
-
 .catalogue-description {margin:18px 0 22px;font-size:16px;line-height:1.6;color:var(--text-body)}
 .catalogue-description p {margin:0 0 10px}
 .photographed-finish {color:var(--text-grey);font-size:14px}
@@ -253,9 +243,6 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
 .collection-films {margin-bottom:44px}
 
 .collection-film>img {width:100%;height:auto}
-
-
-.original-frames button {min-height:44px;padding:8px 16px}
 
 .chair-finishes {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px;margin-top:22px}
 .chair-finishes label {font-size:14px;color:var(--text-grey);min-width:0}
@@ -305,12 +292,10 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
 .dining-types {min-width:0;align-self:stretch}
 .dining-types+.catalogue-controls {margin:0}
 .dining-types+.catalogue-controls .catalogue-bar {border:none}
-.studio-note {border-top:1px solid var(--mid-grey);font-size:.84rem;line-height:1.5;padding:12px 0 20px;color:var(--text-grey)}
 .statvs-content .rd-product-grid.editorial {gap:40px clamp(16px,2vw,32px)}
 .statvs-content .rd-product-card:hover {transform:none}
 .statvs-content .rd-product-card .rd-product-media {background:#fff;border:0;border-radius:0;box-shadow:none;isolation:isolate}
 .statvs-content .rd-product-card.product-white-card .rd-product-media>img {padding:5%;object-fit:contain}
-.statvs-content .rd-product-card .rd-product-view {display:none}
 .statvs-content .rd-product-card .rd-product-info {padding-top:14px}
 .statvs-content .rd-product-info .rd-product-cat {letter-spacing:.1em;font-size:12px;line-height:1.5;font-weight:400;margin-bottom:5px;color:var(--text-grey)}
 .statvs-content .rd-product-info :is(h2, h3) {font-size:clamp(1rem,1.3vw,1.38rem);line-height:1.25;letter-spacing:-.018em;font-weight:400}
@@ -349,8 +334,6 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
 .statvs-content .fabric-library-heading {margin-bottom:28px}
 .statvs-content .fabric-library-heading h1 {font-size:clamp(2rem,4vw,4rem);margin-block:14px}
 .material-tabs button sup {margin-left:6px}
-.statvs-content .sales-intro {margin-bottom:32px}
-.statvs-content .sales-offer h3 {font-family:var(--display);letter-spacing:-.03em}
 .statvs-content .contact-page {background:white}
 .statvs-content .contact-enquiry {background:var(--paper);max-width:1920px;margin:16px auto 0;padding:clamp(32px,4.5vw,80px) var(--terrace-edge)}
 .statvs-content .contact-form-panel {background:white;padding:clamp(22px,3vw,48px)}
@@ -422,7 +405,6 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
   .kitchen-ranges img {grid-column:1;grid-row:1/3;aspect-ratio:1.6}
   .kitchen-ranges span {font-size:1.2rem;align-self:end}
 }
-
 
 /* Panoramic categories, paired showroom photographs */
 .terrace-home.home-minimal .home-category-grid {

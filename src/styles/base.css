@@ -56,27 +56,7 @@ button {
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-@keyframes hu {
-  from { opacity: 0; transform: translateY(30px) skewY(2deg); }
-  to { opacity: 1; transform: translateY(0) skewY(0); }
-}
-
 @keyframes fi {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes mk {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-
-@keyframes scrollHint {
-  0%, 100% { transform: translateX(-50%) translateY(0); opacity: 0.4; }
-  50% { transform: translateX(-50%) translateY(8px); opacity: 0.8; }
-}
-
-@keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
 }

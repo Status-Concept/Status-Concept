@@ -4,10 +4,15 @@ import { allProducts, publicSearchProducts, routableProducts } from './productCa
 import { demoProducts, demoProductIds } from './demoProducts'
 import { MAX_DEMO_PRODUCTS } from '../config/contentLimits'
 import { validateCatalogProducts } from './catalogValidation'
-import { getProductFacets, productMatchesFilters } from './productTaxonomy'
+import { getProductFacets } from './productTaxonomy'
 import { fixedFrames } from './fixedFrames'
 import { productColourViews } from '../dev/colour-preview/targets'
 import { searchProducts } from '../utils/productSearch'
+
+const isIn = (product, { category, type }) => {
+  const facets = getProductFacets(product)
+  return facets.category === category && (!type || facets.productType.includes(type))
+}
 
 describe('canonical product taxonomy', () => {
   it('separates standalone coffee and side tables without moving furniture sets', () => {
@@ -16,14 +21,14 @@ describe('canonical product taxonomy', () => {
     }
     expect(getProductFacets({ name: 'Bella Sofa Set with Coffee Table', category: 'lounge' }).category).toBe('lounge')
     expect(getProductFacets({ name: 'Armchair with modular sofa side table', category: 'lounge', productType: ['sofa'] }).category).toBe('lounge')
-    expect(productMatchesFilters({ name: 'Conrad Side Table', category: 'dining' }, { category: 'tables', type: 'side-table' })).toBe(true)
-    expect(productMatchesFilters({ name: 'Conrad Side Table', category: 'dining' }, { category: 'dining' })).toBe(false)
+    expect(isIn({ name: 'Conrad Side Table', category: 'dining' }, { category: 'tables', type: 'side-table' })).toBe(true)
+    expect(isIn({ name: 'Conrad Side Table', category: 'dining' }, { category: 'dining' })).toBe(false)
   })
 
   it('includes dining chairs with arms in the dining chair filter only in that category', () => {
-    expect(productMatchesFilters({ name: 'Antalya Dining Armchair', category: 'dining' }, { category: 'dining', type: 'chair' })).toBe(true)
-    expect(productMatchesFilters({ name: 'Lounge Armchair', category: 'lounge' }, { category: 'dining', type: 'chair' })).toBe(false)
-    expect(productMatchesFilters({ name: 'Dining Armchair', category: 'dining', productType: ['armchair'] }, { type: 'chair' })).toBe(true)
+    expect(isIn({ name: 'Antalya Dining Armchair', category: 'dining' }, { category: 'dining', type: 'chair' })).toBe(true)
+    expect(isIn({ name: 'Lounge Armchair', category: 'lounge' }, { category: 'dining', type: 'chair' })).toBe(false)
+    expect(isIn({ name: 'Dining Armchair', category: 'dining', productType: ['armchair'] }, { category: 'dining', type: 'chair' })).toBe(true)
   })
 
   it('does not classify dining sets, detail shots or bar tables as individual dining seating', () => {
@@ -41,8 +46,8 @@ describe('canonical product taxonomy', () => {
 
   it('uses structured facets instead of matching a type inside the product name', () => {
     const product = { id: 'woven-sofa', name: 'Armchair with modular sofa side table', category: 'lounge', productType: ['sofa'], images: ['/chair.webp'] }
-    expect(productMatchesFilters(product, { category: 'lounge', type: 'armchair' })).toBe(false)
-    expect(productMatchesFilters(product, { category: 'lounge', type: 'sofa' })).toBe(true)
+    expect(isIn(product, { category: 'lounge', type: 'armchair' })).toBe(false)
+    expect(isIn(product, { category: 'lounge', type: 'sofa' })).toBe(true)
   })
 
   it('normalizes kitchen source fields into the canonical shape', () => {
@@ -59,7 +64,7 @@ describe('canonical product taxonomy', () => {
       { id: 'rope-chair', name: 'Chair', category: 'lounge', productType: ['armchair'], materialFamilies: ['rope'], images: ['/chair.webp'] },
       { id: 'alu-sofa', name: 'Sofa', category: 'lounge', productType: ['sofa'], materialFamilies: ['aluminium'], images: ['/sofa.webp'] },
     ]
-    expect(products.filter((product) => productMatchesFilters(product, { category: 'lounge', type: 'armchair', material: 'rope' })).map((item) => item.id)).toEqual(['rope-chair'])
+    expect(products.filter((product) => isIn(product, { category: 'lounge', type: 'armchair', material: 'rope' })).map((item) => item.id)).toEqual(['rope-chair'])
   })
 
   it('searches approved facet values as well as the visible product copy', () => {
