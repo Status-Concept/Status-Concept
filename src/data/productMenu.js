@@ -1,9 +1,9 @@
 // Curated two-level Products nav: each category shows a short list of furniture
 // types (its "subtitles"), not the full collection dump. Type links filter the
-// catalogue via ?type=<keyword> (matched against product names); the kitchen
-// ranges use ?collection=<key>. Hand-authored — keep the type keywords in sync
-// with the catalogue so every leaf returns products. Accessories and Statues are
-// left out until the catalogue has some: a test fails when it does.
+// catalogue via ?type=<value of the taxonomy>. Hand-authored — keep the types in
+// sync with the catalogue so every leaf returns products. Accessories, Statues
+// and Built-in Kitchens are left out until the catalogue has some: for the
+// first two a test fails when it does.
 export const PRODUCT_MENU = [
   {
     key: 'lounge',
@@ -42,8 +42,8 @@ export const PRODUCT_MENU = [
     label: 'Sun Loungers & Day Beds',
     to: '/products?cat=sunlounger',
     items: [
-      { name: 'Sun Loungers', to: '/products?cat=sunlounger&type=lounger' },
-      { name: 'Day Beds', to: '/products?cat=sunlounger&type=bed' },
+      { name: 'Sun Loungers', to: '/products?cat=sunlounger&type=sun-lounger' },
+      { name: 'Day Beds', to: '/products?cat=sunlounger&type=day-bed' },
     ],
   },
   {
@@ -60,7 +60,6 @@ export const PRODUCT_MENU = [
     to: '/products?cat=kitchen',
     items: [
       { name: 'Modular Kitchens', to: '/products?cat=kitchen' },
-      { name: 'Built-in Kitchens', to: '/products?cat=kitchen&mode=built-in' },
     ],
   },
 ]

@@ -19,7 +19,7 @@ import { kitchenDetails } from "../data/kitchenDetails";
 import { demoProducts, demoProductIds } from "../data/demoProducts";
 import { listCover } from '../data/listCovers'
 import { approvedExtraPhoto, approvedWhitePhoto, isApprovedWhitePhoto, parasolPhoto } from '../data/approvedWhitePhotos'
-import { dunaProduct, publishedCorrectionProducts, publicSearchProducts, selectedCatalogueProduct } from "../data/productCatalog";
+import { dunaProduct, publishedCorrectionProducts, publicSearchProducts, referenceOnlyIds, selectedCatalogueProduct } from "../data/productCatalog";
 import { baliProductById, retiredBaliProductIds } from "../data/baliCollection";
 import { floridaProductById, retiredFloridaProductIds } from "../data/floridaCollection";
 import { berlinProductById, retiredBerlinProductIds } from "../data/berlinCollection";
@@ -43,6 +43,8 @@ import FabricImage from '../dev/colour-preview/FabricImage';
 import { catalogueRedirect } from '../data/catalogueAliases';
 import { cataloguePhotos } from '../data/cataloguePhotos';
 import { originalById } from '../data/collectionOriginals';
+import { discontinuedCatalogueProductIds } from '../data/discontinuedCatalogueProducts';
+import { fixedFrames } from '../data/fixedFrames';
 import { useFavorites } from '../FavoritesContext';
 import { earlierSavedId, terraceItem, selectionLine, fabricFor, fabricCode } from '../utils/terrace';
 import { finishLibrary } from '../data/fabrics';
@@ -100,7 +102,10 @@ const PRODUCT_DETAIL = () => {
   const requestedSize = params.get('size');
   const requestedFabric = fabricFor(params.get('fabric'))?.name;
   const requestedFrame = params.get('frame');
-  const frameFinish = finishLibrary.base.find(item => item.name === requestedFrame && !item.study)?.name || '';
+  const offersFrame = productColourViews[id] && !fixedFrames.has(id);
+  // An old link to a product we no longer offer still opens its page, without the buttons to ask for it.
+  const withdrawn = discontinuedCatalogueProductIds.has(id) || referenceOnlyIds.has(id);
+  const frameFinish = offersFrame ? finishLibrary.base.find(item => item.name === requestedFrame && !item.study)?.name || '' : '';
   const currentLang = getLangFromPath(location.pathname);
   // The Sicily set opens on all its modules together, as on its card, so its numbered views start one later.
   // That photograph has no fabric versions: with a fabric the page opens on the first module.
@@ -156,9 +161,9 @@ const PRODUCT_DETAIL = () => {
       ...product.specs,
       { label: "Category", value: product.categoryLabel },
       { label: "Collection", value: product.collectionName },
-      product.supplier ? { label: "Supplier", value: product.supplier } : null,
+      product.supplier && !withdrawn ? { label: "Supplier", value: product.supplier } : null,
       rawProduct.sku ? { label: "SKU", value: rawProduct.sku } : null,
-      { label: "Availability", value: "Through the showroom team" },
+      withdrawn ? null : { label: "Availability", value: "Through the showroom team" },
     ].filter(Boolean);
     return [product.id, {
       ...product,
@@ -398,7 +403,7 @@ const PRODUCT_DETAIL = () => {
   const selection = terraceItem({
     product, name: displayName, image: (tableSelection?.model.part && tableSelection.image) || piece?.img || finish?.images[0] || images[inSetting ? 0 : safeActiveImg], top: tableSelection?.top.code, configuration, finish: finish?.key, part: selectedPart,
     view: productColourViews[id] ? savedView(id, studioIndex) : 0,
-    colour: previewColour || views[0].colour || (selectedFabric ? { name: selectedFabric } : undefined), frame: tableSelection?.frame.name || photographedFrame || (productColourViews[id] && frameFinish), size: tableSelection?.size || selectedSize,
+    colour: previewColour || views[0].colour || (selectedFabric ? { name: selectedFabric } : undefined), frame: tableSelection?.frame.name || photographedFrame || (offersFrame && frameFinish), size: tableSelection?.size || selectedSize,
     // The showroom and the supplier know the kitchens by their English name.
     reference: pt && ptKitchenNames[id] ? product.name : undefined
   });
@@ -423,7 +428,7 @@ const PRODUCT_DETAIL = () => {
   const effectiveActiveTab = availableTabs.some((tab) => tab.key === activeTab)
     ? activeTab
     : availableTabs[0]?.key || "specs";
-  const isSameCollection = product.category === "kitchen" || product.category === "shade" || product.id === "sicily-modular-set";
+  const isSameCollection = product.category === "kitchen" || product.id === "sicily-modular-set";
   const relatedProducts = (() => {
     if (product.id === "sicily-modular-set") {
       return [
@@ -435,27 +440,30 @@ const PRODUCT_DETAIL = () => {
     }
     const currentFacets = getProductFacets(product);
     const isDiningTable = isStandaloneDiningTable(product, currentFacets);
+    // A kitchen is put together from different modules of one range.
+    const isKitchen = currentFacets.category === "kitchen";
+    const sameFamily = facets => Boolean(currentFacets.collection) && facets.collection === currentFacets.collection;
+    const sameType = facets => facets.productType.some((type) => currentFacets.productType.includes(type));
     return [...new Map(publicSearchProducts
       .filter((item) => item.id !== product.id && !/\bdetail\b/i.test(item.name)
-        && getProductFacets(item).category === currentFacets.category)
+        && (getProductFacets(item).category === currentFacets.category || sameFamily(getProductFacets(item))))
       .map((item) => [item.id, item])).values()]
       .map((item) => ({ item, facets: getProductFacets(item) }))
       .filter(({ item, facets }) => !isDiningTable || (
         isStandaloneDiningTable(item, facets)
-        || (currentFacets.collection && facets.collection === currentFacets.collection
-          && facets.productType.some((type) => ["chair", "armchair", "dining-set"].includes(type)))
+        || sameFamily(facets)
       ))
       .sort((a, b) => {
-        const score = ({ facets }) => (currentFacets.collection && facets.collection === currentFacets.collection ? 5 : 0)
-          + (facets.productType.some((type) => currentFacets.productType.includes(type)) ? 6 : 0)
-          + (isDiningTable && facets.collection === currentFacets.collection && facets.productType.some((type) => ["chair", "armchair"].includes(type)) ? 2 : 0)
+        const score = ({ facets }) => (sameFamily(facets) ? 20 : 0)
+          + (sameType(facets) !== isKitchen ? 6 : 0)
+          + (isDiningTable && sameFamily(facets) && facets.productType.some((type) => ["chair", "armchair"].includes(type)) ? 8 : 0)
           + facets.materialFamilies.filter((material) => currentFacets.materialFamilies.includes(material)).length;
         return score(b) - score(a);
       })
       .map(({ item }) => item);
   })();
   const currentFacets = getProductFacets(product);
-  const isCornerProduct = /\bcorner\b|\bsectional\b|\bl[- ]shaped\b/i.test([
+  const isCornerProduct = currentFacets.category === "lounge" && /\bcorner\b|\bsectional\b|\bl[- ]shaped\b/i.test([
     product.name, product.tagline, product.desc, ...(product.specs || []).map((spec) => `${spec.label} ${spec.value}`),
   ].join(" "));
   const relatedFilterOptions = [
@@ -644,7 +652,7 @@ const PRODUCT_DETAIL = () => {
             </span>}
           </div>}
           {product.captions && <p className="configuration-caption" data-no-translate>{configuration[pt ? 1 : 0]}</p>}
-          {product.tagline && !product.copy && !product.captions && (pt && ptTaglines[product.id]
+          {product.tagline && !withdrawn && !product.copy && !product.captions && (pt && ptTaglines[product.id]
             ? <p className="rd-lede fs" data-no-translate>{ptTaglines[product.id]}</p>
             : <p className="rd-lede fs">{product.tagline}</p>)}
           {onScene && <p className="rd-lede fs" role="status" data-no-translate>{pt
@@ -665,7 +673,7 @@ const PRODUCT_DETAIL = () => {
             ))}
           </div>}
           {productColourViews[id] && !hasColourPreview && <p className="colour-studio-note">{currentLang === 'pt' ? 'Esta vista ainda não tem pré-visualização de cor. Selecione uma vista preparada na galeria.' : 'Colour preview is not prepared for this view yet. Select a prepared gallery view.'}</p>}
-          {productColourViews[id] && <FrameOptions pt={pt} names={finishLibrary.base.filter(item => !item.study).map(item => item.name)}
+          {offersFrame && <FrameOptions pt={pt} names={finishLibrary.base.filter(item => !item.study).map(item => item.name)}
             selected={frameFinish} onChange={name => updatePreference('frame', name)} />}
           {!product.copy && photographedFrames}
           {settingFailed && <p role="status" data-no-translate>{pt ? 'A fotografia de ambiente está indisponível.' : 'The setting photo is unavailable.'}</p>}
@@ -696,9 +704,14 @@ const PRODUCT_DETAIL = () => {
             </div>
           )}
 
-          {!piece && !product.fixedFinishes && ['lounge', 'sunlounger', 'tables', 'dining'].includes(product.category) && <LocalizedLink data-no-translate className="bespoke-entry" to={'/fabric-library?piece=' + encodeURIComponent(id) + (selection.fabric ? '&sample=' + encodeURIComponent(selection.fabric) : '') + (table ? '&top=' + table.top.code + (table.size ? '&size=' + encodeURIComponent(table.size.sku) : '') + '&material=base' : '') + (selection.frame && (table || finishLibrary.base.some(item => item.name === selection.frame)) ? '&frame=' + encodeURIComponent(selection.frame) : '') + (finish ? '&finish=' + finish.key + '&material=' + (product.sampleMaterial || 'rope') : '')}>
+          {!withdrawn && !piece && !product.fixedFinishes && ['lounge', 'sunlounger', 'tables', 'dining'].includes(product.category) && <LocalizedLink data-no-translate className="bespoke-entry" to={'/fabric-library?piece=' + encodeURIComponent(id) + (selection.fabric ? '&sample=' + encodeURIComponent(selection.fabric) : '') + (table ? '&top=' + table.top.code + (table.size ? '&size=' + encodeURIComponent(table.size.sku) : '') + '&material=base' : '') + (selection.frame && (table || finishLibrary.base.some(item => item.name === selection.frame)) ? '&frame=' + encodeURIComponent(selection.frame) : '') + (finish ? '&finish=' + finish.key + '&material=' + (product.sampleMaterial || 'rope') : '')}>
             {pt ? 'Explorar acabamentos por medida' : 'Explore bespoke finishes'} ↗
           </LocalizedLink>}
+          {withdrawn ? <div className="withdrawn-product" data-no-translate>
+            <strong>{pt ? 'Já não faz parte da coleção' : 'No longer in the collection'}</strong>
+            <p>{pt ? 'Veja em baixo as peças parecidas, ou peça ajuda ao showroom para escolher outra.' : 'See the similar pieces below, or ask the showroom to help you choose another.'}</p>
+            <LocalizedLink className="statvs-text-link" to="/contact">{pt ? 'Falar com o showroom' : 'Contact the showroom'} →</LocalizedLink>
+          </div> : <>
           <div className="terrace-save" data-no-translate>
             <button type="button" aria-pressed={saved} onClick={() => toggleFavorite(entry)}>
               <span aria-hidden="true">{saved ? '♥' : '♡'}</span>
@@ -711,8 +724,9 @@ const PRODUCT_DETAIL = () => {
             <LocalizedLink className="cb cd" to="/about">{currentLang === "pt" ? "Visitar showroom" : "Visit a showroom"}</LocalizedLink>
             <a className="cb cd" href={whatsappUrl((pt ? 'Olá STATVS, gostaria de receber uma proposta. ' : 'Hello STATVS, please send me a quotation. ') + enquiryName)} target="_blank" rel="noopener noreferrer">WhatsApp us</a>
           </div>
+          </>}
 
-          {!dimensionColumns.length && !product.sizeOptions?.length && <LocalizedLink data-no-translate className="dimension-request" to={proposalPath + '&dimensions=1'}>{pt ? 'Pedir medidas' : 'Ask for dimensions'} ↗</LocalizedLink>}
+          {!withdrawn && !dimensionColumns.length && !product.sizeOptions?.length && <LocalizedLink data-no-translate className="dimension-request" to={proposalPath + '&dimensions=1'}>{pt ? 'Pedir medidas' : 'Ask for dimensions'} ↗</LocalizedLink>}
           {availableTabs.length > 0 && <div className="rd-tabs">
             {availableTabs.map((tab) => (
               <button key={tab.key} type="button" className={`rd-tab-btn ${effectiveActiveTab === tab.key ? "active" : ""}`} onClick={() => setActiveTab(tab.key)}>

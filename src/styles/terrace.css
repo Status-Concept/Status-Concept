@@ -158,6 +158,9 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
 .statvs-content .berlin-collection-hero>img,.statvs-content .berlin-collection-hero img {object-fit:contain; background:white}
 .statvs-content .configuration-caption {font-size:16px;line-height:1.55;color:var(--text-body);margin:12px 0}
 .statvs-content .colour-studio-note {color:var(--text-grey);font-size:13px;line-height:1.5}
+.withdrawn-product {margin:18px 0;padding:18px 0;border-block:1px solid var(--mid-grey)}
+.withdrawn-product strong {font:400 1.25rem/1.3 var(--font-heading)}
+.withdrawn-product p {margin:8px 0 12px;color:var(--text-grey)}
 .terrace-save {display:flex;align-items:center;justify-content:space-between;gap:16px;margin:10px 0;flex-wrap:wrap}
 .terrace-save button,.terrace-tools button {border:none;background:none;min-height:44px;font:inherit;color:inherit;cursor:pointer;padding:0}
 .terrace-save button {display:flex;align-items:center;gap:9px}

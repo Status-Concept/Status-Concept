@@ -1428,27 +1428,6 @@
 }
 
 /* Kitchen range switcher (replaces the "choose a collection" screen) */
-.rd-kitchen-tabs {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-.rd-kitchen-tabs button {
-  min-height: 40px;
-  padding: 8px 16px;
-  border: 1px solid var(--mid-grey);
-  border-radius: 2px;
-  background: var(--white);
-  color: var(--text-grey);
-  font: inherit;
-  font-size: 12px;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: color .2s, border-color .2s, background .2s;
-}
-.rd-kitchen-tabs button:hover { color: var(--text-dark); border-color: var(--text-dark); }
 .rd-range-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 30px; }
 .rd-range-chip {
   font-family: var(--font-body);

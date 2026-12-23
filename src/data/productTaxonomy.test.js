@@ -5,6 +5,8 @@ import { demoProducts, demoProductIds } from './demoProducts'
 import { MAX_DEMO_PRODUCTS } from '../config/contentLimits'
 import { validateCatalogProducts } from './catalogValidation'
 import { filterProducts, getProductFacets, productMatchesFilters } from './productTaxonomy'
+import { fixedFrames } from './fixedFrames'
+import { productColourViews } from '../dev/colour-preview/targets'
 
 describe('canonical product taxonomy', () => {
   it('separates standalone coffee and side tables without moving furniture sets', () => {
@@ -86,7 +88,8 @@ describe('published products in their filters', () => {
 
   it('knows what the Bali loungers and the Bora Bora set are', () => {
     expect(facets('bali').productType).toContain('sun-lounger')
-    expect(facets('bali-double-sun-lounger').productType).toContain('day-bed')
+    // Two double loungers of the same kind are in the same filter.
+    for (const id of ['bali-double-sun-lounger', 'gibraltar']) expect(facets(id).productType).toEqual(['sun-lounger', 'double'])
     expect(facets('bora-bora-slim').category).toBe('dining')
   })
 
@@ -94,12 +97,45 @@ describe('published products in their filters', () => {
     const loungers = listed('sunlounger', 'lounger')
     const beds = listed('sunlounger', 'bed')
     expect(listed('sunlounger', '').filter(id => !loungers.includes(id) && !beds.includes(id))).toEqual([])
-    for (const name of ['oxford', 'crete', 'antalya', 'bali-double']) expect(beds.some(id => id.includes(name)), name).toBe(true)
+    for (const name of ['oxford', 'crete', 'antalya']) expect(beds.some(id => id.includes(name)), name).toBe(true)
     // The menu and older links use different words for the same filter.
     expect(listed('sunlounger', 'daybed')).toEqual(beds)
   })
 
-  it.each(['dining', 'lounge'])('gives every %s product a type', (category) => {
+  it.each(['dining', 'lounge', 'sunlounger', 'kitchen'])('gives every %s product a type', (category) => {
     expect(listed(category, '').filter(id => !facets(id).productType.length)).toEqual([])
+  })
+
+  it('puts each kitchen module under what it is for, not under the name of its maker', () => {
+    const kitchens = publicSearchProducts.filter(({ category }) => category === 'kitchen')
+    const named = type => kitchens.filter(product => getProductFacets(product).productType.includes(type)).map(product => product.name)
+    expect(kitchens).toHaveLength(50)
+    expect(named('bbq').filter(name => !/burner|barbecue|bbq|sear|kamado/i.test(name))).toEqual([])
+    expect(named('bbq').length).toBeLessThan(15)
+    expect(named('fridge').filter(name => !/fridge/i.test(name))).toEqual([])
+    expect(named('sink').filter(name => !/sink/i.test(name))).toEqual([])
+    expect(named('corner').filter(name => !/corner/i.test(name))).toEqual([])
+    expect(named('fridge').length && named('sink').length && named('corner').length && named('storage').length).toBeGreaterThan(0)
+  })
+
+  it('tells black stainless steel from plain, and does not read the screws of a parasol', () => {
+    const steel = product => getProductFacets(product).materialFamilies.filter(value => value.includes('steel'))
+    for (const product of publicSearchProducts) {
+      if (product.category !== 'kitchen') expect(steel(product), product.id).toEqual([])
+      else if (/stainless/i.test(product.name)) {
+        expect(steel(product), product.name).toEqual([/black (solid )?stainless/i.test(product.name) ? 'black-stainless-steel' : 'stainless-steel'])
+      }
+    }
+  })
+
+  it('shows the armchairs, poufs and rope pieces that the photographs and texts have', () => {
+    expect(listed('lounge', 'armchair')).toEqual(expect.arrayContaining(['luanda-2', 'manila', 'tokyo-lounge', 'versailles-lounge', 'bella-reclining-sofa-set']))
+    expect(listed('lounge', 'pouf')).toEqual(expect.arrayContaining(['bali-lounge-2', 'seville', 'zagreb', 'cairo-sofa-set', 'sicily-chaise']))
+    expect(facets('lisbon-dining-armchair').materialFamilies).toContain('rope')
+    expect(facets('duna').materialFamilies).toEqual(['aluminium', 'upholstered'])
+  })
+
+  it('does not offer a frame colour where it changes nothing', () => {
+    for (const id of fixedFrames) expect(productColourViews[id], id).toBeTruthy()
   })
 })

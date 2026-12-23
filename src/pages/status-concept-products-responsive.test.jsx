@@ -52,7 +52,8 @@ describe('responsive collection presentation', () => {
   it('filters the expanded Sicily pieces, not the parent modular set', async () => {
     renderProductsAt('/en/products?cat=lounge&collection=sicily&type=pouf')
     expect(await screen.findByRole('heading', { name: 'Sicily Ottoman', exact: true })).toBeTruthy()
-    expect(screen.getAllByRole('article')).toHaveLength(1)
+    // The sofa with chaise comes with an ottoman as well.
+    expect(screen.getAllByRole('article')).toHaveLength(2)
     expect(screen.queryByRole('heading', { name: 'Sicily Centre Module', exact: true })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Clear filters', exact: true }))
     expect(await screen.findByRole('heading', { name: 'Sicily Centre Module', exact: true })).toBeTruthy()
@@ -121,9 +122,10 @@ describe('responsive collection presentation', () => {
     expect(screen.getByRole('heading', { name: 'Lounge', level: 1 })).toBeTruthy()
   })
 
-  it.each(['macau-lounge', 'barcelona'])('returns old %s collection links to active Lounge products', async (collection) => {
+  it.each(['macau-lounge', 'barcelona'])('answers old %s collection links with the collections there are', async (collection) => {
     renderProductsAt(`/en/products?cat=lounge&collection=${collection}`)
-    expect(await screen.findByRole('heading', { name: 'Duna Lounge Set', exact: true })).toBeTruthy()
+    expect(await screen.findByText(/no longer available/)).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Berlin' })).toBeTruthy()
     expect(screen.queryByRole('heading', { name: /macau|barcelona/i })).toBeNull()
   })
   it('returns the product rather than an intermediary collection card for singleton searches', async () => {

@@ -14,7 +14,22 @@ export const pages = [
     },
   },
   { name: 'dining', path: 'products/dining/' },
-  { name: 'kitchens', path: 'products/outdoor-kitchens/' },
+  {
+    name: 'kitchens', path: 'products/outdoor-kitchens/',
+    async check(page, { expect }) {
+      // On a phone the lists are inside the closed filter panel; they work the same.
+      const names = `[...document.querySelectorAll('article h3')].map(title => title.textContent)`
+      for (const [type, word] of [['fridge', 'fridge|frigor'], ['sink', 'sink|lava-loi'], ['bbq', 'burner|barbecue|bbq|sear|queimador|grelh|kamado']]) {
+        await page.evaluate(`(() => {
+          const list = [...document.querySelectorAll('select')].find(select => [...select.options].some(option => option.value === '${type}'))
+          list.value = '${type}'
+          list.dispatchEvent(new Event('change', { bubbles: true }))
+        })()`)
+        const right = await page.waitFor(`location.search.includes('subcat=${type}') && ${names}.length > 0 && ${names}.every(name => /${word}/i.test(name))`)
+        expect(right, `choosing ${type} shows other kitchen modules`)
+      }
+    },
+  },
   {
     name: 'sicily', path: 'product/sicily-modular-set/',
     async check(page, { expect, width }) {

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, expect, it, vi } from 'vitest'
 import App from '../App'
@@ -18,12 +18,15 @@ it.each(['/en/contact', '/en/about', '/en/glatz-parasols'])('has one main region
   expect(within(main).queryByRole('contentinfo')).toBeNull()
 })
 
-it.each([['en', 'Kitchen types'], ['pt', 'Tipos de cozinha']])('says which kitchen type is chosen in %s', async (lang, label) => {
+it.each([['en', 'See the modular kitchens →', 'Built-in kitchens'], ['pt', 'Ver cozinhas modulares →', 'Cozinhas encastradas']])('keeps the empty built-in kitchens page out of the way in %s', async (lang, back, enquiry) => {
   open(`/${lang}/products?cat=kitchen`)
-  const types = await screen.findByRole('group', { name: label }, slow)
-  const state = () => within(types).getAllByRole('button').map(button => button.getAttribute('aria-pressed'))
-  expect(state()).toEqual(['true', 'false'])
-  fireEvent.click(within(types).getAllByRole('button')[1])
-  await waitFor(() => expect(state()).toEqual(['false', 'true']))
-  expect(screen.queryByRole('tab')).toBeNull()
+  await screen.findAllByRole('article', {}, slow)
+  expect(screen.queryByRole('button', { name: /built-in|encastr/i })).toBeNull()
+  cleanup()
+  // An old link still opens it, with its photograph and a way out.
+  open(`/${lang}/products?cat=kitchen&mode=built-in`)
+  expect((await screen.findByRole('link', { name: back }, slow)).getAttribute('href')).toBe(`/${lang}/products/outdoor-kitchens`)
+  expect(document.querySelector('.prod-banner img')).toBeTruthy()
+  const ask = screen.getByRole('link', { name: /Ask the showroom|Pedir informações/ }).getAttribute('href')
+  expect(new URL(ask, 'http://localhost').searchParams.get('product')).toBe(enquiry)
 })

@@ -19,6 +19,7 @@ export const PRODUCT_CATEGORIES = [
       { value: 'upholstered', label: 'Upholstered' },
       { value: 'rope', label: 'Rope' },
       { value: 'aluminium', label: 'Aluminium' },
+      { value: 'teak', label: 'Teak' },
     ],
   },
   {
@@ -73,13 +74,16 @@ export const PRODUCT_CATEGORIES = [
     title: 'Outdoor Kitchens',
     copy: 'Modular kitchens, built-in modules, attachments and BBQs.',
     types: [
-      { value: 'modular', label: 'Modular' },
-      { value: 'built-in', label: 'Built-in' },
-      { value: 'accessories', label: 'Attachments & Accessories' },
-      { value: 'bbq', label: 'BBQs' },
+      { value: 'bbq', label: 'Barbecues' },
+      { value: 'fridge', label: 'Fridges' },
+      { value: 'sink', label: 'Sinks' },
+      { value: 'storage', label: 'Storage & worktops' },
+      { value: 'corner', label: 'Corner units' },
+      { value: 'accessories', label: 'Add-ons' },
     ],
     materials: [
-      { value: 'stainless-steel', label: 'Black Stainless Steel' },
+      { value: 'black-stainless-steel', label: 'Black stainless steel' },
+      { value: 'stainless-steel', label: 'Stainless steel' },
       { value: 'teak', label: 'Teak' },
       { value: 'ceramic', label: 'Ceramic' },
     ],
@@ -171,17 +175,28 @@ function canonicalCategory(product) {
   return CATEGORY_ALIASES[candidate] || 'lounge'
 }
 
+// What each kitchen module is for. Its name says it; its description talks about the whole range.
+const KITCHEN_TYPES = [
+  ['bbq', /\b(burner|barbecue|bbq|sear station|kamado)\b/],
+  ['fridge', /\bfridge\b/],
+  ['sink', /\bsink\b/],
+  ['corner', /\bcorner\b/],
+  ['accessories', /\badd on\b/],
+  ['storage', /\b(drawer|door|single cabinet|waste bin|wine cabinet|coffee bar|island)\b/],
+]
+
 function typeFor(product, category, text) {
   if (category === 'tables') return [normalized(product.name).includes('side table') ? 'side-table' : 'coffee-table']
   const name = normalized(product.name)
+  if (category === 'kitchen') return KITCHEN_TYPES.filter(([, words]) => words.test(name)).map(([type]) => type)
   if (category === 'dining') {
     if (/\bdetail\b/.test(name)) return ['detail']
     if (/\btable\b/.test(name) && /\b(chairs?|armchairs?|armchiars?|barchair)\b/.test(name)) return ['dining-set']
     if (/\bbar\b/.test(name) && /\btable\b/.test(name)) return ['bar-table']
     if (/\bbar\b/.test(name) && /\b(stool|chair|armchair)\b/.test(name)) return ['bar-stool']
   }
-  if (category === 'lounge' && /\b(l shaped|corner|modular) sofa\b/.test(name)) return ['sofa', 'modular']
   const explicit = unique(fieldValues(product.productType || product.type).map(asValue))
+  if (category === 'lounge' && /\b(l shaped|corner|modular) sofa\b/.test(name)) return unique(['sofa', 'modular', ...explicit])
   if (category === 'dining' && explicit.includes('armchair')) return unique([...explicit, 'chair'])
   if (explicit.length) return explicit
 
@@ -210,18 +225,16 @@ function typeFor(product, category, text) {
     if (hasAny(text, ['parasol', 'umbrella', 'glatz', 'sunwing', 'sombrano', 'fortello', 'pendalex'])) return ['parasol']
   }
 
-  if (category === 'kitchen') {
-    if (hasAny(text, ['bbq', 'barbecue', 'grill', 'burner', 'kamado', 'gas barbecue'])) return ['bbq']
-    if (hasAny(text, ['add-on', 'attachment', 'accessory', 'shelf', 'hook-on', 'waste bin'])) return ['accessories']
-    if (hasAny(text, ['built-in', 'built in', 'integrated'])) return ['built-in']
-    return ['modular']
-  }
-
   return []
 }
 
-function materialsFor(product, text) {
-  const explicit = fieldValues(product.materialFamilies || product.materialFamily).map(asValue)
+const MATERIALS = new Set(['upholstered', 'rope', 'aluminium', 'teak'])
+
+function materialsFor(product, category, text) {
+  const explicit = [
+    ...fieldValues(product.materialFamilies || product.materialFamily).map(asValue),
+    ...fieldValues(product.subcategories).map(asValue).filter((value) => MATERIALS.has(value)),
+  ]
   const values = [...explicit]
   const materialText = normalized([
     product.materials,
@@ -235,7 +248,10 @@ function materialsFor(product, text) {
   if (hasAny(materialText, ['rope', 'cord'])) values.push('rope')
   if (hasAny(materialText, ['upholstered', 'upholstery', 'fabric', 'textile', 'cushion'])) values.push('upholstered')
   if (hasAny(materialText, ['aluminium', 'aluminum'])) values.push('aluminium')
-  if (hasAny(materialText, ['stainless steel', 'inox'])) values.push('stainless-steel')
+  // Only the name and the material of a kitchen say its steel. Elsewhere the text means the screws.
+  const steel = category === 'kitchen' && normalized([product.name, normalizedMaterials(product), product.specs?.material].flatMap(fieldValues).join(' '))
+  if (/\bblack (?:solid )?stainless\b/.test(steel)) values.push('black-stainless-steel')
+  else if (/\bstainless\b/.test(steel)) values.push('stainless-steel')
   if (hasAny(materialText, ['teak', 'teca'])) values.push('teak')
   if (hasAny(materialText, ['ceramic', 'ceramics'])) values.push('ceramic')
   if (hasAny(materialText, ['granite'])) values.push('granite')
@@ -278,7 +294,7 @@ export function getProductFacets(product = {}) {
   const images = fieldValues(product.images || product.image || product.img)
   const imageMode = product.imageMode || (product.fit === 'wide' ? 'lifestyle' : 'studio')
   const productType = typeFor(product, category, text)
-  const materialFamilies = materialsFor(product, text)
+  const materialFamilies = materialsFor(product, category, text)
 
   return {
     category,
@@ -362,8 +378,9 @@ export function formatFacetLabel(value) {
     'bar-stool': 'Bar Stools',
     'day-bed': 'Day Beds',
     'sun-lounger': 'Sun Loungers',
-    'stainless-steel': 'Black Stainless Steel',
-    'built-in': 'Built-in',
+    'stainless-steel': 'Stainless steel',
+    'black-stainless-steel': 'Black stainless steel',
+    bbq: 'Barbecues', fridge: 'Fridges', sink: 'Sinks', storage: 'Storage & worktops', corner: 'Corner units', accessories: 'Add-ons',
   }
   return labels[value] || String(value || '')
     .split('-')

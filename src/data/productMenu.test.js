@@ -4,9 +4,6 @@ import { publicSearchProducts } from './productCatalog'
 import { separateDining } from './diningPieces'
 import { isSoldAsSet, refineProductResults } from '../pages/status-concept-products'
 
-// This answers with a "contact the showroom" message on purpose.
-const showroomOnly = new Set(['/products?cat=kitchen&mode=built-in'])
-
 function count(to) {
   const query = new URL(to, 'http://localhost').searchParams
   const category = query.get('cat')
@@ -20,7 +17,7 @@ function count(to) {
 }
 
 const links = PRODUCT_MENU.flatMap(category => [category.to, ...category.items.map(item => item.to)])
-  .filter(to => to.startsWith('/products?') && !showroomOnly.has(to))
+  .filter(to => to.startsWith('/products?'))
 
 it.each(links)('menu link returns products: %s', (to) => {
   expect(count(to)).toBeGreaterThan(0)

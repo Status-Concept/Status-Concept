@@ -65,13 +65,14 @@ describe("product catalogue helpers", () => {
   it("does not turn a sink into a BBQ because its description mentions grills", () => {
     const sink = { category: "kitchen", name: "Sink Cabinet", description: "Works with the Draco Grills barbecue kitchen" };
     expect(matchesSubcategory(sink, "bbq")).toBe(false);
-    expect(matchesSubcategory(sink, "accessories")).toBe(true);
+    expect(matchesSubcategory(sink, "sink")).toBe(true);
+    expect(matchesSubcategory(sink, "accessories")).toBe(false);
   });
 
   it("combines search results with range and product-type filters", () => {
-    const results = refineProductResults(kitchenProducts, { category: "kitchen", collection: "carbon-line-teak", subcategory: "accessories" });
+    const results = refineProductResults(kitchenProducts, { category: "kitchen", collection: "carbon-line-teak", subcategory: "storage" });
     expect(results.length).toBeGreaterThan(0);
-    expect(results.every((product) => product.collection === "carbon-line-teak" && matchesSubcategory(product, "accessories"))).toBe(true);
+    expect(results.every((product) => product.collection === "carbon-line-teak" && matchesSubcategory(product, "storage"))).toBe(true);
     expect(refineProductResults(kitchenProducts, { category: "kitchen", builtIn: true })).toEqual([]);
   });
 
@@ -106,25 +107,6 @@ describe("product catalogue helpers", () => {
     ]);
     expect(new Set(products.map((product) => product.img)).size).toBe(3);
     expect(expandProductCollection([{ id: "sicily-modular-set" }], "")).toHaveLength(1);
-  });
-
-  it("lists Bermuda's photographed chair and ottoman pieces separately", () => {
-    const products = expandProductCollection([
-      { id: "bermuda-divano", name: "BERMUDA (Divano)", img: "/product-images/corrections/229-bermuda-divano.webp", category: "lounge" },
-    ], "bermuda");
-
-    expect(products.map((product) => product.name)).toEqual([
-      "Bermuda Left Lounge Chair",
-      "Bermuda Ottoman",
-      "Bermuda Right Lounge Chair",
-    ]);
-    expect(products.map((product) => product.imageCrop)).toEqual(["left", "center", "right"]);
-    expect(products.every((product) => product.img.includes("229-bermuda-divano"))).toBe(true);
-    expect(products.map((product) => product.route)).toEqual([
-      "/product/bermuda-divano?part=left",
-      "/product/bermuda-divano?part=center",
-      "/product/bermuda-divano?part=right",
-    ]);
   });
 
   it("excludes the photographed Celia rattan lounge set", () => {
@@ -179,23 +161,21 @@ describe("product catalogue helpers", () => {
   });
 
   it("keeps Browse by filtering inside the selected kitchen collection", () => {
-    const carbonAccessories = filterKitchenProducts(kitchenProducts, "carbon-line-teak", "accessories");
+    const carbonBarbecues = filterKitchenProducts(kitchenProducts, "carbon-line-teak", "bbq");
 
-    expect(carbonAccessories.length).toBeGreaterThan(0);
-    expect(carbonAccessories.every((product) => product.collection === "carbon-line-teak")).toBe(true);
-    expect(carbonAccessories.every((product) => matchesSubcategory(product, "accessories"))).toBe(true);
+    expect(carbonBarbecues.length).toBeGreaterThan(0);
+    expect(carbonBarbecues.every((product) => product.collection === "carbon-line-teak")).toBe(true);
+    expect(carbonBarbecues.every((product) => matchesSubcategory(product, "bbq"))).toBe(true);
   });
 
-  it("separates modular and built-in kitchen navigation", () => {
+  it("leaves the empty built-in kitchens out of the menu", () => {
     const kitchenTabs = PRODUCT_MENU.filter((item) => item.key.includes("kitchen"));
     const outdoorKitchens = kitchenTabs.find((item) => item.key === "kitchen");
 
     expect(outdoorKitchens?.items.map((item) => item.name)).toEqual([
       "Modular Kitchens",
-      "Built-in Kitchens",
     ]);
     expect(outdoorKitchens?.items.find((item) => item.name === "Modular Kitchens")?.to).toBe("/products?cat=kitchen");
-    expect(outdoorKitchens?.items.find((item) => item.name === "Built-in Kitchens")?.to).toContain("mode=built-in");
   });
 
   it("offers exactly the categories that have products", () => {

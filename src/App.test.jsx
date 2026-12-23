@@ -23,13 +23,13 @@ afterEach(() => {
 
 describe('routing', () => {
   it('keeps the kitchen range and Browse by choice together when searching', async () => {
-    renderAt('/en/products?cat=kitchen&collection=carbon-line-teak&subcat=accessories&q=cabinet')
+    renderAt('/en/products?cat=kitchen&collection=carbon-line-teak&subcat=storage&q=cabinet')
     // Wait for the lazy product route on cold CI workers.
     const articles = await screen.findAllByRole('article', {}, { timeout: 4000 })
     expect(articles.length).toBeGreaterThan(0)
     expect(articles.every((article) => article.textContent.includes('Teak Carbon Line'))).toBe(true)
     fireEvent.click(screen.getByRole('button', { name: /Remove filter:.*Carbon Line/i }))
-    expect(screen.getByRole('button', { name: 'Remove filter: Attachments & accessories' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Remove filter: Storage & worktops' })).toBeTruthy()
     expect(screen.getAllByRole('article').some((article) => !article.textContent.includes('Teak Carbon Line'))).toBe(true)
   })
 

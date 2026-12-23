@@ -7,6 +7,7 @@ import { getColourTarget, getLocalColourProduct } from './targets'
 import { demoProductIds } from '../../data/demoProducts'
 import { publishedCorrectionProducts, publicSearchProducts } from '../../data/productCatalog'
 import { fabrics } from '../../data/fabrics'
+import { fixedFrames } from '../../data/fixedFrames'
 
 afterEach(cleanup)
 
@@ -64,7 +65,8 @@ it.each([
   expect(publicSearchProducts.filter(product => product.id === id)).toHaveLength(1)
   render(<MemoryRouter initialEntries={[`/en/product/${id}`]}><App /></MemoryRouter>)
   expect(await screen.findByRole('heading', { name, exact: true, level: 1 })).toBeTruthy()
-  expect(await screen.findByRole('group', { name: 'Frame finish' })).toBeTruthy()
+  // Wood frames, and frames that are not seen, have no colour to choose.
+  expect(Boolean(screen.queryByRole('group', { name: 'Frame finish' }))).toBe(!fixedFrames.has(id))
   expect(screen.queryByRole('button', { name: 'Dimensions', exact: true })).toBeNull()
   const image = screen.getByRole('button', { name: 'Open full-size image' }).querySelector('img')
   const original = image.getAttribute('src')
