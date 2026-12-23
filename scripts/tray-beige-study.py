@@ -25,10 +25,11 @@ IMAGES = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public'
 LIT = (173, 162, 147)
 FALL = (.96, 1.04, 1.18)
 LUMA = np.array([.2126, .7152, .0722], np.float32)
-# Per view: the table with its shadow, part of the table top, and the tone where paper begins.
+# Per view: the end of its file name (a changed picture needs a new one, browsers keep the old),
+# the table with its shadow, part of the table top, and the tone where paper begins.
 VIEWS = {
-    1: {'box': (640, 200, 2030, 1570), 'top': (330, 400, 900, 1700), 'edge': 243},
-    2: {'box': (60, 130, 2130, 2520), 'top': (400, 700, 700, 1500), 'edge': 246},
+    1: {'name': '1-v2', 'box': (640, 200, 2030, 1570), 'top': (330, 400, 900, 1700), 'edge': 243},
+    2: {'name': '2-v3', 'box': (60, 130, 2130, 2520), 'top': (400, 700, 700, 1500), 'edge': 245},
 }
 # Nothing outside these points is table. They follow its edge only where a shadow touches it.
 TRACE = {
@@ -41,9 +42,12 @@ TRACE = {
         (1679, 832.5), (1670, 846), (1660, 860), (1650, 872), (1640, 883), (1630, 891.5), (1620, 897.8), (1610, 900.8), (1600, 901.6),
         (1590, 901.6), (1580, 930), (1230, 930), (1190, 1440),
         # The upright's foot, then the base: along the back, down the right side and round the front to the left corner.
-        (1163.5, 1470), (1158.4, 1561.5), (1690, 1763.6), (1702, 1768), (1711, 1773), (1717.5, 1779.5), (1721.5, 1787), (1722.8, 1794),
-        (1721.5, 1801), (1717, 1810), (1701, 1842), (1688, 1868), (1612, 2018), (1589.5, 2060), (1548, 2140), (1441, 2342), (1430, 2363),
-        (1420, 2379), (1409, 2386.5), (1396, 2388), (1383, 2385.5), (1370, 2380), (1330, 2361.5), (1040, 2221), (900, 2153),
+        (1163.5, 1470), (1158.4, 1561.5), (1690, 1763.7), (1695.3, 1765.8), (1699.5, 1767.4), (1703.6, 1769), (1707.5, 1770.9),
+        (1711.2, 1773), (1714.8, 1775.6), (1717.7, 1778.6), (1720.4, 1782.8), (1722.3, 1787.6), (1722.9, 1792.8), (1722.5, 1798.1),
+        (1721.2, 1803.5), (1719.2, 1808.8), (1716.8, 1813.9), (1714.2, 1818.9), (1711.6, 1823.4), (1709.1, 1827.6),
+        (1430.1, 2364.5), (1427.6, 2368.7), (1424.5, 2372.8), (1420.7, 2376.5), (1416.4, 2379.8), (1411.7, 2382.5), (1406.5, 2384.6),
+        (1401.1, 2386), (1395.7, 2386.7), (1390.3, 2386.6), (1385, 2385.9), (1380.1, 2384.5), (1375.6, 2382.7), (1330, 2360.7),
+        (1040, 2221), (900, 2153),
         (560, 1989.5), (538, 1978.5), (527, 1972), (519, 1966), (512, 1957), (500, 1946), (100, 1946)],
 }
 
@@ -68,19 +72,20 @@ def coverage(light, paper, number, x0, y0):
     ImageDraw.Draw(trace).polygon([((x - x0) * 4 + 2, (y - y0) * 4 + 2) for x, y in TRACE[number]], fill=255)
     traced = np.asarray(trace.resize(light.shape[::-1], Image.BOX)).astype(np.float32) / 255
     table = (ndi.gaussian_filter(light, .8) < VIEWS[number]['edge']) & ndi.binary_dilation(traced > .5, iterations=4)
-    darker = table.copy()
+    white = np.zeros_like(table)
     if number == 2:
         # The bright line along the front of the top is as white as the paper.
-        a, b = 420 - y0, 920 - y0
-        table[a:b] = ndi.binary_closing(np.pad(table[a - 20:b + 20], 12), np.ones((13, 1)))[32:-32, 12:-12]
-    label, _ = ndi.label(table)
+        rows, columns = np.ogrid[y0:y0 + light.shape[0], x0:x0 + light.shape[1]]
+        line = np.abs(rows - 480 - .277 * (columns - 140)) < 14
+        white = ndi.binary_closing(table, np.ones((13, 1))) & line & ~table
+    label, _ = ndi.label(table | white)
     table = label == np.argmax(np.bincount(label.ravel())[1:]) + 1
     holes, _ = ndi.label(~table)
     small = np.bincount(holes.ravel()) < 5000
     small[holes[0, 0]] = False
     table |= small[holes]
     # The pixels of the outline are part table, part paper: their share follows from the tone just inside.
-    core = ndi.binary_erosion(table, iterations=3) | (table & ~darker)
+    core = ndi.binary_erosion(table, iterations=3) | (table & white)
     contrast = paper - 1 - light[nearest(core)]
     share = np.where(contrast > 9, (paper - 1 - light) / np.maximum(contrast, 9), table)
     share = np.where(core, 1, np.clip(share, 0, 1) * ndi.binary_dilation(table)).astype(np.float32)
@@ -114,7 +119,7 @@ def study(number):
 def save(number):
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(IMAGES, 'studio')
     image = study(number)
-    path = os.path.join(out, f'study-side-table-tray-beige-{number}-v2')
+    path = os.path.join(out, 'study-side-table-tray-beige-' + VIEWS[number]['name'])
     image.save(path + '.webp', 'WEBP', quality=92, method=6)
     for width in (400, 800):
         size = (width, round(image.height * width / image.width))
