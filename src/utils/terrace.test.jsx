@@ -147,8 +147,8 @@ it('still offers every way to send a list that is too long for a link', async ()
 
 // A table with lengths, a parasol with sizes, a kitchen with sizes, a set's own table and a module.
 it.each([
-  ['dining', '/en/product/local-product-2c87b088d9e8'],
-  ['dining', '/en/product/local-product-7bd1a805d19d?part=table'],
+  ['dining', '/en/product/lisbon-dining-table'],
+  ['dining', '/en/product/laguna-dining-table-reno-armchairs?part=table'],
   ['shade', '/en/product/glatz-alu-smart'],
   ['kitchen', '/en/product/teak-carbon-line-kamado-table'],
   ['lounge&collection=sicily', '/en/product/sicily-modular-set?part=centre'],

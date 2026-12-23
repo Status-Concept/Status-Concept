@@ -14,20 +14,20 @@ import ProductSizes from '../components/product/ProductSizes'
 import ProductTabs, { dimensionColumns } from '../components/product/ProductTabs'
 import RelatedProducts from '../components/product/RelatedProducts'
 import TableFinishes from '../components/TableFinishes'
-import { catalogueRedirect } from '../data/catalogueAliases'
 import { diningPieces, photosOfPiece } from '../data/diningPieces'
 import { finishLibrary } from '../data/fabrics'
 import { fixedFrames } from '../data/fixedFrames'
 import { kitchenCollectionPhotos } from '../data/kitchenHero'
 import { ptKitchenNames } from '../data/kitchenNamesPt'
 import { ptTaglines, sicilyPartNames } from '../data/productCopyPt'
-import { isWithdrawn, pageProduct, retiredCollectionPath } from '../data/productPages'
+import { isWithdrawn, movedProduct, pageProduct } from '../data/productPages'
 import { shortTexts, shownWith } from '../data/productTexts'
 import { savedAs, savedView } from '../data/savedViews'
 import { tableChoice } from '../data/tableFinishes'
 import { useFavorites } from '../FavoritesContext'
 import { productSrcSet } from '../utils/imageVariants'
 import { getLangFromPath, withLang } from '../utils/language'
+import { productIdFromSlug } from '../utils/productSlugs'
 import { chosenFinishes, productGallery } from '../utils/productGallery'
 import { productCollectionLabel } from '../utils/productLabels'
 import { matchesFeature, relatedFeatures, relatedProducts } from '../utils/relatedProducts'
@@ -350,8 +350,9 @@ function ProductPage({ id, baseProduct }) {
 
 export default function ProductDetail() {
   const { pathname, search } = useLocation()
-  const { id } = useParams()
-  const moved = catalogueRedirect(id, search) || retiredCollectionPath(id)
+  const { id: slug } = useParams()
+  const id = productIdFromSlug(slug)
+  const moved = movedProduct(slug, search)
   if (moved) return <Navigate to={withLang(moved, getLangFromPath(pathname))} replace />
   const baseProduct = pageProduct(id)
   return baseProduct ? <ProductPage id={id} baseProduct={baseProduct} /> : <NotFound />

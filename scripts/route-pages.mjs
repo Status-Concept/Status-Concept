@@ -5,6 +5,7 @@ import { ACCOUNT_TITLES, PAGE_DESCRIPTIONS, PAGE_TITLES, CATEGORY_TITLES, DESCRI
 import { productName, productSchema, productSummary, productTitle } from '../src/utils/productPage.js'
 import { ptTaglines } from '../src/data/productCopyPt.js'
 import { publicPhoto } from '../src/data/listCovers.js'
+import { productIdFromSlug, productSlug } from '../src/utils/productSlugs.js'
 
 // The page file behind each address. Keep these aligned with the routes in App.jsx:
 // route-pages.test.js compares the two.
@@ -27,15 +28,20 @@ export const LOCALES = ['', 'en', 'pt']
 export function listPages(productIds) {
   return ['', 'products', ...Object.values(CATEGORY_SLUGS).map(slug => 'products/' + slug),
     ...Object.keys(pageModules).filter(page => page !== 'products' && page !== 'product'),
-    ...Array.from(productIds, id => `product/${encodeURIComponent(id)}`)]
+    // An old address keeps a page of its own, which opens the product at the new one.
+    ...new Set(Array.from(productIds).flatMap(id => [productSlug(id), id]).map(slug => `product/${encodeURIComponent(slug)}`))]
 }
 
 export function escapeHtml(value) {
   return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 }
 
-const productOf = (page, publicProducts) => page.startsWith('product/')
-  ? publicProducts.get(decodeURIComponent(page.slice('product/'.length))) : undefined
+function productOf(page, publicProducts) {
+  if (!page.startsWith('product/')) return undefined
+  const slug = decodeURIComponent(page.slice('product/'.length))
+  const id = productIdFromSlug(slug)
+  return productSlug(id) === slug ? publicProducts.get(id) : undefined
+}
 
 // Saved pieces belong to one visitor, and withdrawn products only answer old links.
 export function isHidden(page, publicProducts) {
@@ -94,7 +100,7 @@ function plainContent(page, lang, { heading, description, publicProducts }) {
   const category = Object.keys(CATEGORY_SLUGS).find(key => 'products/' + CATEGORY_SLUGS[key] === page)
   const pieces = category ? [...publicProducts.values()].filter(product => product.category === category) : []
   return '<noscript><h1>' + escapeHtml(heading) + '</h1><p>' + escapeHtml(description) + '</p>'
-    + (pieces.length ? list(pieces.map(product => link('product/' + encodeURIComponent(product.id), productName(product, pt)))) : '')
+    + (pieces.length ? list(pieces.map(product => link('product/' + encodeURIComponent(productSlug(product.id)), productName(product, pt)))) : '')
     + '<nav>' + list([...Object.entries(CATEGORY_SLUGS).map(([key, slug]) => link('products/' + slug, CATEGORY_TITLES[key][pt ? 1 : 0])),
       link('about', PAGE_TITLES['/about'][pt ? 1 : 0]), link('contact', PAGE_TITLES['/contact'][pt ? 1 : 0])]) + '</nav></noscript>'
 }

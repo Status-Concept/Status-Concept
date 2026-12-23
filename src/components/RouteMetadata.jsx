@@ -3,6 +3,7 @@ import { SITE_FEATURES } from '../config/sitePhase'
 import { useLocation } from 'react-router-dom'
 import { getLangFromPath, stripLangFromPath } from '../utils/language'
 import { excludedRattanIds } from '../data/productExclusions'
+import { productIdFromSlug } from '../utils/productSlugs'
 
 import { categoryFromPath } from '../utils/categoryPaths'
 import { ACCOUNT_TITLES, PAGE_DESCRIPTIONS, PAGE_TITLES, DESCRIPTIONS, alternatePaths, collectionDescription, collectionTitle, productDescription } from '../utils/siteMetadata'
@@ -37,8 +38,8 @@ export default function RouteMetadata() {
     }
     else if (import.meta.env.DEV && path === '/colour-preview') pageTitle = lang === 'pt' ? 'Pré-visualização de cores' : 'Colour Preview'
     else if (path.startsWith('/product/')) {
-      const productId = path.slice('/product/'.length)
-      if (!excludedRattanIds.has(productId)) pageTitle = titleizeSlug(productId)
+      const slug = path.slice('/product/'.length)
+      if (!excludedRattanIds.has(productIdFromSlug(slug))) pageTitle = titleizeSlug(slug)
     }
     else pageTitle = PAGE_TITLES[path]?.[lang === 'pt' ? 1 : 0]
 
@@ -67,7 +68,8 @@ export default function RouteMetadata() {
     if (path.startsWith('/product/')) {
       Promise.all([import('../data/productCatalog'), import('../data/productCopyPt'), import('../data/listCovers'), import('../utils/productPage')]).then(([{ publicSearchProducts, routableProducts }, { ptTaglines }, { publicPhoto }, { productName, productSchema, productSummary, productTitle }]) => {
         if (!current) return
-        const sameId = item => item.id === path.slice(9)
+        const id = productIdFromSlug(path.slice('/product/'.length))
+        const sameId = item => item.id === id
         const product = publicSearchProducts.find(sameId)
         // A withdrawn product keeps its name. An address nobody made has none to show.
         const known = product || routableProducts.find(sameId)

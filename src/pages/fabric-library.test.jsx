@@ -112,7 +112,7 @@ it('lists the ceramic tops, links each to the tables and keeps its code in the p
   fireEvent.click(screen.getByRole('button', { name: 'View Armani Grey' }))
   const dialog = within(screen.getByRole('dialog'))
   expect(dialog.getByRole('img', { name: 'Armani Grey', exact: true }).getAttribute('src')).toBe('/materials/table/armani-grey.webp')
-  expect(dialog.getByRole('link', { name: 'View on the Lisbon table' }).getAttribute('href')).toBe('/en/product/local-product-2c87b088d9e8?top=armani-grey')
+  expect(dialog.getByRole('link', { name: 'View on the Lisbon table' }).getAttribute('href')).toBe('/en/product/lisbon-dining-table?top=armani-grey')
   expect(dialog.getByRole('link', { name: 'View on the Florida table' }).getAttribute('href')).toBe('/en/product/florida-dining?top=armani-grey')
   fireEvent.click(dialog.getByRole('button', { name: 'Select · Armani Grey' }))
   expect(within(document.getElementById('selection')).getByText('Armani Grey')).toBeTruthy()
