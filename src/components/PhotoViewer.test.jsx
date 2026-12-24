@@ -48,21 +48,25 @@ it('moves the enlarged photo with the arrows and only then', () => {
   const dialog = screen.getByRole('dialog')
   const panel = document.querySelector('.viewer-photo')
   Object.defineProperties(panel, { clientWidth: { value: 800 }, clientHeight: { value: 600 } })
-  const place = () => document.querySelector('.viewer-plane').style.transform
+  // The numbers alone: a browser may write translate(60px, 0px) as translate(60px).
+  const place = () => {
+    const [x, y = 0] = document.querySelector('.viewer-plane').style.transform.match(/translate\(([^)]*)\)/)[1].split(',').map(parseFloat)
+    return [x, y]
+  }
   const press = (key, times = 1) => { for (let i = 0; i < times; i++) fireEvent.keyDown(dialog, { key }) }
   press('ArrowLeft')
   expect(change).toHaveBeenCalledTimes(1)
   press('+')
   press('ArrowRight')
-  expect(place()).toContain('translate(-60px,0px)')
+  expect(place()).toEqual([-60, 0])
   press('ArrowDown')
-  expect(place()).toContain('translate(-60px,-60px)')
+  expect(place()).toEqual([-60, -60])
   press('ArrowLeft', 2)
   press('ArrowUp', 2)
-  expect(place()).toContain('translate(60px,60px)')
+  expect(place()).toEqual([60, 60])
   // At 150% the photo is 400 px wider than its frame: it stops at the edge.
   press('ArrowRight', 10)
-  expect(place()).toContain('translate(-200px,60px)')
+  expect(place()).toEqual([-200, 60])
   expect(change).toHaveBeenCalledTimes(1)
   press('0')
   press('ArrowRight')
