@@ -125,23 +125,24 @@ describe('FavoritesContext in two tabs', () => {
 describe('A browser with no room to store the list', () => {
   it('keeps every piece in the page and says once that it will not last', async () => {
     mockUser = null
-    let context
-    function Reader() { context = useFavorites(); return null }
+    const read = vi.fn()
+    function Reader() { read(useFavorites()); return null }
+    const list = () => read.mock.lastCall[0]
     const { getByRole, queryByRole } = render(<ToastProvider><FavoritesProvider><Reader /></FavoritesProvider></ToastProvider>)
     const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new DOMException('full', 'QuotaExceededError') })
     try {
-      for (const id of ['duna', 'manila', 'reno']) await act(async () => { await context.toggleFavorite({ id }) })
-      expect(context.favorites.map(({ id }) => id)).toEqual(['duna', 'manila', 'reno'])
-      await act(async () => { context.setQuantity('duna', 3) })
-      await act(async () => { await context.removeFavorite('manila') })
-      expect(context.favorites.map(({ id, quantity }) => [id, quantity])).toEqual([['duna', 3], ['reno', undefined]])
+      for (const id of ['duna', 'manila', 'reno']) await act(async () => { await list().toggleFavorite({ id }) })
+      expect(list().favorites.map(({ id }) => id)).toEqual(['duna', 'manila', 'reno'])
+      await act(async () => { list().setQuantity('duna', 3) })
+      await act(async () => { await list().removeFavorite('manila') })
+      expect(list().favorites.map(({ id, quantity }) => [id, quantity])).toEqual([['duna', 3], ['reno', undefined]])
       expect(getByRole('alert').textContent).toContain('Your browser has no room to keep your list')
       act(() => getByRole('button').click())
-      await act(async () => { await context.toggleFavorite({ id: 'bali' }) })
+      await act(async () => { await list().toggleFavorite({ id: 'bali' }) })
       expect(queryByRole('alert')).toBeNull()
     } finally { full.mockRestore() }
     // There is room again: the whole list is stored.
-    await act(async () => { await context.toggleFavorite({ id: 'oxford' }) })
+    await act(async () => { await list().toggleFavorite({ id: 'oxford' }) })
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY)).map(({ id }) => id)).toEqual(['duna', 'reno', 'bali', 'oxford'])
   })
 })

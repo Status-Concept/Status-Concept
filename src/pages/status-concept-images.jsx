@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom'
 import CollectionFilm from '../components/CollectionFilm'
 import Layout from '../components/Layout'
 import LocalizedLink from '../components/LocalizedLink'
+import PageErrorBoundary from '../components/PageErrorBoundary'
 import { SITE_FEATURES } from '../config/sitePhase'
 import { getLangFromPath } from '../utils/language'
 import { photographySrcSet, productSrcSet } from '../utils/imageVariants'
@@ -50,7 +51,10 @@ export default function Images() {
             {archiveOpen ? (isPortuguese ? 'Fechar arquivo de imagens' : 'Close image archive') : (isPortuguese ? 'Ver arquivo completo' : 'View full archive')}
           </button>
           <div id="images-archive" hidden={!archiveOpen}>
-            {archiveOpen && <Suspense fallback={null}><ImageArchive pt={isPortuguese} /></Suspense>}
+            {archiveOpen && <PageErrorBoundary fallback={<p role="alert" data-no-translate>{isPortuguese
+              ? 'Não foi possível carregar o arquivo. Verifique a ligação e recarregue a página.' : 'The archive could not be loaded. Check your connection and reload the page.'}</p>}>
+              <Suspense fallback={null}><ImageArchive pt={isPortuguese} /></Suspense>
+            </PageErrorBoundary>}
           </div>
         </>}
       </div>

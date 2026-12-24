@@ -43,6 +43,13 @@ const markup = (lang, address) => renderToString(<MemoryRouter initialEntries={[
   </Route></Routes></ToastProvider></FavoritesProvider></AuthProvider>
 </MemoryRouter>)
 
+// The words of the page itself: the menu and the footer have texts even when a page draws nothing.
+// The words of the page itself. One that is still loading, or that failed, has no title and next to no words.
+const bodyOf = html => {
+  const main = new DOMParser().parseFromString(html, 'text/html').querySelector('main')
+  return (main?.querySelector('h1') && main.innerHTML.replace(/<[^>]*>/g, ' ').match(/\p{L}{2,}/gu)) || []
+}
+
 const textsOf = html => {
   const root = new DOMParser().parseFromString(html, 'text/html').body
   // The same nodes that TranslationLayer leaves alone, and names marked as English.
@@ -66,10 +73,11 @@ const pages = ['', ...Object.values(CATEGORY_SLUGS).map(slug => '/products/' + s
 it('leaves no English text on the Portuguese pages', () => {
   const found = {}
   for (const address of [...pages, ...publicSearchProducts.map(({ id }) => '/product/' + productSlug(id))]) {
-    const english = textsOf(markup('en', address)), portuguese = textsOf(markup('pt', address))
+    const pages = [markup('en', address), markup('pt', address)]
+    const [english, portuguese] = pages.map(textsOf)
     // An address that stops opening its page would leave nothing to compare.
     expect(english.has('STATVS · 404') || portuguese.has('STATVS · 404'), address).toBe(address === '/no-such-page')
-    expect(Math.min(english.size, portuguese.size), address).toBeGreaterThan(10)
+    expect(Math.min(...pages.map(page => bodyOf(page).length)), address).toBeGreaterThan(10)
     for (const text of portuguese) {
       // A text that is equal in both languages was either forgotten or is a name.
       if (word.test(text) && english.has(text) && !translations[text] && !SAME.has(text)) found[text] ||= address
