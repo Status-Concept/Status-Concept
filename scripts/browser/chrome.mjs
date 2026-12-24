@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { OLD_PHONE } from './old-phones.mjs'
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 
@@ -86,6 +87,7 @@ export async function launchChrome() {
     await call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile })
     if (mobile) await call('Emulation.setTouchEmulationEnabled', { enabled: true })
     await call('Page.addScriptToEvaluateOnNewDocument', { source: UNLOCK })
+    if (mobile) await call('Page.addScriptToEvaluateOnNewDocument', { source: OLD_PHONE })
     const evaluate = async expression => {
       const { result, exceptionDetails } = await call('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true })
       if (exceptionDetails) throw new Error(exceptionDetails.exception?.description || exceptionDetails.text)

@@ -6,7 +6,8 @@ export function measureText(value, pt) {
   const text = String(value ?? '')
     .replace(/(\d) ?SqM\b/g, `$1${SPACE}m²`)
     .replace(/(\d) ?(cm|mm)\b/g, `$1${SPACE}$2`)
-    .replace(/(?<=[\d)m]) x (?=[\d(])/g, ' × ')
+    // Not (?<=…): on iPhones before iOS 16.4 the whole file would fail to load.
+    .replace(/([\d)m]) x (?=[\d(])/g, '$1 × ')
   return pt ? text.replace(/(\d)\.(\d+)(?=\s?(?:cm|mm|m²|×))/g, '$1,$2') : text
 }
 

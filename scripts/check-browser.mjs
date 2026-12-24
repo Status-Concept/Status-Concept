@@ -7,6 +7,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { launchChrome } from './browser/chrome.mjs'
 import { serveDist } from './browser/serve-dist.mjs'
+import { unreadableFiles } from './browser/old-phones.mjs'
 import { pages } from './browser/pages.mjs'
 
 const dist = fileURLToPath(new URL('../dist', import.meta.url))
@@ -19,7 +20,7 @@ if (!queue.length) throw new Error('No page is called ' + only)
 const total = queue.length
 // A check that never ends would hold the publication. The timer does not keep the program open.
 setTimeout(() => { console.error('Stopped after 12 minutes.'); process.exit(1) }, 12 * 60_000).unref()
-const failures = []
+const failures = unreadableFiles(path.join(dist, 'assets'))
 const site = await serveDist(dist)
 const chrome = await launchChrome()
 async function worker() {

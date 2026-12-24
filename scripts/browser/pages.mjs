@@ -13,7 +13,19 @@ export const pages = [
       expect(await page.waitFor(`${card}.querySelector('.rd-product-ambient img')?.currentSrc.includes('base-sicily')`), 'the Sicily card does not show one module under the pointer')
     },
   },
-  { name: 'dining', path: 'products/dining/' },
+  {
+    name: 'dining', path: 'products/dining/',
+    // Choosing an order keeps the visitor in the list. On a phone the page runs without the newest functions.
+    async check(page, { expect, lang }) {
+      await page.evaluate(`(() => {
+        const list = [...document.querySelectorAll('select')].find(select => [...select.options].some(option => option.value === 'name'))
+        list.value = 'name'
+        list.dispatchEvent(new Event('change', { bubbles: true }))
+      })()`)
+      expect(await page.waitFor(`location.search.includes('sort=name') && location.pathname`) === `/${lang}/products/dining/`, 'choosing an order leaves the list')
+      expect(await page.evaluate(`document.querySelectorAll('article').length > 5`), 'the ordered list is empty')
+    },
+  },
   { name: 'loungers', path: 'products/sun-loungers/' },
   { name: 'coffee tables', path: 'products/coffee-side-tables/' },
   { name: 'shade', path: 'products/shade/' },
@@ -53,6 +65,7 @@ export const pages = [
   {
     name: 'withdrawn product', path: 'product/jamaica-slim-able/',
     async check(page, { expect, pt }) {
+      expect(await page.evaluate(`!document.querySelector('main a[href*="enquiry=1"], .rd-mobile-cta')`), 'a withdrawn product still asks for a proposal')
       expect(await page.waitFor(`document.querySelector('main').textContent.includes('${pt ? 'Já não faz parte' : 'No longer'}')`), 'the page does not say that the product was withdrawn')
     },
   },

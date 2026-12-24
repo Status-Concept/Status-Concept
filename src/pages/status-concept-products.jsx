@@ -32,6 +32,7 @@ import {
 } from '../utils/productList'
 import { findProductCollectionMatch, searchProducts } from '../utils/productSearch'
 import { CATEGORY_TITLES } from '../utils/siteMetadata'
+import { withQuery } from '../utils/withQuery'
 
 const COLLECTION_VIDEOS = {
   luanda: 'luanda-collection-hero',
@@ -157,7 +158,7 @@ export default function Products() {
       if (value) params.set(key, value)
       else params.delete(key)
     }
-    goTo('/products' + (params.size ? '?' + params : ''))
+    goTo(withQuery('/products', params))
   }
 
   // Old links with ?cat= move to the address of the category.
