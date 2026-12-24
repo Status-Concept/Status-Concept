@@ -172,3 +172,4 @@
   .images-grid.list .images-card { grid-template-columns: 1fr; }
   .images-grid.list .images-card-media { aspect-ratio: 1 / 1; }
 }
+.statvs-content .images-toolbar { padding-inline: clamp(12px, 2vw, 22px); background: var(--off-white); }

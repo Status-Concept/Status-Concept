@@ -6,7 +6,7 @@
   }
 
   .rd-desktop-main-image img,
-  :is(.rd-lightbox, .images-lightbox)[open] img {
+  .rd-lightbox[open] img {
     transition: opacity 200ms ease-out;
   }
 
@@ -17,7 +17,7 @@
     .mo.op { transform: translateX(100%); }
     .moo.op { opacity: 0; }
     .rd-desktop-main-image img,
-    :is(.rd-lightbox, .images-lightbox)[open] img { opacity: .72; }
+    .rd-lightbox[open] img { opacity: .72; }
   }
 
   :is(.header-language-trigger:focus-visible + .header-language-popover,
@@ -194,8 +194,8 @@
 .statvs-product-actions .cb:not(:first-child) { display: inline-block; border-color: transparent; padding-inline: 0; letter-spacing: .04em; text-decoration: underline; text-underline-offset: 4px; }
 .statvs-content .rd-detail-layout + .rd-section.alt { background: var(--off-white); }
 .statvs-content .rd-results-search,
-.statvs-content :is(.images-toolbar, .fabric-library-tools) { background: var(--off-white); }
-.statvs-content :is(.images-toolbar, .fabric-library-tools) { padding-inline: clamp(12px, 2vw, 22px); }
+.statvs-content .fabric-library-tools { background: var(--off-white); }
+.statvs-content .fabric-library-tools { padding-inline: clamp(12px, 2vw, 22px); }
 .statvs-content .fabric-library-heading { gap: 20px 40px; }
 .statvs-content .contact-enquiry { background: var(--editorial-paper); }
 .statvs-content .contact-form-panel { background: var(--white); }
