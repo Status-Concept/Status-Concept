@@ -47,4 +47,4 @@ const arrange = product => {
 export const glatzDetails = Object.fromEntries(Object.entries(glatzProductDetails).map(([id, product]) => [id, arrange(product)]))
 
 /** The parasols of the lists, with the same corrections. */
-export const glatzList = glatzProducts.map(product => ({ ...product, desc: glatzText(product.desc) }))
+export const glatzList = glatzProducts.map(product => ({ ...product, desc: glatzText(product.desc), tagline: glatzText(describe(product)) }))

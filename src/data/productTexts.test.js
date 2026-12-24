@@ -54,6 +54,8 @@ it('lets Glatz, and not STATVS, speak as the maker, with one way of writing sign
   const texts = [...glatzList.map(({ desc }) => desc), ...Object.values(glatzDetails).flatMap(({ tagline, specs, materials }) => [tagline, ...specs.map(({ value }) => value), ...materials]), ...Object.values(ptTaglines)]
   const published = publicSearchProducts.filter(({ category }) => category === 'shade').flatMap(({ id }) => [glatzDetails[id].tagline, ptTaglines[id]])
   for (const text of published) expect(text).not.toMatch(/(?<!\p{L})(we|our|us|noss[oa]s?|utilizamos)(?!\p{L})/iu)
+  // The description search engines receive comes from the list, not from the page.
+  for (const { id, tagline } of glatzList) expect(tagline, id).toBe(glatzDetails[id].tagline)
   for (const { desc } of glatzList) expect(desc).not.toMatch(/\b(we|our)\b/i)
   for (const text of texts) expect(text).not.toMatch(/allrounder|\u2205|\d-\d| - |\d(km|mm)\b|360 degrees (solar|rotation)/)
 })
