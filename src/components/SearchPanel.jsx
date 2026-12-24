@@ -8,6 +8,7 @@ import { useBackToClose } from '../hooks/useBackToClose'
 import { useInertPage } from '../hooks/useInertPage'
 import { getProductFacets } from '../data/productTaxonomy'
 import { productCollectionLabel } from '../utils/productLabels'
+import { productCount, productRoute } from '../utils/productLinks'
 import { findResults, normalizeSearchText, popularSearches } from '../utils/productSearch'
 import { searchText } from '../utils/searchText'
 import { CATEGORY_TITLES } from '../utils/siteMetadata'
@@ -15,8 +16,6 @@ import { searchedPath } from '../utils/enquiryPath'
 import { getLangFromPath } from '../utils/language'
 import { productSrcSet } from '../utils/imageVariants'
 import { productThumbnail } from '../utils/productThumbnail'
-
-const productCount = (count, pt) => `${count} ${pt ? (count === 1 ? 'produto' : 'produtos') : (count === 1 ? 'product' : 'products')}`
 
 const CATEGORY_LINKS = [
   { key: 'lounge', label: 'Lounge', path: '/products?cat=lounge', keywords: 'sofa sofas lounge chair armchair modular poltrona cadeira' },
@@ -33,9 +32,6 @@ const PAGE_LINKS = [
 ]
 
 const categoryTitle = (category, pt) => CATEGORY_TITLES[category]?.[pt ? 1 : 0] || (pt ? 'Mobiliário de exterior' : 'Outdoor furniture')
-const slug = (value) => value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
-const productPath = (product) => product.route || `/product/${product.id || slug(product.name)}`
-
 function matchesQuery(item, query) {
   const document = normalizeSearchText(`${item.label} ${item.keywords}`)
   const words = normalizeSearchText(query).split(' ').filter(Boolean)
@@ -79,7 +75,7 @@ export default function SearchPanel({ open, onClose }) {
 
   const suggestions = useMemo(() => [
     ...(collectionMatch ? [{ key: `collection-${collectionMatch.key}`, path: collectionMatch.path }] : []),
-    ...productResults.map((product) => ({ key: `product-${product.id || product.name}`, path: productPath(product) })),
+    ...productResults.map((product) => ({ key: `product-${product.id || product.name}`, path: productRoute(product) })),
     ...(productResults.length ? [{ key: 'all', path: `/products?q=${encodeURIComponent(query)}` }] : []),
     ...categoryResults.map((item) => ({ key: `category-${item.key}`, path: item.path })),
     ...pageResults.map((item) => ({ key: `page-${item.key}`, path: item.path })),
@@ -279,7 +275,7 @@ export default function SearchPanel({ open, onClose }) {
                         const key = `product-${product.id || product.name}`
                         const optionState = renderOptionState(key)
                         return (
-                          <LocalizedLink key={key} to={productPath(product)} {...optionState} onClick={onClose}>
+                          <LocalizedLink key={key} to={productRoute(product)} {...optionState} onClick={onClose}>
                             <span className="site-search-thumb">
                               {product.img
                                 ? <StudioImage src={productThumbnail(product)} srcSet={productSrcSet(productThumbnail(product))} sizes="88px" alt="" loading="eager" decoding="async" />

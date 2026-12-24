@@ -308,10 +308,10 @@ function ProductPage({ id, baseProduct }) {
             ? <p className="rd-lede fs" data-no-translate>{ptTaglines[product.id]}</p>
             : <p className="rd-lede fs">{product.tagline}</p>)}
           {shortTexts[id] && <p className="rd-lede fs" data-no-translate>{shortTexts[id][pt ? 1 : 0]}</p>}
-          {shownWith[id] && <p className="rd-lede fs shown-with" data-no-translate>{pt
+          {shownWith[id] && <p className="rd-lede fs" data-no-translate>{pt
             ? `Na fotografia há também ${shownWith[id][1]}. Pergunte ao showroom o que está incluído.`
             : `Shown with ${shownWith[id][0]}. Ask the showroom what is included.`}</p>}
-          {photoNotes[id] && <p className="rd-lede fs shown-with" data-no-translate>{photoNotes[id][pt ? 1 : 0]}</p>}
+          {photoNotes[id] && <p className="rd-lede fs" data-no-translate>{photoNotes[id][pt ? 1 : 0]}</p>}
           {onScene && <p className="rd-lede fs" data-no-translate>{pt
             ? 'Ilustração IA de ambiente, criada a partir da fotografia do produto. Confirme a peça e os acabamentos no showroom.'
             : 'AI illustration of a setting, made from the product photograph. Check the piece and finishes in the showroom.'}</p>}

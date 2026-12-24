@@ -70,13 +70,6 @@
   letter-spacing: 0;
   margin-top: 10px;
 }
-.rd-story-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 48px;
-  align-items: center;
-}
-.rd-story-grid img { width: 100%; height: auto; }
 .rd-products-layout {
   display: grid;
   grid-template-columns: 1fr;
@@ -762,7 +755,6 @@
 .rd-partner-track {
   display: flex;
   width: max-content;
-  animation: marquee 28s linear infinite;
 }
 .rd-partner-track span {
   padding: 26px 42px;
@@ -1076,7 +1068,6 @@
   .rd-products-layout,
   .rd-detail-layout { padding-left: 24px; padding-right: 24px; }
   .rd-section-head { align-items: flex-start; flex-direction: column; }
-  .rd-story-grid { grid-template-columns: 1fr; }
   .rd-page-head.search-head { padding-top: 48px; }
   .rd-results-search { grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; }
   .rd-results-search input { font-size: 22px; }

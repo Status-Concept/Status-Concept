@@ -68,7 +68,7 @@ export default function DraftProductPage() {
           <span className="draft-private-badge">DEV ONLY · HIDDEN</span>
         </div>
         <div className="draft-product-layout">
-          <section className="draft-product-gallery" aria-label="Draft product gallery">
+          <section aria-label="Draft product gallery">
             <div className="draft-product-image">
               {imageSrc ? <img src={imageSrc} alt="" /> : <DraftImagePlaceholder label="Awaiting final product images" />}
               {isReference && <span className="draft-image-label">Reference image — not approved</span>}

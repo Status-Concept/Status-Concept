@@ -8,13 +8,13 @@ import { PRODUCT_CATEGORIES, getProductFacets } from '../data/productTaxonomy'
 import { sicilyPartNames } from '../data/sicilyModules'
 import { terraceScene } from '../data/terraceScenes'
 import { productCollectionLabel } from './productLabels'
+import { slug } from './productLinks'
 import { productThumbnail } from './productThumbnail'
 
 // Which products a list shows, in which order, and what each card says and pictures.
 
 // Reviewed families with distinct published pieces/configurations, not colour/photo counts.
 export const EDITORIAL_COLLECTION_KEYS = new Set(['sicily', 'berlin', 'bali', 'luanda', 'antigua', 'oxford', 'florida'])
-export const slug = value => value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
 const familyOf = product => slug(product.collectionName || product.collection)
 
 export const SUBCATEGORIES = {
@@ -39,7 +39,9 @@ export const SUBCATEGORIES = {
   kitchen: PRODUCT_CATEGORIES.find(({ key }) => key === 'kitchen').types.map(({ value, label }) => ({ key: value, label })),
 }
 // Types as old links and the menus of other sites write them.
-export const TYPE_ALIASES = { bar: 'bar-stool', coffee: 'coffee-table', side: 'side-table', daybed: 'day-bed', bed: 'day-bed', lounger: 'sun-lounger', corner: 'modular' }
+const TYPE_ALIASES = { bar: 'bar-stool', coffee: 'coffee-table', side: 'side-table', daybed: 'day-bed', bed: 'day-bed', lounger: 'sun-lounger', corner: 'modular' }
+// The type comes from the address: an object also answers to names such as "constructor".
+export const typeNamed = type => (Object.hasOwn(TYPE_ALIASES, type) ? TYPE_ALIASES[type] : type)
 const KNOWN_TYPES = new Set(['sofa', 'modular', 'armchair', 'pouf', 'chair', 'table', 'bar-stool', 'bar-table', 'coffee-table', 'side-table', 'sun-lounger', 'day-bed'])
 
 const SHADE_TYPES = { pergolas: 'pergola', parasols: 'parasol', awnings: 'awning' }
@@ -86,7 +88,7 @@ export const expandProductCollection = (products, collection) => (collection !==
 
 export const refineProductResults = (products, { category, collection, subcategory, type, builtIn = false }) => {
   if (category === 'kitchen' && builtIn) return []
-  const canonicalType = TYPE_ALIASES[type] || type
+  const canonicalType = typeNamed(type)
   const inCategory = product => !category || getProductFacets(product).category === category
     || (category === 'lounge' && ['bali', 'berlin'].includes(collection) && slug(product.collectionName || '') === collection)
   const inCollection = product => !collection || (product.category === 'kitchen' ? product.collection === collection
@@ -130,7 +132,6 @@ const CATEGORY_LABELS = {
 export const productBrandLabel = product => product.supplier?.trim()
   || (product.category === 'kitchen' ? productCollectionLabel(product) || CATEGORY_LABELS[product.category] : CATEGORY_LABELS[product.category] || product.categoryLabel || 'Outdoor living')
 
-export const productRoute = product => product.route || `/product/${product.id || slug(product.name)}`
 export const titleOf = (product, pt) => (pt && product.ptName) || product.name
 export const isIllustrated = product => Boolean(product.parentId && !product.originalPhotos)
 

@@ -84,7 +84,7 @@ export default function Terrace() {
             const page = item.route || '/product/' + item.id
             const removal = <button aria-label={(pt ? 'Retirar: ' : 'Remove: ') + (item.name || item.id)} onClick={()=>remove(item, index)}>{pt ? 'Retirar' : 'Remove'}</button>
             // A piece that left the collection stays in the list, said so and out of the request.
-            if (state !== 'offered') return <article className="terrace-line is-withdrawn" key={item.id}>
+            if (state !== 'offered') return <article className="terrace-line" key={item.id}>
               <span aria-hidden="true"><SavedPhoto item={item} /></span>
               <div>
                 <h2 tabIndex={-1}>{state === 'withdrawn' ? <LocalizedLink to={page}>{item.name || item.id}</LocalizedLink> : item.name || item.id}</h2>

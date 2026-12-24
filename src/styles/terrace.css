@@ -25,7 +25,7 @@ html {scroll-padding:calc(var(--header-h) + 8px) 0 var(--bottom-bar,0px)}
 [role="status"]:empty {position:absolute;margin:0}
 .statvs-content :is(h1,h2,h3) {text-wrap:balance}
 .statvs-content p {text-wrap:pretty}
-.statvs-content :is(.rd-title,.home-section-heading h2,.home-visit h2,.terrace-feature h2,.rd-section-head h2) {font-family:var(--display); letter-spacing:-.043em; line-height:1.07; font-weight:400}
+.statvs-content :is(.rd-title, .home-section-heading h2, .terrace-feature h2, .rd-section-head h2) {font-family:var(--display); letter-spacing:-.043em; line-height:1.07; font-weight:400}
 .terrace-eyebrow {font-size:12px; text-transform:uppercase; letter-spacing:.19em; font-weight:500}
 /* Navigation */
 .site-nav {
@@ -105,7 +105,7 @@ html {scroll-padding:calc(var(--header-h) + 8px) 0 var(--bottom-bar,0px)}
 .terrace-home .home-scroll-cue {left:var(--terrace-edge);bottom:24px;translate:none; background:none;border:1px solid #ffffff80}
 .terrace-home .home-scroll-cue:hover {background:#1516105c}
 .terrace-home .home-categories {max-width:1920px;padding:var(--editorial-space) var(--terrace-edge)}
-.terrace-home :is(.home-section-heading h2,.home-visit h2,.terrace-feature h2) {font-size:clamp(2.2rem,3.8vw,4.4rem)}
+.terrace-home :is(.home-section-heading h2, .terrace-feature h2) {font-size:clamp(2.2rem,3.8vw,4.4rem)}
 .terrace-home .home-section-heading {display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;gap:16px}
 .terrace-home .home-text-link {font-size:.94rem;text-transform:none;letter-spacing:0;padding:8px 0;font-weight:400}
 .terrace-home .home-since {margin:-14px 0 28px;color:var(--text-body);font-size:1rem;line-height:1.55}
@@ -163,7 +163,7 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
 .terrace-categories {display:flex;gap:clamp(18px,2.4vw,36px); align-items:center; overflow:auto; max-width:1770px; margin:auto; padding:16px var(--terrace-edge); border-block:1px solid var(--light-grey);scrollbar-width:thin}
 .terrace-categories a {flex:none;text-decoration:none;font-size:15px; color:var(--text-body); padding:10px 0}
 .terrace-categories a:is(:hover,[aria-current]) {text-decoration:underline;text-underline-offset:7px}
-.statvs-content .berlin-collection-hero>img,.statvs-content .berlin-collection-hero img {object-fit:contain; background:white}
+.statvs-content .berlin-collection-hero img {object-fit:contain; background:white}
 .statvs-content .configuration-caption {font-size:16px;line-height:1.55;color:var(--text-body);margin:12px 0}
 .statvs-content .colour-studio-note {color:var(--text-grey);font-size:13px;line-height:1.5}
 .withdrawn-page {max-width:1440px;margin:0 auto;padding:clamp(20px,3vw,40px) 5vw clamp(40px,6vw,80px)}
@@ -284,7 +284,7 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
 /* Catalogue and product pages share a single alignment grid. */
 .statvs-content,.statvs-footer {--editorial-gutter:var(--terrace-edge);--editorial-paper:var(--paper)}
 .statvs-frame {width:min(calc(100% - var(--terrace-edge) * 2), 1744px)}
-.statvs-content :is(.rd-products-layout,.catalogue-results-heading,.rd-detail-layout,.rd-detail-topbar,.images-page,.images-page-head,.fabric-library,.sales-page,.my-terrace),
+.statvs-content :is(.rd-products-layout, .catalogue-results-heading, .rd-detail-layout, .rd-detail-topbar, .images-page, .images-page-head, .fabric-library, .my-terrace),
 .site-history-back-wrap,.statvs-content .statvs-catalogue>.rd-products-layout {
   margin-inline:auto;max-width:1920px;padding-inline:var(--terrace-edge)
 }
@@ -355,7 +355,7 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
 }
 
 /* Editorial pages */
-.statvs-content :is(.images-page-head,.fabric-library,.sales-page,.statvs-showrooms,.my-terrace) {padding-top:clamp(20px,2.4vw,40px)}
+.statvs-content :is(.images-page-head, .fabric-library, .statvs-showrooms, .my-terrace) {padding-top:clamp(20px,2.4vw,40px)}
 .statvs-content .images-page-head {display:flex;align-items:center;gap:12px 32px;flex-wrap:wrap;padding-bottom:24px}
 .statvs-content .images-page-head h1 {margin:0}
 .statvs-content .images-page-head .statvs-text-link {margin:0 0 0 auto}
@@ -382,7 +382,7 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
 .footer-links .call-cost {margin:-6px 0 4px;font-size:.8rem;color:rgba(255,255,255,.72)}
 .footer-links {display:grid;gap:2px;justify-items:start}
 .footer-links a {font-size:.93rem;text-decoration:none;padding:5px 0;line-height:1.55}
-.statvs-content :is(.cb,.sales-enquire,.terrace-cta):active {scale:.98}
+.statvs-content :is(.cb, .terrace-cta):active {scale:.98}
 @media (max-width:1100px) {
   .catalogue-results-layout section:has(>.dining-types) {display:block}
   .dining-types+.catalogue-controls .catalogue-bar {border-top:1px solid var(--mid-grey)}

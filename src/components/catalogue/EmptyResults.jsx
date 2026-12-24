@@ -33,7 +33,7 @@ function reason({ category, categoryName, unknownCollection, filtered, builtIn, 
 /** A list without products says why, and offers the nearest list that has some. */
 export function EmptyList({ category, categoryName, collections, unknownCollection, filtered, builtIn, pt }) {
   const nearest = category === 'tables' ? '/products?cat=lounge' : builtIn ? '/products?cat=kitchen' : unknownCollection ? `/products?cat=${category}` : '/products'
-  return <div className="rd-empty-state fs" role="status" style={{ textAlign: 'center', padding: '64px 24px', color: 'var(--text-grey)' }}>
+  return <div className="fs" role="status" style={{ textAlign: 'center', padding: '64px 24px', color: 'var(--text-grey)' }}>
     {reason({ category, categoryName, unknownCollection, filtered, builtIn, pt })}
     {unknownCollection && <nav className="catalogue-recovery" data-no-translate aria-label={pt ? 'Coleções' : 'Collections'}>
       {collections.map(({ value, label }) => <LocalizedLink key={value} className="statvs-text-link" to={`/products?cat=${category}&collection=${value}`}>{label}</LocalizedLink>)}

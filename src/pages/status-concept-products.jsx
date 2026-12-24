@@ -28,9 +28,10 @@ import { categoryFromPath } from '../utils/categoryPaths'
 import { photographySrcSet, productSrcSet } from '../utils/imageVariants'
 import { getLangFromPath, withLang } from '../utils/language'
 import {
-  EDITORIAL_COLLECTION_KEYS, SUBCATEGORIES, TYPE_ALIASES, ambientPhoto, collectionGroups, diningPool,
-  expandProductCollection, refineProductResults, slug, sortProducts, titleOf,
+  EDITORIAL_COLLECTION_KEYS, SUBCATEGORIES, ambientPhoto, collectionGroups, diningPool,
+  expandProductCollection, refineProductResults, sortProducts, titleOf, typeNamed,
 } from '../utils/productList'
+import { productCount, slug } from '../utils/productLinks'
 import { findResults } from '../utils/productSearch'
 import { searchText } from '../utils/searchText'
 import { CATEGORY_TITLES } from '../utils/siteMetadata'
@@ -71,8 +72,6 @@ const kitchenCollections = kitchenRanges.map(({ key, label }) => ({
   count: allProducts.filter(product => product.category === 'kitchen' && product.collection === key).length,
 }))
 
-const productCount = (count, pt) => `${count} ${pt ? (count === 1 ? 'produto' : 'produtos') : (count === 1 ? 'product' : 'products')}`
-
 /** What the address asks for: the category, the filters, the search and the way to show them. */
 function readRequest(pageCategory, params) {
   const read = name => params.get(name)?.trim().toLowerCase() || ''
@@ -81,7 +80,7 @@ function readRequest(pageCategory, params) {
   const type = read('type') || LEGACY_CATEGORY_TYPES[cat] || ''
   const resolved = collection === 'florida' ? 'dining'
     : cat === 'dining' && ['side', 'side-table', 'coffee', 'coffee-table'].includes(type) ? 'tables'
-    : CATEGORY_ALIASES[cat] || cat
+    : Object.hasOwn(CATEGORY_ALIASES, cat) ? CATEGORY_ALIASES[cat] : cat
   const category = VALID_CATEGORIES.includes(resolved) ? resolved : null
   const isKitchen = category === 'kitchen'
   return {
@@ -89,7 +88,7 @@ function readRequest(pageCategory, params) {
     search: searchText(params.get('q')),
     family: params.get('family')?.trim() || '',
     // The kitchens have a single list of types, so ?type= and ?subcat= mean the same there.
-    type: isKitchen ? '' : category === 'dining' ? type : TYPE_ALIASES[type] || type,
+    type: isKitchen ? '' : category === 'dining' ? type : typeNamed(type),
     subcategory: read('subcat') || (isKitchen ? type : ''),
     builtIn: isKitchen && read('mode') === 'built-in',
     view: params.get('view') === 'list' ? 'list' : 'grid',
@@ -289,7 +288,7 @@ export default function Products() {
               onChange={changes => updateQuery({ ...(category && Object.hasOwn(changes, 'type') ? { cat: category } : {}), ...changes })} />}
 
             {hasSearch && offersCollection && (
-              <section className="rd-collection-choice search-collection-choice" aria-label={pt ? 'Coleção encontrada' : 'Matching collection'}>
+              <section className="rd-collection-choice" aria-label={pt ? 'Coleção encontrada' : 'Matching collection'}>
                 <LocalizedLink className="rd-collection-choice-card" to={foundCollection.path}>
                   {foundCollection.image && <StudioImage src={foundCollection.image} srcSet={productSrcSet(foundCollection.image)} sizes="(max-width: 640px) 100vw, 40vw" alt="" loading="lazy" decoding="async" />}
                   <div>

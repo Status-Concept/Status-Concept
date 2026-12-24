@@ -85,7 +85,7 @@ export default function StaffDeliveries() {
         </form>
       )}
 
-      <section className="staff-delivery-list" aria-labelledby="staff-delivery-list-title">
+      <section aria-labelledby="staff-delivery-list-title">
         <div className="staff-list-heading"><h3 id="staff-delivery-list-title" className="ff">Delivery records</h3><button type="button" className="staff-refresh fs" onClick={loadDeliveries}>Refresh</button></div>
         {loading ? <p className="fs staff-muted">Loading deliveries…</p> : deliveries.length === 0 ? <p className="fs staff-muted">No delivery records yet.</p> : (
           <div className="staff-table-wrap">

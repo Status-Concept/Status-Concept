@@ -65,8 +65,9 @@ export function pagesAssets() {
           await writeFile(path.join(dir, archivePath(record.id)), data)
         }
       }
+      const prepared = queue.length
       await Promise.all(Array.from({ length: 3 }, worker))
-      console.log('Prepared ' + records.length + ' full-resolution archive images for Pages.')
+      console.log('Prepared ' + prepared + ' full-resolution archive images for Pages.')
     },
   }
 }

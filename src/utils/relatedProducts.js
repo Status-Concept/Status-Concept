@@ -1,26 +1,13 @@
-import sicilyCornerImg from '../assets/images/sicily-corner.jpg'
-import sicilyCentreImg from '../assets/images/sicily-centre.jpg'
-import sicilyOttomanImg from '../assets/images/sicily-ottoman.jpg'
 import { filterLabelsPt } from '../data/filterLabelsPt'
 import { publicSearchProducts } from '../data/productCatalog'
-import { sicilyPartNames } from '../data/sicilyModules'
 import { formatFacetLabel, getProductFacets } from '../data/productTaxonomy'
-import { isSet } from './productList'
+import { SICILY_MODULES, isSet } from './productList'
 
 const CORNER = /\bcorner\b|\bsectional\b|\bl[- ]shaped\b/i
 
 const isStandaloneDiningTable = (product, facets) => facets.category === 'dining'
   && facets.productType.includes('table')
   && !/\b(bar|coffee|side|detail|chairs?|armchairs?|armchiars?)\b/i.test(product.name)
-
-const SICILY_PIECES = [
-  { id: 'sicily-corner-module', part: 'corner', productType: ['modular'], img: sicilyCornerImg },
-  { id: 'sicily-centre-module', part: 'centre', productType: ['modular'], img: sicilyCentreImg },
-  { id: 'sicily-ottoman', part: 'ottoman', productType: ['pouf'], img: sicilyOttomanImg },
-].map(piece => ({
-  ...piece, name: sicilyPartNames[piece.part][0], ptName: sicilyPartNames[piece.part][1],
-  collectionName: 'Sicily', category: 'lounge', route: `/product/sicily-modular-set?part=${piece.part}`,
-}))
 
 // What somebody looking at this piece compares it with: a set with sets, an armchair with a footstool with others,
 // a bar chair with what stands at a bar.
@@ -35,7 +22,7 @@ const isArmchair = kind => kind.startsWith('armchair')
 
 /** The other pieces worth seeing after this one, the closest first. */
 export function relatedProducts(product, selectedPart) {
-  if (product.id === 'sicily-modular-set') return SICILY_PIECES.filter(piece => piece.part !== selectedPart)
+  if (product.id === 'sicily-modular-set') return SICILY_MODULES.filter(piece => piece.part !== selectedPart)
   const current = getProductFacets(product)
   const isDiningTable = isStandaloneDiningTable(product, current)
   // A kitchen is put together from different modules of one range.

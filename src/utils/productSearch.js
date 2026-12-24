@@ -1,6 +1,7 @@
 import { collectionCovers } from '../data/collectionCovers'
 import { getProductFacets } from '../data/productTaxonomy'
-import { expandProductCollection, refineProductResults, slug } from './productList'
+import { slug } from './productLinks'
+import { expandProductCollection, refineProductResults } from './productList'
 import { productThumbnail } from './productThumbnail'
 import { categoryNames, searchWords } from './searchWords'
 

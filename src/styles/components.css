@@ -97,21 +97,6 @@
 }
 .si:hover { background: rgba(255,255,255,.12); transform: scale(1.1); }
 
-/* Category pill */
-.cp {
-  padding: 16px 28px;
-  border: 1px solid var(--mid-grey);
-  border-radius: 2px;
-  background: transparent;
-  cursor: pointer;
-  transition: background .3s, color .3s, border-color .3s;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-.cp:hover { background: var(--black); color: #fff; border-color: var(--black); }
-
 /* Mobile menu */
 .mo {
   position: fixed; top: 0; right: 0; width: 100%; max-width: 420px;
@@ -131,25 +116,6 @@
   backdrop-filter: blur(4px);
 }
 .moo.op { opacity: 1; pointer-events: all; }
-
-/* Product card (products page) */
-.product-card { position: relative; cursor: pointer; overflow: hidden; background: var(--light-grey); border-radius: 2px; }
-.product-card img {
-  width: 100%; aspect-ratio: 1; object-fit: cover;
-  transition: transform .4s ease;
-}
-.product-card:hover img { transform: scale(1.03); }
-
-.collection-card {
-  transition: box-shadow .3s ease, transform .3s ease;
-}
-.collection-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 28px rgba(0,0,0,.1);
-}
-.collection-card:hover img {
-  transform: scale(1.02);
-}
 
 /* Tags */
 .tag {
@@ -302,7 +268,7 @@
 .header-main :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .header-over-hero :is(.nav-desktop .nl, .header-actions .header-search-trigger, .header-actions .header-language-trigger) { color: var(--white); }
 .header-over-hero .nav-desktop .nl::after { background: currentColor; }
-.header-over-hero :is(.brand-logo-link--header, .nav-desktop .nl, .header-search-trigger, .header-language-trigger, .nav-burger, .header-top a):focus-visible { outline-color: var(--white); }
+.header-over-hero :is(.brand-logo-link--header, .nav-desktop .nl, .header-search-trigger, .header-language-trigger, .nav-burger):focus-visible { outline-color: var(--white); }
 
 .site-search-loading {
   position: fixed;
@@ -685,34 +651,6 @@
   .site-search-categories a:nth-child(odd),
   .site-search-categories a:nth-child(even) { padding-left: 4px; padding-right: 4px; border-right: 0; }
 
-  /* Hero typography scaling */
-  .hero-title { font-size: clamp(32px, 8vw, 48px) !important; }
-
-  /* ——— Inline-style grid overrides (by section ID) ——— */
-
-  /* Product grids → 2 cols on tablet */
-  #grid > div > div[style*="grid"],
-  #grid > div[style*="grid"] { grid-template-columns: repeat(2, 1fr) !important; gap: 16px !important; }
-
-  /* Split layouts → stack */
-  #why, #story, #desc { grid-template-columns: 1fr !important; }
-
-  /* Showroom split */
-  #shows > div[style*="grid"] { grid-template-columns: 1fr !important; }
-  #shows > div > div[style*="grid"] { grid-template-columns: 1fr !important; }
-
-  /* Quick contact cards */
-  #quick { grid-template-columns: repeat(2, 1fr) !important; }
-
-  /* Form + showroom side-by-side */
-  #form + #showrooms { /* handled by parent */ }
-
-  /* Materials grid */
-  #materials > div[style*="grid"] { grid-template-columns: 1fr !important; }
-
-  /* Collection products + other collections */
-  #products > div[style*="grid"] { grid-template-columns: repeat(2, 1fr) !important; gap: 16px !important; }
-  #other > div[style*="grid"] { grid-template-columns: 1fr !important; }
   .cookie-banner { flex-direction: column; align-items: flex-start; }
 
   /* Section padding → reduce for mobile */
@@ -727,12 +665,6 @@
   .brand-logo--header { width: 126px; }
   .footer-grid { grid-template-columns: 1fr !important; }
 
-  /* Single column on small phones */
-  #grid > div > div[style*="grid"],
-  #grid > div[style*="grid"],
-  #products > div[style*="grid"] { grid-template-columns: 1fr !important; }
-
-  #quick { grid-template-columns: 1fr !important; }
   .cookie-banner {
     left: 12px;
     right: 12px;

@@ -36,7 +36,7 @@ export default function Footer() {
       <div className="footer-grid statvs-footer-grid">
         <div>
           <div style={{marginBottom:20}}>
-            <LocalizedLink to="/" aria-label={pt ? "STATVS, página inicial" : "STATVS home"} className="brand-logo-link brand-logo-link--footer">
+            <LocalizedLink to="/" aria-label={pt ? "STATVS, página inicial" : "STATVS home"} className="brand-logo-link">
               <BrandLogo variant="footer" className="brand-logo--footer" alt="" loading="lazy" />
             </LocalizedLink>
           </div>

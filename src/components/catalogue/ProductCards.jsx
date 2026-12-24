@@ -10,7 +10,8 @@ import { ptTaglines } from '../../data/productCopyPt'
 import { cardSelection, earlierCardId } from '../../utils/cardSelection'
 import { productSrcSet } from '../../utils/imageVariants'
 import { kitchenWidth } from '../../utils/kitchenWidth'
-import { ambientPhoto, isIllustrated, isSet, isSicilySetCard, productBrandLabel, productHasImage, productRoute, titleOf } from '../../utils/productList'
+import { ambientPhoto, isIllustrated, isSet, isSicilySetCard, productBrandLabel, productHasImage, titleOf } from '../../utils/productList'
+import { productRoute } from '../../utils/productLinks'
 import { productThumbnail } from '../../utils/productThumbnail'
 import { seatsText } from '../../utils/seatsText'
 
@@ -50,7 +51,7 @@ function Card({ product, index, sizes, showBrand, pt, onPreview }) {
   const label = cardLabel(product, showBrand, pt)
   const first = index < 4
   return (
-    <article className={`rd-product-card studio-product product-white-card${showsAmbient ? ' has-ambient' : ''}`}>
+    <article className="rd-product-card studio-product product-white-card">
       <div className="rd-product-media">
         <Heart product={product} pt={pt} size={16} style={{ position: 'absolute', top: 12, right: 12 }} />
         {hasImage

@@ -231,7 +231,6 @@ describe('responsive collection presentation', () => {
     for (const card of screen.getAllByRole('article')) {
       fireEvent.pointerEnter(card)
       fireEvent.focusIn(card)
-      expect(card.classList.contains('has-ambient')).toBe(false)
       expect(card.querySelector('.rd-product-ambient')).toBeNull()
       expect(card.querySelector('img[src*="/terrace/"]')).toBeNull()
     }

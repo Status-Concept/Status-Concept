@@ -59,7 +59,7 @@ export default function Homepage() {
   useEffect(() => {
     if (!playing) return;
     const timer = window.setInterval(() => {
-      // Nor behind the menu, the search or the privacy choices.
+      // Nor behind the menu or the search.
       if (!document.hidden && !document.querySelector('[aria-modal="true"], dialog[open]') && heroRef.current?.getBoundingClientRect().bottom >= 0) {
         setHeroSlide((current) => (current + 1) % heroImages.length);
       }

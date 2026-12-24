@@ -83,15 +83,11 @@ const CONTACT_PAGE = () => {
     ...prev, visitor: visitorKind || prev.visitor, showroom: visit ? showroomKey || prev.showroom : "", day: visit ? prev.day : "",
   })), [visit, showroomKey, visitorKind]);
 
-  // Shared name/address/phone/maps come from the single-source data module;
-  // the contact-page-specific fields (mobile and image) stay here.
-  const showroomExtra = {
-    "quinta-do-lago": { mobile: CONTACT.mobile, photo: quintaFromAbove },
-    "almancil": { mobile: CONTACT.mobile, photo: showroomPhotos.almancil },
-  };
   const shownShowroom = (visit && formData.showroom) || searchParams.get("showroom");
   useEffect(() => setActiveShowroom(shownShowroom === "almancil" ? 1 : 0), [shownShowroom, searchParams]);
-  const showrooms = SHOWROOMS.map((s) => ({ name: s.name, address: s.address, phone: s.phone, maps: s.maps, gps: s.position.join(", "), ...showroomExtra[s.key] }));
+  // Everything about a showroom comes from showrooms.js. Only the photograph is chosen here.
+  const photos = { "quinta-do-lago": quintaFromAbove, almancil: showroomPhotos.almancil };
+  const showrooms = SHOWROOMS.map(showroom => ({ ...showroom, photo: photos[showroom.key] }));
 
   const active = showrooms[activeShowroom];
   const errors = {
@@ -197,7 +193,7 @@ const CONTACT_PAGE = () => {
           {visit && <p className="fs contact-addresses" data-no-translate><a className="contact-text-link" href="#visit-heading">{pt ? "Moradas e horários" : "Locations and hours"}</a></p>}
           <p className="sr-only" aria-live="polite" data-no-translate>{[status === "prepared" && (pt ? "O pedido está pronto. Veja os passos por baixo do formulário." : "Your enquiry is ready. See the steps below the form."), copyStatus].filter(Boolean).join(" ")}</p>
           {status === "sent" ? (
-            <div className="rd-form-success" style={{ padding: "32px 0" }}>
+            <div style={{ padding: "32px 0" }}>
               <h2 ref={sentTitle} tabIndex={-1} className="ff" style={{ fontSize: 26, fontWeight: 400, lineHeight: 1.25, marginBottom: 12, outline: "none" }}>Thank you. Your enquiry has been sent.</h2>
               <p className="fs rd-lede" style={{ marginBottom: 24 }}>The showroom team will be in touch. For anything urgent, call <a href={CONTACT.phoneHref} data-no-translate style={{ color: "var(--accent)", whiteSpace: "nowrap" }}>{CONTACT.phone}</a> or message us on <a href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener noreferrer" data-no-translate style={{ color: "var(--accent)" }}>WhatsApp <NewTab /></a>.</p>
               {replies.length > 0 && <p className="fs rd-lede" style={{ marginBottom: 24 }} data-no-translate>{replies.join(" ")}</p>}
@@ -301,7 +297,7 @@ const CONTACT_PAGE = () => {
       </section>
         {(visit || !directEnquiry) && (
         <section className="contact-visit" aria-labelledby="visit-heading">
-          <div className="contact-visit-details">
+          <div>
             <h2 id="visit-heading" className="ff">Our showrooms</h2>
             <div className="contact-location-picker" role="group" aria-label={pt ? "Escolha um showroom" : "Choose a showroom"}>
               {showrooms.map((showroom, index) => (

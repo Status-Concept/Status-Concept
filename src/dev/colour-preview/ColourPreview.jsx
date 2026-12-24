@@ -9,6 +9,7 @@ import { localColourPages } from '../../colour-preview/targets'
 import ColourSwatches from '../../colour-preview/ColourSwatches'
 import FabricImage from '../../colour-preview/FabricImage'
 import '../../colour-preview/colour-preview.css'
+import './colour-preview.css'
 
 function Configurator({ model, pt }) {
   const [selected, setSelected] = useState(null)

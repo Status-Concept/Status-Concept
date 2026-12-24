@@ -64,7 +64,7 @@ it('shows a kitchen page in Portuguese, with its photograph described', async ()
 
 it('counts products in Portuguese', async () => {
   open('/pt/products?q=berlin')
-  const choice = await waitFor(() => { const node = document.querySelector('.search-collection-choice'); expect(node).toBeTruthy(); return node }, slow)
+  const choice = await waitFor(() => { const node = document.querySelector('.rd-collection-choice'); expect(node).toBeTruthy(); return node }, slow)
   expect(choice.textContent).toMatch(/\d+ produtos? · Abrir coleção/)
   expect(choice.textContent).not.toContain('products')
 }, 30000)

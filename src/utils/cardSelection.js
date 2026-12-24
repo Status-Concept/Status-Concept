@@ -1,5 +1,6 @@
 import { tableCaption, tableChoice } from '../data/tableFinishes'
-import { SICILY_MODULES, productRoute, slug, titleOf } from './productList'
+import { productRoute, slug } from './productLinks'
+import { SICILY_MODULES, titleOf } from './productList'
 import { productThumbnail } from './productThumbnail'
 import { terraceItem } from './terrace'
 
