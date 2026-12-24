@@ -5,8 +5,10 @@ updates:
     schedule:
       interval: monthly
     groups:
+      # Small updates come together. A new major version comes alone, to be read and tested alone.
       npm:
         patterns: ['*']
+        update-types: [minor, patch]
   - package-ecosystem: github-actions
     directory: /
     schedule:
