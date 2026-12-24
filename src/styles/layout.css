@@ -707,6 +707,7 @@
   text-align: left;
 }
 .rd-dim-table th[scope="row"] { font-weight: 400; }
+.rd-dim-table td { white-space: nowrap; }
 .rd-dim-table thead th {
   color: var(--text-grey);
   font-size: 14px;

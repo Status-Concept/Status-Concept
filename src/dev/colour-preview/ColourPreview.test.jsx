@@ -9,6 +9,7 @@ import { publishedCorrectionProducts } from '../../data/productCatalog.source'
 import { publicSearchProducts } from '../../data/productCatalog'
 import { fabrics } from '../../data/fabrics'
 import { fixedFrames } from '../../data/fixedFrames'
+import { furnitureSizes } from '../../data/furnitureSizes'
 
 afterEach(cleanup)
 
@@ -68,7 +69,7 @@ it.each([
   expect(await screen.findByRole('heading', { name, exact: true, level: 1 })).toBeTruthy()
   // Wood frames, and frames that are not seen, have no colour to choose.
   expect(Boolean(screen.queryByRole('group', { name: 'Frame finish' }))).toBe(!fixedFrames.has(id))
-  expect(screen.queryByRole('button', { name: 'Dimensions', exact: true })).toBeNull()
+  expect(Boolean(screen.queryByRole('button', { name: 'Dimensions', exact: true }))).toBe(Object.hasOwn(furnitureSizes, id))
   const image = screen.getByRole('button', { name: 'Open full-size image' }).querySelector('img')
   const original = image.getAttribute('src')
   fireEvent.click(await screen.findByRole('button', { name: 'Lead Chiné', exact: true }))

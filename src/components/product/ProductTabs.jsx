@@ -2,7 +2,7 @@ import { ptSpecValue } from '../../data/productCopyPt'
 import { specText } from '../../utils/specText'
 
 // Field of the row, and the heading in English and Portuguese.
-const DIMENSION_COLUMNS = [['w', 'W', 'L'], ['d', 'D', 'P'], ['h', 'H', 'A'], ['sh', 'Seat H', 'Alt. assento']]
+const DIMENSION_COLUMNS = [['l', 'L', 'C'], ['w', 'W', 'L'], ['d', 'D', 'P'], ['h', 'H', 'A'], ['sh', 'Seat H', 'Alt. assento']]
 
 const dimensionRows = product => product.dims || product.dimensions || []
 
