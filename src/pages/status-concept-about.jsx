@@ -11,11 +11,11 @@ const ABOUT_PAGE = () => {
   const pt = getLangFromPath(useLocation().pathname) === "pt";
 
   const timeline = [
-    { year: "2013", title: "The first outdoor vision", desc: "STATVS begins with a focused idea: bring high-quality outdoor furniture to the Algarve with proper guidance, materials and service." },
-    { year: "2016", title: "A stronger supplier network", desc: "Partnerships expand across premium European manufacturers, giving clients more choice in finishes, fabrics and modular systems." },
-    { year: "2019", title: "Showroom experience", desc: "The showroom model becomes central, allowing clients to see scale, comfort and material quality before choosing their outdoor setting." },
+    { year: "2013", title: "The beginning", desc: "STATVS starts in the Algarve with one idea: good outdoor furniture, and help in choosing it." },
+    { year: "2016", title: "More makers", desc: "We start working with more European makers, so there are more finishes, fabrics and modular sofas to choose from." },
+    { year: "2019", title: "The showroom comes first", desc: "Clients can try the furniture in the showroom before they choose." },
     { year: "2022", title: "Advice on care", desc: "We begin to advise customers on caring for furniture near the sea." },
-    { year: "Present", title: "Complete outdoor living", desc: "The offer now covers furniture, shade, kitchens, decor and project support for the Algarve's most demanding homes." },
+    { year: "Today", title: "Six categories, two showrooms", desc: "In Quinta do Lago and Almancil you will find lounge and dining furniture, coffee and side tables, sun loungers, parasols and outdoor kitchens." },
   ];
 
   const stats = [
@@ -25,9 +25,9 @@ const ABOUT_PAGE = () => {
   ];
 
   const values = [
-    { num: "01", title: "Material honesty", desc: "Every fabric, frame and finish is chosen because it performs outdoors, not because it photographs well for one season." },
-    { num: "02", title: "Showroom-led decisions", desc: "Clients can test proportions, comfort and finishes in person before committing to a complete outdoor setting." },
-    { num: "03", title: "Design without excess", desc: "The aim is quiet luxury: pieces that feel composed, durable and natural within Algarve architecture." },
+    { num: "01", title: "Made for outdoors", desc: "We choose each fabric, frame and finish for outdoor use." },
+    { num: "02", title: "Try before you choose", desc: "Sit down, compare sizes and see the finishes in person before you decide." },
+    { num: "03", title: "Simple design", desc: "We look for pieces with clean lines that sit well in the houses of the Algarve." },
     { num: "04", title: "Care after delivery", desc: "Our team advises you on cleaning, maintenance and winter storage for each material." },
   ];
 
@@ -80,7 +80,7 @@ const ABOUT_PAGE = () => {
         <div className="rd-section-head">
           <div>
             <span className="rd-kicker fs">Timeline</span>
-            <h2 className="ff">From one idea to complete outdoor living</h2>
+            <h2 className="ff">From one idea to two showrooms</h2>
           </div>
         </div>
         <div className="rd-about-timeline">
