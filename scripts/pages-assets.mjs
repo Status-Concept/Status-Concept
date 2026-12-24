@@ -28,6 +28,16 @@ export function pagesAssets() {
       define: { 'import.meta.env.IMAGE_ARCHIVE': JSON.stringify(SITE_FEATURES.imageArchive), 'import.meta.env.ACCOUNTS': JSON.stringify(SITE_FEATURES.accounts) },
     }),
     configResolved(config) { root = config.root },
+    // The browser only finds out about the font when the first text is written, after the code has run.
+    // Most of the text uses these two weights, so every page asks for them at once.
+    transformIndexHtml: {
+      order: 'post',
+      handler: (html, { bundle }) => ['300', '400'].map(weight => {
+        const font = Object.keys(bundle).find(file => file.includes(`outfit-latin-${weight}-normal`) && file.endsWith('.woff2'))
+        if (!font) throw new Error('No font file for weight ' + weight)
+        return { tag: 'link', attrs: { rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: '', href: '/' + font }, injectTo: 'head' }
+      }),
+    },
     async writeBundle({ dir }, bundle) {
       const source = path.join(root, 'public')
       const unused = withdrawnPictures(Object.values(bundle).map(file => String(file.code ?? file.source)).join('\n'))
