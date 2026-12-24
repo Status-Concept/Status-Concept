@@ -2,12 +2,17 @@ import { withoutInternal } from './internalFields'
 import { pageProduct, retiredCollections } from './productPages.source'
 import { productRecords } from './publicCatalogue'
 
+// Fields of the lists alone.
+const LISTS_ONLY = ['withdrawn', 'fabricMaker']
+
 // What the page of a product says beyond its record in the lists. Like publicCatalogue.js, only its result is sent.
 
 function sheet(record) {
   const page = withoutInternal(pageProduct(record.id), record.withdrawn)
   const fields = [...new Set([...Object.keys(record), ...Object.keys(page)])]
-    .filter(field => field !== 'withdrawn' && JSON.stringify(record[field]) !== JSON.stringify(page[field]))
+    // The page opens with the text the lists already have (productPages.js).
+    .filter(field => !LISTS_ONLY.includes(field) && !(field === 'tagline' && page.tagline === record.desc))
+    .filter(field => JSON.stringify(record[field]) !== JSON.stringify(page[field]))
   return Object.fromEntries(fields.map(field => [field, page[field]]))
 }
 

@@ -8,14 +8,15 @@ const TYPES = {
   sofa: 'sofa', modular: 'modular', armchair: 'armchair', chair: 'chair', pouf: 'ottoman',
   table: 'table', 'coffee-table': 'coffeetable', 'side-table': 'sidetable', 'bar-table': 'bar table', 'bar-stool': 'bar chair stool',
   'dining-set': 'diningset set table chair', 'sun-lounger': 'sun lounger chaise', 'day-bed': 'daybed chaise', parasol: 'parasol',
+  bbq: 'barbecue', fridge: 'fridge', sink: 'sink', storage: 'storage worktop', corner: 'corner module', accessories: 'accessory',
 }
 const MATERIALS = {
-  rope: 'rope', upholstered: 'fabric', aluminium: 'aluminium', teak: 'teak', ceramic: 'ceramic', granite: 'granite',
+  rope: 'rope', upholstered: 'fabric', aluminium: 'aluminium', teak: 'teak wood', ceramic: 'ceramic', granite: 'granite',
   'stainless-steel': 'stainless steel', 'black-stainless-steel': 'black stainless steel',
 }
 const CATEGORIES = {
   lounge: 'lounge outdoor furniture', dining: 'dining outdoor furniture', tables: 'table outdoor furniture',
-  sunlounger: 'lounger outdoor furniture', shade: 'shade outdoor solution', kitchen: 'kitchen outdoor',
+  sunlounger: 'lounger pool outdoor furniture', shade: 'shade outdoor solution', kitchen: 'kitchen outdoor',
 }
 
 // The words of a product that its name and text may not say.
@@ -25,7 +26,7 @@ export function searchWords(product) {
   return [
     CATEGORIES[category], ...productType.map(type => TYPES[type]), isDiningSet(product) && TYPES['dining-set'],
     /\bbar\b.*\bchairs\b/i.test(product.name) && TYPES['bar-stool'],
-    ...materialFamilies.map(material => MATERIALS[material]),
+    ...materialFamilies.map(material => MATERIALS[material]), product.fabricMaker,
     ...(table ? [...aluminium.flatMap(({ code, name, pt }) => [code, name, pt]), ...(table.sizes || []).map(({ sku }) => sku)] : []),
   ].filter(Boolean).join(' ')
 }

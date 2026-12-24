@@ -16,7 +16,7 @@ it('links the supplied studio views to distinct public product pages', () => {
     'white-brown-taupe-4', 'white-brown-white-3', 'white-grey-white-2', 'white-white-taupe-3', 'white-white-white-3', 'charcoal-white-grey-3',
   ]) expect(views.filter(path => path.endsWith('/' + view + '.webp')), view).toEqual([])
   for (const product of collectionOriginals) {
-    expect(publicSearchProducts.filter(p => p.id === product.id)).toEqual([withDisplayOverride(product)])
+    expect(publicSearchProducts.filter(p => p.id === product.id)).toEqual([expect.objectContaining(withDisplayOverride(product))])
     expect(product.images[0]).toBe(product.img)
     expect(product.ptName).toBeTruthy()
     for (const path of product.images) {

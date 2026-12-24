@@ -19,5 +19,5 @@ export function movedProduct(slug, search = '') {
 /** Everything the page of a product shows, or undefined when there is no such product. */
 export function pageProduct(id) {
   const record = records.get(id)
-  return record && { ...record, ...productSheets[id] }
+  return record && { ...record, ...(record.desc && { tagline: record.desc }), ...productSheets[id] }
 }
