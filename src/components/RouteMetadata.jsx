@@ -4,6 +4,7 @@ import { useLocation } from 'react-router-dom'
 import { getLangFromPath, stripLangFromPath } from '../utils/language'
 import { excludedRattanIds } from '../data/productExclusions'
 import { productIdFromSlug } from '../utils/productSlugs'
+import { searchText } from '../utils/searchText'
 
 import { categoryFromPath } from '../utils/categoryPaths'
 import { ACCOUNT_TITLES, PAGE_DESCRIPTIONS, PAGE_TITLES, DESCRIPTIONS, alternatePaths, collectionDescription, collectionTitle, productDescription } from '../utils/siteMetadata'
@@ -22,7 +23,7 @@ export default function RouteMetadata() {
     const lang = getLangFromPath(location.pathname)
     const path = stripLangFromPath(location.pathname).replace(/\/$/, '') || '/'
     const params = new URLSearchParams(location.search)
-    const query = params.get('q')
+    const query = searchText(params.get('q'))
     const category = categoryFromPath(path)
     let pageTitle, collectionText
 

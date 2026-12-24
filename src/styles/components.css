@@ -822,8 +822,6 @@
   font-size: 15px;
   font-weight: 450;
   line-height: 1.3;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .site-search-product-copy small {
   overflow: hidden;
