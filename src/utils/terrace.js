@@ -3,7 +3,7 @@ import { sizeText } from './sizeText'
 import { withQuery } from './withQuery'
 import { fabrics } from '../data/fabrics'
 import { routableProducts } from '../data/productCatalog'
-import { tableChoice } from '../data/tableFinishes'
+import { tableCaption, tableChoice } from '../data/tableFinishes'
 import { finishName } from '../data/finishNames'
 import { productOfSaved } from '../data/savedViews'
 import { SICILY_PARTS, sicilyIds, sicilyPartNames } from '../data/sicilyModules'
@@ -97,8 +97,24 @@ function currentConfiguration(item) {
   return finishes.find(finish => finish.key === key)?.captions || withdrawnChoice
 }
 
+// An account keeps the address and the quantity of a piece, nothing else. The address says what was chosen.
+function fromAddress(saved) {
+  const product = savedProduct(saved)
+  if (saved.name || !product) return saved
+  const params = savedChoice(saved)
+  const table = tableChoice(product.id, params)
+  const size = table ? table.size : product.sizeOptions?.find(option => option.sku === params.get('size'))
+  return {
+    sku: size?.sku || product.sku, size: size?.label, top: table?.top.code, frame: table?.frame.name || params.get('frame') || undefined,
+    configuration: table && tableCaption(table),
+    route: saved.id.startsWith('/') ? saved.id : undefined, collection: product.collectionName || product.collection,
+    ...saved, productId: product.id,
+  }
+}
+
 // A saved piece keeps the name of the language it was saved in, so show the current one.
-export function inLanguage(saved, pt) {
+export function inLanguage(stored, pt) {
+  const saved = fromAddress(stored)
   // A product that joined another one may stand for one of its fabrics.
   const item = { ...saved, configuration: currentConfiguration(saved), fabric: saved.fabric || fabricFor(savedChoice(saved).get('fabric'))?.name }
   const part = savedChoice(item).get('part')

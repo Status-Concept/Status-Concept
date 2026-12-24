@@ -16,22 +16,28 @@ let session, announce
 const auth = {
   getSession: async () => ({ data: { session } }),
   onAuthStateChange: listener => { announce = listener; return { data: { subscription: { unsubscribe: () => {} } } } },
-  signInWithPassword: vi.fn(), resetPasswordForEmail: vi.fn(), updateUser: vi.fn(),
+  signInWithPassword: vi.fn(), resetPasswordForEmail: vi.fn(), updateUser: vi.fn(), signUp: vi.fn(),
 }
-const rows = { order: async () => ({ data: [], error: null }), maybeSingle: async () => ({ data: { id: 'u1', name: 'Ana', phone: '', role: 'client' } }) }
+let saved, profile
+const rows = { order: async () => ({ data: saved, error: null }), maybeSingle: async () => ({ data: profile }) }
 beforeEach(() => {
   session = null
-  for (const method of ['signInWithPassword', 'resetPasswordForEmail', 'updateUser']) auth[method].mockReset().mockResolvedValue({ data: {}, error: null })
+  saved = []
+  profile = { id: 'u1', name: 'Ana', phone: '', role: 'client' }
+  localStorage.clear()
+  for (const method of ['signInWithPassword', 'resetPasswordForEmail', 'updateUser', 'signUp']) auth[method].mockReset().mockResolvedValue({ data: {}, error: null })
   getSupabase.mockResolvedValue({ auth, from: () => ({ select: () => ({ eq: () => rows }) }) })
   document.body.innerHTML = '<div id="root"></div>'
 })
-afterEach(() => { cleanup(); document.body.innerHTML = '' })
+afterEach(() => { cleanup(); document.body.innerHTML = ''; window.history.replaceState(null, '', '/') })
 
 const open = path => render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>, { container: document.getElementById('root') })
+// A visitor who signed in on an earlier visit.
+const signIn = () => { session = { user }; localStorage.setItem('sb-test-auth-token', '{}') }
 const type = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
 
 it('opens the client area of a signed-in visitor, in their language', async () => {
-  session = { user }
+  signIn()
   open('/pt/cliente/favoritos')
   expect(await screen.findByRole('heading', { name: 'Os seus favoritos' })).toBeTruthy()
   expect(screen.getByRole('link', { name: 'Perfil' }).getAttribute('href')).toBe('/pt/cliente/perfil/')
@@ -59,8 +65,10 @@ it('sends a link to reset the password and then takes the new one', async () => 
 
   cleanup()
   document.body.innerHTML = '<div id="root"></div>'
+  window.history.replaceState(null, '', '/en/reset-password/#access_token=a&type=recovery')
   open('/en/reset-password')
   await screen.findByRole('heading', { name: 'Reset your password' })
+  await waitFor(() => expect(announce).toBeTruthy())
   act(() => announce('PASSWORD_RECOVERY', { user }))
   await screen.findByRole('heading', { name: 'Choose a new password' })
   type('New password', 'a-long-password')
@@ -74,4 +82,52 @@ it('links the privacy policy from the sign-up page, and the policy speaks of acc
   open('/pt/register')
   fireEvent.click(await screen.findByRole('link', { name: 'Política de privacidade' }))
   expect(await screen.findByRole('heading', { name: 'Se criar uma conta' })).toBeTruthy()
+})
+
+it('shows a piece saved with a fabric by its name, on its own page, with nothing but what the account keeps', async () => {
+  signIn()
+  const address = '/product/berlin-modular-sofa?view=1&fabric=3756'
+  saved = [{ product_id: address, quantity: 2, created_at: '2026-12-20' }, { product_id: 'seville', quantity: 1, created_at: '2026-12-19' }]
+  open('/pt/cliente/favoritos')
+  const link = await screen.findByRole('link', { name: /Berlin/ })
+  expect(link.getAttribute('href')).toBe('/pt/product/berlin-modular-sofa/?view=1&fabric=3756')
+  const cards = [...document.querySelectorAll('.account-favorite-card')]
+  expect(cards.map(card => card.querySelector('h3').textContent).join()).not.toMatch(/product|seville$/)
+  for (const card of cards) expect(card.querySelector('img').getAttribute('src')).toContain('/product-images/')
+  expect(cards[0].textContent).toContain('Tecido')
+})
+
+it('keeps what is being typed in the profile when the visitor comes back to the tab', async () => {
+  signIn()
+  open('/en/cliente/perfil')
+  const phone = await screen.findByLabelText(/Phone/)
+  await waitFor(() => expect(screen.getByLabelText(/Name/).value).toBe('Ana'))
+  fireEvent.change(phone, { target: { value: '+351 900 000 000' } })
+  profile = { ...profile }
+  await act(async () => announce('SIGNED_IN', { user: { ...user } }))
+  expect(phone.value).toBe('+351 900 000 000')
+})
+
+it('says the same after a sign-up whether or not the address already has an account', async () => {
+  open('/en/register')
+  await screen.findByRole('heading', { name: 'Create your client account' })
+  type('Name', 'Ana'); type('Email', 'ana@example.com'); type('Password', 'a-long-password'); type('Confirm password', 'a-long-password')
+  fireEvent.click(document.querySelector('.auth-submit'))
+  expect((await screen.findByText(/If this email is new/)).textContent).toContain('sign in or reset your password')
+  expect(auth.signUp.mock.calls[0][0].options.emailRedirectTo).toBe(window.location.origin + '/en/cliente/')
+})
+
+it.each([
+  ['pt', 'Esta ligação já foi usada ou perdeu a validade.'],
+  ['en', 'This link has already been used or has expired.'],
+])('explains a password link that no longer works (%s)', async (lang, words) => {
+  window.history.replaceState(null, '', `/${lang}/reset-password/#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid`)
+  open(`/${lang}/reset-password`)
+  expect((await screen.findByRole('status')).textContent).toContain(words)
+  expect(screen.getByLabelText('Email')).toBeTruthy()
+})
+
+it('lists what keeps the visitor signed in on the cookies page', async () => {
+  open('/pt/cookies')
+  expect(await screen.findByText(/sb-…-auth-token \(mantém a sua sessão iniciada/)).toBeTruthy()
 })

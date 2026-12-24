@@ -12,6 +12,7 @@ import { visitPath } from '../utils/enquiryPath'
 import { getLangFromPath } from '../utils/language'
 import { passFocus } from '../utils/passFocus'
 import { currentPhoto, inLanguage, savedState, selectionDetails, terraceMessage, fabricFor, fabricCode } from '../utils/terrace'
+import { useAuth } from '../context/AuthContext'
 
 // A saved piece keeps the address of its picture. A later repair gives that picture a new one.
 function SavedPhoto({ item }) {
@@ -23,6 +24,7 @@ function SavedPhoto({ item }) {
 
 export default function Terrace() {
   const { favorites, removeFavorite, clearFavorites, setQuantity, setNote } = useFavorites()
+  const { isAuthenticated } = useAuth()
   const [confirm, setConfirm] = useState(false)
   const pt = getLangFromPath(useLocation().pathname) === 'pt'
   const [copied, setCopied] = useState('')
@@ -66,7 +68,7 @@ export default function Terrace() {
   }
   return <Layout>
     <main className="my-terrace" data-no-translate>
-      <span className="terrace-eyebrow">{pt ? 'Seleção guardada neste dispositivo' : 'Saved on this device'}</span>
+      <span className="terrace-eyebrow">{isAuthenticated ? (pt ? 'Seleção guardada na sua conta' : 'Saved in your account') : (pt ? 'Seleção guardada neste dispositivo' : 'Saved on this device')}</span>
       <h1 ref={title} tabIndex={-1} className="rd-title">{pt ? 'O meu terraço' : 'My Terrace'}</h1>
       <p className="sr-only" aria-live="polite">{news}</p>
       {!favorites.length ? <div className="terrace-empty">

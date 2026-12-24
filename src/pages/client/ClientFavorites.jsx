@@ -3,7 +3,7 @@ import LocalizedLink from '../../components/LocalizedLink'
 import FavoriteButton from '../../FavoriteButton'
 import { useFavorites } from '../../FavoritesContext'
 import { getLangFromPath } from '../../utils/language'
-import { productThumbnail } from '../../utils/productThumbnail'
+import { currentPhoto, inLanguage, selectionDetails } from '../../utils/terrace'
 
 export default function ClientFavorites() {
   const pt = getLangFromPath(useLocation().pathname) === 'pt'
@@ -30,14 +30,14 @@ export default function ClientFavorites() {
         </div>
       ) : (
         <div className="account-favorites-grid">
-          {favorites.map((item) => (
+          {favorites.map((saved) => [saved, inLanguage(saved, pt)]).map(([saved, item]) => (
             <article key={item.id} className="account-favorite-card">
               <div>
-                <img src={productThumbnail(item) || '/placeholder.svg'} alt={item.name || item.id} />
-                <FavoriteButton product={item} size={16} style={{ position: 'absolute', top: 12, right: 12 }} />
+                <img src={currentPhoto(item) || item.img || '/placeholder.svg'} alt={item.name || item.id} />
+                <FavoriteButton product={saved} size={16} style={{ position: 'absolute', top: 12, right: 12 }} />
               </div>
               <h3 className="ff"><LocalizedLink className="rd-card-link" data-no-translate to={item.route || `/product/${item.id}`}>{item.name || item.id}</LocalizedLink></h3>
-              <p className="fs">{item.collection || 'STATVS'}</p>
+              <p className="fs" data-no-translate>{selectionDetails(item, pt, false) || item.collection || 'STATVS'}</p>
             </article>
           ))}
         </div>

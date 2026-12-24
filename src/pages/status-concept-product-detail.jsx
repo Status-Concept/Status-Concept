@@ -29,7 +29,7 @@ import { movedProduct, pageProduct } from '../data/productPages'
 import { finishName } from '../data/finishNames'
 import { photoNotes, shortTexts, shownWith } from '../data/productTexts'
 import { savedAs, savedView } from '../data/savedViews'
-import { tableChoice } from '../data/tableFinishes'
+import { tableCaption, tableChoice } from '../data/tableFinishes'
 import { useFavorites } from '../FavoritesContext'
 import { enquiryPath, samplesPath } from '../utils/enquiryPath'
 import { productSrcSet } from '../utils/imageVariants'
@@ -227,7 +227,7 @@ function ProductPage({ id, baseProduct }) {
   const studioIndex = inSetting ? 0 : studioPosition(active)
   // The page of a Sicily module asks for that module, whichever photograph is open.
   const askedPhoto = onModule ? partIndex : inSetting ? 0 : active
-  const configuration = table ? ['Ceramic top · ' + table.top.name, 'Tampo cerâmico · ' + table.top.pt]
+  const configuration = table ? tableCaption(table)
     : finish?.captions || product.captions?.[studioIndex] || (previewTarget?.label && !onWholeSet && !onModule ? [previewTarget.label, previewTarget.ptLabel] : null)
   // What is written under the title is about the open photograph. One without a caption has none.
   const caption = originals[active] === product.settingImage ? product.settingCaption

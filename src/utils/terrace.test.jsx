@@ -3,8 +3,10 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { MemoryRouter } from 'react-router-dom'
 import App from '../App'
 import { publicSearchProducts, routableProducts } from '../data/productCatalog'
+import { fabrics } from '../data/fabrics'
 import { canonicalSavedId } from '../data/savedViews'
-import { currentPhoto, terraceItem, selectionLine, terraceMessage } from './terrace'
+import { currentPhoto, inLanguage, savedState, terraceItem, selectionLine, terraceMessage } from './terrace'
+import { cardSelection } from './cardSelection'
 
 afterEach(() => { cleanup(); localStorage.clear() })
 
@@ -259,3 +261,18 @@ it('goes on from the next piece when one is removed', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Remove: Two' }))
   await waitFor(() => expect(document.activeElement.textContent).toBe('My Terrace'))
 }, 30000)
+
+// An account keeps only the address and the quantity, so another device has nothing else to show the piece with.
+it('knows a piece again from its address alone, in both languages', () => {
+  const berlin = routableProducts.find(product => product.id === 'berlin-modular-sofa')
+  const choices = [
+    ...publicSearchProducts.map(product => cardSelection(product, false)),
+    terraceItem({ product: berlin, name: 'Berlin', view: 2, colour: fabrics[0] }),
+  ]
+  const lost = choices.flatMap(item => [false, true].filter(pt => {
+    const known = inLanguage({ id: item.id, quantity: 1 }, pt)
+    return savedState(known) !== 'offered' || !currentPhoto(known)
+      || selectionLine(known, pt) !== selectionLine(inLanguage(item, pt), pt)
+  }).map(pt => [item.id, pt, selectionLine(inLanguage({ id: item.id }, pt), pt), selectionLine(inLanguage(item, pt), pt)].join(' | ')))
+  expect(lost).toEqual([])
+})

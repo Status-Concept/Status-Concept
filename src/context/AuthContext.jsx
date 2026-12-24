@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { expectsSession, isSessionKey } from '../lib/savedSession'
 import { getSupabase, isSupabaseConfigured } from '../lib/supabase'
 import { sanitizePhone, sanitizeText } from '../utils/sanitize'
 
@@ -8,9 +9,12 @@ export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
   const [user, setUser] = useState(null)
   const [profile, setProfile] = useState(null)
-  const [loading, setLoading] = useState(isSupabaseConfigured)
+  // Whether to ask for the session. Nearly everybody visits without an account and never needs its library.
+  const [asked, setAsked] = useState(() => isSupabaseConfigured && expectsSession())
+  const [loading, setLoading] = useState(asked)
   // True after the visitor opens the link of a password reset email.
   const [recovering, setRecovering] = useState(false)
+  const signedIn = useRef(null)
 
   const fetchProfile = useCallback(async (userId) => {
     const supabase = await getSupabase()
@@ -40,13 +44,33 @@ export function AuthProvider({ children }) {
     return cleanProfile
   }, [])
 
+  // The library announces the same person again whenever the visitor comes back to the tab. Only somebody else, or
+  // a change to the account itself, is news: anything more would load the lists again and undo what is being typed.
+  const receive = useCallback(async (nextSession, changed = false) => {
+    const nextUser = nextSession?.user || null
+    setSession(nextSession || null)
+    if (nextUser && nextUser.id === signedIn.current && !changed) return
+    signedIn.current = nextUser?.id || null
+    setUser(nextUser)
+    if (!nextUser) return setProfile(null)
+    const found = await fetchProfile(nextUser.id).catch(() => setProfile(null))
+    // Without the profile the next announcement is a new chance to ask for it.
+    if (!found && signedIn.current === nextUser.id) signedIn.current = null
+  }, [fetchProfile])
+
+  // Somebody signs in on another tab.
+  useEffect(() => {
+    if (!isSupabaseConfigured || asked) return undefined
+    const notice = ({ key, newValue }) => { if (newValue && isSessionKey(key)) setAsked(true) }
+    window.addEventListener('storage', notice)
+    return () => window.removeEventListener('storage', notice)
+  }, [asked])
+
   useEffect(() => {
     let mounted = true
     let listener = null
 
-    if (!isSupabaseConfigured) {
-      return undefined
-    }
+    if (!asked) return undefined
 
     getSupabase().then(async (supabase) => {
       if (!mounted || !supabase) return
@@ -54,24 +78,16 @@ export function AuthProvider({ children }) {
       const sessionRequest = supabase.auth.getSession()
       listener = supabase.auth.onAuthStateChange((event, nextSession) => {
         if (event === 'PASSWORD_RECOVERY') setRecovering(true)
-        setSession(nextSession)
-        setUser(nextSession?.user || null)
-        if (nextSession?.user) fetchProfile(nextSession.user.id).catch(() => setProfile(null))
-        else setProfile(null)
+        receive(nextSession, event === 'USER_UPDATED')
         setLoading(false)
       }).data
 
       const { data } = await sessionRequest
       if (!mounted) return
-      setSession(data.session)
-      setUser(data.session?.user || null)
-      if (data.session?.user) await fetchProfile(data.session.user.id)
+      await receive(data.session)
     }).catch(() => {
       // Without an answer the visitor is treated as signed out.
-      if (!mounted) return
-      setSession(null)
-      setUser(null)
-      setProfile(null)
+      if (mounted) receive(null)
     }).finally(() => {
       if (mounted) setLoading(false)
     })
@@ -80,9 +96,10 @@ export function AuthProvider({ children }) {
       mounted = false
       listener?.subscription.unsubscribe()
     }
-  }, [fetchProfile])
+  }, [asked, receive])
 
   const login = useCallback(async ({ email, password }) => {
+    setAsked(true)
     const supabase = await getSupabase()
     if (!supabase) throw new Error('Accounts are not set up')
     const { data, error } = await supabase.auth.signInWithPassword({
@@ -90,11 +107,12 @@ export function AuthProvider({ children }) {
       password,
     })
     if (error) throw error
-    if (data.user) await fetchProfile(data.user.id)
+    if (data.session) await receive(data.session)
     return data
-  }, [fetchProfile])
+  }, [receive])
 
-  const register = useCallback(async ({ name, email, password, phone }) => {
+  const register = useCallback(async ({ name, email, password, phone }, returnTo) => {
+    setAsked(true)
     const supabase = await getSupabase()
     if (!supabase) throw new Error('Accounts are not set up')
     const cleanName = sanitizeText(name)
@@ -104,6 +122,7 @@ export function AuthProvider({ children }) {
       email: sanitizeText(email).toLowerCase(),
       password,
       options: {
+        emailRedirectTo: returnTo,
         data: {
           name: cleanName,
           phone: cleanPhone,
@@ -164,10 +183,8 @@ export function AuthProvider({ children }) {
     if (!supabase) return
     const { error } = await supabase.auth.signOut()
     if (error) throw error
-    setSession(null)
-    setUser(null)
-    setProfile(null)
-  }, [])
+    receive(null)
+  }, [receive])
 
   const hasRole = useCallback((roles) => {
     const allowed = Array.isArray(roles) ? roles : [roles]

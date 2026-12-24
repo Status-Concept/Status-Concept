@@ -7,6 +7,7 @@ import BrandLogo from '../components/BrandLogo'
 import { accountError } from '../utils/accountError'
 import { isEmail } from '../utils/enquiryText'
 import { getLangFromPath, withLang } from '../utils/language'
+import '../styles/account.css'
 
 // Asks for the email first. The link in that email comes back here to choose the new password.
 export default function ResetPassword() {
@@ -19,6 +20,8 @@ export default function ResetPassword() {
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [sent, setSent] = useState(false)
+  // A link that expired or was used before comes back with an error in its address.
+  const [expired] = useState(() => /[#&?]error(_code)?=/.test(window.location.hash + window.location.search))
   const change = field => event => setValues({ ...values, [field]: event.target.value })
 
   const problem = () => {
@@ -69,6 +72,9 @@ export default function ResetPassword() {
           <p className="fs auth-copy" role="status">{pt ? 'Se existir uma conta com esse email, enviámos-lhe uma ligação para escolher uma nova palavra-passe.' : 'If there is an account with that email, we have sent it a link to choose a new password.'}</p>
         ) : (
           <form onSubmit={handleSubmit} className="auth-form" noValidate>
+            {expired && !recovering && (
+              <p className="fs auth-copy" role="status">{pt ? 'Esta ligação já foi usada ou perdeu a validade. Escreva o seu email para receber outra.' : 'This link has already been used or has expired. Write your email to receive a new one.'}</p>
+            )}
             {recovering ? (
               <>
                 {field('password', pt ? 'Nova palavra-passe' : 'New password', 'password', 'new-password')}

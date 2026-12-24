@@ -160,6 +160,28 @@ export function FavoritesProvider({ children }) {
     else setFavorites(readFavorites());
   }, [authLoading, loadSupabaseFavorites, user]);
 
+  // What the account refuses comes back on screen, with a word about it: the page never shows a change that was not kept.
+  const inAccount = async (request, undo) => {
+    try {
+      const supabase = await getSupabase();
+      if (!supabase) return;
+      const { error } = await request(supabase.from("favorites"));
+      if (!error) return;
+    } catch {
+      // No connection counts as a refusal.
+    }
+    undo();
+    toast?.showToast(getLangFromPath(window.location.pathname) === "pt"
+      ? "Não foi possível guardar a alteração na sua conta. Tente novamente."
+      : "We could not save that change in your account. Try again.", "error");
+  };
+  // Puts one piece back where it was, and leaves alone what changed since.
+  const putBack = (before) => {
+    const piece = before.list[before.index];
+    if (piece) setFavorites((now) => now.some((f) => favoriteId(f) === favoriteId(piece)) ? now : [...now.slice(0, before.index), piece, ...now.slice(before.index)]);
+  };
+  const whereIs = (id) => ({ list: favorites, index: favorites.findIndex((f) => favoriteId(f) === id) });
+
   const isFavorite = (id) => favorites.some((f) => favoriteId(f) === id);
 
   const toggleFavorite = async (product) => {
@@ -168,22 +190,13 @@ export function FavoritesProvider({ children }) {
 
     setFavoriteDetails((prev) => ({ ...latest(DETAILS_KEY, prev), [id]: { ...product, id } }));
 
-    const supabase = user ? await getSupabase() : null;
-    if (user && supabase) {
-      if (isFavorite(id)) {
-        setFavorites((prev) => prev.filter((f) => favoriteId(f) !== id));
-        await supabase.from("favorites").delete().eq("user_id", user.id).eq("product_id", id);
-        return;
-      }
-
-      const optimistic = { ...product, id, addedAt: Date.now() };
-      setFavorites((prev) => [...prev, optimistic]);
-      const { error } = await supabase.from("favorites").upsert(
-        { user_id: user.id, product_id: id },
-        { onConflict: "user_id,product_id", ignoreDuplicates: true },
+    if (user) {
+      if (isFavorite(id)) return removeFavorite(id);
+      setFavorites((prev) => [...prev, { ...product, id, addedAt: Date.now() }]);
+      return inAccount(
+        (table) => table.upsert({ user_id: user.id, product_id: id }, { onConflict: "user_id,product_id", ignoreDuplicates: true }),
+        () => setFavorites((prev) => prev.filter((f) => favoriteId(f) !== id)),
       );
-      if (error) setFavorites((prev) => prev.filter((f) => favoriteId(f) !== id));
-      return;
     }
 
     setFavorites((prev) => {
@@ -196,21 +209,21 @@ export function FavoritesProvider({ children }) {
   };
 
   const removeFavorite = async (id) => {
+    const before = whereIs(id);
     setFavorites((prev) => latest(STORAGE_KEY, prev).filter((f) => favoriteId(f) !== id));
-    if (!user) return;
-    const supabase = await getSupabase();
-    if (supabase) {
-      await supabase.from("favorites").delete().eq("user_id", user.id).eq("product_id", id);
-    }
+    if (user) await inAccount((table) => table.delete().eq("user_id", user.id).eq("product_id", id), () => putBack(before));
   };
 
   const setQuantity = async (id, quantity) => {
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) return;
-    const update = item => ({ ...item, quantity });
-    setFavorites(prev => latest(STORAGE_KEY, prev).map(item => favoriteId(item) === id ? update(item) : item));
-    setFavoriteDetails(prev => { const details = latest(DETAILS_KEY, prev); return { ...details, [id]: update(details[id]) } });
-    const supabase = user ? await getSupabase() : null;
-    if (supabase) await supabase.from("favorites").update({ quantity }).eq("user_id", user.id).eq("product_id", id);
+    const show = number => {
+      const update = item => ({ ...item, quantity: number });
+      setFavorites(prev => latest(STORAGE_KEY, prev).map(item => favoriteId(item) === id ? update(item) : item));
+      setFavoriteDetails(prev => { const details = latest(DETAILS_KEY, prev); return { ...details, [id]: update(details[id]) } });
+    };
+    const before = whereIs(id);
+    show(quantity);
+    if (user) await inAccount((table) => table.update({ quantity }).eq("user_id", user.id).eq("product_id", id), () => show(before.list[before.index]?.quantity || 1));
   };
 
   // The note stays in this browser and goes in the message: an account has no place for it.
@@ -223,11 +236,7 @@ export function FavoritesProvider({ children }) {
 
   const clearFavorites = async () => {
     setFavorites([]);
-    if (!user) return;
-    const supabase = await getSupabase();
-    if (supabase) {
-      await supabase.from("favorites").delete().eq("user_id", user.id);
-    }
+    if (user) await inAccount((table) => table.delete().eq("user_id", user.id), () => setFavorites(favorites));
   };
 
   return (

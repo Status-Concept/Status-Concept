@@ -529,3 +529,5 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
   .site-nav:not(.header-over-hero) .brand-logo--header {forced-color-adjust:none;background:#fff}
   :is([aria-pressed="true"],[aria-selected="true"],[aria-current="page"],[aria-current="true"]):not(:focus-visible) {outline:2px solid Highlight;outline-offset:-2px}
 }
+.account-link {display:inline-flex;align-items:center;min-height:44px;padding:0 6px;color:inherit;font-size:14px;text-decoration:none}
+.account-link:hover {text-decoration:underline}
