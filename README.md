@@ -75,6 +75,20 @@ The contact form opens the visitor's own email program until `enquiryEmail` in
 `src/config/sitePhase.js` is on. It then sends through a small Cloudflare Worker,
 which is set up and deployed on its own: see `workers/enquiry/README.md`.
 
+### Going back after a bad publication
+
+Every merge into `main` publishes. The last job of "Deploy GitHub Pages" then opens the home
+page and one product on the live site, and fails when they do not answer.
+
+1. **Put the version before back online:** on GitHub, Actions → "Deploy GitHub Pages" → the last
+   good run → "Re-run all jobs". It builds and publishes the same code as that day, in about four
+   minutes. GitHub allows this for 30 days after the run.
+2. **Take the change out of the code:** open the merged pull request → "Revert" → merge the new
+   pull request. Without this step the next merge publishes the problem again.
+3. For something older than 30 days, only step 2.
+
+To look at the live site by hand: `node scripts/check-published.mjs <address of the site>`.
+
 ## Working in this repo
 
 See `CLAUDE.md` for the conventions agents/contributors must follow (links,

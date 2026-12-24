@@ -16,6 +16,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    outputs:
+      entry: ${{ steps.entry.outputs.file }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -38,6 +40,9 @@ jobs:
       - run: npm run check:production-leaks
       - run: npm run check:dist-size
       - run: npm run check:browser
+      # The name of this file changes with the code: the last job looks for it on the published site.
+      - id: entry
+        run: echo "file=$(grep -oE 'index-[A-Za-z0-9_-]+\.js' dist/index.html | head -1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
@@ -55,3 +60,20 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+    outputs:
+      address: ${{ steps.deployment.outputs.page_url }}
+
+  # Opens the home page and a product as a visitor. When it fails, the README says how to go back.
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: [build, deploy]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node scripts/check-published.mjs "$ADDRESS" "$ENTRY"
+        env:
+          ADDRESS: ${{ needs.deploy.outputs.address }}
+          ENTRY: ${{ needs.build.outputs.entry }}
