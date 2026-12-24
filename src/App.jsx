@@ -91,8 +91,8 @@ function App() {
   const { pathname } = useLocation()
   return (
     <AuthProvider>
-      <FavoritesProvider>
-        <ToastProvider>
+      <ToastProvider>
+        <FavoritesProvider>
           <ScrollToTop />
           <RouteMetadata />
           <TranslationLayer />
@@ -107,8 +107,8 @@ function App() {
               </Routes>
             </Suspense>
           </PageErrorBoundary>
-        </ToastProvider>
-      </FavoritesProvider>
+        </FavoritesProvider>
+      </ToastProvider>
     </AuthProvider>
   )
 }

@@ -1,7 +1,7 @@
 import { getLangFromPath } from '../utils/language'
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react'
 
-const ToastContext = createContext(null)
+export const ToastContext = createContext(null)
 
 export function ToastProvider({ children }) {
   const [toast, setToast] = useState(null)

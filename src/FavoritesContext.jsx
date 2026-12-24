@@ -1,9 +1,11 @@
 import { isWithdrawnSet } from './data/productExclusions';
 import { createContext, useCallback, useContext, useRef, useState, useEffect } from "react";
 import { useAuth } from "./context/AuthContext";
+import { ToastContext } from "./context/ToastContext";
 import { getSupabase } from "./lib/supabase";
 import { canonicalSavedId, productOfSaved } from "./data/savedViews";
 import { readJsonPreference, removePreference, savePreference } from "./utils/browserStorage";
+import { getLangFromPath } from "./utils/language";
 
 const FavoritesContext = createContext();
 
@@ -52,6 +54,14 @@ export function FavoritesProvider({ children }) {
   // -> null) from the initial anonymous mount (null from the start).
   const prevUserRef = useRef(null);
   const loggingOutRef = useRef(false);
+  // The lists the browser would not store (its storage is full or blocked). They live in this page only.
+  const notStored = useRef(new Set());
+  const warned = useRef(false);
+  const toast = useContext(ToastContext);
+  const store = (key, value) => {
+    if (savePreference(key, JSON.stringify(value))) notStored.current.delete(key);
+    else notStored.current.add(key);
+  };
 
   // On logout, wipe the account's favorites from storage and memory so they are
   // never exposed to the next visitor on a shared device.
@@ -74,12 +84,18 @@ export function FavoritesProvider({ children }) {
       if (favorites.length === 0) loggingOutRef.current = false;
       return;
     }
-    if (!user) savePreference(STORAGE_KEY, JSON.stringify(favorites));
-  }, [favorites, user]);
+    if (user) return;
+    store(STORAGE_KEY, favorites);
+    if (warned.current || !favorites.length || !notStored.current.has(STORAGE_KEY)) return;
+    warned.current = true;
+    toast?.showToast(getLangFromPath(window.location.pathname) === "pt"
+      ? "O navegador não tem espaço para guardar a sua lista. Envie o pedido antes de fechar esta página."
+      : "Your browser has no room to keep your list. Send your request before closing this page.", "error");
+  }, [favorites, user, toast]);
 
   useEffect(() => {
     if (loggingOutRef.current) return;
-    savePreference(DETAILS_KEY, JSON.stringify(favoriteDetails));
+    store(DETAILS_KEY, favoriteDetails);
   }, [favoriteDetails]);
 
   // Another tab changed the list. Signed-in lists live in the database instead.
@@ -96,7 +112,7 @@ export function FavoritesProvider({ children }) {
   // Guests change the stored list, never an old copy that would erase what
   // another tab saved in the meantime.
   const latest = (key, prev) => {
-    if (user) return prev;
+    if (user || notStored.current.has(key)) return prev;
     return key === STORAGE_KEY ? readFavorites(prev) : readStorage(key, prev);
   };
 
