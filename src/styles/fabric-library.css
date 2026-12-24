@@ -130,3 +130,4 @@
 .rope-details a:hover {text-decoration:underline;text-underline-offset:4px}
 .rope-details img {display:block;width:100%;aspect-ratio:1.28;object-fit:cover;margin-bottom:12px}
 .rope-details a span {font:16px Arial,sans-serif}
+.finish-note {margin:0 0 15px;color:var(--text-grey);font-size:14px;line-height:1.5}

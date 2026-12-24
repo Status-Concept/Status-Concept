@@ -370,7 +370,7 @@ it('offers every Lisbon length while the picture stays on the 226 cm preview of 
     expect(src()).toContain('/studio/table-lisbon-226-PW1-armani-grey-v2.webp')
     expect(product()).toContain(length)
   }
-  fireEvent.click(screen.getByRole('button', {name:'White · P2',exact:true}))
+  fireEvent.click(screen.getByRole('button', {name:'White',exact:true}))
   expect(src()).toContain('/studio/table-lisbon-226-P2-armani-grey-v2.webp')
   expect(product()).toContain('Armani Grey')
 })
@@ -378,7 +378,7 @@ it('offers every Lisbon length while the picture stays on the 226 cm preview of 
 it('keeps both table finishes when they are chosen in quick succession', () => {
   renderProduct('local-product-2c87b088d9e8')
   const src = () => document.querySelector('.rd-desktop-main-image img').getAttribute('src')
-  const frame = screen.getByRole('button', {name:'White · P2',exact:true})
+  const frame = screen.getByRole('button', {name:'White',exact:true})
   const top = screen.getByRole('button', {name:'Beige Cement',exact:true})
   // Two clicks before React renders again: the second must not undo the first.
   act(() => { frame.click(); top.click() })
@@ -396,7 +396,7 @@ it('offers Laguna finishes on the set\'s table view only, always showing the fin
   expect([...document.querySelectorAll('img')].some(img => img.getAttribute('src')?.includes('/photography/dining/laguna-table'))).toBe(false)
   fireEvent.click(screen.getByRole('button', {name:'Armani Grey',exact:true}))
   expect(src()).toContain('/studio/table-laguna-P1-armani-grey-v2.webp')
-  fireEvent.click(screen.getByRole('button', {name:'Permateak · PW1',exact:true}))
+  fireEvent.click(screen.getByRole('button', {name:'Permateak',exact:true}))
   expect(src()).toContain('/studio/table-laguna-PW1-armani-grey-v2.webp')
   expect(new URL(document.querySelector('.statvs-product-actions a').href).searchParams.get('product')).toContain('Armani Grey')
 })
@@ -555,7 +555,6 @@ it('offers only photographed Lisbon combinations and links to the selected finis
 it.each([
   ['bali', 'Single sun lounger with a thick grey cushion on a dark frame. The back reclines.'],
   ['oxford', 'Shown with a parasol. Ask the showroom what is included.'],
-  ['zagreb', 'Shown with a footstool. Ask the showroom what is included.'],
 ])('describes what the photograph of %s shows', (id, text) => {
   renderProduct(id)
   expect(screen.getByText(text)).toBeTruthy()

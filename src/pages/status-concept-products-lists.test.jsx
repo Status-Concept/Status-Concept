@@ -45,7 +45,7 @@ describe('the filters of Dining', () => {
 
   it.each([['armchair', 'Chairs'], ['bar-stool', 'Bar chairs'], ['dining-set', 'Dining sets']])('marks the tab of an older name of a type: %s', async (type, name) => {
     await open(`/en/products/dining/?type=${type}`)
-    expect(screen.getByRole('link', { name }).getAttribute('aria-current')).toBe('page')
+    expect(within(document.querySelector('.dining-types')).getByRole('link', { name }).getAttribute('aria-current')).toBe('page')
   }, 40000)
 })
 

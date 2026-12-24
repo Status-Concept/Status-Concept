@@ -23,6 +23,7 @@ import { ptKitchenNames } from '../data/kitchenNamesPt'
 import { ptTaglines } from '../data/productCopyPt'
 import { SICILY_PARTS, sicilyPartNames } from '../data/sicilyModules'
 import { isWithdrawn, movedProduct, pageProduct } from '../data/productPages'
+import { finishName } from '../data/finishNames'
 import { shortTexts, shownWith } from '../data/productTexts'
 import { savedAs, savedView } from '../data/savedViews'
 import { tableChoice } from '../data/tableFinishes'
@@ -293,7 +294,7 @@ function ProductPage({ id, baseProduct }) {
           </nav>}
           {product.copy && <ProductFinishes product={product} choice={choice} frames={frames} showFabricName={photographedFabric && !previewColour} samplesPath={samples} pt={pt} onChange={switchFinish} />}
           {product.captions && <p className="configuration-caption" data-no-translate>{configuration[pt ? 1 : 0]}</p>}
-          {product.tagline && !withdrawn && !product.copy && !product.captions && (pt && ptTaglines[product.id]
+          {product.tagline && !shortTexts[id] && !withdrawn && !product.copy && !product.captions && (pt && ptTaglines[product.id]
             ? <p className="rd-lede fs" data-no-translate>{ptTaglines[product.id]}</p>
             : <p className="rd-lede fs">{product.tagline}</p>)}
           {shortTexts[id] && <p className="rd-lede fs" data-no-translate>{shortTexts[id][pt ? 1 : 0]}</p>}
@@ -315,9 +316,9 @@ function ProductPage({ id, baseProduct }) {
             {fabricClasses.map(number => (pt ? 'Classe ' : 'Class ') + number).join(' · ')}</p>
           : Boolean(product.colors?.length) && <div className="rd-swatch-row" role="group" aria-label={pt ? 'Cores e acabamentos' : product.colorLabel || 'Colours'}>
             {product.colors.map(colour => (
-              <div key={colour.name} title={colour.name}>
+              <div key={colour.name} title={finishName(colour.name, pt)} data-no-translate>
                 <div className="rd-swatch" style={{ background: colour.hex }} />
-                <span className="fs" style={{ display: 'block', marginTop: 8, fontSize: 12, color: 'var(--sand-d)', textAlign: 'center' }}>{colour.name}</span>
+                <span className="fs" style={{ display: 'block', marginTop: 8, fontSize: 12, color: 'var(--sand-d)', textAlign: 'center' }}>{finishName(colour.name, pt)}</span>
               </div>
             ))}
           </div>}

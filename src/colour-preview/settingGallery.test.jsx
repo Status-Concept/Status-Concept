@@ -28,7 +28,7 @@ const open = async (id, lang = 'en') => {
   return document.querySelector('.rd-desktop-main-image img')
 }
 // A thumbnail also says what it shows: "View photo 2, In setting".
-const button = name => /imagem? \d+$/.test(name) ? new RegExp('^' + name + '(,|$)') : name
+const button = name => /(photo|fotografia) \d+$/.test(name) ? new RegExp('^' + name + '(,|$)') : name
 const press = name => fireEvent.click(screen.getByRole('button', { name: button(name), exact: true }))
 const src = node => node.getAttribute('src')
 const pressPhoto = photo => {

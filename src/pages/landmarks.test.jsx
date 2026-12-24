@@ -1,6 +1,7 @@
 import { cleanup, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, expect, it, vi } from 'vitest'
+import { askedProduct } from '../utils/enquiryPath'
 import App from '../App'
 
 vi.mock('../lib/supabase', () => ({ isSupabaseConfigured: false, getSupabase: async () => null }))
@@ -28,5 +29,5 @@ it.each([['en', 'See the modular kitchens →', 'Built-in kitchens'], ['pt', 'Ve
   expect((await screen.findByRole('link', { name: back }, slow)).getAttribute('href')).toBe(`/${lang}/products/outdoor-kitchens/`)
   expect(document.querySelector('.prod-banner img')).toBeTruthy()
   const ask = screen.getByRole('link', { name: /Ask the showroom|Pedir informações/ }).getAttribute('href')
-  expect(new URL(ask, 'http://localhost').searchParams.get('product')).toBe(enquiry)
+  expect(askedProduct(new URL(ask, 'http://localhost').searchParams, lang === 'pt')).toBe(enquiry)
 })

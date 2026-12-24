@@ -21,6 +21,7 @@ import '../styles/fabric-library.css'
 import { bespokeMessage, changePiece, finishName, labelsFor, pieceName, pieceOf, pieceRoute, pieces, selectionFromProduct, tableOf, validateSelection } from '../utils/bespoke'
 import { readJsonPreference, savePreference } from '../utils/browserStorage'
 import { finishPath, samplesPath } from '../utils/enquiryPath'
+import { finishNotes } from '../data/finishNames'
 import { whatsappUrl } from '../utils/whatsapp'
 
 function CompareFabrics({ pt, current, onChoose, onClose }) {
@@ -208,6 +209,7 @@ export default function FabricLibrary() {
                 <div className="fabric-library-caption">
                   <h2>{finishName(f.name, pt)}</h2><span>{[f.manufacturer, f.code, ropeLabel(f, pt)].filter(Boolean).join(' · ')}</span>
                 </div>
+                {finishNotes[f.name] && <p className="finish-note">{finishNotes[f.name][pt ? 1 : 0]}</p>}
                 <button type="button" className="material-select" data-chosen={chosen(f)} onClick={() => toggle(f)}
                   aria-label={(chosen(f) ? (pt ? 'Selecionado' : 'Selected') : addLabel) + ' ' + finishName(f.name, pt)}>
                   {chosen(f) ? '✓ ' + (pt ? 'Selecionado' : 'Selected') : '+ ' + addLabel}

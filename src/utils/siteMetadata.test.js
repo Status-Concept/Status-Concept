@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
-import { CATEGORY_TITLES, PAGE_DESCRIPTIONS, PAGE_TITLES, collectionDescription, productDescription, productText } from './siteMetadata'
+import { CATEGORY_TITLES, PAGE_DESCRIPTIONS, PAGE_TITLES, collectionDescription, productDescription } from './siteMetadata'
+import { productText } from './productPage'
 import { productSchema, productSummary, productTitle } from './productPage'
 import { CATEGORY_SLUGS } from './categoryPaths'
 import { publicSearchProducts } from '../data/productCatalog'
@@ -64,7 +65,7 @@ it('tells search engines only what the catalogue says about a product', () => {
   const schema = id => productSchema(publicSearchProducts.find(product => product.id === id), false, { url: 'https://x/', image: undefined, ptTaglines })
   const kitchen = schema('teak-carbon-line-kamado-table')
   expect(kitchen).toMatchObject({ brand: { '@type': 'Brand', name: 'Draco Grills' } })
-  expect(kitchen.description).toContain('Egg is sold separately')
+  expect(kitchen.description).toContain('Kamado Egg barbecue is sold separately')
   expect(schema('glatz-sombrano-s-plus')).toMatchObject({ brand: { name: 'Glatz' }, sku: undefined })
   expect(schema('bali').brand).toBeUndefined()
   for (const { id } of publicSearchProducts) expect(schema(id)).not.toHaveProperty('offers')

@@ -23,6 +23,6 @@ export function sizeText(value, pt) {
   const table = text.match(/^([\d.]+) ?cm Kamado Table$/)
   if (table) return pt ? `Mesa Kamado de ${cm(table[1])}` : `${cm(table[1])} Kamado table`
   const egg = text.match(/^(\d+)" Egg [—–-] ([\d.]+) ?cm Cabinet$/)
-  if (egg) return pt ? `Kamado Egg de ${egg[1]}" · armário de ${cm(egg[2])}` : `${egg[1]}" Egg · ${cm(egg[2])} cabinet`
+  if (egg) return pt ? `Kamado Egg de ${egg[1]}" · armário de ${cm(egg[2])}` : `${egg[1]}" Kamado Egg · ${cm(egg[2])} cabinet`
   return measureText(text, pt)
 }

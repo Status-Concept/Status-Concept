@@ -31,8 +31,8 @@ it.each(['en', 'pt'])('names the selected pieces as the catalogue does in %s', a
 
 it.each([
   ['en', 'dra5000', 'Teak Kitchen with Six-Burner Barbecue and Single Fridge', 'Open'],
-  ['pt', 'dra5000', 'Cozinha em teca com churrasqueira de 6 queimadores e frigorífico simples', 'Abrir'],
-  ['pt', 'frigorifico simples', 'Cozinha em teca com churrasqueira de 6 queimadores e frigorífico simples', 'Abrir'],
+  ['pt', 'dra5000', 'Cozinha em teca com churrasqueira de seis queimadores e frigorífico simples', 'Abrir'],
+  ['pt', 'frigorifico simples', 'Cozinha em teca com churrasqueira de seis queimadores e frigorífico simples', 'Abrir'],
 ])('titles a photograph by what it shows in %s when searching for %s', async (lang, query, title, open) => {
   render(<ImageArchive pt={lang === 'pt'} />)
   fireEvent.change(await screen.findByRole('searchbox'), { target: { value: query } })

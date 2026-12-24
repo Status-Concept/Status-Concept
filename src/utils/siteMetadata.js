@@ -53,8 +53,8 @@ export const PAGE_DESCRIPTIONS = {
   '/favorites': ['Your saved pieces, sizes and finishes, ready to send to the showroom.', 'As suas peças, medidas e acabamentos guardados, prontos para enviar ao showroom.'],
   '/products': ['Outdoor sofas, dining tables, sun loungers, parasols and outdoor kitchens for the Algarve. Browse by category or by collection.',
     'Sofás, mesas de jantar, espreguiçadeiras, chapéus de sol e cozinhas de exterior para o Algarve. Veja por categoria ou por coleção.'],
-  '/images': ['Photographs and films of our outdoor furniture collections, each with a link to its pieces.',
-    'Fotografias e filmes das nossas coleções de mobiliário de exterior, com ligação para as peças de cada uma.'],
+  '/images': ['Photographs and a short film of our outdoor furniture collections, each with a link to its pieces.',
+    'Fotografias e um pequeno filme das nossas coleções de mobiliário de exterior, com ligação para as peças de cada uma.'],
   '/fabric-library': ['Compare the fabrics, ropes, aluminium colours and table tops available for our outdoor furniture.',
     'Compare os tecidos, cordas, cores de alumínio e tampos disponíveis para o nosso mobiliário de exterior.'],
   '/glatz-parasols': ['Glatz parasols in the Algarve: side-mast, centre-pole and giant models. See sizes and fabrics with our showroom team.',
@@ -113,11 +113,6 @@ export const collectionDescription = (name, category, pt) => category === 'kitch
     : `The ${name} outdoor furniture collection: see the pieces, fabrics and finishes in our Quinta do Lago and Almancil showrooms.`)
 
 const DESCRIPTION_LIMIT = 155
-
-// The catalogue text of a product in one language, or '' when only the other one exists.
-export function productText(product, pt, ptTaglines) {
-  return (product.copy?.[pt ? 1 : 0] || (pt ? ptTaglines[product.id] : product.tagline || product.desc) || '').replace(/\s+/g, ' ').trim()
-}
 
 function shorten(text) {
   if (text.length <= DESCRIPTION_LIMIT) return text

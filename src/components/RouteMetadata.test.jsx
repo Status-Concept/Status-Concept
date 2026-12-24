@@ -48,7 +48,7 @@ it('describes a product with its own text and restores the general one when leav
   const Navigator = () => { go = useNavigate(); return null }
   render(<MemoryRouter initialEntries={['/en/product/teak-carbon-line-kamado-table']}><RouteMetadata /><Navigator /></MemoryRouter>)
   expect(meta.content).toContain('Explore the details')
-  await waitFor(() => expect(meta.content).toContain('The Egg is sold separately.'), { timeout: 18000 })
+  await waitFor(() => expect(meta.content).toContain('Black reclaimed teak table with a ceramic top, made to hold a Kamado Egg.'), { timeout: 18000 })
   act(() => go('/en/contact'))
   expect(meta.content).toContain('Visit or call the STATVS showrooms')
   meta.remove()

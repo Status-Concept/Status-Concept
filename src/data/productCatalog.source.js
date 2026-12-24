@@ -8,7 +8,8 @@ import { cataloguePhotos, distinctNames } from './cataloguePhotos'
 import { collectionOriginals, originalById } from './collectionOriginals'
 import { catalogueName } from '../utils/catalogueName'
 import { catalogProducts } from './catalogProducts'
-import { glatzProducts } from './glatzProducts'
+import { glatzList } from './glatzDetails'
+import { shortTexts } from './productTexts'
 import { kitchenProducts } from './kitchenProducts'
 import { demoProducts } from './demoProducts'
 import { publishedCorrectionImages, publishedLocalProducts } from './publishedCorrections.generated'
@@ -38,14 +39,14 @@ const sicilyModularSet = {
   images: [sicilyCornerImg, sicilyCentreImg, sicilyOttomanImg],
   subcategories: ['upholstered', 'aluminium'],
   tag: 'Popular',
-  desc: 'A contemporary modular lounge system for generous outdoor living areas.',
+  desc: shortTexts['sicily-modular-set'][0],
 }
 
 // Written by hand, on top of the datasets that were imported. It is where the site's catalogue is put together;
 // the pages read its public side, in publicCatalogue.js.
 const sourceProducts = [
   sicilyModularSet,
-  ...glatzProducts,
+  ...glatzList,
   ...kitchenProducts,
   ...catalogProducts.filter((product) => product.category !== 'kitchen' && !originalById.has(product.id)),
 ]

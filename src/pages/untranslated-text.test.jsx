@@ -63,7 +63,7 @@ const textsOf = html => {
 // Names, places and words that are the same in both languages.
 const SAME = new Set(['Almancil', 'Quinta do Lago', 'Showroom Almancil', 'Showroom Quinta do Lago', 'Email', 'WhatsApp',
   'Popular', 'SWISSMADE', 'STATVS · 404',
-  'Antigua', 'Bali', 'Berlin', 'Emu', 'Glatz', 'Luanda', 'Oxford', 'Sicily'])
+  'Antigua', 'Bali', 'Berlin', 'Emu', 'Glatz', 'Luanda', 'Oxford', 'Sicily', 'Teak Carbon Line'])
 const word = /[a-z]{3}/i
 
 const pages = ['', ...Object.values(CATEGORY_SLUGS).map(slug => '/products/' + slug), '/products', '/products/lounge?browse=collections',

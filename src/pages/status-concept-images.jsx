@@ -35,7 +35,7 @@ export default function Images() {
       </div>
 
       <div className="images-page">
-        <section className="collection-films" aria-label={isPortuguese ? 'Filmes' : 'Films'}>
+        <section className="collection-films" aria-label={isPortuguese ? 'Filme' : 'Film'}>
           <CollectionFilm pt={isPortuguese} />
         </section>
         <section className="images-featured" aria-label={isPortuguese ? 'Ambientes selecionados' : 'Selected settings'}>

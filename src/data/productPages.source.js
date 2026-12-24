@@ -6,6 +6,7 @@ import { demoProducts } from './demoProducts'
 import { withDisplayOverride } from './displayOverrides'
 import { floridaProductById, retiredFloridaProductIds } from './floridaCollection'
 import { glatzDetails } from './glatzDetails'
+import { shortTexts } from './productTexts'
 import { kitchenDetails } from './kitchenDetails'
 import { ptKitchenNames } from './kitchenNamesPt'
 import { dunaProduct, isWithdrawn, publishedCorrectionProducts, selectedCatalogueProduct } from './productCatalog.source'
@@ -23,7 +24,7 @@ const sicilySet = {
   collectionSlug: 'sicily',
   category: 'lounge',
   tag: 'Popular',
-  tagline: 'A contemporary modular outdoor sofa with generous proportions and flexible configurations.',
+  tagline: shortTexts['sicily-modular-set'][0],
   images: [sicilyCornerImg, sicilyCentreImg, sicilyOttomanImg],
   specs: [
     { label: 'Type', value: 'Modular sofa set' },
@@ -60,11 +61,8 @@ function catalogueSheet(record, withdrawn) {
     tagline: product.tagline || product.desc,
     specs: [
       ...product.specs,
-      { label: 'Category', value: product.categoryLabel },
-      { label: 'Collection', value: product.collectionName },
       product.supplier && !withdrawn ? { label: 'Supplier', value: product.supplier } : null,
       record.sku ? { label: 'SKU', value: record.sku } : null,
-      withdrawn ? null : { label: 'Availability', value: 'Through the showroom team' },
     ].filter(Boolean),
     dims: product.dimensions,
   }
