@@ -231,7 +231,6 @@ export default function SearchPanel({ open, onClose }) {
                     {CATEGORY_LINKS.map((item) => (
                       <LocalizedLink key={item.key} to={item.path} onClick={onClose}>
                         <span>{item.label}</span>
-                        <span aria-hidden="true">↗</span>
                       </LocalizedLink>
                     ))}
                   </div>
@@ -254,9 +253,9 @@ export default function SearchPanel({ open, onClose }) {
                         {collectionMatch.image ? <StudioImage src={collectionMatch.image} srcSet={productSrcSet(collectionMatch.image)} sizes="148px" alt="" loading="eager" decoding="async" /> : <span aria-hidden="true">S</span>}
                       </span>
                       <span className="site-search-product-copy">
-                        <span className="fs">{collectionMatch.category || 'Outdoor living'}</span>
+                        <span className="fs">{collectionMatch.products[0].categoryLabel || 'Outdoor living'}</span>
                         <strong className="ff" data-no-translate>{collectionMatch.name}</strong>
-                        <small className="fs" data-no-translate>{productCount(collectionMatch.count, isPortuguese)} · {isPortuguese ? 'Abrir coleção' : 'Open collection'} →</small>
+                        <small className="fs" data-no-translate>{productCount(collectionMatch.count, isPortuguese)} · {isPortuguese ? 'Abrir coleção' : 'Open collection'}</small>
                       </span>
                     </LocalizedLink>
                   </div>
@@ -290,7 +289,7 @@ export default function SearchPanel({ open, onClose }) {
                     </div>
                     <LocalizedLink to={`/products?q=${encodeURIComponent(query.trim())}`} {...renderOptionState('all', 'site-search-all fs')} onClick={onClose}>
                       <span data-no-translate>{fullProductResults.length === 1 ? (isPortuguese ? 'Ver o resultado' : 'View the result')
-                        : isPortuguese ? `Ver os ${fullProductResults.length} resultados` : `View all ${fullProductResults.length} results`}</span> <span aria-hidden="true">→</span>
+                        : isPortuguese ? `Ver os ${fullProductResults.length} resultados` : `View all ${fullProductResults.length} results`}</span>
                     </LocalizedLink>
                   </div>
                 )}
@@ -302,7 +301,7 @@ export default function SearchPanel({ open, onClose }) {
                       const key = `category-${item.key}`
                       return (
                         <LocalizedLink key={key} to={item.path} {...renderOptionState(key)} onClick={onClose}>
-                          <span>{item.label}</span><span aria-hidden="true">→</span>
+                          <span>{item.label}</span>
                         </LocalizedLink>
                       )
                     })}
@@ -316,7 +315,7 @@ export default function SearchPanel({ open, onClose }) {
                       const key = `page-${item.key}`
                       return (
                         <LocalizedLink key={key} to={item.path} {...renderOptionState(key)} onClick={onClose}>
-                          <span><small className="fs">{item.eyebrow}</small>{item.label}</span><span aria-hidden="true">→</span>
+                          <span><small className="fs">{item.eyebrow}</small>{item.label}</span>
                         </LocalizedLink>
                       )
                     })}
@@ -333,7 +332,7 @@ export default function SearchPanel({ open, onClose }) {
                         <button key={item} type="button" onClick={() => setQuery(item)}>{item}</button>
                       ))}
                     </div>
-                    <LocalizedLink className="site-search-contact fs" to="/contact" onClick={onClose}>Ask the showroom team <span aria-hidden="true">→</span></LocalizedLink>
+                    <LocalizedLink className="site-search-contact fs" to="/contact" onClick={onClose}>Ask the showroom team</LocalizedLink>
                   </div>
                 )}
               </div>

@@ -18,7 +18,6 @@ function RelatedCard({ item, pt }) {
       <span className="sr-only">{pt ? 'Ver ' : 'View '}</span><h3 className="ff" data-no-translate>{(pt && item.ptName) || item.name}</h3>
       <div aria-hidden="true" className={`rd-product-meta fs ${isKitchen ? 'kitchen-product-meta' : ''}`}>
         <span data-no-translate>{productCollectionLabel(item, pt)}</span>
-        <span aria-hidden="true">↗</span>
       </div>
     </div>
   </LocalizedLink>

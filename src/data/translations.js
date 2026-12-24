@@ -232,6 +232,7 @@ export const translations = {
   General: 'Geral',
   // Favorites page
   // Glatz page
+  'Swiss made': 'Fabrico suíço',
   'Wind-Tunnel Tested': 'Testado em túnel de vento',
   'UV Protection SPF 50': 'Proteção UV SPF 50',
   'PFAS-Free Fabrics': 'Tecidos sem PFAS',

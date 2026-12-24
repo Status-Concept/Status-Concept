@@ -30,7 +30,7 @@ export default function Images() {
       <main>
       <div className="rd-page-head images-page-head">
         <h1 className="rd-title ff">{isPortuguese ? 'Inspiração' : 'Inspiration'}</h1>
-        <LocalizedLink className="statvs-text-link" to="/projects">{isPortuguese ? 'Planeie o seu terraço' : 'Plan your terrace'} ↗</LocalizedLink>
+        <LocalizedLink className="statvs-text-link" to="/projects">{isPortuguese ? 'Planeie o seu terraço' : 'Plan your terrace'}</LocalizedLink>
       </div>
 
       <div className="images-page">

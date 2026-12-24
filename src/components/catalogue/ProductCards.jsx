@@ -100,7 +100,7 @@ export function QuickView({ products, openId, showBrand, pt, onOpen }) {
       <div className="viewer-actions">
         <Heart product={product} pt={pt} size={18} />
         <LocalizedLink className="viewer-link" to={productRoute(product)} state={{ product }}>
-          {pt ? 'Ver produto' : 'View product'} <span aria-hidden="true">→</span>
+          {pt ? 'Ver produto' : 'View product'}
         </LocalizedLink>
       </div>
     </>}>

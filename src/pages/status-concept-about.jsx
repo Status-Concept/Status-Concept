@@ -51,7 +51,7 @@ const ABOUT_PAGE = () => {
               <h2>{showroom.name}</h2>
               <address>{showroom.address}</address>
               <a href={`tel:${showroom.phone.replaceAll(" ", "")}`}>{showroom.phone}</a>
-              <LocalizedLink className="statvs-text-link" to={'/contact?showroom=' + showroom.key}>{pt ? "Visitar um showroom" : "Visit a showroom"} ↗</LocalizedLink>
+              <LocalizedLink className="statvs-text-link" to={'/contact?showroom=' + showroom.key}>{pt ? "Visitar um showroom" : "Visit a showroom"}</LocalizedLink>
               <a href={showroom.maps} target="_blank" rel="noopener noreferrer">{pt ? "Como chegar" : "Get directions"}</a>
             </article>
           ))}
