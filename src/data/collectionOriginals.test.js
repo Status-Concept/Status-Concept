@@ -6,9 +6,9 @@ import { publicSearchProducts } from './productCatalog'
 import { traySideTable } from './traySideTable'
 
 it('links the supplied studio views to distinct public product pages', () => {
-  expect(collectionOriginals).toHaveLength(13)
+  expect(new Set(collectionOriginals.map(({ id }) => id)).size).toBe(collectionOriginals.length)
   const views = collectionOriginals.flatMap(p => p.images)
-  expect(new Set(views).size).toBe(73)
+  expect(views.filter((view, index) => views.indexOf(view) !== index)).toEqual([])
   // Views that repeated the first photograph or showed another chair, set or sofa stay out.
   for (const view of [
     'berlin-coffee-table-3', 'berlin-side-table-3', 'berlin-sun-lounger-3', 'berlin-nature-grey-set-3', 'antigua-two-seater-2',

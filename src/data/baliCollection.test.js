@@ -34,8 +34,8 @@ describe('reference-based Bali collection', () => {
   })
 
   it('uses a separate studio and minimal-background image for each model, with responsive files', () => {
-    expect(new Set(baliProducts.map((product) => product.img)).size).toBe(3)
-    expect(new Set(baliProducts.map((product) => product.heroImage)).size).toBe(3)
+    expect(new Set(baliProducts.map((product) => product.img)).size).toBe(baliProducts.length)
+    expect(new Set(baliProducts.map((product) => product.heroImage)).size).toBe(baliProducts.length)
     for (const product of baliProducts) {
       expect(productHasImage(product)).toBe(true)
       expect(product.images).toEqual([product.img])

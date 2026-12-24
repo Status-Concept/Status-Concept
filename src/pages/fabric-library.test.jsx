@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { MemoryRouter } from 'react-router-dom'
 import { StrictMode } from 'react'
 import App from '../App'
+import { finishLibrary } from '../data/fabrics'
 
 const originalShowModal = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal')
 const originalClose = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'close')
@@ -62,7 +63,7 @@ it('separates Able rope from the confirmed Divano aluminium finish names', async
   openLibrary()
   await screen.findByRole('heading', { name: 'Fabric & finish library', exact: true })
   fireEvent.click(screen.getByRole('button', {name: 'Rope'}))
-  expect(screen.getAllByRole('article')).toHaveLength(13)
+  expect(screen.getAllByRole('article')).toHaveLength(finishLibrary.rope.length)
   expect(screen.getByRole('heading', { name: 'Biscuit', exact: true })).toBeTruthy()
   expect(screen.getByRole('heading', { name: 'Carbon Grey', exact: true })).toBeTruthy()
   expect(screen.queryByRole('heading', { name: 'Lead Chine', exact: true })).toBeNull()

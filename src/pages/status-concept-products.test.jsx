@@ -105,7 +105,7 @@ describe("product catalogue helpers", () => {
       "/product/sicily-modular-set?part=centre",
       "/product/sicily-modular-set?part=ottoman",
     ]);
-    expect(new Set(products.map((product) => product.img)).size).toBe(3);
+    expect(new Set(products.map((product) => product.img)).size).toBe(products.length);
     expect(expandProductCollection([{ id: "sicily-modular-set" }], "")).toHaveLength(1);
   });
 

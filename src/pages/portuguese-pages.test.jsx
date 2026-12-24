@@ -21,8 +21,7 @@ const described = ['antalya-daybed', 'antigua-xl-lounge', 'athens', 'bali', 'bal
   'dunbar-lounge', 'gibraltar', 'laguna-dining-set', 'lisbon-dining-table-lisbon-armchair', 'orland-dining-set',
   'oxford-modular-sofa', 'santorini-lounge', 'seville', 'sicily-modular-set', 'zanzibar-dinning']
 
-it('names in Portuguese the 22 products that only had an English name', () => {
-  expect(described).toHaveLength(22)
+it('names in Portuguese the products that only had an English name', () => {
   for (const id of described) {
     const { name, ptName } = routableProducts.find(product => product.id === id)
     expect(ptName, id).toBeTruthy()

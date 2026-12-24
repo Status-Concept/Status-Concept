@@ -2,7 +2,8 @@ import { afterEach, expect, it } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../App'
-import { routableProducts } from '../data/productCatalog'
+import { publicSearchProducts, routableProducts } from '../data/productCatalog'
+import { productSlug } from '../utils/productSlugs'
 
 const published = new Set(routableProducts.map(product => product.id))
 const categories = ['Side-Mast Parasols', 'Aluminium Centre-Pole', 'Wood & Wood Look', 'VITA® Line', 'Windproof Parasols', 'Giant Parasols']
@@ -34,7 +35,8 @@ it('never links a card to a product without a page', async () => {
       }
     }
   }
-  expect(linked.size).toBe(5)
+  // Every Glatz parasol on sale is reached from here.
+  expect([...linked].sort()).toEqual(publicSearchProducts.filter(({ id }) => id.startsWith('glatz-')).map(({ id }) => productSlug(id)).sort())
 })
 
 it('shows the published models first and asks in Portuguese', async () => {

@@ -38,7 +38,7 @@ it.each([...tableModels.keys()])('keeps frame, ceramic and length choices for %s
     }
   }
   // One picture per finish: the length never changes the preview.
-  expect(images.size).toBe(20)
+  expect(images.size).toBe(aluminium.length * ceramic.length)
 })
 
 it('offers every Lisbon and Florida length while keeping one picture per finish', () => {
