@@ -18,6 +18,10 @@ Category pages have their own addresses (`/products/lounge`, from
 `src/utils/categoryPaths.js`). Links may still say `/products?cat=lounge`:
 `withLang` turns them into the address, and old links redirect.
 
+A product's address can differ from its id (`src/utils/productSlugs.js`). Keep writing
+`/product/<id>`: `withLang` turns it into the address and adds the final slash the pages
+are served at. To rename an address, change that file; the id and saved pieces stay.
+
 ## Rules
 
 - **Internal links:** use `src/components/LocalizedLink.jsx`. Imperative
