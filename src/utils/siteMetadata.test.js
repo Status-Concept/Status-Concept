@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { CATEGORY_TITLES, COLLECTIONS, PAGE_DESCRIPTIONS, PAGE_TITLES, collectionDescription, listMetadata, productDescription } from './siteMetadata'
+import { ACCOUNT_TITLES, CATEGORY_TITLES, COLLECTIONS, PAGE_DESCRIPTIONS, PAGE_TITLES, collectionDescription, listMetadata, productDescription } from './siteMetadata'
 import { productText } from './productPage'
 import { productSchema, productSummary, productTitle } from './productPage'
 import { CATEGORY_SLUGS } from './categoryPaths'
@@ -42,8 +42,9 @@ it('never exceeds the limit or cuts a word', () => {
   }
 })
 
+// The pages of an account stay out of search engines, so nobody reads a description of them.
 it('gives every page its own description, short enough for a search result', () => {
-  const pages = Object.keys(PAGE_TITLES).filter(page => !['/', '/privacidade'].includes(page))
+  const pages = Object.keys(PAGE_TITLES).filter(page => !['/', '/privacidade'].includes(page) && !Object.hasOwn(ACCOUNT_TITLES, page))
   for (const language of [0, 1]) {
     expect(new Set(pages.map(page => PAGE_DESCRIPTIONS[page]?.[language])).size).toBe(pages.length)
     for (const page of pages) expect(PAGE_DESCRIPTIONS[page][language].length, page).toBeLessThanOrEqual(155)

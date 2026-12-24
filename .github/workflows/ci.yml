@@ -26,6 +26,10 @@ jobs:
           key: catalogue-opaque-${{ hashFiles('public/product-images/studio/**', 'public/product-images/collection-originals/**', 'scripts/generate-catalogue-opaque.mjs', 'package-lock.json') }}
           restore-keys: catalogue-opaque-
       - run: npm run build
+        # Empty until customer accounts are set up: docs/customer-accounts.md.
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
       - run: npm run check:production-leaks
       - run: npm run check:dist-size
       - run: npm run check:browser

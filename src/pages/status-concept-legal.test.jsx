@@ -21,7 +21,7 @@ it.each(['privacy', 'cookies'])('gives the %s page the same sections in both lan
 })
 
 it('lists everything that the site keeps in the browser', () => {
-  const files = readdirSync('src', { recursive: true }).filter(file => /\.jsx?$/.test(file) && !/\.test\./.test(file))
+  const files = readdirSync('src', { recursive: true }).filter(file => /\.jsx?$/.test(file) && !/\.test\.|sitePhase/.test(file))
   const keys = new Set(files.flatMap(file => [...readFileSync(join('src', file), 'utf8')
     .matchAll(/(?:KEY|storageKey) = ['"]([\w-]+)['"]/g)].map(match => match[1])))
   expect(keys.size).toBeGreaterThanOrEqual(6)

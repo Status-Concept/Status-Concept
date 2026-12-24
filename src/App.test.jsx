@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom'
 import App from './App'
 import { kitchenProducts } from './data/kitchenProducts'
 import { kitchenRangeName } from './utils/productLabels'
+import { SITE_FEATURES } from './config/sitePhase'
 
 // App renders <Routes> and brings its own providers, but expects an ambient
 // Router (main.jsx supplies BrowserRouter). Tests supply MemoryRouter instead.
@@ -99,7 +100,7 @@ describe('routing', () => {
     expect(await screen.findByRole('heading', { name: 'Furniture care' })).toBeTruthy()
   })
 
-  it('keeps disabled accounts out of the public registration flow', async () => {
+  it.skipIf(SITE_FEATURES.accounts)('keeps disabled accounts out of the public registration flow', async () => {
     for (const path of ['/en/login', '/en/register', '/pt/registar']) {
       renderAt(path)
       expect(await screen.findByText(/This page does not exist|Esta página não existe/)).toBeTruthy()

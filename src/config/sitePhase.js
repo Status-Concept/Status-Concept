@@ -20,6 +20,7 @@ export const SITE_FEATURES = Object.freeze({
   // build leaves its pictures out while this is off.
   imageArchive: false,
   // Customer accounts. While off, /login, /register and /cliente answer with the 404 page and nobody downloads
-  // the database code. Turning it on brings the pages, their titles and the part of the privacy policy about them.
+  // the database code. Turning it on brings the pages, their titles and what the legal pages say about them, but the
+  // database has to be ready first: docs/customer-accounts.md has the steps.
   accounts: false,
 })

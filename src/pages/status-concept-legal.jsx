@@ -31,6 +31,10 @@ const companyLabels = {
 
 // The policy says what the contact form really does, so it changes with the form.
 const byEmail = SITE_FEATURES.enquiryEmail;
+// What keeps a visitor signed in, under the name the account library gives it.
+const SESSION = SITE_FEATURES.accounts
+  ? ["; sb-…-auth-token (keeps you signed in, until you sign out)", "; sb-…-auth-token (mantém a sua sessão iniciada, até sair da conta)"]
+  : ["", ""];
 const form = {
   en: byEmail
     ? "The contact form sends them to our email inbox when you press “Send enquiry”. The WhatsApp link hands the text you wrote, with your contact details, to WhatsApp as soon as you open it. We receive it only if you send it."
@@ -162,7 +166,7 @@ const CONTENT = {
       updated: "Last updated: 24 December 2026",
       intro: "This site keeps in your browser only what it needs to work, described below.",
       sections: [
-        ["Essential storage", "cookie_consent (remembers that you read the notice); status_concept_favorites and status_concept_favorite_details (the products you saved and their details); statvs-material-plan-v1 (your choices on the Materials page); statvs-language (the language you chose in the menu). Only while the tab is open: statvs-development-access (the temporary access screen) and statvs-chunk-reload (the time of the last automatic reload after an update of the site)."],
+        ["Essential storage", "cookie_consent (remembers that you read the notice); status_concept_favorites and status_concept_favorite_details (the products you saved and their details); statvs-material-plan-v1 (your choices on the Materials page); statvs-language (the language you chose in the menu)" + SESSION[0] + ". Only while the tab is open: statvs-development-access (the temporary access screen) and statvs-chunk-reload (the time of the last automatic reload after an update of the site)."],
         ["No advertising or analytics cookies", "We do not use advertising or analytics cookies, nor tracking across sites."],
         ["Deleting this data", "You can delete everything at any time by clearing this site's data in your browser settings. Your saved products, your choices on the Materials page and your language are then lost, and the notice appears again."],
       ],
@@ -173,7 +177,7 @@ const CONTENT = {
       updated: "Última atualização: 24 de dezembro de 2026",
       intro: "Este site guarda no seu navegador apenas o necessário para funcionar, descrito abaixo.",
       sections: [
-        ["Armazenamento essencial", "cookie_consent (memoriza que leu o aviso); status_concept_favorites e status_concept_favorite_details (os produtos que guardou e os seus detalhes); statvs-material-plan-v1 (as suas escolhas na página Materiais); statvs-language (a língua que escolheu no menu). Só enquanto o separador está aberto: statvs-development-access (o ecrã de acesso temporário) e statvs-chunk-reload (a hora do último recarregamento automático depois de uma atualização do site)."],
+        ["Armazenamento essencial", "cookie_consent (memoriza que leu o aviso); status_concept_favorites e status_concept_favorite_details (os produtos que guardou e os seus detalhes); statvs-material-plan-v1 (as suas escolhas na página Materiais); statvs-language (a língua que escolheu no menu)" + SESSION[1] + ". Só enquanto o separador está aberto: statvs-development-access (o ecrã de acesso temporário) e statvs-chunk-reload (a hora do último recarregamento automático depois de uma atualização do site)."],
         ["Sem cookies de publicidade nem de análise", "Não usamos cookies de publicidade nem de análise, nem rastreamento entre sites."],
         ["Apagar estes dados", "Pode apagar tudo em qualquer altura, limpando os dados deste site nas definições do navegador. Perde os produtos guardados, as escolhas na página Materiais e a língua escolhida, e o aviso volta a aparecer."],
       ],

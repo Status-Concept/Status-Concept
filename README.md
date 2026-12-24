@@ -58,8 +58,9 @@ email, customer accounts, the photo archive. Each switch explains what changes w
 ## Database
 
 Nothing on the site uses it while accounts are off. `supabase-schema.sql` is the source of
-truth for tables, row rules and policies: `products`, `profiles`, `favorites`, `deliveries`
-and `delivery_photos` (the last two for `docs/delivery-workflow.md`). Enquiries go by email.
+truth for tables, row rules and policies: `profiles`, `favorites`, `deliveries` and
+`delivery_photos` (the last two for `docs/delivery-workflow.md`). Enquiries go by email.
+`docs/customer-accounts.md` lists the steps to switch accounts on, in order.
 
 ## Deployment
 

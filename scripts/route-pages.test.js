@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { SITE_FEATURES } from '../src/config/sitePhase'
+import { ROBOT_CHECK_KEY, SITE_FEATURES } from '../src/config/sitePhase'
 import { catalogueAliases } from '../src/data/catalogueAliases'
 import { publicSearchProducts, routableProducts } from '../src/data/productCatalog'
 import { movedProduct, pageProduct } from '../src/data/productPages'
@@ -31,17 +31,21 @@ const titleOf = page => page.match(/<title>(.*?)<\/title>/)[1]
 const switchedOff = SITE_FEATURES.accounts ? [] : ['login', 'register', 'registar', 'reset-password', 'cliente']
 
 // path → page file, read from the routes themselves.
-const imports = new Map([...app.matchAll(/const (\w+) = lazyPage\(\(\) => import\('\.\/pages\/([\w-]+)'\)\)/g)].map(([, name, file]) => [name, file]))
+const imports = new Map([...app.matchAll(/const (\w+) = (?:import\.meta\.env\.\w+ !== false && )?lazyPage\(\(\) => import\('\.\/pages\/([\w/-]+)'\)\)/g)].map(([, name, file]) => [name, file]))
 const routes = [...app.matchAll(/path=\{`\$\{prefix\}\/([\w-]+)[^`]*`\} element=\{(?:SITE_FEATURES\.\w+ \? )?<(\w+)/g)]
   .map(([, path, element]) => ({ path, file: imports.get(element) }))
   // Development pages, and the holding page shown while a feature is switched off.
-  .filter(({ path, file }) => path !== 'colour-preview' && file !== 'FuturePhase')
+  .filter(({ path, file }) => !['colour-preview', 'cliente'].includes(path) && file !== 'FuturePhase')
+// The client area wraps its pages in the check of who is signed in, and names them inside its own route.
+const client = app.match(/path=\{`\$\{prefix\}\/cliente`\} element=\{<ProtectedRoute><(\w+)([\s\S]*?)<\/Route>/)
+routes.push({ path: 'cliente', file: imports.get(client[1]) },
+  ...[...client[2].matchAll(/path="(\w+)" element=\{<(\w+)/g)].map(([, path, element]) => ({ path: 'cliente/' + path, file: imports.get(element) })))
 
 describe('static route pages', () => {
   it('has a page for every route in App.jsx, with the code that route loads', () => {
     expect(routes.length).toBeGreaterThan(12)
     for (const { path, file } of routes) {
-      if (switchedOff.includes(path)) continue
+      if (switchedOff.includes(path.split('/')[0])) continue
       if (path === 'products' || path === 'product') expect(pages.some(page => page.startsWith(path)), path).toBe(true)
       else expect(pages, path).toContain(path)
       expect(pageModules[path], path).toBe(file)
@@ -146,7 +150,7 @@ describe('static route pages', () => {
 
   it('lets a page load only its own files', () => {
     const page = withPolicies(html)
-    expect(page).toContain("script-src 'self'; ")
+    expect(page).toContain(SITE_FEATURES.enquiryEmail && ROBOT_CHECK_KEY ? "script-src 'self' https://challenges.cloudflare.com" : "script-src 'self'; ")
     expect(page).toContain("object-src 'none'")
     expect(page).toContain('<meta name="referrer" content="strict-origin-when-cross-origin" />')
     // An inline script would be blocked: only data for search engines may stay in the page.
