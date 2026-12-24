@@ -2,16 +2,17 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../App'
+import { publicSearchProducts } from '../data/productCatalog'
 import { canonicalSavedId } from '../data/savedViews'
 import { currentPhoto, terraceItem, selectionLine, terraceMessage } from './terrace'
 
 afterEach(() => { cleanup(); localStorage.clear() })
 
 it('keeps configuration, SKU, quantity, frame and fabric code together', () => {
-  const item = terraceItem({ product: { id: 'test' }, name: 'Sofa', part: 'centre', view: 1,
+  const item = terraceItem({ product: { id: 'berlin' }, name: 'Sofa', part: 'centre', view: 1,
     size: { label: 'Large', sku: 'A1' }, colour: { name: 'Lead Chine' }, frame: 'White',
     configuration: ['Centre module', 'Módulo central'] })
-  expect(item.route).toBe('/product/test?part=centre&view=1&fabric=3756&frame=White&size=A1')
+  expect(item.route).toBe('/product/berlin?part=centre&view=1&fabric=3756&frame=White&size=A1')
   const line = selectionLine({ ...item, quantity: 3 }, true)
   for (const word of ['3 ×', 'Módulo central', '3756', 'Ref. A1', 'Branco']) expect(line).toContain(word)
   expect(terraceMessage([item], false)).toContain('Centre module')
@@ -130,15 +131,17 @@ it('joins the angles of a list saved earlier and loses nothing', async () => {
   expect(list[1].quantity).toBe(3)
 }, 15000)
 
+const kitchens = publicSearchProducts.filter(({ category }) => category === 'kitchen').slice(0, 20)
+
 it('still offers every way to send a list that is too long for a link', async () => {
-  localStorage.setItem(FAVOURITES, JSON.stringify(Array.from({ length: 20 }, (_, i) => ({ id: 'kitchen-' + i, name: 'Teak Modular Outdoor Kitchen Coffee Bar with Ceramic Top ' + i }))))
+  localStorage.setItem(FAVOURITES, JSON.stringify(kitchens.map(({ id, name }) => ({ id, name }))))
   openPage('/en/favorites')
   const copy = await screen.findByRole('button', { name: 'Copy the list' }, { timeout: 10000 })
   const written = vi.fn().mockResolvedValue()
   vi.stubGlobal('navigator', Object.create(navigator, { clipboard: { value: { writeText: written } } }))
   fireEvent.click(copy)
   expect(await screen.findByText(/List copied/)).toBeTruthy()
-  expect(written.mock.calls[0][0].match(/Teak Modular Outdoor Kitchen/g)).toHaveLength(20)
+  for (const { name } of kitchens) expect(written.mock.calls[0][0]).toContain('1 × ' + name)
   vi.unstubAllGlobals()
   const side = document.querySelector('.my-terrace aside')
   expect([...side.querySelectorAll('a')].map(link => link.getAttribute('href').split(/[?:]/)[0])).toEqual(['/en/contact/', 'https', 'mailto', 'tel', '/en/contact/'])

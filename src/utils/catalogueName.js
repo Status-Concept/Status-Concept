@@ -9,11 +9,12 @@ export function catalogueName(value) {
     .replace(/\s+img-\d{8}-wa\d+$/i, '')
     .replace(/\bArmchiar\b/gi, 'Armchair')
     .replace(/\bBarchair\b/gi, 'Bar chair')
-    .replace(/^miami Sofa$/, 'Miami Sofa')
     .replace(/\(aluminium Frame\)/g, '(Aluminium frame)')
     .replace(/^Bar Table Reno2$/, 'Reno Bar Table · 2')
     .replace(/^Castor$/, 'Castor wheel')
     .replace(/\bBlack (?:Stainless Solid|Solid Stainless)(?= (?:Double|Single) Fridge)/, 'Black Solid Stainless Steel')
     .replace(/\bAdd on\b/i, 'Add-On')
     .replace(/\b90 Degree\b/, '90°')
+    // "ibiza Sofa", "miami Sofa".
+    .replace(/^[a-zà-ÿ]/, letter => letter.toUpperCase())
 }

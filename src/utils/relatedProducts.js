@@ -3,7 +3,7 @@ import sicilyCentreImg from '../assets/images/sicily-centre.jpg'
 import sicilyOttomanImg from '../assets/images/sicily-ottoman.jpg'
 import { filterLabelsPt } from '../data/filterLabelsPt'
 import { publicSearchProducts } from '../data/productCatalog'
-import { sicilyPartNames } from '../data/productCopyPt'
+import { sicilyPartNames } from '../data/sicilyModules'
 import { formatFacetLabel, getProductFacets } from '../data/productTaxonomy'
 
 const CORNER = /\bcorner\b|\bsectional\b|\bl[- ]shaped\b/i

@@ -3,6 +3,7 @@ import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import FabricImage from '../colour-preview/FabricImage'
 import { productColourViews } from '../colour-preview/targets'
 import Layout from '../components/Layout'
+import PageErrorBoundary from '../components/PageErrorBoundary'
 import LocalizedLink from '../components/LocalizedLink'
 import PhotoViewer from '../components/PhotoViewer'
 import FrameOptions from '../components/product/FrameOptions'
@@ -19,7 +20,8 @@ import { finishLibrary } from '../data/fabrics'
 import { fixedFrames } from '../data/fixedFrames'
 import { kitchenCollectionPhotos } from '../data/kitchenHero'
 import { ptKitchenNames } from '../data/kitchenNamesPt'
-import { ptTaglines, sicilyPartNames } from '../data/productCopyPt'
+import { ptTaglines } from '../data/productCopyPt'
+import { SICILY_PARTS, sicilyPartNames } from '../data/sicilyModules'
 import { isWithdrawn, movedProduct, pageProduct } from '../data/productPages'
 import { shortTexts, shownWith } from '../data/productTexts'
 import { savedAs, savedView } from '../data/savedViews'
@@ -36,7 +38,6 @@ import NotFound from './NotFound'
 
 const ProductColourPicker = lazy(() => import('../colour-preview/ProductColourPicker'))
 
-const SICILY_PARTS = ['corner', 'centre', 'ottoman']
 const BERMUDA_NAMES = { left: 'Bermuda Left Lounge Chair', center: 'Bermuda Ottoman', right: 'Bermuda Right Lounge Chair' }
 
 // One piece of a dining set, with the set's page as its address.
@@ -90,6 +91,7 @@ function ProductPage({ id, baseProduct }) {
   // The picture this address opens on: a numbered view, one Sicily module, or the first.
   const viewIndex = Number(requestedView)
   const partIndex = id === 'sicily-modular-set' ? Math.max(0, SICILY_PARTS.indexOf(selectedPart)) : 0
+  const onModule = id === 'sicily-modular-set' && SICILY_PARTS.includes(selectedPart)
   const opensOnView = requestedView !== null && Number.isInteger(viewIndex) && viewIndex >= 0 && viewIndex < (productColourViews[id]?.length || 0)
   const openingImg = opensOnView ? viewIndex + setFirst : fabricFor(params.get('fabric')) ? partIndex + setFirst : partIndex
   const [activeImg, setActiveImg] = useState(openingImg)
@@ -205,12 +207,14 @@ function ProductPage({ id, baseProduct }) {
   const interest = { shade: 'Shade Solutions', kitchen: 'Outdoor Kitchens' }[product.category] || 'Outdoor Furniture'
   const selectedSize = product.sizeOptions?.find(option => option.sku === requestedSize) || product.sizeOptions?.[0]
   const studioIndex = inSetting ? 0 : studioPosition(active)
+  // The page of a Sicily module asks for that module, whichever photograph is open.
+  const askedPhoto = onModule ? partIndex : inSetting ? 0 : active
   const configuration = table ? ['Ceramic top · ' + table.top.name, 'Tampo cerâmico · ' + table.top.pt]
-    : finish?.captions || product.captions?.[studioIndex] || (previewTarget?.label && !onWholeSet ? [previewTarget.label, previewTarget.ptLabel] : null)
+    : finish?.captions || product.captions?.[studioIndex] || (previewTarget?.label && !onWholeSet && !onModule ? [previewTarget.label, previewTarget.ptLabel] : null)
   const selection = terraceItem({
-    product, name: displayName, image: (table?.model.part && table.image) || piece?.img || finish?.images[0] || images[inSetting ? 0 : active], top: table?.top.code, configuration, finish: finish?.key, part: selectedPart,
-    view: productColourViews[id] ? savedView(id, studioIndex) : 0,
-    colour: previewColour || views[0].colour || (selectedFabric ? { name: selectedFabric } : undefined), frame: table?.frame.name || photographedFrame || (offersFrame && frameFinish), size: table?.size || selectedSize,
+    product, name: displayName, image: (table?.model.part && table.image) || piece?.img || finish?.images[0] || images[askedPhoto], top: table?.top.code, configuration, finish: finish?.key, part: selectedPart,
+    view: onModule ? partIndex : productColourViews[id] ? savedView(id, studioIndex) : 0,
+    colour: (onModule ? views[partIndex].colour : previewColour) || views[0].colour || (selectedFabric ? { name: selectedFabric } : undefined), frame: table?.frame.name || photographedFrame || (offersFrame && frameFinish), size: table?.size || selectedSize,
     // The showroom and the supplier know the kitchens by their English name.
     reference: pt && ptKitchenNames[id] ? product.name : undefined,
   })
@@ -275,19 +279,21 @@ function ProductPage({ id, baseProduct }) {
             ? <p className="rd-lede fs" data-no-translate>{ptTaglines[product.id]}</p>
             : <p className="rd-lede fs">{product.tagline}</p>)}
           {shortTexts[id] && <p className="rd-lede fs" data-no-translate>{shortTexts[id][pt ? 1 : 0]}</p>}
-          {shownWith[id] && <p className="rd-lede fs shown-with" data-no-translate>{pt
+          {shownWith[id] && !withdrawn && <p className="rd-lede fs shown-with" data-no-translate>{pt
             ? `Fotografado com ${shownWith[id][1]}. Pergunte ao showroom o que está incluído.`
             : `Shown with ${shownWith[id][0]}. Ask the showroom what is included.`}</p>}
-          {onScene && <p className="rd-lede fs" data-no-translate>{pt
+          {onScene && !withdrawn && <p className="rd-lede fs" data-no-translate>{pt
             ? 'Ilustração IA de ambiente, criada a partir da fotografia do produto. Confirme a peça e os acabamentos no showroom.'
             : 'AI illustration of a setting, made from the product photograph. Check the piece and finishes in the showroom.'}</p>}
-          {product.publishedCorrection && <p className="rd-lede fs">{pt
+          {(product.publishedCorrection || onScene) && withdrawn && <p className="rd-lede fs" data-no-translate>{pt ? 'Ilustração IA.' : 'AI illustration.'}</p>}
+          {product.publishedCorrection && !withdrawn && <p className="rd-lede fs">{pt
             ? 'Ilustração IA. Confirme o modelo e os acabamentos com a nossa equipa.'
             : 'AI illustration. Please confirm the model and finishes with our team.'}</p>}
 
-          {hasColourPreview ? <Suspense fallback={null}>
+          {hasColourPreview ? <PageErrorBoundary fallback={<p className="colour-studio-note" data-no-translate>{pt
+            ? 'Não foi possível carregar as cores. Verifique a ligação e recarregue a página.' : 'The colours could not be loaded. Check your connection and reload the page.'}</p>}><Suspense fallback={null}>
             <ProductColourPicker photoFabric={product.photoFabrics?.[studioIndex]} sampleOnly={!studyView && Boolean(product.sampleOnly || previewTarget.sampleOnly)} otherView={Boolean(studyView) && !onStudyPhoto} model={previewTarget} selected={previewColour} pt={pt} inSetting={inSetting} onChange={chooseFabric} />
-          </Suspense> : fabricClasses ? <p className="rd-fabric-classes fs" data-no-translate><span>{pt ? 'Classe do tecido' : 'Fabric class'}</span>
+          </Suspense></PageErrorBoundary> : fabricClasses ? <p className="rd-fabric-classes fs" data-no-translate><span>{pt ? 'Classe do tecido' : 'Fabric class'}</span>
             {fabricClasses.map(number => (pt ? 'Classe ' : 'Class ') + number).join(' · ')}</p>
           : Boolean(product.colors?.length) && <div className="rd-swatch-row" role="group" aria-label={pt ? 'Cores e acabamentos' : product.colorLabel || 'Colours'}>
             {product.colors.map(colour => (
@@ -328,13 +334,13 @@ function ProductPage({ id, baseProduct }) {
         features={relatedFeatures(product, allRelated, pt)} feature={relatedFeature} pt={pt} onFeature={setRelatedFeature} onViewAll={() => goTo('/products')} />
       </main>
 
-      <div className="rd-mobile-cta">
+      {!withdrawn && <div className="rd-mobile-cta">
         {showsChoice &&
           <button type="button" className="finish-preview" aria-label={pt ? 'Ampliar pré-visualização' : 'Enlarge preview'} onClick={() => setLightboxOpen(true)}>
             <FabricImage view={views[active]} src={images[active]} srcSet={productSrcSet(images[active])} sizes="78px" alt="" />
           </button>}
         <LocalizedLink className="cb cg" style={{ width: '100%', justifyContent: 'center' }} to={proposalPath}>Request a proposal</LocalizedLink>
-      </div>
+      </div>}
 
       {lightboxOpen && (
         <PhotoViewer pt={pt} label={displayName} count={images.length} index={active}

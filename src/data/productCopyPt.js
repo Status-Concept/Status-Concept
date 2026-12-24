@@ -66,11 +66,5 @@ export const ptSpecValues = {
 }
 
 // The modules of the Sicily set, in English and Portuguese.
-export const sicilyPartNames = {
-  corner: ["Sicily Corner Module", "Módulo de canto Sicily"],
-  centre: ["Sicily Centre Module", "Módulo central Sicily"],
-  ottoman: ["Sicily Ottoman", "Pufe Sicily"],
-};
-
 /** A supplier value in Portuguese. Measurements, power and types are written by specText. */
 export const ptSpecValue = value => ptSpecValues[value] || specText(value, true)

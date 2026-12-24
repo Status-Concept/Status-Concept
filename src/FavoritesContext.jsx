@@ -2,7 +2,7 @@ import { isWithdrawnSet } from './data/productExclusions';
 import { createContext, useCallback, useContext, useRef, useState, useEffect } from "react";
 import { useAuth } from "./context/AuthContext";
 import { getSupabase } from "./lib/supabase";
-import { canonicalSavedId } from "./data/savedViews";
+import { canonicalSavedId, productOfSaved } from "./data/savedViews";
 import { readJsonPreference, removePreference, savePreference } from "./utils/browserStorage";
 
 const FavoritesContext = createContext();
@@ -18,6 +18,17 @@ function favoriteId(product) {
   return product?.id || product?.product_id;
 }
 
+// A piece that is saved under another id today. Its picture is found again from the new address, and what
+// belonged to a product that has joined another one goes.
+function movedPiece(item, id) {
+  const productId = productOfSaved(id);
+  const moved = { ...item, id, productId, route: id.startsWith("/") ? id : `/product/${id}` };
+  const stale = ["img", "image"];
+  if (productId !== (item.productId || productOfSaved(favoriteId(item)))) stale.push("sku", "reference", "configuration", "size", "fabric", "frame", "top");
+  for (const field of stale) delete moved[field];
+  return moved;
+}
+
 // Lists saved earlier may hold one piece twice, from two angles.
 function readFavorites(fallback = []) {
   const byId = new Map();
@@ -27,7 +38,7 @@ function readFavorites(fallback = []) {
     const kept = byId.get(id);
     const quantity = Math.max(kept?.quantity || 1, item.quantity || 1);
     if (kept) byId.set(id, quantity > (kept.quantity || 1) ? { ...kept, quantity } : kept);
-    else byId.set(id, id === oldId ? item : { ...item, id, route: id.startsWith("/") ? id : `/product/${id}` });
+    else byId.set(id, id === oldId ? item : movedPiece(item, id));
   }
   return [...byId.values()];
 }

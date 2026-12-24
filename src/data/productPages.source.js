@@ -89,7 +89,7 @@ function sourceProduct(id) {
     ...(curated || cataloguePhotos.get(id)),
     ptName: correction.ptName,
     id: correction.id,
-    name: correction.name,
+    name: catalogueName(correction.name),
     category: correction.category,
     collection: correction.collectionName || correction.collection,
     images: correction.images,

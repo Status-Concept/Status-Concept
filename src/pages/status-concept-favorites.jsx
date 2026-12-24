@@ -7,7 +7,7 @@ import { useFavorites } from '../FavoritesContext'
 import { CONTACT } from '../data/showrooms'
 import { enquiryWhatsapp, pasteNotice } from '../utils/enquiryLink'
 import { getLangFromPath } from '../utils/language'
-import { currentPhoto, inLanguage, selectionLine, terraceMessage, fabricFor, fabricCode } from '../utils/terrace'
+import { currentPhoto, inLanguage, savedState, selectionLine, terraceMessage, fabricFor, fabricCode } from '../utils/terrace'
 
 // A saved piece keeps the address of its picture. A later repair gives that picture a new one.
 function SavedPhoto({ item }) {
@@ -28,7 +28,7 @@ export default function Terrace() {
   // The button that was pressed is gone, so the keyboard goes on from the next piece, or from the title.
   useEffect(() => {
     if (next.current === null) return
-    const pieces = list.current?.querySelectorAll('.terrace-line h2 a') || []
+    const pieces = list.current?.querySelectorAll('.terrace-line h2 a, .terrace-line h2[tabindex]') || []
     const target = pieces[Math.min(next.current, pieces.length - 1)] || title.current
     next.current = null
     target?.focus()
@@ -44,6 +44,7 @@ export default function Terrace() {
     clearFavorites()
     setConfirm(false)
   }
+  const offered = favorites.filter(item => savedState(item) === 'offered').length
   const message = terraceMessage(favorites, pt)
   const whatsapp = enquiryWhatsapp({ body: message, notice: pasteNotice(pt) })
   const copyList = async () => {
@@ -68,19 +69,31 @@ export default function Terrace() {
             const item = inLanguage(saved, pt)
             const swatch = fabricFor(fabricCode(item.fabric))
             const quantity = item.quantity || 1
+            const state = savedState(item)
+            const page = item.route || '/product/' + item.id
+            const removal = <button aria-label={(pt ? 'Remover: ' : 'Remove: ') + (item.name || item.id)} onClick={()=>remove(item, index)}>{pt ? 'Remover' : 'Remove'}</button>
+            // A piece that left the collection stays in the list, said so and out of the request.
+            if (state !== 'offered') return <article className="terrace-line is-withdrawn" key={item.id}>
+              <span aria-hidden="true"><SavedPhoto item={item} /></span>
+              <div>
+                <h2 tabIndex={-1}>{state === 'withdrawn' ? <LocalizedLink to={page}>{item.name || item.id}</LocalizedLink> : item.name || item.id}</h2>
+                <p>{pt ? 'Já não faz parte da coleção. Não segue no pedido.' : 'No longer in the collection. It is left out of your request.'}</p>
+                <div className="terrace-tools">{removal}</div>
+              </div>
+            </article>
             return <article className="terrace-line" key={item.id}>
-              <LocalizedLink to={item.route || '/product/' + item.id} tabIndex={-1} aria-hidden="true">
+              <LocalizedLink to={page} tabIndex={-1} aria-hidden="true">
                 <SavedPhoto item={item} />
               </LocalizedLink>
               <div>
-                <h2><LocalizedLink to={item.route || '/product/' + item.id}>{item.name || item.id}</LocalizedLink></h2>
+                <h2><LocalizedLink to={page}>{item.name || item.id}</LocalizedLink></h2>
                 <p>{selectionLine(item,pt).split(' · ').slice(1).join(' · ')}</p>
                 {swatch && <img width="42" height="32" src={swatch.image} alt={swatch.name} />}
                 <div className="terrace-tools">
                   <button disabled={quantity <= 1} aria-label={(pt ? 'Diminuir quantidade: ' : 'Decrease quantity: ') + (item.name || item.id)} onClick={()=>setQuantity(item.id,quantity-1)}>−</button>
                   <output>{quantity}</output>
                   <button disabled={quantity >= 99} aria-label={(pt ? 'Aumentar quantidade: ' : 'Increase quantity: ') + (item.name || item.id)} onClick={()=>setQuantity(item.id,quantity+1)}>+</button>
-                  <button aria-label={(pt ? 'Remover: ' : 'Remove: ') + (item.name || item.id)} onClick={()=>remove(item, index)}>{pt ? 'Remover' : 'Remove'}</button>
+                  {removal}
                 </div>
               </div>
             </article>
@@ -93,13 +106,15 @@ export default function Terrace() {
         </div>
         <aside>
           <h2>{pt ? 'Pedir proposta' : 'Request a proposal'}</h2>
-          <p>{pt ? 'A nossa equipa confirma as medidas, os acabamentos e a disponibilidade das peças.' : 'Our showroom team will check dimensions, finishes and availability for each piece.'}</p>
-          <LocalizedLink className="cb cg" to="/contact?enquiry=1&terrace=1">{pt ? 'Rever pedido' : 'Review enquiry'} →</LocalizedLink>
-          <a className="cb cd" href={whatsapp.href} target="_blank" rel="noopener noreferrer" onClick={whatsapp.complete ? undefined : copyList}>WhatsApp <span aria-hidden="true">↗</span></a>
-          <button type="button" className="terrace-copy" onClick={copyList}>{pt ? 'Copiar a lista' : 'Copy the list'}</button>
-          {!whatsapp.complete && <p>{pt
-            ? 'A lista é longa: ao abrir o WhatsApp ou o email fica copiada, e basta colar.'
-            : 'This is a long list: opening WhatsApp or the email copies it, so you only have to paste it.'}</p>}
+          {offered > 0 ? <>
+            <p>{pt ? 'A nossa equipa confirma as medidas, os acabamentos e a disponibilidade das peças.' : 'Our showroom team will check dimensions, finishes and availability for each piece.'}</p>
+            <LocalizedLink className="cb cg" to="/contact?enquiry=1&terrace=1">{pt ? 'Rever pedido' : 'Review enquiry'} →</LocalizedLink>
+            <a className="cb cd" href={whatsapp.href} target="_blank" rel="noopener noreferrer" onClick={whatsapp.complete ? undefined : copyList}>WhatsApp <span aria-hidden="true">↗</span></a>
+            <button type="button" className="terrace-copy" onClick={copyList}>{pt ? 'Copiar a lista' : 'Copy the list'}</button>
+            {!whatsapp.complete && <p>{pt
+              ? 'A lista é longa: ao abrir o WhatsApp ou o email fica copiada, e basta colar.'
+              : 'This is a long list: opening WhatsApp or the email copies it, so you only have to paste it.'}</p>}
+          </> : <p>{pt ? 'Nenhuma destas peças está na coleção atual. Escolha outras para pedir uma proposta.' : 'None of these pieces is in the current collection. Choose others to request a proposal.'}</p>}
           {copied && <p role="status">{copied}</p>}
           <p><a href={CONTACT.emailHref}>{CONTACT.email}</a> · <a href={CONTACT.phoneHref}>{CONTACT.phone}</a></p>
           <LocalizedLink to="/contact">{pt ? 'Visitar um showroom' : 'Visit a showroom'}</LocalizedLink>

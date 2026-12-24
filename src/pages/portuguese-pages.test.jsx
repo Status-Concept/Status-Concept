@@ -86,7 +86,10 @@ it('names saved pieces in the language of the page, and kitchens also in English
   const pt = terraceMessage(saved, true), en = terraceMessage(saved, false)
   expect(pt).toContain('Espreguiçadeira Athens')
   expect(pt).toContain('Teak Carbon Line: armário com queimador lateral e tampo em cerâmica · Teak Carbon Line Side Burner Cabinet with Ceramic Top')
-  for (const text of [pt, en]) for (const name of ['Sicily Corner Module', 'Old piece']) expect(text).toContain(name)
+  expect(pt).toContain('Módulo de canto Sicily')
+  expect(en).toContain('Sicily Corner Module')
+  // A piece the showroom no longer has is not asked for.
+  for (const text of [pt, en]) expect(text).not.toContain('Old piece')
   expect(en).toContain('1 × Athens Sun Lounger')
   expect(terraceMessage([{ ...saved[1], name: 'Armário', reference: saved[1].name }], false).split(saved[1].name)).toHaveLength(2)
 })

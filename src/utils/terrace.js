@@ -1,8 +1,11 @@
 import { sizeText } from './sizeText'
+import { withQuery } from './withQuery'
 import { fabrics } from '../data/fabrics'
 import { routableProducts } from '../data/productCatalog'
 import { tableChoice } from '../data/tableFinishes'
 import { finishName } from '../data/finishNames'
+import { productOfSaved } from '../data/savedViews'
+import { sicilyPartNames } from '../data/sicilyModules'
 import { diningPieces } from '../data/diningPieces'
 import { getColourTarget, productColourViews } from '../colour-preview/targets'
 import { getFabricView, getStudyView } from '../colour-preview/variants'
@@ -21,9 +24,10 @@ export function terraceItem({ product, name, image, view, part, configuration, f
   if (top) params.set('top', top)
   if (frame) params.set('frame', frame)
   if (size?.sku) params.set('size', size.sku)
-  const route = '/product/' + product.id + (params.size ? '?' + params : '')
+  const page = '/product/' + product.id
+  const route = withQuery(page, params)
   return {
-    id: params.size ? route : product.id, productId: product.id, route, name, img: image,
+    id: route === page ? product.id : route, productId: product.id, route, name, img: image,
     sku: size?.sku || product.sku, size: size?.label, frame, top, fabric: colour?.name,
     configuration, reference, quantity: 1
   }
@@ -44,7 +48,9 @@ export function earlierSavedId({ product, part }, id) {
 }
 
 const catalogue = new Map(routableProducts.map(product => [product.id, product]))
-const savedProduct = item => catalogue.get(item.productId || item.id)
+const savedProduct = item => catalogue.get(item.productId || productOfSaved(item.id))
+  // The earliest lists name a module of the Sicily by itself.
+  || (sicilyModules.some(([, id]) => id === item.id) ? catalogue.get('sicily-modular-set') : undefined)
 const savedChoice = item => new URLSearchParams((item.route || item.id || '').split('?')[1])
 
 // The picture of the choice in the saved address, as the product page shows it today.
@@ -73,6 +79,12 @@ export function currentPhoto(item) {
   return product && (choicePhoto(product, savedChoice(item)) || productThumbnail(product))
 }
 
+/** Whether the showroom still offers a saved piece: 'offered', 'withdrawn', or 'unknown' when it has no page either. */
+export function savedState(item) {
+  const product = savedProduct(item)
+  return !product ? 'unknown' : product.withdrawn ? 'withdrawn' : 'offered'
+}
+
 const withdrawnChoice = [
   'Finish to choose: the saved combination is no longer offered',
   'Acabamento a escolher: a combinação guardada já não existe',
@@ -87,10 +99,16 @@ function currentConfiguration(item) {
 }
 
 // A saved piece keeps the name of the language it was saved in, so show the current one.
-// A module of a set has no product of its own and keeps its name.
+// A piece of a dining set has no product of its own and keeps its name.
 export function inLanguage(saved, pt) {
-  const item = { ...saved, configuration: currentConfiguration(saved) }
-  const product = !savedChoice(item).has('part') && savedProduct(item)
+  // A product that joined another one may stand for one of its fabrics.
+  const item = { ...saved, configuration: currentConfiguration(saved), fabric: saved.fabric || fabricFor(savedChoice(saved).get('fabric'))?.name }
+  const part = savedChoice(item).get('part')
+  // The name of a Sicily module says which one it is. Earlier lists could name another one beside it.
+  if (sicilyPartNames[part] && savedProduct(item)?.id === 'sicily-modular-set') {
+    return { ...item, name: sicilyPartNames[part][pt ? 1 : 0], configuration: undefined }
+  }
+  const product = !part && savedProduct(item)
   if (!product) return item
   const name = (pt && product.ptName) || product.name
   // The showroom and the supplier know the kitchens by their English name.
@@ -110,7 +128,8 @@ export function selectionLine(item, pt, counted = true) {
   ].filter(Boolean).join(' · ')
 }
 
+/** The request for a proposal. It leaves out what the showroom no longer offers. */
 export function terraceMessage(items, pt) {
   return [pt ? 'Olá STATVS, gostaria de receber uma proposta para o meu terraço.' : 'Hello STATVS, please send me a proposal for my terrace.',
-    ...items.map(item => selectionLine(inLanguage(item, pt), pt))].join('\n')
+    ...items.filter(item => savedState(item) === 'offered').map(item => selectionLine(inLanguage(item, pt), pt))].join('\n')
 }
