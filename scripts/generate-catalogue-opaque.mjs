@@ -3,6 +3,7 @@ import { copyFile, mkdir, readFile, readdir, rename, stat, writeFile } from 'nod
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
+import { weightLimit } from './lighten-pictures.mjs'
 import { isWithdrawnPicture } from '../src/data/discontinuedCatalogueProducts.js'
 
 // Only exact, high-neutral pixels connected to the outside of these opaque
@@ -86,8 +87,14 @@ export async function generateCatalogueOpaque(sourcePublic, outputPublic) {
         // tens of megabytes lossless: quality 90 keeps their grain and veins.
         // The rest stay at quality 95: less than half the size of lossless, with a mean
         // difference under 1 of 255 and the background still white on the page.
+        // A photograph full of detail goes lower, only until it is light enough for a page.
         const zoom=size.width>2000
-        const {data:photo,info:result}=await out.webp({quality:zoom?90:95,effort:4,smartSubsample:true}).toBuffer({resolveWithObject:true})
+        const pixels=await out.raw().toBuffer({resolveWithObject:true})
+        let photo, result
+        for(const quality of [zoom?90:95,90,88,86,84]){
+          ({data:photo,info:result}=await sharp(pixels.data,{raw:pixels.info}).webp({quality,effort:4,smartSubsample:true}).toBuffer({resolveWithObject:true}))
+          if(photo.length<=weightLimit(result.width)) break
+        }
         if(result.width!==Math.min(size.width,width||size.width) || (!width && result.height!==size.height))
           throw new Error('Catalogue photo extent changed: '+path.basename(destination))
         if((await sharp(photo).metadata()).hasAlpha) throw new Error('Alpha remains in: '+path.basename(destination))
