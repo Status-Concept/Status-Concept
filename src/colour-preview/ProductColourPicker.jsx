@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import ImageDialog from '../components/ImageDialog'
+import SamplesLink from '../components/product/SamplesLink'
 import { fabricCode } from '../utils/terrace'
 import { fabrics } from '../data/fabrics'
 import ColourSwatches from './ColourSwatches'
 import './colour-preview.css'
 
-export default function ProductColourPicker({ model, selected, onChange, pt, inSetting, otherView, sampleOnly, photoFabric }) {
+export default function ProductColourPicker({ model, selected, onChange, pt, inSetting, otherView, sampleOnly, photoFabric, samplesPath }) {
   const [comparing, setComparing] = useState(false)
   if (!model) return null
   const compareLabel = model.colours.length === 1
@@ -34,7 +35,7 @@ export default function ProductColourPicker({ model, selected, onChange, pt, inS
             {mismatch && (pt ? 'Só amostra. ' : 'Fabric sample only. ')}
             {photographed ? (pt ? 'Na fotografia: ' : 'Shown in ') + photographed
               : (pt ? 'Na foto: almofada azul-marinho' : 'Shown with the original navy cushion')}
-          </> : (pt ? 'Tons aproximados. Confirme com uma amostra.' : 'Colours are approximate. Check a physical sample.')}
+          </> : (pt ? 'Tons aproximados.' : 'Colours are approximate.')}
       </span>
       {selected && <button className="finish-action" type="button" onClick={() => onChange(null)}>
         <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
@@ -43,6 +44,7 @@ export default function ProductColourPicker({ model, selected, onChange, pt, inS
         {pt ? 'Repor' : 'Original'}
       </button>}
     </div>
+    <SamplesLink to={samplesPath} pt={pt} />
     {comparing && <ImageDialog className="colour-comparison" label={compareLabel} onClose={close}>
       <div>
         <header>

@@ -27,11 +27,12 @@ import { shortTexts, shownWith } from '../data/productTexts'
 import { savedAs, savedView } from '../data/savedViews'
 import { tableChoice } from '../data/tableFinishes'
 import { useFavorites } from '../FavoritesContext'
+import { enquiryPath, samplesPath } from '../utils/enquiryPath'
 import { productSrcSet } from '../utils/imageVariants'
 import { getLangFromPath, withLang } from '../utils/language'
 import { withQuery } from '../utils/withQuery'
 import { getProductFacets } from '../data/productTaxonomy'
-import { productIdFromSlug } from '../utils/productSlugs'
+import { productAddress, productIdFromSlug } from '../utils/productSlugs'
 import { chosenFinishes, productGallery } from '../utils/productGallery'
 import { productCollectionLabel } from '../utils/productLabels'
 import { matchesFeature, relatedFeatures, relatedProducts } from '../utils/relatedProducts'
@@ -47,7 +48,8 @@ const pieceProduct = (id, piece, set) => ({
   id, category: 'dining', name: piece.name, ptName: piece.ptName, standalone: true,
   // Only the photographed finish; the others are previews of the whole set.
   images: [piece.img, ...photosOfPiece(piece, set.finishes?.[0].images || set.images)], image: piece.img, productType: piece.productType,
-  copy: piece.originalPhotos ? [
+  // Nobody asks to confirm the finishes of a set that is no longer sold.
+  copy: isWithdrawn(id) ? (piece.originalPhotos ? undefined : ['AI illustration.', 'Ilustração IA.']) : piece.originalPhotos ? [
     'Check finishes and individual availability.',
     'Confirme acabamentos e venda em separado.',
   ] : [
@@ -63,9 +65,9 @@ function displayNameOf(product, part, pt) {
 }
 
 // The finishes page, opened on this piece with what is chosen here.
-function bespokePath(id, { product, selection, table, finish }) {
+function bespokePath(id, { product, selection, table, finish, part }) {
   const encode = encodeURIComponent
-  return '/fabric-library?piece=' + encode(id) + (selection.fabric ? '&sample=' + encode(selection.fabric) : '')
+  return '/fabric-library?piece=' + encode(id) + (sicilyPartNames[part] ? '&part=' + part : '') + (selection.fabric ? '&sample=' + encode(selection.fabric) : '')
     + (table ? '&top=' + table.top.code + (table.size ? '&size=' + encode(table.size.sku) : '') + '&material=base' : '')
     + (selection.frame && (table || finishLibrary.base.some(item => item.name === selection.frame)) ? '&frame=' + encode(selection.frame) : '')
     + (finish ? '&finish=' + finish.key + '&material=' + (product.sampleMaterial || 'rope') : '')
@@ -215,23 +217,28 @@ function ProductPage({ id, baseProduct }) {
   const mainAlt = piece && active ? altOf(active) : displayName
 
   // Carry the product (and a sensible interest) into the enquiry form.
-  const interest = { shade: 'Shade Solutions', kitchen: 'Outdoor Kitchens' }[product.category] || 'Outdoor Furniture'
   const selectedSize = product.sizeOptions?.find(option => option.sku === requestedSize) || product.sizeOptions?.[0]
   const studioIndex = inSetting ? 0 : studioPosition(active)
   // The page of a Sicily module asks for that module, whichever photograph is open.
   const askedPhoto = onModule ? partIndex : inSetting ? 0 : active
   const configuration = table ? ['Ceramic top · ' + table.top.name, 'Tampo cerâmico · ' + table.top.pt]
     : finish?.captions || product.captions?.[studioIndex] || (previewTarget?.label && !onWholeSet && !onModule ? [previewTarget.label, previewTarget.ptLabel] : null)
+  // The showroom and the supplier know the kitchens by their English name.
+  const kitchenReference = ptKitchenNames[id] ? product.name : undefined
   const selection = terraceItem({
     product, name: displayName, image: (table?.model.part && table.image) || piece?.img || finish?.images[0] || images[askedPhoto], top: table?.top.code, configuration, finish: finish?.key, part: selectedPart,
     view: onModule ? partIndex : productColourViews[id] ? savedView(id, studioIndex) : 0,
     colour: (onModule ? views[partIndex].colour : previewColour) || views[0].colour || (selectedFabric ? { name: selectedFabric } : undefined), frame: table?.frame.name || photographedFrame || (offersFrame && frameFinish), size: table?.size || selectedSize,
-    // The showroom and the supplier know the kitchens by their English name.
-    reference: pt && ptKitchenNames[id] ? product.name : undefined,
+    reference: pt ? kitchenReference : undefined,
   })
   const entry = savedAs(selection, earlierSavedId({ product, part: selectedPart }, selection.id), isFavorite)
-  const enquiryName = selectionLine(selection, pt, false)
-  const proposalPath = `/contact?${new URLSearchParams({ enquiry: '1', product: enquiryName, interest })}`
+  // The form may be read in the other language, so it gets the text in both.
+  const names = [false, true].map(inPt => selectionLine({ ...selection, name: displayNameOf(product, selectedPart, inPt), reference: inPt ? kitchenReference : undefined }, inPt, false))
+  const enquiryName = names[pt ? 1 : 0]
+  const page = productAddress(selection.route)
+  const isFurniture = ['lounge', 'sunlounger', 'tables', 'dining'].includes(product.category)
+  const samples = isFurniture && !withdrawn ? samplesPath({ piece: id, part: selectedPart, fabric: selection.fabric, base: selection.frame, finish: finish?.key }) : ''
+  const proposalPath = enquiryPath({ name: names, category: product.category, page })
 
   const isKitchen = product.category === 'kitchen'
   const kitchenRange = product.collectionSlug || location.state?.product?.collection
@@ -270,7 +277,7 @@ function ProductPage({ id, baseProduct }) {
       <p className="sr-only" aria-live="polite" data-no-translate>{news}</p>
       <div className="rd-detail-layout">
         <ProductPhotos photos={photos} active={active} activeImg={activeImg} piece={`${id} ${selectedPart}`} pt={pt} mainAlt={mainAlt} mainPhoto={mainPhoto}
-          className={product.copy ? ' catalogue-gallery' : hasColourPreview && !studyView ? ' colour-preview-gallery' : ''}
+          className={product.copy || piece ? ' catalogue-gallery' : hasColourPreview && !studyView ? ' colour-preview-gallery' : ''}
           onSelect={showPhoto} onOpen={index => { setActiveImg(index); setLightboxOpen(true) }} onError={photoError} />
 
         <aside className="rd-product-panel">
@@ -284,7 +291,7 @@ function ProductPage({ id, baseProduct }) {
             </LocalizedLink>)}
             <LocalizedLink to={'/product/' + id} aria-current={!piece ? 'page' : undefined}>{pt ? 'Conjunto' : 'Full set'}</LocalizedLink>
           </nav>}
-          {product.copy && <ProductFinishes product={product} choice={choice} frames={frames} showFabricName={photographedFabric && !previewColour} pt={pt} onChange={switchFinish} />}
+          {product.copy && <ProductFinishes product={product} choice={choice} frames={frames} showFabricName={photographedFabric && !previewColour} samplesPath={samples} pt={pt} onChange={switchFinish} />}
           {product.captions && <p className="configuration-caption" data-no-translate>{configuration[pt ? 1 : 0]}</p>}
           {product.tagline && !withdrawn && !product.copy && !product.captions && (pt && ptTaglines[product.id]
             ? <p className="rd-lede fs" data-no-translate>{ptTaglines[product.id]}</p>
@@ -303,7 +310,7 @@ function ProductPage({ id, baseProduct }) {
 
           {hasColourPreview ? <PageErrorBoundary fallback={<p className="colour-studio-note" data-no-translate>{pt
             ? 'Não foi possível carregar as cores. Verifique a ligação e recarregue a página.' : 'The colours could not be loaded. Check your connection and reload the page.'}</p>}><Suspense fallback={null}>
-            <ProductColourPicker photoFabric={product.photoFabrics?.[studioIndex]} sampleOnly={!studyView && Boolean(product.sampleOnly || previewTarget.sampleOnly)} otherView={Boolean(studyView) && !onStudyPhoto} model={previewTarget} selected={previewColour} pt={pt} inSetting={inSetting} onChange={chooseFabric} />
+            <ProductColourPicker photoFabric={product.photoFabrics?.[studioIndex]} sampleOnly={!studyView && Boolean(product.sampleOnly || previewTarget.sampleOnly)} otherView={Boolean(studyView) && !onStudyPhoto} model={previewTarget} selected={previewColour} pt={pt} inSetting={inSetting} samplesPath={samples} onChange={chooseFabric} />
           </Suspense></PageErrorBoundary> : fabricClasses ? <p className="rd-fabric-classes fs" data-no-translate><span>{pt ? 'Classe do tecido' : 'Fabric class'}</span>
             {fabricClasses.map(number => (pt ? 'Classe ' : 'Class ') + number).join(' · ')}</p>
           : Boolean(product.colors?.length) && <div className="rd-swatch-row" role="group" aria-label={pt ? 'Cores e acabamentos' : product.colorLabel || 'Colours'}>
@@ -322,11 +329,11 @@ function ProductPage({ id, baseProduct }) {
           {previewError && <p role="alert">{pt ? 'Não foi possível carregar esta cor. Mostramos o original.' : 'This colour could not load. Showing the original.'}</p>}
 
           {product.sizeOptions?.length > 0 && <ProductSizes options={product.sizeOptions} selected={selectedSize} pt={pt} onChange={chooseSize} />}
-          {!withdrawn && !piece && !product.fixedFinishes && ['lounge', 'sunlounger', 'tables', 'dining'].includes(product.category)
-            && <LocalizedLink data-no-translate className="bespoke-entry" to={bespokePath(id, { product, selection, table, finish })}>
+          {!withdrawn && !piece && !product.fixedFinishes && isFurniture
+            && <LocalizedLink data-no-translate className="bespoke-entry" to={bespokePath(id, { product, selection, table, finish, part: selectedPart })}>
               {pt ? 'Explorar acabamentos por medida' : 'Explore bespoke finishes'} ↗
             </LocalizedLink>}
-          <ProductActions withdrawn={withdrawn} saved={isFavorite(entry.id)} onSave={() => toggleFavorite(entry)} proposalPath={proposalPath} enquiryName={enquiryName} pt={pt} />
+          <ProductActions withdrawn={withdrawn} saved={isFavorite(entry.id)} onSave={() => toggleFavorite(entry)} proposalPath={proposalPath} enquiryName={enquiryName} page={page} pt={pt} />
           {!withdrawn && !dimensionColumns(product).length && !product.sizeOptions?.length && <LocalizedLink data-no-translate className="dimension-request" to={proposalPath + '&dimensions=1'}>{pt ? 'Pedir medidas' : 'Ask for dimensions'} ↗</LocalizedLink>}
           <ProductTabs product={product} displayName={displayName} pt={pt} active={activeTab} onChange={setActiveTab} />
         </aside>

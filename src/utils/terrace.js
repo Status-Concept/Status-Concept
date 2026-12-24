@@ -1,3 +1,4 @@
+import { siteAddress } from './siteAddress'
 import { sizeText } from './sizeText'
 import { withQuery } from './withQuery'
 import { fabrics } from '../data/fabrics'
@@ -5,7 +6,7 @@ import { routableProducts } from '../data/productCatalog'
 import { tableChoice } from '../data/tableFinishes'
 import { finishName } from '../data/finishNames'
 import { productOfSaved } from '../data/savedViews'
-import { sicilyPartNames } from '../data/sicilyModules'
+import { SICILY_PARTS, sicilyIds, sicilyPartNames } from '../data/sicilyModules'
 import { diningPieces } from '../data/diningPieces'
 import { getColourTarget, productColourViews } from '../colour-preview/targets'
 import { getFabricView, getStudyView } from '../colour-preview/variants'
@@ -33,25 +34,23 @@ export function terraceItem({ product, name, image, view, part, configuration, f
   }
 }
 
-const sicilyModules = [['corner', 'sicily-corner-module'], ['centre', 'sicily-centre-module'], ['ottoman', 'sicily-ottoman']]
-
 // How the catalogue saved this piece before the choice was part of the entry.
 // Only while the page shows the choice it opens with: another size is another piece.
 export function earlierSavedId({ product, part }, id) {
   const table = tableChoice(product.id, new URLSearchParams(part && { part }))
-  const view = product.id === 'sicily-modular-set' ? sicilyModules.findIndex(([name]) => name === part) : -1
+  const view = product.id === 'sicily-modular-set' ? SICILY_PARTS.indexOf(part) : -1
   const opensWith = terraceItem({
     product, part, view: Math.max(view, 0), top: table?.top.code, frame: table?.frame.name || product.photographedFrame, size: table?.size || product.sizeOptions?.[0],
   })
   if (id !== opensWith.id) return undefined
-  return sicilyModules[view]?.[1] || terraceItem({ product, part }).id
+  return sicilyIds[part] || terraceItem({ product, part }).id
 }
 
 const catalogue = new Map(routableProducts.map(product => [product.id, product]))
-const savedProduct = item => catalogue.get(item.productId || productOfSaved(item.id))
-  // The earliest lists name a module of the Sicily by itself.
-  || (sicilyModules.some(([, id]) => id === item.id) ? catalogue.get('sicily-modular-set') : undefined)
-const savedChoice = item => new URLSearchParams((item.route || item.id || '').split('?')[1])
+// The earliest lists name a module of the Sicily by itself, without saying that it is a part of the set.
+const savedModule = item => SICILY_PARTS.find(part => sicilyIds[part] === productOfSaved(item.id))
+const savedProduct = item => catalogue.get(savedModule(item) ? 'sicily-modular-set' : item.productId || productOfSaved(item.id))
+const savedChoice = item => new URLSearchParams(savedModule(item) ? { part: savedModule(item) } : (item.route || item.id || '').split('?')[1])
 
 // The picture of the choice in the saved address, as the product page shows it today.
 function choicePhoto(product, params) {
@@ -115,21 +114,40 @@ export function inLanguage(saved, pt) {
   return { ...item, name, reference: product.category === 'kitchen' && name !== product.name ? product.name : undefined }
 }
 
-// `counted` puts the quantity first, as the lists of several pieces need. A single product goes without it.
-export function selectionLine(item, pt, counted = true) {
+const words = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().match(/[a-z0-9]+/g) || []
+
+// "Sicily Ottoman" has already said "Ottoman", and "Sofá Berlin de três lugares" has said "Sofá de três lugares".
+function saidByName(name, text) {
+  const said = new Set(words(name))
+  return words(text).every(word => said.has(word))
+}
+
+/** What was chosen of a piece, without its name. */
+export function selectionDetails(item, pt) {
   const fabric = item.fabric?.replace('Lead Chine','Lead Chiné')
   const code = fabricCode(item.fabric)
+  const configuration = item.configuration?.[pt ? 1 : 0]
   return [
-    (counted ? (item.quantity || 1) + ' × ' : '') + (item.name || item.id), item.reference,
-    item.configuration?.[pt ? 1 : 0], sizeText(item.size, pt),
+    item.reference, configuration && !saidByName(item.name || '', configuration) && configuration, sizeText(item.size, pt),
     item.sku && !isInternalCode(item.sku) && (pt ? 'Ref. ' : 'SKU ') + item.sku,
     fabric && [pt ? 'Tecido' : 'Fabric', fabric, !fabric.endsWith(code) && code].filter(Boolean).join(' '),
     item.frame && (pt ? 'Estrutura a confirmar · ' : 'Frame to confirm · ') + finishName(item.frame, pt)
   ].filter(Boolean).join(' · ')
 }
 
+// `counted` puts the quantity first, as the lists of several pieces need. A single product goes without it.
+export const selectionLine = (item, pt, counted = true) => [
+  (counted ? (item.quantity || 1) + ' × ' : '') + (item.name || item.id), selectionDetails(item, pt),
+].filter(Boolean).join(' · ')
+
+// The page of a saved piece, on the choice that was saved.
+const savedPage = item => {
+  const choice = savedChoice(item)
+  return withQuery('/product/' + savedProduct(item).id, choice)
+}
+
 /** The request for a proposal. It leaves out what the showroom no longer offers. */
 export function terraceMessage(items, pt) {
   return [pt ? 'Olá STATVS, gostaria de receber uma proposta para o meu terraço.' : 'Hello STATVS, please send me a proposal for my terrace.',
-    ...items.filter(item => savedState(item) === 'offered').map(item => selectionLine(inLanguage(item, pt), pt))].join('\n')
+    ...items.filter(item => savedState(item) === 'offered').map(item => selectionLine(inLanguage(item, pt), pt) + '\n' + siteAddress(savedPage(item), pt))].join('\n')
 }

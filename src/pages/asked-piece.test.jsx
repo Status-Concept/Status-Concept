@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import App from '../App'
 import { pageProduct } from '../data/productPages'
+import { diningPieces } from '../data/diningPieces'
 import { publicSearchProducts, routableProducts } from '../data/productCatalog'
 import { sicilyPartNames } from '../data/sicilyModules'
 
@@ -11,6 +12,7 @@ const FAVOURITES = 'status_concept_favorites'
 const slow = { timeout: 10000 }
 const open = address => render(<MemoryRouter initialEntries={[address]}><App /></MemoryRouter>)
 const query = (link, name) => new URL(link.href).searchParams.get(name)
+const asked = (link, lang) => (lang === 'pt' && query(link, 'product_pt')) || query(link, 'product')
 const whatsapp = () => query(screen.getByRole('link', { name: /WhatsApp/ }), 'text')
 const stored = () => JSON.parse(localStorage.getItem(FAVOURITES) || '[]')
 const save = list => localStorage.setItem(FAVOURITES, JSON.stringify(list))
@@ -26,21 +28,21 @@ it.each(modules)('asks for the module of the page whichever photograph is open (
   const others = Object.values(sicilyPartNames).flat().filter(other => other !== name)
   const photos = document.querySelectorAll('.rd-thumbs button')
   expect(photos.length).toBeGreaterThanOrEqual(3)
-  const asked = new Set()
+  const requests = new Set()
   for (const photo of photos) {
     fireEvent.click(photo)
     expect(heading.textContent).toBe(name)
     const proposal = document.querySelector('.statvs-product-actions a[href*="enquiry=1"]')
     const phone = document.querySelector('.rd-mobile-cta a')
-    for (const text of [query(proposal, 'product'), query(phone, 'product'), whatsapp()]) {
+    for (const text of [asked(proposal, lang), asked(phone, lang), whatsapp()]) {
       expect(text).toContain(name)
       for (const other of others) expect(text).not.toContain(other)
       expect(text).not.toMatch(/· (Corner module|Centre module|Ottoman|Módulo de canto|Módulo central|Pufe)/)
     }
-    asked.add(query(proposal, 'product'))
+    requests.add(proposal.href)
   }
   // The photograph changes nothing of the request, and saving it twice keeps one piece.
-  expect(asked.size).toBe(1)
+  expect(requests.size).toBe(1)
   fireEvent.click(photos[0])
   fireEvent.click(screen.getByRole('button', { name: lang === 'pt' ? /Guardar no meu terraço/ : /Save to My Terrace/ }))
   fireEvent.click(photos[2])
@@ -66,12 +68,14 @@ const withdrawn = routableProducts.filter(product => product.withdrawn)
 
 it.each(['en', 'pt'])('offers no way to order a withdrawn product, nor asks to confirm its finishes (%s)', async lang => {
   expect(withdrawn.length).toBeGreaterThan(0)
-  for (const { id } of withdrawn) {
-    open(`/${lang}/product/${id}/`)
+  const pages = withdrawn.flatMap(({ id }) => [id + '/', ...diningPieces(id).map(({ part }) => `${id}/?part=${part}`)])
+  expect(pages.some(page => page.includes('part='))).toBe(true)
+  for (const id of pages) {
+    open(`/${lang}/product/${id}`)
     await screen.findByText(lang === 'pt' ? 'Já não faz parte da coleção' : 'No longer in the collection', {}, slow)
     expect(document.querySelectorAll('.rd-mobile-cta, main a[href*="enquiry=1"], main a[href*="wa.me"]').length, id).toBe(0)
     const panel = document.querySelector('.rd-product-panel').textContent
-    expect(panel, id).not.toMatch(/confirm the model|Confirme o modelo|Check the piece and finishes|Confirme a peça|what is included|o que está incluído/)
+    expect(panel, id).not.toMatch(/confirm the model|Confirme o modelo|Check the piece and finishes|Confirme a peça|what is included|o que está incluído|individual availability|venda em separado/)
     cleanup()
   }
 }, 60000)

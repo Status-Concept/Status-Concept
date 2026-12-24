@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../App'
-import { publicSearchProducts } from '../data/productCatalog'
+import { publicSearchProducts, routableProducts } from '../data/productCatalog'
 import { canonicalSavedId } from '../data/savedViews'
 import { currentPhoto, terraceItem, selectionLine, terraceMessage } from './terrace'
 
@@ -142,8 +142,12 @@ it('still offers every way to send a list that is too long for a link', async ()
   fireEvent.click(copy)
   expect(await screen.findByText(/List copied/)).toBeTruthy()
   for (const { name } of kitchens) expect(written.mock.calls[0][0]).toContain('1 × ' + name)
-  vi.unstubAllGlobals()
   const side = document.querySelector('.my-terrace aside')
+  // The email address copies the list as well, as the page says.
+  fireEvent.click(side.querySelector('a[href^="mailto:"]'))
+  await waitFor(() => expect(written).toHaveBeenCalledTimes(2))
+  expect(written.mock.calls[1][0]).toBe(written.mock.calls[0][0])
+  vi.unstubAllGlobals()
   expect([...side.querySelectorAll('a')].map(link => link.getAttribute('href').split(/[?:]/)[0])).toEqual(['/en/contact/', 'https', 'mailto', 'tel', '/en/contact/'])
   expect(side.textContent).toContain('This is a long list')
 }, 15000)
@@ -204,6 +208,47 @@ it('keeps another size of a piece saved without a choice as a piece of its own',
   await waitFor(() => expect(storedIds()).toHaveLength(2))
   expect(storedIds()[1]).toContain('size=ABA09.0004')
 })
+
+it.each([
+  ['sicily-corner-module', 'Sicily Corner Module', 'Módulo de canto Sicily'],
+  ['sicily-centre-module', 'Sicily Centre Module', 'Módulo central Sicily'],
+  ['sicily-ottoman', 'Sicily Ottoman', 'Pufe Sicily'],
+])('asks for the module that the earliest lists call %s, and not for the whole set', (id, name, ptName) => {
+  for (const item of [{ id, name }, { id, name, route: '/product/' + id }, { id: '/product/' + id, name, route: '/product/' + id }]) {
+    expect(terraceMessage([item], false).split('\n')[1]).toMatch(new RegExp('^1 × ' + name + '( |$)'))
+    expect(terraceMessage([item], true).split('\n')[1]).toMatch(new RegExp('^1 × ' + ptName + '( |$)'))
+  }
+})
+
+it('goes on from the next piece after a withdrawn one that has a page', async () => {
+  const withdrawn = routableProducts.find(product => product.withdrawn)
+  localStorage.setItem(FAVOURITES, JSON.stringify([{ id: withdrawn.id, name: withdrawn.name }, { id: 'duna', name: 'Duna' }, { id: 'side-table-tray', name: 'Tray' }]))
+  openPage('/en/favorites')
+  const removals = await screen.findAllByRole('button', { name: /^Remove: / }, { timeout: 15000 })
+  const names = [...document.querySelectorAll('.terrace-line h2')].map(title => title.textContent)
+  fireEvent.click(removals[1])
+  await waitFor(() => expect(document.activeElement.textContent).toBe(names[2]))
+}, 30000)
+
+it('says a name or a finish only once', () => {
+  const line = (name, configuration, pt = false) => selectionLine({ id: 'x', name, configuration }, pt, false)
+  expect(line('Sicily Ottoman', ['Ottoman', 'Pufe'])).toBe('Sicily Ottoman')
+  expect(line('Espreguiçadeira dupla Gibraltar', ['Double sun lounger', 'Espreguiçadeira dupla'], true)).toBe('Espreguiçadeira dupla Gibraltar')
+  expect(line('Poltrona Berlin · Estrutura branca', ['Armchair', 'Poltrona'], true)).toBe('Poltrona Berlin · Estrutura branca')
+  expect(line('Sofá Berlin de três lugares', ['Three-seater', 'Sofá de três lugares'], true)).toBe('Sofá Berlin de três lugares')
+  expect(line('Berlin Lounge Set · Lead Chiné', ['Three-seater', 'Sofá de três lugares'])).toBe('Berlin Lounge Set · Lead Chiné · Three-seater')
+})
+
+it('sends a short list ready to read in the email, with the page of each piece', async () => {
+  localStorage.setItem(FAVOURITES, JSON.stringify([{ id: '/product/berlin?view=1&fabric=3756', productId: 'berlin', route: '/product/berlin?view=1&fabric=3756', name: 'Berlin Lounge Set · Lead Chiné',
+    configuration: ['Three-seater', 'Sofá de três lugares'], fabric: 'Lead Chine' }]))
+  openPage('/en/favorites')
+  const mail = await waitFor(() => { const link = document.querySelector('aside a[href^="mailto:"]'); expect(link).toBeTruthy(); return link }, { timeout: 15000 })
+  const body = new URL(mail.href).searchParams.get('body')
+  expect(body).toMatch(/1 × Berlin Lounge Set · Lead Chiné · Three-seater · Fabric Lead Chiné 3756\nhttps:\/\/statusconcept\.site\/en\/product\/berlin\/\?view=1&fabric=3756/)
+  // The line under the name does not repeat the end of it.
+  expect(document.querySelector('.terrace-line h2 + p').textContent).toBe('Three-seater · Fabric Lead Chiné 3756')
+}, 30000)
 
 it('goes on from the next piece when one is removed', async () => {
   localStorage.setItem(FAVOURITES, JSON.stringify(['One', 'Two'].map(name => ({ id: name, name }))))

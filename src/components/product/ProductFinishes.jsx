@@ -1,11 +1,12 @@
 import ChairFinishes from '../ChairFinishes'
+import SamplesLink from './SamplesLink'
 import { finishLibrary } from '../../data/fabrics'
 import { fabricCode } from '../../utils/terrace'
 
 const fabricName = name => name.replace('Lead Chine', 'Lead Chiné')
 
 /** The short text of a product with the finishes, frames and fabrics it was photographed in. */
-export default function ProductFinishes({ product, choice, frames, showFabricName, pt, onChange }) {
+export default function ProductFinishes({ product, choice, frames, showFabricName, samplesPath, pt, onChange }) {
   const { finish, referenceFinish, photographedFinish, selectedFabric, photographedFabric, unmatchedFabricView } = choice
   return <div className="catalogue-description" data-no-translate>
     <p>{product.copy[pt ? 1 : 0]}</p>
@@ -41,5 +42,6 @@ export default function ProductFinishes({ product, choice, frames, showFabricNam
     {showFabricName && <span className="photographed-finish">
       {pt ? 'Tecido na fotografia' : 'Photographed fabric'} · {fabricName(photographedFabric)} · {fabricCode(photographedFabric)}
     </span>}
+    {(finish || product.photosByFabric) && <SamplesLink to={samplesPath} pt={pt} />}
   </div>
 }

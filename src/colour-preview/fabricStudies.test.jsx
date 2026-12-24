@@ -165,7 +165,7 @@ it('swaps only the studied photograph and carries the fabric into the enquiry', 
   fireEvent.click(sooty)
   expect(mainImage().getAttribute('src')).toContain('study-athens-sooty')
   expect(decodeURIComponent(screen.getByRole('link', { name: 'WhatsApp us' }).getAttribute('href'))).toContain('Fabric Sooty 3758')
-  expect(screen.getByText('Colours are approximate. Check a physical sample.')).toBeTruthy()
+  expect(screen.getByText('Colours are approximate.')).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Original', exact: true }))
   expect(mainImage().getAttribute('src')).toBe(original)
   expect(decodeURIComponent(screen.getByRole('link', { name: 'WhatsApp us' }).getAttribute('href'))).not.toContain('Sooty')

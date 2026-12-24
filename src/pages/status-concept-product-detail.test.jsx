@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { FavoritesProvider } from '../FavoritesContext'
@@ -32,7 +32,7 @@ it('shows Portuguese filter names and kitchen names on Portuguese pages', () => 
   cleanup()
   renderProduct('teak-carbon-line-side-burner-cabinet-with-ceramic-top', 'pt')
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Teak Carbon Line: armário com queimador lateral e tampo em cerâmica')
-  const enquiry = new URL(document.querySelector('.statvs-product-actions a').href).searchParams.get('product')
+  const enquiry = new URL(document.querySelector('.statvs-product-actions a').href).searchParams.get('product_pt')
   expect(enquiry).toContain('Teak Carbon Line Side Burner Cabinet with Ceramic Top')
 })
 
@@ -520,14 +520,14 @@ it('keeps the open tab while fabrics are tried on another photograph', async () 
 })
 
 it('keeps both of two choices made before the page is drawn again', async () => {
-  const address = {}
-  const Reader = () => { address.search = useLocation().search; return null }
+  const read = vi.fn()
+  const Reader = () => { read(useLocation().search); return null }
   render(<MemoryRouter initialEntries={['/en/product/gibraltar']}><AuthProvider><FavoritesProvider><Reader /><Routes>
     <Route path="/en/product/:id" element={<ProductDetail />} /></Routes></FavoritesProvider></AuthProvider></MemoryRouter>)
   const fabric = (await screen.findAllByRole('button')).find(button => button.closest('.colour-product-picker') && button.hasAttribute('aria-pressed'))
   const frame = screen.getAllByRole('button').find(button => !button.closest('.colour-product-picker') && button.getAttribute('aria-pressed') === 'false' && /Charcoal|White/.test(button.textContent + button.getAttribute('aria-label')))
   act(() => { fabric.click(); frame.click() })
-  expect([...new URLSearchParams(address.search).keys()].sort()).toEqual(expect.arrayContaining(['fabric', 'frame']))
+  expect([...new URLSearchParams(read.mock.lastCall[0]).keys()].sort()).toEqual(expect.arrayContaining(['fabric', 'frame']))
 })
 
 it('leads from the related pieces to the category of the product', () => {

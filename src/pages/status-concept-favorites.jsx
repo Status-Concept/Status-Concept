@@ -5,9 +5,9 @@ import Layout from '../components/Layout'
 import LocalizedLink from '../components/LocalizedLink'
 import { useFavorites } from '../FavoritesContext'
 import { CONTACT } from '../data/showrooms'
-import { enquiryWhatsapp, pasteNotice } from '../utils/enquiryLink'
+import { enquiryMailto, enquiryWhatsapp, pasteNotice } from '../utils/enquiryLink'
 import { getLangFromPath } from '../utils/language'
-import { currentPhoto, inLanguage, savedState, selectionLine, terraceMessage, fabricFor, fabricCode } from '../utils/terrace'
+import { currentPhoto, inLanguage, savedState, selectionDetails, terraceMessage, fabricFor, fabricCode } from '../utils/terrace'
 
 // A saved piece keeps the address of its picture. A later repair gives that picture a new one.
 function SavedPhoto({ item }) {
@@ -28,9 +28,11 @@ export default function Terrace() {
   // The button that was pressed is gone, so the keyboard goes on from the next piece, or from the title.
   useEffect(() => {
     if (next.current === null) return
-    const pieces = list.current?.querySelectorAll('.terrace-line h2 a, .terrace-line h2[tabindex]') || []
-    const target = pieces[Math.min(next.current, pieces.length - 1)] || title.current
+    // One name for each line: a withdrawn piece has a name that takes the focus, with or without a link in it.
+    const names = list.current?.querySelectorAll('.terrace-line h2') || []
+    const name = names[Math.min(next.current, names.length - 1)]
     next.current = null
+    const target = name?.querySelector('a') || name || title.current
     target?.focus()
   }, [favorites])
   const remove = (item, index) => {
@@ -46,7 +48,9 @@ export default function Terrace() {
   }
   const offered = favorites.filter(item => savedState(item) === 'offered').length
   const message = terraceMessage(favorites, pt)
-  const whatsapp = enquiryWhatsapp({ body: message, notice: pasteNotice(pt) })
+  const notice = pasteNotice(pt)
+  const whatsapp = enquiryWhatsapp({ body: message, notice })
+  const email = enquiryMailto({ to: CONTACT.email, subject: pt ? 'Pedido através do site — O meu terraço' : 'Website enquiry — My Terrace', body: message, notice })
   const copyList = async () => {
     try {
       await navigator.clipboard.writeText(message)
@@ -87,7 +91,7 @@ export default function Terrace() {
               </LocalizedLink>
               <div>
                 <h2><LocalizedLink to={page}>{item.name || item.id}</LocalizedLink></h2>
-                <p>{selectionLine(item,pt).split(' · ').slice(1).join(' · ')}</p>
+                <p>{selectionDetails(item, pt)}</p>
                 {swatch && <img width="42" height="32" src={swatch.image} alt={swatch.name} />}
                 <div className="terrace-tools">
                   <button disabled={quantity <= 1} aria-label={(pt ? 'Diminuir quantidade: ' : 'Decrease quantity: ') + (item.name || item.id)} onClick={()=>setQuantity(item.id,quantity-1)}>−</button>
@@ -111,12 +115,12 @@ export default function Terrace() {
             <LocalizedLink className="cb cg" to="/contact?enquiry=1&terrace=1">{pt ? 'Rever pedido' : 'Review enquiry'} →</LocalizedLink>
             <a className="cb cd" href={whatsapp.href} target="_blank" rel="noopener noreferrer" onClick={whatsapp.complete ? undefined : copyList}>WhatsApp <span aria-hidden="true">↗</span></a>
             <button type="button" className="terrace-copy" onClick={copyList}>{pt ? 'Copiar a lista' : 'Copy the list'}</button>
-            {!whatsapp.complete && <p>{pt
+            {!(whatsapp.complete && email.complete) && <p>{pt
               ? 'A lista é longa: ao abrir o WhatsApp ou o email fica copiada, e basta colar.'
               : 'This is a long list: opening WhatsApp or the email copies it, so you only have to paste it.'}</p>}
           </> : <p>{pt ? 'Nenhuma destas peças está na coleção atual. Escolha outras para pedir uma proposta.' : 'None of these pieces is in the current collection. Choose others to request a proposal.'}</p>}
           {copied && <p role="status">{copied}</p>}
-          <p><a href={CONTACT.emailHref}>{CONTACT.email}</a> · <a href={CONTACT.phoneHref}>{CONTACT.phone}</a></p>
+          <p><a href={offered > 0 ? email.href : CONTACT.emailHref} onClick={offered > 0 && !email.complete ? copyList : undefined}>{CONTACT.email}</a> · <a href={CONTACT.phoneHref}>{CONTACT.phone}</a></p>
           <LocalizedLink to="/contact">{pt ? 'Visitar um showroom' : 'Visit a showroom'}</LocalizedLink>
         </aside>
       </div>}
