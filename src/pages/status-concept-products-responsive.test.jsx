@@ -98,6 +98,12 @@ describe('responsive collection presentation', () => {
     expect(screen.queryByRole('group', { name: 'Applied filters' })).toBeNull()
   })
 
+  it('keeps the toolbar right after the dining tabs, which share one line', async () => {
+    renderProductsAt('/en/products?cat=dining')
+    const tabs = await screen.findByRole('navigation', { name: 'Piece type' })
+    expect(tabs.nextElementSibling.className).toBe('catalogue-controls')
+  })
+
   it('opens inline filters, applies a selection immediately and returns focus on Escape', async () => {
     renderProductsAt('/en/products?cat=lounge');
     const trigger = await screen.findByRole('button', { name: 'Filters', exact: true });

@@ -12,7 +12,7 @@ it('keeps every terrace illustration on a public product with responsive files',
   expect(Object.keys(terraceScenes).length).toBeGreaterThan(0)
   for (const [id, image] of Object.entries(terraceScenes)) {
     expect(publicSearchProducts.filter(product => product.id === id), id).toHaveLength(1)
-    expect(image).toMatch(new RegExp(`^/product-images/terrace/${id}(-v[23])?\\.webp$`))
+    expect(image).toMatch(new RegExp(`^/product-images/terrace/${id}(-v[2-4])?\\.webp$`))
     for (const file of [image, image.replace('.webp', '-w800.webp'), image.replace('.webp', '-w400.webp')]) expect(existsSync('public' + file), file).toBe(true)
   }
   expect(terraceScene('constructor')).toBeUndefined()

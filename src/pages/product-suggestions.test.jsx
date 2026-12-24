@@ -18,6 +18,14 @@ it('suggests the same family first, from any category', async () => {
   expect(names.filter(name => /Berlin/.test(name)).length).toBeGreaterThan(2)
 })
 
+it('suggests chairs of other families with a dining table that has none of its own', async () => {
+  open('/en/product/florida-dining')
+  const { names } = await suggestions()
+  expect(names[0]).toBe('Lisbon Dining Table')
+  expect(names).toEqual(expect.arrayContaining(['Lisbon Dining Armchair', 'Celia Dining Armchair']))
+  expect(names.filter(name => /set|bar/i.test(name))).toEqual([])
+})
+
 it('does not say that two parasols work together', async () => {
   open('/en/product/glatz-sombrano-s-plus')
   expect((await suggestions()).title).toBe('You may also like')

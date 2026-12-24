@@ -28,7 +28,10 @@ const codes = addresses => Object.fromEntries(addresses.map(address => [address,
 
 for (const lang of ['en', 'pt']) {
   it(`keeps the ${lang} product pages as they are`, () => {
-    expect(codes(publicSearchProducts.map(({ id }) => `/${lang}/product/${id}/`).sort())).toMatchSnapshot()
+    // Under the address it is served at: an older one only leads there and shows nothing of its own.
+    const pages = codes(publicSearchProducts.map(({ id }) => withLang(`/product/${id}`, lang)).sort())
+    expect(new Set(Object.values(pages)).size).toBe(Object.keys(pages).length)
+    expect(pages).toMatchSnapshot()
   }, 120000)
 
   it(`keeps the ${lang} lists as they are`, () => {
