@@ -7,6 +7,9 @@ export const INTERESTS = {
   'General Enquiry': 'Pedido geral',
 }
 
+/** The interest a request starts with, from the category of the piece. */
+export const interestOf = category => ({ shade: 'Shade Solutions', kitchen: 'Outdoor Kitchens' })[category] || 'Outdoor Furniture'
+
 // Stricter than "something@something": nobody can answer an address with a slip in it.
 // A domain may have accents. Before the @ an accent is nearly always a slip, so the page asks.
 const word = "[\\w!#$%&'*+/=?^`{|}~\\-]+"

@@ -7,6 +7,7 @@ import { useLocalizedNavigate } from '../hooks/useLocalizedNavigate'
 import { useBackToClose } from '../hooks/useBackToClose'
 import { useInertPage } from '../hooks/useInertPage'
 import { findProductCollectionMatch, normalizeSearchText, popularSearches, searchProducts } from '../utils/productSearch'
+import { searchedPath } from '../utils/enquiryPath'
 import { getLangFromPath } from '../utils/language'
 import { productSrcSet } from '../utils/imageVariants'
 import { productThumbnail } from '../utils/productThumbnail'
@@ -333,7 +334,7 @@ export default function SearchPanel({ open, onClose }) {
                         <button key={item} type="button" onClick={() => setQuery(item)}>{item}</button>
                       ))}
                     </div>
-                    <LocalizedLink className="site-search-contact fs" to="/contact" onClick={onClose}>Ask the showroom team <span aria-hidden="true">→</span></LocalizedLink>
+                    <LocalizedLink className="site-search-contact fs" to={searchedPath(query)} onClick={onClose}>Ask the showroom team <span aria-hidden="true">→</span></LocalizedLink>
                   </div>
                 )}
               </div>

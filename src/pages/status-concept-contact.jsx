@@ -8,9 +8,11 @@ import { SHOWROOMS, CONTACT, HOURS } from "../data/showrooms";
 import { useFavorites } from "../FavoritesContext";
 import { useSelectionDraft } from "../utils/selectionDraft";
 import { enquiryMailto, enquiryWhatsapp, pasteNotice } from "../utils/enquiryLink";
+import { askedPage, askedProduct, openingLine } from "../utils/enquiryPath";
 import { enquiryText, INTERESTS, isEmail } from "../utils/enquiryText";
 import { sendEnquiry } from "../utils/sendEnquiry";
 import { getLangFromPath } from "../utils/language";
+import { siteAddress } from "../utils/siteAddress";
 import "../styles/contact.css";
 import { quintaFromAbove, showroomPhotos } from "../data/showroomPhotos";
 
@@ -33,7 +35,8 @@ const CONTACT_PAGE = () => {
   }, [showroomKey, location.key]); // the same link again as well
   const directEnquiry = searchParams.get("enquiry") === "1";
   // A product enquiry can arrive via ?product= or router state (from a product page).
-  const enquiryProduct = searchParams.get("product") || location.state?.product || "";
+  const enquiryProduct = askedProduct(searchParams, pt) || location.state?.product || "";
+  const productPage = askedPage(searchParams);
   const dimensions = searchParams.has('dimensions');
   const enquiryInterest = searchParams.get("interest") || location.state?.interest || "";
   const [formData, setFormData] = useState({ name: "", email: "", phone: "", interest: "", message: "" });
@@ -53,7 +56,7 @@ const CONTACT_PAGE = () => {
     dimensions
       ? (pt ? 'Gostaria de saber as medidas de: ' : 'Please send me the dimensions of: ') + enquiryProduct + '.'
       : (pt ? 'Gostaria de pedir uma proposta para: ' : "I'd like a proposal for: ") + enquiryProduct + '.'
-  ) : '');
+  ) + (productPage && '\n' + siteAddress(productPage, pt)) : openingLine(searchParams, pt));
   useEffect(() => {
     const previous = previousDraft.current;
     previousDraft.current = draft;

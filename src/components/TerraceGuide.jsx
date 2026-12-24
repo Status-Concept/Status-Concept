@@ -1,6 +1,7 @@
 import { useLocation } from 'react-router-dom'
 import Layout from './Layout'
 import LocalizedLink from './LocalizedLink'
+import { CARE_PATH } from '../utils/enquiryPath'
 import { getLangFromPath } from '../utils/language'
 
 export default function TerraceGuide({ titles, image, steps, care }) {
@@ -17,7 +18,7 @@ export default function TerraceGuide({ titles, image, steps, care }) {
             <div><h2><LocalizedLink to={path}>{title} ↗</LocalizedLink></h2><p>{body}</p></div>
           </article>
         })}
-        <LocalizedLink className="cb cg" to={care ? '/contact?enquiry=1' : '/favorites'}>
+        <LocalizedLink className="cb cg" to={care ? CARE_PATH : '/favorites'}>
           {care ? (pt ? 'Pedir aconselhamento' : 'Ask about care') : (pt ? 'O meu terraço' : 'My Terrace')} →
         </LocalizedLink>
       </section>

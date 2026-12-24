@@ -14,6 +14,7 @@ import catGiantImg from "../assets/images/glatz/type-giant.webp";
 import { limitPageItems } from "../config/contentLimits";
 import { routableProducts } from "../data/productCatalog";
 import { catalogueName } from "../utils/catalogueName";
+import { enquiryPath } from "../utils/enquiryPath";
 import { productSrcSet } from "../utils/imageVariants";
 
 const heroImg = "/product-images/glatz/vita-sfera/02.webp";
@@ -134,7 +135,7 @@ const STATUS_CONCEPT_GLATZ = () => {
                     <p className="fs" style={{ fontSize: 12.5, color: "var(--sand-d)", lineHeight: 1.6, fontWeight: 300, marginBottom: 12 }}>{p.desc}</p>
                     <span className="fs" style={{ fontSize: 12, letterSpacing: 2.5, textTransform: "uppercase", color: "var(--gold)", display: "inline-flex", alignItems: "center", gap: 8 }}>
                       {publishedIds.has(id) ? "Discover" : (
-                        <LocalizedLink className="rd-card-link" data-no-translate to={"/contact?enquiry=1&product=" + encodeURIComponent(name)}>
+                        <LocalizedLink className="rd-card-link" data-no-translate to={enquiryPath({ name: [name], category: "shade" })}>
                           {pt ? "Perguntar ao showroom" : "Ask the showroom"}
                         </LocalizedLink>
                       )} <span style={{ display: "inline-block", width: 18, height: 1, background: "var(--gold)" }} />

@@ -31,7 +31,8 @@ it('never links a card to a product without a page', async () => {
       } else {
         const ask = card.querySelector('a')
         expect(ask.textContent).toBe('Ask the showroom')
-        expect(new URL(ask.href).searchParams.get('product')).toBe(card.querySelector('h3').textContent)
+        const { searchParams } = new URL(ask.href)
+        expect([searchParams.get('product'), searchParams.get('interest')]).toEqual([card.querySelector('h3').textContent, 'Shade Solutions'])
       }
     }
   }
