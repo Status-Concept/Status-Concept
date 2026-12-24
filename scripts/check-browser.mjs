@@ -17,6 +17,8 @@ const queue = pages.filter(page => !only || page.name.includes(only))
 if (!queue.length) throw new Error('No page is called ' + only)
 
 const total = queue.length
+// A check that never ends would hold the publication. The timer does not keep the program open.
+setTimeout(() => { console.error('Stopped after 12 minutes.'); process.exit(1) }, 12 * 60_000).unref()
 const failures = []
 const site = await serveDist(dist)
 const chrome = await launchChrome()
@@ -26,6 +28,8 @@ async function worker() {
     const page = await chrome.openPage({ width: item.width })
     try {
       await page.goto(`${site.origin}/${item.lang}/${item.path}`)
+      // The address itself answers 404 on the not-found page.
+      if (item.missing) page.problems.splice(0, page.problems.length, ...page.problems.filter(problem => !problem.endsWith(`/${item.lang}/${item.path}`) && !/status of 404/.test(problem)))
       await page.scrollThrough()
       const widest = await page.evaluate('document.documentElement.scrollWidth')
       if (widest > item.width) failures.push(`${label}: the page is ${widest}px wide`)

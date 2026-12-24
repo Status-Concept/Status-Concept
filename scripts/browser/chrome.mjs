@@ -18,18 +18,39 @@ function chromePath() {
 // The page behind the development screen, on this computer only.
 const UNLOCK = "try{if(['localhost','127.0.0.1'].includes(location.hostname))sessionStorage.setItem('statvs-development-access','granted')}catch{}"
 
+// Windows can hold a file of the profile for a moment after Chrome ends. The folder is a temporary
+// one, so leaving it behind says nothing about the site.
+export function removeProfile(folder, remove = rmSync) {
+  try {
+    remove(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
+  } catch (error) {
+    console.warn(`The temporary folder ${folder} was left behind: ${error.code || error.message}`)
+  }
+}
+
 export async function launchChrome() {
   const profile = mkdtempSync(path.join(tmpdir(), 'statvs-chrome-'))
   const chrome = spawn(chromePath(), ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + profile, '--no-first-run',
     '--hide-scrollbars', '--disable-dev-shm-usage', '--mute-audio', 'about:blank'], { stdio: 'ignore', windowsHide: true })
   const portFile = path.join(profile, 'DevToolsActivePort')
   for (let i = 0; i < 200 && !existsSync(portFile); i++) await sleep(100)
+  if (!existsSync(portFile)) {
+    chrome.kill()
+    throw new Error('Chrome did not start in 20 seconds.')
+  }
   await sleep(200)
   const [port, address] = readFileSync(portFile, 'utf8').split('\n')
   const socket = new WebSocket(`ws://127.0.0.1:${port}${address}`)
   await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject })
   let id = 0
   const waiting = new Map()
+  // Chrome gone: nothing will answer any more, so whoever is waiting has to know.
+  let gone = false
+  socket.onclose = () => {
+    gone = true
+    for (const { reject } of waiting.values()) reject(new Error('Chrome closed before it answered.'))
+    waiting.clear()
+  }
   const listeners = new Map()
   socket.onmessage = ({ data }) => {
     const message = JSON.parse(data)
@@ -39,6 +60,7 @@ export async function launchChrome() {
     return message.error ? reject(new Error(message.error.message)) : resolve(message.result)
   }
   const send = (method, params = {}, sessionId) => new Promise((resolve, reject) => {
+    if (gone) return reject(new Error('Chrome is closed.'))
     waiting.set(++id, { resolve, reject })
     socket.send(JSON.stringify({ id, method, params, sessionId }))
   })
@@ -73,6 +95,7 @@ export async function launchChrome() {
       for (const end = Date.now() + ms; Date.now() < end; await sleep(100)) {
         const value = await evaluate(expression).catch(() => null)
         if (value) return value
+        if (gone) throw new Error('Chrome closed while waiting for: ' + expression)
       }
       throw new Error('Never happened: ' + expression)
     }
@@ -106,10 +129,11 @@ export async function launchChrome() {
   return {
     openPage,
     async close() {
-      const ended = new Promise(resolve => chrome.once('exit', resolve))
+      const ended = chrome.exitCode !== null || chrome.signalCode !== null
+        ? Promise.resolve() : new Promise(resolve => chrome.once('exit', resolve))
       await send('Browser.close').catch(() => {})
-      await ended
-      rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
+      await Promise.race([ended, sleep(5000).then(() => { chrome.kill() })])
+      removeProfile(profile)
     },
   }
 }

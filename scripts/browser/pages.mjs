@@ -14,6 +14,10 @@ export const pages = [
     },
   },
   { name: 'dining', path: 'products/dining/' },
+  { name: 'loungers', path: 'products/sun-loungers/' },
+  { name: 'coffee tables', path: 'products/coffee-side-tables/' },
+  { name: 'shade', path: 'products/shade/' },
+  { name: 'all products', path: 'products/' },
   {
     name: 'kitchens', path: 'products/outdoor-kitchens/',
     async check(page, { expect }) {
@@ -42,6 +46,35 @@ export const pages = [
     },
   },
   { name: 'glatz product', path: 'product/glatz-castello-pro/' },
+  { name: 'glatz', path: 'glatz-parasols/' },
+  { name: 'dining product', path: 'product/lisbon-dining-table/' },
+  { name: 'lounger product', path: 'product/bali-double-sun-lounger/' },
+  { name: 'kitchen product', path: 'product/teak-carbon-line-modular-outdoor-kitchen-add-on-double-shelf/' },
+  {
+    name: 'withdrawn product', path: 'product/jamaica-slim-able/',
+    async check(page, { expect, pt }) {
+      expect(await page.waitFor(`document.querySelector('main').textContent.includes('${pt ? 'Já não faz parte' : 'No longer'}')`), 'the page does not say that the product was withdrawn')
+    },
+  },
+  {
+    name: 'old address', path: 'product/snooze-emu/',
+    async check(page, { expect, lang }) {
+      expect(await page.waitFor(`location.pathname === '/${lang}/product/snooze-deck-chair/'`), 'an old address does not open the product at the new one')
+    },
+  },
+  { name: 'about', path: 'about/' },
+  { name: 'plan your terrace', path: 'projects/' },
+  { name: 'furniture care', path: 'after-care/' },
+  { name: 'inspiration', path: 'images/' },
+  { name: 'privacy', path: 'privacy/' },
+  { name: 'cookies', path: 'cookies/' },
+  { name: 'terms', path: 'terms/' },
+  {
+    name: 'not found', path: 'no-such-page/', missing: true,
+    async check(page, { expect }) {
+      expect(await page.evaluate(`document.querySelectorAll('main a[href]').length > 0`), 'the not-found page gives no way out')
+    },
+  },
   {
     name: 'search', path: 'products/?q=dining',
     async check(page, { expect }) {
