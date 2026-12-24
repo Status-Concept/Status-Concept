@@ -11,7 +11,7 @@ const TYPES = {
   bbq: 'barbecue', fridge: 'fridge', sink: 'sink', storage: 'storage worktop', corner: 'corner module', accessories: 'accessory',
 }
 const MATERIALS = {
-  rope: 'rope', upholstered: 'fabric', aluminium: 'aluminium', teak: 'teak wood', ceramic: 'ceramic', granite: 'granite',
+  rope: 'rope', upholstered: 'fabric upholstered', aluminium: 'aluminium', teak: 'teak wood', ceramic: 'ceramic', granite: 'granite',
   'stainless-steel': 'stainless steel', 'black-stainless-steel': 'black stainless steel',
 }
 const CATEGORIES = {

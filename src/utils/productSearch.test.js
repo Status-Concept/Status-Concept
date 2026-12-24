@@ -168,6 +168,13 @@ describe('the same search in both languages', () => {
     expect([ids('mesa 8 lugares'), ids('mesa para 8'), ids('table for 8')]).toEqual([[], [], []])
   })
 
+  it('keeps parasols out of the upholstered pieces, and cabinets out of the covers', () => {
+    const category = query => new Set(searchProducts(publicSearchProducts, query).map(product => product.category))
+    for (const query of ['upholstered', 'estofado', 'estofados']) expect(category(query).has('shade'), query).toBe(false)
+    expect(category('tecido').has('shade')).toBe(true)
+    for (const query of ['cover', 'capa', 'capas']) expect(ids(query), query).toEqual([])
+  })
+
   it('finds the fabric of every page that shows it', () => {
     expect(ids('sunbrella')).toEqual(publicSearchProducts.filter(({ fabricMaker, copy, desc, tagline }) => fabricMaker || /sunbrella/i.test([copy, desc, tagline].join())).map(({ id }) => id).sort())
     expect(ids('sunbrella')).toEqual(expect.arrayContaining(['santorini-lounge', 'berlin-modular-sofa', 'gibraltar', 'antigua-xl-lounge', 'sicily-modular-set']))

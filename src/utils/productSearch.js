@@ -59,7 +59,7 @@ const synonymGroups = [
   ['round', 'redondo', 'redonda'],
   ['corner', 'canto', 'cantos'],
   ['rope', 'woven', 'corda', 'cordas', 'entrancado', 'entrancada'],
-  ['fabric', 'fabrics', 'tecido', 'tecidos', 'upholstered', 'estofado', 'estofada', 'estofados'],
+  ['fabric', 'fabrics', 'tecido', 'tecidos'], ['upholstered', 'upholstery', 'estofado', 'estofada', 'estofados', 'estofadas'],
   ['cushion', 'cushions', 'almofada', 'almofadas'],
   ['cover', 'covers', 'capa', 'capas'],
   ['ceramic', 'ceramica'],

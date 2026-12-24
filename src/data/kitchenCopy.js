@@ -18,7 +18,7 @@ export const kitchenCopy = {
     'Um só armário em aço inoxidável preto com lava-loiça, frigorífico para bebidas e tampo em granito. Feito para acompanhar as churrasqueiras pretas de quatro e seis queimadores.',
   ],
   'black-stainless-steel-single-fridge-cabinet-with-granite-top': [
-    'Drinks fridge with a glass door next to a closed cupboard, in black stainless steel. One granite top covers both.',
+    'Drinks fridge with a glass door next to a closed cupboard, in black stainless steel. The same granite top runs over both.',
     'Frigorífico para bebidas com porta de vidro ao lado de um armário fechado, em aço inoxidável preto. O mesmo tampo em granito cobre os dois.',
   ],
   'black-stainless-steel-sink-cabinet-with-granite-top': [
