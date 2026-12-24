@@ -244,7 +244,8 @@ function materialsFor(product, category, text) {
   ].flatMap(fieldValues).join(' '))
 
   if (hasAny(materialText, ['rope', 'cord'])) values.push('rope')
-  if (hasAny(materialText, ['upholstered', 'upholstery', 'fabric', 'textile', 'cushion'])) values.push('upholstered')
+  // The fabric of a parasol is its canopy.
+  if (category !== 'shade' && hasAny(materialText, ['upholstered', 'upholstery', 'fabric', 'textile', 'cushion'])) values.push('upholstered')
   if (hasAny(materialText, ['aluminium', 'aluminum'])) values.push('aluminium')
   // Only the name and the material of a kitchen say its steel. Elsewhere the text means the screws.
   const steel = category === 'kitchen' && normalized([product.name, normalizedMaterials(product), product.specs?.material].flatMap(fieldValues).join(' '))

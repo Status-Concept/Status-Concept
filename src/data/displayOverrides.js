@@ -65,9 +65,12 @@ const overrides = new Map([
   }],
   ['antigua-xl-lounge', { ...madeOf('upholstered'), ...pt('Sofá de canto Antigua') }],
   ['athens', pt('Espreguiçadeira Athens')],
+  // Its page offers aluminium frames and ceramic tops.
+  ['florida-dining', madeOf('aluminium', 'ceramic')],
   ['bali', pt('Espreguiçadeira Bali')],
   ['bali-double-sun-lounger', { ...type('sun-lounger', 'double'), ...pt('Espreguiçadeira dupla Bali') }],
-  ['bali-lounge-2', { ...type('armchair', 'pouf'), ...madeOf('upholstered'), ...pt('Poltrona lounge e repousa-pés Bali') }],
+  // "Reinforced 2 mm aluminium frame", in the catalogue.
+  ['bali-lounge-2', { ...type('armchair', 'pouf'), ...madeOf('aluminium', 'upholstered'), ...pt('Poltrona lounge e repousa-pés Bali') }],
   ['berlin-modular-sofa', { ...type('sofa', 'modular', 'armchair'), ...madeOf('upholstered'), ...pt('Sofá modular Berlin') }],
   ['corsica', pt('Espreguiçadeira Corsica')],
   ['crete-lounger', { name: 'Crete Daybed', ...pt('Cama de exterior Crete') }],

@@ -22,6 +22,11 @@ const originals = {
 }
 const revisedIllustrations = new Set(['oporto-white-table', 'reno-chair', 'round-table', 'laguna-chair'])
 
+// Only what the text of the set says of each piece, or the finishes its page offers.
+const materials = {
+  'bella-table': ['ceramic'], 'bella-chair': ['upholstered'], 'round-table': ['ceramic'], 'laguna-table': ['aluminium', 'ceramic'],
+}
+
 export function diningPieces(id) {
   if (!sets.has(id)) return []
   const [key, table, mesa, chair, cadeira, bar] = sets.get(id)
@@ -41,6 +46,7 @@ export function diningPieces(id) {
       img: isTable && preview ? preview : photo ? '/product-images/catalogue-photos/' + photo + '.webp'
         : '/photography/dining/' + asset + (revisedIllustrations.has(asset) ? '-v2' : '') + '.webp',
       curatedImages: true, originalPhotos: Boolean(photo),
+      ...(materials[asset] && { materialFamilies: materials[asset] }),
       // The table and the chairs of a set can be of different families.
       family: isTable ? undefined : chair.split(' ')[0],
       route: part === 'chair' && key === 'round' ? roundSetChair : '/product/' + id + '?part=' + part,
