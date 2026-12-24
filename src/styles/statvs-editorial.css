@@ -112,7 +112,7 @@
 .statvs-content .catalogue-results-layout .collection-pair .rd-product-media { aspect-ratio: 2 / 1; }
 .statvs-content .rd-mobile-gallery-track button,
 .statvs-content .rd-main-photo { background: var(--white); }
-.images-featured { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 24px; margin-bottom: 26px; }
+.images-featured { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(300px, 30%)), 1fr)); gap: 24px; margin-bottom: 26px; }
 .images-featured .collection-index-card img { aspect-ratio: 16 / 9; }
 .images-featured small { flex: none; font-size: 13px; color: var(--text-body); }
 .images-archive-toggle { margin-bottom: 24px; }
