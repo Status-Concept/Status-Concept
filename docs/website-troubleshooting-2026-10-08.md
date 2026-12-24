@@ -1,5 +1,8 @@
 # Website troubleshooting — 8 October 2026
 
+> **A record of 8 October 2026.** The site has changed since: read it for what was decided that day, not for how
+> things work now. The README and `CLAUDE.md` describe the site of today.
+
 Local audit of the existing Status Concept React/Vite website. Existing photography and other working-tree changes were preserved. No commit, push or deployment was performed. No customer enquiry was submitted and no database records were changed.
 
 ## Fixed
