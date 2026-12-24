@@ -43,6 +43,6 @@ export default function ProductFinishes({ product, choice, frames, showFabricNam
     {showFabricName && <span className="photographed-finish">
       {pt ? 'Tecido na fotografia' : 'Photographed fabric'} · {fabricName(photographedFabric)} · {fabricCode(photographedFabric)}
     </span>}
-    {(finish || product.photosByFabric) && <SamplesLink to={samplesPath} pt={pt} />}
+    {(finish || product.photosByFabric || choice.photographedFabric) && <SamplesLink to={samplesPath} pt={pt} />}
   </div>
 }

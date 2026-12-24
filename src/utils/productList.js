@@ -128,7 +128,7 @@ const CATEGORY_LABELS = {
 }
 
 export const productBrandLabel = product => product.supplier?.trim()
-  || (product.category === 'kitchen' ? productCollectionLabel(product) || CATEGORY_LABELS[product.category] : product.categoryLabel || CATEGORY_LABELS[product.category] || 'Outdoor living')
+  || (product.category === 'kitchen' ? productCollectionLabel(product) || CATEGORY_LABELS[product.category] : CATEGORY_LABELS[product.category] || product.categoryLabel || 'Outdoor living')
 
 export const productRoute = product => product.route || `/product/${product.id || slug(product.name)}`
 export const titleOf = (product, pt) => (pt && product.ptName) || product.name

@@ -21,15 +21,20 @@ function removeSteps() {
   if (extra <= 0 || returning) return
   steps = windows.length
   returning = true
-  // A colour or a language chosen in the window belongs to the page under it.
-  kept = { address: addressNow(), state: window.history.state?.usr }
+  // A colour or a language chosen in the window belongs to the page under it. A link to that same page took the
+  // place of the step, and the page still has to open again from the top.
+  kept = { address: addressNow(), state: window.history.state?.usr, opened: !window.history.state?.overlay }
   window.history.go(-extra)
 }
 
 function onPop() {
   if (returning) {
     returning = false
-    if (kept.address !== addressNow()) site.navigate(kept.address, { replace: true, state: kept.state })
+    const { address, state, opened } = kept
+    const open = () => site?.navigate(address, { replace: true, state })
+    if (address !== addressNow()) open()
+    // The browser puts the page back where it was only after this event, so the way to the top comes later.
+    else if (opened) window.requestAnimationFrame(() => window.setTimeout(() => { if (address === addressNow()) open() }))
     addSteps()
     return
   }

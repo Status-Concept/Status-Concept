@@ -16,7 +16,8 @@ function Menu() {
   const [open, setOpen] = useState(false)
   useBackToClose(open, () => setOpen(false))
   return open
-    ? <><p>Menu</p><button onClick={() => setOpen(false)}>Close</button><Link to="/contact" onClick={() => setOpen(false)}>Contact</Link></>
+    ? <><p>Menu</p><button onClick={() => setOpen(false)}>Close</button><Link to="/contact" onClick={() => setOpen(false)}>Contact</Link>
+      <Link to="/product" onClick={() => setOpen(false)}>This page</Link></>
     : <button onClick={() => setOpen(true)}>Open</button>
 }
 function Fabric() {
@@ -82,6 +83,23 @@ it('goes back once from a page opened in the menu', async () => {
   await waitFor(() => expect(window.history.state.overlay).toBeUndefined())
   expect(screen.getByText('Piece')).toBeTruthy()
   expect(screen.queryByText('Menu')).toBeNull()
+  await back()
+  expect(screen.queryByText('Piece')).toBeNull()
+})
+
+it('opens the page again from the top when the menu leads to the one on screen', async () => {
+  touch(true)
+  page()
+  fireEvent.click(screen.getByText('Product'))
+  fireEvent.click(screen.getByText('Open'))
+  const scroll = vi.fn()
+  vi.stubGlobal('scrollTo', scroll)
+  const returned = new Promise(resolve => window.addEventListener('popstate', resolve, { once: true }))
+  fireEvent.click(screen.getByText('This page'))
+  // Going back to the page puts it where it was, so only what comes after that counts.
+  await act(() => returned.then(() => scroll.mockClear()))
+  await waitFor(() => expect(scroll).toHaveBeenCalledWith(0, 0))
+  expect(window.history.state.overlay).toBeUndefined()
   await back()
   expect(screen.queryByText('Piece')).toBeNull()
 })

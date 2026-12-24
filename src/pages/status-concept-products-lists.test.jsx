@@ -83,9 +83,8 @@ it('shows on the card how wide each kitchen module is, and orders them by it', a
 
 it.each([['en', 0], ['pt', 1]])('says in the list what the catalogue says of each piece (%s)', async (lang, language) => {
   const rows = await open(`/${lang}/products/lounge/?view=list`)
-  const withText = publicSearchProducts.filter(product => getProductFacets(product).category === 'lounge' && (product.copy || product.desc))
-  expect(withText.length).toBeGreaterThan(20)
-  expect(rows.filter(row => row.querySelector('.rd-lede'))).toHaveLength(withText.length)
+  expect(rows.length).toBeGreaterThan(20)
+  expect(rows.filter(row => !row.querySelector('.rd-lede'))).toEqual([])
   // Nothing in a list can be chosen on the spot.
   for (const row of rows) expect(row.querySelector('.rd-lede')?.textContent || '').not.toMatch([/\b(?:Choose|Select)\b/, /\b(?:Escolha|Selecione)\b/][language])
 }, 40000)

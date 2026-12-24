@@ -17,6 +17,7 @@ import statuesCategoryImg from '../assets/images/enhanced/category-statues-studi
 import { baliCollectionHero } from '../data/baliCollection'
 import { collectionCovers } from '../data/collectionCovers'
 import { familySlug } from '../data/collectionNames'
+import { productCollectionLabel } from '../utils/productLabels'
 import { filterLabelsPt } from '../data/filterLabelsPt'
 import { kitchenCollectionPhotos, kitchenHero } from '../data/kitchenHero'
 import { kitchenRanges } from '../data/kitchenRanges'
@@ -187,14 +188,14 @@ export default function Products() {
   if (dining && request.collectionView) return <Navigate to={withLang('/products?cat=dining&type=sets', lang)} replace />
 
   if (hasBrowseViews && request.collectionView) {
-    return <Layout><CollectionIndex collections={editorialCollections} category={category} productsPath={addressWith({ browse: null })} pt={pt} /></Layout>
+    return <Layout><CollectionIndex collections={editorialCollections} addressWith={addressWith} pt={pt} /></Layout>
   }
   const offered = CATEGORIES.filter(({ key }) => key === category || stockedCategories.has(key)).map(item => ({ ...item, label: labelOf(item) }))
   if (!category && !hasSearch) return <Layout><CatalogueLanding categories={offered} pt={pt} /></Layout>
 
   const familyOptions = groups
     .filter(group => !group.productId && (category === 'lounge' ? EDITORIAL_COLLECTION_KEYS.has(group.key) : category === 'shade' || group.count > 1))
-    .map(({ key, name }) => ({ value: key, label: (pt && filterLabelsPt[key]) || name }))
+    .map(({ key, name }) => ({ value: key, label: (pt && filterLabelsPt[key]) || productCollectionLabel({ collection: name }) }))
   const rangeOptions = kitchenCollections.map(({ key, label }) => ({ value: key, label }))
   const inPortuguese = ({ value, label }) => ({ value, label: (pt && filterLabelsPt[value]) || label })
   const typeOptions = isKitchen || category === 'shade' ? [] : PRODUCT_CATEGORIES.find(({ key }) => key === category)?.types || []

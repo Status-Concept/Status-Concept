@@ -5,12 +5,14 @@ import PhotoViewer from '../PhotoViewer'
 import StudioImage from '../StudioImage'
 import FavoriteButton from '../../FavoriteButton'
 import { listTexts } from '../../data/listTexts'
+import { shortTexts } from '../../data/productTexts'
 import { ptTaglines } from '../../data/productCopyPt'
 import { cardSelection, earlierCardId } from '../../utils/cardSelection'
 import { productSrcSet } from '../../utils/imageVariants'
 import { kitchenWidth } from '../../utils/kitchenWidth'
 import { ambientPhoto, isIllustrated, isSet, isSicilySetCard, productBrandLabel, productHasImage, productRoute, titleOf } from '../../utils/productList'
 import { productThumbnail } from '../../utils/productThumbnail'
+import { seatsText } from '../../utils/seatsText'
 
 const illustrationLabel = pt => (pt ? 'Ilustração IA' : 'AI illustration')
 const setLabel = pt => (pt ? 'Conjunto' : 'Set')
@@ -31,9 +33,12 @@ const Width = ({ product, pt }) => {
   return width && <p className="rd-product-width fs" data-no-translate>{width}</p>
 }
 
-// What the list says of a piece, when the catalogue says something of it.
+const Seats = ({ product, pt }) => (product.seats ? <p className="rd-product-width fs" data-no-translate>{seatsText(product.seats, pt)}</p> : null)
+
+// What the list says of a piece: a text of its own, or the first sentence of the one on its page.
+const firstSentence = text => text?.match(/^.*?[.!?](?=\s|$)/)?.[0] || text
 function Sentence({ product, pt }) {
-  const text = listTexts[product.id]?.[pt ? 1 : 0] || (pt && ptTaglines[product.id]) || product.copy?.[pt ? 1 : 0] || product.desc
+  const text = listTexts[product.id]?.[pt ? 1 : 0] || (pt && ptTaglines[product.id]) || firstSentence((product.copy || shortTexts[product.id])?.[pt ? 1 : 0]) || product.desc
   return text ? <p className="rd-lede fs">{text}</p> : null
 }
 
@@ -64,6 +69,7 @@ function Card({ product, index, sizes, showBrand, pt, onPreview }) {
         {label && <span className="rd-product-cat fs">{label}</span>}
         <Name product={product} pt={pt} />
         <Width product={product} pt={pt} />
+        <Seats product={product} pt={pt} />
       </div>
     </article>
   )
@@ -90,6 +96,7 @@ export function ProductRows({ products, pt }) {
           <span className="rd-kicker fs">{isIllustrated(product) ? illustrationLabel(pt) : isSet(product) ? setLabel(pt) : productBrandLabel(product)}</span>
           <Name product={product} pt={pt} />
           <Width product={product} pt={pt} />
+          <Seats product={product} pt={pt} />
           <Sentence product={product} pt={pt} />
         </div>
         <Heart product={product} pt={pt} size={16} style={{ position: 'relative' }} />

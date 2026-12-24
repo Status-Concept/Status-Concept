@@ -40,7 +40,7 @@ export function EmptyList({ category, categoryName, collections, unknownCollecti
     </nav>}
     <div className="catalogue-recovery">
       <LocalizedLink className="statvs-text-link" to={nearest}>{builtIn ? (pt ? 'Ver cozinhas modulares' : 'See the modular kitchens') : pt ? 'Explorar mobiliário' : 'Explore furniture'} <span aria-hidden="true">→</span></LocalizedLink>
-      <LocalizedLink className="statvs-text-link" to={enquiryPath({ name: builtIn ? ['Built-in kitchens', 'Cozinhas de encastrar'] : CATEGORY_TITLES[category] || [categoryName], category })}>{pt ? 'Pedir informações' : 'Ask the showroom'} <span aria-hidden="true">→</span></LocalizedLink>
+      <LocalizedLink className="statvs-text-link" to={enquiryPath({ name: builtIn ? ['Built-in kitchens', 'Cozinhas de encastrar'] : CATEGORY_TITLES[category] || ['Outdoor furniture', 'Mobiliário de exterior'], category })}>{pt ? 'Pedir informações' : 'Ask the showroom'} <span aria-hidden="true">→</span></LocalizedLink>
     </div>
   </div>
 }

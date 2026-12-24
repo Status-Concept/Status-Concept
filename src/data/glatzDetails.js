@@ -24,6 +24,9 @@ const inOurWords = [
 ]
 const glatzText = text => inOurWords.reduce((words, [from, to]) => words.replaceAll(from, to), text)
 
+// "Base, Ground socket, Wall console" is one list, so only its first word has a capital.
+const inOneSentence = value => value.replace(/, (?:Ground|Wall|Grass|Balcony) /g, part => part.toLowerCase())
+
 const describe = ({ desc, tagline }) => {
   const text = tagline.replace(/\s[A-Z][A-Z-]+(?:\(R\))?(?: \S+)?, Int\. [^,]*$/, '')
   return (desc && text.startsWith(desc + ' ') ? `${desc}. ${text.slice(desc.length + 1)}` : text)
@@ -39,7 +42,7 @@ const arrange = product => {
     ...product,
     desc: glatzText(product.desc),
     tagline: glatzText(describe(product)),
-    specs: product.specs.filter(spec => agrees(spec.value)).map(spec => ({ ...spec, value: glatzText(spec.value) })),
+    specs: product.specs.filter(spec => agrees(spec.value)).map(spec => ({ ...spec, value: inOneSentence(glatzText(spec.value)) })),
     materials: product.materials.filter(agrees).map(glatzText),
   }
 }

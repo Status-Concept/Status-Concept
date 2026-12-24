@@ -48,7 +48,7 @@ const synonymGroups = [
   ['steel', 'aco'],
   ['modular', 'modulars', 'modularidade'],
   ['ottoman', 'ottomans', 'pouf', 'poufs', 'puff', 'puffs', 'pufe', 'pufes', 'footstool', 'footstools'],
-  ['stool', 'stools', 'banco', 'bancos'],
+  ['stool', 'stools', 'bench', 'benches', 'banco', 'bancos'],
   ['grey', 'gray', 'cinza', 'cinzento', 'cinzenta'],
   ['white', 'branco', 'branca'],
   ['black', 'preto', 'preta'],
@@ -67,6 +67,17 @@ const synonymGroups = [
   ['fridge', 'fridges', 'refrigerator', 'frigorifico', 'frigorificos'],
   ['giant', 'giants', 'gigante', 'gigantes'],
   ['heater', 'heaters', 'aquecedor', 'aquecedores'],
+  // The words of the texts and the specifications: many of them are written in one language only.
+  ['glass', 'vidro', 'vidros'], ['stone', 'pedra', 'pedras'], ['sink', 'sinks', 'cuba', 'cubas'], ['shelf', 'shelves', 'prateleira', 'prateleiras'],
+  ['crank', 'cranks', 'manivela', 'manivelas'], ['canopy', 'canopies', 'cobertura', 'coberturas'], ['mast', 'masts', 'mastro', 'mastros'],
+  ['rib', 'ribs', 'vareta', 'varetas'], ['tilt', 'inclinacao', 'inclinavel'], ['swivel', 'rotating', 'rotativo', 'rotativa', 'giratorio', 'giratoria'],
+  ['wall', 'walls', 'parede', 'paredes'], ['wind', 'vento', 'ventos'], ['lighting', 'light', 'lights', 'iluminacao', 'luz', 'luzes'],
+  ['backrest', 'backrests', 'encosto', 'encostos'], ['armrest', 'armrests', 'arm', 'arms', 'braco', 'bracos'], ['leg', 'legs', 'perna', 'pernas'],
+  ['frame', 'frames', 'estrutura', 'estruturas'], ['slatted', 'slats', 'ripado', 'ripada', 'ripas'], ['tray', 'trays', 'tabuleiro', 'tabuleiros', 'bandeja', 'bandejas'],
+  ['reclining', 'recline', 'reclinavel', 'reclinaveis'], ['quilted', 'acolchoado', 'acolchoada'], ['curved', 'curvo', 'curva', 'curvos', 'curvas'],
+  ['square', 'quadrado', 'quadrada', 'quadrados', 'quadradas'], ['rectangular', 'retangular', 'retangulares'],
+  ['small', 'pequeno', 'pequena', 'pequenos', 'pequenas'], ['large', 'big', 'grande', 'grandes'], ['dark', 'escuro', 'escura', 'escuros', 'escuras'],
+  ['low', 'baixo', 'baixa', 'baixos', 'baixas'], ['charcoal', 'carvao'], ['powder-coated', 'powder coated', 'lacado', 'lacada', 'lacados'],
 ]
 
 export function normalizeSearchText(value) {

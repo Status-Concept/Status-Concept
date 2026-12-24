@@ -230,3 +230,12 @@ it('finds a kitchen by its count, in figures or in words', () => {
   }
   expect(ids('4 burner')).not.toEqual(ids('6 burner'))
 })
+
+it('finds the same pieces for the words of the texts in both languages', () => {
+  const found = query => findResults(publicSearchProducts, query).found.map(product => product.id).sort()
+  for (const [en, pt] of [['glass', 'vidro'], ['stone', 'pedra'], ['crank', 'manivela'], ['canopy', 'cobertura'], ['mast', 'mastro'], ['sink', 'cuba'], ['armrest', 'braço'],
+    ['wall', 'parede'], ['lighting', 'iluminação'], ['reclining', 'reclinável'], ['curved', 'curva'], ['square', 'quadrado'], ['tilt', 'inclinação'], ['wood', 'madeira']]) {
+    expect(found(pt), pt).toEqual(found(en))
+    expect(found(pt).length, pt).toBeGreaterThan(0)
+  }
+})
