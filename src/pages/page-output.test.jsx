@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { expect, it } from 'vitest'
@@ -11,8 +12,9 @@ import { withLang } from '../utils/language'
 import ProductDetail from './status-concept-product-detail'
 import Products from './status-concept-products'
 
-// What every product page and every list shows, as one short code each. A failure names the
-// pages that changed. If the change is meant, record the new codes with `npx vitest run page-output -u`.
+// What every product page and every list shows, as one short code each. A failure names the pages that
+// changed and, for each, two files to compare: the page as it was the last time this test passed on this
+// computer, and as it is now. If the change is meant, record the new codes with `npx vitest run page-output -u`.
 const page = address => renderToStaticMarkup(<MemoryRouter initialEntries={[address]}>
   <AuthProvider><FavoritesProvider><ToastProvider><Routes>
     <Route path="/:lang/product/:id/*" element={<ProductDetail />} />
@@ -23,16 +25,37 @@ const page = address => renderToStaticMarkup(<MemoryRouter initialEntries={[addr
   .replace(/_R_\w*_/g, '')
   .replace(/\/src\/[^"' ]*\//g, '')
 
-const code = address => createHash('sha256').update(page(address)).digest('hex').slice(0, 12)
-const codes = addresses => Object.fromEntries(addresses.map(address => [address, code(address)]))
+const code = html => createHash('sha256').update(html).digest('hex').slice(0, 12)
+const pagesOf = addresses => new Map(addresses.map(address => [address, page(address)]))
+const codes = pages => Object.fromEntries([...pages].map(([address, html]) => [address, code(html)]))
+
+const folder = '.cache/page-output'
+const fileOf = (address, now = '') => `${folder}/${address.replace(/[^\w-]+/g, '_')}${now}.html`
+// One tag to a line, so that two files can be compared.
+const readable = html => html.replaceAll('><', '>\n<')
+
+function expectSamePages(pages) {
+  mkdirSync(folder, { recursive: true })
+  try {
+    expect(codes(pages)).toMatchSnapshot()
+  } catch (error) {
+    const changed = [...pages].filter(([address, html]) => !existsSync(fileOf(address)) || readFileSync(fileOf(address), 'utf8') !== readable(html))
+    for (const [address, html] of changed) writeFileSync(fileOf(address, '.now'), readable(html))
+    const files = changed.slice(0, 10).map(([address]) => existsSync(fileOf(address))
+      ? `${address}: compare ${fileOf(address)} with ${fileOf(address, '.now')}`
+      : `${address}: ${fileOf(address, '.now')} (no earlier copy here: run this test on the version before the change)`)
+    throw new Error(`${changed.length} pages changed.\n${files.join('\n')}\n${error.message}`, { cause: error })
+  }
+  for (const [address, html] of pages) writeFileSync(fileOf(address), readable(html))
+}
 
 for (const lang of ['en', 'pt']) {
   it(`keeps the ${lang} product pages as they are`, () => {
-    expect(codes(publicSearchProducts.map(({ id }) => `/${lang}/product/${id}/`).sort())).toMatchSnapshot()
+    expectSamePages(pagesOf(publicSearchProducts.map(({ id }) => `/${lang}/product/${id}/`).sort()))
   }, 120000)
 
   it(`keeps the ${lang} lists as they are`, () => {
-    const lists = codes([
+    const lists = pagesOf([
       '/products',
       ...PRODUCT_CATEGORIES.map(({ key }) => `/products?cat=${key}`),
       '/products?cat=lounge&browse=collections',
@@ -41,7 +64,7 @@ for (const lang of ['en', 'pt']) {
       '/products?cat=kitchen&collection=teak', '/products?cat=lounge&view=list&sort=name', '/products?q=berlin', '/products?q=teak',
     ].map(address => withLang(address, lang)))
     // An address that only leads back to another list would record nothing of its own.
-    expect(new Set(Object.values(lists)).size).toBe(Object.keys(lists).length)
-    expect(lists).toMatchSnapshot()
+    expect(new Set(lists.values()).size).toBe(lists.size)
+    expectSamePages(lists)
   }, 120000)
 }
