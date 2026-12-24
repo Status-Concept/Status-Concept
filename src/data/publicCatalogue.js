@@ -3,6 +3,7 @@ import { withoutInternal } from './internalFields'
 import { confirmed } from './kitchenDetails'
 import { isWithdrawn, routableProducts } from './productCatalog.source'
 import { getProductFacets, sourceFacets } from './productTaxonomy'
+import { productFacts } from './productFacts.generated'
 import { fabricStudies, productColourViews } from '../colour-preview/targets'
 import { parseDimensions } from '../utils/parseDimensions'
 
@@ -30,7 +31,7 @@ function widthOf({ id, category, specs }) {
 function publicRecord(product) {
   const withdrawn = isWithdrawn(product.id)
   const maker = fabricMaker(product)
-  const shown = { ...withoutInternal(product, withdrawn), ...widthOf(product), ...(maker && { fabricMaker: maker }), ...(withdrawn && { withdrawn }) }
+  const shown = { ...withoutInternal(product, withdrawn), ...widthOf(product), ...(maker && { fabricMaker: maker }), ...(productFacts[product.id]?.seats && { seats: productFacts[product.id].seats }), ...(withdrawn && { withdrawn }) }
   // The filters may have read the type or the material in those notes. Then the record says it itself.
   const facets = sourceFacets(product)
   const read = getProductFacets(shown)

@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
-import { ANSWERS, WRITTEN, keepAnswers, readSheet, writeSheet } from './product-facts.mjs'
+import { ANSWERS, PIECES, WRITTEN, byImportance, factsFromSheet, keepAnswers, readSheet, writeSheet } from './product-facts.mjs'
+import { productFacts } from '../src/data/productFacts.generated.js'
 
 const line = (id, falta, answers = {}) => ({ id, nome: 'Peça ' + id, categoria: 'lounge', pagina: `/pt/product/${id}/`, falta, ...answers })
 
@@ -37,4 +38,44 @@ it('reads the sheet of the project', () => {
   const rows = readSheet(readFileSync('docs/product-facts.csv', 'utf8'))
   expect(rows).not.toEqual([])
   expect(rows.filter(row => !row.id || !row.pagina)).toEqual([])
+})
+
+it('turns the answers into measurements and seats, and nothing else', () => {
+  const rows = readSheet(writeSheet([
+    line('duna', 'medidas', { peca: 'sofá', largura_cm: '220', profundidade_cm: '90,5', altura_cm: '70', altura_assento_cm: '42', lugares: '5', fonte: 'showroom' }),
+    line('duna', 'medidas', { peca: 'Mesa de centro', largura_cm: '100' }),
+    line('athens', 'medidas', { largura_cm: '180' }),
+    line('bern', 'medidas', { lugares: '8' }),
+    line('seville', 'medidas', { materiais: 'teca' }),
+  ]))
+  expect(factsFromSheet(rows)).toEqual({ problems: [], facts: {
+    duna: { seats: 5, dims: [{ piece: 'Sofa', ptPiece: 'Sofá', w: '220cm', d: '90.5cm', h: '70cm', sh: '42cm' }, { piece: 'Coffee table', ptPiece: 'Mesa de centro', w: '100cm' }] },
+    athens: { dims: [{ w: '180cm' }] },
+    bern: { seats: 8 },
+  } })
+})
+
+it('says which line of the sheet cannot be used, and why', () => {
+  const { problems } = factsFromSheet([
+    line('duna', 'medidas', { peca: 'Coisa', largura_cm: '220' }),
+    line('athens', 'medidas', { largura_cm: 'cerca de 180' }),
+    line('bern', 'medidas', { lugares: '6-8' }),
+    line('luanda', 'medidas', { largura_cm: '100' }),
+    line('luanda', 'medidas', { largura_cm: '200' }),
+    line('oxford', 'medidas', { altura_cm: '0' }),
+  ])
+  expect(problems.map(text => text.match(/^Linha (\d+)/)[1])).toEqual(['2', '3', '4', '6', '7'])
+  expect(problems[1]).toContain('"cerca de 180" em largura_cm')
+})
+
+it('asks first for the measurements, and first of all for the pieces on the homepage', () => {
+  const sorted = byImportance([line('x', 'materiais'), { ...line('y', 'medidas'), categoria: 'tables' }, line('z', 'medidas'), line('tahiti-2', 'medidas'), line('z', 'medidas', { peca: 'Mesa' })])
+  expect(sorted.map(row => row.id)).toEqual(['tahiti-2', 'z', 'z', 'y', 'x'])
+})
+
+it('keeps the sheet and the site together', () => {
+  const rows = readSheet(readFileSync('docs/product-facts.csv', 'utf8'))
+  expect(factsFromSheet(rows)).toEqual({ problems: [], facts: productFacts })
+  expect(rows.map(row => row.id)).toEqual(byImportance(rows).map(row => row.id))
+  expect(new Set(Object.values(PIECES)).size).toBe(Object.keys(PIECES).length)
 })

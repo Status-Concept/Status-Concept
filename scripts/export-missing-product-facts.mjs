@@ -8,7 +8,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { createServer } from 'vite'
 import { origin } from '../src/utils/siteMetadata.js'
 import { productSlug } from '../src/utils/productSlugs.js'
-import { keepAnswers, readSheet, writeSheet } from './product-facts.mjs'
+import { byImportance, keepAnswers, readSheet, writeSheet } from './product-facts.mjs'
 
 // Lists the products whose page shows no measurements, materials or description,
 // so the owner can fill them in. The page itself is rendered because that
@@ -31,7 +31,7 @@ try {
   const { AuthProvider } = await server.ssrLoadModule('/src/context/AuthContext.jsx')
   const { FavoritesProvider } = await server.ssrLoadModule('/src/FavoritesContext.jsx')
   const { ToastProvider } = await server.ssrLoadModule('/src/context/ToastContext.jsx')
-  const render = id => renderToString(h(MemoryRouter, { initialEntries: ['/en/product/' + id] },
+  const render = id => renderToString(h(MemoryRouter, { initialEntries: [`/en/product/${productSlug(id)}/`] },
     h(AuthProvider, null, h(FavoritesProvider, null, h(ToastProvider, null,
       h(Routes, null, h(Route, { path: '/en/product/:id', element: h(ProductDetail) })))))))
 
@@ -51,6 +51,6 @@ try {
   await server.close()
 }
 const answers = existsSync(target) ? readSheet(await readFile(target, 'utf8')) : []
-const sheet = keepAnswers(rows, answers)
+const sheet = byImportance(keepAnswers(rows, answers))
 await writeFile(target, writeSheet(sheet))
 console.log(`Wrote ${sheet.length} rows to ${path.relative(root, target)}`)

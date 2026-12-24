@@ -11,6 +11,7 @@ import { kitchenDetails } from './kitchenDetails'
 import { ptKitchenNames } from './kitchenNamesPt'
 import { dunaProduct, isWithdrawn, publishedCorrectionProducts, selectedCatalogueProduct } from './productCatalog.source'
 import { normalizeSource } from './productTaxonomy'
+import { withShowroomMeasures } from './showroomMeasures'
 import { getLocalColourProduct } from '../colour-preview/targets'
 import { catalogueName } from '../utils/catalogueName'
 import sicilyCornerImg from '../assets/images/sicily-corner.jpg'
@@ -98,4 +99,4 @@ function sourceProduct(id) {
 }
 
 /** Everything the page of a product shows, or undefined when there is no such product. */
-export const pageProduct = id => withDisplayOverride(sourceProduct(id))
+export const pageProduct = id => withShowroomMeasures(withDisplayOverride(sourceProduct(id)))
