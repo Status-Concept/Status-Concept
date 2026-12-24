@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 import { createServer } from 'vite'
 import { listCover, publicPhoto } from '../src/data/listCovers.js'
+import { pagePicture, pagePictures, showroomPicture } from '../src/data/pagePictures.js'
+import { CATEGORY_SLUGS } from '../src/utils/categoryPaths.js'
 import { LOCALES, listPages, notFoundPage, pageModules, renderPage, robotsText, sitemapUrls, sitemapXml, withPolicies } from './route-pages.mjs'
 import { SITE_FEATURES } from '../src/config/sitePhase.js'
 
@@ -18,16 +20,27 @@ const server = await createServer({
 })
 const productIds = new Set()
 const publicProducts = new Map()
+const withdrawn = new Map()
+const lists = new Map()
+let movedTo, sheetOf
 try {
   const { routableProducts, publicSearchProducts } = await server.ssrLoadModule('/src/data/productCatalog.js')
+  const { movedProduct, pageProduct } = await server.ssrLoadModule('/src/data/productPages.js')
   const { catalogueAliases } = await server.ssrLoadModule('/src/data/catalogueAliases.js')
-  for (const id of catalogueAliases.keys()) productIds.add(id)
+  const { retiredPaths } = await server.ssrLoadModule('/src/data/productSheets.js')
+  const { diningPool, refineProductResults } = await server.ssrLoadModule('/src/utils/productList.js')
+  movedTo = movedProduct
+  const { getProductFacets } = await server.ssrLoadModule('/src/data/productTaxonomy.js')
+  // The materials a piece is filtered by, for the ones without a list of their own.
+  sheetOf = id => ({ ...pageProduct(id), materialFamilies: getProductFacets(publicProducts.get(id)).materialFamilies })
   for (const product of publicSearchProducts) publicProducts.set(product.id, product)
-  for (const product of routableProducts) productIds.add(product.id)
-  for (const name of ['bali', 'florida', 'berlin']) {
-    const collection = await server.ssrLoadModule(`/src/data/${name}Collection.js`)
-    const retiredIds = collection[`retired${name[0].toUpperCase()}${name.slice(1)}ProductIds`]
-    for (const id of retiredIds) productIds.add(id)
+  for (const product of routableProducts) if (!publicProducts.has(product.id)) withdrawn.set(product.id, product)
+  for (const id of [...catalogueAliases.keys(), ...routableProducts.map(({ id }) => id), ...Object.keys(retiredPaths)]) productIds.add(id)
+  // The same pieces, in the same way, as the list of each category on the site.
+  for (const category of Object.keys(CATEGORY_SLUGS)) {
+    // The dining list shows the pieces of some sets on their own; the sets have a tab.
+    const pool = category === 'dining' ? [...diningPool(publicSearchProducts, ''), ...publicSearchProducts] : publicSearchProducts
+    lists.set(category, [...new Set(refineProductResults(pool, { category }).map(({ id }) => id))].filter(id => publicProducts.has(id)))
   }
 } finally {
   await server.close()
@@ -36,8 +49,10 @@ try {
 // Link previews need a JPEG of a known size. Products keep their whole photograph on white.
 const social = path.join(dist, 'social')
 await mkdir(social, { recursive: true })
-await sharp(path.join(root, 'public/photography/showroom-quinta-1440.webp'))
-  .resize(1200, 630, { fit: 'cover' }).jpeg({ quality: 82 }).toFile(path.join(social, 'default.jpg'))
+const wide = (photo, file) => sharp(path.join(root, photo.startsWith('/') ? 'public' + photo : photo))
+  .resize(1200, 630, { fit: 'cover' }).jpeg({ quality: 82 }).toFile(path.join(dist, file))
+await wide(showroomPicture, '/social/default.jpg')
+await Promise.all(Object.entries(pagePictures).map(([page, photo]) => wide(photo, pagePicture(page))))
 const socialImages = new Map()
 for (const product of publicProducts.values()) {
   const photo = listCover(product.id) || publicPhoto(product)
@@ -74,7 +89,7 @@ for (const locale of LOCALES) {
     const relative = path.relative(dist, directory)
     if (relative.startsWith('..') || path.isAbsolute(relative)) throw new Error(`Invalid route: ${page}`)
     await mkdir(directory, { recursive: true })
-    await writeFile(path.join(directory, 'index.html'), renderPage(page, locale, { html, publicProducts, socialImages, preloads, closed }))
+    await writeFile(path.join(directory, 'index.html'), renderPage(page, locale, { html, publicProducts, withdrawn, movedTo, sheetOf, piecesOf: category => lists.get(category), socialImages, preloads, closed }))
     count++
   }
 }

@@ -1,9 +1,11 @@
 import { expect, it } from 'vitest'
-import { CATEGORY_TITLES, PAGE_DESCRIPTIONS, PAGE_TITLES, collectionDescription, productDescription } from './siteMetadata'
+import { CATEGORY_TITLES, COLLECTIONS, PAGE_DESCRIPTIONS, PAGE_TITLES, collectionDescription, listMetadata, productDescription } from './siteMetadata'
 import { productText } from './productPage'
 import { productSchema, productSummary, productTitle } from './productPage'
 import { CATEGORY_SLUGS } from './categoryPaths'
 import { publicSearchProducts } from '../data/productCatalog'
+import { kitchenRanges } from '../data/kitchenRanges'
+import { EDITORIAL_COLLECTION_KEYS, collectionGroups, diningPool, refineProductResults } from './productList'
 import { ptTaglines } from '../data/productCopyPt'
 
 const describeProduct = (product, pt) => productDescription('Name', pt, productText(product, pt, { grill: 'Texto em português.' }))
@@ -19,10 +21,10 @@ it('gives every category page its own title and description in both languages', 
 
 it('takes the description from the text a product has in that language', () => {
   const written = { id: 'a', copy: ['English copy.', 'Texto próprio.'], tagline: 'Tagline.' }
-  expect(describeProduct(written, false)).toBe('Name · English copy.')
-  expect(describeProduct(written, true)).toBe('Name · Texto próprio.')
-  expect(describeProduct({ id: 'b', tagline: 'Tagline.' }, false)).toBe('Name · Tagline.')
-  expect(describeProduct({ id: 'grill', tagline: 'Tagline.' }, true)).toBe('Name · Texto em português.')
+  expect(describeProduct(written, false)).toBe('English copy.')
+  expect(describeProduct(written, true)).toBe('Texto próprio.')
+  expect(describeProduct({ id: 'b', tagline: 'Tagline.' }, false)).toBe('Tagline.')
+  expect(describeProduct({ id: 'grill', tagline: 'Tagline.' }, true)).toBe('Texto em português.')
 })
 
 it('keeps the general sentence when that language has no text', () => {
@@ -69,4 +71,41 @@ it('tells search engines only what the catalogue says about a product', () => {
   expect(schema('glatz-sombrano-s-plus')).toMatchObject({ brand: { name: 'Glatz' }, sku: undefined })
   expect(schema('bali').brand).toBeUndefined()
   for (const { id } of publicSearchProducts) expect(schema(id)).not.toHaveProperty('offers')
+})
+
+it('ends every product description at the end of a sentence, without its name, and repeats none', () => {
+  for (const pt of [false, true]) {
+    const descriptions = publicSearchProducts.map(product => [productTitle(product, pt), productSummary(product, pt, ptTaglines)])
+    for (const [title, text] of descriptions) {
+      expect(text, title).toMatch(/[.!?]$/)
+      expect(text.startsWith(title + ' ·'), title).toBe(false)
+      expect(text, title).not.toMatch(/Int\. (?:Patents|Design)/)
+    }
+    expect(new Set(descriptions.map(([, text]) => text)).size).toBe(descriptions.length)
+  }
+})
+
+it('knows by name every collection that has a page of its own', () => {
+  for (const category of Object.keys(CATEGORY_SLUGS)) {
+    const pool = category === 'dining' ? diningPool(publicSearchProducts, '') : publicSearchProducts
+    // A family with one piece opens that piece, unless it is one of the seven collections.
+    const listed = category === 'kitchen' ? kitchenRanges.map(({ key }) => key) : collectionGroups(pool, category)
+      .filter(({ key }) => EDITORIAL_COLLECTION_KEYS.has(key) || refineProductResults(publicSearchProducts, { category, collection: key }).length > 1).map(({ key }) => key)
+    expect(Object.keys(COLLECTIONS[category]).sort(), category).toEqual(listed.sort())
+  }
+})
+
+it('gives a list the title of what it shows', () => {
+  const title = (category, query, pt = false) => listMetadata(category, new URLSearchParams(query), pt).title
+  expect(title('shade', 'browse=collections')).toBe('Parasols & shade solutions')
+  expect(title('tables', 'browse=collections')).toBe('Outdoor coffee & side tables')
+  expect(title('lounge', 'browse=collections', true)).toBe('Coleções')
+  expect(title('kitchen', 'mode=built-in')).toBe('Built-in kitchens')
+  expect(title('kitchen', 'mode=built-in', true)).toBe('Cozinhas de encastrar')
+  expect(title('lounge', 'collection=foo-bar')).toBe('Outdoor lounge furniture')
+  expect(title('kitchen', 'collection=zzz')).toBe('Outdoor kitchens')
+  expect(title('kitchen', 'collection=teak', true)).toBe('Teca · Cozinhas de exterior')
+  expect(title('shade', 'collection=giant-parasols', true)).toBe('Chapéus gigantes · Soluções de sombra')
+  expect(title('lounge', 'q=sofa')).toBe('Search: sofa')
+  expect(title('lounge', 'collection=florida')).toBe('Florida · Dining')
 })

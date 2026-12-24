@@ -46,7 +46,8 @@ beforeEach(() => {
   vi.stubGlobal('scrollTo', () => {})
   window.history.pushState(null, '', '/start')
 })
-afterEach(() => { cleanup(); vi.unstubAllGlobals() })
+// A step back still on its way would land in the next test.
+afterEach(async () => { await settled(); cleanup(); await settled(); vi.unstubAllGlobals() })
 
 it('closes the menu with Back on a phone and leaves the page with the next one', async () => {
   touch(true)

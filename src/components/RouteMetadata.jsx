@@ -1,53 +1,37 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { SITE_FEATURES } from '../config/sitePhase'
 import { useLocation } from 'react-router-dom'
 import { getLangFromPath, stripLangFromPath } from '../utils/language'
-import { excludedRattanIds } from '../data/productExclusions'
+import { pagePicture } from '../data/pagePictures'
+import { categoryFromPath, isListingPath } from '../utils/categoryPaths'
 import { productIdFromSlug } from '../utils/productSlugs'
+import { ACCOUNT_TITLES, PAGE_DESCRIPTIONS, PAGE_TITLES, DESCRIPTIONS, alternatePaths, listMetadata } from '../utils/siteMetadata'
 import { searchText } from '../utils/searchText'
-
-import { categoryFromPath } from '../utils/categoryPaths'
-import { ACCOUNT_TITLES, PAGE_DESCRIPTIONS, PAGE_TITLES, DESCRIPTIONS, alternatePaths, collectionDescription, collectionTitle, productDescription } from '../utils/siteMetadata'
-
-const titleizeSlug = (value) => value
-  .split('-')
-  .filter(Boolean)
-  .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-  .join(' ')
+import { breadcrumbs } from '../utils/structuredData'
 
 export default function RouteMetadata() {
   const location = useLocation()
+  const arriving = useRef(true)
   // Keep the head in sync after a client-side navigation or language change.
 
   useEffect(() => {
     const lang = getLangFromPath(location.pathname)
     const path = stripLangFromPath(location.pathname).replace(/\/$/, '') || '/'
+    const pt = lang === 'pt'
     const params = new URLSearchParams(location.search)
-    const query = searchText(params.get('q'))
     const category = categoryFromPath(path)
-    let pageTitle, collectionText
+    // Its real name comes with the catalogue, below. Until then the page keeps the title it arrived with.
+    const isProduct = path.startsWith('/product/')
+    let pageTitle, listText
+    if (isListingPath(path) && PAGE_TITLES[path]) ({ title: pageTitle, description: listText } = listMetadata(category, params, pt))
+    else if (import.meta.env.DEV && path === '/colour-preview') pageTitle = pt ? 'Pré-visualização de cores' : 'Colour preview'
+    else pageTitle = PAGE_TITLES[path]?.[pt ? 1 : 0]
+    const query = isListingPath(path) && searchText(params.get('q'))
 
-    if (path === '/products' && query) pageTitle = lang === 'pt' ? `Pesquisa: ${query}` : `Search: ${query}`
-    else if (category && params.get('browse') === 'collections') pageTitle = lang === 'pt' ? 'Coleções' : 'Collections'
-    else if (category) {
-      // A collection page shares its category with others, so the collection names it.
-      const collection = (params.get('collection') || '').trim().replace(/^florida-dining$/, 'florida').replace(/^berlin-modular$/, 'berlin')
-      if (/^[a-z0-9-]{2,40}$/.test(collection)) {
-        pageTitle = collectionTitle(titleizeSlug(collection), category, lang === 'pt')
-        collectionText = collectionDescription(titleizeSlug(collection), category, lang === 'pt')
-      } else pageTitle = PAGE_TITLES[path][lang === 'pt' ? 1 : 0]
-    }
-    else if (import.meta.env.DEV && path === '/colour-preview') pageTitle = lang === 'pt' ? 'Pré-visualização de cores' : 'Colour preview'
-    else if (path.startsWith('/product/')) {
-      const slug = path.slice('/product/'.length)
-      if (!excludedRattanIds.has(productIdFromSlug(slug))) pageTitle = titleizeSlug(slug)
-    }
-    else pageTitle = PAGE_TITLES[path]?.[lang === 'pt' ? 1 : 0]
-
-    const title = `${pageTitle || (lang === 'pt' ? 'Página não encontrada' : 'Page not found')} | STATVS`
-    const description = collectionText || (path.startsWith('/product/') && pageTitle ? productDescription(pageTitle, lang === 'pt') : PAGE_DESCRIPTIONS[path]?.[lang === 'pt' ? 1 : 0] || DESCRIPTIONS[lang])
+    const title = `${pageTitle || (pt ? 'Página não encontrada' : 'Page not found')} | STATVS`
+    const description = listText || PAGE_DESCRIPTIONS[path]?.[pt ? 1 : 0] || DESCRIPTIONS[lang]
     const links = alternatePaths(path)
-    const hidden = !pageTitle || query || ['/favorites', '/colour-preview', ...Object.keys(ACCOUNT_TITLES)].includes(path)
+    const hidden = (!pageTitle && !isProduct) || query || ['/favorites', '/colour-preview', ...Object.keys(ACCOUNT_TITLES)].includes(path)
     const updateTag = (selector, tag, attributes) => {
       const node = document.querySelector(selector) || document.createElement(tag)
       Object.entries(attributes).forEach(([key, value]) => node.setAttribute(key, value))
@@ -62,11 +46,28 @@ export default function RouteMetadata() {
     updateTag('link[hreflang="x-default"]', 'link', { rel: 'alternate', hreflang: 'x-default', href: links.en })
     const share = (property, content) => updateTag('meta[property="' + property + '"]', 'meta', { property, content })
     share('og:url', links[lang])
-    share('og:image', new URL('/social/default.jpg', links.en).href)
-    share('og:image:alt', pageTitle || 'STATVS')
-    document.getElementById('product-json')?.remove()
+    const structured = (id, data) => {
+      document.getElementById(id)?.remove()
+      if (data) document.head.appendChild(Object.assign(document.createElement('script'), { id, type: 'application/ld+json', textContent: JSON.stringify(data) }))
+    }
+    const describe = (label, text) => {
+      document.title = label
+      document.querySelector('meta[name="description"]')?.setAttribute('content', text)
+      document.querySelector('meta[property="og:title"]')?.setAttribute('content', label)
+      document.querySelector('meta[property="og:description"]')?.setAttribute('content', text)
+    }
+    const showGeneral = () => {
+      describe(title, description)
+      share('og:image', new URL(pagePicture(path), links.en).href)
+      share('og:image:alt', pageTitle || 'STATVS')
+      structured('product-json')
+      structured('breadcrumbs-json', breadcrumbs(path, pt))
+    }
     let current = true
-    if (path.startsWith('/product/')) {
+    const first = arriving.current
+    arriving.current = false
+    if (!isProduct) showGeneral()
+    else {
       Promise.all([import('../data/productCatalog'), import('../data/productCopyPt'), import('../data/listCovers'), import('../utils/productPage')]).then(([{ publicSearchProducts, routableProducts }, { ptTaglines }, { publicPhoto }, { productName, productSchema, productSummary, productTitle }]) => {
         if (!current) return
         const id = productIdFromSlug(path.slice('/product/'.length))
@@ -74,34 +75,22 @@ export default function RouteMetadata() {
         const product = publicSearchProducts.find(sameId)
         // A withdrawn product keeps its name. An address nobody made has none to show.
         const known = product || routableProducts.find(sameId)
-        const pt = lang === 'pt'
         const name = known ? productName(known, pt) : (pt ? 'Produto não encontrado' : 'Product not found')
         const label = (known ? productTitle(known, pt) : name) + ' | STATVS'
-        document.title = label
-        document.querySelector('meta[property="og:title"]')?.setAttribute('content', label)
-        share('og:image:alt', name)
-        if (!product) {
-          document.querySelector('meta[name=robots]').content = 'noindex,follow'
-          return
-        }
+        const photo = product && publicPhoto(product)
+        describe(label, product ? productSummary(product, pt, ptTaglines) : DESCRIPTIONS[lang])
         // scripts/build-route-pages.mjs makes one of these for each product with a photograph.
-        if (publicPhoto(product)) share('og:image', new URL('/social/' + encodeURIComponent(product.id) + '.jpg', links.en).href)
-        const copy = productSummary(product, pt, ptTaglines)
-        document.querySelector('meta[name="description"]')?.setAttribute('content', copy)
-        document.querySelector('meta[property="og:description"]')?.setAttribute('content', copy)
-        const schema = document.createElement('script')
-        schema.id = 'product-json'
-        schema.type = 'application/ld+json'
-        const photo = publicPhoto(product)
-        schema.textContent = JSON.stringify(productSchema(product, pt, { url: links[lang], image: photo ? new URL(photo, links[lang]).href : undefined, ptTaglines }))
-        document.head.appendChild(schema)
-      }).catch(() => {}) // Not loaded: the general title stays, and the page says what went wrong.
+        share('og:image', new URL(photo ? '/social/' + encodeURIComponent(product.id) + '.jpg' : pagePicture(path), links.en).href)
+        share('og:image:alt', name)
+        structured('product-json', product && productSchema(product, pt, { url: links[lang], image: photo ? new URL(photo, links[lang]).href : undefined, ptTaglines }))
+        structured('breadcrumbs-json', product && breadcrumbs(path, pt, { category: product.category, name }))
+        if (!product) document.querySelector('meta[name=robots]').content = 'noindex,follow'
+      }).catch(() => {
+        // Not loaded: the page itself says what went wrong. The title of the page before this one would be wrong here.
+        if (current && !first) describe((pt ? 'Produto' : 'Product') + ' | STATVS', DESCRIPTIONS[lang])
+      })
     }
     document.documentElement.lang = lang === 'pt' ? 'pt-PT' : 'en'
-    document.title = title
-    document.querySelector('meta[name="description"]')?.setAttribute('content', description)
-    document.querySelector('meta[property="og:title"]')?.setAttribute('content', title)
-    document.querySelector('meta[property="og:description"]')?.setAttribute('content', description)
     document.querySelector('meta[property="og:locale"]')?.setAttribute('content', lang === 'pt' ? 'pt_PT' : 'en_GB')
     document.querySelector('meta[property="og:locale:alternate"]')?.setAttribute('content', lang === 'pt' ? 'en_GB' : 'pt_PT')
     return () => { current = false }

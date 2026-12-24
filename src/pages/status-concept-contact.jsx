@@ -82,14 +82,14 @@ const CONTACT_PAGE = () => {
   })), [visit, showroomKey, visitorKind]);
 
   // Shared name/address/phone/maps come from the single-source data module;
-  // the contact-page-specific fields (mobile, gps and image) stay here.
+  // the contact-page-specific fields (mobile and image) stay here.
   const showroomExtra = {
-    "quinta-do-lago": { mobile: CONTACT.mobile, gps: "37.062229, -8.038336", photo: quintaFromAbove },
-    "almancil": { mobile: CONTACT.mobile, gps: "37.0927, -8.0400", photo: showroomPhotos.almancil },
+    "quinta-do-lago": { mobile: CONTACT.mobile, photo: quintaFromAbove },
+    "almancil": { mobile: CONTACT.mobile, photo: showroomPhotos.almancil },
   };
   const shownShowroom = (visit && formData.showroom) || searchParams.get("showroom");
   useEffect(() => setActiveShowroom(shownShowroom === "almancil" ? 1 : 0), [shownShowroom, searchParams]);
-  const showrooms = SHOWROOMS.map((s) => ({ name: s.name, address: s.address, phone: s.phone, maps: s.maps, ...showroomExtra[s.key] }));
+  const showrooms = SHOWROOMS.map((s) => ({ name: s.name, address: s.address, phone: s.phone, maps: s.maps, gps: s.position.join(", "), ...showroomExtra[s.key] }));
 
   const active = showrooms[activeShowroom];
   const errors = {

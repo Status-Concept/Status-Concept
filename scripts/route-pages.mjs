@@ -1,7 +1,12 @@
 import { ROBOT_CHECK_KEY, SITE_FEATURES } from '../src/config/sitePhase.js'
 import { heroImages } from '../src/data/homeHero.js'
-import { CATEGORY_SLUGS } from '../src/utils/categoryPaths.js'
-import { ACCOUNT_TITLES, PAGE_DESCRIPTIONS, PAGE_TITLES, CATEGORY_TITLES, DESCRIPTIONS, alternatePaths, origin } from '../src/utils/siteMetadata.js'
+import { CATEGORY_SLUGS, categoryFromPath } from '../src/utils/categoryPaths.js'
+import { ACCOUNT_TITLES, PAGE_DESCRIPTIONS, PAGE_TITLES, CATEGORY_TITLES, DESCRIPTIONS, alternatePaths, listMetadata, origin } from '../src/utils/siteMetadata.js'
+import { withLang } from '../src/utils/language.js'
+import { plainFacts } from '../src/utils/plainFacts.js'
+import { breadcrumbs, siteSchema } from '../src/utils/structuredData.js'
+import { pagePicture } from '../src/data/pagePictures.js'
+import { CONTACT, OPENING, SHOWROOMS } from '../src/data/showrooms.js'
 import { productName, productSchema, productSummary, productText, productTitle } from '../src/utils/productPage.js'
 import { ptTaglines } from '../src/data/productCopyPt.js'
 import { publicPhoto } from '../src/data/listCovers.js'
@@ -36,11 +41,27 @@ export function escapeHtml(value) {
   return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 }
 
+const slugOf = page => page.startsWith('product/') ? decodeURIComponent(page.slice('product/'.length)) : ''
+
 function productOf(page, publicProducts) {
-  if (!page.startsWith('product/')) return undefined
-  const slug = decodeURIComponent(page.slice('product/'.length))
+  const slug = slugOf(page)
   const id = productIdFromSlug(slug)
-  return productSlug(id) === slug ? publicProducts.get(id) : undefined
+  return slug && productSlug(id) === slug ? publicProducts.get(id) : undefined
+}
+
+/**
+ * What an address that is not in use says: where it leads, and which piece it was.
+ * `product` is the piece on sale at the new address. Without it, the piece is no longer offered.
+ */
+function oldAddress(page, { publicProducts, withdrawn = new Map(), movedTo = () => null }) {
+  const slug = slugOf(page)
+  if (!slug || productOf(page, publicProducts)) return null
+  const target = movedTo(slug)
+  const id = productIdFromSlug(target?.startsWith('/product/') ? target.slice('/product/'.length).split('?')[0] : slug)
+  const product = target ? publicProducts.get(id) : undefined
+  const piece = withdrawn.get(id)
+  const category = CATEGORY_SLUGS[piece?.category]
+  return { product, piece, target: target || (category ? '/products/' + category : '/products') }
 }
 
 // Saved pieces belong to one visitor, and withdrawn products only answer old links.
@@ -80,26 +101,55 @@ export const robotsText = (text, closed) => closed ? text.replace(/\n*Sitemap: .
 
 export function notFoundPage(html) {
   const title = 'Page not found · Página não encontrada | STATVS'
+  const text = 'This address does not exist. Este endereço não existe.'
+  const links = [['/en/', 'Home'], ['/en/products/', 'Products'], ['/en/contact/', 'Contact'], ['/pt/', 'Início'], ['/pt/products/', 'Produtos'], ['/pt/contact/', 'Contacto']]
   return html.replace(/<title>.*?<\/title>/, '<title>' + title + '</title>')
     .replace(/(<meta property="og:title" content=")[^"]*/, (_, prefix) => prefix + title)
-    .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*/g, (_, prefix) => prefix + 'This address does not exist. Este endereço não existe.')
+    .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*/g, (_, prefix) => prefix + text)
+    .replace('<div id="root"></div>', () => '<div id="root"></div><noscript><h1>Page not found · Página não encontrada</h1><p>' + text + '</p>'
+      + list(links.map(([href, name]) => '<li>' + anchor(href, name) + '</li>')) + '</noscript>')
     .replace('</head>', '<meta name="robots" content="noindex,follow" /></head>')
 }
 
 function structuredProduct(product, pt, url) {
   const photo = publicPhoto(product)
-  return JSON.stringify(productSchema(product, pt, { url, image: photo ? origin + photo : undefined, ptTaglines })).replaceAll('<', '\\u003c')
+  return productSchema(product, pt, { url, image: photo ? origin + photo : undefined, ptTaglines })
+}
+
+const list = items => '<ul>' + items.join('') + '</ul>'
+const anchor = (href, text) => '<a href="' + escapeHtml(href) + '">' + escapeHtml(text) + '</a>'
+const jsonScript = (data, id) => '<script' + (id ? ' id="' + id + '"' : '') + ' type="application/ld+json">' + JSON.stringify(data).replaceAll('<', '\\u003c') + '</script>'
+
+/** Address, phone, hours and email, for the pages that are about them. */
+function plainShowrooms(pt) {
+  const language = pt ? 1 : 0
+  return SHOWROOMS.map(({ name, address, phone, maps }) => '<h2>' + (pt ? 'Showroom ' : '') + escapeHtml(name) + (pt ? '' : ' showroom') + '</h2><p>' + escapeHtml(address) + '<br />'
+    + anchor('tel:' + phone.replaceAll(' ', ''), phone) + '<br />' + anchor(maps, pt ? 'Como chegar' : 'Directions') + '</p>').join('')
+    + '<p>' + OPENING.sentence[language] + ' ' + OPENING.sunday[language] + '</p>'
+    + '<p>Email: ' + anchor(CONTACT.emailHref, CONTACT.email) + '<br />WhatsApp: ' + anchor('https://wa.me/' + CONTACT.whatsapp, CONTACT.mobile) + '</p>'
+}
+
+/** A product as its page shows it: the text, the picture, the measures and the materials, and the way to its category. */
+function plainProduct(product, pt, { name, text, picture, facts, moved }) {
+  const lang = pt ? 'pt' : 'en'
+  return '<noscript><h1>' + escapeHtml(name) + '</h1>' + (text ? '<p>' + escapeHtml(text) + '</p>' : '')
+    + (moved ? '<p>' + (pt ? 'Este endereço mudou: ' : 'This address has changed: ') + anchor(withLang(moved, lang), name) + '</p>' : '')
+    + '<img src="' + picture + '" alt="' + escapeHtml(name) + '" width="1200" height="630" />'
+    + (facts.length ? '<dl>' + facts.map(([label, value]) => '<dt>' + escapeHtml(label) + '</dt><dd>' + escapeHtml(value) + '</dd>').join('') + '</dl>' : '')
+    + '<p>' + anchor(withLang('/products/' + CATEGORY_SLUGS[product.category], lang), CATEGORY_TITLES[product.category][pt ? 1 : 0]) + '</p>'
+    + '<p>' + anchor(withLang('/contact', lang), pt ? 'Contactar o showroom' : 'Contact the showroom') + '</p></noscript>'
 }
 
 // Readers without JavaScript, some search engines and assistants included, still get the page's name, its
 // summary and a way to the products.
-function plainContent(page, lang, { heading, description, publicProducts }) {
+function plainContent(page, lang, { heading, description, publicProducts, piecesOf, target }) {
   const pt = lang === 'pt'
   const link = (to, text) => '<li><a href="/' + lang + '/' + to + '/">' + escapeHtml(text) + '</a></li>'
-  const list = items => '<ul>' + items.join('') + '</ul>'
-  const category = Object.keys(CATEGORY_SLUGS).find(key => 'products/' + CATEGORY_SLUGS[key] === page)
-  const pieces = category ? [...publicProducts.values()].filter(product => product.category === category) : []
+  const category = categoryFromPath('/' + page)
+  const pieces = category ? piecesOf(category).map(id => publicProducts.get(id)) : []
   return '<noscript><h1>' + escapeHtml(heading) + '</h1><p>' + escapeHtml(description) + '</p>'
+    + (target ? '<p>' + anchor(withLang(target, lang), pt ? 'Ver as peças atuais' : 'See the current pieces') + '</p>' : '')
+    + (page === 'contact' || page === 'about' ? plainShowrooms(pt) : '')
     + (pieces.length ? list(pieces.map(product => link('product/' + encodeURIComponent(productSlug(product.id)), productName(product, pt)))) : '')
     + '<nav>' + list([...Object.entries(CATEGORY_SLUGS).map(([key, slug]) => link('products/' + slug, CATEGORY_TITLES[key][pt ? 1 : 0])),
       link('about', PAGE_TITLES['/about'][pt ? 1 : 0]), link('contact', PAGE_TITLES['/contact'][pt ? 1 : 0])]) + '</nav></noscript>'
@@ -110,16 +160,26 @@ const [first] = heroImages
 const firstPhotograph = '<link rel="preload" as="image" fetchpriority="high" href="' + first.src + '" imagesrcset="' + first.srcSet + '" imagesizes="' + first.sizes + '" />'
 
 // `closed`: the site is still behind the development screen, so no page asks to be listed.
-export function renderPage(page, locale, { html, publicProducts, socialImages, preloads = () => [], closed = false }) {
+// `withdrawn`, `movedTo`, `piecesOf` and `sheetOf` come from the catalogue: see build-route-pages.mjs.
+export function renderPage(page, locale, { html, publicProducts, withdrawn, movedTo, piecesOf = () => [], sheetOf = () => null, socialImages, preloads = () => [], closed = false }) {
   const pt = locale === 'pt'
   const lang = pt ? 'pt' : 'en'
-  const product = productOf(page, publicProducts)
-  const links = alternatePaths('/' + page)
-  const label = product ? productName(product, pt) : (PAGE_TITLES['/' + page] || PAGE_TITLES['/'])[pt ? 1 : 0]
+  const language = pt ? 1 : 0
+  const old = oldAddress(page, { publicProducts, withdrawn, movedTo })
+  const product = productOf(page, publicProducts) || old?.product
+  // An address that only changed its name says which one is in use now.
+  const path = old?.product ? '/product/' + productSlug(product.id) : '/' + page
+  const links = alternatePaths(path)
+  const list = old && !old.piece ? new URL(old.target, origin) : null
+  const listTitle = list && listMetadata(categoryFromPath(list.pathname) || list.searchParams.get('cat'), list.searchParams, pt).title
+  const label = product || old?.piece ? productName(product || old.piece, pt) : listTitle || (PAGE_TITLES[path] || PAGE_TITLES['/'])[language]
   const text = product ? productText(product, pt, ptTaglines) : ''
-  const description = product ? productSummary(product, pt, ptTaglines) : PAGE_DESCRIPTIONS['/' + page]?.[pt ? 1 : 0] || DESCRIPTIONS[lang]
-  const title = escapeHtml(product ? productTitle(product, pt) : label) + ' | STATVS'
-  const picture = escapeHtml(socialImages.get(product?.id) || '/social/default.jpg')
+  const description = product ? productSummary(product, pt, ptTaglines)
+    : old ? (pt ? 'Esta peça já não faz parte da coleção. Veja as que temos hoje.' : 'This piece is no longer in the collection. See the ones we have today.')
+      : PAGE_DESCRIPTIONS[path]?.[language] || DESCRIPTIONS[lang]
+  const title = escapeHtml(product || old?.piece ? productTitle(product || old.piece, pt) : label) + ' | STATVS'
+  const picture = escapeHtml(socialImages.get(product?.id) || pagePicture(old ? '/products/' + CATEGORY_SLUGS[old.piece?.category] : path))
+  const steps = breadcrumbs(path, pt, product && { category: product.category, name: label })
   const tags = [
     '<link rel="canonical" href="' + escapeHtml(links[lang]) + '" />',
     '<link rel="alternate" hreflang="en" href="' + escapeHtml(links.en) + '" />',
@@ -134,13 +194,14 @@ export function renderPage(page, locale, { html, publicProducts, socialImages, p
     ...preloads(page),
     // Behind the development screen it would be downloaded for nothing.
     page || closed ? '' : firstPhotograph,
-    closed || isHidden(page, publicProducts) ? '<meta name="robots" content="noindex,follow" />' : '',
-    product ? '<script id="product-json" type="application/ld+json">' + structuredProduct(product, pt, links[lang]) + '</script>' : '',
+    closed || (isHidden(page, publicProducts) && !old?.product) ? '<meta name="robots" content="noindex,follow" />' : '',
+    jsonScript(siteSchema(pt)),
+    steps ? jsonScript(steps, 'breadcrumbs-json') : '',
+    product ? jsonScript(structuredProduct(product, pt, links[lang]), 'product-json') : '',
   ]
-  const content = product ? '<noscript><h1>' + escapeHtml(label) + '</h1>' + (text ? '<p>' + escapeHtml(text) + '</p>' : '')
-    + '<img src="' + picture + '" alt="' + escapeHtml(label) + '" width="1200" height="630" />'
-    + '<p><a href="/' + lang + '/contact/">' + (pt ? 'Contactar o showroom' : 'Contact the showroom') + '</a></p></noscript>'
-    : plainContent(page, lang, { heading: label, description, publicProducts })
+  const content = product
+    ? plainProduct(product, pt, { name: label, text, picture, facts: plainFacts({ ...product, ...sheetOf(product.id) }, pt), moved: old && old.target })
+    : plainContent(page, lang, { heading: label, description, publicProducts, piecesOf, target: old?.target })
   return html.replace('<html lang="en">', pt ? '<html lang="pt-PT">' : '<html lang="en">')
     .replace(/<title>.*?<\/title>/, () => '<title>' + title + '</title>')
     .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*/g, (_, prefix) => prefix + escapeHtml(description))

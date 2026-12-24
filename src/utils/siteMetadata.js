@@ -1,5 +1,8 @@
 import { SITE_FEATURES } from '../config/sitePhase.js'
+import { OPENING } from '../data/showrooms.js'
+import { familySlug } from '../data/collectionNames.js'
 import { CATEGORY_SLUGS } from './categoryPaths.js'
+import { searchText } from './searchText.js'
 
 export const PAGE_TITLES = {
   '/': ['Outdoor furniture specialists · Algarve', 'Mobiliário de exterior no Algarve'],
@@ -65,8 +68,8 @@ export const PAGE_DESCRIPTIONS = {
     'Como cuidar do mobiliário de exterior: identifique o acabamento, peça as instruções de cuidado e prepare o inverno.'],
   '/about': ['Addresses, opening hours and directions for the STATVS showrooms in Quinta do Lago and Almancil.',
     'Moradas, horários e como chegar aos showrooms STATVS na Quinta do Lago e em Almancil.'],
-  '/contact': ['Visit or call the STATVS showrooms in Quinta do Lago and Almancil. Monday to Saturday, 09:30–18:00.',
-    'Visite os showrooms STATVS na Quinta do Lago e em Almancil, ou ligue. Segunda a sábado, 09:30–18:00.'],
+  '/contact': ['Visit or call the STATVS showrooms in Quinta do Lago and Almancil. ' + OPENING.sentence[0],
+    'Visite os showrooms STATVS na Quinta do Lago e em Almancil, ou ligue. ' + OPENING.sentence[1]],
   '/privacy': ['What data STATVS receives when you contact us, why we use it, how long we keep it and what you can ask us.',
     'Que dados a STATVS recebe quando nos contacta, porque os usamos, durante quanto tempo os guardamos e o que nos pode pedir.'],
   '/cookies': ['What this site keeps in your browser, for how long, and how to delete it.', 'O que este site guarda no seu navegador, durante quanto tempo e como o apagar.'],
@@ -112,6 +115,42 @@ export const collectionDescription = (name, category, pt) => category === 'kitch
   : (pt ? `Coleção ${name} de mobiliário de exterior: veja as peças, os tecidos e os acabamentos nos showrooms da Quinta do Lago e de Almancil.`
     : `The ${name} outdoor furniture collection: see the pieces, fabrics and finishes in our Quinta do Lago and Almancil showrooms.`)
 
+/** The collections with a page of their own, and their names. siteMetadata.test.js compares them with the catalogue. */
+const sameName = (...names) => Object.fromEntries(names.map(name => [name.toLowerCase(), [name, name]]))
+export const COLLECTIONS = {
+  lounge: sameName('Antigua', 'Bali', 'Bella', 'Berlin', 'Luanda', 'Oxford', 'Sicily'),
+  dining: sameName('Bella', 'Florida', 'Laguna', 'Lisbon', 'Reno', 'Zanzibar'),
+  tables: sameName('Berlin'),
+  sunlounger: sameName('Bali', 'Berlin', 'Crete', 'Oxford'),
+  shade: {
+    'aluminium-centre-pole-parasols': ['Aluminium centre-pole parasols', 'Mastro central em alumínio'],
+    'giant-parasols': ['Giant parasols', 'Chapéus gigantes'],
+  },
+  kitchen: {
+    'black-stainless-steel': ['Black Stainless Steel', 'Aço inoxidável preto'],
+    'carbon-line-teak': ['Teak Carbon Line', 'Teak Carbon Line'],
+    teak: ['Teak', 'Teca'],
+  },
+}
+
+/** The title of a list and, for a collection, its description: the same decisions as the page (status-concept-products.jsx). */
+export function listMetadata(category, params, pt) {
+  const language = pt ? 1 : 0
+  const query = searchText(params.get('q'))
+  if (query) return { title: (pt ? 'Pesquisa: ' : 'Search: ') + query }
+  if (!category) return { title: PAGE_TITLES['/products'][language] }
+  if (category === 'kitchen' && params.get('mode')?.trim().toLowerCase() === 'built-in') return { title: pt ? 'Cozinhas de encastrar' : 'Built-in kitchens' }
+  const collection = familySlug(params.get('collection')?.trim() || '')
+  // An old link has Florida in the lounge, but its pieces are for dining.
+  const home = collection === 'florida' ? 'dining' : category
+  if (Object.hasOwn(COLLECTIONS[home], collection)) {
+    const name = COLLECTIONS[home][collection][language]
+    return { title: collectionTitle(name, home, pt), description: collectionDescription(name, home, pt) }
+  }
+  if (!collection && ['lounge', 'sunlounger'].includes(category) && params.get('browse') === 'collections') return { title: pt ? 'Coleções' : 'Collections' }
+  return { title: PAGE_TITLES['/products/' + CATEGORY_SLUGS[category]][language] }
+}
+
 const DESCRIPTION_LIMIT = 155
 
 function shorten(text) {
@@ -119,7 +158,16 @@ function shorten(text) {
   return text.slice(0, text.lastIndexOf(' ', DESCRIPTION_LIMIT - 1)).replace(/[\s·,;:.–-]+$/, '') + '…'
 }
 
+/** As many whole sentences as fit. The name is in the title, above it. */
 export function productDescription(name, pt, text = '') {
-  if (text) return shorten(name + ' · ' + text)
+  if (text) {
+    const sentences = text.match(/.+?(?:[.!?]+(?=\s|$)|$)\s*/g) || [text]
+    let whole = ''
+    for (const sentence of sentences) {
+      if ((whole + sentence).trim().length > DESCRIPTION_LIMIT) break
+      whole += sentence
+    }
+    return whole.trim() || shorten(text)
+  }
   return pt ? name + ' · Consulte os detalhes e peça uma proposta à equipa da Quinta do Lago ou de Almancil.' : name + ' · Explore the details and ask the team in Quinta do Lago or Almancil for a proposal.'
 }

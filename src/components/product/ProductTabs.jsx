@@ -1,16 +1,6 @@
 import { ptSpecValue } from '../../data/productCopyPt'
+import { dimensionColumns, dimensionRows, dimensionText } from '../../utils/dimensions'
 import { specText } from '../../utils/specText'
-
-// Field of the row, and the heading in English and Portuguese.
-const DIMENSION_COLUMNS = [['w', 'W', 'L'], ['d', 'D', 'P'], ['h', 'H', 'A'], ['sh', 'Seat H', 'Alt. assento']]
-
-const dimensionRows = product => product.dims || product.dimensions || []
-
-/** The columns with at least one value. A column, or the whole tab, without any is not drawn. */
-export const dimensionColumns = product => DIMENSION_COLUMNS.filter(([side]) => dimensionRows(product).some(row => row[side] && row[side] !== '-'))
-
-export const dimensionText = (value, pt) => (pt ? ptSpecValue : specText)(
-  /^(todo:|see source sheet)/i.test(String(value || '').trim()) ? 'Available on request' : value)
 
 function Dimensions({ product, displayName, pt }) {
   const rows = dimensionRows(product)

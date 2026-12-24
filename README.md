@@ -78,5 +78,4 @@ which is set up and deployed on its own: see `workers/enquiry/README.md`.
 
 See `CLAUDE.md` for the conventions agents/contributors must follow (links,
 i18n contract, Supabase accessor, product data, image variants).
-`plans/` holds finished work, kept as a record. Contact details are also in the JSON-LD
-of `index.html`.
+`plans/` holds finished work, kept as a record.

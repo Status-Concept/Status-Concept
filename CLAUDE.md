@@ -58,7 +58,7 @@ are served at. To rename an address, change that file; the id and saved pieces s
   `src/utils/imageVariants.js`. After adding product images, run
   `node scripts/generate-image-variants.mjs`, which also records their widths.
 - **Contact data** (phones, email, addresses, hours) lives in
-  `src/data/showrooms.js` — also mirrored in `index.html` JSON-LD; update both.
+  `src/data/showrooms.js`. The structured data and the search descriptions take them from there.
 - **Database:** `supabase-schema.sql` is the source of truth for DDL/policies —
   any new table/policy goes there first.
 - **Env:** never commit `.env`. The anon key is publishable-class but still

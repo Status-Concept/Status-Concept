@@ -1,6 +1,6 @@
 import { isInternalCode } from '../../utils/productLabels'
 import { sizeText } from '../../utils/sizeText'
-import { dimensionText } from './ProductTabs'
+import { dimensionText } from '../../utils/dimensions'
 
 const highlight = (element, on) => {
   element.style.borderColor = on ? 'var(--accent)' : 'var(--field-line)'

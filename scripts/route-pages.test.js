@@ -5,6 +5,9 @@ import { describe, expect, it } from 'vitest'
 import { SITE_FEATURES } from '../src/config/sitePhase'
 import { catalogueAliases } from '../src/data/catalogueAliases'
 import { publicSearchProducts, routableProducts } from '../src/data/productCatalog'
+import { movedProduct, pageProduct } from '../src/data/productPages'
+import { retiredPaths } from '../src/data/productSheets'
+import { CONTACT, OPENING, SHOWROOMS, SOCIAL_PAGES } from '../src/data/showrooms'
 import { productIdFromSlug, productSlug } from '../src/utils/productSlugs'
 import { CATEGORY_SLUGS } from '../src/utils/categoryPaths'
 import { PAGE_TITLES } from '../src/utils/siteMetadata'
@@ -13,9 +16,18 @@ import { contentPolicy, isHidden, listPages, notFoundPage, pageModules, renderPa
 const app = readFileSync('src/App.jsx', 'utf8')
 const html = readFileSync('index.html', 'utf8')
 const publicProducts = new Map(publicSearchProducts.map(product => [product.id, product]))
-const productIds = new Set([...catalogueAliases.keys(), ...routableProducts.map(product => product.id)])
+const productIds = new Set([...catalogueAliases.keys(), ...Object.keys(retiredPaths), ...routableProducts.map(product => product.id)])
+const withdrawnProducts = new Map(routableProducts.filter(({ id }) => !publicProducts.has(id)).map(product => [product.id, product]))
 const pages = listPages(productIds)
-const context = { html, publicProducts, socialImages: new Map([['bali', '/social/bali.jpg']]) }
+const context = {
+  html, publicProducts, withdrawn: withdrawnProducts, movedTo: movedProduct, sheetOf: pageProduct,
+  piecesOf: category => publicSearchProducts.filter(product => product.category === category).map(({ id }) => id),
+  socialImages: new Map([['bali', '/social/bali.jpg'], ['snooze', '/social/snooze.jpg']]),
+}
+const graphOf = page => JSON.parse(page.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1])['@graph']
+const jsonOf = (page, id) => JSON.parse(page.match(new RegExp(`<script id="${id}" type="application/ld\\+json">(.*?)</script>`))[1])
+const plainOf = page => page.match(/<noscript>(.*?)<\/noscript>/s)[1]
+const titleOf = page => page.match(/<title>(.*?)<\/title>/)[1]
 const switchedOff = SITE_FEATURES.accounts ? [] : ['login', 'register', 'registar', 'reset-password', 'cliente']
 
 // path → page file, read from the routes themselves.
@@ -87,7 +99,7 @@ describe('static route pages', () => {
   })
 
   it('escapes product names in the page and in the data', () => {
-    const odd = { id: 'odd', name: 'A "B" <script>', copy: ['One & two', ''] }
+    const odd = { id: 'odd', category: 'lounge', name: 'A "B" <script>', copy: ['One & two', ''] }
     const page = renderPage('product/odd', 'en', { ...context, publicProducts: new Map([['odd', odd]]) })
     expect(page).toContain('A &quot;B&quot; &lt;script&gt; | STATVS')
     expect(page).not.toContain('A "B" <script>')
@@ -147,5 +159,81 @@ describe('static route pages', () => {
       expect(urls).toContain(`https://statusconcept.site/${lang}/product/${encodeURIComponent(productSlug(id))}/`)
     expect(urls.every(url => url.endsWith('/'))).toBe(true)
     expect(sitemapXml(['https://a.pt/?x=1&y=2/'])).toContain('<loc>https://a.pt/?x=1&amp;y=2/</loc>')
+  })
+
+  it('opens an old address of a product under its own name and leads to the new one', () => {
+    const renamed = [...productIds].filter(id => productSlug(id) !== id && publicProducts.has(id))
+    expect(renamed.length).toBeGreaterThan(15)
+    for (const id of renamed) for (const lang of ['en', 'pt']) {
+      const old = renderPage('product/' + id, lang, context)
+      const current = renderPage('product/' + productSlug(id), lang, context)
+      expect(titleOf(old), id).toBe(titleOf(current))
+      const address = `https://statusconcept.site/${lang}/product/${productSlug(id)}/`
+      expect(old, id).toContain('<link rel="canonical" href="' + address + '" />')
+      expect(old, id).not.toContain('noindex')
+      expect(plainOf(old), id).toContain(`href="/${lang}/product/${productSlug(id)}/"`)
+      expect(sitemapUrls(pages, publicProducts)).not.toContain(`https://statusconcept.site/${lang}/product/${id}/`)
+    }
+  })
+
+  it('names a piece that is no longer offered, says so, and links to the ones that are', () => {
+    const home = titleOf(renderPage('', 'en', context))
+    const old = pages.filter(page => page.startsWith('product/') && isHidden(page, publicProducts))
+    expect(old.length).toBeGreaterThan(90)
+    for (const page of old) for (const lang of ['en', 'pt']) {
+      const result = renderPage(page, lang, context)
+      expect(titleOf(result), page).not.toBe(home)
+      expect(titleOf(result), page).not.toMatch(/local-product|Página inicial/)
+      if (result.includes('noindex')) {
+        expect(plainOf(result), page).toContain(lang === 'pt' ? 'já não faz parte da coleção' : 'no longer in the collection')
+        expect(plainOf(result), page).toMatch(new RegExp(`href="/${lang}/products/`))
+      }
+    }
+  })
+
+  it('gives the address, phone and hours of both showrooms without JavaScript', () => {
+    for (const page of ['contact', 'about']) for (const lang of ['en', 'pt']) {
+      const text = plainOf(renderPage(page, lang, context))
+      for (const { address, phone } of SHOWROOMS) for (const fact of [address, phone]) expect(text, page).toContain(fact)
+      for (const fact of [CONTACT.email, OPENING.sentence[lang === 'pt' ? 1 : 0]]) expect(text, page).toContain(fact)
+    }
+    expect(plainOf(notFoundPage(html))).toMatch(/does not exist.*não existe.*\/en\/products\/.*\/pt\/products\//s)
+  })
+
+  it('gives the measures, the materials and the category of a product without JavaScript', () => {
+    const text = plainOf(renderPage('product/6-burner-black-stainless-steel-gas-barbecue', 'pt', context))
+    for (const fact of ['L 110 cm', 'A 119 cm', 'href="/pt/products/outdoor-kitchens/"', '90']) expect(text).toContain(fact)
+    expect(plainOf(renderPage('product/lisbon-dining-table', 'en', context))).toContain('166 cm, 226 cm, 284 cm')
+    const measured = publicSearchProducts.filter(({ category }) => ['kitchen', 'shade'].includes(category))
+    for (const { id } of measured) expect(plainOf(renderPage('product/' + productSlug(id), 'en', context)), id).toContain('<dl>')
+    for (const { id } of publicSearchProducts) expect(plainOf(renderPage('product/' + productSlug(id), 'pt', context)), id).not.toMatch(/undefined|\[object|local-product/)
+  })
+
+  it('tells search engines where the showrooms are and how a product is reached', () => {
+    for (const [lang, word] of [['en', 'Showroom'], ['pt', 'Showroom']]) {
+      const page = renderPage('product/athens', lang, context)
+      const [house, ...stores] = graphOf(page)
+      expect(house.sameAs).toEqual(SOCIAL_PAGES.map(([, url]) => url))
+      expect(house.logo).toBe('https://statusconcept.site/favicon.png')
+      expect(stores.map(({ geo }) => [geo.latitude, geo.longitude])).toEqual(SHOWROOMS.map(({ position }) => position))
+      for (const store of stores) {
+        expect(store.name).toContain(word)
+        expect(store.image).toMatch(/^https:\/\/statusconcept\.site\/photography\//)
+        expect(store.url).toContain(`/${lang}/contact/?showroom=`)
+      }
+      expect(jsonOf(page, 'breadcrumbs-json').itemListElement.map(({ name }) => name)).toEqual(lang === 'pt'
+        ? ['Produtos', 'Espreguiçadeiras e camas de exterior', 'Espreguiçadeira Athens'] : ['Products', 'Sun loungers & daybeds', 'Athens Sun Lounger'])
+    }
+    expect(jsonOf(renderPage('products/lounge', 'en', context), 'breadcrumbs-json').itemListElement.map(({ item }) => item))
+      .toEqual(['https://statusconcept.site/en/products/', 'https://statusconcept.site/en/products/lounge/'])
+    expect(renderPage('contact', 'en', context)).not.toContain('BreadcrumbList')
+  })
+
+  it('shares each category with a picture of its own', () => {
+    const picture = page => renderPage(page, 'en', context).match(/og:image" content="([^"]*)/)[1]
+    const categories = Object.values(CATEGORY_SLUGS).map(slug => picture('products/' + slug))
+    expect(new Set(categories).size).toBe(6)
+    for (const address of categories) expect(address).toMatch(/\/social\/page-products-[a-z-]+\.jpg$/)
+    expect(picture('contact')).toBe('https://statusconcept.site/social/default.jpg')
   })
 })
