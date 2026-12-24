@@ -39,6 +39,18 @@ it('shows the real photographs before the illustration', async () => {
   cleanup()
   const bali = files(await open('bali-lounge-2'))
   expect(bali.slice(-2)).toEqual(['/product-images/catalog/bali-lounge-2/01.webp', expect.stringContaining('/terrace/')])
+  cleanup()
+  const lounger = files(await open('bali'))
+  expect(lounger.slice(-2)).toEqual(['/product-images/catalog/bali/01.webp', expect.stringContaining('/terrace/')])
+})
+
+it('does not call a real photograph an illustration', async () => {
+  for (const id of ['bali-lounge-2', 'bali']) {
+    const photos = await open(id)
+    const said = photos.map(photo => { fireEvent.click(photo); return [shown(), [...document.querySelectorAll('main .rd-lede')].some(line => /AI illustration/.test(line.textContent))] })
+    for (const [file, illustration] of said) expect(illustration, file).toBe(!file.includes('/catalog/'))
+    cleanup()
+  }
 })
 
 it('names a setting that is a photograph and one that is an illustration', async () => {

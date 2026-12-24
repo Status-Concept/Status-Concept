@@ -12,7 +12,8 @@ import ProductActions from '../components/product/ProductActions'
 import ProductFinishes from '../components/product/ProductFinishes'
 import ProductPhotos from '../components/product/ProductPhotos'
 import ProductSizes from '../components/product/ProductSizes'
-import ProductTabs, { dimensionColumns } from '../components/product/ProductTabs'
+import ProductTabs from '../components/product/ProductTabs'
+import { dimensionColumns } from '../utils/dimensions'
 import PhoneBar from '../components/product/PhoneBar'
 import RelatedProducts from '../components/product/RelatedProducts'
 import TableFinishes from '../components/TableFinishes'
@@ -316,7 +317,7 @@ function ProductPage({ id, baseProduct }) {
             ? 'Ilustração IA de ambiente, criada a partir da fotografia do produto. Confirme a peça e os acabamentos no showroom.'
             : 'AI illustration of a setting, made from the product photograph. Check the piece and finishes in the showroom.'}</p>}
           {(product.publishedCorrection || onScene) && withdrawn && <p className="rd-lede fs" data-no-translate>{pt ? 'Ilustração IA.' : 'AI illustration.'}</p>}
-          {product.publishedCorrection && !withdrawn && <p className="rd-lede fs">{pt
+          {product.publishedCorrection && !withdrawn && originals[active] !== product.settingImage && <p className="rd-lede fs">{pt
             ? 'Ilustração IA. Confirme o modelo e os acabamentos com a nossa equipa.'
             : 'AI illustration. Please confirm the model and finishes with our team.'}</p>}
 

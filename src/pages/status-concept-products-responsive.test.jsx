@@ -196,7 +196,7 @@ describe('responsive collection presentation', () => {
 
   it.each([
     ['bali-lounge-2', 'Bali Lounge Armchair & Footstool', ['/catalog/bali-lounge-2/', '/terrace/']],
-    ['bali', 'Bali Sun Lounger', ['/catalogue-white/', '/terrace/']],
+    ['bali', 'Bali Sun Lounger', ['/catalogue-white/', '/catalog/bali/', '/terrace/']],
     ['bali-double-sun-lounger', 'Bali Double Sun Lounger', ['/terrace/']],
   ])('opens the curated product page for %s', async (id, name, others) => {
     renderProductsAt(`/en/product/${id}`)

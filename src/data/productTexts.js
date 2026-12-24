@@ -147,6 +147,8 @@ export const shownWith = {
 export const photoNotes = {
   'zanzibar-dinning': ['One of the photographs also shows a lounge set, which is another piece.', 'Uma das fotografias mostra também um conjunto de sofás, que é outra peça.'],
   zagreb: ['Some photographs show a white version. Ask the showroom if it can be ordered.', 'Algumas fotografias mostram uma versão branca. Pergunte ao showroom se a pode encomendar.'],
+  bali: ['The photograph on the terrace also shows a small side table. Ask the showroom if it is available.',
+    'A fotografia no terraço mostra também uma mesa de apoio. Pergunte ao showroom se está disponível.'],
   'bali-lounge-2': ['The photograph by the sea shows a white frame and light blue fabric. Ask the showroom if they can be ordered.',
     'A fotografia junto ao mar mostra uma estrutura branca e tecido azul-claro. Pergunte ao showroom se os pode encomendar.'],
   corsica: ['The photographs show several frame and fabric colours. Ask the showroom which ones can be ordered.',
