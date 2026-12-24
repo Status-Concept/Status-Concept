@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
 import { PAGE_DESCRIPTIONS } from '../utils/siteMetadata'
 import { siteSchema } from '../utils/structuredData'
-import { CONTACT, HOURS, OPENING, SHOWROOMS } from './showrooms'
+import { CONTACT, HOURS, OPENING, SHOWROOMS, callCost } from './showrooms'
 
 const graph = siteSchema(false)['@graph']
 const digits = phone => phone.replace(/[^\d+]/g, '')
@@ -29,6 +29,12 @@ it('gives search engines the same showroom details as the site', () => {
     expect(PAGE_DESCRIPTIONS['/contact'][language]).toContain(sentence)
   }
   expect(readFileSync('index.html', 'utf8')).not.toMatch(/\d\d:\d\d|\+351/)
+})
+
+it('says what a call to each number is charged as', () => {
+  for (const phone of [CONTACT.phone, ...SHOWROOMS.map(showroom => showroom.phone)]) expect(callCost(phone, true)).toBe('Chamada para a rede fixa nacional')
+  expect(callCost(CONTACT.mobile, true)).toBe('Chamada para a rede móvel nacional')
+  expect(callCost(CONTACT.phone, false)).toBe('Call to a Portuguese landline')
 })
 
 it('keeps the phone and email links pointing at the number and address shown', () => {

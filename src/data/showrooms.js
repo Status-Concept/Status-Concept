@@ -11,6 +11,11 @@ export const CONTACT = {
   mobile: "+351 937 573 600",
 };
 
+/** What a call to a number is charged as. Portuguese numbers that start with 9 are mobile. */
+export const callCost = (phone, pt) => (/^\+351 9/.test(phone)
+  ? (pt ? "Chamada para a rede móvel nacional" : "Call to a Portuguese mobile number")
+  : (pt ? "Chamada para a rede fixa nacional" : "Call to a Portuguese landline"));
+
 const mapsUrl = (query) =>
   "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(query);
 

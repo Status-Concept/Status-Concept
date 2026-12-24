@@ -14,6 +14,8 @@ export default function ConsentNotice() {
   const acknowledge = () => {
     savePreference(CONSENT_KEY, 'acknowledged')
     setVisible(false)
+    // The notice goes away with the button: the keyboard goes on from the start of the page.
+    document.getElementById('main')?.focus({ preventScroll: true })
   }
 
   if (!visible) return null

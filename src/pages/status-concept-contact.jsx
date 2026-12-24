@@ -6,7 +6,7 @@ import Layout from "../components/Layout";
 import LocalizedLink from "../components/LocalizedLink";
 import RobotCheck from "../components/RobotCheck";
 import { ROBOT_CHECK_KEY, SITE_FEATURES } from "../config/sitePhase";
-import { SHOWROOMS, CONTACT, HOURS } from "../data/showrooms";
+import { SHOWROOMS, CONTACT, HOURS, callCost } from "../data/showrooms";
 import { useFavorites } from "../FavoritesContext";
 import { useSelectionDraft } from "../utils/selectionDraft";
 import { enquiryMailto, enquiryWhatsapp, pasteNotice } from "../utils/enquiryLink";
@@ -170,6 +170,7 @@ const CONTACT_PAGE = () => {
             <h1 className="ff">{pt ? "Fale connosco" : "Get in touch"}</h1>
             <div className="contact-direct fs">
               <a href={CONTACT.phoneHref}><span>Call the team</span><span data-no-translate>{CONTACT.phone}</span></a>
+              <p className="call-cost" data-no-translate>{callCost(CONTACT.phone, pt)}</p>
               <a href={CONTACT.emailHref}><span>Email us</span><span data-no-translate>{CONTACT.email}</span></a>
               <a {...whatsappProps(formData.message || (pt ? "Olá STATVS, gostaria de ajuda com o meu espaço exterior." : "Hello STATVS, I'd like help with my outdoor space."))}><span>WhatsApp</span><span>Send a message <NewTab /></span></a>
               {copyStatus && status !== "prepared" && <p data-no-translate>{copyStatus}</p>}

@@ -3,7 +3,8 @@ import { useLocation } from 'react-router-dom'
 import LocalizedLink from './LocalizedLink'
 import { getLangFromPath } from '../utils/language'
 import SocialLinks from './SocialIcons'
-import { CONTACT } from '../data/showrooms'
+import { CONTACT, callCost } from '../data/showrooms'
+import { Fragment } from 'react'
 import BrandLogo from './BrandLogo'
 
 const ROUTES = {
@@ -54,7 +55,10 @@ export default function Footer() {
             <div className="footer-links">
               {c.ls.map(l => {
                 if (isExternal(ROUTES[l])) return (
-                  <a key={l} href={ROUTES[l]} className="fs" data-no-translate>{l}</a>
+                  <Fragment key={l}>
+                    <a href={ROUTES[l]} className="fs" data-no-translate>{l}</a>
+                    {l === CONTACT.phone && <small className="call-cost" data-no-translate>{callCost(l, pt)}</small>}
+                  </Fragment>
                 )
                 if (ROUTES[l]) return (
                   <LocalizedLink key={l} to={ROUTES[l]} className="fs">{l}</LocalizedLink>

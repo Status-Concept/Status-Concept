@@ -29,3 +29,13 @@ it('speaks English on the English pages', () => {
   expect(screen.getByText(/This site only stores in your browser what it needs to work/)).toBeTruthy()
   expect(screen.getByRole('link', { name: 'Privacy policy' })).toBeTruthy()
 })
+
+it('gives the keyboard to the page when the notice goes away', () => {
+  document.body.insertAdjacentHTML('beforeend', '<div id="main" tabindex="-1"></div>')
+  show()
+  const button = screen.getByRole('button', { name: 'Percebi' })
+  button.focus()
+  fireEvent.click(button)
+  expect(document.activeElement.id).toBe('main')
+  document.getElementById('main').remove()
+})
