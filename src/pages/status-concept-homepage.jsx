@@ -29,8 +29,8 @@ const { 'quinta-do-lago': showroom, almancil } = showroomPhotos;
 const categories = [
   { key: "lounge", title: "Lounge", image: berlin.src, photo: berlin },
   { key: "dining", title: "Dining", image: dining.src, photo: dining },
-  { key: "shade", title: "Shade Solutions", image: "/product-images/glatz/sombrano-s-plus/08.webp" },
-  { key: "kitchen", title: "Outdoor Kitchens", image: kitchenHero.src, photo: kitchenHero },
+  { key: "shade", title: "Shade solutions", image: "/product-images/glatz/sombrano-s-plus/08.webp" },
+  { key: "kitchen", title: "Outdoor kitchens", image: kitchenHero.src, photo: kitchenHero },
 ];
 
 export default function Homepage() {
@@ -107,7 +107,7 @@ export default function Homepage() {
             <span className="terrace-eyebrow">{pt ? "Mobiliário de exterior  /  Algarve" : "Outdoor furniture  /  Algarve"}</span>
             <h1 id="home-title" data-no-translate>{pt ? <>Viver <em>ao ar livre.</em></> : <>Life <em>outdoors.</em></>}</h1>
             <LocalizedLink className="terrace-cta" to="/products">{pt ? "Explorar mobiliário" : "Explore furniture"} <span aria-hidden="true">→</span></LocalizedLink>
-            <LocalizedLink className="terrace-visit" to="/products?cat=lounge&browse=collections">{pt ? "Ver conjuntos" : "View collections"}</LocalizedLink>
+            <LocalizedLink className="terrace-visit" to="/products?cat=lounge&browse=collections">{pt ? "Ver coleções" : "View collections"}</LocalizedLink>
           </div>
           <div className="home-hero-gallery" data-playing={playing} role="group" aria-label={pt ? "Controlos da galeria" : "Slideshow controls"}>
             {heroSlide > 0 && <LocalizedLink className="scene-title" data-no-translate to={heroImages[heroSlide].to}>{heroImages[heroSlide].label} ↗</LocalizedLink>}
@@ -122,7 +122,7 @@ export default function Homepage() {
                 key={image.src}
                 type="button"
                 className={`home-hero-thumbnail${heroSlide === index ? " is-active" : ""}`}
-                aria-label={pt ? `Ver foto ${index + 1}` : `Go to slide ${index + 1}`}
+                aria-label={pt ? `Ver fotografia ${index + 1}` : `View photo ${index + 1}`}
                 aria-pressed={heroSlide === index}
                 onClick={() => { setPlaying(false); setHeroSlide(index); }}
               >
@@ -175,7 +175,7 @@ export default function Homepage() {
               const quinta = room.key === "quinta-do-lago";
               return (
                 <a className="home-category" key={room.key} href={room.maps} target="_blank" rel="noopener noreferrer"
-                  aria-label={(pt ? "Como chegar para " : "Directions to ") + room.name}>
+                  aria-label={pt ? `Como chegar ${room.toPt}` : `Directions to ${room.name}`}>
                   <span className="home-category-image">
                     <img className={quinta ? undefined : "almancil-front"} src={(quinta ? showroom : almancil).src}
                       srcSet={(quinta ? showroom : almancil).srcSet} sizes="(max-width: 700px) 100vw, 48vw" alt="" loading="lazy" decoding="async" />

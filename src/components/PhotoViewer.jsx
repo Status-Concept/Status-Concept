@@ -4,8 +4,8 @@ import ImageDialog from './ImageDialog'
 // Use the same controls for browsing products and for inspecting one piece.
 export default function PhotoViewer({ pt, label, index, count, onSelect, onClose, caption, children, products = false }) {
   const move = step => onSelect((index + step + count) % count)
-  const previous = products ? (pt ? 'Produto anterior' : 'Previous product') : (pt ? 'Imagem anterior' : 'Previous image')
-  const next = products ? (pt ? 'Produto seguinte' : 'Next product') : (pt ? 'Imagem seguinte' : 'Next image')
+  const previous = products ? (pt ? 'Produto anterior' : 'Previous product') : (pt ? 'Fotografia anterior' : 'Previous photo')
+  const next = products ? (pt ? 'Produto seguinte' : 'Next product') : (pt ? 'Fotografia seguinte' : 'Next photo')
 
   return <ImageDialog className="photo-viewer" label={label} onClose={onClose} onKeyDown={event => {
     if (count > 1 && ['ArrowLeft','ArrowRight'].includes(event.key)) {

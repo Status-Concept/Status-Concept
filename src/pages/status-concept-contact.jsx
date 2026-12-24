@@ -188,7 +188,7 @@ const CONTACT_PAGE = () => {
                 <label htmlFor="enquiry-interest"><span>Interest</span> <span className="field-optional" data-no-translate>({pt ? "opcional" : "optional"})</span></label>
                 <select id="enquiry-interest" name="interest" value={formData.interest} onChange={change}>
                   <option value="">Choose an option</option>
-                  {Object.keys(INTERESTS).map((interest) => <option key={interest} value={interest}>{interest}</option>)}
+                  {Object.keys(INTERESTS).map((interest) => <option key={interest} value={interest} data-no-translate>{pt ? INTERESTS[interest] : interest[0] + interest.slice(1).toLowerCase()}</option>)}
                 </select>
               </div>
               <div className="rd-field">
@@ -213,7 +213,7 @@ const CONTACT_PAGE = () => {
               )}
               <p className="fs" style={{ fontSize: 12, color: "var(--text-grey)", marginTop: 4, lineHeight: 1.6 }}>
                 {SITE_FEATURES.enquiryEmail ? "Your details are only used for this enquiry." : "Review the prepared email and press Send."}
-                {" "}<LocalizedLink to="/privacy" style={{ color: "inherit", textDecoration: "underline" }}>Privacy Policy</LocalizedLink>
+                {" "}<LocalizedLink to="/privacy" style={{ color: "inherit", textDecoration: "underline" }}>Privacy policy</LocalizedLink>
               </p>
               {status === "prepared" && (
                 <div data-no-translate className="fs contact-prepared">

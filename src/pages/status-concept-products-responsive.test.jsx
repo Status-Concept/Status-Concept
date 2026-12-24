@@ -171,8 +171,8 @@ describe('responsive collection presentation', () => {
   ])('keeps reference finishes, not hover settings, in the gallery for %s', async (id, count) => {
     renderProductsAt(`/en/product/${id}`)
     const gallery = await screen.findByRole('region', { name: 'Product gallery' })
-    expect(within(gallery).getAllByRole('button', { name: /^Open image / })).toHaveLength(count)
-    expect(within(gallery).queryAllByRole('button', { name: /^View image / })).toHaveLength(count > 1 ? count : 0)
+    expect(within(gallery).getAllByRole('button', { name: /^Open photo / })).toHaveLength(count)
+    expect(within(gallery).queryAllByRole('button', { name: /^View photo / })).toHaveLength(count > 1 ? count : 0)
     expect(gallery.querySelector('img[src$="-minimal.webp"]')).toBeNull()
   })
 
@@ -202,10 +202,10 @@ describe('responsive collection presentation', () => {
     renderProductsAt(`/en/product/${id}`)
     expect(await screen.findByRole('heading', { level: 1, name })).toBeTruthy()
     const gallery = screen.getByRole('region', { name: 'Product gallery' })
-    expect(within(gallery).getByRole('button', { name: 'Open full-size image' })).toBeTruthy()
-    expect(within(gallery).getAllByRole('button', { name: /^Open image / })).toHaveLength(1 + others.length)
+    expect(within(gallery).getByRole('button', { name: 'Open full-size photo' })).toBeTruthy()
+    expect(within(gallery).getAllByRole('button', { name: /^Open photo / })).toHaveLength(1 + others.length)
     expect(gallery.querySelector('.rd-desktop-main-image img').getAttribute('src')).toContain('/bali-reference-v2/')
-    fireEvent.click(within(gallery).getByRole('button', { name: 'View image 2', exact: true }))
+    fireEvent.click(within(gallery).getByRole('button', { name: 'View photo 2', exact: true }))
     expect(gallery.querySelector('.rd-desktop-main-image img').getAttribute('src')).toContain(others[0])
     expect(gallery.querySelector('img[src$="-minimal.webp"]')).toBeNull()
   })
@@ -228,7 +228,7 @@ describe('responsive collection presentation', () => {
     ['a search', '/en/products?q=6%20burner'],
   ])('keeps kitchen cards on their white photo under the pointer in %s', async (place, url) => {
     renderProductsAt(url)
-    const title = await screen.findByRole('heading', { name: 'Teak Carbon Line 6 Burner Black Stainless Steel BBQ Cabinet with Ceramic Top' }, { timeout: 5000 })
+    const title = await screen.findByRole('heading', { name: 'Teak Carbon Line Six-Burner Black Stainless Steel BBQ Cabinet with Ceramic Top' }, { timeout: 5000 })
     expect(title).toBeTruthy()
     for (const card of screen.getAllByRole('article')) {
       fireEvent.pointerEnter(card)
@@ -248,7 +248,7 @@ describe('responsive collection presentation', () => {
     expect(card.querySelector('.rd-product-ambient img').getAttribute('src')).toBe('/product-images/studio/base-sicily.webp')
     cleanup()
     renderProductsAt('/en/product/sicily-modular-set')
-    const thumbs = within(await screen.findByRole('region', { name: 'Product gallery' })).getAllByRole('button', { name: /^View image / })
+    const thumbs = within(await screen.findByRole('region', { name: 'Product gallery' })).getAllByRole('button', { name: /^View photo / })
     expect(thumbs).toHaveLength(5)
     expect(thumbs[0].getAttribute('aria-pressed')).toBe('true')
     expect(thumbs[0].querySelector('img').getAttribute('src')).toBe('/product-images/collection-covers/sicily-v3.webp')
@@ -258,7 +258,7 @@ describe('responsive collection presentation', () => {
   it('opens the Sicily modules once a fabric is chosen, and at the top from the list of modules', async () => {
     renderProductsAt('/en/product/sicily-modular-set?fabric=002')
     const gallery = await screen.findByRole('region', { name: 'Product gallery' })
-    const thumbs = within(gallery).getAllByRole('button', { name: /^View image / })
+    const thumbs = within(gallery).getAllByRole('button', { name: /^View photo / })
     expect(thumbs[1].getAttribute('aria-pressed')).toBe('true')
     expect(thumbs[1].querySelector('img').getAttribute('src')).toContain('/studio/sicily-lungo-002')
     fireEvent.click(thumbs[0])

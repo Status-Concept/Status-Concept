@@ -10,7 +10,7 @@ import { fabricStudies, frameStudies, productColourViews } from './targets'
 import { getStudyView } from './variants'
 
 afterEach(cleanup)
-const mainImage = () => screen.getByRole('button', { name: 'Open full-size image' }).querySelector('img')
+const mainImage = () => screen.getByRole('button', { name: 'Open full-size photo' }).querySelector('img')
 
 const PALE_FABRIC = {
   manila: [[587, 412], [515, 411], [678, 412]],

@@ -52,7 +52,7 @@ it('labels the specifications in Portuguese', async () => {
   await screen.findByText('Fornecedor', {}, slow)
   const rows = document.querySelector('.rd-spec-list').textContent
   for (const text of ['Categoria', 'Disponibilidade', 'Através da equipa do showroom']) expect(rows).toContain(text)
-  for (const text of ['Category', 'Supplier', 'Availability', 'Through the showroom team', 'Sun Loungers']) expect(rows).not.toContain(text)
+  for (const text of ['Category', 'Supplier', 'Availability', 'Through the showroom team', 'Sun loungers']) expect(rows).not.toContain(text)
 }, 30000)
 
 it('shows a kitchen page in Portuguese, with its photograph described', async () => {

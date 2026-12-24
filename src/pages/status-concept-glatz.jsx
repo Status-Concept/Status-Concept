@@ -24,22 +24,22 @@ const publishedIds = new Set(routableProducts.map((p) => p.id));
 const publishedFirst = (models) => [...models].sort((a, b) => publishedIds.has(b) - publishedIds.has(a));
 
 const CATEGORIES = [
-  { key: "sidemast", label: "Side-Mast Parasols", sub: "Garden parasols", img: catSidemastImg,
+  { key: "sidemast", label: "Side-mast parasols", sub: "Garden parasols", img: catSidemastImg,
     blurb: "Cantilever shade that floats above the furniture: move freely beneath the canopy.",
     models: ["glatz-sunwing-casa", "glatz-sombrano-s-plus", "glatz-pendalex-p-plus", "glatz-ambiente-nova", "glatz-fortano", "glatz-vita-sfera"] },
-  { key: "centre", label: "Aluminium Centre-Pole", sub: "Garden parasols", img: catCentreImg,
+  { key: "centre", label: "Aluminium centre-pole", sub: "Garden parasols", img: catCentreImg,
     blurb: "The everyday classics: precise, convenient and made for dining tables and terraces.",
     models: ["glatz-alu-twist", "glatz-alu-smart", "glatz-vita-torna", "glatz-vita-piana"] },
-  { key: "wood", label: "Wood & Wood Look", sub: "Garden parasols", img: catWoodImg,
+  { key: "wood", label: "Wood & wood look", sub: "Garden parasols", img: catWoodImg,
     blurb: "Warm, natural elegance: from precious timber to wind-resistant wood-look frames.",
     models: ["glatz-piazza", "glatz-teakwood", "glatz-alexo"] },
   { key: "vita", label: "VITA® Line", sub: "Design line", img: catVitaImg,
     blurb: "Glatz's design line: minimalist forms with fully resolved ergonomics.",
     models: ["glatz-vita-torna", "glatz-vita-piana", "glatz-vita-sfera"] },
-  { key: "windproof", label: "Windproof Parasols", sub: "Contract line", img: catWindproofImg,
+  { key: "windproof", label: "Windproof parasols", sub: "Contract line", img: catWindproofImg,
     blurb: "Engineered for exposed coastal terraces, restaurants and beach clubs.",
     models: ["glatz-fortano", "glatz-fortino-pro", "glatz-fortello-led", "glatz-fortello-pro", "glatz-fortero-pro"] },
-  { key: "giant", label: "Giant Parasols", sub: "Contract line", img: catGiantImg,
+  { key: "giant", label: "Giant parasols", sub: "Contract line", img: catGiantImg,
     blurb: "Large-format Swiss shading for hotels, events and grand gatherings.",
     models: ["glatz-castello-pro", "glatz-palazzo-style", "glatz-palazzo-noblesse", "glatz-palazzo-royal"] },
 ];
@@ -53,8 +53,8 @@ const WHY = [
 
 const FABRICS = [
   { cls: "Class 5", mat: "100% polyacrylic · 300 g/m²", light: "350–700 sunny days", note: "Glatz recommends" },
-  { cls: "Class 4", mat: "100% polyester staple fibre · 250 g/m²", light: "min. 350 days", note: "" },
-  { cls: "Class 2", mat: "100% polyester · 220 g/m²", light: "80–160 days", note: "" },
+  { cls: "Class 4", mat: "100% polyester staple fibre · 250 g/m²", light: "at least 350 sunny days", note: "" },
+  { cls: "Class 2", mat: "100% polyester · 220 g/m²", light: "80–160 sunny days", note: "" },
 ];
 
 const STATUS_CONCEPT_GLATZ = () => {
@@ -80,7 +80,7 @@ const STATUS_CONCEPT_GLATZ = () => {
       </section>
       <div className="rd-page-head">
         <span className="rd-kicker fs">Official Glatz partner · Swiss made since 1895</span>
-        <h1 className="rd-title ff">Glatz Parasols</h1>
+        <h1 className="rd-title ff">Glatz parasols</h1>
         <LocalizedLink className="statvs-text-link" to="/products?cat=shade">{pt ? 'Todas as soluções de sombra' : 'All shade solutions'} ↗</LocalizedLink>
         <p className="rd-lede fs">{pt ? 'Compare formatos, dimensões e posições do mastro para dar sombra à mesa ou à zona de estar.' : 'Compare canopy sizes, shapes and mast positions for shade over a dining table or seating area.'}</p>
       </div>
@@ -92,7 +92,7 @@ const STATUS_CONCEPT_GLATZ = () => {
           Every Glatz parasol is designed and engineered in Switzerland. Production and assembly under one roof, every detail optimised for ergonomics, every model proven in the wind tunnel.
         </p>
         <div style={{ display: "flex", justifyContent: "center", gap: 16, marginTop: 24, flexWrap: "wrap" }}>
-          <span className="mb">SWISSMADE</span><span className="mb">Wind-Tunnel Tested</span><span className="mb">UV Protection SPF 50</span><span className="mb">PFAS-Free Fabrics</span>
+          <span className="mb">SWISSMADE</span><span className="mb">Wind-tunnel tested</span><span className="mb">UV protection SPF 50</span><span className="mb">PFAS-free fabrics</span>
         </div>
       </section>
 

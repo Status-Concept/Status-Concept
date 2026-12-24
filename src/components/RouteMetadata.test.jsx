@@ -20,11 +20,11 @@ const titleAt = path => {
 
 it('names each category listing page instead of sharing one title', () => {
   expect(titleAt('/en/products')).toBe('Products | STATVS')
-  expect(titleAt('/en/products/lounge')).toBe('Outdoor Lounge Furniture | STATVS')
+  expect(titleAt('/en/products/lounge')).toBe('Outdoor lounge furniture | STATVS')
   expect(titleAt('/pt/products/outdoor-kitchens/')).toBe('Cozinhas de exterior | STATVS')
   expect(titleAt('/pt/products/sun-loungers')).toBe('Espreguiçadeiras e camas de exterior | STATVS')
   expect(titleAt('/en/products?cat=constructor')).toBe('Products | STATVS')
-  expect(titleAt('/en/products/constructor')).toBe('Page Not Found | STATVS')
+  expect(titleAt('/en/products/constructor')).toBe('Page not found | STATVS')
   expect(titleAt('/en/products/lounge?browse=collections')).toBe('Collections | STATVS')
   expect(titleAt('/pt/products/lounge?browse=collections')).toBe('Coleções | STATVS')
   expect(titleAt('/en/products?cat=lounge&q=sofa')).toBe('Search: sofa | STATVS')
@@ -33,7 +33,7 @@ it('names each category listing page instead of sharing one title', () => {
 it('names each collection page after its collection', () => {
   expect(titleAt('/pt/products/dining?collection=florida')).toBe('Florida · Refeições | STATVS')
   expect(titleAt('/en/products/lounge?collection=berlin-modular')).toBe('Berlin · Lounge | STATVS')
-  expect(titleAt('/en/products/lounge?collection=<b>')).toBe('Outdoor Lounge Furniture | STATVS')
+  expect(titleAt('/en/products/lounge?collection=<b>')).toBe('Outdoor lounge furniture | STATVS')
 })
 
 it('uses the catalogue heading of every titled category', () => {

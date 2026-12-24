@@ -26,12 +26,12 @@ const sicilySet = {
   tagline: 'A contemporary modular outdoor sofa with generous proportions and flexible configurations.',
   images: [sicilyCornerImg, sicilyCentreImg, sicilyOttomanImg],
   specs: [
-    { label: 'Type', value: 'Modular Sofa Set' },
-    { label: 'Frame', value: 'Premium Aluminium' },
-    { label: 'Coating', value: 'Interpon Powder Coated' },
-    { label: 'Upholstery', value: 'Sunbrella Acrylic Fabric' },
-    { label: 'Cushion Fill', value: 'Quick-dry Foam Core' },
-    { label: 'Use', value: 'Outdoor Lounge' },
+    { label: 'Type', value: 'Modular sofa set' },
+    { label: 'Frame', value: 'Premium aluminium' },
+    { label: 'Coating', value: 'Interpon powder coated' },
+    { label: 'Upholstery', value: 'Sunbrella acrylic fabric' },
+    { label: 'Cushion fill', value: 'Quick-dry foam core' },
+    { label: 'Use', value: 'Outdoor lounge' },
   ],
   dims: [
     { piece: 'Corner Module', w: '85', d: '85', h: '68', sh: '42' },

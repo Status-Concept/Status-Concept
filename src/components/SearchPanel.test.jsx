@@ -73,7 +73,7 @@ describe('SearchPanel', () => {
   it('leads "coffee" to the coffee tables', async () => {
     renderSearch()
     fireEvent.change(screen.getByRole('combobox'), { target: { value: 'coffee' } })
-    expect((await screen.findByRole('option', { name: /^Coffee & Side Tables\s*→?$/ })).getAttribute('href')).toMatch(/coffee|tables/)
+    expect((await screen.findByRole('option', { name: /^Coffee & side tables\s*→?$/ })).getAttribute('href')).toMatch(/coffee|tables/)
     expect(screen.queryByRole('option', { name: /^Dining→?$/ })).toBeNull()
   })
 

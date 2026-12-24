@@ -11,9 +11,9 @@ export const PRODUCT_MENU = [
     to: '/products?cat=lounge',
     items: [
       { name: 'Sofas', to: '/products?cat=lounge&type=sofa' },
-      { name: 'Corner & Modular Sofas', to: '/products?cat=lounge&type=modular' },
-      { name: 'Lounge Armchairs', to: '/products?cat=lounge&type=armchair' },
-      { name: 'Poufs & Ottomans', to: '/products?cat=lounge&type=pouf' },
+      { name: 'Corner & modular sofas', to: '/products?cat=lounge&type=modular' },
+      { name: 'Lounge armchairs', to: '/products?cat=lounge&type=armchair' },
+      { name: 'Poufs & footstools', to: '/products?cat=lounge&type=pouf' },
     ],
   },
   {
@@ -21,45 +21,45 @@ export const PRODUCT_MENU = [
     label: 'Dining',
     to: '/products?cat=dining',
     items: [
-      { name: 'Dining Chairs', to: '/products?cat=dining&type=chair' },
-      { name: 'Dining Tables', to: '/products?cat=dining&type=table' },
-      { name: 'Bar Chairs', to: '/products?cat=dining&type=bar' },
-      { name: 'Bar Tables', to: '/products?cat=dining&type=bar-table' },
-      { name: 'Dining Sets', to: '/products?cat=dining&type=sets' },
+      { name: 'Dining chairs', to: '/products?cat=dining&type=chair' },
+      { name: 'Dining tables', to: '/products?cat=dining&type=table' },
+      { name: 'Bar chairs', to: '/products?cat=dining&type=bar' },
+      { name: 'Bar tables', to: '/products?cat=dining&type=bar-table' },
+      { name: 'Dining sets', to: '/products?cat=dining&type=sets' },
     ],
   },
   {
     key: 'tables',
-    label: 'Coffee & Side Tables',
+    label: 'Coffee & side tables',
     to: '/products?cat=tables',
     items: [
-      { name: 'Coffee Tables', to: '/products?cat=tables&type=coffee-table' },
-      { name: 'Side Tables', to: '/products?cat=tables&type=side-table' },
+      { name: 'Coffee tables', to: '/products?cat=tables&type=coffee-table' },
+      { name: 'Side tables', to: '/products?cat=tables&type=side-table' },
     ],
   },
   {
     key: 'sunlounger',
-    label: 'Sun Loungers & Daybeds',
+    label: 'Sun loungers & daybeds',
     to: '/products?cat=sunlounger',
     items: [
-      { name: 'Sun Loungers', to: '/products?cat=sunlounger&type=sun-lounger' },
+      { name: 'Sun loungers', to: '/products?cat=sunlounger&type=sun-lounger' },
       { name: 'Daybeds', to: '/products?cat=sunlounger&type=day-bed' },
     ],
   },
   {
     key: 'shade',
-    label: 'Shade Solutions',
+    label: 'Shade solutions',
     to: '/products?cat=shade',
     items: [
-      { name: 'Glatz Parasols', to: '/glatz-parasols' },
+      { name: 'Glatz parasols', to: '/glatz-parasols' },
     ],
   },
   {
     key: 'kitchen',
-    label: 'Outdoor Kitchens',
+    label: 'Outdoor kitchens',
     to: '/products?cat=kitchen',
     items: [
-      { name: 'Modular Kitchens', to: '/products?cat=kitchen' },
+      { name: 'Modular kitchens', to: '/products?cat=kitchen' },
     ],
   },
 ]

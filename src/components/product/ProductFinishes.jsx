@@ -13,10 +13,10 @@ export default function ProductFinishes({ product, choice, frames, showFabricNam
     {finish && <ChairFinishes fields={product.finishFields} options={product.finishes} selected={finish} photographed={photographedFinish} pt={pt} onChange={onChange} />}
     {referenceFinish && <div className="finish-feedback" data-no-translate>
       <p>{pt
-        ? 'Não há uma foto do acabamento escolhido neste ângulo. A imagem continua a mostrar a combinação anterior.'
+        ? 'Não há uma fotografia do acabamento escolhido neste ângulo. A que vê continua a mostrar a combinação anterior.'
         : 'The selected finish is not photographed from this angle. This photo still shows the previous finish.'}</p>
       <button className="finish-action" type="button" onClick={() => onChange('finish-reference','')}>
-        {pt ? 'Ver fotos do acabamento escolhido' : 'View photos of the selected finish'}
+        {pt ? 'Ver fotografias do acabamento escolhido' : 'View photos of the selected finish'}
       </button>
     </div>}
     {frames}

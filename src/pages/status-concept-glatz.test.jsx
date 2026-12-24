@@ -6,7 +6,7 @@ import { publicSearchProducts, routableProducts } from '../data/productCatalog'
 import { productSlug } from '../utils/productSlugs'
 
 const published = new Set(routableProducts.map(product => product.id))
-const categories = ['Side-Mast Parasols', 'Aluminium Centre-Pole', 'Wood & Wood Look', 'VITA® Line', 'Windproof Parasols', 'Giant Parasols']
+const categories = ['Side-mast parasols', 'Aluminium centre-pole', 'Wood & wood look', 'VITA® Line', 'Windproof parasols', 'Giant parasols']
 
 afterEach(cleanup)
 

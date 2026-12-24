@@ -47,10 +47,10 @@ const LEGACY_CATEGORY_TYPES = { daybed: 'daybed', coffee: 'coffee', side: 'side'
 const CATEGORIES = [
   { key: 'lounge', label: 'Lounge', chip: '/photography/berlin-800.webp', chipSrcSet: photographySrcSet('berlin'), title: 'Lounge' },
   { key: 'dining', label: 'Dining', chip: '/photography/florida-orlando-800.webp', chipSrcSet: photographySrcSet('florida-orlando'), title: 'Dining' },
-  { key: 'tables', label: 'Coffee & Side Tables', chip: '/photography/bella-800.webp', chipSrcSet: photographySrcSet('bella'), chipPosition: '62% center', title: 'Coffee & Side Tables' },
-  { key: 'sunlounger', label: 'Sun Loungers', chip: '/product-images/catalog/gibraltar/01.webp', chipPosition: '42% center', title: 'Sun Loungers & Daybeds' },
-  { key: 'shade', label: 'Shade Solutions', chip: '/product-images/glatz/sombrano-s-plus/08.webp', title: 'Shade Solutions' },
-  { key: 'kitchen', label: 'Outdoor Kitchens', chip: kitchenHero.src, chipSrcSet: kitchenHero.srcSet, banner: kitchenHero.src, title: 'Outdoor Kitchens' },
+  { key: 'tables', label: 'Coffee & side tables', chip: '/photography/bella-800.webp', chipSrcSet: photographySrcSet('bella'), chipPosition: '62% center', title: 'Coffee & side tables' },
+  { key: 'sunlounger', label: 'Sun loungers', chip: '/product-images/catalog/gibraltar/01.webp', chipPosition: '42% center', title: 'Sun loungers & daybeds' },
+  { key: 'shade', label: 'Shade solutions', chip: '/product-images/glatz/sombrano-s-plus/08.webp', title: 'Shade solutions' },
+  { key: 'kitchen', label: 'Outdoor kitchens', chip: kitchenHero.src, chipSrcSet: kitchenHero.srcSet, banner: kitchenHero.src, title: 'Outdoor kitchens' },
   { key: 'decor', label: 'Accessories', ptLabel: 'Acessórios', chip: decorCategoryImg, title: 'Accessories' },
   { key: 'statues', label: 'Statues', chip: statuesCategoryImg, banner: statuesCategoryImg, title: 'Statues' },
 ]
@@ -225,7 +225,7 @@ export default function Products() {
   const compact = isCollectionPage && products.length <= 4 && !type && !subcategory && !family
   // A collection opens with its name beside the picture. Only a film above a longer list fills the page.
   const compactIntro = compact || (isCollectionPage && !film)
-  const title = hasSearch ? 'Search results' : builtIn ? 'Built-in Kitchens'
+  const title = hasSearch ? 'Search results' : builtIn ? 'Built-in kitchens'
     : (isCollectionPage && groups.find(({ key }) => key === collection)?.name) || (pt && selectedCategory.ptLabel) || selectedCategory.title
   // The ready-made message to the showroom names the category in the language of the page.
   const categoryName = builtIn ? (pt ? 'Cozinhas de encastrar' : 'Built-in kitchens')

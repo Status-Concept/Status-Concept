@@ -62,7 +62,7 @@ const textsOf = html => {
 
 // Names, places and words that are the same in both languages.
 const SAME = new Set(['Almancil', 'Quinta do Lago', 'Showroom Almancil', 'Showroom Quinta do Lago', 'Email', 'WhatsApp',
-  'Popular', 'SWISSMADE', 'STATVS · 404', 'Nero Black', 'Carbon Teak', 'Natural Teak',
+  'Popular', 'SWISSMADE', 'STATVS · 404',
   'Antigua', 'Bali', 'Berlin', 'Emu', 'Glatz', 'Luanda', 'Oxford', 'Sicily'])
 const word = /[a-z]{3}/i
 

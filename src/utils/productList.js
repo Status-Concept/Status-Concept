@@ -119,10 +119,10 @@ export const ambientPhoto = product => (product.category === 'kitchen' ? undefin
 const CATEGORY_LABELS = {
   lounge: 'Lounge',
   dining: 'Dining',
-  tables: 'Coffee & Side Tables',
-  sunlounger: 'Sun Loungers',
+  tables: 'Coffee & side tables',
+  sunlounger: 'Sun loungers',
   shade: 'Shade',
-  kitchen: 'Outdoor Kitchens',
+  kitchen: 'Outdoor kitchens',
   decor: 'Decor',
   statues: 'Statues',
 }

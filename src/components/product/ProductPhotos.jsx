@@ -37,7 +37,7 @@ export default function ProductPhotos({ photos, active, activeImg, piece, classN
         <button
           key={original}
           type="button"
-          aria-label={(pt ? `Ver imagem ${index + 1}` : `View image ${index + 1}`) + (label ? `, ${label}` : '')}
+          aria-label={(pt ? `Ver fotografia ${index + 1}` : `View photo ${index + 1}`) + (label ? `, ${label}` : '')}
           aria-pressed={active === index}
           onClick={() => onSelect(index)}
           style={plainButton('pointer')}
@@ -56,14 +56,14 @@ export default function ProductPhotos({ photos, active, activeImg, piece, classN
       ))}
     </div>
     <div ref={mainPhoto} className="rd-main-photo">
-      <div ref={mobileGallery} className="rd-mobile-gallery-track" role="group" aria-label={pt ? 'Deslize para ver as imagens' : 'Swipe through product images'} onScroll={readSwipe}>
+      <div ref={mobileGallery} className="rd-mobile-gallery-track" role="group" aria-label={pt ? 'Deslize para ver as fotografias' : 'Swipe through the product photos'} onScroll={readSwipe}>
         {photos.map(({ image, original, view, alt }, index) => (
-          <button key={original} type="button" onClick={() => onOpen(index)} aria-label={pt ? `Ampliar imagem ${index + 1}` : `Open image ${index + 1}`}>
+          <button key={original} type="button" onClick={() => onOpen(index)} aria-label={pt ? `Ampliar fotografia ${index + 1}` : `Open photo ${index + 1}`}>
             <FabricImage view={view} src={image} srcSet={productSrcSet(image)} sizes="88vw" alt={alt} loading={index === 0 ? 'eager' : 'lazy'} fetchPriority={index === 0 ? 'high' : 'auto'} decoding="async" onError={() => onError(index)} />
           </button>
         ))}
       </div>
-      <button className="rd-desktop-main-image" type="button" aria-label={pt ? 'Ampliar fotografia' : 'Open full-size image'} onClick={() => onOpen(activeImg)} style={{ ...plainButton('zoom-in'), width: '100%' }}>
+      <button className="rd-desktop-main-image" type="button" aria-label={pt ? 'Ampliar fotografia' : 'Open full-size photo'} onClick={() => onOpen(activeImg)} style={{ ...plainButton('zoom-in'), width: '100%' }}>
         <FabricImage view={open.view} src={open.image} srcSet={productSrcSet(open.image)} sizes="(max-width: 1100px) 94vw, 52vw" loading="lazy" fetchPriority="high" alt={mainAlt} onError={() => onError(active)} />
       </button>
       <span className="open-photo-mark" aria-hidden="true">

@@ -8,12 +8,12 @@ import BrandLogo from './BrandLogo'
 const ROUTES = {
   "Lounge": "/products?cat=lounge",
   "Dining": "/products?cat=dining",
-  "Sun Loungers": "/products?cat=sunlounger",
+  "Sun loungers": "/products?cat=sunlounger",
   "Daybeds": "/products?cat=sunlounger&type=bed",
-  "Coffee & Side Tables": "/products?cat=tables",
-  "Bar Chairs": "/products?cat=dining&type=bar",
-  "Glatz Parasols": "/glatz-parasols",
-  "Outdoor Kitchens": "/products?cat=kitchen",
+  "Coffee & side tables": "/products?cat=tables",
+  "Bar chairs": "/products?cat=dining&type=bar",
+  "Glatz parasols": "/glatz-parasols",
+  "Outdoor kitchens": "/products?cat=kitchen",
   "Plan your terrace": "/projects",
   "My Terrace": "/favorites",
   "Materials": "/fabric-library",
@@ -44,8 +44,8 @@ export default function Footer() {
           </div>
         </div>
         {[
-          {t:"Products",ls:["Lounge","Dining","Sun Loungers","Daybeds","Coffee & Side Tables","Bar Chairs"]},
-          {t:"Solutions",ls:["Glatz Parasols","Outdoor Kitchens","Materials","My Terrace","Plan your terrace","Furniture care"]},
+          {t:"Products",ls:["Lounge","Dining","Sun loungers","Daybeds","Coffee & side tables","Bar chairs"]},
+          {t:"Solutions",ls:["Glatz parasols","Outdoor kitchens","Materials","My Terrace","Plan your terrace","Furniture care"]},
           {t:"Contact",ls:["Showroom Quinta do Lago","Showroom Almancil",CONTACT.phone,CONTACT.email,"Showrooms"]},
         ].map(c => (
           <div key={c.t}>
@@ -67,10 +67,10 @@ export default function Footer() {
       <div className="fs" style={{display:"flex",justifyContent:"space-between",alignItems:"center",maxWidth:"var(--max-width)",margin:"0 auto",paddingTop:24,fontSize:12,color:"rgba(255,255,255,.62)",letterSpacing:1,flexWrap:"wrap",gap:12}}>
         <span><span data-no-translate>© {new Date().getFullYear()} STATVS.</span> <span>All rights reserved.</span></span>
         <div style={{display:"flex",flexWrap:"wrap",gap:"10px 24px"}}>
-          <LocalizedLink to="/privacy" style={{color:"inherit",textDecoration:"none"}}>Privacy Policy</LocalizedLink>
-          <LocalizedLink to="/cookies" style={{color:"inherit",textDecoration:"none"}}>Cookie Policy</LocalizedLink>
+          <LocalizedLink to="/privacy" style={{color:"inherit",textDecoration:"none"}}>Privacy policy</LocalizedLink>
+          <LocalizedLink to="/cookies" style={{color:"inherit",textDecoration:"none"}}>Cookie policy</LocalizedLink>
           <LocalizedLink to="/terms" style={{color:"inherit",textDecoration:"none"}}>Terms</LocalizedLink>
-          <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer" style={{color:"inherit",textDecoration:"none"}} data-no-translate>{pt ? "Livro de Reclamações" : "Complaints Book"}</a>
+          <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer" style={{color:"inherit",textDecoration:"none"}} data-no-translate>{pt ? "Livro de Reclamações" : "Complaints book"}</a>
         </div>
       </div>
     </footer>

@@ -9,7 +9,7 @@ const beigeStudy = ['1-v2', '2-v3'].map(view => '/product-images/studio/study-si
 export const traySideTable = {
   id: 'side-table-tray', name: 'Tray Side Table', ptName: 'Mesa de apoio Tray',
   collection: 'tray', collectionName: 'Tray', standalone: true,
-  category: 'tables', categoryLabel: 'Coffee & Side Tables',
+  category: 'tables', categoryLabel: 'Coffee & side tables',
   productType: ['side-table'], subcategories: ['aluminium'],
   photographedFrame: 'White',
   photosByFrame: {

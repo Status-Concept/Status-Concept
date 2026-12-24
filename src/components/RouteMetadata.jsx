@@ -37,14 +37,14 @@ export default function RouteMetadata() {
         collectionText = collectionDescription(titleizeSlug(collection), category, lang === 'pt')
       } else pageTitle = PAGE_TITLES[path][lang === 'pt' ? 1 : 0]
     }
-    else if (import.meta.env.DEV && path === '/colour-preview') pageTitle = lang === 'pt' ? 'Pré-visualização de cores' : 'Colour Preview'
+    else if (import.meta.env.DEV && path === '/colour-preview') pageTitle = lang === 'pt' ? 'Pré-visualização de cores' : 'Colour preview'
     else if (path.startsWith('/product/')) {
       const slug = path.slice('/product/'.length)
       if (!excludedRattanIds.has(productIdFromSlug(slug))) pageTitle = titleizeSlug(slug)
     }
     else pageTitle = PAGE_TITLES[path]?.[lang === 'pt' ? 1 : 0]
 
-    const title = `${pageTitle || (lang === 'pt' ? 'Página não encontrada' : 'Page Not Found')} | STATVS`
+    const title = `${pageTitle || (lang === 'pt' ? 'Página não encontrada' : 'Page not found')} | STATVS`
     const description = collectionText || (path.startsWith('/product/') && pageTitle ? productDescription(pageTitle, lang === 'pt') : PAGE_DESCRIPTIONS[path]?.[lang === 'pt' ? 1 : 0] || DESCRIPTIONS[lang])
     const links = alternatePaths(path)
     const hidden = !pageTitle || query || ['/favorites', '/colour-preview', ...Object.keys(ACCOUNT_TITLES)].includes(path)

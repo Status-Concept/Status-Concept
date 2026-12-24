@@ -44,7 +44,7 @@ const studioPieces = records.map(([id, name, ptName, type, fabric, count, en, pt
     : undefined
   return {
     id, name, ptName, collection, collectionName, category,
-    categoryLabel: { lounge: 'Lounge', tables: 'Coffee & Side Tables', sunlounger: 'Sun Loungers' }[category],
+    categoryLabel: { lounge: 'Lounge', tables: 'Coffee & side tables', sunlounger: 'Sun loungers' }[category],
     productType: [type], subcategories: category === 'lounge' ? ['upholstered'] : [],
     photographedFabric: fabric, photosByFabric,
     // These fabric sets show different camera angles and ottoman positions.

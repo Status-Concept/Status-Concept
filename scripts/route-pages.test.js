@@ -79,7 +79,7 @@ describe('static route pages', () => {
   it('names the not-found page in both languages', () => {
     const page = notFoundPage(html)
     expect(page).toContain('<title>Page not found · Página não encontrada | STATVS</title>')
-    expect(page).not.toContain('Outdoor Furniture Specialists · Algarve"')
+    expect(page).not.toContain('Outdoor furniture specialists · Algarve"')
   })
 
   it('loads in plain Node, as the build does after Vite', () => {

@@ -46,7 +46,7 @@ it.each(modules)('asks for the module of the page whichever photograph is open (
   fireEvent.click(photos[0])
   fireEvent.click(screen.getByRole('button', { name: lang === 'pt' ? /Guardar no meu terraço/ : /Save to My Terrace/ }))
   fireEvent.click(photos[2])
-  expect(screen.getByRole('button', { name: lang === 'pt' ? /Remover do meu terraço/ : /Remove from My Terrace/ })).toBeTruthy()
+  expect(screen.getByRole('button', { name: lang === 'pt' ? /Retirar do meu terraço/ : /Remove from My Terrace/ })).toBeTruthy()
   expect(stored()).toHaveLength(1)
   expect(stored()[0]).toMatchObject({ name, route: expect.stringContaining('part=' + part) })
 }, 20000)
@@ -61,7 +61,7 @@ it('corrects a module that was saved from the photograph of another one', async 
   expect(document.querySelector('.terrace-piece').getAttribute('src')).toContain('ottoman')
   cleanup()
   open('/pt/product/sicily-modular-set/?part=ottoman')
-  expect(await screen.findByRole('button', { name: /Remover do meu terraço/ }, slow)).toBeTruthy()
+  expect(await screen.findByRole('button', { name: /Retirar do meu terraço/ }, slow)).toBeTruthy()
 }, 20000)
 
 const withdrawn = routableProducts.filter(product => product.withdrawn)

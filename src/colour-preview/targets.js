@@ -101,7 +101,7 @@ export function getLocalColourProduct(id) {
     id, name: page.name, ptName: page.ptName, category: page.category,
     collection: target.model, collectionSlug: target.model,
     collectionName: target.model[0].toUpperCase() + target.model.slice(1),
-    categoryLabel: page.category === 'lounge' ? 'Lounge' : 'Sun Loungers',
+    categoryLabel: page.category === 'lounge' ? 'Lounge' : 'Sun loungers',
     img: target.original, images: [target.original, settingImage], settingImage,
     curatedImages: true, fit: 'contain',
   }

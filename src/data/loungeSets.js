@@ -45,7 +45,7 @@ export const loungeSets = [
   lounge('armona-lounge', 'Armona Corner Sofa', 'Sofá de canto Armona', [5, 2, 3, 4, 1],
     'A fine horizontal detail runs across each back cushion. The long seats meet at the corner, with angled dark feet visible beneath the arms.',
     'Um detalhe horizontal marca cada almofada de encosto. Os assentos compridos encontram-se no canto e os pés escuros inclinados ficam à vista sob os braços.'),
-  lounge('bella-reclining-sofa-set', 'Bella Reclining Sofa Set', 'Conjunto de sofás reclináveis Bella',
+  lounge('bella-reclining-sofa-set', 'Bella Reclining Sofa Set', 'Conjunto Bella com sofá reclinável',
     bellaOptions(...reclining).flatMap(f => f.images),
     'The three backrests recline independently. Two matching armchairs face the sofa across a low table.',
     'Os três encostos reclinam de forma independente. Duas poltronas a condizer ficam de frente para o sofá, em redor de uma mesa baixa.',

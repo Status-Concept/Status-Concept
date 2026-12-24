@@ -10,7 +10,7 @@ const source = readdirSync('src', { recursive: true, withFileTypes: true })
   .map(file => plain(readFileSync(`${file.parentPath}/${file.name}`, 'utf8'))).join('\n')
 
 // Made from the names of the fields in the product data.
-const builtLabels = ['Sku', 'Heat Output', 'Cooking Area']
+const builtLabels = ['SKU', 'Heat output', 'Cooking area']
 
 it('has no translation of a text that the site no longer writes', () => {
   // The whole text: between quotes, tags or braces, as the layer matches it.

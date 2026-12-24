@@ -37,7 +37,7 @@ export default function Terrace() {
   }, [favorites])
   const remove = (item, index) => {
     next.current = index
-    setNews(pt ? `${item.name || item.id}: retirado da seleção` : `${item.name || item.id}: removed`)
+    setNews(pt ? `Retirado da seleção: ${item.name || item.id}` : `Removed: ${item.name || item.id}`)
     removeFavorite(item.id)
   }
   const clear = () => {
@@ -75,7 +75,7 @@ export default function Terrace() {
             const quantity = item.quantity || 1
             const state = savedState(item)
             const page = item.route || '/product/' + item.id
-            const removal = <button aria-label={(pt ? 'Remover: ' : 'Remove: ') + (item.name || item.id)} onClick={()=>remove(item, index)}>{pt ? 'Remover' : 'Remove'}</button>
+            const removal = <button aria-label={(pt ? 'Retirar: ' : 'Remove: ') + (item.name || item.id)} onClick={()=>remove(item, index)}>{pt ? 'Retirar' : 'Remove'}</button>
             // A piece that left the collection stays in the list, said so and out of the request.
             if (state !== 'offered') return <article className="terrace-line is-withdrawn" key={item.id}>
               <span aria-hidden="true"><SavedPhoto item={item} /></span>
@@ -104,7 +104,7 @@ export default function Terrace() {
           })}
           <div className="terrace-tools">
             <LocalizedLink to="/products">{pt ? 'Adicionar peças' : 'Add furniture'} ↗</LocalizedLink>
-            <button onClick={()=> confirm ? clear() : setConfirm(true)}>{confirm ? (pt ? 'Confirmar remoção' : 'Confirm removal') : (pt ? 'Limpar seleção' : 'Clear all')}</button>
+            <button onClick={()=> confirm ? clear() : setConfirm(true)}>{confirm ? (pt ? 'Confirmar e limpar' : 'Confirm removal') : (pt ? 'Limpar seleção' : 'Clear all')}</button>
             {confirm && <button onClick={()=>setConfirm(false)}>{pt ? 'Cancelar' : 'Cancel'}</button>}
           </div>
         </div>

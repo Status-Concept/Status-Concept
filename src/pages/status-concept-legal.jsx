@@ -50,7 +50,7 @@ const CONTENT = {
   privacy: {
     en: {
       kicker: "Legal",
-      title: "Privacy Policy",
+      title: "Privacy policy",
       updated: "Last updated: 23 December 2026",
       intro: "This policy explains what personal data we receive when you use this website or contact us, why we use it and what you can ask us to do with it.",
       sections: [
@@ -62,7 +62,7 @@ const CONTENT = {
           `When you contact us: your name, email, phone number if you give it, what you are interested in and your message. ${form.en}`,
           "You choose what to tell us. We need your name and a way to reply; without them we cannot answer your request.",
           "When you open a page: the companies that deliver this website receive the technical data of each visit, such as your IP address and browser.",
-          <>The products you save and your material choices stay in your own browser. They reach us only if you include them in an enquiry. See the <LocalizedLink to="/cookies">Cookie Policy</LocalizedLink>.</>,
+          <>The products you save and your material choices stay in your own browser. They reach us only if you include them in an enquiry. See the <LocalizedLink to="/cookies">Cookie policy</LocalizedLink>.</>,
           "We do not take payments or collect payment details on this website.",
         ]],
         ...(SITE_FEATURES.accounts ? [["If you create an account", [
@@ -156,7 +156,7 @@ const CONTENT = {
   cookies: {
     en: {
       kicker: "Legal",
-      title: "Cookie Policy",
+      title: "Cookie policy",
       updated: "Last updated: 23 December 2026",
       intro: "This site keeps in your browser only what it needs to work, described below.",
       sections: [
@@ -186,7 +186,7 @@ const CONTENT = {
       sections: [
         ["Informational catalogue", "This site presents our product range for reference. Product information, availability and specifications are indicative and non-contractual."],
         ["Enquiries are not orders", "Submitting an enquiry or requesting a proposal does not create a purchase contract. Orders are agreed directly with our team."],
-        ["Complaints", <>You can use the official online <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer">Complaints Book</a> (Livro de Reclamações). You can also write to us at {mail}.</>],
+        ["Complaints", <>You can use the official online <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer">Complaints book</a> (Livro de Reclamações). You can also write to us at {mail}.</>],
         ["Governing law", "These terms are governed by Portuguese law."],
       ],
     },

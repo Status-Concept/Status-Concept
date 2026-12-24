@@ -21,10 +21,10 @@ const productCount = (count, pt) => `${count} ${pt ? (count === 1 ? 'produto' : 
 const CATEGORY_LINKS = [
   { key: 'lounge', label: 'Lounge', path: '/products?cat=lounge', keywords: 'sofa sofas lounge chair armchair modular poltrona cadeira' },
   { key: 'dining', label: 'Dining', path: '/products?cat=dining', keywords: 'dining table tables chair chairs mesa mesas refeicao refeicoes jantar cadeira cadeiras' },
-  { key: 'tables', label: 'Coffee & Side Tables', path: '/products?cat=tables', keywords: 'coffee side table tables mesa mesas de centro apoio' },
-  { key: 'sunlounger', label: 'Sun Loungers & Daybeds', path: '/products?cat=sunlounger', keywords: 'sun lounger daybed day bed pool espreguicadeira cama camas de exterior piscina' },
-  { key: 'shade', label: 'Shade Solutions', path: '/products?cat=shade', keywords: 'shade parasol umbrella pergola glatz sombra chapeu sol' },
-  { key: 'kitchen', label: 'Outdoor Kitchens', path: '/products?cat=kitchen', keywords: 'kitchen barbecue bbq grill cozinha cozinhas de exterior churrasqueira grelhador' },
+  { key: 'tables', label: 'Coffee & side tables', path: '/products?cat=tables', keywords: 'coffee side table tables mesa mesas de centro apoio' },
+  { key: 'sunlounger', label: 'Sun loungers & daybeds', path: '/products?cat=sunlounger', keywords: 'sun lounger daybed day bed pool espreguicadeira cama camas de exterior piscina' },
+  { key: 'shade', label: 'Shade solutions', path: '/products?cat=shade', keywords: 'shade parasol umbrella pergola glatz sombra chapeu sol' },
+  { key: 'kitchen', label: 'Outdoor kitchens', path: '/products?cat=kitchen', keywords: 'kitchen barbecue bbq grill cozinha cozinhas de exterior churrasqueira grelhador' },
 ]
 
 const PAGE_LINKS = [

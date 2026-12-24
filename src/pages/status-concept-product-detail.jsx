@@ -298,7 +298,7 @@ function ProductPage({ id, baseProduct }) {
             : <p className="rd-lede fs">{product.tagline}</p>)}
           {shortTexts[id] && <p className="rd-lede fs" data-no-translate>{shortTexts[id][pt ? 1 : 0]}</p>}
           {shownWith[id] && !withdrawn && <p className="rd-lede fs shown-with" data-no-translate>{pt
-            ? `Fotografado com ${shownWith[id][1]}. Pergunte ao showroom o que está incluído.`
+            ? `Na fotografia há também ${shownWith[id][1]}. Pergunte ao showroom o que está incluído.`
             : `Shown with ${shownWith[id][0]}. Ask the showroom what is included.`}</p>}
           {onScene && !withdrawn && <p className="rd-lede fs" data-no-translate>{pt
             ? 'Ilustração IA de ambiente, criada a partir da fotografia do produto. Confirme a peça e os acabamentos no showroom.'
@@ -341,7 +341,7 @@ function ProductPage({ id, baseProduct }) {
 
       {product.heroVideo && (
         <details className="catalogue-product-film">
-          <summary>{pt ? 'Ver vídeo de ambiente' : 'Watch the lifestyle video'}</summary>
+          <summary>{pt ? 'Ver o vídeo' : 'Watch the video'}</summary>
           <video controls playsInline preload="none" aria-label={pt ? `Vídeo: ${displayName}` : `Video: ${displayName}`} poster={product.heroVideoPoster}>
             <source src={product.heroVideo} type="video/mp4" />
           </video>

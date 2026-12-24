@@ -29,12 +29,12 @@ export default function ProductColourPicker({ model, selected, onChange, pt, inS
     <ColourSwatches model={model} selected={selected} pt={pt} onChange={onChange} reset={false} />
     <div className="finish-feedback">
       <span role="status">
-        {inSetting ? (pt ? 'A foto de ambiente mostra o original. Escolha um tecido para ver a peça em estúdio.' : 'The setting shows the original fabric. Select a fabric to see the studio view.')
+        {inSetting ? (pt ? 'A fotografia de ambiente mostra o original. Escolha um tecido para ver a peça em estúdio.' : 'The setting shows the original fabric. Select a fabric to see the studio view.')
           : otherView ? (pt ? 'Esta fotografia mostra o tecido original. Escolha um tecido para o ver na fotografia de estúdio.' : 'This photo shows the original fabric. Select a fabric to see it on the studio photo.')
           : sampleOnly ? <>
             {mismatch && (pt ? 'Só amostra. ' : 'Fabric sample only. ')}
             {photographed ? (pt ? 'Na fotografia: ' : 'Shown in ') + photographed
-              : (pt ? 'Na foto: almofada azul-marinho' : 'Shown with the original navy cushion')}
+              : (pt ? 'Na fotografia: almofada azul-marinho' : 'Shown with the original navy cushion')}
           </> : (pt ? 'Tons aproximados.' : 'Colours are approximate.')}
       </span>
       {selected && <button className="finish-action" type="button" onClick={() => onChange(null)}>

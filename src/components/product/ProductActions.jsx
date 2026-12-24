@@ -13,7 +13,7 @@ export default function ProductActions({ withdrawn, saved, onSave, proposalPath,
     <div className="terrace-save" data-no-translate>
       <button type="button" onClick={onSave}>
         <span aria-hidden="true">{saved ? '♥' : '♡'}</span>
-        {saved ? (pt ? 'Remover do meu terraço' : 'Remove from My Terrace') : (pt ? 'Guardar no meu terraço' : 'Save to My Terrace')}
+        {saved ? (pt ? 'Retirar do meu terraço' : 'Remove from My Terrace') : (pt ? 'Guardar no meu terraço' : 'Save to My Terrace')}
       </button>
       {saved && <LocalizedLink to="/favorites">{pt ? 'Ver seleção' : 'View selection'} →</LocalizedLink>}
     </div>

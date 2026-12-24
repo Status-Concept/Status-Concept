@@ -102,7 +102,7 @@ export default function Register() {
 
         <p className="fs auth-switch">
           {isPortuguese ? 'Usamos estes dados para manter a sua conta. Leia a ' : 'We use these details to keep your account. Read the '}
-          <LocalizedLink to="/privacy">{isPortuguese ? 'Política de privacidade' : 'Privacy Policy'}</LocalizedLink>.
+          <LocalizedLink to="/privacy">{isPortuguese ? 'Política de privacidade' : 'Privacy policy'}</LocalizedLink>.
         </p>
 
         <p className="fs auth-switch">
