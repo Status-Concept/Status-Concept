@@ -38,7 +38,7 @@ export default function TableFinishes({ choice, pt, onChange }) {
       ? (pt ? 'Simulação por medida. O showroom confirma se esta combinação está disponível para a ' + (model.key === 'laguna' ? 'Laguna' : 'Florida') + '.' : 'Bespoke preview. The showroom will confirm whether this combination is available for ' + (model.key === 'laguna' ? 'Laguna' : 'Florida') + '.')
       : (pt ? 'Pré-visualização de cor. Confirme o tom e os veios nas amostras do showroom.' : 'Colour preview. Check the shade and grain against showroom samples.')}
       {model.sizes && (pt
-        ? ' A imagem mostra a mesa de ' + model.view + ' cm em todos os comprimentos. A largura de cada comprimento é confirmada pelo showroom.'
-        : ' The picture shows the ' + model.view + ' cm table for every length. The showroom confirms the width of each length.')}</p>
+        ? ' A imagem mostra a mesa de ' + model.view + ' cm em todos os comprimentos.' + (model.measured ? '' : ' A largura de cada comprimento é confirmada pelo showroom.')
+        : ' The picture shows the ' + model.view + ' cm table for every length.' + (model.measured ? '' : ' The showroom confirms the width of each length.'))}</p>
   </section>
 }
