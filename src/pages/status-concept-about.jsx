@@ -5,6 +5,9 @@ import LocalizedLink from "../components/LocalizedLink";
 import { useLocation } from "react-router-dom";
 import { SHOWROOMS, HOURS } from "../data/showrooms";
 import { FURNITURE_PIECES } from "../data/catalogueFacts";
+import { DeliveryAndCare, ShowroomInside } from "../components/ShowroomFacts";
+import { SHOWROOM_FACTS } from "../data/showroomFacts";
+import { projectPath, visitPath } from "../utils/enquiryPath";
 import { getLangFromPath } from "../utils/language";
 import { quintaFromAbove, showroomPhotos } from "../data/showroomPhotos";
 
@@ -52,31 +55,31 @@ const ABOUT_PAGE = () => {
               <h2>{showroom.name}</h2>
               <address><StreetAddress>{showroom.address}</StreetAddress></address>
               <a href={`tel:${showroom.phone.replaceAll(" ", "")}`}>{showroom.phone}</a>
-              <LocalizedLink className="statvs-text-link" to={'/contact?showroom=' + showroom.key}>{pt ? "Visitar um showroom" : "Visit a showroom"}<span className="sr-only">: {showroom.name}</span> <span aria-hidden="true">→</span></LocalizedLink>
+              <LocalizedLink className="statvs-text-link" to={visitPath({ showroom: showroom.key })}>{pt ? "Visitar um showroom" : "Visit a showroom"}<span className="sr-only">: {showroom.name}</span> <span aria-hidden="true">→</span></LocalizedLink>
               <a href={showroom.maps} target="_blank" rel="noopener noreferrer">{pt ? "Como chegar" : "Get directions"}<span className="sr-only">: {showroom.name}</span> <NewTab /></a>
+              <ShowroomInside inside={SHOWROOM_FACTS.showrooms[showroom.key]} name={showroom.name} pt={pt} />
             </article>
           ))}
         </div>
         <p className="statvs-showroom-hours">{pt ? "Segunda a sábado" : HOURS[0].label} · {HOURS[0].value} <span>{pt ? "Domingo: encerrado" : `${HOURS[1].label}: ${HOURS[1].value}`}</span></p>
       </section>
 
-      <details className="statvs-showroom-story">
-        <summary className="statvs-frame">{pt ? "Conhecer a história da STATVS" : "Explore the STATVS story"}</summary>
-      <section className="rd-section">
-        <div className="rd-section-head">
-          <div>
-            <span className="rd-kicker fs">Our story</span>
-            <h2 className="ff">{pt ? "Desde 2013 no Algarve" : "In the Algarve since 2013"}</h2>
-          </div>
+      <section className="statvs-frame statvs-showroom-since" aria-labelledby="since-title" data-no-translate>
+        <div>
+          <h2 id="since-title">{pt ? "Desde 2013 no Algarve" : "In the Algarve since 2013"}</h2>
+          <p>{pt ? "Na Quinta do Lago e em Almancil, ajudamos a escolher mobiliário, sombra e cozinhas para o exterior. Comece por uma planta ou uma fotografia do espaço." : "In Quinta do Lago and Almancil, we help you choose furniture, shade and kitchens for outdoor spaces. A floor plan or a photograph of your terrace is a good starting point."}</p>
+          <ul>
+          <li>{pt ? "Arquitetos e decoradores: enviem-nos a planta do terraço e vemos em conjunto as peças, os acabamentos e as medidas." : "Architects and interior designers: send us the plan of the terrace, and we go through pieces, finishes and measurements together."} <LocalizedLink className="statvs-text-link" to={projectPath("design")}>{pt ? "Falar de um projeto" : "Talk about a project"} <span aria-hidden="true">→</span></LocalizedLink></li>
+          <li>{pt ? "Hotéis e restaurantes: digam-nos como é o espaço e quantas pessoas recebe, e ajudamos a escolher o mobiliário e a sombra." : "Hotels and restaurants: tell us about the space and how many people it seats, and we help you choose the furniture and the shade."} <LocalizedLink className="statvs-text-link" to={projectPath("hospitality")}>{pt ? "Falar do seu espaço" : "Talk about your space"} <span aria-hidden="true">→</span></LocalizedLink></li>
+          </ul>
         </div>
-        <div className="rd-story-grid">
-          <p className="rd-lede fs">
-            {pt ? "Na Quinta do Lago e em Almancil, ajudamos a escolher mobiliário, sombra e cozinhas para o exterior. Comece por uma planta ou uma fotografia do espaço." : "In Quinta do Lago and Almancil, we help you choose furniture, shade and kitchens for outdoor spaces. A floor plan or a photograph of your terrace is a good starting point."}
-          </p>
-          <img {...quintaFromAbove} sizes="(max-width: 760px) 100vw, 48vw" loading="lazy" decoding="async" width="1440" height="808" alt={pt ? "O showroom da Quinta do Lago visto de cima" : "The Quinta do Lago showroom from above"} style={{ width: "100%", borderRadius: 2 }} />
-        </div>
+        <img {...quintaFromAbove} sizes="(max-width: 760px) 100vw, 48vw" loading="lazy" decoding="async" width="1440" height="808" alt={pt ? "O showroom da Quinta do Lago visto de cima" : "The Quinta do Lago showroom from above"} />
       </section>
 
+      <DeliveryAndCare delivery={SHOWROOM_FACTS.delivery} pt={pt} />
+
+      <details className="statvs-showroom-story">
+        <summary className="statvs-frame">{pt ? "Conhecer a história da STATVS" : "Explore the STATVS story"}</summary>
       <section className="rd-section alt">
         <div className="rd-section-head">
           <div>

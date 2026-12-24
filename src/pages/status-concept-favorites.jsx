@@ -1,4 +1,5 @@
 import NewTab from '../components/NewTab'
+import { PrintButton } from '../components/PageTools'
 import StudioImage from '../components/StudioImage'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
@@ -7,6 +8,7 @@ import LocalizedLink from '../components/LocalizedLink'
 import { useFavorites } from '../FavoritesContext'
 import { CONTACT } from '../data/showrooms'
 import { enquiryMailto, enquiryWhatsapp, pasteNotice } from '../utils/enquiryLink'
+import { visitPath } from '../utils/enquiryPath'
 import { getLangFromPath } from '../utils/language'
 import { currentPhoto, inLanguage, savedState, selectionDetails, terraceMessage, fabricFor, fabricCode } from '../utils/terrace'
 
@@ -18,7 +20,7 @@ function SavedPhoto({ item }) {
 }
 
 export default function Terrace() {
-  const { favorites, removeFavorite, clearFavorites, setQuantity } = useFavorites()
+  const { favorites, removeFavorite, clearFavorites, setQuantity, setNote } = useFavorites()
   const [confirm, setConfirm] = useState(false)
   const pt = getLangFromPath(useLocation().pathname) === 'pt'
   const [copied, setCopied] = useState('')
@@ -92,14 +94,18 @@ export default function Terrace() {
               </LocalizedLink>
               <div>
                 <h2><LocalizedLink to={page}>{item.name || item.id}</LocalizedLink></h2>
-                <p>{selectionDetails(item, pt)}</p>
+                <p>{selectionDetails(item, pt, false)}</p>
                 {swatch && <img width="42" height="32" src={swatch.image} alt={swatch.name} />}
                 <div className="terrace-tools">
                   <button disabled={quantity <= 1} aria-label={(pt ? 'Diminuir quantidade: ' : 'Decrease quantity: ') + (item.name || item.id)} onClick={()=>setQuantity(item.id,quantity-1)}>−</button>
-                  <output>{quantity}</output>
+                  <output><span className="only-on-paper">{pt ? 'Quantidade: ' : 'Quantity: '}</span>{quantity}</output>
                   <button disabled={quantity >= 99} aria-label={(pt ? 'Aumentar quantidade: ' : 'Increase quantity: ') + (item.name || item.id)} onClick={()=>setQuantity(item.id,quantity+1)}>+</button>
                   {removal}
                 </div>
+                <label className="terrace-note">
+                  <span>{pt ? 'Nota' : 'Note'} <span className="only-on-screen">{pt ? '(opcional)' : '(optional)'}</span><span className="sr-only">: {item.name || item.id}</span></span>
+                  <input type="text" maxLength={200} value={saved.note || ''} placeholder={pt ? 'Ex.: para o canto da piscina' : 'E.g. for the pool corner'} onChange={event => setNote(item.id, event.target.value)} />
+                </label>
               </div>
             </article>
           })}
@@ -122,7 +128,8 @@ export default function Terrace() {
           </> : <p>{pt ? 'Nenhuma destas peças está na coleção atual. Escolha outras para pedir uma proposta.' : 'None of these pieces is in the current collection. Choose others to request a proposal.'}</p>}
           <p role="status">{copied}</p>
           <p><a href={offered > 0 ? email.href : CONTACT.emailHref} onClick={offered > 0 && !email.complete ? copyList : undefined}>{CONTACT.email}</a> · <a href={CONTACT.phoneHref}>{CONTACT.phone}</a></p>
-          <LocalizedLink to="/contact">{pt ? 'Visitar um showroom' : 'Visit a showroom'}</LocalizedLink>
+          <LocalizedLink to={visitPath({ terrace: offered > 0 })}>{pt ? 'Visitar um showroom' : 'Visit a showroom'}</LocalizedLink>
+          <PrintButton pt={pt} />
         </aside>
       </div>}
     </main>

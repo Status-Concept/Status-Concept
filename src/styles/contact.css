@@ -157,3 +157,5 @@
 
 .contact-terrace {display:block;width:100%;margin-top:32px;aspect-ratio:1.75;object-fit:cover}
 @media (max-width: 900px) { .contact-terrace {display:none} }
+.contact-form-panel .field-note { margin: 8px 0 0; color: var(--contact-muted); font-size: 13px; line-height: 1.5; }
+.contact-page .contact-addresses { margin-top: 14px; }

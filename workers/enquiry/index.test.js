@@ -60,8 +60,15 @@ it('names the product when the message leaves it out', async () => {
   expect(send.mock.calls[0][0].text).toContain('Interest: Outdoor Kitchens\nAbout: Teak module Bcc: someone@example.com\n\nTwo modules.')
 })
 
+it('says who is asking, and which showroom and day they prefer, when they filled that in', async () => {
+  await post({ ...enquiry, visitor: 'design', showroom: 'almancil', day: '2027-01-12', place: ' Vale do Lobo\nterrace ' })
+  expect(send.mock.calls[0][0].text).toContain('I am: An architect or interior designer\nShowroom: Almancil\nPreferred day: Tuesday, 12 January 2027\nTerrace location: Vale do Lobo terrace\n\n')
+  await post({ ...enquiry, visitor: 'constructor', showroom: 'Lisbon\nBcc: x', day: '2027-99-99', place: { toString: 'x' } })
+  expect(send.mock.calls[1][0].text).toMatch(/^Name: .*\nEmail: .*\nPhone: .*\nInterest: Outdoor Kitchens\n\nTwo modules/)
+})
+
 it('keeps a long list of saved pieces whole', async () => {
-  const message = Array.from({ length: 150 }, (_, index) => `1 × Peça ${index} · Tecido Lead Chiné · Estrutura a confirmar · Antracite`).join('\n')
+  const message = Array.from({ length: 150 }, (_, index) => `1 × Peça ${index} · Tecido Lead Chiné · Estrutura a confirmar: Antracite`).join('\n')
   expect(await outcome(await post({ ...enquiry, message }))).toEqual([200, true])
   expect(send.mock.calls[0][0].text).toContain(message)
 })

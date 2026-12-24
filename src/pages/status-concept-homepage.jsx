@@ -9,6 +9,7 @@ import LocalizedLink from "../components/LocalizedLink";
 import { getLangFromPath } from "../utils/language";
 import { fabricSrcSet, productSrcSet } from "../utils/imageVariants";
 import { SHOWROOMS } from "../data/showrooms";
+import { visitPath } from "../utils/enquiryPath";
 import { fabricOptionsByModel, fabrics } from "../data/fabrics";
 import photography from "../data/homepagePhotography.json";
 import { kitchenHero } from "../data/kitchenHero";
@@ -25,11 +26,14 @@ function photograph(name) {
 }
 const berlin = photograph("berlin");
 const dining = photograph("florida-orlando");
+const bella = photograph("bella");
 const { 'quinta-do-lago': showroom, almancil } = showroomPhotos;
 
 const categories = [
   { key: "lounge", title: "Lounge", image: berlin.src, photo: berlin },
   { key: "dining", title: "Dining", image: dining.src, photo: dining },
+  { key: "sunlounger", title: "Sun loungers", image: "/product-images/catalog/gibraltar/01.webp", position: "42% center" },
+  { key: "tables", title: "Coffee & side tables", image: bella.src, photo: bella, position: "62% center" },
   { key: "shade", title: "Shade solutions", image: "/product-images/glatz/sombrano-s-plus/08.webp" },
   { key: "kitchen", title: "Outdoor kitchens", image: kitchenHero.src, photo: kitchenHero },
 ];
@@ -109,10 +113,10 @@ export default function Homepage() {
             <span className="terrace-eyebrow">{pt ? "Mobiliário de exterior  /  Algarve" : "Outdoor furniture  /  Algarve"}</span>
             <h1 id="home-title" data-no-translate>{pt ? <>Viver <em>ao ar livre.</em></> : <>Life <em>outdoors.</em></>}</h1>
             <LocalizedLink className="terrace-cta" to="/products">{pt ? "Explorar mobiliário" : "Explore furniture"} <span aria-hidden="true">→</span></LocalizedLink>
-            <LocalizedLink className="terrace-visit" to="/products?cat=lounge&browse=collections">{pt ? "Ver coleções" : "View collections"}</LocalizedLink>
+            <LocalizedLink className="terrace-visit" to={visitPath()}>{pt ? "Visitar um showroom" : "Visit a showroom"}</LocalizedLink>
           </div>
           <div className="home-hero-gallery" data-playing={playing} role="group" aria-label={pt ? "Controlos da galeria" : "Slideshow controls"}>
-            {heroSlide > 0 && <LocalizedLink className="scene-title" data-no-translate to={heroImages[heroSlide].to}>{heroImages[heroSlide].label} <span aria-hidden="true">→</span></LocalizedLink>}
+            {heroImages[heroSlide].pieces.map(([name, address]) => <LocalizedLink key={address} className="scene-title" data-no-translate to={address}>{name} <span aria-hidden="true">→</span></LocalizedLink>)}
             <span className="scene-count" aria-hidden="true">0{heroSlide + 1}</span>
             <button type="button" className="home-hero-play" onClick={() => setPlaying(!playing)} aria-label={playing ? (pt ? "Pausar apresentação" : "Pause slideshow") : (pt ? "Retomar apresentação" : "Resume slideshow")}>
               <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -151,7 +155,7 @@ export default function Homepage() {
           <div className="home-category-grid">
             {categories.map((category) => (
               <LocalizedLink key={category.key} className="home-category" to={`/products?cat=${category.key}`}>
-                <span className="home-category-image"><img src={category.image} srcSet={category.photo?.srcSet || productSrcSet(category.image)} sizes="(max-width: 700px) 100vw, 56vw" alt="" loading="lazy" decoding="async" /></span>
+                <span className="home-category-image"><img src={category.image} srcSet={category.photo?.srcSet || productSrcSet(category.image)} sizes="(max-width: 700px) 100vw, 56vw" style={category.position && { objectPosition: category.position }} alt="" loading="lazy" decoding="async" /></span>
                 <span className="home-category-name">{category.title}<span aria-hidden="true">→</span></span>
               </LocalizedLink>
             ))}
@@ -172,6 +176,7 @@ export default function Homepage() {
             <h2 id="visit-title" className="ff">Showrooms</h2>
             <LocalizedLink className="home-text-link fs" to="/about">{pt ? "Moradas e horários" : "Locations and hours"} <span aria-hidden="true">→</span></LocalizedLink>
           </div>
+          <p className="home-since fs" data-no-translate>{pt ? "No Algarve desde 2013, com dois showrooms." : "In the Algarve since 2013, with two showrooms."}</p>
           <div className="home-category-grid">
             {SHOWROOMS.map(room => {
               const quinta = room.key === "quinta-do-lago";

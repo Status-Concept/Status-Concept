@@ -184,6 +184,12 @@
 .statvs-content .rd-product-panel .colour-studio-note { border-top: 0; padding-top: 0; margin-top: 8px; line-height: 1.55; }
 .statvs-product-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 20px 0 24px; }
 .statvs-product-actions .cb { animation: none; }
+.phone-bar-icon { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border: 1px solid var(--mid-grey); background: none; color: var(--ink); cursor: pointer; }
+.phone-bar-icon[aria-pressed="true"] { color: var(--accent); }
+.page-tool { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 14px; }
+.page-tool input { width: 220px; max-width: 100%; padding: 8px; border: 1px solid var(--mid-grey); font: inherit; }
+.only-on-paper { display: none; }
+.glatz-sizes { list-style: none; margin: 0 0 14px; padding: 0; font-size: 13px; line-height: 1.6; color: var(--text-body); font-variant-numeric: tabular-nums; }
 .statvs-product-actions .cb:first-child { flex-basis: 100%; justify-content: center; }
 .statvs-product-actions .cb:not(:first-child) { display: inline-block; border-color: transparent; padding-inline: 0; letter-spacing: .04em; text-decoration: underline; text-underline-offset: 4px; }
 .statvs-content .rd-detail-layout + .rd-section.alt { background: var(--off-white); }
@@ -203,6 +209,22 @@
 .statvs-showroom-grid address { color: var(--text-body); font-style: normal; margin: 0 20px 4px; }
 .statvs-showroom-grid a { color: inherit; display: inline-flex; align-items: center; min-height: 44px; margin-left: 20px; text-underline-offset: 4px; }
 .statvs-showroom-hours { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; border-bottom: 1px solid var(--mid-grey); padding: 16px 0; color: var(--text-body); }
+.statvs-showroom-since { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 4vw, 64px); align-items: center; padding-bottom: clamp(30px, 5vw, 74px); }
+.statvs-showroom-since img { display: block; width: 100%; height: auto; }
+.statvs-content :is(.statvs-showroom-since, .showroom-facts) h2 { font: 400 clamp(26px, 3.2vw, 44px)/1.12 var(--display); letter-spacing: -.03em; }
+.statvs-showroom-since :is(p, li) { max-width: 60ch; margin-top: 14px; color: var(--text-body); line-height: 1.6; }
+.statvs-showroom-since ul, .showroom-facts ul { list-style: none; padding: 0; }
+.statvs-showroom-since li a { display: flex; align-items: center; gap: 6px; width: fit-content; min-height: 44px; }
+@media (max-width: 760px) { .statvs-showroom-since { grid-template-columns: 1fr; } }
+/* These wait for the showroom (src/data/showroomFacts.js). */
+.showroom-facts { padding-block: clamp(24px, 4vw, 56px); }
+.showroom-facts :is(li, p) { max-width: 65ch; margin-top: 12px; color: var(--text-body); line-height: 1.6; }
+.material-advice > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px 32px; margin-top: 20px; }
+.material-advice h3 { font-size: 20px; font-weight: 500; }
+.showroom-inside { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; padding: 12px 20px 0; }
+.statvs-showroom-grid .showroom-inside img { aspect-ratio: 4 / 3; }
+.showroom-set-up { margin: 10px 20px 0; color: var(--text-body); line-height: 1.55; }
+
 .statvs-showroom-story { background: var(--off-white); }
 .statvs-showroom-story summary { padding-block: 18px; cursor: pointer; font-size: 16px; }
 .statvs-showroom-story summary:focus-visible { outline: 2px solid var(--accent-hover); outline-offset: 3px; }
@@ -236,7 +258,8 @@
 
 /* The bar with the proposal button stays at the bottom of a product on phones and tablets: nothing may end under it. */
 @media (max-width: 1100px) and (min-height: 481px) {
-  .rd-mobile-cta { display: block; }
+  .rd-mobile-cta { display: flex; align-items: center; gap: 12px; }
+  .rd-mobile-cta .cb { flex: 1; min-width: 0; min-height: 48px; justify-content: center; padding: 0 6px; font-size: 14px; letter-spacing: 0; white-space: nowrap; }
   .statvs-content .statvs-product-actions .cb:first-child { display: none; }
   :root:has(.rd-mobile-cta) { --bottom-bar: calc(70px + max(12px, env(safe-area-inset-bottom))); }
   body:has(.rd-mobile-cta) .statvs-footer { padding-bottom: calc(28px + var(--bottom-bar)); }
@@ -250,6 +273,8 @@ body:has([aria-modal="true"]) .cookie-banner { display: none; }
   .site-nav { position: static !important; height: auto !important; background: none !important; border: 0 !important; }
   .header-actions, .nav-desktop, .skip-link, .site-history-back-wrap, .cookie-banner, .rd-mobile-cta, .catalogue-controls, .rd-search-scopes,
   .rd-results-search, .terrace-categories, .film-toggle, .open-photo-mark, .rd-detail-back, .rd-back-to-cats, .statvs-product-actions, .site-search-layer,
+  .page-tool, .page-print, .terrace-save, .bespoke-entry, .dimension-request, .rd-tabs, .rd-thumbs, .finish-compare, .rd-hero-arrow, .terrace-tools button, .terrace-heart,
+  .my-terrace .terrace-layout aside :is(.cb, .terrace-copy), .terrace-guide > img, .terrace-guide .cb, .kitchen-banner a, .statvs-text-link,
   .rd-section[aria-labelledby="related-products-heading"], .statvs-footer-grid > div:not(:last-child) { display: none !important; }
   .statvs-footer { padding-block: 24px 0 !important; background: none !important; border-top: 1px solid #999; }
   footer.statvs-footer :is(*, a) { color: #000 !important; }
@@ -257,4 +282,16 @@ body:has([aria-modal="true"]) .cookie-banner { display: none; }
   * { animation: none !important; transition: none !important; }
   :is(article, figure, img, h1, h2, h3, li, tr) { break-inside: avoid; }
   :is(h1, h2, h3) { break-after: avoid; }
+  .rd-tab-panel[hidden] { display: block !important; }
+  .rd-tab-panel { padding: 8px 0 !important; break-inside: avoid; }
+  .only-on-screen, .finish-action, .quick-look, .terrace-tools a, .my-terrace aside a:not([href^="mailto:"], [href^="tel:"]) { display: none !important; }
+  .only-on-paper { display: block; margin: 0 0 6px; font-weight: 600; }
+  span.only-on-paper { display: inline; margin: 0; font-weight: inherit; }
+  /* The sizes are a list there, not a choice. */
+  [data-size] { border: 0 !important; background: none !important; padding: 2px 0 !important; }
+  .terrace-note:has(input:placeholder-shown) { display: none; }
+  .terrace-note input { border: 0; padding: 0; }
+  :is(.terrace-layout, .terrace-guide) { display: block !important; }
+  .terrace-checklist input { appearance: none; width: 14px; height: 14px; border: 1px solid #000; }
+  .terrace-checklist li { padding-block: 10px; border-bottom: 1px solid #bbb; }
 }

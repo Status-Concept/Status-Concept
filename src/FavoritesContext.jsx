@@ -213,6 +213,14 @@ export function FavoritesProvider({ children }) {
     if (supabase) await supabase.from("favorites").update({ quantity }).eq("user_id", user.id).eq("product_id", id);
   };
 
+  // The note stays in this browser and goes in the message: an account has no place for it.
+  const setNote = (id, text) => {
+    const note = text.slice(0, 200);
+    const update = item => ({ ...item, note: note.trim() ? note : undefined });
+    setFavorites(prev => latest(STORAGE_KEY, prev).map(item => favoriteId(item) === id ? update(item) : item));
+    setFavoriteDetails(prev => { const details = latest(DETAILS_KEY, prev); return { ...details, [id]: update(details[id]) } });
+  };
+
   const clearFavorites = async () => {
     setFavorites([]);
     if (!user) return;
@@ -223,7 +231,7 @@ export function FavoritesProvider({ children }) {
   };
 
   return (
-    <FavoritesContext.Provider value={{ favorites: favorites.filter(item => !isWithdrawnSet(item)), setQuantity, isFavorite, toggleFavorite, removeFavorite, clearFavorites, loading, refreshFavorites: loadSupabaseFavorites }}>
+    <FavoritesContext.Provider value={{ favorites: favorites.filter(item => !isWithdrawnSet(item)), setQuantity, setNote, isFavorite, toggleFavorite, removeFavorite, clearFavorites, loading, refreshFavorites: loadSupabaseFavorites }}>
       {children}
     </FavoritesContext.Provider>
   );

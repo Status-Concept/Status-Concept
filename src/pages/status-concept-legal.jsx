@@ -51,7 +51,7 @@ const CONTENT = {
     en: {
       kicker: "Legal",
       title: "Privacy policy",
-      updated: "Last updated: 23 December 2026",
+      updated: "Last updated: 24 December 2026",
       intro: "This policy explains what personal data we receive when you use this website or contact us, why we use it and what you can ask us to do with it.",
       sections: [
         ["Who we are", [
@@ -59,10 +59,10 @@ const CONTENT = {
           <>For any question about your data, email {mail} or call <a href={CONTACT.phoneHref}>{CONTACT.phone}</a>.</>,
         ]],
         ["What we receive", [
-          `When you contact us: your name, email, phone number if you give it, what you are interested in and your message. ${form.en}`,
+          `When you contact us: your name, email, phone number if you give it, what you are interested in and your message. If you fill them in, also whether you are a homeowner, a designer or a business, the showroom and the day you prefer, and where your terrace is. ${form.en}`,
           "You choose what to tell us. We need your name and a way to reply; without them we cannot answer your request.",
           "When you open a page: the companies that deliver this website receive the technical data of each visit, such as your IP address and browser.",
-          <>The products you save and your material choices stay in your own browser. They reach us only if you include them in an enquiry. See the <LocalizedLink to="/cookies">Cookie policy</LocalizedLink>.</>,
+          <>The products you save, the notes you write on them and your material choices stay in your own browser. They reach us only if you include them in an enquiry. See the <LocalizedLink to="/cookies">Cookie policy</LocalizedLink>.</>,
           "We do not take payments or collect payment details on this website.",
         ]],
         ...(SITE_FEATURES.accounts ? [["If you create an account", [
@@ -90,7 +90,7 @@ const CONTENT = {
           "The same applies to other messages, including WhatsApp conversations.",
           "If you buy from us, we keep invoices and their supporting documents for the 10 years required by Portuguese tax law. We keep the messages about your order for as long as we need them for delivery, guarantees and our legal obligations.",
           "GitHub and Cloudflare keep the technical details of each visit for the periods in their own policies. We do not keep a copy.",
-          "Saved products and material choices stay in your browser until you delete them.",
+          "Saved products, your notes and material choices stay in your browser until you delete them.",
         ]],
         ["Your rights", [
           "You can ask us for access to your data, a copy of it, its correction or its erasure. You can also ask us to restrict its use, to pass it to another company where the law provides for it, or object to our using it on the basis of legitimate interest.",
@@ -103,7 +103,7 @@ const CONTENT = {
     pt: {
       kicker: "Legal",
       title: "Política de privacidade",
-      updated: "Última atualização: 23 de dezembro de 2026",
+      updated: "Última atualização: 24 de dezembro de 2026",
       intro: "Esta política explica que dados pessoais recebemos quando usa este site ou nos contacta, porque os usamos e o que nos pode pedir em relação a eles.",
       sections: [
         ["Quem somos", [
@@ -111,10 +111,10 @@ const CONTENT = {
           <>Para qualquer questão sobre os seus dados, escreva para {mail} ou ligue para <a href={CONTACT.phoneHref}>{CONTACT.phone}</a>.</>,
         ]],
         ["O que recebemos", [
-          `Quando nos contacta: o seu nome, o email, o telefone se o indicar, a área de interesse e a mensagem. ${form.pt}`,
+          `Quando nos contacta: o seu nome, o email, o telefone se o indicar, a área de interesse e a mensagem. Se os preencher, também se é particular, arquiteto, decorador ou empresa, o showroom e o dia que prefere, e o local do terraço. ${form.pt}`,
           "É livre de escolher o que nos diz. Precisamos do seu nome e de uma forma de responder; sem eles não conseguimos dar resposta ao seu pedido.",
           "Quando abre uma página: as empresas que disponibilizam este site recebem os dados técnicos de cada visita, como o endereço IP e o navegador.",
-          <>Os produtos que guarda e as suas escolhas de materiais ficam no seu navegador. Só nos chegam se os incluir num pedido. Consulte a <LocalizedLink to="/cookies">Política de cookies</LocalizedLink>.</>,
+          <>Os produtos que guarda, as notas que lhes junta e as suas escolhas de materiais ficam no seu navegador. Só nos chegam se os incluir num pedido. Consulte a <LocalizedLink to="/cookies">Política de cookies</LocalizedLink>.</>,
           "Não recebemos pagamentos nem recolhemos dados de pagamento neste site.",
         ]],
         ...(SITE_FEATURES.accounts ? [["Se criar uma conta", [
@@ -142,7 +142,7 @@ const CONTENT = {
           "O mesmo se aplica às outras mensagens, incluindo as conversas por WhatsApp.",
           "Se nos comprar algo, guardamos as faturas e os documentos de suporte durante os 10 anos exigidos pela lei fiscal portuguesa. Guardamos as mensagens sobre a sua encomenda durante o tempo necessário para a entrega, as garantias e as nossas obrigações legais.",
           "A GitHub e a Cloudflare guardam os dados técnicos de cada visita durante os prazos das suas próprias políticas. Nós não guardamos uma cópia.",
-          "Os produtos guardados e as escolhas de materiais ficam no seu navegador até os apagar.",
+          "Os produtos guardados, as suas notas e as escolhas de materiais ficam no seu navegador até os apagar.",
         ]],
         ["Os seus direitos", [
           "Pode pedir-nos o acesso aos seus dados, uma cópia, a retificação ou o apagamento. Pode também pedir a limitação do seu uso, a transmissão a outra empresa nos casos previstos na lei, ou opor-se a que os usemos com base no interesse legítimo.",

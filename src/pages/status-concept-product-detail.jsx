@@ -13,6 +13,7 @@ import ProductFinishes from '../components/product/ProductFinishes'
 import ProductPhotos from '../components/product/ProductPhotos'
 import ProductSizes from '../components/product/ProductSizes'
 import ProductTabs, { dimensionColumns } from '../components/product/ProductTabs'
+import PhoneBar from '../components/product/PhoneBar'
 import RelatedProducts from '../components/product/RelatedProducts'
 import TableFinishes from '../components/TableFinishes'
 import { diningPieces, photosOfPiece } from '../data/diningPieces'
@@ -34,10 +35,13 @@ import { getLangFromPath, withLang } from '../utils/language'
 import { withQuery } from '../utils/withQuery'
 import { getProductFacets } from '../data/productTaxonomy'
 import { productAddress, productIdFromSlug } from '../utils/productSlugs'
+import { CATEGORY_SLUGS } from '../utils/categoryPaths'
 import { chosenFinishes, productGallery } from '../utils/productGallery'
 import { productCollectionLabel } from '../utils/productLabels'
 import { matchesFeature, relatedFeatures, relatedProducts } from '../utils/relatedProducts'
 import { earlierSavedId, fabricCode, fabricFor, selectionLine, terraceItem } from '../utils/terrace'
+import { siteAddress } from '../utils/siteAddress'
+import { whatsappUrl } from '../utils/whatsapp'
 import NotFound from './NotFound'
 
 const ProductColourPicker = lazy(() => import('../colour-preview/ProductColourPicker'))
@@ -146,7 +150,7 @@ function ProductPage({ id, baseProduct }) {
     if (search === latestSearch.current) return
     latestSearch.current = search
     setOwnAddress(addressOf(query))
-    navigate({ search, hash: location.hash }, { replace: true, state: location.state })
+    navigate({ search, hash: location.hash }, { replace: true, state: { ...location.state, keepPlace: true } })
   }
   // The size changes neither the photograph nor the open tab.
   const chooseSize = sku => {
@@ -243,7 +247,9 @@ function ProductPage({ id, baseProduct }) {
   const page = productAddress(selection.route)
   const isFurniture = ['lounge', 'sunlounger', 'tables', 'dining'].includes(product.category)
   const samples = isFurniture && !withdrawn ? samplesPath({ piece: id, part: selectedPart, fabric: selection.fabric, base: selection.frame, finish: finish?.key }) : ''
-  const proposalPath = enquiryPath({ name: names, category: product.category, page })
+  const asked = { name: names, category: product.category, page }
+  const proposalPath = enquiryPath(asked)
+  const whatsapp = whatsappUrl((pt ? 'Olá STATVS, gostaria de receber uma proposta para: ' : 'Hello STATVS, please send me a proposal for: ') + enquiryName + '\n' + siteAddress(page, pt))
 
   const isKitchen = product.category === 'kitchen'
   const kitchenRange = product.collectionSlug || location.state?.product?.collection
@@ -339,7 +345,7 @@ function ProductPage({ id, baseProduct }) {
             && <LocalizedLink data-no-translate className="bespoke-entry" to={bespokePath(id, { product, selection, table, finish, part: selectedPart })}>
               {pt ? 'Explorar acabamentos por medida' : 'Explore bespoke finishes'} <span aria-hidden="true">→</span>
             </LocalizedLink>}
-          <ProductActions withdrawn={withdrawn} saved={isFavorite(entry.id)} onSave={() => toggleFavorite(entry)} proposalPath={proposalPath} enquiryName={enquiryName} page={page} pt={pt} />
+          <ProductActions withdrawn={withdrawn} saved={isFavorite(entry.id)} onSave={() => toggleFavorite(entry)} proposalPath={proposalPath} piece={asked} enquiryName={enquiryName} page={page} whatsapp={whatsapp} pt={pt} />
           {!withdrawn && !dimensionColumns(product).length && !product.sizeOptions?.length && <LocalizedLink data-no-translate className="dimension-request" to={proposalPath + '&dimensions=1'}>{pt ? 'Pedir medidas' : 'Ask for dimensions'} <span aria-hidden="true">→</span></LocalizedLink>}
           <ProductTabs product={product} displayName={displayName} pt={pt} active={activeTab} onChange={setActiveTab} />
         </aside>
@@ -355,16 +361,15 @@ function ProductPage({ id, baseProduct }) {
       )}
       {kitchenPhoto && <KitchenBanner photo={kitchenPhoto} name={product.collection} range={kitchenRange} pt={pt} />}
       <RelatedProducts title={isKitchen || product.id === 'sicily-modular-set' ? 'Pieces that work together' : 'You may also like'} items={related}
-        features={relatedFeatures(product, allRelated, pt)} feature={relatedFeature} pt={pt} onFeature={setRelatedFeature} allPath={'/products?cat=' + getProductFacets(product).category} />
+        features={relatedFeatures(product, allRelated, pt)} feature={relatedFeature} pt={pt} onFeature={setRelatedFeature} allPath={CATEGORY_SLUGS[getProductFacets(product).category] ? '/products?cat=' + getProductFacets(product).category : '/products'} />
       </main>
 
-      {!withdrawn && <div className="rd-mobile-cta">
+      {!withdrawn && <PhoneBar saved={isFavorite(entry.id)} onSave={() => toggleFavorite(entry)} proposalPath={proposalPath} whatsapp={whatsapp} pt={pt}>
         {showsChoice &&
           <button type="button" className="finish-preview" aria-label={pt ? 'Ampliar pré-visualização' : 'Enlarge preview'} onClick={() => setLightboxOpen(true)}>
             <FabricImage view={views[active]} src={images[active]} srcSet={productSrcSet(images[active])} sizes="78px" alt="" />
           </button>}
-        <LocalizedLink className="cb cg" style={{ width: '100%', justifyContent: 'center' }} to={proposalPath}>Request a proposal</LocalizedLink>
-      </div>}
+      </PhoneBar>}
 
       {lightboxOpen && (
         <PhotoViewer pt={pt} label={displayName} count={images.length} index={active}

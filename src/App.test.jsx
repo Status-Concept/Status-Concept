@@ -36,7 +36,7 @@ describe('routing', () => {
 
   it('shows the selected settings on Inspiration and keeps the unfinished archive off', async () => {
     renderAt('/en/images')
-    expect(within(await screen.findByRole('region', { name: 'Selected settings' })).getByRole('link', { name: 'Berlin Modular Sofa' }).getAttribute('href')).toBe('/en/product/berlin-modular-sofa/')
+    expect(within(await screen.findByRole('region', { name: 'Selected settings' })).getByRole('link', { name: 'Tahiti Corner Sofa' }).getAttribute('href')).toBe('/en/product/tahiti-corner-sofa/')
     expect(screen.queryByRole('button', { name: /archive/i })).toBeNull()
   })
 

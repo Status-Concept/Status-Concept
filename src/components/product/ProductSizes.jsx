@@ -9,7 +9,7 @@ const highlight = (element, on) => {
 
 export default function ProductSizes({ options, selected, pt, onChange }) {
   return <div data-no-translate role="group" aria-labelledby="size-choice" style={{ marginBottom: 28 }}>
-    <span id="size-choice" className="fs" style={{ display: 'block', fontSize: 12, letterSpacing: 2, textTransform: 'uppercase', color: 'var(--sand-d)', marginBottom: 14 }}>{pt ? 'Escolher medida' : 'Select size'}</span>
+    <span id="size-choice" className="fs" style={{ display: 'block', fontSize: 12, letterSpacing: 2, textTransform: 'uppercase', color: 'var(--sand-d)', marginBottom: 14 }}><span className="only-on-screen">{pt ? 'Escolher medida' : 'Select size'}</span><span className="only-on-paper">{pt ? 'Medidas' : 'Sizes'}</span></span>
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       {options.map(option => {
         const chosen = selected?.sku === option.sku

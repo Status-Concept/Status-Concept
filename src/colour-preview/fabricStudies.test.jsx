@@ -164,11 +164,11 @@ it('swaps only the studied photograph and carries the fabric into the enquiry', 
   expect(original).toContain('S01')
   fireEvent.click(sooty)
   expect(mainImage().getAttribute('src')).toContain('study-athens-sooty')
-  expect(decodeURIComponent(screen.getByRole('link', { name: /^WhatsApp us/ }).getAttribute('href'))).toContain('Fabric Sooty 3758')
+  expect(decodeURIComponent(screen.getAllByRole('link', { name: /^WhatsApp us/ })[0].getAttribute('href'))).toContain('Fabric Sooty 3758')
   expect(screen.getByText('Colours are approximate.')).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Original', exact: true }))
   expect(mainImage().getAttribute('src')).toBe(original)
-  expect(decodeURIComponent(screen.getByRole('link', { name: /^WhatsApp us/ }).getAttribute('href'))).not.toContain('Sooty')
+  expect(decodeURIComponent(screen.getAllByRole('link', { name: /^WhatsApp us/ })[0].getAttribute('href'))).not.toContain('Sooty')
 })
 
 it('opens a shared fabric link on the studied photograph, also for lounge sets', async () => {

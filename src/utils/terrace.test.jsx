@@ -22,7 +22,7 @@ it('restores guest variants and existing favourites before requesting a quotatio
   localStorage.setItem('status_concept_favorites', JSON.stringify([{ id: 'old', name: 'Saved piece' }]))
   const renderAt = path => render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
   renderAt('/en/product/berlin-modular-sofa?fabric=3758')
-  const save = () => fireEvent.click(screen.getByRole('button', { name: /^Save to My Terrace/ }))
+  const save = () => fireEvent.click(screen.getAllByRole('button', { name: /^Save to My Terrace/ })[0])
   expect(await screen.findByText(/Colours are approximate/, {}, { timeout: 10000 })).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'White' }))
   save()

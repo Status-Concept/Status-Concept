@@ -101,3 +101,10 @@
   .colour-comparison[open] .colour-samples img {height:clamp(84px,14dvh,144px)}
   .colour-comparison[open] .colour-samples button:only-child img {height:36dvh}
 }
+/* The smallest phones: the four parts of the bar share 320px. */
+@media (max-width:389px) {
+  .rd-mobile-cta:has(.phone-bar-icon) {gap:8px;padding-inline:10px}
+  .rd-mobile-cta .finish-preview {width:58px;height:46px}
+  .phone-bar-icon {width:44px;height:44px}
+  .rd-mobile-cta .cb {padding:0 2px}
+}

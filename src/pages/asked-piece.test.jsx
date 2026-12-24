@@ -13,7 +13,12 @@ const slow = { timeout: 10000 }
 const open = address => render(<MemoryRouter initialEntries={[address]}><App /></MemoryRouter>)
 const query = (link, name) => new URL(link.href).searchParams.get(name)
 const asked = (link, lang) => (lang === 'pt' && query(link, 'product_pt')) || query(link, 'product')
-const whatsapp = () => query(screen.getByRole('link', { name: /WhatsApp/ }), 'text')
+// The link of the page and the icon of the phone bar say the same.
+const whatsapp = () => {
+  const texts = screen.getAllByRole('link', { name: /WhatsApp/ }).map(link => query(link, 'text'))
+  expect(new Set(texts).size).toBe(1)
+  return texts[0]
+}
 const stored = () => JSON.parse(localStorage.getItem(FAVOURITES) || '[]')
 const save = list => localStorage.setItem(FAVOURITES, JSON.stringify(list))
 
@@ -44,7 +49,7 @@ it.each(modules)('asks for the module of the page whichever photograph is open (
   // The photograph changes nothing of the request, and saving it twice keeps one piece.
   expect(requests.size).toBe(1)
   fireEvent.click(photos[0])
-  fireEvent.click(screen.getByRole('button', { name: lang === 'pt' ? /Guardar no meu terraço/ : /Save to My Terrace/ }))
+  fireEvent.click(document.querySelector('.terrace-save button'))
   fireEvent.click(photos[2])
   expect(screen.getByRole('button', { name: lang === 'pt' ? /Retirar do meu terraço/ : /Remove from My Terrace/ })).toBeTruthy()
   expect(stored()).toHaveLength(1)

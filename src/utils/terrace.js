@@ -123,15 +123,16 @@ function saidByName(name, text) {
 }
 
 /** What was chosen of a piece, without its name. */
-export function selectionDetails(item, pt) {
+// The codes of the supplier are for the showroom: the message has them, and the page does not (`codes`).
+export function selectionDetails(item, pt, codes = true) {
   const fabric = item.fabric?.replace('Lead Chine','Lead Chiné')
   const code = fabricCode(item.fabric)
   const configuration = item.configuration?.[pt ? 1 : 0]
   return [
     item.reference, configuration && !saidByName(item.name || '', configuration) && configuration, sizeText(item.size, pt),
-    item.sku && !isInternalCode(item.sku) && (pt ? 'Ref. ' : 'SKU ') + item.sku,
+    codes && item.sku && !isInternalCode(item.sku) && (pt ? 'Ref. ' : 'SKU ') + item.sku,
     fabric && [pt ? 'Tecido' : 'Fabric', fabric, !fabric.endsWith(code) && code].filter(Boolean).join(' '),
-    item.frame && (pt ? 'Estrutura a confirmar · ' : 'Frame to confirm · ') + finishName(item.frame, pt)
+    item.frame && (pt ? 'Estrutura a confirmar: ' : 'Frame to confirm: ') + finishName(item.frame, pt)
   ].filter(Boolean).join(' · ')
 }
 
@@ -147,7 +148,8 @@ const savedPage = item => {
 }
 
 /** The request for a proposal. It leaves out what the showroom no longer offers. */
-export function terraceMessage(items, pt) {
-  return [pt ? 'Olá STATVS, gostaria de receber uma proposta para o meu terraço.' : 'Hello STATVS, please send me a proposal for my terrace.',
-    ...items.filter(item => savedState(item) === 'offered').map(item => selectionLine(inLanguage(item, pt), pt) + '\n' + siteAddress(savedPage(item), pt))].join('\n')
+export function terraceMessage(items, pt, opening = pt ? 'Olá STATVS, gostaria de receber uma proposta para o meu terraço.' : 'Hello STATVS, please send me a proposal for my terrace.') {
+  return [opening,
+    ...items.filter(item => savedState(item) === 'offered').map(item => selectionLine(inLanguage(item, pt), pt)
+      + (item.note ? (pt ? '\nNota: ' : '\nNote: ') + item.note : '') + '\n' + siteAddress(savedPage(item), pt))].join('\n')
 }

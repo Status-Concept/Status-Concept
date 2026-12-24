@@ -1,14 +1,29 @@
 import { interestOf } from './enquiryText'
 
+const pieceParams = ({ name: [name, ptName = name], category, page }) => ({
+  product: name, ...(ptName !== name && { product_pt: ptName }), interest: interestOf(category), ...(page && { page }),
+})
+
 /**
  * The address of the form with something to ask about. The form writes the message in the language it is open in,
  * so the name goes in both: [English, Portuguese]. `page` is the page of the piece, without the language.
  */
-export function enquiryPath({ name: [name, ptName = name], category, page }) {
-  return '/contact?' + new URLSearchParams({
-    enquiry: '1', product: name, ...(ptName !== name && { product_pt: ptName }), interest: interestOf(category), ...(page && { page }),
-  })
+export const enquiryPath = piece => '/contact?' + new URLSearchParams({ enquiry: '1', ...pieceParams(piece) })
+
+/** The form for visiting a showroom: with a piece, with the saved list (`terrace`), or with nothing chosen yet. */
+export const visitPath = ({ showroom, terrace, piece } = {}) => '/contact?' + new URLSearchParams({
+  visit: '1', ...(showroom && { showroom }), ...(terrace && { terrace: '1' }), ...(piece && pieceParams(piece)),
+})
+
+/** The first line of a request to visit. `showroom` is one of SHOWROOMS, or nothing while none is chosen. */
+export function visitLine({ showroom, name, list }, pt) {
+  const place = pt ? (showroom ? 'o showroom ' + showroom.ofPt : 'um showroom') : (showroom ? `the ${showroom.name} showroom` : 'a showroom')
+  const what = list ? (pt ? ' para ver estas peças:' : ' to see these pieces:') : name ? (pt ? ' para ver: ' : ' to see: ') + name + '.' : '.'
+  return (pt ? 'Gostaria de visitar ' : 'I would like to visit ') + place + what
 }
+
+/** The form for a project of an architect or decorator, or of a hotel or restaurant. */
+export const projectPath = visitor => '/contact?' + new URLSearchParams({ visitor })
 
 /** What an address of the form asks about, in the language of the page. */
 export function askedProduct(params, pt) {

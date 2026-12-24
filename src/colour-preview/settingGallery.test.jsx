@@ -59,7 +59,7 @@ it.each(Object.keys(localColourPages))('keeps the %s setting separate from all s
     expect(photo().style.filter).toBe('')
     expect(src(photo())).toContain('/product-images/studio/')
     expect(src(mobile.children[0].querySelector('img'))).toBe(colour.image)
-    expect(decodeURIComponent(screen.getByRole('link', { name: /^WhatsApp us/ }).href)).toContain(colour.name.replace('Lead Chine','Lead Chiné'))
+    expect(decodeURIComponent(screen.getAllByRole('link', { name: /^WhatsApp us/ })[0].href)).toContain(colour.name.replace('Lead Chine','Lead Chiné'))
     pressPhoto(source)
     await waitFor(() => expect(src(photo())).toBe(source))
     expect(screen.getByText(/setting shows the original/)).toBeTruthy()
@@ -96,7 +96,7 @@ it('preserves the selected fabric and frame if the setting fails in Portuguese',
   expect(frame.getAttribute('aria-pressed')).toBe('true')
   expect(screen.getAllByText(/fotografia de ambiente está indisponível/).length).toBeGreaterThan(0)
   expect(screen.queryByRole('button', { name: button('Ver fotografia 2') })).toBeNull()
-  expect(new URL(document.querySelector('.statvs-product-actions a').href).searchParams.get('product_pt')).toContain('Tecido Sooty 3758 · Estrutura a confirmar · Branco')
+  expect(new URL(document.querySelector('.statvs-product-actions a').href).searchParams.get('product_pt')).toContain('Tecido Sooty 3758 · Estrutura a confirmar: Branco')
 })
 
 it('ignores a failed hidden variant and keeps the selected module in the lightbox', async () => {

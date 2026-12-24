@@ -16,6 +16,7 @@ import { routableProducts } from "../data/productCatalog";
 import { catalogueName } from "../utils/catalogueName";
 import { enquiryPath } from "../utils/enquiryPath";
 import { productSrcSet } from "../utils/imageVariants";
+import { sizeText } from "../utils/sizeText";
 
 const heroImg = "/product-images/glatz/vita-sfera/02.webp";
 const byId = Object.fromEntries(shadeModels.map((p) => [p.id, p]));
@@ -56,6 +57,16 @@ const FABRICS = [
   { cls: "Class 4", mat: "100% polyester staple fibre · 250 g/m²", light: "at least 350 sunny days", note: "" },
   { cls: "Class 2", mat: "100% polyester · 220 g/m²", light: "80–160 sunny days", note: "" },
 ];
+
+const SHAPES = [["round", "Round", "Redondo"], ["square", "Square", "Quadrado"], ["rectangular", "Rectangular", "Retangular"]];
+
+// The shapes a model comes in and the largest canopy of each.
+const CanopySizes = ({ largest, pt }) => {
+  const shapes = SHAPES.filter(([shape]) => largest[shape]);
+  return shapes.length > 0 && <ul className="glatz-sizes fs" data-no-translate>
+    {shapes.map(([shape, en, portuguese]) => <li key={shape}>{pt ? `${portuguese} até` : `${en} up to`} {sizeText(largest[shape], pt)}</li>)}
+  </ul>;
+};
 
 const STATUS_CONCEPT_GLATZ = () => {
   const pt = getLangFromPath(useLocation().pathname) === "pt";
@@ -133,6 +144,7 @@ const STATUS_CONCEPT_GLATZ = () => {
                       ? <LocalizedLink className="rd-card-link" data-no-translate to={`/product/${id}`}>{name}</LocalizedLink>
                       : <span data-no-translate>{name}</span>}</h3>
                     <p className="fs" style={{ fontSize: 12.5, color: "var(--sand-d)", lineHeight: 1.6, fontWeight: 300, marginBottom: 12 }}>{p.desc}</p>
+                    <CanopySizes largest={p.largest} pt={pt} />
                     <span className="fs" style={{ fontSize: 12, letterSpacing: 2.5, textTransform: "uppercase", color: "var(--gold)", display: "inline-flex", alignItems: "center", gap: 8 }}>
                       {publishedIds.has(id) ? "Discover" : (
                         <LocalizedLink className="rd-card-link" data-no-translate to={enquiryPath({ name: [name], category: "shade" })}>
@@ -194,7 +206,7 @@ const STATUS_CONCEPT_GLATZ = () => {
           We work with Glatz and help you choose, deliver and install your parasol.
         </p>
         <p className="fs" style={{ fontSize: 14, margin: "-18px auto 36px" }}>
-          <LocalizedLink to="/after-care" className="statvs-text-link">See our care advice</LocalizedLink>
+          <LocalizedLink to="/after-care" className="statvs-text-link">Ask about care</LocalizedLink>
         </p>
         <div style={{ display: "flex", gap: 16, justifyContent: "center", flexWrap: "wrap" }}>
           <LocalizedLink className="cb cg" to="/contact">Request a proposal</LocalizedLink>

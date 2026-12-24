@@ -27,7 +27,7 @@ function Dimensions({ product, displayName, pt }) {
       <tbody data-no-translate>
         {rows.map(row => (
           <tr key={row.piece}>
-            <th scope="row">{pt && row.piece === product.name ? displayName : dimensionText(row.piece, pt)}</th>
+            <th scope="row">{pt && row.piece === product.name ? displayName : (pt && row.ptPiece) || dimensionText(row.piece, pt)}</th>
             {columns.map(([side]) => <td key={side}>{dimensionText(row[side], pt)}</td>)}
           </tr>
         ))}
@@ -37,37 +37,42 @@ function Dimensions({ product, displayName, pt }) {
   </>
 }
 
-/** Specifications, measurements and materials, each behind its own button. */
+const Specs = ({ product, pt }) => <div className="rd-spec-list fs">
+  {product.seats > 0 && <div data-no-translate><span>{pt ? 'Lugares' : 'Seats'}</span><strong>{product.seats}</strong></div>}
+  {(product.specs || []).map(spec => (
+    <div key={spec.label}>
+      <span>{spec.label}</span>
+      <strong data-no-translate>{pt ? ptSpecValue(spec.value) : specText(spec.value)}</strong>
+    </div>
+  ))}
+</div>
+
+const Materials = ({ product, pt }) => <div className="rd-spec-list fs">
+  {product.materials.map(material => <div key={material}><span data-no-translate>{pt ? ptSpecValue(material) : specText(material)}</span></div>)}
+</div>
+
+/** Specifications, measurements and materials, each behind its own button. On paper all of them are open. */
 export default function ProductTabs({ product, displayName, pt, active, onChange }) {
   const tabs = [
-    { key: 'specs', label: 'Specs', available: (product.specs || []).length > 0 },
-    { key: 'dimensions', label: 'Dimensions', available: dimensionColumns(product).length > 0 },
-    { key: 'materials', label: 'Materials', available: (product.materials || []).length > 0 },
+    { key: 'specs', label: 'Specs', Panel: Specs, available: (product.specs || []).length > 0 || product.seats > 0 },
+    { key: 'dimensions', label: 'Dimensions', Panel: Dimensions, available: dimensionColumns(product).length > 0 },
+    { key: 'materials', label: 'Materials', Panel: Materials, available: (product.materials || []).length > 0 },
   ].filter(tab => tab.available)
   if (!tabs.length) return null
   const open = tabs.some(tab => tab.key === active) ? active : tabs[0].key
   return <>
     <div className="rd-tabs" role="group" aria-label={pt ? 'Detalhes do produto' : 'Product details'}>
       {tabs.map(tab => (
-        <button key={tab.key} type="button" className={`rd-tab-btn ${open === tab.key ? 'active' : ''}`} aria-pressed={open === tab.key} aria-controls="product-details" onClick={() => onChange(tab.key)}>
+        <button key={tab.key} type="button" className={`rd-tab-btn ${open === tab.key ? 'active' : ''}`} aria-pressed={open === tab.key} aria-controls={`product-${tab.key}`} onClick={() => onChange(tab.key)}>
           {tab.label}
         </button>
       ))}
     </div>
-    <div id="product-details" className="rd-tab-panel">
-      {open === 'dimensions' ? <Dimensions product={product} displayName={displayName} pt={pt} />
-        : <div className="rd-spec-list fs">
-          {open === 'materials' ? product.materials.map(material => (
-            <div key={material}>
-              <span data-no-translate>{pt ? ptSpecValue(material) : specText(material)}</span>
-            </div>
-          )) : product.specs.map(spec => (
-            <div key={spec.label}>
-              <span>{spec.label}</span>
-              <strong data-no-translate>{pt ? ptSpecValue(spec.value) : specText(spec.value)}</strong>
-            </div>
-          ))}
-        </div>}
-    </div>
+    {tabs.map(({ key, label, Panel }) => (
+      <div key={key} id={`product-${key}`} className="rd-tab-panel" hidden={open !== key}>
+        <p className="only-on-paper fs">{label}</p>
+        <Panel product={product} displayName={displayName} pt={pt} />
+      </div>
+    ))}
   </>
 }

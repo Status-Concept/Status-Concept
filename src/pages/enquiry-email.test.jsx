@@ -52,6 +52,7 @@ it('sends the enquiry and says that it is on its way', async () => {
   expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({
     name: 'Test Visitor', email: 'visitor@example.com', phone: '', interest: 'Outdoor Furniture',
     message: 'A sofa for my terrace', product: 'Berlin Sofa', lang: 'en', leave_empty: '',
+    visitor: '', showroom: '', day: '', place: '',
   })
 })
 

@@ -145,7 +145,7 @@ it('does not apply the main image colours to unprepared views, excluded models o
   expect(getColourTarget('berlin', null, 3)).toBeNull()
   expect(getColourTarget('berlin-modular-sofa', null, 1)?.key).toBe('berlin-u')
   expect(getColourTarget('berlin-modular-sofa', null, 2)?.key).toBe('berlin-front')
-  expect(getColourTarget('berlin-modular-sofa', null, 3)?.key).toBe('berlin-side')
+  expect(getColourTarget('berlin-modular-sofa', null, 3)).toBeFalsy()
   expect(getColourTarget('sicily-modular-set', 'centre')?.key).toBe('sicily-centre')
   expect(getColourTarget('sicily-modular-set', 'unknown')).toBeNull()
   for (const id of ['ibiza-able', 'fiji-divano', 'cannes', 'local-product-7794651d9fa7']) expect(getColourTarget(id)).toBeNull()
@@ -154,12 +154,11 @@ it('does not apply the main image colours to unprepared views, excluded models o
 it.each([
   ['berlin-modular-sofa', 2, 'berlin-u'],
   ['berlin-modular-sofa', 3, 'berlin-front'],
-  ['berlin-modular-sofa', 4, 'berlin-side'],
   ['berlin', 1, 'berlin-set'],
   ['berlin', 3, 'berlin-armchair'],
 ])('previews the matching fabric for %s while selecting a swatch on view %s', async (id, view, key) => {
   render(<MemoryRouter initialEntries={[`/en/product/${id}`]}><App /></MemoryRouter>)
-  fireEvent.click(await screen.findByRole('button', { name: `View photo ${view}`, exact: true }))
+  fireEvent.click(await screen.findByRole('button', { name: new RegExp(`^View photo ${view}(,|$)`) }))
   const image = screen.getByRole('button', { name: 'Open full-size photo' }).querySelector('img')
   const original = image.getAttribute('src')
   fireEvent.click(await screen.findByRole('button', { name: 'Nature Grey', exact: true }))

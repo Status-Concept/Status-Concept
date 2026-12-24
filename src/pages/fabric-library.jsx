@@ -10,6 +10,8 @@ import { useLocation, useSearchParams } from 'react-router-dom'
 import Layout from '../components/Layout'
 import LocalizedLink from '../components/LocalizedLink'
 import ImageDialog from '../components/ImageDialog'
+import { MaterialAdvice } from '../components/ShowroomFacts'
+import { SHOWROOM_FACTS } from '../data/showroomFacts'
 import { getLangFromPath } from '../utils/language'
 import { fabricOptionsByModel, finishLibrary, finishValue } from '../data/fabrics'
 import { publicSearchProducts } from '../data/productCatalog'
@@ -264,6 +266,7 @@ export default function FabricLibrary() {
             </div>
           </aside>
         </div>
+        <MaterialAdvice care={SHOWROOM_FACTS.care} pt={pt} />
       </main>
       {comparing && <CompareFabrics current={choices.fabric} pt={pt} onClose={() => setComparing(false)}
         onChoose={fabric => { change({...choices, fabric}); setComparing(false) }} />}

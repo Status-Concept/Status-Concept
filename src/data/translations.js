@@ -107,11 +107,10 @@ export const translations = {
   // Homepage intro (rewritten)
   'View all products': 'Ver todos os produtos',
   // Why STATVS (rewritten)
-  'Our story': 'A nossa história',
   'Plan your terrace': 'Planear o terraço',
   'Furniture care': 'Cuidados com o mobiliário',
   'We work with Glatz and help you choose, deliver and install your parasol.': 'Trabalhamos com a Glatz: ajudamos a escolher, entregamos e instalamos o seu chapéu de sol.',
-  'See our care advice': 'Ver os nossos conselhos de cuidado',
+  'Ask about care': 'Pedir aconselhamento',
   'Advice on care': 'Conselhos de cuidado',
   'We begin to advise customers on caring for furniture near the sea.': 'Começamos a aconselhar os clientes sobre como cuidar do mobiliário perto do mar.',
   'Our team advises you on cleaning, maintenance and winter storage for each material.': 'A nossa equipa aconselha sobre a limpeza, a manutenção e a arrumação de inverno de cada material.',

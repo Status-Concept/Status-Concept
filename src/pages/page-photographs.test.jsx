@@ -20,7 +20,7 @@ it.each(['/en/after-care', '/pt/after-care'])('shows a piece that is on sale on 
 
 it('tells the story with a photograph of the showroom', async () => {
   await open('/en/about')
-  expect(document.querySelector('.rd-story-grid img').getAttribute('src')).toBe('/photography/showroom-quinta-2-1440.webp')
+  expect(document.querySelector('.statvs-showroom-since img').getAttribute('src')).toBe('/photography/showroom-quinta-2-1440.webp')
 })
 
 it.each(['/en/after-care', '/en/projects'])('asks for a photograph as wide as it is drawn on %s', async path => {

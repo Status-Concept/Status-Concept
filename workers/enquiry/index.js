@@ -1,7 +1,7 @@
 // Emails the enquiry form of statusconcept.site to the showroom. It runs on Cloudflare,
 // apart from the site itself: see README.md for setting it up and deploying it.
-import { CONTACT } from '../../src/data/showrooms.js'
-import { enquiryText, INTERESTS, isEmail } from '../../src/utils/enquiryText.js'
+import { CONTACT, SHOWROOMS } from '../../src/data/showrooms.js'
+import { enquiryText, INTERESTS, isEmail, VISITORS } from '../../src/utils/enquiryText.js'
 
 const SITE = 'https://statusconcept.site'
 // Its own subdomain: Cloudflare's mail records then leave other @statusconcept.site mail alone.
@@ -57,6 +57,10 @@ export default {
       phone: line(form.phone, 40),
       interest: Object.hasOwn(INTERESTS, form.interest) ? form.interest : '',
       product: line(form.product, 300),
+      visitor: Object.hasOwn(VISITORS, form.visitor) ? form.visitor : '',
+      showroom: SHOWROOMS.some(({ key }) => key === form.showroom) ? form.showroom : '',
+      day: line(form.day, 10),
+      place: line(form.place, 200),
       message: paragraphs(form.message),
     }
     // Nobody sees the leave_empty field, so only a program fills it in.
