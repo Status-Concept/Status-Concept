@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import LocalizedLink from './LocalizedLink'
 
+// A film weighs about 3 MB, so a phone and a visitor saving data get the picture and start it themselves.
+const startsAlone = () => !navigator.connection?.saveData && !window.matchMedia?.('(max-width: 760px)')?.matches
+
 export function FilmPlayer({ file, label }) {
   const ref = useRef(null)
   const [failed, setFailed] = useState(false)
@@ -14,7 +17,7 @@ export function FilmPlayer({ file, label }) {
     const pause = () => { if (!player.paused) player.pause() }
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) pause()
-      else if (entry.intersectionRatio >= 0.55 && !started && !motion?.matches && !navigator.connection?.saveData) {
+      else if (entry.intersectionRatio >= 0.55 && !started && !motion?.matches && startsAlone()) {
         started = true
         player.play().catch(() => {}) // Browser policy may require a tap.
       }
@@ -33,9 +36,6 @@ export function FilmPlayer({ file, label }) {
     <source src={'/videos/' + file + '.mp4'} type="video/mp4" onError={() => setFailed(true)} />
   </video>
 }
-
-// A film weighs about 5 MB, so a phone and a visitor saving data get the picture and start it themselves.
-const startsAlone = () => !navigator.connection?.saveData && !window.matchMedia?.('(max-width: 760px)')?.matches
 
 // A silent film that repeats behind the collection heading. It never stops by itself, so it has a button.
 export function LoopingFilm({ file, poster, pt }) {
