@@ -158,7 +158,7 @@ export default function FabricLibrary() {
           <img className="materials-terrace" alt="" width="2688" height="1520" fetchPriority="high"
             src="/photography/materials-terrace-1280.webp"
             srcSet="/photography/materials-terrace-480.webp 480w, /photography/materials-terrace-800.webp 800w, /photography/materials-terrace-1280.webp 1280w, /photography/materials-terrace-1920.webp 1920w"
-            sizes="(max-width: 600px) 90vw, (max-width: 1640px) 76vw, 1250px" />
+            sizes="(max-width: 600px) 90vw, (max-width: 1640px) 76vw, 1480px" />
         </header>
         <div className="material-workspace">
           <section aria-label={pt ? 'Amostras' : 'Samples'}>

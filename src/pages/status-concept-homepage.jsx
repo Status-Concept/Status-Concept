@@ -89,6 +89,7 @@ export default function Homepage() {
               <img
                 key={image.src}
                 className={`home-hero-slide${heroSlide === index ? " is-active" : ""}`}
+                style={{ "--portrait-position": image.portraitPosition }}
                 src={image.src}
                 srcSet={image.srcSet}
                 sizes={image.sizes || "100vw"}
@@ -179,7 +180,7 @@ export default function Homepage() {
                   aria-label={(pt ? `Como chegar ${room.toPt} ` : `Directions to ${room.name} `) + newTabNote(pt)}>
                   <span className="home-category-image">
                     <img className={quinta ? undefined : "almancil-front"} src={(quinta ? showroom : almancil).src}
-                      srcSet={(quinta ? showroom : almancil).srcSet} sizes="(max-width: 700px) 100vw, 48vw" alt="" loading="lazy" decoding="async" />
+                      srcSet={(quinta ? showroom : almancil).srcSet} sizes={quinta ? "(max-width: 700px) 100vw, 60vw" : "(max-width: 700px) 190vw, (max-width: 919px) 100vw, 80vw"} alt="" loading="lazy" decoding="async" />
                   </span>
                   <span className="home-category-name">{room.name}<span aria-hidden="true">↗</span></span>
                 </a>

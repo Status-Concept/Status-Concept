@@ -79,6 +79,7 @@ html {scroll-padding:calc(var(--header-h) + 8px) 0 var(--bottom-bar,0px)}
 /* Full-screen cover, photographic index and showroom */
 .terrace-home.home-authentic-photography .home-hero {height:100svh;min-height:32rem;isolation:isolate;color:white;background:#423b2e}
 .terrace-home.home-authentic-photography .home-hero-slide {object-position:center; transition:opacity 1s ease}
+@media (orientation:portrait) {.terrace-home.home-authentic-photography .home-hero-slide {object-position:var(--portrait-position,50%) center}}
 .terrace-home.home-authentic-photography .home-hero-overlay {background:linear-gradient(180deg,#13160fe0 0%,#1d1b1245 18%,transparent 34%,transparent 44%,#17170f8a 85%,#14140ebd),linear-gradient(40deg,#18160d59,transparent 52%)}
 .terrace-home.home-authentic-photography .home-hero-copy {inset:auto var(--page-edge) clamp(108px,15svh,168px); max-width:none; transform:none; text-align:left}
 .terrace-home .home-hero-copy>span {font-size:14px; letter-spacing:.16em; font-weight:500; margin:0 0 16px;text-shadow:0 0 3px #17170fb3,0 1px 14px #17170f}
@@ -201,6 +202,7 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
 }
 .terrace-guide {display:grid;grid-template-columns:1fr 1fr;gap:6vw;align-items:stretch;max-width:1720px;margin:auto;padding:34px var(--terrace-edge) 96px}
 .terrace-guide>img {height:100%;width:100%;object-fit:cover}
+@media (min-width:761px) and (max-width:1100px) {.terrace-guide>img {height:auto;aspect-ratio:4/5;position:sticky;top:96px}}
 .terrace-guide h1 {margin:16px 0 34px;font-size:clamp(42px,5vw,86px)}
 .terrace-guide article {display:flex;gap:28px;padding:24px 0;border-top:1px solid var(--mid-grey)}
 .terrace-guide article span {font-size:13px;font-variant-numeric:tabular-nums;color:var(--text-grey)}

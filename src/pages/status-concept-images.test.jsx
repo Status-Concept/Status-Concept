@@ -21,12 +21,20 @@ it.each(['en', 'pt'])('names the selected pieces as the catalogue does in %s', a
   render(<MemoryRouter initialEntries={[`/${lang}/images`]}><App /></MemoryRouter>)
   const region = await screen.findByRole('region', { name: /Selected settings|Ambientes selecionados/ }, { timeout: 15000 })
   const links = within(region).getAllByRole('link')
-  expect(links).toHaveLength(3)
+  expect(links).toHaveLength(9)
   for (const link of links) {
     const product = publicSearchProducts.find(({ id }) => link.getAttribute('href').endsWith(`/product/${productSlug(id)}/`))
-    expect(link.textContent).toBe((lang === 'pt' && product.ptName) || product.name)
+    expect(within(link).getByRole('heading').textContent).toBe((lang === 'pt' && product.ptName) || product.name)
+    // An illustration says so; the photographs come first.
+    const illustration = link.querySelector('img').getAttribute('src').includes('/terrace/')
+    expect(link.textContent.includes(lang === 'pt' ? 'Ilustração IA' : 'AI illustration')).toBe(illustration)
+    if (illustration) expect(link).toBe(links.at(-1))
     expect(link.querySelector('img').srcset).toMatch(/ (400|480)w/)
   }
+  const photographs = links.map(link => link.querySelector('img').getAttribute('src'))
+  expect(new Set(photographs).size).toBe(links.length)
+  // The Berlin photograph is already the Lounge picture of the home and product pages.
+  expect(photographs.join()).not.toContain('/photography/berlin')
 })
 
 it.each([

@@ -6,8 +6,7 @@ import { useLocation } from "react-router-dom";
 import { SHOWROOMS, HOURS } from "../data/showrooms";
 import { FURNITURE_PIECES } from "../data/catalogueFacts";
 import { getLangFromPath } from "../utils/language";
-import { showroomPhotos } from "../data/showroomPhotos";
-import whyStatusImg from "../assets/images/why-status.jpg";
+import { quintaFromAbove, showroomPhotos } from "../data/showroomPhotos";
 
 const ABOUT_PAGE = () => {
   const pt = getLangFromPath(useLocation().pathname) === "pt";
@@ -48,7 +47,7 @@ const ABOUT_PAGE = () => {
         <div className="statvs-showroom-grid">
           {SHOWROOMS.map((showroom, index) => (
             <article key={showroom.key}>
-              <img {...showroomPhotos[showroom.key]} sizes="(max-width: 760px) 100vw, 48vw" alt={`Showroom ${showroom.name}`} loading={index ? "lazy" : "eager"} decoding="async"
+              <img {...showroomPhotos[showroom.key]} sizes={showroom.key === "almancil" ? "(max-width: 760px) 150vw, 75vw" : "(max-width: 760px) 100vw, 48vw"} alt={`Showroom ${showroom.name}`} loading={index ? "lazy" : "eager"} decoding="async"
                 style={index ? { objectPosition: "82% 50%" } : undefined} />
               <h2>{showroom.name}</h2>
               <address><StreetAddress>{showroom.address}</StreetAddress></address>
@@ -74,7 +73,7 @@ const ABOUT_PAGE = () => {
           <p className="rd-lede fs">
             {pt ? "Na Quinta do Lago e em Almancil, ajudamos a escolher mobiliário, sombra e cozinhas para o exterior. Comece por uma planta ou uma fotografia do espaço." : "In Quinta do Lago and Almancil, we help you choose furniture, shade and kitchens for outdoor spaces. A floor plan or a photograph of your terrace is a good starting point."}
           </p>
-          <img src={whyStatusImg} alt={pt ? "Mobiliário lounge STATVS num terraço do Algarve" : "STATVS outdoor lounge furniture on an Algarve terrace"} style={{ width: "100%", borderRadius: 2 }} />
+          <img {...quintaFromAbove} sizes="(max-width: 760px) 100vw, 48vw" loading="lazy" decoding="async" width="1440" height="808" alt={pt ? "O showroom da Quinta do Lago visto de cima" : "The Quinta do Lago showroom from above"} style={{ width: "100%", borderRadius: 2 }} />
         </div>
       </section>
 

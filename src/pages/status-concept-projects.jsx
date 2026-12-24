@@ -1,4 +1,5 @@
 import TerraceGuide from '../components/TerraceGuide'
+import { photographySrcSet } from '../utils/imageVariants'
 
 const steps = [
   [['Start with a plan', 'Bring a sketch with measurements, doorways and the path to the pool. Leave space to walk behind chairs when they are pulled out.'], ['Comece pela planta', 'Traga um esboço com medidas, portas e acessos à piscina. Reserve espaço para passar atrás das cadeiras afastadas da mesa.'], '/products?cat=dining'],
@@ -7,5 +8,5 @@ const steps = [
 ]
 
 export default function Projects() {
-  return <TerraceGuide titles={['Plan your terrace','Planear o terraço']} image="florida-orlando" steps={steps} />
+  return <TerraceGuide titles={['Plan your terrace','Planear o terraço']} photo={{ src: '/photography/florida-orlando-1440.webp', srcSet: photographySrcSet('florida-orlando') }} steps={steps} />
 }

@@ -6,20 +6,25 @@ import LocalizedLink from '../components/LocalizedLink'
 import PageErrorBoundary from '../components/PageErrorBoundary'
 import { SITE_FEATURES } from '../config/sitePhase'
 import { getLangFromPath } from '../utils/language'
-import { photographySrcSet, productSrcSet } from '../utils/imageVariants'
+import { productSrcSet } from '../utils/imageVariants'
 
 // The build sets this constant (scripts/pages-assets.mjs), so its titles stay out while the archive is off.
 const ImageArchive = import.meta.env.IMAGE_ARCHIVE !== false && lazy(() => import('../components/ImageArchive'))
 
 // The names are written here so this page does not load the whole catalogue.
 // status-concept-images.test.jsx compares them with it.
-const parasol = '/product-images/glatz/sombrano-s-plus/02.webp'
-const sicily = '/product-images/terrace/sicily-modular-set-v3.webp'
+// Photographs first. An illustration comes last and says what it is.
 const featured = [
-  { id: 'sicily-modular-set', name: 'Sicily Modular Set', ptName: 'Conjunto modular Sicily', image: sicily, srcSet: productSrcSet(sicily) },
-  { id: 'berlin-modular-sofa', name: 'Berlin Modular Sofa', ptName: 'Sofá modular Berlin', image: '/photography/berlin-800.webp', srcSet: photographySrcSet('berlin') },
-  { id: 'glatz-sombrano-s-plus', name: 'SOMBRANO® S+', ptName: 'SOMBRANO® S+', image: parasol, srcSet: productSrcSet(parasol) },
-]
+  { id: 'tahiti-2', name: 'Tahiti Corner Sofa', ptName: 'Sofá de canto Tahiti', image: 'catalog/tahiti-2/01' },
+  { id: 'antalya-daybed', name: 'Antalya Daybed', ptName: 'Cama de exterior Antalya', image: 'catalog/antalya-daybed/01' },
+  { id: 'bern', name: 'Bern Dining Set', ptName: 'Conjunto de jantar Bern', image: 'catalog/bern/01' },
+  { id: 'tokyo-lounge', name: 'Tokyo Lounge Set', ptName: 'Conjunto Tokyo', image: 'catalog/tokyo-lounge/03' },
+  { id: 'gibraltar', name: 'Gibraltar Double Sun Lounger', ptName: 'Espreguiçadeira dupla Gibraltar', image: 'catalog/gibraltar/01' },
+  { id: 'luanda-2', name: 'Luanda Lounge with Daybed', ptName: 'Conjunto Luanda com cama de exterior', image: 'catalog/luanda-2/01' },
+  { id: 'lisbon-dining-table-lisbon-armchair', name: 'Lisbon Dining Table & Armchairs', ptName: 'Mesa de jantar e cadeiras com braços Lisbon', image: 'catalog/lisbon-dining-table-lisbon-armchair/01' },
+  { id: 'glatz-sombrano-s-plus', name: 'SOMBRANO® S+', ptName: 'SOMBRANO® S+', image: 'glatz/sombrano-s-plus/02' },
+  { id: 'sicily-modular-set', name: 'Sicily Modular Set', ptName: 'Conjunto modular Sicily', image: 'terrace/sicily-modular-set-v3', illustration: true },
+].map(piece => ({ ...piece, image: `/product-images/${piece.image}.webp` }))
 
 export default function Images() {
   const location = useLocation()
@@ -39,10 +44,11 @@ export default function Images() {
           <CollectionFilm pt={isPortuguese} />
         </section>
         <section className="images-featured" aria-label={isPortuguese ? 'Ambientes selecionados' : 'Selected settings'}>
-          {featured.map(({ id, name, ptName, image, srcSet }, index) => (
+          {featured.map(({ id, name, ptName, image, illustration }, index) => (
             <LocalizedLink className="collection-index-card" key={id} to={`/product/${id}`}>
-              <img src={image} srcSet={srcSet} sizes="(max-width: 760px) 90vw, 30vw" alt="" loading={index ? 'lazy' : 'eager'} decoding="async" />
-              <div className="collection-index-caption"><h2 data-no-translate>{isPortuguese ? ptName : name}</h2></div>
+              <img src={image} srcSet={productSrcSet(image)} sizes="(max-width: 760px) 100vw, (max-width: 1080px) 50vw, 33vw" alt="" loading={index ? 'lazy' : 'eager'} decoding="async" />
+              <div className="collection-index-caption"><h2 data-no-translate>{isPortuguese ? ptName : name}</h2>
+                {illustration && <small data-no-translate>{isPortuguese ? 'Ilustração IA' : 'AI illustration'}</small>}</div>
             </LocalizedLink>
           ))}
         </section>
