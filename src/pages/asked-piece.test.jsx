@@ -108,6 +108,14 @@ it('sends no request when nothing in the list is sold any more', async () => {
   expect(document.querySelectorAll('aside a[href*="wa.me"], aside a[href*="terrace=1"]')).toHaveLength(0)
   fireEvent.click(screen.getByRole('button', { name: /^Remove: / }))
   expect(stored()).toEqual([])
+  cleanup()
+  // An old link to the form does not start a request with nothing in it.
+  save([{ id: withdrawn[0].id, name: withdrawn[0].name }])
+  open('/en/contact?enquiry=1&terrace=1')
+  await screen.findByRole('heading', { level: 1 }, slow)
+  await import('../utils/terrace')
+  await waitFor(() => expect(document.getElementById('enquiry-message')).toBeTruthy(), slow)
+  expect(document.getElementById('enquiry-message').value).toBe('')
 }, 15000)
 
 it('follows a saved piece to the product it joined, once', async () => {

@@ -11,7 +11,8 @@ export function useSelectionDraft(params, favorites, pt) {
     if (!listsPieces && !isBespoke) return undefined
     let current = true
     const load = listsPieces
-      ? import('./terrace').then(({ terraceMessage }) => terraceMessage(favorites, pt))
+      ? import('./terrace').then(({ savedState, terraceMessage }) => (
+        favorites.some(item => savedState(item) === 'offered') ? terraceMessage(favorites, pt) : ''))
       : import('./bespoke').then(({ bespokeMessage }) => bespokeMessage(params, pt))
     // Without the catalogue, the names the pieces were saved with still tell the showroom what they are.
     load.catch(() => (listsPieces ? savedList(favorites) : '')).then(text => { if (current) setDraft(text) })
