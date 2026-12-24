@@ -107,7 +107,7 @@ it('shows the Bella two-seater set with its height-adjustable table only', () =>
 it.each(['table', 'chair'])('shows the Bella %s with the photographed set and no unlabelled previews', part => {
   renderProduct('local-product-951bb7c63b93?part=' + part)
   expect(Array.from(document.querySelectorAll('.rd-mobile-gallery-track img'), i => i.getAttribute('src')))
-    .toEqual(['/photography/dining/bella-' + part + '.webp', '/product-images/catalogue-photos/bella-dining-1.webp',
+    .toEqual(['/photography/dining/bella-' + part + '-v2.webp', '/product-images/catalogue-photos/bella-dining-1.webp',
       '/product-images/terrace/local-product-951bb7c63b93.webp'])
 })
 
@@ -218,7 +218,7 @@ describe('Berlin reference galleries and legacy links', () => {
     renderProduct(product.id)
     const gallery = screen.getByRole('region', { name: 'Product gallery' })
     const thumbnails = within(gallery).getAllByRole('button', { name: /View photo/ })
-    const photos = [approvedWhitePhoto(product.id), ...product.images, approvedExtraPhoto(product.id), terraceScene(product.id)].filter(Boolean)
+    const photos = [approvedWhitePhoto(product.id), ...product.images, approvedExtraPhoto(product.id), product.settingImage, terraceScene(product.id)].filter(Boolean)
     expect(thumbnails).toHaveLength(photos.length)
     for (let index = 0; index < thumbnails.length; index++) {
       fireEvent.click(thumbnails[index])
@@ -310,14 +310,13 @@ it('keeps the Antigua camera view when selecting an unmatched fabric and offers 
   const gallery = screen.getByRole('region', {name:'Product gallery'})
   const selectedPhoto = () => gallery.querySelector('.rd-desktop-main-image img').getAttribute('src')
   const thumbs = () => within(gallery).getAllByRole('button',{name:/View photo/})
-  // Three photographs, then the labelled terrace illustration.
-  expect(thumbs()).toHaveLength(4)
-  fireEvent.click(thumbs()[2])
-  expect(selectedPhoto()).toContain('antigua-sofa-pair-3.webp')
+  // One photograph, then the labelled terrace illustration.
+  expect(thumbs()).toHaveLength(2)
+  expect(selectedPhoto()).toContain('antigua-sofa-pair-1.webp')
   fireEvent.click(screen.getByRole('button',{name:'Nature Grey'}))
   expect(screen.getByRole('button',{name:'Nature Grey'}).getAttribute('aria-pressed')).toBe('true')
-  expect(thumbs()).toHaveLength(4)
-  expect(selectedPhoto()).toContain('antigua-sofa-pair-3.webp')
+  expect(thumbs()).toHaveLength(2)
+  expect(selectedPhoto()).toContain('antigua-sofa-pair-1.webp')
   expect(screen.getByText('This fabric is not photographed from the same angle and with the same layout.')).toBeTruthy()
   expect(new URL(document.querySelector('.statvs-product-actions a').href).searchParams.get('product')).toContain('Nature Grey')
   fireEvent.click(screen.getByRole('button',{name:'View photos of this fabric'}))

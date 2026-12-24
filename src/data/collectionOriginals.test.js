@@ -13,6 +13,7 @@ it('links the supplied studio views to distinct public product pages', () => {
   // Views that repeated the first photograph or showed another chair, set or sofa stay out.
   for (const view of [
     'berlin-coffee-table-3', 'berlin-side-table-3', 'berlin-sun-lounger-3', 'berlin-nature-grey-set-3', 'antigua-two-seater-2',
+    'antigua-sofa-pair-2', 'antigua-sofa-pair-3', 'berlin-three-seater-3', 'berlin-armchair-3',
     'white-brown-taupe-4', 'white-brown-white-3', 'white-grey-white-2', 'white-white-taupe-3', 'white-white-white-3', 'charcoal-white-grey-3',
   ]) expect(views.filter(path => path.endsWith('/' + view + '.webp')), view).toEqual([])
   for (const product of collectionOriginals) {

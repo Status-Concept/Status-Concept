@@ -38,7 +38,7 @@ describe('dining catalogue', () => {
     expect(chair.img).toContain('white-1')
     for (const illustration of [white, woven]) {
       expect(illustration.originalPhotos).toBe(false)
-      expect(illustration.img).toMatch(/-v2\.webp$/)
+      expect(illustration.img).toMatch(/-v[23]\.webp$/)
     }
   })
 

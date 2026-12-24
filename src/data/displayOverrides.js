@@ -48,7 +48,8 @@ const overrides = new Map([
   // Taupe is its fabric, not its family.
   ['local-product-e1b6a6b0bc6b', { collection: 'Bali', collectionName: 'Bali' }],
   // The supplier's file writes the registered sign as (R).
-  ['glatz-castello-pro', { name: 'CASTELLO® Pro' }],
+  // The third photograph has text printed on it.
+  ['glatz-castello-pro', { name: 'CASTELLO® Pro', images: glatz('castello-pro', '01', '02', '04', '05') }],
   ['glatz-palazzo-noblesse', { name: 'PALAZZO® Noblesse', images: glatz('palazzo-noblesse', '02', '01', '03', '04') }],
   ['glatz-sombrano-s-plus', { name: 'SOMBRANO® S+', images: glatz('sombrano-s-plus', '01', '02', '03', '04') }],
   // The supplier's files also hold repeats, other models and scenes with wicker chairs.

@@ -17,7 +17,7 @@ describe('reference-based Berlin collection', () => {
   })
 
   it('keeps configurations in studio galleries and environments only on hover', () => {
-    expect(berlinProducts[0].images).toHaveLength(4)
+    expect(berlinProducts[0].images).toHaveLength(3)
     expect(berlinProducts[1].images).toHaveLength(3)
     for (const p of berlinProducts) {
       expect(p.images.every((image) => image.endsWith('-studio.webp'))).toBe(true)

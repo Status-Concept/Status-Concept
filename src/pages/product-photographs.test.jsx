@@ -1,0 +1,90 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import { afterEach, expect, it } from 'vitest'
+import App from '../App'
+
+// What each photograph of a product page shows, and what the page says about it.
+const slow = { timeout: 10000 }
+const open = async (path, lang = 'en') => {
+  render(<MemoryRouter initialEntries={[`/${lang}/product/${path}`]}><App /></MemoryRouter>)
+  await screen.findByRole('heading', { level: 1 }, slow)
+  return [...document.querySelectorAll('.rd-thumbs button')]
+}
+const shown = () => new URL(document.querySelector('.rd-desktop-main-image img').src).pathname.replace(/-w\d+(?=\.webp$)/, '')
+const files = photos => photos.map(photo => {
+  fireEvent.click(photo)
+  return shown()
+})
+const caption = () => document.querySelector('.configuration-caption')?.textContent
+const text = () => document.querySelector('main').textContent
+
+afterEach(cleanup)
+
+it.each([
+  ['en', ['Corner sofa with two armchairs', 'U-shaped sofa', 'U-shaped sofa', 'Corner sofa with one armchair and two coffee tables']],
+  ['pt', ['Sofá de canto com duas poltronas', 'Sofá em U', 'Sofá em U', 'Sofá de canto com uma poltrona e duas mesas de centro']],
+])('gives each photograph of the modular Berlin its own caption (%s)', async (lang, captions) => {
+  const photos = await open('berlin-modular-sofa', lang)
+  const seen = photos.map(photo => {
+    fireEvent.click(photo)
+    return caption()
+  })
+  // The last one is the illustration made from the first photograph.
+  expect(seen).toEqual([...captions, captions[0]])
+})
+
+it('shows the real photographs before the illustration', async () => {
+  const berlin = files(await open('berlin-modular-sofa'))
+  expect(berlin.slice(-2)).toEqual(['/product-images/catalog/berlin-modular-sofa/01.webp', expect.stringContaining('/terrace/')])
+  cleanup()
+  const bali = files(await open('bali-lounge-2'))
+  expect(bali.slice(-2)).toEqual(['/product-images/catalog/bali-lounge-2/01.webp', expect.stringContaining('/terrace/')])
+})
+
+it('names a setting that is a photograph and one that is an illustration', async () => {
+  const labels = (await open('bali-lounge-2')).map(photo => photo.closest('.rd-thumbs button').textContent.trim())
+  expect(labels).toEqual(['Studio', 'In setting', 'AI illustration'])
+})
+
+it('keeps the fabric chosen for the studio view off the photograph of the setting', async () => {
+  const seen = files(await open('berlin-modular-sofa?fabric=10014'))
+  expect(seen).toContain('/product-images/catalog/berlin-modular-sofa/01.webp')
+})
+
+it.each([
+  ['antigua-sofa-pair', 1], ['berlin-modular-sofa', 3], ['berlin-three-seater', 2], ['berlin-armchair', 2],
+])('shows each angle of %s once', async (id, studio) => {
+  const seen = files(await open(id)).filter(file => !file.includes('/terrace/') && !file.includes('/catalog/'))
+  expect(seen).toHaveLength(studio)
+})
+
+it('keeps the photographs of the Antigua in its other fabric', async () => {
+  const seen = files(await open('antigua-sofa-pair?fabric=10040&fabric-photos=1'))
+  expect(seen).toEqual(['/product-images/collection-originals/antigua-sofa-pair-4.webp', '/product-images/collection-originals/antigua-sofa-pair-5.webp'])
+})
+
+it('opens an old link to a view that is gone on the same piece', async () => {
+  await open('berlin-modular-sofa?view=3')
+  expect(caption()).toBe('U-shaped sofa')
+  cleanup()
+  await open('berlin-armchair?view=2')
+  expect(shown()).toContain('armchair-v2')
+})
+
+it.each([
+  ['zanzibar-dinning', /lounge set/, /conjunto de sofás/],
+  ['zagreb', /white version/, /versão branca/],
+  ['bali-lounge-2', /white frame and light blue fabric/, /estrutura branca e tecido azul-claro/],
+  ['corsica', /several frame and fabric colours/, /várias cores de estrutura e de tecido/],
+  ['armona-lounge', /sun lounger/, /espreguiçadeira/],
+])('says what else the photographs of %s show', async (id, en, pt) => {
+  await open(id)
+  expect(text()).toMatch(en)
+  cleanup()
+  await open(id, 'pt')
+  expect(text()).toMatch(pt)
+})
+
+it('leaves out the picture of another parasol', async () => {
+  expect(files(await open('glatz-castello-pro'))).toEqual(['/product-images/cards-white-v1/glatz-castello-pro.webp', ...['01', '02', '04', '05'].map(photo => `/product-images/glatz/castello-pro/${photo}.webp`), expect.stringContaining('/terrace/')])
+})

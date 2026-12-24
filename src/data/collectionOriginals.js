@@ -30,6 +30,7 @@ const replacedViews = {
 const leftOut = {
   'berlin-coffee-table': [3], 'berlin-side-table': [3], 'berlin-sun-lounger': [3],
   'berlin-nature-grey-set': [3], 'antigua-two-seater': [2],
+  'antigua-sofa-pair': [2, 3], 'berlin-three-seater': [3], 'berlin-armchair': [3],
 }
 
 const studioPieces = records.map(([id, name, ptName, type, fabric, count, en, pt]) => {
@@ -40,7 +41,7 @@ const studioPieces = records.map(([id, name, ptName, type, fabric, count, en, pt
     replacedViews[id]?.[index + 1] || '/product-images/collection-originals/' + id + '-' + (index + 1) + '.webp')
     .filter((_, index) => !leftOut[id]?.includes(index + 1))
   const photosByFabric = id === 'antigua-sofa-pair'
-    ? { 'Lead Chine': images.slice(0, 3), 'Nature Grey': images.slice(3) }
+    ? { 'Lead Chine': images.slice(0, 1), 'Nature Grey': images.slice(1) }
     : undefined
   return {
     id, name, ptName, collection, collectionName, category,

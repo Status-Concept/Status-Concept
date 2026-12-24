@@ -20,7 +20,7 @@ const originals = {
   'round-chair': 'lisbon-old-grey',
   'reno-table': 'reno-bar-table-1',
 }
-const revisedIllustrations = new Set(['oporto-white-table', 'reno-chair', 'round-table', 'laguna-chair'])
+const revisedIllustrations = { 'oporto-white-table': '-v2', 'round-table': '-v2', 'reno-chair': '-v3', 'laguna-chair': '-v3', 'bella-chair': '-v2', 'bella-table': '-v2' }
 
 // Only what the text of the set says of each piece, or the finishes its page offers.
 const materials = {
@@ -44,7 +44,7 @@ export function diningPieces(id) {
     return {
       id: id + '-' + part, parentId: id, part, category: 'dining', productType: [type], name, ptName,
       img: isTable && preview ? preview : photo ? '/product-images/catalogue-photos/' + photo + '.webp'
-        : '/photography/dining/' + asset + (revisedIllustrations.has(asset) ? '-v2' : '') + '.webp',
+        : '/photography/dining/' + asset + (revisedIllustrations[asset] || '') + '.webp',
       curatedImages: true, originalPhotos: Boolean(photo),
       ...(materials[asset] && { materialFamilies: materials[asset] }),
       // The table and the chairs of a set can be of different families.
@@ -70,7 +70,7 @@ export function separateDining(products) {
 }
 
 // Photographs of the set that show nothing of its chair.
-const tableOnly = new Set(['/product-images/catalogue-photos/reno-bar-set-3.webp'])
+const tableOnly = new Set(['/product-images/catalogue-photos/reno-bar-set-3-v2.webp'])
 export const photosOfPiece = (piece, photos) => piece.part === 'chair' ? photos.filter(photo => !tableOnly.has(photo)) : photos
 
 export const isDiningSet = product => sets.has(product.id)

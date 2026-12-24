@@ -8,7 +8,7 @@ import { withQuery } from '../utils/withQuery'
 const angles = {
   'berlin-armchair': { 1: 0, 2: 0 },
   'berlin-three-seater': { 1: 0, 2: 0 },
-  // The front and side photographs show the U-shaped sofa of view 1.
+  // The front photograph shows the U-shaped sofa of view 1, as the side one did (view 3, no longer shown).
   'berlin-modular-sofa': { 2: 1, 3: 1 },
 }
 

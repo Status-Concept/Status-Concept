@@ -10,13 +10,15 @@ const bali = [
   { key: 'right', end: 'Right', images: photos('bali-right'), captions: ['Right end', 'Módulo direito'] },
 ]
 
+// Only the surface: the whole photograph cut the table off at the edge.
+const renoTop = '/product-images/catalogue-photos/reno-bar-set-3-v2.webp'
 const bellaDining = bella('local-product-951bb7c63b93', photos('bella-dining'), 'beige')
 
 const records = [
   ...loungeSets,
-  // The close-up of the same table in the bar set shows the veins of its top.
+  // The close-up of the top of the same table, from the bar set.
   ['local-product-3bc4a92b4f03', 'Reno Bar Table', 'Mesa alta Reno',
-    [photos('reno-bar-table', 2)[0], photos('reno-bar-set', 3)[2]],
+    [photos('reno-bar-table', 2)[0], renoTop],
     'A slim dark top with fine white and copper veins rests on two uprights joined by a flat base.',
     'Duas colunas unidas por uma base plana sustentam um tampo escuro e fino, com veios brancos e acobreados.'],
   ['local-product-951bb7c63b93', 'Bella Dining Table & Armchairs', 'Mesa de jantar e cadeiras com braços Bella', bellaDining.finishes.flatMap(f => f.images),
@@ -32,7 +34,7 @@ const records = [
   ['local-product-2c87b088d9e8', 'Lisbon Dining Table', 'Mesa de jantar Lisbon', photos('lisbon-table'),
     'Choose the aluminium finish and ceramic top for the Lisbon table, in 166, 226 or 284 cm.',
     'Escolha o acabamento do alumínio e o tampo da mesa Lisbon, com 166, 226 ou 284 cm.'],
-  ['local-product-c014dbcbcb5b', 'Reno Bar Table & Chairs', 'Mesa alta e cadeiras Reno', photos('reno-bar-set', 3),
+  ['local-product-c014dbcbcb5b', 'Reno Bar Table & Chairs', 'Mesa alta e cadeiras Reno', [...photos('reno-bar-set', 2), renoTop],
     'Bar table in charcoal with four woven bar chairs. The dark top has fine veins.',
     'Mesa alta em antracite com quatro cadeiras altas entrançadas. O tampo escuro tem veios finos.'],
   ['local-product-26644af809e8', 'Round Dining Table & Lisbon Armchairs', 'Mesa de jantar redonda e cadeiras com braços Lisbon', photos('lisbon-round'),

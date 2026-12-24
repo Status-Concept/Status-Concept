@@ -24,7 +24,7 @@ import { ptTaglines } from '../data/productCopyPt'
 import { SICILY_PARTS, sicilyPartNames } from '../data/sicilyModules'
 import { isWithdrawn, movedProduct, pageProduct } from '../data/productPages'
 import { finishName } from '../data/finishNames'
-import { shortTexts, shownWith } from '../data/productTexts'
+import { photoNotes, shortTexts, shownWith } from '../data/productTexts'
 import { savedAs, savedView } from '../data/savedViews'
 import { tableChoice } from '../data/tableFinishes'
 import { useFavorites } from '../FavoritesContext'
@@ -94,7 +94,8 @@ function ProductPage({ id, baseProduct }) {
   // That photograph has no fabric versions: with a fabric the page opens on the first module.
   const setFirst = id === 'sicily-modular-set' && !selectedPart ? 1 : 0
   // The picture this address opens on: a numbered view, one Sicily module, or the first.
-  const viewIndex = Number(requestedView)
+  // An old link to a view that is no longer shown opens the same piece from another angle.
+  const viewIndex = Number(requestedView) < (productColourViews[id]?.length || 0) ? Number(requestedView) : savedView(id, Number(requestedView))
   const partIndex = id === 'sicily-modular-set' ? Math.max(0, SICILY_PARTS.indexOf(selectedPart)) : 0
   const onModule = id === 'sicily-modular-set' && SICILY_PARTS.includes(selectedPart)
   const opensOnView = requestedView !== null && Number.isInteger(viewIndex) && viewIndex >= 0 && viewIndex < (productColourViews[id]?.length || 0)
@@ -224,6 +225,9 @@ function ProductPage({ id, baseProduct }) {
   const askedPhoto = onModule ? partIndex : inSetting ? 0 : active
   const configuration = table ? ['Ceramic top · ' + table.top.name, 'Tampo cerâmico · ' + table.top.pt]
     : finish?.captions || product.captions?.[studioIndex] || (previewTarget?.label && !onWholeSet && !onModule ? [previewTarget.label, previewTarget.ptLabel] : null)
+  // What is written under the title is about the open photograph. One without a caption has none.
+  const caption = originals[active] === product.settingImage ? product.settingCaption
+    : inSetting || studioPhotos.includes(originals[active]) ? configuration : undefined
   // The showroom and the supplier know the kitchens by their English name.
   const kitchenReference = ptKitchenNames[id] ? product.name : undefined
   const selection = terraceItem({
@@ -293,7 +297,7 @@ function ProductPage({ id, baseProduct }) {
             <LocalizedLink to={'/product/' + id} aria-current={!piece ? 'page' : undefined}>{pt ? 'Conjunto' : 'Full set'}</LocalizedLink>
           </nav>}
           {product.copy && <ProductFinishes product={product} choice={choice} frames={frames} showFabricName={photographedFabric && !previewColour} samplesPath={samples} pt={pt} onChange={switchFinish} />}
-          {product.captions && <p className="configuration-caption" data-no-translate>{configuration[pt ? 1 : 0]}</p>}
+          {product.captions && caption && <p className="configuration-caption" data-no-translate>{caption[pt ? 1 : 0]}</p>}
           {product.tagline && !shortTexts[id] && !withdrawn && !product.copy && !product.captions && (pt && ptTaglines[product.id]
             ? <p className="rd-lede fs" data-no-translate>{ptTaglines[product.id]}</p>
             : <p className="rd-lede fs">{product.tagline}</p>)}
@@ -301,6 +305,7 @@ function ProductPage({ id, baseProduct }) {
           {shownWith[id] && !withdrawn && <p className="rd-lede fs shown-with" data-no-translate>{pt
             ? `Na fotografia há também ${shownWith[id][1]}. Pergunte ao showroom o que está incluído.`
             : `Shown with ${shownWith[id][0]}. Ask the showroom what is included.`}</p>}
+          {photoNotes[id] && !withdrawn && <p className="rd-lede fs shown-with" data-no-translate>{photoNotes[id][pt ? 1 : 0]}</p>}
           {onScene && !withdrawn && <p className="rd-lede fs" data-no-translate>{pt
             ? 'Ilustração IA de ambiente, criada a partir da fotografia do produto. Confirme a peça e os acabamentos no showroom.'
             : 'AI illustration of a setting, made from the product photograph. Check the piece and finishes in the showroom.'}</p>}

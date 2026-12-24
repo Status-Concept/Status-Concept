@@ -22,7 +22,6 @@ const coverCodes = {
   "lisbon-dining-table-lisbon-armchair": "D10-v2",
   "zanzibar-2": "D15-v2",
   "zanzibar-dinning": "D16",
-  "bali-lounge-2": "B01-v2",
   "bora-bora-slim": "B03-v2",
   "seville": "B07-v2",
   "zagreb": "B08",
@@ -37,7 +36,6 @@ const coverCodes = {
   "tahiti": "S08-v2"
 }
 const alternateCodes = {
-  "berlin-modular-sofa": "L08",
   "seville": "seville-lead-chine"
 }
 

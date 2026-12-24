@@ -195,7 +195,7 @@ describe('responsive collection presentation', () => {
   })
 
   it.each([
-    ['bali-lounge-2', 'Bali Lounge Armchair & Footstool', ['/catalogue-white/', '/terrace/']],
+    ['bali-lounge-2', 'Bali Lounge Armchair & Footstool', ['/catalog/bali-lounge-2/', '/terrace/']],
     ['bali', 'Bali Sun Lounger', ['/catalogue-white/', '/terrace/']],
     ['bali-double-sun-lounger', 'Bali Double Sun Lounger', ['/terrace/']],
   ])('opens the curated product page for %s', async (id, name, others) => {
@@ -205,7 +205,7 @@ describe('responsive collection presentation', () => {
     expect(within(gallery).getByRole('button', { name: 'Open full-size photo' })).toBeTruthy()
     expect(within(gallery).getAllByRole('button', { name: /^Open photo / })).toHaveLength(1 + others.length)
     expect(gallery.querySelector('.rd-desktop-main-image img').getAttribute('src')).toContain('/bali-reference-v2/')
-    fireEvent.click(within(gallery).getByRole('button', { name: 'View photo 2', exact: true }))
+    fireEvent.click(within(gallery).getByRole('button', { name: /^View photo 2\b/ }))
     expect(gallery.querySelector('.rd-desktop-main-image img').getAttribute('src')).toContain(others[0])
     expect(gallery.querySelector('img[src$="-minimal.webp"]')).toBeNull()
   })
