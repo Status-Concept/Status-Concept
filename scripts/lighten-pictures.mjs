@@ -29,9 +29,10 @@ export function isLossless(file) {
 }
 
 export async function isHeavy(file) {
-  if (isLossless(file)) return true
-  // Reading the width of every small file would be slow and change nothing.
-  return statSync(file).size > weightLimit(0) && statSync(file).size > weightLimit((await sharp(readFileSync(file)).metadata()).width)
+  const { size } = statSync(file)
+  // Opening the thousands of small files would be slow and change nothing.
+  if (size < 150_000) return false
+  return isLossless(file) || (size > weightLimit(0) && size > weightLimit((await sharp(readFileSync(file)).metadata()).width))
 }
 
 async function lighten(file) {
