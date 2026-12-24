@@ -79,7 +79,7 @@ const STATUS_CONCEPT_GLATZ = () => {
         />
       </section>
       <div className="rd-page-head">
-        <span className="rd-kicker fs">Official Glatz partner · Swiss made since 1895</span>
+        <span className="rd-kicker fs">We work with Glatz · Swiss made since 1895</span>
         <h1 className="rd-title ff">Glatz parasols</h1>
         <LocalizedLink className="statvs-text-link" to="/products?cat=shade">{pt ? 'Todas as soluções de sombra' : 'All shade solutions'} ↗</LocalizedLink>
         <p className="rd-lede fs">{pt ? 'Compare formatos, dimensões e posições do mastro para dar sombra à mesa ou à zona de estar.' : 'Compare canopy sizes, shapes and mast positions for shade over a dining table or seating area.'}</p>
@@ -89,10 +89,10 @@ const STATUS_CONCEPT_GLATZ = () => {
       <section id="glatz-intro" data-animate style={{ padding: "clamp(48px, 5vw, 68px) clamp(20px, 4vw, 48px)", textAlign: "center", ...S("glatz-intro") }}>
         <div className="la" style={{ margin: "0 auto 18px" }} />
         <p className="ff" style={{ fontSize: "clamp(18px, 2vw, 25px)", fontWeight: 300, lineHeight: 1.4, maxWidth: 680, margin: "0 auto", color: "var(--stone-l)" }}>
-          Every Glatz parasol is designed and engineered in Switzerland. Production and assembly under one roof, every detail optimised for ergonomics, every model proven in the wind tunnel.
+          Glatz parasols are designed in Switzerland, with attention to comfortable use and with wind-tunnel tests.
         </p>
         <div style={{ display: "flex", justifyContent: "center", gap: 16, marginTop: 24, flexWrap: "wrap" }}>
-          <span className="mb">SWISSMADE</span><span className="mb">Wind-tunnel tested</span><span className="mb">UV protection SPF 50</span><span className="mb">PFAS-free fabrics</span>
+          <span className="mb">Swiss made</span><span className="mb">Wind-tunnel tested</span><span className="mb">UV protection SPF 50</span><span className="mb">PFAS-free fabrics</span>
         </div>
       </section>
 
@@ -191,7 +191,7 @@ const STATUS_CONCEPT_GLATZ = () => {
         <span className="fs sl">See them in the Algarve sun</span>
         <h2 className="ff" style={{ fontSize: "clamp(28px,3.6vw,44px)", fontWeight: 300, marginTop: 12, marginBottom: 20, letterSpacing: "-0.01em" }}>Configure your Glatz with us</h2>
         <p className="fs" style={{ fontSize: 14, color: "var(--sand-d)", maxWidth: 520, margin: "0 auto 36px", lineHeight: 1.7, fontWeight: 300 }}>
-          As a direct Glatz supplier we help you choose, deliver and install your parasol.
+          We work with Glatz and help you choose, deliver and install your parasol.
         </p>
         <p className="fs" style={{ fontSize: 14, margin: "-18px auto 36px" }}>
           <LocalizedLink to="/after-care" className="statvs-text-link">See our care advice</LocalizedLink>
