@@ -30,7 +30,7 @@ export default class PageErrorBoundary extends Component {
         <h1 className="ff" role="alert">{pt ? 'Não foi possível carregar esta página.' : 'This page could not be loaded.'}</h1>
         <div className="not-found-actions">
           <button type="button" className="cb cg" onClick={() => window.location.reload()}>{pt ? 'Recarregar a página' : 'Reload the page'}</button>
-          <a className="cb co" href={`/${lang}`}>{pt ? 'Ir para a página inicial' : 'Go to the home page'}</a>
+          <a className="cb co" href={`/${lang}/`}>{pt ? 'Ir para a página inicial' : 'Go to the home page'}</a>
         </div>
       </main>
     )

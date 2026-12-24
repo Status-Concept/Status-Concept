@@ -28,7 +28,7 @@ const codes = addresses => Object.fromEntries(addresses.map(address => [address,
 
 for (const lang of ['en', 'pt']) {
   it(`keeps the ${lang} product pages as they are`, () => {
-    expect(codes(publicSearchProducts.map(({ id }) => `/${lang}/product/${id}`).sort())).toMatchSnapshot()
+    expect(codes(publicSearchProducts.map(({ id }) => `/${lang}/product/${id}/`).sort())).toMatchSnapshot()
   }, 120000)
 
   it(`keeps the ${lang} lists as they are`, () => {

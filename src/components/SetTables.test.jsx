@@ -10,5 +10,5 @@ it('links the coffee tables of our sets from the list of coffee tables', async (
   render(<MemoryRouter initialEntries={['/en/products/coffee-side-tables']}><App /></MemoryRouter>)
   const section = await screen.findByRole('region', { name: 'Coffee tables in our sets' }, { timeout: 15000 })
   expect(within(section).getAllByRole('link')).toHaveLength(setsWithTable.size)
-  expect(within(section).getByRole('link', { name: 'Tokyo Lounge Set' }).getAttribute('href')).toBe('/en/product/tokyo-lounge')
+  expect(within(section).getByRole('link', { name: 'Tokyo Lounge Set' }).getAttribute('href')).toBe('/en/product/tokyo-lounge/')
 }, 20000)

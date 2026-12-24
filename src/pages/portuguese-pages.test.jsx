@@ -5,6 +5,7 @@ import App from '../App'
 import { withDisplayOverride } from '../data/displayOverrides'
 import { publicSearchProducts, routableProducts } from '../data/productCatalog'
 import { selectionLine, terraceMessage } from '../utils/terrace'
+import { productSlug } from '../utils/productSlugs'
 
 // The translation layer only reads the page inside #root.
 const open = path => {
@@ -42,7 +43,7 @@ it('shows a sofa page in Portuguese, related pieces included', async () => {
   const cards = Array.from(document.querySelectorAll('.related-link'))
   expect(cards.length).toBeGreaterThan(0)
   for (const card of cards) {
-    const product = routableProducts.find(({ id }) => card.getAttribute('href').split('?')[0].endsWith('/product/' + id))
+    const product = routableProducts.find(({ id }) => card.getAttribute('href').split('?')[0].endsWith(`/product/${productSlug(id)}/`))
     expect(card.querySelector('h3').textContent).toBe(product.ptName || product.name)
   }
 }, 30000)

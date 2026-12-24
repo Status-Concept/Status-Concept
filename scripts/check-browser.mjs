@@ -29,6 +29,9 @@ async function worker() {
       await page.scrollThrough()
       const widest = await page.evaluate('document.documentElement.scrollWidth')
       if (widest > item.width) failures.push(`${label}: the page is ${widest}px wide`)
+      const short = await page.evaluate(`[...document.querySelectorAll('a[href^="/"]')].map(link => link.getAttribute('href'))
+        .filter(href => !/^[^?#]*\\/(?:[?#]|$)/.test(href) && !/\\.\\w+$/.test(href)).slice(0, 3).join(' ')`)
+      if (short) failures.push(`${label}: links without the final slash take one more step: ${short}`)
       await item.check?.(page, { ...item, pt: item.lang === 'pt', expect: (ok, message) => { if (!ok) failures.push(`${label}: ${message}`) } })
       failures.push(...page.problems.map(problem => `${label}: ${problem.slice(0, 300)}`))
     } catch (error) {

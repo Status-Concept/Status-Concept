@@ -25,7 +25,7 @@ it.each([['en', 'See the modular kitchens →', 'Built-in kitchens'], ['pt', 'Ve
   cleanup()
   // An old link still opens it, with its photograph and a way out.
   open(`/${lang}/products?cat=kitchen&mode=built-in`)
-  expect((await screen.findByRole('link', { name: back }, slow)).getAttribute('href')).toBe(`/${lang}/products/outdoor-kitchens`)
+  expect((await screen.findByRole('link', { name: back }, slow)).getAttribute('href')).toBe(`/${lang}/products/outdoor-kitchens/`)
   expect(document.querySelector('.prod-banner img')).toBeTruthy()
   const ask = screen.getByRole('link', { name: /Ask the showroom|Pedir informações/ }).getAttribute('href')
   expect(new URL(ask, 'http://localhost').searchParams.get('product')).toBe(enquiry)

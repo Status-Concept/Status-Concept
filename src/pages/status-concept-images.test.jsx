@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeAll, expect, it } from 'vitest'
 import App from '../App'
 import ImageArchive from '../components/ImageArchive'
 import { publicSearchProducts } from '../data/productCatalog'
+import { productSlug } from '../utils/productSlugs'
 
 // jsdom has no modal dialogs.
 beforeAll(() => {
@@ -22,7 +23,7 @@ it.each(['en', 'pt'])('names the selected pieces as the catalogue does in %s', a
   const links = within(region).getAllByRole('link')
   expect(links).toHaveLength(3)
   for (const link of links) {
-    const product = publicSearchProducts.find(({ id }) => link.getAttribute('href').endsWith('/product/' + id))
+    const product = publicSearchProducts.find(({ id }) => link.getAttribute('href').endsWith(`/product/${productSlug(id)}/`))
     expect(link.textContent).toBe((lang === 'pt' && product.ptName) || product.name)
     expect(link.querySelector('img').srcset).toMatch(/ (400|480)w/)
   }

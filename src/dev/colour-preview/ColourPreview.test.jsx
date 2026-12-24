@@ -46,7 +46,7 @@ it('only exposes the explicit local page list, including for inherited object ke
 it('links the Portuguese studio to its local product page', async () => {
   render(<MemoryRouter initialEntries={['/pt/colour-preview?model=antigua&configuration=antigua-xl']}><App /></MemoryRouter>)
   const link = await screen.findByRole('link', { name: 'Ver página local do produto' })
-  expect(link.getAttribute('href')).toBe('/pt/product/antigua-xl-lounge')
+  expect(link.getAttribute('href')).toBe('/pt/product/antigua-xl-lounge/')
   fireEvent.click(link)
   expect(await screen.findByRole('group', { name: 'Acabamento da estrutura' })).toBeTruthy()
   fireEvent.click(await screen.findByRole('button', { name: 'Lead Chiné', exact: true }))

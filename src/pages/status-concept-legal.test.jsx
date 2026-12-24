@@ -39,7 +39,7 @@ it.each([
   const page = open('privacy', lang)
   for (const fact of facts) expect(page.textContent).toContain(fact)
   expect(page.querySelector('a[href^="https://www.cnpd.pt/"]')).not.toBeNull()
-  expect(page.querySelector(`a[href="/${lang}/cookies"]`)).not.toBeNull()
+  expect(page.querySelector(`a[href="/${lang}/cookies/"]`)).not.toBeNull()
 })
 
 it('shows the company details once they are known, and never a gap before that', () => {

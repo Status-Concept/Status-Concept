@@ -18,13 +18,14 @@ export function stripLangFromPath(pathname) {
   return pathname || '/'
 }
 
+/** The address of a page in a language. It ends in a slash, as the pages are served: without it the server answers with a redirect. */
 export function withLang(path, lang) {
   const safeLang = SUPPORTED_LANGS.includes(lang) ? lang : DEFAULT_LANG
-  const [pathname, query = ''] = path.split('?')
+  const [, address, hash] = path.match(/^([^#]*)(.*)$/s)
+  const [pathname, query = ''] = address.split('?')
   let [cleanPath, search] = categoryAddress(stripLangFromPath(pathname), query)
   cleanPath = productAddress(cleanPath)
   // The privacy policy has a slug in each language (see alternatePaths in siteMetadata).
   if (cleanPath === '/privacy' || cleanPath === '/privacidade') cleanPath = safeLang === 'pt' ? '/privacidade' : '/privacy'
-  const prefixed = cleanPath === '/' ? `/${safeLang}` : `/${safeLang}${cleanPath}`
-  return search ? `${prefixed}?${search}` : prefixed
+  return `/${safeLang}${cleanPath === '/' ? '' : cleanPath}/${search ? '?' + search : ''}${hash}`
 }

@@ -36,7 +36,7 @@ describe('routing', () => {
 
   it('shows the selected settings on Inspiration and keeps the unfinished archive off', async () => {
     renderAt('/en/images')
-    expect(within(await screen.findByRole('region', { name: 'Selected settings' })).getByRole('link', { name: 'Berlin Modular Sofa' }).getAttribute('href')).toBe('/en/product/berlin-modular-sofa')
+    expect(within(await screen.findByRole('region', { name: 'Selected settings' })).getByRole('link', { name: 'Berlin Modular Sofa' }).getAttribute('href')).toBe('/en/product/berlin-modular-sofa/')
     expect(screen.queryByRole('button', { name: /archive/i })).toBeNull()
   })
 
@@ -142,7 +142,7 @@ describe('routing', () => {
     const { container } = renderAt('/en/products')
     expect(await screen.findByRole('heading', { name: 'Products', level: 1 })).toBeTruthy()
     const links = within(within(container).getByRole('navigation', { name: 'Product categories' })).getAllByRole('link')
-    expect(links.map(link => link.getAttribute('href'))).toEqual(['lounge', 'dining', 'coffee-side-tables', 'sun-loungers', 'shade', 'outdoor-kitchens'].map(slug => '/en/products/' + slug))
+    expect(links.map(link => link.getAttribute('href'))).toEqual(['lounge', 'dining', 'coffee-side-tables', 'sun-loungers', 'shade', 'outdoor-kitchens'].map(slug => `/en/products/${slug}/`))
   })
 
   it.each([
@@ -152,7 +152,7 @@ describe('routing', () => {
     renderAt(path)
     expect(await screen.findAllByRole('article', {}, { timeout: 4000 })).toHaveLength(count)
     const all = screen.getAllByRole('link').find(link => link.className === 'kitchen-all')
-    expect(all.getAttribute('href')).toBe('/pt/products/outdoor-kitchens')
+    expect(all.getAttribute('href')).toBe('/pt/products/outdoor-kitchens/')
   })
 
   it('keeps the statues URL available with its own category image', async () => {
