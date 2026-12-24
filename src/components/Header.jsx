@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { getLangFromPath, stripLangFromPath, withLang } from '../utils/language'
+import { getLangFromPath, rememberLanguage, stripLangFromPath, withLang } from '../utils/language'
 import LocalizedLink from './LocalizedLink'
 import { useFavorites } from '../FavoritesContext'
 import { PRODUCT_MENU } from '../data/productMenu'
@@ -82,6 +82,7 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
   }, [langOpen])
 
   const changeLanguage = (lang) => {
+    rememberLanguage(lang)
     // The same page in another language takes the place of this one, so Back goes to the page before.
     navigate(withLang(`${stripLangFromPath(location.pathname)}${location.search}${location.hash}`, lang), { replace: true, state: location.state })
     // The button that was pressed goes away with the menu.

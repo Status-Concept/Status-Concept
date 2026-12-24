@@ -7,13 +7,15 @@ import { useLocation } from "react-router-dom";
 import Layout from "../components/Layout";
 import LocalizedLink from "../components/LocalizedLink";
 import { SITE_FEATURES } from "../config/sitePhase";
+import NewTab from "../components/NewTab";
+import StreetAddress from "../components/StreetAddress";
 import { COMPANY } from "../data/company";
 import { CONTACT, SHOWROOMS } from "../data/showrooms";
 import { getLangFromPath } from "../utils/language";
 
 const mail = <a href={CONTACT.emailHref}>{CONTACT.email}</a>;
-const cnpd = <a href="https://www.cnpd.pt/cidadaos/participacoes/" target="_blank" rel="noopener noreferrer">www.cnpd.pt</a>;
-const showroomAddresses = SHOWROOMS.map(({ address }) => address).join("; ");
+const cnpd = <a href="https://www.cnpd.pt/cidadaos/participacoes/" target="_blank" rel="noopener noreferrer">www.cnpd.pt <NewTab /></a>;
+const showroomAddresses = <StreetAddress>{SHOWROOMS.map(({ address }) => address).join("; ")}</StreetAddress>;
 
 // Only confirmed details are shown, so nothing is made up while one is missing.
 const companyDetails = (company, labels) => [
@@ -157,23 +159,23 @@ const CONTENT = {
     en: {
       kicker: "Legal",
       title: "Cookie policy",
-      updated: "Last updated: 23 December 2026",
+      updated: "Last updated: 24 December 2026",
       intro: "This site keeps in your browser only what it needs to work, described below.",
       sections: [
-        ["Essential storage", "cookie_consent (remembers that you read the notice); status_concept_favorites and status_concept_favorite_details (the products you saved and their details); statvs-material-plan-v1 (your choices on the Materials page). Only while the tab is open: statvs-development-access (the temporary access screen) and statvs-chunk-reload (the time of the last automatic reload after an update of the site)."],
+        ["Essential storage", "cookie_consent (remembers that you read the notice); status_concept_favorites and status_concept_favorite_details (the products you saved and their details); statvs-material-plan-v1 (your choices on the Materials page); statvs-language (the language you chose in the menu). Only while the tab is open: statvs-development-access (the temporary access screen) and statvs-chunk-reload (the time of the last automatic reload after an update of the site)."],
         ["No advertising or analytics cookies", "We do not use advertising or analytics cookies, nor tracking across sites."],
-        ["Deleting this data", "You can delete everything at any time by clearing this site's data in your browser settings. Your saved products and bespoke choices are then lost, and the notice appears again."],
+        ["Deleting this data", "You can delete everything at any time by clearing this site's data in your browser settings. Your saved products, your choices on the Materials page and your language are then lost, and the notice appears again."],
       ],
     },
     pt: {
       kicker: "Legal",
       title: "Política de cookies",
-      updated: "Última atualização: 23 de dezembro de 2026",
+      updated: "Última atualização: 24 de dezembro de 2026",
       intro: "Este site guarda no seu navegador apenas o necessário para funcionar, descrito abaixo.",
       sections: [
-        ["Armazenamento essencial", "cookie_consent (memoriza que leu o aviso); status_concept_favorites e status_concept_favorite_details (os produtos que guardou e os seus detalhes); statvs-material-plan-v1 (as suas escolhas na página Materiais). Só enquanto o separador está aberto: statvs-development-access (o ecrã de acesso temporário) e statvs-chunk-reload (a hora do último recarregamento automático depois de uma atualização do site)."],
+        ["Armazenamento essencial", "cookie_consent (memoriza que leu o aviso); status_concept_favorites e status_concept_favorite_details (os produtos que guardou e os seus detalhes); statvs-material-plan-v1 (as suas escolhas na página Materiais); statvs-language (a língua que escolheu no menu). Só enquanto o separador está aberto: statvs-development-access (o ecrã de acesso temporário) e statvs-chunk-reload (a hora do último recarregamento automático depois de uma atualização do site)."],
         ["Sem cookies de publicidade nem de análise", "Não usamos cookies de publicidade nem de análise, nem rastreamento entre sites."],
-        ["Apagar estes dados", "Pode apagar tudo em qualquer altura, limpando os dados deste site nas definições do navegador. Perde os produtos guardados e as escolhas por medida, e o aviso volta a aparecer."],
+        ["Apagar estes dados", "Pode apagar tudo em qualquer altura, limpando os dados deste site nas definições do navegador. Perde os produtos guardados, as escolhas na página Materiais e a língua escolhida, e o aviso volta a aparecer."],
       ],
     },
   },
@@ -186,7 +188,7 @@ const CONTENT = {
       sections: [
         ["Informational catalogue", "This site presents our product range for reference. Product information, availability and specifications are indicative and non-contractual."],
         ["Enquiries are not orders", "Submitting an enquiry or requesting a proposal does not create a purchase contract. Orders are agreed directly with our team."],
-        ["Complaints", <>You can use the official online <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer">Complaints book</a> (Livro de Reclamações). You can also write to us at {mail}.</>],
+        ["Complaints", <>You can use the official online <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer">Complaints book <NewTab /></a> (Livro de Reclamações). You can also write to us at {mail}.</>],
         ["Governing law", "These terms are governed by Portuguese law."],
       ],
     },
@@ -198,7 +200,7 @@ const CONTENT = {
       sections: [
         ["Catálogo informativo", "Este site apresenta a nossa gama de produtos para referência. As informações, disponibilidade e especificações dos produtos são indicativas e não contratuais."],
         ["Pedidos não são encomendas", "Submeter um pedido ou solicitar uma proposta não cria um contrato de compra. As encomendas são acordadas diretamente com a nossa equipa."],
-        ["Reclamações", <>Pode usar o <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer">Livro de Reclamações</a> eletrónico. Pode também escrever-nos para {mail}.</>],
+        ["Reclamações", <>Pode usar o <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer">Livro de Reclamações <NewTab /></a> eletrónico. Pode também escrever-nos para {mail}.</>],
         ["Lei aplicável", "Estes termos são regidos pela lei portuguesa."],
       ],
     },

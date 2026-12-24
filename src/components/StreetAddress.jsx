@@ -1,5 +1,4 @@
-/** An address in which the postal code stays on one line. */
+/** Addresses in which every postal code stays on one line. */
 export default function StreetAddress({ children }) {
-  const [before, code, after] = children.split(/(\d{4}-\d{3})/)
-  return <>{before}{code && <span style={{ whiteSpace: 'nowrap' }}>{code}</span>}{after}</>
+  return children.split(/(\d{4}-\d{3})/).map((text, index) => (index % 2 ? <span key={index} style={{ whiteSpace: 'nowrap' }}>{text}</span> : text))
 }

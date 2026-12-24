@@ -16,10 +16,13 @@ import DevelopmentGate from './components/DevelopmentGate.jsx'
 import PageErrorBoundary from './components/PageErrorBoundary.jsx'
 import PageLoading from './components/PageLoading.jsx'
 import { legacyUrlTarget } from './utils/legacyUrl.js'
+import { rememberedAddress } from './utils/language.js'
 import { lazyPage } from './utils/lazyPage.js'
 
 const legacyTarget = legacyUrlTarget(window.location.href)
 if (legacyTarget) window.history.replaceState(window.history.state, '', legacyTarget)
+const chosenLanguage = rememberedAddress(window.location)
+if (chosenLanguage) window.history.replaceState(window.history.state, '', chosenLanguage)
 
 const App = lazyPage(() => import('./App.jsx'))
 
