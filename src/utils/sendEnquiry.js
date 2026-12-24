@@ -1,5 +1,5 @@
 // Sends the contact form to workers/enquiry, which emails it to the showroom.
-// It throws unless the Worker says that the email was accepted.
+// It throws unless the Worker says that the email was accepted. The status of a refusal goes with the error.
 export const ENQUIRY_ADDRESS = '/api/enquiry'
 const PATIENCE = 20000
 
@@ -17,7 +17,7 @@ export async function sendEnquiry(enquiry) {
     })
     // Without the Worker the host answers with a page, which is no confirmation.
     const { ok } = await response.json()
-    if (!ok) throw new Error(`The enquiry was not sent (${response.status})`)
+    if (!ok) throw Object.assign(new Error(`The enquiry was not sent (${response.status})`), { status: response.status })
   } finally {
     clearTimeout(timer)
   }

@@ -22,7 +22,8 @@ function loadCheck() {
 
 // Checks that a person fills in the enquiry form. workers/enquiry confirms the answer, which
 // serves for a single enquiry: after each attempt the form mounts this again.
-export default function RobotCheck({ onAnswer }) {
+// `onAnswer` receives the answer, '' while there is none yet, and null when the check cannot be made here.
+export default function RobotCheck({ onAnswer, pt }) {
   const box = useRef(null)
 
   useEffect(() => {
@@ -33,16 +34,17 @@ export default function RobotCheck({ onAnswer }) {
       widget = turnstile.render(box.current, {
         sitekey: ROBOT_CHECK_KEY,
         action: 'enquiry',
+        language: pt ? 'pt' : 'en',
         callback: onAnswer,
         'expired-callback': () => onAnswer(''),
-        'error-callback': () => { onAnswer(''); return true },
+        'error-callback': () => { onAnswer(null); return true },
       })
-    }).catch(() => onAnswer(''))
+    }).catch(() => { if (!gone) onAnswer(null) })
     return () => {
       gone = true
       if (widget) window.turnstile.remove(widget)
     }
-  }, [onAnswer])
+  }, [onAnswer, pt])
 
   return <div ref={box} data-no-translate />
 }

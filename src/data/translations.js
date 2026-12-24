@@ -215,11 +215,10 @@ export const translations = {
   'Send enquiry': 'Enviar pedido',
   'Sending…': 'A enviar…',
   'Your details are only used for this enquiry.': 'Os seus dados são usados apenas para este pedido.',
-  'Thank you — your enquiry is on its way.': 'Obrigado — o seu pedido está a caminho.',
+  'Thank you. Your enquiry has been sent.': 'Obrigado. O seu pedido foi enviado.',
   'The showroom team will be in touch. For anything urgent, call': 'A equipa do showroom entrará em contacto consigo. Para algo urgente, ligue',
   'or message us on': 'ou envie mensagem por',
   'Send another enquiry': 'Enviar outro pedido',
-  "We couldn't send your enquiry just now. Please try again — or reach us directly:": 'Não conseguimos enviar o seu pedido agora. Tente novamente — ou contacte-nos diretamente:',
   General: 'Geral',
   // Favorites page
   // Glatz page

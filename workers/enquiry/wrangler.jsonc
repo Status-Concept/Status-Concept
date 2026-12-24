@@ -8,7 +8,8 @@
   "preview_urls": false,
   // Whatever anyone sends, it can only write to the showroom's own inbox.
   "send_email": [{ "name": "EMAIL", "destination_address": "info@statusconcept.com" }],
-  // Five enquiries a minute from one connection, and twenty a minute from everyone together.
+  // Five enquiries a minute from one connection, and twenty a minute from everyone who reaches the same Cloudflare
+  // location. Each location counts its own, so these are no total: the robot check is what keeps programs out.
   "ratelimits": [
     { "name": "LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } },
     { "name": "TOTAL", "namespace_id": "1002", "simple": { "limit": 20, "period": 60 } }

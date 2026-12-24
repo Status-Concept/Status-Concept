@@ -8,7 +8,7 @@ vi.mock('../lib/supabase', () => ({ isSupabaseConfigured: false, getSupabase: as
 // The site with the enquiry email switched on (workers/enquiry).
 vi.mock('../config/sitePhase', async original => {
   const phase = await original()
-  return { ...phase, SITE_FEATURES: { ...phase.SITE_FEATURES, enquiryEmail: true } }
+  return { ...phase, ROBOT_CHECK_KEY: '', SITE_FEATURES: { ...phase.SITE_FEATURES, enquiryEmail: true } }
 })
 
 const fetch = vi.fn()
@@ -36,7 +36,7 @@ function fill(form, values = {}) {
   }
 }
 
-it('sends the enquiry and says that it is on its way', async () => {
+it('sends the enquiry and says that it was sent', async () => {
   fetch.mockResolvedValue(accepted)
   const form = await openForm('/en/contact?product=Berlin+Sofa&interest=Outdoor+Furniture')
   fill(form)
@@ -44,7 +44,7 @@ it('sends the enquiry and says that it is on its way', async () => {
   fireEvent.click(button)
   expect(button.disabled).toBe(true)
   fireEvent.submit(form)
-  const title = await screen.findByRole('heading', { name: 'Thank you — your enquiry is on its way.' })
+  const title = await screen.findByRole('heading', { name: 'Thank you. Your enquiry has been sent.' })
   // The page moves the focus once the title is there, which can be a moment after it was found.
   await waitFor(() => expect(document.activeElement).toBe(title))
   expect(document.activeElement).toBe(title)
@@ -70,7 +70,7 @@ it('keeps the enquiry and offers other ways when it cannot be sent', async () =>
   for (const link of links.slice(1)) expect(link).toContain('A sofa for my terrace')
   expect(form.elements.message.value).toBe('A sofa for my terrace')
   fireEvent.click(await within(form).findByRole('button', { name: 'Enviar pedido' }))
-  expect(await screen.findByRole('heading', { name: 'Obrigado — o seu pedido está a caminho.' })).toBeTruthy()
+  expect(await screen.findByRole('heading', { name: 'Obrigado. O seu pedido foi enviado.' })).toBeTruthy()
   expect(JSON.parse(fetch.mock.calls[1][1].body).lang).toBe('pt')
 })
 

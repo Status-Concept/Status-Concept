@@ -8,6 +8,9 @@ const SITE = 'https://statusconcept.site'
 const SENDER = { email: 'website@mail.statusconcept.site', name: 'STATVS website' }
 // More than the longest saved list needs. A longer enquiry is refused, never cut short.
 const MAX_LENGTH = 30000
+// The page waits twenty seconds. The check has to give up well before: an email sent after the page said
+// that it failed would arrive twice.
+const CHECK_PATIENCE = 8000
 const ROBOT_CHECK = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
 
 const answer = status => Response.json({ ok: status === 200 }, { status, headers: { 'Cache-Control': 'no-store' } })
@@ -25,6 +28,7 @@ async function byPerson(token, request, env) {
   if (typeof token !== 'string' || !token || token.length > 2048) return false
   const response = await fetch(ROBOT_CHECK, {
     method: 'POST',
+    signal: AbortSignal.timeout(CHECK_PATIENCE),
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       secret: env.ROBOT_CHECK_SECRET, response: token, remoteip: request.headers.get('CF-Connecting-IP') || undefined,
@@ -72,7 +76,8 @@ export default {
       console.error('Robot check not made:', error.message)
       return answer(503)
     }
-    // Whoever passes the check from many connections still cannot fill the inbox.
+    // The check above is what keeps programs out. This only slows down many enquiries that reach the same
+    // Cloudflare location: each location counts its own.
     if (!(await env.TOTAL.limit({ key: 'all' })).success) return answer(429)
 
     const pt = form.lang === 'pt'

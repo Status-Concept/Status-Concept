@@ -155,3 +155,12 @@ it('is deployed for the address that the form uses and can only write to the sho
   expect(config.ratelimits.map(({ name }) => name)).toEqual(['LIMITER', 'TOTAL'])
   expect(config.workers_dev).toBe(false)
 })
+
+it('gives up on a check that hangs, well before the page stops waiting', async () => {
+  const timeout = vi.spyOn(AbortSignal, 'timeout')
+  await post(enquiry)
+  expect(check.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal)
+  const patience = Number(readFileSync('src/utils/sendEnquiry.js', 'utf8').match(/PATIENCE = (\d+)/)[1])
+  expect(timeout.mock.calls[0][0]).toBeLessThanOrEqual(patience / 2)
+  timeout.mockRestore()
+})

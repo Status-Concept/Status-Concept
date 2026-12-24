@@ -5,6 +5,7 @@ import { useLocation, useSearchParams } from "react-router-dom";
 import Layout from "../components/Layout";
 import LocalizedLink from "../components/LocalizedLink";
 import RobotCheck from "../components/RobotCheck";
+import { offersContacts, problemOf, problemText } from "../data/enquiryProblems";
 import { ROBOT_CHECK_KEY, SITE_FEATURES } from "../config/sitePhase";
 import { SHOWROOMS, CONTACT, HOURS, callCost } from "../data/showrooms";
 import { useFavorites } from "../FavoritesContext";
@@ -55,6 +56,7 @@ const CONTACT_PAGE = () => {
   const [status, setStatus] = useState("idle"); // idle | sending | sent | error | prepared
   const [robotAnswer, setRobotAnswer] = useState("");
   const [attempt, setAttempt] = useState(0);
+  const [problem, setProblem] = useState("failed");
   const sentTitle = useRef(null);
   // The form is gone by then: without this the focus falls back to the top of the page.
   useEffect(() => { if (status === "sent") sentTitle.current?.focus(); }, [status]);
@@ -126,6 +128,16 @@ const CONTACT_PAGE = () => {
       window.location.assign(email.href);
       return;
     }
+    if (checksRobots && !robotAnswer) {
+      setProblem(robotAnswer === null ? "blocked" : "waiting");
+      setStatus("error");
+      // One that did not load is asked for again. One still on the page goes on.
+      if (robotAnswer === null) {
+        setRobotAnswer("");
+        setAttempt((count) => count + 1);
+      }
+      return;
+    }
     setStatus("sending");
     const enquiry = { ...formData, product: enquiryProduct, lang: pt ? "pt" : "en", leave_empty: event.currentTarget.elements.leave_empty.value,
       ...(checksRobots && { robot_check: robotAnswer }) };
@@ -133,9 +145,10 @@ const CONTACT_PAGE = () => {
       await sendEnquiry(enquiry);
       setStatus("sent");
       setFormData(EMPTY);
-    } catch {
+    } catch (error) {
       // Do NOT claim success on failure — surface an honest error with direct
       // contact routes, keeping the user's input so they can retry.
+      setProblem(problemOf(error));
       setStatus("error");
     }
     // The answer of the check serves once.
@@ -185,7 +198,7 @@ const CONTACT_PAGE = () => {
           <p className="sr-only" aria-live="polite" data-no-translate>{[status === "prepared" && (pt ? "O pedido está pronto. Veja os passos por baixo do formulário." : "Your enquiry is ready. See the steps below the form."), copyStatus].filter(Boolean).join(" ")}</p>
           {status === "sent" ? (
             <div className="rd-form-success" style={{ padding: "32px 0" }}>
-              <h2 ref={sentTitle} tabIndex={-1} className="ff" style={{ fontSize: 26, fontWeight: 400, lineHeight: 1.25, marginBottom: 12, outline: "none" }}>Thank you — your enquiry is on its way.</h2>
+              <h2 ref={sentTitle} tabIndex={-1} className="ff" style={{ fontSize: 26, fontWeight: 400, lineHeight: 1.25, marginBottom: 12, outline: "none" }}>Thank you. Your enquiry has been sent.</h2>
               <p className="fs rd-lede" style={{ marginBottom: 24 }}>The showroom team will be in touch. For anything urgent, call <a href={CONTACT.phoneHref} data-no-translate style={{ color: "var(--accent)", whiteSpace: "nowrap" }}>{CONTACT.phone}</a> or message us on <a href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener noreferrer" data-no-translate style={{ color: "var(--accent)" }}>WhatsApp <NewTab /></a>.</p>
               {replies.length > 0 && <p className="fs rd-lede" style={{ marginBottom: 24 }} data-no-translate>{replies.join(" ")}</p>}
               <button type="button" className="cb cd" style={{ alignSelf: "start" }} onClick={() => setStatus("idle")}>Send another enquiry</button>
@@ -248,17 +261,18 @@ const CONTACT_PAGE = () => {
               </div>
               {/* Only programs that fill in every field reach this one. */}
               <div className="contact-trap" aria-hidden="true"><input name="leave_empty" tabIndex={-1} autoComplete="off" /></div>
-              {checksRobots && <RobotCheck key={attempt} onAnswer={setRobotAnswer} />}
+              {checksRobots && <RobotCheck key={attempt} onAnswer={setRobotAnswer} pt={pt} />}
               <button type="submit" className="cb cg" style={{ alignSelf: "start", opacity: status === "sending" ? 0.6 : 1 }} disabled={status === "sending"}>
                 {status === "sending" ? "Sending…" : (SITE_FEATURES.enquiryEmail ? "Send enquiry" : "Prepare email enquiry")}
               </button>
               {replies.length > 0 && <p className="field-note fs" data-no-translate>{replies.join(" ")}</p>}
               {status === "error" && (
                 <div className="rd-form-error fs" role="alert" style={{ padding: "14px 16px", border: "1px solid var(--mid-grey)", borderRadius: 2, background: "var(--off-white)", fontSize: 14, lineHeight: 1.6, color: "var(--text-dark)" }}>
-                  We couldn't send your enquiry just now. Please try again — or reach us directly:{" "}
+                  <p data-no-translate>{problemText(problem, pt)}</p>
+                  {offersContacts(problem) && <p data-no-translate>{pt ? "Também pode contactar-nos diretamente:" : "You can also contact us directly:"}{" "}
                   <a href={CONTACT.phoneHref} data-no-translate style={{ color: "var(--accent-hover)" }}>{pt ? "ligue" : "call"}</a>,{" "}
                   <a {...whatsappProps(enquiryBody)} data-no-translate style={{ color: "var(--accent-hover)" }}>WhatsApp</a>{" "}<span data-no-translate>{pt ? "ou" : "or"}</span>{" "}
-                  <a href={email.href} onClick={email.complete ? undefined : () => copyEnquiry()} data-no-translate style={{ color: "var(--accent-hover)" }}>email</a>.
+                  <a href={email.href} onClick={email.complete ? undefined : () => copyEnquiry()} data-no-translate style={{ color: "var(--accent-hover)" }}>email</a>.</p>}
                   {copyStatus && <p data-no-translate style={{ marginTop: 6 }}>{copyStatus}</p>}
                 </div>
               )}
