@@ -6,7 +6,6 @@
 }
 
 html {
-  scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -76,7 +75,6 @@ button {
     animation-duration: .001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: .001ms !important;
-    scroll-behavior: auto !important;
   }
   .rd-kitchen-hero > img { animation: none; transform: none; }
   .rd-kitchen-hero-content > * { animation: none; }

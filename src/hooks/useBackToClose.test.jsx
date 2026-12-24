@@ -1,7 +1,7 @@
 import { StrictMode, useState } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { BrowserRouter, Link, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Link, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import ScrollToTop from '../ScrollToTop'
 import { useBackToClose } from './useBackToClose'
 
@@ -19,8 +19,24 @@ function Menu() {
     ? <><p>Menu</p><button onClick={() => setOpen(false)}>Close</button><Link to="/contact" onClick={() => setOpen(false)}>Contact</Link></>
     : <button onClick={() => setOpen(true)}>Open</button>
 }
+function Fabric() {
+  const [sheet, setSheet] = useState(false)
+  const [photo, setPhoto] = useState(false)
+  const go = useNavigate()
+  const { search } = useLocation()
+  useBackToClose(sheet, () => setSheet(false))
+  useBackToClose(photo, () => setPhoto(false))
+  return <>
+    <p>{'Fabric ' + search}</p>
+    <button onClick={() => setSheet(true)}>Open sheet</button>
+    {sheet && <><p>Sheet</p><button onClick={() => setPhoto(true)}>Enlarge</button>
+      <button onClick={() => { setSheet(false); go('/fabric?colour=grey', { replace: true }) }}>Grey</button></>}
+    {photo && <><p>Photo</p><button onClick={() => setPhoto(false)}>Close photo</button></>}
+  </>
+}
 const page = () => render(<StrictMode><BrowserRouter><ScrollToTop /><Routes>
-  <Route path="/start" element={<Link to="/product">Product</Link>} />
+  <Route path="/start" element={<><Link to="/product">Product</Link><Link to="/fabric">Fabrics</Link></>} />
+  <Route path="/fabric" element={<Fabric />} />
   <Route path="/product" element={<><h1>Piece</h1><Menu /></>} />
   <Route path="/contact" element={<h1>Contact page</h1>} />
 </Routes></BrowserRouter></StrictMode>)
@@ -77,4 +93,52 @@ it('leaves the history of a computer alone', () => {
   const steps = window.history.length
   fireEvent.click(screen.getByText('Open'))
   expect(window.history.length).toBe(steps)
+})
+
+// The step taken away is on its way for a moment.
+const settled = () => act(() => new Promise(resolve => setTimeout(resolve, 60)))
+const forward = () => act(async () => { window.history.forward(); await new Promise(resolve => setTimeout(resolve, 60)) })
+
+it('goes forward again to a page opened in the menu', async () => {
+  touch(true)
+  page()
+  fireEvent.click(screen.getByText('Product'))
+  fireEvent.click(screen.getByText('Open'))
+  fireEvent.click(screen.getByText('Contact'))
+  await back()
+  expect(screen.getByText('Piece')).toBeTruthy()
+  await forward()
+  expect(screen.getByText('Contact page')).toBeTruthy()
+})
+
+it('closes only the photograph when it was opened from another window', async () => {
+  touch(true)
+  page()
+  fireEvent.click(screen.getByText('Fabrics'))
+  for (const close of [() => fireEvent.click(screen.getByText('Close photo')), back]) {
+    if (!screen.queryByText('Sheet')) fireEvent.click(screen.getByText('Open sheet'))
+    fireEvent.click(screen.getByText('Enlarge'))
+    await close()
+    await settled()
+    expect(screen.queryByText('Photo')).toBeNull()
+    expect(screen.getByText('Sheet')).toBeTruthy()
+  }
+  await back()
+  expect(screen.queryByText('Sheet')).toBeNull()
+  expect(screen.getByText('Fabric')).toBeTruthy()
+  await back()
+  expect(screen.queryByText('Fabric')).toBeNull()
+})
+
+it('keeps the fabric chosen in a window, and leaves with one step back', async () => {
+  touch(true)
+  page()
+  fireEvent.click(screen.getByText('Fabrics'))
+  fireEvent.click(screen.getByText('Open sheet'))
+  fireEvent.click(screen.getByText('Grey'))
+  await settled()
+  expect(screen.getByText('Fabric ?colour=grey')).toBeTruthy()
+  expect(window.location.search).toBe('?colour=grey')
+  await back()
+  expect(screen.getByText('Fabrics')).toBeTruthy()
 })

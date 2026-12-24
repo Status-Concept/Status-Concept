@@ -150,7 +150,7 @@ export default function Products() {
 
   const groups = collectionGroups(allProducts, category)
   const editorialCollections = groups.filter(({ key, productId }) => !productId && EDITORIAL_COLLECTION_KEYS.has(key))
-  const goTo = path => navigate(withLang(path, lang))
+  const goTo = (path, state) => navigate(withLang(path, lang), { state })
   const updateQuery = changes => {
     const params = new URLSearchParams(searchParams)
     if (isKitchen && 'subcat' in changes) params.delete('type')
@@ -158,7 +158,8 @@ export default function Products() {
       if (value) params.set(key, value)
       else params.delete(key)
     }
-    goTo(withQuery('/products', params))
+    // A filter keeps the visitor at the same place of the list. Another search starts at the top.
+    goTo(withQuery('/products', params), { keepPlace: !('q' in changes) })
   }
 
   // Old links with ?cat= move to the address of the category.

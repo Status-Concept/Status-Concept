@@ -8,7 +8,7 @@ function RouteControls() {
   const navigate = useNavigate()
   return <>
     <button onClick={() => navigate('/en/products?cat=lounge&collection=sicily')}>Open Sicily</button>
-    <button onClick={() => navigate('/en/products?cat=lounge&type=corner')}>Change filter</button>
+    <button onClick={() => navigate('/en/products?cat=lounge&type=corner', { state: { keepPlace: true } })}>Change filter</button>
     <button onClick={() => navigate('/en/contact')}>Open another page</button>
   </>
 }
@@ -41,6 +41,22 @@ describe('ScrollToTop', () => {
 
     fireEvent.click(getByRole('button', { name: 'Open another page' }))
     expect(scrollTo).toHaveBeenCalledWith(0, 0)
+  })
+  it.each([
+    ['another search', '/en/products?q=sofa', '/en/products?q=chair', {}, true],
+    ['the whole list from a search', '/en/products?q=sofa', '/en/products', {}, true],
+    ['the form without the piece it asked for', '/en/contact?enquiry=1&product=Bali', '/en/contact', {}, true],
+    ['the link of the page on screen', '/en/products/lounge/', '/en/products/lounge/', { replace: true }, true],
+    ['another fabric of the piece', '/en/product/bali', '/en/product/bali?fabric=3756', { replace: true, state: { product: {} } }, false],
+    ['the privacy policy in the other language', '/en/privacy/', '/pt/privacidade/', { replace: true }, false],
+  ])('knows where to open %s', (_, from, to, options, top) => {
+    const scrollTo = vi.fn()
+    vi.stubGlobal('scrollTo', scrollTo)
+    const Go = () => { const go = useNavigate(); return <button onClick={() => go(to, options)}>Go</button> }
+    const { getByRole } = render(<MemoryRouter initialEntries={[from]}><ScrollToTop /><Go /></MemoryRouter>)
+    scrollTo.mockClear()
+    fireEvent.click(getByRole('button', { name: 'Go' }))
+    expect(scrollTo.mock.calls).toEqual(top ? [[0, 0]] : [])
   })
   it('stays at the same place of the page when only the language changes', () => {
     const scrollTo = vi.fn()

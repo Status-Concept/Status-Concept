@@ -30,7 +30,7 @@ const CONTACT_PAGE = () => {
   const showroomKey = searchParams.get("showroom");
   useEffect(() => {
     if (showroomKey) document.getElementById("visit-heading")?.scrollIntoView?.({ block: "start" });
-  }, [showroomKey]);
+  }, [showroomKey, location.key]); // the same link again as well
   const directEnquiry = searchParams.get("enquiry") === "1";
   // A product enquiry can arrive via ?product= or router state (from a product page).
   const enquiryProduct = searchParams.get("product") || location.state?.product || "";

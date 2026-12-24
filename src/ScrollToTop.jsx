@@ -1,13 +1,19 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { useLocation, useNavigationType } from 'react-router-dom'
-import { skipClosedOverlays } from './hooks/useBackToClose'
-import { stripLangFromPath } from './utils/language'
+import { useLocation, useNavigate, useNavigationType } from 'react-router-dom'
+import { followHistory } from './hooks/useBackToClose'
+import { withLang } from './utils/language'
+
+// The same page in either language, at any address it has had.
+const pageOf = pathname => withLang(pathname, 'en')
 
 export default function ScrollToTop() {
   const { pathname, search, key, state } = useLocation()
   const navigationType = useNavigationType()
   const positions = useRef(new Map())
-  useEffect(skipClosedOverlays, [])
+  const navigate = useNavigate()
+  const go = useRef(navigate)
+  useEffect(() => { go.current = navigate })
+  useEffect(() => followHistory((...page) => go.current(...page)), [])
   // Layout effects stop listening before the next page is laid out. A shorter page moves
   // the scroll position, and that event must not replace the place the visitor left.
   useLayoutEffect(() => {
@@ -32,12 +38,6 @@ export default function ScrollToTop() {
 
   useLayoutEffect(() => {
     const previous = previousLocation.current
-    const previousCollection = new URLSearchParams(previous?.search || '').get('collection')
-    const currentCollection = new URLSearchParams(search).get('collection')
-    const openedCollection = pathname === previous?.pathname
-      && currentCollection
-      && currentCollection !== previousCollection
-
     const scrollY = positions.current.get(key)
     if (navigationType === 'POP' && scrollY && /\/products(\/[^/]+)?\/?$/.test(pathname)) {
       // Lazy routes may mount after the location changes.
@@ -51,13 +51,12 @@ export default function ScrollToTop() {
       previousLocation.current = { pathname, search, key }
       return () => { observer.disconnect(); clearTimeout(timeout) }
     }
-    // A module of the same set changes only the query, but opens as a new page.
-    const openedPiece = navigationType !== 'POP' && state?.fromTop && key !== previous?.key
-    const samePage = previous && stripLangFromPath(pathname) === stripLangFromPath(previous.pathname)
-    // Changing the language keeps the visitor at the same place of the page.
-    if (!samePage || openedCollection || openedPiece) {
-      window.scrollTo(0, 0)
-    }
+    // A link or a search opens its page from the top, also when only the query changes or the page is the one
+    // on screen. The language and the colours replace the address, and a filter asks to keep the place.
+    const sameAddress = previous && pathname === previous.pathname && search === previous.search
+    const opened = key !== previous?.key && !state?.keepPlace
+      && (navigationType === 'PUSH' || (navigationType === 'REPLACE' && sameAddress))
+    if (!previous || pageOf(pathname) !== pageOf(previous.pathname) || opened) window.scrollTo(0, 0)
 
     previousLocation.current = { pathname, search, key }
   }, [pathname, search, key, state, navigationType])

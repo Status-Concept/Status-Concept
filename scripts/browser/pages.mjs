@@ -27,7 +27,16 @@ export const pages = [
     },
   },
   { name: 'loungers', path: 'products/sun-loungers/' },
-  { name: 'coffee tables', path: 'products/coffee-side-tables/' },
+  {
+    name: 'coffee tables', path: 'products/coffee-side-tables/',
+    // A product opened from the middle of a list shows its top at once, not after a glide through the page.
+    async check(page, { expect }) {
+      await page.evaluate(`window.scrollTo({ top: 2000, behavior: 'instant' })`)
+      await page.evaluate(`[...document.querySelectorAll('article a[href*="/product/"]')].at(-1).click()`)
+      expect(await page.waitFor(`location.pathname.includes('/product/') && document.querySelector('.rd-product-panel') && 1`), 'the product does not open')
+      expect(await page.evaluate('window.scrollY') === 0, 'the product does not open at its top')
+    },
+  },
   { name: 'shade', path: 'products/shade/' },
   { name: 'all products', path: 'products/' },
   {

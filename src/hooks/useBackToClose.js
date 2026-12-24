@@ -1,39 +1,80 @@
 import { useEffect, useRef } from 'react'
 
-// On a phone, Back closes what is open over the page (menu, search, enlarged photograph)
-// instead of leaving the page. Opening adds one step to the history and closing takes it away.
-let leaving = 0
+// On a phone, Back closes what is open over the page (menu, search, enlarged photograph) instead of
+// leaving the page. Each open window adds one step to the history and closing takes it away.
+const windows = [] // the last one is on top
+let steps = 0 // how many of them have a step
+let site = null // see followHistory
+let returning = false // our own step back is on its way
+let kept = null // the address to put back when it arrives
+
+const addressNow = () => window.location.pathname + window.location.search + window.location.hash
+
+function addSteps() {
+  if (!site || returning) return
+  for (; steps < windows.length; steps += 1) site.push({ ...window.history.state, overlay: true }, '')
+}
+
+// After every window of this moment has closed or opened again.
+function removeSteps() {
+  const extra = steps - windows.length
+  if (extra <= 0 || returning) return
+  steps = windows.length
+  returning = true
+  // A colour or a language chosen in the window belongs to the page under it.
+  kept = { address: addressNow(), state: window.history.state?.usr }
+  window.history.go(-extra)
+}
+
+function onPop() {
+  if (returning) {
+    returning = false
+    if (kept.address !== addressNow()) site.navigate(kept.address, { replace: true, state: kept.state })
+    addSteps()
+    return
+  }
+  if (windows.length) {
+    steps = Math.max(0, steps - 1)
+    windows.pop().close()
+  } else if (window.history.state?.overlay) {
+    // The step of a window that is no longer open shows the same page: go past it.
+    window.history.back()
+  }
+}
 
 export function useBackToClose(open, onClose) {
   const close = useRef(onClose)
   useEffect(() => { close.current = onClose })
   useEffect(() => {
     if (!open || !window.matchMedia?.('(pointer: coarse)').matches) return undefined
-    // Closed and opened again at once: the step is still there.
-    if (leaving) window.clearTimeout(leaving)
-    else window.history.pushState({ ...window.history.state, overlay: true }, '')
-    leaving = 0
-    let wentBack = false
-    const onBack = () => {
-      wentBack = true
-      close.current()
-    }
-    window.addEventListener('popstate', onBack)
+    const entry = { close: () => close.current() }
+    windows.push(entry)
+    addSteps()
     return () => {
-      window.removeEventListener('popstate', onBack)
-      // A link followed from the menu or the search has already added its own step.
-      if (wentBack || !window.history.state?.overlay) return
-      leaving = window.setTimeout(() => {
-        leaving = 0
-        window.history.back()
-      }, 0)
+      const index = windows.indexOf(entry)
+      if (index >= 0) windows.splice(index, 1)
+      window.setTimeout(removeSteps, 0)
     }
   }, [open])
 }
 
-// Coming back from that link lands on the step of the menu, which shows the same page: go past it.
-export function skipClosedOverlays() {
-  const skip = ({ state }) => { if (state?.overlay) window.history.back() }
-  window.addEventListener('popstate', skip)
-  return () => window.removeEventListener('popstate', skip)
+/** Watches the history for the windows above. The site calls it once, with the function that changes page. */
+export function followHistory(navigate) {
+  const { history } = window
+  const push = history.pushState.bind(history)
+  site = { push, navigate }
+  // A page opened from a window takes the place of its step, so Back and Forward go from page to page.
+  history.pushState = (...page) => {
+    if (!steps || !windows.length) return push(...page)
+    steps = 0
+    return history.replaceState(...page)
+  }
+  window.addEventListener('popstate', onPop)
+  return () => {
+    window.removeEventListener('popstate', onPop)
+    delete history.pushState
+    site = null
+    steps = 0
+    returning = false
+  }
 }

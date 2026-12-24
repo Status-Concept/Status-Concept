@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import ImageDialog from './ImageDialog'
 import PhotoViewer from './PhotoViewer'
 
 const prototype = HTMLDialogElement.prototype
@@ -14,6 +15,19 @@ afterEach(() => {
     if (methods[key]) Object.defineProperty(prototype, key, methods[key])
     else delete prototype[key]
   }
+})
+
+it('closes only the photograph with Esc when it was opened from another window', () => {
+  const closeSheet = vi.fn(), closePhoto = vi.fn()
+  render(<ImageDialog label="Sheet" onClose={closeSheet}>
+    <PhotoViewer label="Photo" index={0} count={1} onSelect={() => {}} onClose={closePhoto}><img alt="Chair" src="/chair.webp" /></PhotoViewer>
+  </ImageDialog>)
+  // The browser sends this to the window on top; React passes it on to the other one.
+  const escape = name => fireEvent(screen.getByRole('dialog', { name }), new Event('cancel', { cancelable: true }))
+  escape('Photo')
+  expect([closePhoto.mock.calls.length, closeSheet.mock.calls.length]).toEqual([1, 0])
+  escape('Sheet')
+  expect(closeSheet).toHaveBeenCalledTimes(1)
 })
 
 it('zooms with controls and keys, resets when browsing and keeps the selected photo', () => {
