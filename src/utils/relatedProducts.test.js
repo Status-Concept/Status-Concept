@@ -1,0 +1,23 @@
+import { expect, it } from 'vitest'
+import { publicSearchProducts } from '../data/productCatalog'
+import { relatedProducts } from './relatedProducts'
+
+// The page shows the first six.
+const shown = product => relatedProducts(product).slice(0, 6)
+const namesFor = id => shown(publicSearchProducts.find(product => product.id === id)).map(({ name }) => name)
+
+it('suggests the most similar pieces first', () => {
+  expect(namesFor('seville').slice(0, 2)).toEqual(['Zagreb Lounge Armchair & Footstool', 'Bali Lounge Armchair & Footstool'])
+  expect(namesFor('zagreb').slice(0, 2)).toEqual(['Bali Lounge Armchair & Footstool', 'Seville Lounge Armchair & Footstool'])
+  // Then the other armchairs, before the sets that happen to have one.
+  for (const id of ['seville', 'zagreb']) expect(namesFor(id).filter(name => /Set\b/.test(name)).length).toBeLessThan(3)
+  expect(namesFor('bora-bora-slim').slice(0, 2)).toEqual(['Reno Bar Table & Chairs', 'Reno Bar Table'])
+  expect(namesFor('local-product-3bc4a92b4f03').slice(0, 2)).toEqual(['Reno Bar Table & Chairs', 'Bora Bora Slim Bar Table & Chairs'])
+})
+
+it('does not put the same pieces on every page', () => {
+  const times = {}
+  for (const product of publicSearchProducts.filter(({ category }) => category !== 'kitchen'))
+    for (const { id } of shown(product)) times[id] = (times[id] || 0) + 1
+  expect(Math.max(...Object.values(times))).toBeLessThan(16)
+})

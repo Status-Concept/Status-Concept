@@ -5,6 +5,7 @@ import { filterLabelsPt } from '../data/filterLabelsPt'
 import { publicSearchProducts } from '../data/productCatalog'
 import { sicilyPartNames } from '../data/sicilyModules'
 import { formatFacetLabel, getProductFacets } from '../data/productTaxonomy'
+import { isSet } from './productList'
 
 const CORNER = /\bcorner\b|\bsectional\b|\bl[- ]shaped\b/i
 
@@ -21,6 +22,17 @@ const SICILY_PIECES = [
   collectionName: 'Sicily', category: 'lounge', route: `/product/sicily-modular-set?part=${piece.part}`,
 }))
 
+// What somebody looking at this piece compares it with: a set with sets, an armchair with a footstool with others,
+// a bar chair with what stands at a bar.
+function kindOf(product, { category, productType }) {
+  if (category === 'dining' && (/\bbar\b/i.test(product.name) || productType.some(type => type.startsWith('bar-')))) return 'bar'
+  if (productType.join() === 'armchair,pouf') return 'armchair with footstool'
+  if (isSet(product)) return productType.includes('modular') ? 'corner set' : 'set'
+  return productType.find(type => type !== 'sofa') || 'sofa'
+}
+
+const isArmchair = kind => kind.startsWith('armchair')
+
 /** The other pieces worth seeing after this one, the closest first. */
 export function relatedProducts(product, selectedPart) {
   if (product.id === 'sicily-modular-set') return SICILY_PIECES.filter(piece => piece.part !== selectedPart)
@@ -30,16 +42,21 @@ export function relatedProducts(product, selectedPart) {
   const isKitchen = current.category === 'kitchen'
   const sameFamily = facets => Boolean(current.collection) && facets.collection === current.collection
   const sameType = facets => facets.productType.some(type => current.productType.includes(type))
-  const score = facets => (sameFamily(facets) ? 20 : 0)
+  const kind = kindOf(product, current)
+  const score = (item, facets) => (sameFamily(facets) ? 20 : 0)
     + (sameType(facets) !== isKitchen ? 6 : 0)
+    + (isKitchen ? 0 : kindOf(item, facets) === kind ? 6 : isArmchair(kindOf(item, facets)) && isArmchair(kind) ? 3 : 0)
     + (isDiningTable && sameFamily(facets) && facets.productType.some(type => ['chair', 'armchair'].includes(type)) ? 8 : 0)
     + facets.materialFamilies.filter(material => current.materialFamilies.includes(material)).length
-  return publicSearchProducts
+  // Pieces as close as each other follow the catalogue from this one on, so that the first ones are not on every page.
+  const start = publicSearchProducts.findIndex(item => item.id === product.id) + 1
+  return [...publicSearchProducts.slice(start), ...publicSearchProducts.slice(0, start)]
     .filter(item => item.id !== product.id && !/\bdetail\b/i.test(item.name))
     .map(item => ({ item, facets: getProductFacets(item) }))
     .filter(({ item, facets }) => (facets.category === current.category || sameFamily(facets))
       && (!isDiningTable || isStandaloneDiningTable(item, facets) || sameFamily(facets)))
-    .sort((a, b) => score(b.facets) - score(a.facets))
+    .map(({ item, facets }) => ({ item, points: score(item, facets) }))
+    .sort((a, b) => b.points - a.points)
     .map(({ item }) => item)
 }
 
