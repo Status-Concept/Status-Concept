@@ -12,6 +12,10 @@ const isStandaloneDiningTable = (product, facets) => facets.category === 'dining
   && facets.productType.includes('table')
   && !/\b(bar|coffee|side|detail|chairs?|armchairs?|armchiars?)\b/i.test(product.name)
 
+// Chairs of any family go with a dining table. Sets and bar chairs do not.
+const isStandaloneDiningChair = ({ category, productType }) => category === 'dining'
+  && productType.length > 0 && productType.every(type => ['chair', 'armchair'].includes(type))
+
 const SICILY_PIECES = [
   { id: 'sicily-corner-module', part: 'corner', productType: ['modular'], img: sicilyCornerImg },
   { id: 'sicily-centre-module', part: 'centre', productType: ['modular'], img: sicilyCentreImg },
@@ -38,7 +42,7 @@ export function relatedProducts(product, selectedPart) {
     .filter(item => item.id !== product.id && !/\bdetail\b/i.test(item.name))
     .map(item => ({ item, facets: getProductFacets(item) }))
     .filter(({ item, facets }) => (facets.category === current.category || sameFamily(facets))
-      && (!isDiningTable || isStandaloneDiningTable(item, facets) || sameFamily(facets)))
+      && (!isDiningTable || isStandaloneDiningTable(item, facets) || isStandaloneDiningChair(facets) || sameFamily(facets)))
     .sort((a, b) => score(b.facets) - score(a.facets))
     .map(({ item }) => item)
 }
