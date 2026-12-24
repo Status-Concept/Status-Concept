@@ -76,6 +76,7 @@
   gap: 48px;
   align-items: center;
 }
+.rd-story-grid img { width: 100%; height: auto; }
 .rd-products-layout {
   display: grid;
   grid-template-columns: 1fr;
