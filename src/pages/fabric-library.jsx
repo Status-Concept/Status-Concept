@@ -62,12 +62,12 @@ function PalettePhoto({ choices, pt }) {
   const table = tableChoice(product.id, params)
   if (table) return <LocalizedLink className="palette-photo" to={'/product/' + product.id + '?' + params}>
     <StudioImage src={table.image} sizes="110px" alt="" />
-    <span>{[table.size?.label, pt ? table.frame.pt : table.frame.name, pt ? table.top.pt : table.top.name].filter(Boolean).join(' · ')} ↗</span>
+    <span>{[table.size?.label, pt ? table.frame.pt : table.frame.name, pt ? table.top.pt : table.top.name].filter(Boolean).join(' · ')}</span>
   </LocalizedLink>
   const reference = product.finishes?.find(f => f.key === choices.finish)
   if (reference) return <LocalizedLink className="palette-photo" to={'/product/' + product.id + '?finish=' + reference.key}>
     <StudioImage alt="" src={reference.images[0]} srcSet={productSrcSet(reference.images[0])} sizes="100px" />
-    <span>{pt ? 'Referência fotografada' : 'Photographed reference'} ↗<br/>{reference.captions[pt ? 1 : 0]}</span>
+    <span>{pt ? 'Referência fotografada' : 'Photographed reference'}<br/>{reference.captions[pt ? 1 : 0]}</span>
   </LocalizedLink>
   const { base, fabric } = choices
   const framePhoto = product.photosByFrame?.[base]?.[0]
@@ -79,7 +79,7 @@ function PalettePhoto({ choices, pt }) {
   const label = framePhoto ? (pt ? 'Alumínio' : 'Aluminium') : (pt ? 'Tecido' : 'Fabric')
   return <LocalizedLink className="palette-photo" to={'/product/' + product.id + '?' + query}>
     <StudioImage alt="" src={framePhoto || fabricPhoto} srcSet={productSrcSet(framePhoto || fabricPhoto)} sizes="100px" />
-    <span>{label} · {finish}<br/>{pt ? 'Ver na peça' : 'View on piece'} <span aria-hidden="true">↗</span></span>
+    <span>{label} · {finish}<br/>{pt ? 'Ver na peça' : 'View on piece'}</span>
   </LocalizedLink>
 }
 
@@ -89,7 +89,7 @@ function SampleRequest({ pt, choices }) {
     <summary>{pt ? 'Pedir amostras no showroom' : 'Request showroom samples'}</summary>
     <p>{pt ? 'Escolha o showroom para pedir a confirmação das amostras antes da visita.' : 'Choose a showroom to ask which samples you can see before visiting.'}</p>
     {SHOWROOMS.map(room => <LocalizedLink key={room.key} to={'/contact?' + request + '&showroom=' + room.key}>
-      {room.name} <span aria-hidden="true">↗</span>
+      {room.name}
     </LocalizedLink>)}
   </details>
 }
@@ -174,7 +174,7 @@ export default function FabricLibrary() {
               <h2>{pt ? 'Cordas da cadeira Lisbon' : 'Lisbon rope details'}</h2>
               <div>{ropeDetails.map(f => <LocalizedLink key={f.key} to={'/product/' + lisbonDining.id + '?finish=' + f.key}>
                 <img src={f.image} srcSet={productSrcSet(f.image)} sizes="(max-width: 860px) 28vw, 21vw" alt="" />
-                {finishName(f.name, pt)} <span aria-hidden="true">↗</span>
+                {finishName(f.name, pt)}
               </LocalizedLink>)}</div>
             </section>}
             {material === 'rope' && shown.length > 0 && <h2 className="able-title">{pt ? 'Cordas' : 'Rope finishes'}</h2>}
@@ -248,7 +248,7 @@ export default function FabricLibrary() {
               })}
             </div>
             <p>{pt ? 'Escolha um acabamento para cada material. O showroom confirma quais combinam e que amostras há.' : 'Choose one finish for each material. The showroom confirms which ones work together and which samples are available.'}</p>
-            <LocalizedLink className="plan-quote" to={'/contact?' + brief}>{pt ? 'Pedir proposta' : 'Request a proposal'} <span aria-hidden="true">↗</span></LocalizedLink>
+            <LocalizedLink className="plan-quote" to={'/contact?' + brief}>{pt ? 'Pedir proposta' : 'Request a proposal'}</LocalizedLink>
             {(count > 0 || choices.finish) && <SampleRequest pt={pt} choices={choices} />}
             <div className="material-actions">
               <a href={whatsappUrl(bespokeMessage(brief, pt))} target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>
@@ -273,7 +273,7 @@ export default function FabricLibrary() {
             {selected.code && <p>{selected.range} · {selected.code}</p>}
             {selected.sample && ropeLabel(selected, pt) && <p>{ropeLabel(selected, pt)}</p>}
             {selected.example && <p><LocalizedLink className="tray-example" to={'/product/' + traySideTable.id + '?frame=' + selected.name}>
-              {pt ? 'Ver a mesa de apoio Tray' : 'View the Tray Side Table'} <span aria-hidden="true">↗</span>
+              {pt ? 'Ver a mesa de apoio Tray' : 'View the Tray Side Table'}
             </LocalizedLink></p>}
             {selected.study && <p>{pt ? 'Mostrado na mesa de apoio Tray e no conjunto Duna. O showroom confirma a disponibilidade noutros modelos.' : 'Shown on the Tray side table and the Duna set. The showroom confirms it for other models.'}</p>}
             {selected.example && <p>{selected.study
@@ -281,7 +281,7 @@ export default function FabricLibrary() {
               : (pt ? 'Fotografia da peça. Confirme a cor com uma amostra física.' : 'This is a product photograph. Check the colour against a physical sample.')}</p>}
             {selected.tables && <p className="top-tables">{selected.tables.map(t =>
               <LocalizedLink key={t.id} className="tray-example" to={'/product/' + t.id + '?top=' + selected.key}>
-                {pt ? 'Ver na mesa ' + t.name : 'View on the ' + t.name + ' table'} <span aria-hidden="true">↗</span>
+                {pt ? 'Ver na mesa ' + t.name : 'View on the ' + t.name + ' table'}
               </LocalizedLink>)}</p>}
             {selected.tables && <p>{pt ? 'Fotografado a partir da amostra do showroom.' : 'Photographed from the showroom sample.'}</p>}
             {selected.askReference && <p>{pt ? 'Peça ao showroom a referência desta corda.' : 'Ask the showroom for the reference of this rope.'}</p>}

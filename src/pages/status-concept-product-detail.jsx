@@ -307,10 +307,10 @@ function ProductPage({ id, baseProduct }) {
           {product.sizeOptions?.length > 0 && <ProductSizes options={product.sizeOptions} selected={selectedSize} pt={pt} onChange={chooseSize} />}
           {!withdrawn && !piece && !product.fixedFinishes && ['lounge', 'sunlounger', 'tables', 'dining'].includes(product.category)
             && <LocalizedLink data-no-translate className="bespoke-entry" to={bespokePath(id, { product, selection, table, finish })}>
-              {pt ? 'Explorar acabamentos por medida' : 'Explore bespoke finishes'} ↗
+              {pt ? 'Explorar acabamentos por medida' : 'Explore bespoke finishes'}
             </LocalizedLink>}
           <ProductActions withdrawn={withdrawn} saved={isFavorite(entry.id)} onSave={() => toggleFavorite(entry)} proposalPath={proposalPath} enquiryName={enquiryName} pt={pt} />
-          {!withdrawn && !dimensionColumns(product).length && !product.sizeOptions?.length && <LocalizedLink data-no-translate className="dimension-request" to={proposalPath + '&dimensions=1'}>{pt ? 'Pedir medidas' : 'Ask for dimensions'} ↗</LocalizedLink>}
+          {!withdrawn && !dimensionColumns(product).length && !product.sizeOptions?.length && <LocalizedLink data-no-translate className="dimension-request" to={proposalPath + '&dimensions=1'}>{pt ? 'Pedir medidas' : 'Ask for dimensions'}</LocalizedLink>}
           <ProductTabs product={product} displayName={displayName} pt={pt} active={activeTab} onChange={setActiveTab} />
         </aside>
       </div>

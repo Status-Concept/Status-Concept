@@ -36,7 +36,7 @@ export default function ResultsSearch({ query, address, total, scopes, category,
         onChange={event => setText(event.target.value)}
       />
       {text && <button type="button" className="site-search-clear fs" onClick={() => { setText(''); document.getElementById('results-search-input').focus() }}>Clear</button>}
-      <button type="submit" className="fs">Search <span aria-hidden="true">→</span></button>
+      <button type="submit" className="fs">Search</button>
     </form>
     {(total > 0 || category) && <div className="rd-search-scopes" role="group" aria-label={pt ? 'Filtrar resultados por categoria' : 'Filter search results by category'}>
       {scope(null, 'All', total)}

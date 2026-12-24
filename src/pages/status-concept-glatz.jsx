@@ -80,7 +80,7 @@ const STATUS_CONCEPT_GLATZ = () => {
       <div className="rd-page-head">
         <span className="rd-kicker fs">Official Glatz partner · Swiss made since 1895</span>
         <h1 className="rd-title ff">Glatz Parasols</h1>
-        <LocalizedLink className="statvs-text-link" to="/products?cat=shade">{pt ? 'Todas as soluções de sombra' : 'All shade solutions'} ↗</LocalizedLink>
+        <LocalizedLink className="statvs-text-link" to="/products?cat=shade">{pt ? 'Todas as soluções de sombra' : 'All shade solutions'}</LocalizedLink>
         <p className="rd-lede fs">{pt ? 'Compare formatos, dimensões e posições do mastro para dar sombra à mesa ou à zona de estar.' : 'Compare canopy sizes, shapes and mast positions for shade over a dining table or seating area.'}</p>
       </div>
 
@@ -91,7 +91,7 @@ const STATUS_CONCEPT_GLATZ = () => {
           Every Glatz parasol is designed and engineered in Switzerland. Production and assembly under one roof, every detail optimised for ergonomics, every model proven in the wind tunnel.
         </p>
         <div style={{ display: "flex", justifyContent: "center", gap: 16, marginTop: 24, flexWrap: "wrap" }}>
-          <span className="mb">SWISSMADE</span><span className="mb">Wind-Tunnel Tested</span><span className="mb">UV Protection SPF 50</span><span className="mb">PFAS-Free Fabrics</span>
+          <span className="mb">Swiss made</span><span className="mb">Wind-Tunnel Tested</span><span className="mb">UV Protection SPF 50</span><span className="mb">PFAS-Free Fabrics</span>
         </div>
       </section>
 
@@ -132,7 +132,7 @@ const STATUS_CONCEPT_GLATZ = () => {
                       ? <LocalizedLink className="rd-card-link" data-no-translate to={`/product/${id}`}>{name}</LocalizedLink>
                       : <span data-no-translate>{name}</span>}</h3>
                     <p className="fs" style={{ fontSize: 12.5, color: "var(--sand-d)", lineHeight: 1.6, fontWeight: 300, marginBottom: 12 }}>{p.desc}</p>
-                    <span className="fs" style={{ fontSize: 12, letterSpacing: 2.5, textTransform: "uppercase", color: "var(--gold)", display: "inline-flex", alignItems: "center", gap: 8 }}>
+                    <span className="fs" style={{ fontSize: 14, color: "var(--gold)", display: "inline-flex", alignItems: "center", gap: 8 }}>
                       {publishedIds.has(id) ? "Discover" : (
                         <LocalizedLink className="rd-card-link" data-no-translate to={"/contact?enquiry=1&product=" + encodeURIComponent(name)}>
                           {pt ? "Perguntar ao showroom" : "Ask the showroom"}
@@ -155,7 +155,7 @@ const STATUS_CONCEPT_GLATZ = () => {
           {WHY.map((s) => (
             <div key={s.l}>
               <div className="ff" style={{ fontSize: "clamp(34px,4vw,52px)", fontWeight: 300, color: "var(--gold)" }}>{s.n}</div>
-              <div className="fs" style={{ fontSize: 12, letterSpacing: 2, textTransform: "uppercase", color: "var(--sand-d)", marginTop: 10 }}>{s.l}</div>
+              <div className="fs" style={{ fontSize: 14, color: "var(--sand-d)", marginTop: 10 }}>{s.l}</div>
             </div>
           ))}
         </div>
@@ -174,7 +174,7 @@ const STATUS_CONCEPT_GLATZ = () => {
               <div key={f.cls} style={{ border: "1px solid rgba(255,255,255,.14)", borderRadius: 4, padding: "26px 22px", textAlign: "left", background: "rgba(255,255,255,.03)" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 14 }}>
                   <span className="ff" style={{ fontSize: 21, fontWeight: 400 }}>{f.cls}</span>
-                  {f.note && <span className="fs" style={{ fontSize: 12, letterSpacing: 1.5, textTransform: "uppercase", color: "var(--gold-l)" }}>{f.note}</span>}
+                  {f.note && <span className="fs" style={{ fontSize: 14, color: "var(--gold-l)" }}>{f.note}</span>}
                 </div>
                 <div className="fs" style={{ fontSize: 12.5, color: "rgba(255,255,255,.6)", lineHeight: 1.8, fontWeight: 300 }}>
                   {f.mat}<br />Colour-fast for {f.light}<br />UV protection &gt;98%

@@ -18,7 +18,7 @@ it.each(['/en/contact', '/en/about', '/en/glatz-parasols'])('has one main region
   expect(within(main).queryByRole('contentinfo')).toBeNull()
 })
 
-it.each([['en', 'See the modular kitchens →', 'Built-in kitchens'], ['pt', 'Ver cozinhas modulares →', 'Cozinhas de encastrar']])('keeps the empty built-in kitchens page out of the way in %s', async (lang, back, enquiry) => {
+it.each([['en', 'See the modular kitchens', 'Built-in kitchens'], ['pt', 'Ver cozinhas modulares', 'Cozinhas de encastrar']])('keeps the empty built-in kitchens page out of the way in %s', async (lang, back, enquiry) => {
   open(`/${lang}/products?cat=kitchen`)
   await screen.findAllByRole('article', {}, slow)
   expect(screen.queryByRole('button', { name: /built-in|encastr/i })).toBeNull()

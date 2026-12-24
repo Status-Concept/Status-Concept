@@ -6,7 +6,7 @@ export default function ProductActions({ withdrawn, saved, onSave, proposalPath,
   if (withdrawn) return <div className="withdrawn-product" data-no-translate>
     <strong>{pt ? 'Já não faz parte da coleção' : 'No longer in the collection'}</strong>
     <p>{pt ? 'Veja em baixo as peças parecidas, ou peça ajuda ao showroom para escolher outra.' : 'See the similar pieces below, or ask the showroom to help you choose another.'}</p>
-    <LocalizedLink className="statvs-text-link" to="/contact">{pt ? 'Falar com o showroom' : 'Contact the showroom'} →</LocalizedLink>
+    <LocalizedLink className="statvs-text-link" to="/contact">{pt ? 'Falar com o showroom' : 'Contact the showroom'}</LocalizedLink>
   </div>
   return <>
     <div className="terrace-save" data-no-translate>
@@ -14,7 +14,7 @@ export default function ProductActions({ withdrawn, saved, onSave, proposalPath,
         <span aria-hidden="true">{saved ? '♥' : '♡'}</span>
         {saved ? (pt ? 'Remover do meu terraço' : 'Remove from My Terrace') : (pt ? 'Guardar no meu terraço' : 'Save to My Terrace')}
       </button>
-      {saved && <LocalizedLink to="/favorites">{pt ? 'Ver seleção' : 'View selection'} →</LocalizedLink>}
+      {saved && <LocalizedLink to="/favorites">{pt ? 'Ver seleção' : 'View selection'}</LocalizedLink>}
     </div>
     <div className="statvs-product-actions">
       <LocalizedLink className="cb cg" to={proposalPath}>Request a proposal</LocalizedLink>
