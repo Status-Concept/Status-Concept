@@ -54,11 +54,15 @@ const sourceProducts = [
 const catalogueProducts = sourceProducts.filter((product) => !isRattanProduct(product))
 const localProducts = publishedLocalProducts.filter((product) => !catalogueAliases.has(product.id) && !isRattanProduct(product) && !retiredBaliProductIds.has(product.id) && !retiredFloridaProductIds.has(product.id) && !retiredBerlinProductIds.has(product.id))
 
+// The prepared list below keeps the parasols as they were imported.
+const glatzTexts = new Map(glatzList.map(({ id, desc, tagline }) => [id, { desc, tagline }]))
+
 const withCorrectionImage = (record) => {
   const product = { ...record, name: catalogueName(record.name), ...distinctNames.get(record.id) }
   if (ptKitchenNames[record.id]) product.ptName = ptKitchenNames[record.id]
   if (record.category === 'kitchen') product.collectionName = kitchenRangeName(record.collectionName)
   if (kitchenCopy[record.id]) product.desc = kitchenCopy[record.id][0]
+  if (glatzTexts.has(record.id)) Object.assign(product, glatzTexts.get(record.id))
   if (cataloguePhotos.has(product.id)) return { ...product, ...cataloguePhotos.get(product.id) }
   const configuredProduct = getLocalColourProduct(product.id)
   if (configuredProduct) return { ...product, ...configuredProduct }

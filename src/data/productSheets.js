@@ -11,7 +11,7 @@ function sheet(record) {
   const page = withoutInternal(pageProduct(record.id), record.withdrawn)
   const fields = [...new Set([...Object.keys(record), ...Object.keys(page)])]
     // The page opens with the text the lists already have (productPages.js).
-    .filter(field => !LISTS_ONLY.includes(field) && !(field === 'tagline' && page.tagline === record.desc))
+    .filter(field => !LISTS_ONLY.includes(field) && !(field === 'tagline' && page.tagline === (record.tagline || record.desc)))
     .filter(field => JSON.stringify(record[field]) !== JSON.stringify(page[field]))
   return Object.fromEntries(fields.map(field => [field, page[field]]))
 }
