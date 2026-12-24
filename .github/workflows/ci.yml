@@ -19,7 +19,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: .cache/catalogue-opaque
           key: catalogue-opaque-${{ hashFiles('public/product-images/studio/**', 'public/product-images/collection-originals/**', 'scripts/generate-catalogue-opaque.mjs', 'package-lock.json') }}
