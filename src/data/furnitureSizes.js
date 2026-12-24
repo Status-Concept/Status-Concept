@@ -8,8 +8,17 @@ const long = (piece, l, w, h) => ({ piece, l: cm(l), w: cm(w), h: cm(h) })
 const berlinArmchair = wide('Armchair', 122, 97, 58)
 const berlinSofa = wide('Three-seater sofa', 273, 97, 58)
 const antiguaTwoSeater = wide('Two-seater sofa', 184, 96, 70)
+// From the measured drawings of the three modules, which both Sicily sofas are made of (owner, 24-12-2026).
+// The height is the one of the back, without the cushions.
+const sicilyModules = [
+  { ...wide('Corner Module', 110, 110, 62), sh: cm(41) },
+  { ...wide('Centre Module', 105, 110, 62), sh: cm(41) },
+  { ...wide('Ottoman', 110, 110, 41), sh: '-' },
+]
 
 export const furnitureSizes = {
+  'sicily-modular-set': sicilyModules,
+  'sicily-chaise': sicilyModules,
   berlin: [berlinArmchair, berlinSofa],
   'berlin-nature-grey-set': [berlinArmchair, berlinSofa],
   'berlin-three-seater': [berlinSofa],

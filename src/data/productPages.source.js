@@ -34,12 +34,6 @@ const sicilySet = {
     { label: 'Cushion Fill', value: 'Quick-dry Foam Core' },
     { label: 'Use', value: 'Outdoor Lounge' },
   ],
-  // From the measured drawings of the three modules. The height is the one of the back, without the cushions.
-  dims: [
-    { piece: 'Corner Module', w: '110 cm', d: '110 cm', h: '62 cm', sh: '41 cm' },
-    { piece: 'Centre Module', w: '105 cm', d: '110 cm', h: '62 cm', sh: '41 cm' },
-    { piece: 'Ottoman', w: '110 cm', d: '110 cm', h: '41 cm', sh: '-' },
-  ],
   materials: ['Sunbrella fabric', 'Interpon powder coated aluminium', 'Quick-dry foam cushions', 'Weather resistant outdoor construction'],
 }
 
