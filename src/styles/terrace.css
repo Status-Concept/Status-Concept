@@ -16,7 +16,10 @@ html {scroll-padding:calc(var(--header-h) + 8px) 0 var(--bottom-bar,0px)}
 :where(a,button,select,input,textarea,summary):focus-visible {outline:2px solid var(--accent); outline-offset:4px}
 :where(.statvs-footer,.home-hero-copy,.rd-kitchen-hero-content) :focus-visible {outline-color:white}
 /* These boxes cut what passes their edges, so the ring goes on the inner side. */
-:is(.rd-main-photo,.rd-horizontal-scroll,.glatz-category-rail,.rd-search-scopes,.terrace-categories,.dining-types,.catalogue-inline) :focus-visible {outline-offset:-4px}
+:is(.rd-main-photo,.rd-horizontal-scroll,.glatz-category-rail,.rd-search-scopes,.terrace-categories,.dining-types,.catalogue-inline,.rd-product-media) :focus-visible {outline-offset:-4px}
+.rd-thumbs :focus-visible {outline-offset:0}
+/* The whole card has the ring when its link has the keyboard. */
+.rd-card-link:focus-visible {outline:none}
 /* An announcement stays on the page while it has nothing to say, without taking room. */
 [role="status"]:empty {position:absolute;margin:0}
 .statvs-content :is(h1,h2,h3) {text-wrap:balance}
@@ -228,7 +231,7 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
 .dimension-request {color:var(--text-body);display:inline-block;padding-block:11px;text-underline-offset:5px;font-size:15px;line-height:22px}
 .legal-reading {padding-bottom:100px}
 .terrace-home .home-hero-gallery .home-hero-play {background:#17181154;border-radius:50%}
-.statvs-content .statvs-showroom-grid article a {min-height:38px;display:inline-flex;align-items:center}
+.statvs-content .statvs-showroom-grid article a {display:inline-block;padding-block:max(0px,calc((44px - 1lh)/2))}
 .statvs-content .statvs-showroom-grid article a:last-child {margin-left:20px}
 
 .catalogue-description {margin:18px 0 22px;font-size:16px;line-height:1.6;color:var(--text-body)}
@@ -288,7 +291,7 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
 .statvs-content .catalogue-results-heading:not(.collection-page-head) {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 18px;padding-block:16px 0}
 .statvs-content .catalogue-results-heading:not(.collection-page-head) h1 {margin:0;flex:1;font-size:clamp(2.4rem,3.8vw,4rem);text-align:left}
 .catalogue-results-heading .catalogue-collections-link {order:1}
-.catalogue-results-heading:not(.collection-page-head) .rd-back-to-cats {flex:0 0 100%;justify-content:start;text-align:left;width:max-content;min-height:32px}
+.catalogue-results-heading:not(.collection-page-head) .rd-back-to-cats {flex:0 0 100%;justify-content:start;text-align:left;width:max-content}
 .catalogue-results-heading:not(.collection-page-head) .rd-lede {flex-basis:100%;margin:0;max-width:none}
 .statvs-content .catalogue-results-layout {padding-top:18px}
 .catalogue-bar {min-height:54px}
@@ -472,6 +475,15 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
   .statvs-content .rd-gallery-sticky {position:sticky;top:calc(var(--header-h) + 12px)}
 }
 
+@media (min-width:761px) and (max-width:1100px) and (min-height:481px) {
+  .statvs-content .rd-mobile-cta {display:flex;justify-content:flex-end;padding-inline:var(--terrace-edge)}
+  .rd-mobile-cta .cb {max-width:440px}
+}
+
+/* A link with an arrow has one underline for both. */
+.samples-link {display:inline-block;padding-block:max(0px,calc((44px - 1lh)/2))}
+.rd-back-to-cats,.rd-collection-choice-card {text-decoration:none}
+
 /* Links a finger can hit. */
 .footer-legal {display:flex;flex-wrap:wrap;gap:10px 24px}
 .footer-legal a {color:inherit;text-decoration:none}
@@ -494,5 +506,6 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
    opening photographs keep theirs, and what is chosen has a ring of its own. */
 @media (forced-colors: active) {
   .frame-tone, .rd-swatch, .home-hero-thumbnail span {forced-color-adjust:none}
+  .site-nav:not(.header-over-hero) .brand-logo--header {forced-color-adjust:none;background:#fff}
   :is([aria-pressed="true"],[aria-selected="true"],[aria-current="page"],[aria-current="true"]):not(:focus-visible) {outline:2px solid Highlight;outline-offset:-2px}
 }

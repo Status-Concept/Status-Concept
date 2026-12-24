@@ -278,7 +278,7 @@
 .prod-banner.catalogue-category-banner { min-height: 0; height: clamp(130px, 14vw, 200px); overflow: hidden; }
 .prod-banner.catalogue-category-banner > img { height: 100%; object-fit: cover; }
 .rd-page-head.catalogue-category-head { padding-top: 36px; padding-bottom: 0; }
-.catalogue-category-head .rd-back-to-cats { min-height: 32px; padding: 4px 12px; margin-bottom: 16px; }
+.catalogue-category-head .rd-back-to-cats { padding: 4px 12px; margin-bottom: 16px; }
 .catalogue-category-head + .rd-products-layout { padding-top: 24px; }
 .collection-index {
   padding-block: clamp(32px, 5vw, 64px) var(--editorial-space);

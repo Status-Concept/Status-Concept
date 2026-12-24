@@ -184,7 +184,7 @@
 .statvs-product-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 20px 0 24px; }
 .statvs-product-actions .cb { animation: none; }
 .statvs-product-actions .cb:first-child { flex-basis: 100%; justify-content: center; }
-.statvs-product-actions .cb:not(:first-child) { border-color: transparent; padding-inline: 0; letter-spacing: .04em; text-decoration: underline; text-underline-offset: 4px; }
+.statvs-product-actions .cb:not(:first-child) { display: inline-block; border-color: transparent; padding-inline: 0; letter-spacing: .04em; text-decoration: underline; text-underline-offset: 4px; }
 .statvs-content .rd-detail-layout + .rd-section.alt { background: var(--off-white); }
 .statvs-content .rd-results-search,
 .statvs-content :is(.images-toolbar, .fabric-library-tools) { background: var(--off-white); }

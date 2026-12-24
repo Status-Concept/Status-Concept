@@ -985,7 +985,6 @@
   /* Section padding → reduce for mobile */
   section[style*="padding"] { padding-left: 20px !important; padding-right: 20px !important; }
   header > div[style*="padding"] { padding-left: 20px !important; padding-right: 20px !important; }
-  footer > div { padding-left: 20px !important; padding-right: 20px !important; }
 
   /* Footer */
   .footer-grid { grid-template-columns: 1fr 1fr !important; gap: 24px !important; }
