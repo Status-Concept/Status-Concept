@@ -6,3 +6,6 @@ export const sicilyPartNames = {
 }
 
 export const SICILY_PARTS = Object.keys(sicilyPartNames)
+
+/** The id of each module on its own, as the lists and the earliest saved pieces call it. */
+export const sicilyIds = { corner: 'sicily-corner-module', centre: 'sicily-centre-module', ottoman: 'sicily-ottoman' }

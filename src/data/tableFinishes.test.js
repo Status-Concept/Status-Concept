@@ -23,7 +23,7 @@ it.each([...tableModels.keys()])('keeps frame, ceramic and length choices for %s
         })
         expect(tableChoice(id, new URL(saved.route, 'https://statusconcept.site').searchParams)).toEqual(choice)
         const selection = selectionFromProduct(params, {})
-        expect(selection).toEqual({ piece: id, ...(part && { part }), base: frame.name, top: top.code, ...(size && { size: size.sku }) })
+        expect(selection).toEqual({ piece: part ? id + '-' + part : id, base: frame.name, top: top.code, ...(size && { size: size.sku }) })
         for (const pt of [false,true]) {
           const message = bespokeMessage(new URLSearchParams({ bespoke: '1', ...selection }), pt)
           expect(message).toContain(frame.code)

@@ -1,9 +1,9 @@
 import ExpandablePhoto from '../components/ExpandablePhoto'
 import StudioImage from '../components/StudioImage'
 import TableFinishes from '../components/TableFinishes'
-import { tableChoice, aluminium } from '../data/tableFinishes'
+import { aluminium } from '../data/tableFinishes'
 import { lisbonDining, lisbonRopes } from '../data/lisbonDining'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import Layout from '../components/Layout'
 import LocalizedLink from '../components/LocalizedLink'
@@ -18,8 +18,9 @@ import { fabricCode } from '../utils/terrace'
 import { fabricStudies, getColourTarget } from '../colour-preview/targets'
 import '../styles/fabric-library.css'
 
-import { labelsFor, pieceName, pieces, finishName, validateSelection, selectionFromProduct, bespokeMessage } from '../utils/bespoke'
+import { bespokeMessage, changePiece, finishName, labelsFor, pieceName, pieceOf, pieceRoute, pieces, selectionFromProduct, tableOf, validateSelection } from '../utils/bespoke'
 import { readJsonPreference, savePreference } from '../utils/browserStorage'
+import { finishPath, samplesPath } from '../utils/enquiryPath'
 import { whatsappUrl } from '../utils/whatsapp'
 
 function CompareFabrics({ pt, current, onChoose, onClose }) {
@@ -56,16 +57,15 @@ function CompareFabrics({ pt, current, onChoose, onClose }) {
 
 const storageKey = 'statvs-material-plan-v1'
 function PalettePhoto({ choices, pt }) {
-  const product = pieces.find(item => item.id === choices.piece)
+  const product = pieceOf(choices.piece)
   if (!product) return null
-  const params = new URLSearchParams({frame:choices.base,top:choices.top,...(choices.size && {size:choices.size})})
-  const table = tableChoice(product.id, params)
-  if (table) return <LocalizedLink className="palette-photo" to={'/product/' + product.id + '?' + params}>
+  const table = tableOf(choices)
+  if (table) return <LocalizedLink className="palette-photo" to={pieceRoute(choices)}>
     <StudioImage src={table.image} sizes="110px" alt="" />
     <span>{[table.size?.label, pt ? table.frame.pt : table.frame.name, pt ? table.top.pt : table.top.name].filter(Boolean).join(' · ')} ↗</span>
   </LocalizedLink>
   const reference = product.finishes?.find(f => f.key === choices.finish)
-  if (reference) return <LocalizedLink className="palette-photo" to={'/product/' + product.id + '?finish=' + reference.key}>
+  if (reference) return <LocalizedLink className="palette-photo" to={pieceRoute(choices)}>
     <StudioImage alt="" src={reference.images[0]} srcSet={productSrcSet(reference.images[0])} sizes="100px" />
     <span>{pt ? 'Referência fotografada' : 'Photographed reference'} ↗<br/>{reference.captions[pt ? 1 : 0]}</span>
   </LocalizedLink>
@@ -84,11 +84,10 @@ function PalettePhoto({ choices, pt }) {
 }
 
 function SampleRequest({ pt, choices }) {
-  const request = new URLSearchParams({ enquiry:'1', bespoke:'1', interest:'Outdoor Furniture', intent:'samples', ...choices })
   return <details className="sample-request">
     <summary>{pt ? 'Pedir amostras no showroom' : 'Request showroom samples'}</summary>
     <p>{pt ? 'Escolha o showroom para pedir a confirmação das amostras antes da visita.' : 'Choose a showroom to ask which samples you can see before visiting.'}</p>
-    {SHOWROOMS.map(room => <LocalizedLink key={room.key} to={'/contact?' + request + '&showroom=' + room.key}>
+    {SHOWROOMS.map(room => <LocalizedLink key={room.key} to={samplesPath({ ...choices, showroom: room.key })}>
       {room.name} <span aria-hidden="true">↗</span>
     </LocalizedLink>)}
   </details>
@@ -107,16 +106,18 @@ export default function FabricLibrary() {
   const [params, setParams] = useSearchParams()
   const [comparing, setComparing] = useState(false)
   const [query, setQuery] = useState('')
-  const sortedPieces = useMemo(() => [...pieces].sort((a, b) =>
-    pieceName(a, pt).localeCompare(pieceName(b, pt), pt ? 'pt' : 'en', { numeric: true })), [pt])
   const tab = params.get('material')
   const material = Object.hasOwn(finishLibrary, tab) ? tab :
     params.has('frame') && !params.has('sample') ? 'base' : 'fabric'
   const [selected, setSelected] = useState(null)
   const labels = labelsFor(pt)
   const [choices, setChoices] = useState(() => selectionFromProduct(params, readJsonPreference(storageKey, {})))
+  // A whole set, or a module of the Sicily, is on the list while it is the one chosen.
+  const chosenPiece = pieceOf(choices.piece)
+  const offered = [...new Set([...pieces, ...(chosenPiece ? [chosenPiece] : [])])].sort((a, b) =>
+    pieceName(a, pt).localeCompare(pieceName(b, pt), pt ? 'pt' : 'en', { numeric: true }))
   const keys = Object.keys(labels)
-  const table = tableChoice(choices.piece, new URLSearchParams({frame:choices.base, top:choices.top, ...(choices.size && {size:choices.size})}))
+  const table = tableOf(choices)
   const count = keys.filter(key => choices[key]).length
   const change = next => {
     const clean = validateSelection(next)
@@ -219,9 +220,9 @@ export default function FabricLibrary() {
           <aside id="selection" className="material-plan" tabIndex="-1">
             <h2>{pt ? 'A sua seleção' : 'Your palette'}</h2>
             <label>{pt ? 'Peça ou projeto' : 'Piece or project'}
-              <select value={choices.piece || ''} onChange={e => change({...choices, piece: e.target.value})}>
+              <select value={choices.piece || ''} onChange={e => change(changePiece(choices, e.target.value))}>
                 <option value="">{pt ? 'Projeto totalmente à medida' : 'Fully bespoke design'}</option>
-                {sortedPieces.map(piece => <option key={piece.id} value={piece.id}>{pieceName(piece, pt)}</option>)}
+                {offered.map(piece => <option key={piece.id} value={piece.id}>{pieceName(piece, pt)}</option>)}
               </select>
             </label>
             <div aria-live="polite">
@@ -298,7 +299,7 @@ export default function FabricLibrary() {
             </details>}
             <button className="material-select" type="button" onClick={() => { toggle(selected); setSelected(null) }}>{chosen(selected) ? removeLabel : addLabel} · {finishName(selected.name, pt)}</button>
             <SampleRequest pt={pt} choices={{[selected.kind]: finishValue(selected)}} />
-            <LocalizedLink className="cb cd" to={`/contact?enquiry=1&product=${encodeURIComponent(`${pt ? labels[selected.kind] : { rope: 'Rope', base: 'Base', fabric: 'Fabric', top: 'Ceramic top' }[selected.kind]} — ${selected.name}`)}`}>
+            <LocalizedLink className="cb cd" to={finishPath({ [selected.kind]: finishValue(selected) })}>
               {pt ? 'Pedir informações sobre este acabamento' : 'Ask about this finish'}
             </LocalizedLink>
           </div>
