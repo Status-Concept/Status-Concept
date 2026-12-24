@@ -130,8 +130,8 @@ export const kitchenCopy = {
     'Queimador lateral num armário em teca recuperada preta com tampo em cerâmica. Para uma frigideira ou um tacho enquanto a churrasqueira está a ser usada.',
   ],
   'teak-carbon-line-modular-outdoor-kitchen-3-drawer-cabinet-with-ceramic-top': [
-    'Three drawers in a narrow cabinet of black reclaimed teak, with a ceramic top. It is the 59 cm version of the three-drawer unit.',
-    'Três gavetas num armário estreito em teca recuperada preta, com tampo em cerâmica. É a versão de 59 cm do módulo de três gavetas.',
+    'Three drawers in a narrow cabinet of black reclaimed teak, with a ceramic top. It is the 59 cm version of the large three-drawer cabinet.',
+    'Três gavetas num armário estreito em teca recuperada preta, com tampo em cerâmica. É a versão de 59 cm do armário grande de três gavetas.',
   ],
   'teak-carbon-line-modular-outdoor-kitchen-single-door-cabinet-with-ceramic-top': [
     'Narrow cabinet in black reclaimed teak with one door and a ceramic top. It adds closed storage and a little more worktop.',

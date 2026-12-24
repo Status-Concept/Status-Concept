@@ -455,6 +455,8 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+/* What tells one kitchen from the next comes late in its name, so the name is never cut. */
+.kitchen-product .rd-product-info :is(h2, h3) { display: block; }
 .rd-product-info p {
   font-size: 12px;
   line-height: 1.6;

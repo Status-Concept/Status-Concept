@@ -4,6 +4,7 @@ import { productSrcSet } from '../../utils/imageVariants'
 import { kitchenWidth } from '../../utils/kitchenWidth'
 import { productCollectionLabel } from '../../utils/productLabels'
 import { productThumbnail } from '../../utils/productThumbnail'
+import { productTitle } from '../../utils/productPage'
 
 function RelatedCard({ item, pt }) {
   const photo = productThumbnail(item)
@@ -16,7 +17,7 @@ function RelatedCard({ item, pt }) {
       <StudioImage src={photo} srcSet={productSrcSet(photo)} sizes="(max-width: 640px) 60vw, 280px" alt="" loading="lazy" decoding="async" />
     </div>
     <div className="rd-product-info">
-      <span className="sr-only">{pt ? 'Ver ' : 'View '}</span><h3 className="ff" data-no-translate>{(pt && item.ptName) || item.name}</h3>
+      <span className="sr-only">{pt ? 'Ver ' : 'View '}</span><h3 className="ff" data-no-translate>{productTitle(item, pt)}</h3>
       <div aria-hidden="true" className={`rd-product-meta fs ${isKitchen ? 'kitchen-product-meta' : ''}`}>
         <span data-no-translate>{kitchenWidth(item, pt) || productCollectionLabel(item, pt)}</span>
         <span aria-hidden="true">↗</span>

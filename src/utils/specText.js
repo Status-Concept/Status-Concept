@@ -2,12 +2,15 @@ import { sizeText } from './sizeText.js'
 import { parseDimensions } from './parseDimensions.js'
 
 const types = {
-  'Barbecue > Gas > 4 Burner': ['Gas barbecue, 4 burners', 'Churrasqueira a gás, 4 queimadores'],
-  'Barbecue > Gas > 6 Burner': ['Gas barbecue, 6 burners', 'Churrasqueira a gás, 6 queimadores'],
-  'Outdoor Kitchen > 4 Burner': ['Barbecue module, 4 burners', 'Módulo com churrasqueira, 4 queimadores'],
-  'Outdoor Kitchen > 6 Burner': ['Barbecue module, 6 burners', 'Módulo com churrasqueira, 6 queimadores'],
+  'Barbecue > Gas > 4 Burner': ['Gas barbecue, four burners', 'Churrasqueira a gás, quatro queimadores'],
+  'Barbecue > Gas > 6 Burner': ['Gas barbecue, six burners', 'Churrasqueira a gás, seis queimadores'],
+  'Outdoor Kitchen > 4 Burner': ['Barbecue module, four burners', 'Módulo com churrasqueira, quatro queimadores'],
+  'Outdoor Kitchen > 6 Burner': ['Barbecue module, six burners', 'Módulo com churrasqueira, seis queimadores'],
   'Outdoor Kitchen > Fridges': ['Fridge module', 'Módulo com frigorífico'],
   'Outdoor Kitchen > Sinks': ['Sink module', 'Módulo com lava-loiça'],
+  'Outdoor Kitchen > Sink and Fridge': ['Sink and fridge module', 'Módulo com lava-loiça e frigorífico'],
+  'Outdoor Kitchen > Side Burner': ['Side burner module', 'Módulo com queimador lateral'],
+  'Outdoor Kitchen > Sear Station': ['Sear station module', 'Módulo com queimador para selar'],
   'Outdoor Kitchen > Module': ['Outdoor kitchen module', 'Módulo de cozinha de exterior'],
 }
 
@@ -33,7 +36,7 @@ function sizesText(text, pt) {
   const open = text.match(/([\d.]+)cm \(D - when hood is open\)/)
   if (open) return sizes + (pt
     ? `. A profundidade não conta a tampa nem os comandos, que ficam salientes; com a tampa aberta são ${numberText(open[1], pt)} cm`
-    : `. The depth leaves out the hood and the controls, which stick out; with the hood open it is ${open[1]} cm`)
+    : `. The depth leaves out the lid and the controls, which stick out; with the lid open it is ${open[1]} cm`)
   if (/back of unit to front of worktop/.test(text)) return sizes + (pt ? ', da traseira do móvel à frente do tampo' : ', from the back of the unit to the front of the worktop')
   return sizes
 }

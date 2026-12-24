@@ -110,6 +110,11 @@ const FOR_SEATS = new RegExp(`(?<= )(?:for|para) (\\d{1,2}|${Object.keys(NUMBERS
 // Small words that say nothing about the product.
 const fillers = new Set(['de', 'da', 'do', 'das', 'dos', 'em', 'com', 'para', 'e', 'a', 'o', 'the', 'and', 'with', 'for', 'of', 'in'])
 
+// "3 drawer", "three-drawer" and "três gavetas" too, for the parts the kitchens are named by.
+const PARTS = { burner: 'burner', queimador: 'burner', drawer: 'drawer', gaveta: 'drawer', door: 'door', porta: 'door' }
+const COUNTED = new RegExp(`(?<= )(\\d|double|triple|${Object.keys(NUMBERS).join('|')}) (${Object.keys(PARTS).join('|')})(?=e?s? )`, 'g')
+const joinCounts = (text) => ` ${text} `.replace(COUNTED, (_, count, part) => `${{ double: 2, triple: 3 }[count] || NUMBERS[count] || count}${PARTS[part]} ${part}`).trim()
+
 const joinPhrases = (query) => phrases.reduce((text, [phrase, word]) => text.replaceAll(` ${phrase} `, ` ${word} `), ` ${query} `)
   .replace(SEATS, (_, number) => `${NUMBERS[number] || number}seats`).trim().replace(FOR_SEATS, (_, number) => `${NUMBERS[number] || number}seats`)
 
@@ -173,7 +178,7 @@ function readDocument(product) {
   return {
     primary, secondary, details: `${details} ${words}`,
     // A space before each word, so that "round" does not find "around".
-    said: ` ${joinPhrases(`${primary} ${secondary} ${words}`)} `,
+    said: ` ${joinCounts(joinPhrases(`${primary} ${secondary} ${words}`))} `,
     texts: ` ${joinPhrases(details)} `,
     names: categoryNames(product).map(normalizeSearchText),
   }
@@ -220,7 +225,7 @@ function exactSearch(products, query, limit) {
   const normalizedQuery = normalizeSearchText(query)
   if (!normalizedQuery) return []
 
-  const words = joinPhrases(normalizedQuery).split(' ').filter(Boolean)
+  const words = joinCounts(joinPhrases(normalizedQuery)).split(' ').filter(Boolean)
   const meaningful = words.filter((word) => !fillers.has(word))
   const queryTokens = meaningful.length ? meaningful : words
   const seen = new Set()

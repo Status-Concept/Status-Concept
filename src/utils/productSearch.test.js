@@ -109,11 +109,11 @@ describe('search on the published catalogue', () => {
 
   // The words of the menus, of the site and of whoever visits it, with the fewest products each must find.
   it.each([
-    ['rope', 4], ['corda', 4], ['cordas', 4], ['Dining Sets', 12], ['dining set', 12], ['conjunto de jantar', 12],
+    ['rope', 4], ['corda', 4], ['cordas', 4], ['Dining sets', 12], ['dining set', 12], ['conjunto de jantar', 12],
     ['outdoor furniture', 60], ['mobiliário', 60], ['mobiliário de exterior', 60], ['refeições', 15],
-    ['soluções de sombra', 5], ['Shade Solutions', 5], ['pergola', 5], ['toldo', 5],
+    ['soluções de sombra', 5], ['Shade solutions', 5], ['pergola', 5], ['toldo', 5],
     ['cadeiras altas', 2], ['mesas altas', 3], ['stool', 2], ['coffee table', 1], ['mesas de centro', 1], ['mesas de apoio', 2],
-    ['sunbed', 10], ['Sun Loungers & Day Beds', 14], ['Sun Loungers & Daybeds', 14], ['Espreguiçadeiras e daybeds', 14], ['Espreguiçadeiras e camas de exterior', 14], ['chaise longue', 1], ['mesa redonda', 2], ['round table', 2],
+    ['sunbed', 10], ['Sun loungers & Day Beds', 14], ['Sun loungers & daybeds', 14], ['Espreguiçadeiras e daybeds', 14], ['Espreguiçadeiras e camas de exterior', 14], ['chaise longue', 1], ['mesa redonda', 2], ['round table', 2],
     ['tecido', 20], ['estofado', 20], ['cozinhas exteriores', 50], ['frigoríficos', 13], ['lava-loiças', 4], ['ABA09.0002', 1], ['PW1', 1],
   ])('finds products for "%s"', (query, least) => {
     expect(ids(query).length).toBeGreaterThanOrEqual(least)
@@ -220,4 +220,13 @@ it('promises the number of pieces that the page of a collection opens with', () 
   expect(matches.find(({ name }) => name === 'Celia')).toMatchObject({ count: 2, path: '/products?q=Celia' })
   expect(findResults(publicSearchProducts, 'sicily').found).toHaveLength(findProductCollectionMatch(publicSearchProducts, 'sicily').count)
   expect(getProductFacets(publicSearchProducts.find(({ name }) => name === 'Celia Living Armchair')).category).toBe('lounge')
+})
+
+it('finds a kitchen by its count, in figures or in words', () => {
+  const ids = query => findResults(publicSearchProducts, query).found.map(({ id }) => id).sort()
+  for (const [figure, words] of [['3 drawer', 'three-drawer'], ['3 gavetas', 'três gavetas'], ['4 burner', 'four burner'], ['6 queimadores', 'seis queimadores'], ['2 door', 'double door']]) {
+    expect(ids(figure).length, figure).toBeGreaterThan(1)
+    expect(ids(words), words).toEqual(ids(figure))
+  }
+  expect(ids('4 burner')).not.toEqual(ids('6 burner'))
 })
