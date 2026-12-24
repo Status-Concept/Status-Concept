@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { Suspense } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import { ToastProvider } from './context/ToastContext'
@@ -13,34 +13,35 @@ import PageLoading from './components/PageLoading'
 import ProtectedRoute from './components/ProtectedRoute'
 import { SITE_FEATURES } from './config/sitePhase'
 import { CATEGORY_SLUGS } from './utils/categoryPaths'
+import { lazyPage } from './utils/lazyPage'
 
 // Route-level code splitting: only the homepage ships in the entry chunk.
-const Terrace = lazy(() => import('./pages/status-concept-favorites'))
-const Products = lazy(() => import('./pages/status-concept-products'))
-const Images = lazy(() => import('./pages/status-concept-images'))
-const FabricLibrary = lazy(() => import('./pages/fabric-library'))
-const ColourPreview = import.meta.env.DEV ? lazy(() => import('./dev/colour-preview/ColourPreview')) : null
-const ProductDetail = lazy(() => import('./pages/status-concept-product-detail'))
-const Glatz = lazy(() => import('./pages/status-concept-glatz'))
-const Projects = lazy(() => import('./pages/status-concept-projects'))
-const AfterCare = lazy(() => import('./pages/status-concept-aftercare'))
-const About = lazy(() => import('./pages/status-concept-about'))
-const Contact = lazy(() => import('./pages/status-concept-contact'))
-const Legal = lazy(() => import('./pages/status-concept-legal'))
-const Login = lazy(() => import('./pages/Login'))
-const Register = lazy(() => import('./pages/Register'))
-const ResetPassword = lazy(() => import('./pages/ResetPassword'))
-const ClientLayout = lazy(() => import('./pages/client/ClientLayout'))
-const ClientDashboard = lazy(() => import('./pages/client/ClientDashboard'))
-const ClientProfile = lazy(() => import('./pages/client/ClientProfile'))
-const ClientFavorites = lazy(() => import('./pages/client/ClientFavorites'))
-const FuturePhase = lazy(() => import('./pages/FuturePhase'))
-const NotFound = lazy(() => import('./pages/NotFound'))
+const Terrace = lazyPage(() => import('./pages/status-concept-favorites'))
+const Products = lazyPage(() => import('./pages/status-concept-products'))
+const Images = lazyPage(() => import('./pages/status-concept-images'))
+const FabricLibrary = lazyPage(() => import('./pages/fabric-library'))
+const ColourPreview = import.meta.env.DEV ? lazyPage(() => import('./dev/colour-preview/ColourPreview')) : null
+const ProductDetail = lazyPage(() => import('./pages/status-concept-product-detail'))
+const Glatz = lazyPage(() => import('./pages/status-concept-glatz'))
+const Projects = lazyPage(() => import('./pages/status-concept-projects'))
+const AfterCare = lazyPage(() => import('./pages/status-concept-aftercare'))
+const About = lazyPage(() => import('./pages/status-concept-about'))
+const Contact = lazyPage(() => import('./pages/status-concept-contact'))
+const Legal = lazyPage(() => import('./pages/status-concept-legal'))
+const Login = lazyPage(() => import('./pages/Login'))
+const Register = lazyPage(() => import('./pages/Register'))
+const ResetPassword = lazyPage(() => import('./pages/ResetPassword'))
+const ClientLayout = lazyPage(() => import('./pages/client/ClientLayout'))
+const ClientDashboard = lazyPage(() => import('./pages/client/ClientDashboard'))
+const ClientProfile = lazyPage(() => import('./pages/client/ClientProfile'))
+const ClientFavorites = lazyPage(() => import('./pages/client/ClientFavorites'))
+const FuturePhase = lazyPage(() => import('./pages/FuturePhase'))
+const NotFound = lazyPage(() => import('./pages/NotFound'))
 const DraftCataloguePage = import.meta.env.DEV
-  ? lazy(() => import('./dev/catalog-draft/DraftCataloguePage'))
+  ? lazyPage(() => import('./dev/catalog-draft/DraftCataloguePage'))
   : null
 const DraftProductPage = import.meta.env.DEV
-  ? lazy(() => import('./dev/catalog-draft/DraftProductPage'))
+  ? lazyPage(() => import('./dev/catalog-draft/DraftProductPage'))
   : null
 
 const routesFor = (prefix = '') => (

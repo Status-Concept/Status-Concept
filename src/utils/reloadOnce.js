@@ -7,7 +7,9 @@ export const isReloading = () => reloading
 
 // After a publication the old page files no longer exist, and a reload brings
 // the new ones. If a recent reload did not help, the visitor gets a message.
-export function reloadOnce({ storage, now = Date.now(), reload = () => window.location.reload() } = {}) {
+// Without a connection the reload would only bring the browser's own error page.
+export function reloadOnce({ storage, now = Date.now(), online = navigator.onLine !== false, reload = () => window.location.reload() } = {}) {
+  if (!online) return false
   try {
     const store = storage || window.sessionStorage
     if (now - Number(store.getItem(KEY) || 0) < PAUSE) return false

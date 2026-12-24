@@ -19,7 +19,7 @@ const context = { html, publicProducts, socialImages: new Map([['bali', '/social
 const switchedOff = SITE_FEATURES.accounts ? [] : ['login', 'register', 'registar', 'reset-password', 'cliente']
 
 // path → page file, read from the routes themselves.
-const imports = new Map([...app.matchAll(/const (\w+) = lazy\(\(\) => import\('\.\/pages\/([\w-]+)'\)\)/g)].map(([, name, file]) => [name, file]))
+const imports = new Map([...app.matchAll(/const (\w+) = lazyPage\(\(\) => import\('\.\/pages\/([\w-]+)'\)\)/g)].map(([, name, file]) => [name, file]))
 const routes = [...app.matchAll(/path=\{`\$\{prefix\}\/([\w-]+)[^`]*`\} element=\{(?:SITE_FEATURES\.\w+ \? )?<(\w+)/g)]
   .map(([, path, element]) => ({ path, file: imports.get(element) }))
   // Development pages, and the holding page shown while a feature is switched off.

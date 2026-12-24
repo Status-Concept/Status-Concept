@@ -94,7 +94,7 @@ export default function RouteMetadata() {
         const photo = publicPhoto(product)
         schema.textContent = JSON.stringify(productSchema(product, pt, { url: links[lang], image: photo ? new URL(photo, links[lang]).href : undefined, ptTaglines }))
         document.head.appendChild(schema)
-      })
+      }).catch(() => {}) // Not loaded: the general title stays, and the page says what went wrong.
     }
     document.documentElement.lang = lang === 'pt' ? 'pt-PT' : 'en'
     document.title = title

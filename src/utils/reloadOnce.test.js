@@ -21,3 +21,9 @@ it('never reloads when the storage is blocked', () => {
   expect(reloadOnce({ storage, reload })).toBe(false)
   expect(reload).not.toHaveBeenCalled()
 })
+
+it('leaves the page alone without a connection', () => {
+  const reload = vi.fn()
+  expect(reloadOnce({ storage: memory(), online: false, reload })).toBe(false)
+  expect(reload).not.toHaveBeenCalled()
+})
