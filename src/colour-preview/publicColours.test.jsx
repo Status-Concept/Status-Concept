@@ -20,7 +20,7 @@ it.each([
     const fabric = fabrics.find(item => item.name === button.textContent.trim().replace('Lead Chiné', 'Lead Chine'))
     const sample = button.querySelector('img.colour-studio-chip')
     expect(sample, fabric.name).not.toBeNull()
-    expect(sample.getAttribute('src')).toBe(fabric.image)
+    expect(sample.getAttribute('src')).toBe(fabric.image.replace('.webp', '-chip.webp'))
     expect(sample.getAttribute('alt')).toBe('')
     expect(sample.getAttribute('aria-hidden')).toBe('true')
   }

@@ -37,5 +37,10 @@ export function fabricSrcSet(src) {
   return [...(sample ? [64, 224, 400, 680] : [64, 224, 400]).map(width => src.replace('.webp','-w'+width+'.webp')+' '+width+'w'), src+' '+full+'w'].join(', ')
 }
 
+// The pickers show a piece of the weave at its real size, and a table finish as a small square
+// (see scripts/generate-sample-copies.mjs).
+export const fabricChip = src => src.replace('.webp', '-chip.webp')
+export const tableSample = src => src.replace('.webp', '-w96.webp')
+
 // public/photography keeps each lifestyle photograph in three widths.
 export const photographySrcSet = name => [480, 800, 1440].map(width => `/photography/${name}-${width}.webp ${width}w`).join(', ')

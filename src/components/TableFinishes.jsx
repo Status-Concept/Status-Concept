@@ -1,4 +1,5 @@
 import { aluminium, ceramic } from '../data/tableFinishes'
+import { tableSample } from '../utils/imageVariants'
 import './table-finishes.css'
 
 export default function TableFinishes({ choice, pt, onChange }) {
@@ -27,7 +28,7 @@ export default function TableFinishes({ choice, pt, onChange }) {
               aria-pressed={selected.code === item.code}
               aria-label={label(item)}
               title={label(item)} onClick={() => onChange(key, item.code)}>
-              <img src={item.image} alt="" width="44" height="44" />
+              <img src={tableSample(item.image)} alt="" width="44" height="44" />
             </button>
           ))}
         </div>
