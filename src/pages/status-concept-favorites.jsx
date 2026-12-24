@@ -10,12 +10,14 @@ import { CONTACT } from '../data/showrooms'
 import { enquiryMailto, enquiryWhatsapp, pasteNotice } from '../utils/enquiryLink'
 import { visitPath } from '../utils/enquiryPath'
 import { getLangFromPath } from '../utils/language'
+import { passFocus } from '../utils/passFocus'
 import { currentPhoto, inLanguage, savedState, selectionDetails, terraceMessage, fabricFor, fabricCode } from '../utils/terrace'
 
 // A saved piece keeps the address of its picture. A later repair gives that picture a new one.
 function SavedPhoto({ item }) {
   const [gone, setGone] = useState(false)
-  const image = (!gone && item.img) || currentPhoto(item) || item.image
+  // The site no longer has the pictures of pieces that left the collection.
+  const image = savedState(item) !== 'withdrawn' && ((!gone && item.img) || currentPhoto(item) || item.image)
   return image && <StudioImage className="terrace-piece" src={image} alt="" onError={() => setGone(true)} />
 }
 
@@ -97,9 +99,9 @@ export default function Terrace() {
                 <p>{selectionDetails(item, pt, false)}</p>
                 {swatch && <img width="42" height="32" src={swatch.image} alt={swatch.name} />}
                 <div className="terrace-tools">
-                  <button disabled={quantity <= 1} aria-label={(pt ? 'Diminuir quantidade: ' : 'Decrease quantity: ') + (item.name || item.id)} onClick={()=>setQuantity(item.id,quantity-1)}>−</button>
+                  <button disabled={quantity <= 1} aria-label={(pt ? 'Diminuir quantidade: ' : 'Decrease quantity: ') + (item.name || item.id)} onClick={event => { if (quantity === 2) passFocus(event, '.terrace-tools', 'button:nth-of-type(2)'); setQuantity(item.id, quantity - 1) }}>−</button>
                   <output><span className="only-on-paper">{pt ? 'Quantidade: ' : 'Quantity: '}</span>{quantity}</output>
-                  <button disabled={quantity >= 99} aria-label={(pt ? 'Aumentar quantidade: ' : 'Increase quantity: ') + (item.name || item.id)} onClick={()=>setQuantity(item.id,quantity+1)}>+</button>
+                  <button disabled={quantity >= 99} aria-label={(pt ? 'Aumentar quantidade: ' : 'Increase quantity: ') + (item.name || item.id)} onClick={event => { if (quantity === 98) passFocus(event, '.terrace-tools', 'button'); setQuantity(item.id, quantity + 1) }}>+</button>
                   {removal}
                 </div>
                 <label className="terrace-note">

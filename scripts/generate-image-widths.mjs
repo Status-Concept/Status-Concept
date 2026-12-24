@@ -8,6 +8,7 @@ import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import sharp from 'sharp'
 import { createServer } from 'vite'
+import { isWithdrawnPicture } from '../src/data/discontinuedCatalogueProducts.js'
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 const folder = path.join(root, 'public', 'product-images')
@@ -36,7 +37,7 @@ export async function writeImageWidths() {
     const file = path.join(entry.parentPath, entry.name)
     const [top, ...rest] = path.relative(folder, file).split(path.sep)
     const name = rest.join('/').slice(0, -'.webp'.length)
-    if (partial.has(top) && !used.has(`/product-images/${top}/${name}.webp`)) continue
+    if (partial.has(top) && !used.has(`/product-images/${top}/${name}.webp`) || isWithdrawnPicture(name)) continue
     const { width } = await sharp(file).metadata()
     if (!byFolder.has(top)) byFolder.set(top, new Map())
     const widths = byFolder.get(top)

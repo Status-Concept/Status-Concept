@@ -28,10 +28,15 @@ function widthOf({ id, category, specs }) {
   return { width: parseFloat(side), ...(/work-surface/i.test(text) && { worktopOnly: true }) }
 }
 
+// An old link to a product we no longer offer needs its name and where to look for another.
+const withdrawnRecord = product => ({
+  id: product.id, name: product.name, ...(product.ptName && { ptName: product.ptName }), category: sourceFacets(product).category, withdrawn: true,
+})
+
 function publicRecord(product) {
-  const withdrawn = isWithdrawn(product.id)
+  if (isWithdrawn(product.id)) return withdrawnRecord(product)
   const maker = fabricMaker(product)
-  const shown = { ...withoutInternal(product, withdrawn), ...widthOf(product), ...(maker && { fabricMaker: maker }), ...(productFacts[product.id]?.seats && { seats: productFacts[product.id].seats }), ...(withdrawn && { withdrawn }) }
+  const shown = { ...withoutInternal(product), ...widthOf(product), ...(maker && { fabricMaker: maker }), ...(productFacts[product.id]?.seats && { seats: productFacts[product.id].seats }) }
   // The filters may have read the type or the material in those notes. Then the record says it itself.
   const facets = sourceFacets(product)
   const read = getProductFacets(shown)

@@ -3,7 +3,6 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import App from '../App'
 import { pageProduct } from '../data/productPages'
-import { diningPieces } from '../data/diningPieces'
 import { publicSearchProducts, routableProducts } from '../data/productCatalog'
 import { sicilyPartNames } from '../data/sicilyModules'
 
@@ -73,13 +72,13 @@ const withdrawn = routableProducts.filter(product => product.withdrawn)
 
 it.each(['en', 'pt'])('offers no way to order a withdrawn product, nor asks to confirm its finishes (%s)', async lang => {
   expect(withdrawn.length).toBeGreaterThan(0)
-  const pages = withdrawn.flatMap(({ id }) => [id + '/', ...diningPieces(id).map(({ part }) => `${id}/?part=${part}`)])
-  expect(pages.some(page => page.includes('part='))).toBe(true)
+  const pages = [...withdrawn.map(({ id }) => id + '/'), 'local-product-694810e0af53/?part=table']
   for (const id of pages) {
     open(`/${lang}/product/${id}`)
     await screen.findByText(lang === 'pt' ? 'Já não faz parte da coleção' : 'No longer in the collection', {}, slow)
     expect(document.querySelectorAll('.rd-mobile-cta, main a[href*="enquiry=1"], main a[href*="wa.me"]').length, id).toBe(0)
-    const panel = document.querySelector('.rd-product-panel').textContent
+    const panel = document.querySelector('main').textContent
+    expect([...document.querySelectorAll('main img')].filter(img => img.getAttribute('src').includes(id.split('/')[0])), id).toEqual([])
     expect(panel, id).not.toMatch(/confirm the model|Confirme o modelo|Check the piece and finishes|Confirme a peça|what is included|o que está incluído|individual availability|venda em separado/)
     cleanup()
   }
@@ -139,4 +138,16 @@ it('follows a saved piece to the product it joined, once', async () => {
   cleanup()
   open('/en/product/laguna-dining-table-reno-armchairs/')
   expect(await screen.findByRole('button', { name: /Remove from My Terrace/ }, slow)).toBeTruthy()
+}, 20000)
+
+it('keeps the keyboard on the quantity when a button of it stops working, and asks for no picture of a piece that left', async () => {
+  const [gone] = withdrawn
+  const [sold] = publicSearchProducts
+  save([{ id: sold.id, name: sold.name, quantity: 2 }, { id: gone.id, name: gone.name, img: `/product-images/catalog/${gone.id}/01.webp` }])
+  open('/en/favorites')
+  const less = await screen.findByRole('button', { name: /^Decrease quantity/ }, slow)
+  less.focus()
+  fireEvent.click(less)
+  expect(document.activeElement.getAttribute('aria-label')).toMatch(/^Increase quantity/)
+  expect(document.querySelectorAll('.terrace-piece')).toHaveLength(1)
 }, 20000)

@@ -5,7 +5,7 @@ const INTERNAL = ['description', 'sourcePath', 'sourceCollection', 'url', 'sourc
 // The import filled the empty texts with a line of its own: "Lounge piece, based on the … model." No page shows it.
 const isImportLine = value => typeof value === 'string' && /^[\w &]+ piece, based on the .+ model\.?$/.test(value)
 
-export function withoutInternal(product, withdrawn) {
-  const hidden = withdrawn || !product.supplier ? [...INTERNAL, 'supplier'] : INTERNAL
+export function withoutInternal(product) {
+  const hidden = !product.supplier ? [...INTERNAL, 'supplier'] : INTERNAL
   return Object.fromEntries(Object.entries(product).filter(([field, value]) => !hidden.includes(field) && !isImportLine(value)))
 }

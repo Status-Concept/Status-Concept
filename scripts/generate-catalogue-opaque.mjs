@@ -3,6 +3,7 @@ import { copyFile, mkdir, readFile, readdir, rename, stat, writeFile } from 'nod
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
+import { isWithdrawnPicture } from '../src/data/discontinuedCatalogueProducts.js'
 
 // Only exact, high-neutral pixels connected to the outside of these opaque
 // Berlin photos can be normalized. Keep the furniture, seams and shadows.
@@ -54,7 +55,7 @@ export async function generateCatalogueOpaque(sourcePublic, outputPublic) {
   await mkdir(target,{recursive:true})
   await mkdir(cache,{recursive:true})
   const recipe=await readFile(fileURLToPath(import.meta.url))
-  const files=(await readdir(source)).filter(f => /\.webp$/.test(f) && !/-w(?:400|800|1600)\.webp$/.test(f))
+  const files=(await readdir(source)).filter(f => /\.webp$/.test(f) && !/-w(?:400|800|1600)\.webp$/.test(f) && !isWithdrawnPicture(f))
   const isSicilyModule = name => /^(?:base-sicily(?:-centre|-ottoman)?|sicily(?:-centre|-ottoman)?-(?:lead-chine|lungo-002|savane-whisper)-v[56])\.webp$/.test(name)
   const queue=files.map(name=>({name,input:path.join(source,name),floor:isSicilyModule(name)}))
   queue.push(...berlinOriginals.map(name=>({name,input:path.join(sourcePublic,'product-images','collection-originals',name),border:true})))

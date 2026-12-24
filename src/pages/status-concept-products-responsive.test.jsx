@@ -165,9 +165,7 @@ describe('responsive collection presentation', () => {
   })
 
   it.each([
-    ['florida-dining', 2], ['florida-dining-armchair', 1],
-    ['florida-dining-table-with-miami-dining-armchairs', 2],
-    ['florida-dining-table-with-orlando-dining-armchairs', 1], ['florida-dining-set', 1],
+    ['florida-dining', 2],
   ])('keeps reference finishes, not hover settings, in the gallery for %s', async (id, count) => {
     renderProductsAt(`/en/product/${id}`)
     const gallery = await screen.findByRole('region', { name: 'Product gallery' })

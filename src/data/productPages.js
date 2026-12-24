@@ -5,9 +5,6 @@ import { productIdFromSlug, productSlug } from '../utils/productSlugs'
 
 const records = new Map(productRecords.map(record => [record.id, record]))
 
-/** An old link to a product we no longer offer still opens its page, without the buttons to ask for it. */
-export const isWithdrawn = id => Boolean(records.get(id)?.withdrawn)
-
 /** Where an older address of a product goes now, or null when the address is the one in use. */
 export function movedProduct(slug, search = '') {
   const id = productIdFromSlug(slug)

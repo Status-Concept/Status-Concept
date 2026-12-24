@@ -14,7 +14,7 @@ import { kitchenProducts } from './kitchenProducts'
 import { demoProducts } from './demoProducts'
 import { publishedCorrectionImages, publishedLocalProducts } from './publishedCorrections.generated'
 import { isRattanProduct, isWithdrawnSet } from './productExclusions'
-import { discontinuedCatalogueProductIds } from './discontinuedCatalogueProducts'
+import { discontinuedCatalogueProductIds, withdrawnProductIds } from './discontinuedCatalogueProducts'
 import { minimalProductHeroes } from './minimalProductHeroes.generated'
 import { baliProducts, baliProductById, retiredBaliProductIds } from './baliCollection'
 import { floridaProducts, floridaProductById, retiredFloridaProductIds } from './floridaCollection'
@@ -154,10 +154,8 @@ export const routableProducts = [
   ...selectedCatalogueProducts.filter(p => !publishedCorrectionProducts.some(item => item.id === p.id)),
 ].filter(isCanonical).map(withPrimaryPhoto).map(withDisplayOverride)
 
-// A spare castor and a tabletop close-up are archive references. Keep old links working.
-export const referenceOnlyIds = new Set(['local-product-72fcff5f1b7f', 'local-product-ab6eb75f4a18'])
 // An old link to a product we no longer offer still opens its page, without the buttons to ask for it.
-export const isWithdrawn = id => discontinuedCatalogueProductIds.has(id) || referenceOnlyIds.has(id)
+export const isWithdrawn = id => withdrawnProductIds.has(id)
 
 const expectedCorrectionCount = Object.keys(publishedCorrectionImages).filter((id) => !isWithdrawnSet({ id }) && !catalogueAliases.has(id) && !isRattanProduct({ id }) && !retiredBaliProductIds.has(id) && !retiredFloridaProductIds.has(id) && !retiredBerlinProductIds.has(id)).length
 if (import.meta.env.DEV && correctedIds.size !== expectedCorrectionCount) {

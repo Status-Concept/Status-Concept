@@ -200,19 +200,6 @@ it('opens Glatz on white and keeps the original outdoor view available', () => {
   expect(gallery[1].getAttribute('src')).toBe('/product-images/glatz/alu-smart/01.webp')
 })
 
-it('shows all four original Macau photos in one product gallery', () => {
-  renderProduct('macau-lounge')
-  const gallery = screen.getByRole('region', { name: 'Product gallery' })
-  const thumbnails = within(gallery).getAllByRole('button', { name: /View photo/ })
-  expect(thumbnails).toHaveLength(4)
-  for (const [index, name] of ['sofa', 'setting-white', 'setting-grey', 'detail'].entries()) {
-    fireEvent.click(thumbnails[index])
-    expect(within(gallery).getByRole('img', { name: 'Macau Lounge', exact: true }).getAttribute('src'))
-      .toBe(`/product-images/macau-original/${name}.webp`)
-  }
-  expect(screen.queryByText('Macau Lounge Collection')).toBeNull()
-})
-
 describe('Berlin reference galleries and legacy links', () => {
   it.each(berlinProducts)('uses the approved white photo and retains all studio views for $name', (product) => {
     renderProduct(product.id)

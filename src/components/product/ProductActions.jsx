@@ -4,13 +4,8 @@ import { PrintButton, ShareButton } from '../PageTools'
 import { visitPath } from '../../utils/enquiryPath'
 import { SHOWROOM_FACTS, confirmedLines } from '../../data/showroomFacts'
 
-/** Save the piece, ask for a proposal, visit or write. A piece we no longer offer only leads to the showroom. */
-export default function ProductActions({ withdrawn, saved, onSave, proposalPath, piece, enquiryName, page, whatsapp, pt }) {
-  if (withdrawn) return <div className="withdrawn-product" data-no-translate>
-    <strong>{pt ? 'Já não faz parte da coleção' : 'No longer in the collection'}</strong>
-    <p>{pt ? 'Veja em baixo as peças parecidas, ou peça ajuda ao showroom para escolher outra.' : 'See the similar pieces below, or ask the showroom to help you choose another.'}</p>
-    <LocalizedLink className="statvs-text-link" to="/contact">{pt ? 'Falar com o showroom' : 'Contact the showroom'} <span aria-hidden="true">→</span></LocalizedLink>
-  </div>
+/** Save the piece, ask for a proposal, visit or write. */
+export default function ProductActions({ saved, onSave, proposalPath, piece, enquiryName, page, whatsapp, pt }) {
   return <>
     <div className="terrace-save" data-no-translate>
       <button type="button" onClick={onSave}>

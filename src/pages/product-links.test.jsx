@@ -60,8 +60,9 @@ it('keeps the order and the view when a collection is opened', async () => {
 
 it('never leads from a product to a list without products', async () => {
   // A piece that left the collection, of a category that has no other.
-  const all = await open('/pt/product/local-product-72fcff5f1b7f/', '.rd-back-link')
-  expect(all.getAttribute('href')).toBe('/pt/products/')
+  const page = await open('/pt/product/local-product-72fcff5f1b7f/', '.withdrawn-page')
+  expect([...page.querySelectorAll('a')].map(link => link.getAttribute('href'))).toEqual(['/pt/contact/', '/pt/products/'])
+  expect(page.textContent).not.toContain('em baixo')
   cleanup()
   expect((await open('/pt/product/duna/', '.rd-back-link')).getAttribute('href')).toBe('/pt/products/lounge/')
 })

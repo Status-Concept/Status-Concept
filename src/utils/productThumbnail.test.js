@@ -14,7 +14,9 @@ it.each(['#fff', { r: 0, g: 0, b: 0, alpha: 0 }])('enlarges a tiny product on %j
 })
 
 it('uses the shared thumbnail and preserves unknown product images', () => {
-  expect(productThumbnail({ id: 'hawaii-able' })).toBe(productThumbnails['hawaii-able'])
+  expect(productThumbnail({ id: 'local-product-951bb7c63b93' })).toBe(productThumbnails['local-product-951bb7c63b93'])
+  // A product that left the collection has no picture on the site.
+  expect(productThumbnail({ id: 'local-product-19a22031edb6' })).toBeUndefined()
   expect(productThumbnail({ id: 'unknown', img: '/original.webp' })).toBe('/original.webp')
 })
 

@@ -1,10 +1,19 @@
 import { generateCatalogueOpaque } from './generate-catalogue-opaque.mjs'
 import { isWithdrawnSet } from '../src/data/productExclusions.js'
+import { isWithdrawnPicture } from '../src/data/discontinuedCatalogueProducts.js'
 import { cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import sharp from 'sharp'
 import { SITE_FEATURES } from '../src/config/sitePhase.js'
 import { archivePath } from '../src/utils/archivePath.js'
+
+// The pictures of products we no longer offer, but for the ones something on the site still names.
+export function withdrawnPictures(site) {
+  return file => {
+    const picture = file.replaceAll('\\', '/').split('/public')[1] || ''
+    return picture.startsWith('/product-images/') && isWithdrawnPicture(picture) && !site.includes(picture.replace(/(-w\d+)?\.\w+$/, ''))
+  }
+}
 
 // Keep the source PNGs in public for development. Only the deployed Inspiration
 // archive uses WebP. Product galleries, swatches and videos are copied verbatim.
@@ -19,12 +28,13 @@ export function pagesAssets() {
       define: { 'import.meta.env.IMAGE_ARCHIVE': JSON.stringify(SITE_FEATURES.imageArchive) },
     }),
     configResolved(config) { root = config.root },
-    async writeBundle({ dir }) {
+    async writeBundle({ dir }, bundle) {
       const source = path.join(root, 'public')
+      const unused = withdrawnPictures(Object.values(bundle).map(file => String(file.code ?? file.source)).join('\n'))
       const archive = 'status-concept-images'
       for (const entry of await readdir(source)) {
         if (entry !== archive) {
-          await cp(path.join(source, entry), path.join(dir, entry), { recursive: true, filter: src => path.basename(src) !== 'catalogue-opaque' && !isWithdrawnSet({ src: path.basename(src) }) })
+          await cp(path.join(source, entry), path.join(dir, entry), { recursive: true, filter: src => path.basename(src) !== 'catalogue-opaque' && !unused(src) && !isWithdrawnSet({ src: path.basename(src) }) })
         }
       }
       await generateCatalogueOpaque(source, dir)

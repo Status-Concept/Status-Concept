@@ -8,6 +8,7 @@ import LocalizedLink from '../components/LocalizedLink'
 import PhotoViewer from '../components/PhotoViewer'
 import FrameOptions from '../components/product/FrameOptions'
 import KitchenBanner from '../components/product/KitchenBanner'
+import WithdrawnProduct from '../components/product/WithdrawnProduct'
 import ProductActions from '../components/product/ProductActions'
 import ProductFinishes from '../components/product/ProductFinishes'
 import ProductPhotos from '../components/product/ProductPhotos'
@@ -24,7 +25,7 @@ import { kitchenCollectionPhotos } from '../data/kitchenHero'
 import { ptKitchenNames } from '../data/kitchenNamesPt'
 import { ptTaglines } from '../data/productCopyPt'
 import { SICILY_PARTS, sicilyPartNames } from '../data/sicilyModules'
-import { isWithdrawn, movedProduct, pageProduct } from '../data/productPages'
+import { movedProduct, pageProduct } from '../data/productPages'
 import { finishName } from '../data/finishNames'
 import { photoNotes, shortTexts, shownWith } from '../data/productTexts'
 import { savedAs, savedView } from '../data/savedViews'
@@ -54,8 +55,7 @@ const pieceProduct = (id, piece, set) => ({
   id, category: 'dining', name: piece.name, ptName: piece.ptName, standalone: true,
   // Only the photographed finish; the others are previews of the whole set.
   images: [piece.img, ...photosOfPiece(piece, set.finishes?.[0].images || set.images)], image: piece.img, productType: piece.productType,
-  // Nobody asks to confirm the finishes of a set that is no longer sold.
-  copy: isWithdrawn(id) ? (piece.originalPhotos ? undefined : ['AI illustration.', 'Ilustração IA.']) : piece.originalPhotos ? [
+  copy: piece.originalPhotos ? [
     'Check finishes and individual availability.',
     'Confirme acabamentos e venda em separado.',
   ] : [
@@ -94,7 +94,6 @@ function ProductPage({ id, baseProduct }) {
   const selectedPart = params.get('part')
   const requestedView = params.get('view')
   const requestedSize = params.get('size')
-  const withdrawn = isWithdrawn(id)
   // The Sicily set opens on all its modules together, as on its card, so its numbered views start one later.
   // That photograph has no fabric versions: with a fabric the page opens on the first module.
   const setFirst = id === 'sicily-modular-set' && !selectedPart ? 1 : 0
@@ -247,7 +246,7 @@ function ProductPage({ id, baseProduct }) {
   const enquiryName = names[pt ? 1 : 0]
   const page = productAddress(selection.route)
   const isFurniture = ['lounge', 'sunlounger', 'tables', 'dining'].includes(product.category)
-  const samples = isFurniture && !withdrawn ? samplesPath({ piece: id, part: selectedPart, fabric: selection.fabric, base: selection.frame, finish: finish?.key }) : ''
+  const samples = isFurniture ? samplesPath({ piece: id, part: selectedPart, fabric: selection.fabric, base: selection.frame, finish: finish?.key }) : ''
   const asked = { name: names, category: product.category, page }
   const proposalPath = enquiryPath(asked)
   const whatsapp = whatsappUrl((pt ? 'Olá STATVS, gostaria de receber uma proposta para: ' : 'Hello STATVS, please send me a proposal for: ') + enquiryName + '\n' + siteAddress(page, pt))
@@ -305,19 +304,18 @@ function ProductPage({ id, baseProduct }) {
           </nav>}
           {product.copy && <ProductFinishes product={product} choice={choice} frames={frames} showFabricName={photographedFabric && !previewColour} samplesPath={samples} pt={pt} onChange={switchFinish} />}
           {product.captions && caption && <p className="configuration-caption" data-no-translate>{caption[pt ? 1 : 0]}</p>}
-          {product.tagline && !shortTexts[id] && !withdrawn && !product.copy && !product.captions && (pt && ptTaglines[product.id]
+          {product.tagline && !shortTexts[id] && !product.copy && !product.captions && (pt && ptTaglines[product.id]
             ? <p className="rd-lede fs" data-no-translate>{ptTaglines[product.id]}</p>
             : <p className="rd-lede fs">{product.tagline}</p>)}
           {shortTexts[id] && <p className="rd-lede fs" data-no-translate>{shortTexts[id][pt ? 1 : 0]}</p>}
-          {shownWith[id] && !withdrawn && <p className="rd-lede fs shown-with" data-no-translate>{pt
+          {shownWith[id] && <p className="rd-lede fs shown-with" data-no-translate>{pt
             ? `Na fotografia há também ${shownWith[id][1]}. Pergunte ao showroom o que está incluído.`
             : `Shown with ${shownWith[id][0]}. Ask the showroom what is included.`}</p>}
-          {photoNotes[id] && !withdrawn && <p className="rd-lede fs shown-with" data-no-translate>{photoNotes[id][pt ? 1 : 0]}</p>}
-          {onScene && !withdrawn && <p className="rd-lede fs" data-no-translate>{pt
+          {photoNotes[id] && <p className="rd-lede fs shown-with" data-no-translate>{photoNotes[id][pt ? 1 : 0]}</p>}
+          {onScene && <p className="rd-lede fs" data-no-translate>{pt
             ? 'Ilustração IA de ambiente, criada a partir da fotografia do produto. Confirme a peça e os acabamentos no showroom.'
             : 'AI illustration of a setting, made from the product photograph. Check the piece and finishes in the showroom.'}</p>}
-          {(product.publishedCorrection || onScene) && withdrawn && <p className="rd-lede fs" data-no-translate>{pt ? 'Ilustração IA.' : 'AI illustration.'}</p>}
-          {product.publishedCorrection && !withdrawn && originals[active] !== product.settingImage && <p className="rd-lede fs">{pt
+          {product.publishedCorrection && originals[active] !== product.settingImage && <p className="rd-lede fs">{pt
             ? 'Ilustração IA. Confirme o modelo e os acabamentos com a nossa equipa.'
             : 'AI illustration. Please confirm the model and finishes with our team.'}</p>}
 
@@ -342,12 +340,12 @@ function ProductPage({ id, baseProduct }) {
           {previewError && <p role="alert">{pt ? 'Não foi possível carregar esta cor. Mostramos o original.' : 'This colour could not load. Showing the original.'}</p>}
 
           {product.sizeOptions?.length > 0 && <ProductSizes options={product.sizeOptions} selected={selectedSize} pt={pt} onChange={chooseSize} />}
-          {!withdrawn && !piece && !product.fixedFinishes && isFurniture
+          {!piece && !product.fixedFinishes && isFurniture
             && <LocalizedLink data-no-translate className="bespoke-entry" to={bespokePath(id, { product, selection, table, finish, part: selectedPart })}>
               {pt ? 'Explorar acabamentos por medida' : 'Explore bespoke finishes'} <span aria-hidden="true">→</span>
             </LocalizedLink>}
-          <ProductActions withdrawn={withdrawn} saved={isFavorite(entry.id)} onSave={() => toggleFavorite(entry)} proposalPath={proposalPath} piece={asked} enquiryName={enquiryName} page={page} whatsapp={whatsapp} pt={pt} />
-          {!withdrawn && !dimensionColumns(product).length && !product.sizeOptions?.length && <LocalizedLink data-no-translate className="dimension-request" to={proposalPath + '&dimensions=1'}>{pt ? 'Pedir medidas' : 'Ask for dimensions'} <span aria-hidden="true">→</span></LocalizedLink>}
+          <ProductActions saved={isFavorite(entry.id)} onSave={() => toggleFavorite(entry)} proposalPath={proposalPath} piece={asked} enquiryName={enquiryName} page={page} whatsapp={whatsapp} pt={pt} />
+          {!dimensionColumns(product).length && !product.sizeOptions?.length && <LocalizedLink data-no-translate className="dimension-request" to={proposalPath + '&dimensions=1'}>{pt ? 'Pedir medidas' : 'Ask for dimensions'} <span aria-hidden="true">→</span></LocalizedLink>}
           <ProductTabs product={product} displayName={displayName} pt={pt} active={activeTab} onChange={setActiveTab} />
         </aside>
       </div>
@@ -365,7 +363,7 @@ function ProductPage({ id, baseProduct }) {
         features={relatedFeatures(product, allRelated, pt)} feature={relatedFeature} pt={pt} onFeature={setRelatedFeature} allPath={CATEGORY_SLUGS[getProductFacets(product).category] ? '/products?cat=' + getProductFacets(product).category : '/products'} />
       </main>
 
-      {!withdrawn && <PhoneBar saved={isFavorite(entry.id)} onSave={() => toggleFavorite(entry)} proposalPath={proposalPath} whatsapp={whatsapp} pt={pt}>
+      {<PhoneBar saved={isFavorite(entry.id)} onSave={() => toggleFavorite(entry)} proposalPath={proposalPath} whatsapp={whatsapp} pt={pt}>
         {showsChoice &&
           <button type="button" className="finish-preview" aria-label={pt ? 'Ampliar pré-visualização' : 'Enlarge preview'} onClick={() => setLightboxOpen(true)}>
             <FabricImage view={views[active]} src={images[active]} srcSet={productSrcSet(images[active])} sizes="78px" alt="" />
@@ -391,5 +389,6 @@ export default function ProductDetail() {
   const moved = movedProduct(slug, search)
   if (moved) return <Navigate to={withLang(moved, getLangFromPath(pathname))} replace />
   const baseProduct = pageProduct(id)
-  return baseProduct ? <ProductPage id={id} baseProduct={baseProduct} /> : <NotFound />
+  if (!baseProduct) return <NotFound />
+  return baseProduct.withdrawn ? <WithdrawnProduct product={baseProduct} pt={getLangFromPath(pathname) === 'pt'} /> : <ProductPage id={id} baseProduct={baseProduct} />
 }

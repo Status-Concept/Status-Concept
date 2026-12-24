@@ -57,3 +57,13 @@ export const discontinuedCatalogueProductIds = new Set([
   'milan-able',
   'st-john-deka',
 ])
+
+// A spare castor and a tabletop close-up are archive references. Keep old links working.
+export const referenceOnlyIds = new Set(['local-product-72fcff5f1b7f', 'local-product-ab6eb75f4a18'])
+
+/** Every product with a page that only says it left the collection. */
+export const withdrawnProductIds = new Set([...discontinuedCatalogueProductIds, ...referenceOnlyIds])
+
+/** Whether a picture was made for one of them: its folder, or the name of the file, is the id. */
+const pictures = new RegExp(`(^|/)(photo-|\\d+-)?(${[...withdrawnProductIds].join('|')})(?!\\w)(?!-(?!w?\\d))`)
+export const isWithdrawnPicture = file => pictures.test(file)
