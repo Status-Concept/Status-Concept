@@ -2,6 +2,8 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import Layout from '../../components/Layout'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
+import '../../styles/account.css'
+import '../../styles/staff.css'
 
 export default function StaffLayout() {
   const navigate = useNavigate()

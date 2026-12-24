@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { accountError } from '../../utils/accountError'
 import { getLangFromPath, withLang } from '../../utils/language'
+import '../../styles/account.css'
 
 export default function ClientLayout() {
   const navigate = useNavigate()

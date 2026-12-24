@@ -4,6 +4,7 @@ import PhotoViewer from './PhotoViewer'
 import { uniquePhotos } from '../data/uniquePhotos'
 import { libraryPhotos } from '../data/libraryPhotos'
 import { normalizeSearchText } from '../utils/productSearch'
+import '../styles/image-archive.css'
 
 const SOURCE_OPTIONS = [
   { key: 'all', label: 'All sources' },

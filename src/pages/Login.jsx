@@ -6,6 +6,7 @@ import LocalizedLink from '../components/LocalizedLink'
 import { getLangFromPath, withLang } from '../utils/language'
 import BrandLogo from '../components/BrandLogo'
 import { accountError } from '../utils/accountError'
+import '../styles/account.css'
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 

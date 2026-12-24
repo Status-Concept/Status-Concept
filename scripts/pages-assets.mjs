@@ -25,7 +25,7 @@ export function pagesAssets() {
     config: () => ({
       build: { copyPublicDir: false },
       // A constant lets the build drop the code and the titles of the archive while it is off.
-      define: { 'import.meta.env.IMAGE_ARCHIVE': JSON.stringify(SITE_FEATURES.imageArchive) },
+      define: { 'import.meta.env.IMAGE_ARCHIVE': JSON.stringify(SITE_FEATURES.imageArchive), 'import.meta.env.ACCOUNTS': JSON.stringify(SITE_FEATURES.accounts) },
     }),
     configResolved(config) { root = config.root },
     async writeBundle({ dir }, bundle) {
