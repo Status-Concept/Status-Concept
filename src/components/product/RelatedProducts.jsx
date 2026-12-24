@@ -7,7 +7,7 @@ import { productThumbnail } from '../../utils/productThumbnail'
 function RelatedCard({ item, pt }) {
   const photo = productThumbnail(item)
   const isKitchen = item.category === 'kitchen'
-  return <LocalizedLink to={item.route || '/product/' + item.id} state={{ product: item, fromTop: true }}
+  return <LocalizedLink to={item.route || '/product/' + item.id} state={{ product: item }}
     className={`related-link rd-product-card ${isKitchen ? 'kitchen-product' : ''}`}
     data-no-translate
   >
@@ -24,13 +24,13 @@ function RelatedCard({ item, pt }) {
   </LocalizedLink>
 }
 
-export default function RelatedProducts({ title, items, features, feature, pt, onFeature, onViewAll }) {
+export default function RelatedProducts({ title, items, features, feature, pt, onFeature, allPath }) {
   return <section className="rd-section alt" aria-labelledby="related-products-heading">
     <div className="rd-section-head">
       <div>
         <h2 id="related-products-heading" className="ff">{title}</h2>
       </div>
-      <button type="button" className="rd-back-link" onClick={onViewAll}>View all</button>
+      <LocalizedLink className="rd-back-link" to={allPath}>View all</LocalizedLink>
     </div>
     {features.length > 0 && (
       <div className="rd-related-filters" role="group" aria-label={pt ? 'Filtrar recomendações por característica' : 'Filter recommendations by feature'}>

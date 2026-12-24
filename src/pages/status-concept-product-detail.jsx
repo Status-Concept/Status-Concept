@@ -29,6 +29,8 @@ import { tableChoice } from '../data/tableFinishes'
 import { useFavorites } from '../FavoritesContext'
 import { productSrcSet } from '../utils/imageVariants'
 import { getLangFromPath, withLang } from '../utils/language'
+import { withQuery } from '../utils/withQuery'
+import { getProductFacets } from '../data/productTaxonomy'
 import { productIdFromSlug } from '../utils/productSlugs'
 import { chosenFinishes, productGallery } from '../utils/productGallery'
 import { productCollectionLabel } from '../utils/productLabels'
@@ -102,16 +104,22 @@ function ProductPage({ id, baseProduct }) {
   const [relatedFeature, setRelatedFeature] = useState(null)
   // Another address starts the page afresh. This happens while rendering, not in an effect:
   // an effect runs once the page is already on screen and would undo a click made by then.
-  const address = JSON.stringify([id, selectedPart, requestedView])
+  const addressOf = query => JSON.stringify([id, query.get('part'), query.get('view')])
+  const address = addressOf(params)
   const [openedAddress, setOpenedAddress] = useState(address)
+  // The one that a choice on this page has just written: the open tab stays.
+  const [ownAddress, setOwnAddress] = useState(null)
   if (openedAddress !== address) {
     setOpenedAddress(address)
+    setOwnAddress(null)
     setActiveImg(openingImg)
     setSettingFailed(false)
     setPreviewError(false)
-    setActiveTab('specs')
-    setLightboxOpen(false)
-    setRelatedFeature(null)
+    if (address !== ownAddress) {
+      setActiveTab('specs')
+      setLightboxOpen(false)
+      setRelatedFeature(null)
+    }
   }
 
   const pieces = diningPieces(id)
@@ -130,8 +138,11 @@ function ProductPage({ id, baseProduct }) {
   const goTo = path => navigate(withLang(path, pt ? 'pt' : 'en'))
   const goBack = () => (window.history.state?.idx > 0 ? navigate(-1) : goTo('/products'))
   const replaceSearch = query => {
-    latestSearch.current = '?' + query
-    navigate({ search: '?' + query }, { replace: true })
+    const search = withQuery('', query)
+    if (search === latestSearch.current) return
+    latestSearch.current = search
+    setOwnAddress(addressOf(query))
+    navigate({ search, hash: location.hash }, { replace: true, state: location.state })
   }
   // The size changes neither the photograph nor the open tab.
   const chooseSize = sku => {
@@ -172,12 +183,12 @@ function ProductPage({ id, baseProduct }) {
   }
   // Lightbox, gallery and quote use the same choice, including after a refresh.
   const updatePreference = (key, value) => {
-    const next = new URLSearchParams(location.search)
+    const next = new URLSearchParams(latestSearch.current)
     if (value) next.set(key, value)
     else next.delete(key)
     if (!studyView && !inSetting && !onWholeSet && (active || selectedPart || next.has('view'))) next.set('view', String(studioPosition(active)))
     if ((inSetting || onWholeSet) && key === 'fabric') next.delete('view')
-    navigate({ search: next.toString(), hash: location.hash }, { replace: true, state: location.state })
+    replaceSearch(next)
   }
   const chooseFabric = colour => {
     if (studyView) setActiveImg(Math.max(0, originals.indexOf(studyView.model.original)))
@@ -331,7 +342,7 @@ function ProductPage({ id, baseProduct }) {
       )}
       {kitchenPhoto && <KitchenBanner photo={kitchenPhoto} name={product.collection} range={kitchenRange} pt={pt} />}
       <RelatedProducts title={isKitchen || product.id === 'sicily-modular-set' ? 'Pieces that work together' : 'You may also like'} items={related}
-        features={relatedFeatures(product, allRelated, pt)} feature={relatedFeature} pt={pt} onFeature={setRelatedFeature} onViewAll={() => goTo('/products')} />
+        features={relatedFeatures(product, allRelated, pt)} feature={relatedFeature} pt={pt} onFeature={setRelatedFeature} allPath={'/products?cat=' + getProductFacets(product).category} />
       </main>
 
       {!withdrawn && <div className="rd-mobile-cta">

@@ -508,6 +508,37 @@ it('starts afresh when another module is opened from the page', () => {
   expect([openThumb(), openTab()]).toEqual(['View image 2', 'Specs'])
 })
 
+it('keeps the open tab while fabrics are tried on another photograph', async () => {
+  renderProduct('sicily-modular-set')
+  fireEvent.click(screen.getByRole('button', { name: 'View image 3' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Dimensions' }))
+  for (const fabric of await screen.findAllByRole('button', { name: /^(Savane Whisper|Lungo 002|Lead Chiné)$/ })) {
+    fireEvent.click(fabric)
+    expect(fabric.getAttribute('aria-pressed')).toBe('true')
+    expect([openThumb(), document.querySelector('.rd-tab-btn.active').textContent]).toEqual(['View image 3', 'Dimensions'])
+  }
+})
+
+it('keeps both of two choices made before the page is drawn again', async () => {
+  const address = {}
+  const Reader = () => { address.search = useLocation().search; return null }
+  render(<MemoryRouter initialEntries={['/en/product/gibraltar']}><AuthProvider><FavoritesProvider><Reader /><Routes>
+    <Route path="/en/product/:id" element={<ProductDetail />} /></Routes></FavoritesProvider></AuthProvider></MemoryRouter>)
+  const fabric = (await screen.findAllByRole('button')).find(button => button.closest('.colour-product-picker') && button.hasAttribute('aria-pressed'))
+  const frame = screen.getAllByRole('button').find(button => !button.closest('.colour-product-picker') && button.getAttribute('aria-pressed') === 'false' && /Charcoal|White/.test(button.textContent + button.getAttribute('aria-label')))
+  act(() => { fabric.click(); frame.click() })
+  expect([...new URLSearchParams(address.search).keys()].sort()).toEqual(expect.arrayContaining(['fabric', 'frame']))
+})
+
+it('leads from the related pieces to the category of the product', () => {
+  for (const [id, category] of [['berlin', 'lounge'], ['athens', 'sun-loungers'], ['laguna-dining-table', 'dining']]) {
+    if (!publicSearchProducts.some(product => product.id === id)) continue
+    renderProduct(id)
+    expect(screen.getByRole('link', { name: 'View all' }).getAttribute('href')).toBe(`/en/products/${category}/`)
+    cleanup()
+  }
+})
+
 it('offers only photographed Lisbon combinations and links to the selected finish', () => {
   renderProduct('lisbon-dining-armchair')
   const pick = (label,value) => fireEvent.change(screen.getByLabelText(label),{target:{value}})
