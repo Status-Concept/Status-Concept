@@ -5,8 +5,9 @@ import { FavoritesProvider } from '../FavoritesContext'
 import { AuthProvider } from '../context/AuthContext'
 import { ToastProvider } from '../context/ToastContext'
 import { publicSearchProducts } from '../data/productCatalog'
-import { PRODUCT_CATEGORIES } from '../data/productTaxonomy'
 import { translations } from '../data/translations'
+import { CATEGORY_SLUGS } from '../utils/categoryPaths'
+import { productSlug } from '../utils/productSlugs'
 import FabricLibrary from './fabric-library'
 import NotFound from './NotFound'
 import About from './status-concept-about'
@@ -54,18 +55,22 @@ const textsOf = html => {
 
 // Names, places and words that are the same in both languages.
 const SAME = new Set(['Almancil', 'Quinta do Lago', 'Showroom Almancil', 'Showroom Quinta do Lago', 'Email', 'WhatsApp',
-  'Popular', 'SWISSMADE', 'STATVS · 404', 'Nero Black', 'Carbon Teak', 'Natural Teak'])
+  'Popular', 'SWISSMADE', 'STATVS · 404', 'Nero Black', 'Carbon Teak', 'Natural Teak',
+  'Antigua', 'Bali', 'Berlin', 'Emu', 'Glatz', 'Luanda', 'Oxford', 'Sicily'])
 const word = /[a-z]{3}/i
 
-const pages = ['', ...PRODUCT_CATEGORIES.map(({ key }) => `/products?cat=${key}`), '/products', '/products?cat=lounge&browse=collections',
+const pages = ['', ...Object.values(CATEGORY_SLUGS).map(slug => '/products/' + slug), '/products', '/products/lounge?browse=collections',
   '/fabric-library', '/glatz-parasols', '/projects', '/after-care', '/images', '/about', '/contact', '/contact?enquiry=1', '/favorites',
   '/privacy', '/cookies', '/terms', '/no-such-page']
 
 it('leaves no English text on the Portuguese pages', () => {
   const found = {}
-  for (const address of [...pages, ...publicSearchProducts.map(({ id }) => `/product/${id}`)]) {
-    const english = textsOf(markup('en', address))
-    for (const text of textsOf(markup('pt', address))) {
+  for (const address of [...pages, ...publicSearchProducts.map(({ id }) => '/product/' + productSlug(id))]) {
+    const english = textsOf(markup('en', address)), portuguese = textsOf(markup('pt', address))
+    // An address that stops opening its page would leave nothing to compare.
+    expect(english.has('STATVS · 404') || portuguese.has('STATVS · 404'), address).toBe(address === '/no-such-page')
+    expect(Math.min(english.size, portuguese.size), address).toBeGreaterThan(10)
+    for (const text of portuguese) {
       // A text that is equal in both languages was either forgotten or is a name.
       if (word.test(text) && english.has(text) && !translations[text] && !SAME.has(text)) found[text] ||= address
     }

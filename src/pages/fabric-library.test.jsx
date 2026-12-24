@@ -26,7 +26,7 @@ const openLibrary = (lang = 'en') => render(<StrictMode><MemoryRouter initialEnt
 it('lists only the requested fabrics and searches without unrelated supplier samples', async () => {
   openLibrary()
   expect(await screen.findByRole('heading', { name: 'Fabric & finish library', exact: true }, { timeout: 15000 })).toBeTruthy()
-  expect(screen.getAllByRole('article')).toHaveLength(5)
+  expect(screen.getAllByRole('article')).toHaveLength(finishLibrary.fabric.length)
   expect(screen.queryByText('LUNGO 003')).toBeNull()
   fireEvent.change(screen.getByLabelText('Search finishes'), { target: { value: 'lungo' } })
   expect(screen.getAllByRole('article')).toHaveLength(1)
@@ -34,7 +34,7 @@ it('lists only the requested fabrics and searches without unrelated supplier sam
   expect(screen.queryAllByRole('article')).toHaveLength(0)
   expect(screen.getByRole('button', { name: 'Clear filters' })).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
-  expect(screen.getAllByRole('article')).toHaveLength(5)
+  expect(screen.getAllByRole('article')).toHaveLength(finishLibrary.fabric.length)
 })
 
 it('opens a named sample with its source and a prefilled enquiry', async () => {
@@ -86,7 +86,7 @@ it('separates Able rope from the confirmed Divano aluminium finish names', async
   expect(within(screen.getByRole('dialog')).getByText('Olefin · 6 mm')).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Close sample' }))
   fireEvent.click(screen.getByRole('button', {name: 'Aluminium'}))
-  expect(screen.getAllByRole('article')).toHaveLength(4)
+  expect(screen.getAllByRole('article')).toHaveLength(finishLibrary.base.length)
   for (const name of ['White', 'Charcoal', 'Permateak', 'Beige']) expect(screen.getByRole('heading', { name, exact: true })).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'View Permateak' }))
   const dialog = within(screen.getByRole('dialog'))
@@ -108,7 +108,7 @@ it('separates Able rope from the confirmed Divano aluminium finish names', async
 it('lists the ceramic tops, links each to the tables and keeps its code in the palette', async () => {
   openLibrary()
   fireEvent.click(await screen.findByRole('button', { name: 'Ceramic tops' }))
-  expect(screen.getAllByRole('article')).toHaveLength(4)
+  expect(screen.getAllByRole('article')).toHaveLength(finishLibrary.top.length)
   for (const name of ['Snow Mountain', 'Armani Grey', 'Australia Sandstone', 'Beige Cement']) expect(screen.getByRole('heading', { name, exact: true })).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'View Armani Grey' }))
   const dialog = within(screen.getByRole('dialog'))

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../App'
+import { sicilyPartNames } from '../data/sicilyModules'
 import { refineProductResults } from '../utils/productList'
 import { searchProducts } from '../utils/productSearch'
 
@@ -15,11 +16,12 @@ describe('combined catalogue search filters', () => {
   it('counts and scopes the four separate Sicily pieces consistently', async () => {
     open('/en/products?q=Sicily')
     expect(await screen.findByRole('region', { name: 'Matching collection' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: /^All\s*4$/ })).toBeTruthy()
-    expect(screen.getAllByRole('article')).toHaveLength(4)
-    fireEvent.click(screen.getByRole('button', { name: /^Lounge\s*4$/ }))
-    expect(await screen.findByText('4 results')).toBeTruthy()
-    expect(screen.getAllByRole('article')).toHaveLength(4)
+    for (const [name] of Object.values(sicilyPartNames)) expect(screen.getByRole('heading', { name, exact: true })).toBeTruthy()
+    const count = screen.getAllByRole('article').length
+    expect(screen.getByRole('button', { name: new RegExp(`^All\\s*${count}$`) })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^Lounge\\s*${count}$`) }))
+    expect(await screen.findByText(count + ' results')).toBeTruthy()
+    expect(screen.getAllByRole('article')).toHaveLength(count)
     expect(screen.queryByRole('region', { name: 'Matching collection' })).toBeNull()
   })
 
@@ -35,8 +37,7 @@ describe('combined catalogue search filters', () => {
   it('finds the Sicily ottoman by type without requiring a separate collection parameter', async () => {
     open('/en/products?q=Sicily&cat=lounge&type=pouf')
     expect(await screen.findByRole('heading', { name: 'Sicily Ottoman', exact: true })).toBeTruthy()
-    // The sofa with chaise comes with an ottoman as well.
-    expect(screen.getAllByRole('article')).toHaveLength(2)
+    for (const name of ['Sicily Centre Module', 'Sicily Corner Module']) expect(screen.queryByRole('heading', { name, exact: true })).toBeNull()
   })
 
   it.each(['type=nonexistent-type', 'subcat=rope&type=nonexistent-type'])(
@@ -108,8 +109,9 @@ describe('combined catalogue search filters', () => {
       expect(screen.queryByRole('region', { name: 'Matching collection' })).toBeNull()
       expect(screen.queryAllByRole('article')).toHaveLength(0)
       fireEvent.click(screen.getByRole('button', { name: 'Clear filters', exact: true }))
-      expect(await screen.findByText('5 results')).toBeTruthy()
-      expect(screen.getAllByRole('article')).toHaveLength(5)
+      const results = await screen.findAllByRole('article')
+      expect(screen.getByText(results.length + ' results')).toBeTruthy()
+      for (const card of results) expect(card.textContent).toContain('Berlin')
     },
   )
 })

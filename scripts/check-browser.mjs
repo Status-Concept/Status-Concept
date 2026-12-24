@@ -30,7 +30,7 @@ async function worker() {
     try {
       await page.goto(`${site.origin}/${item.lang}/${item.path}`)
       // The address itself answers 404 on the not-found page.
-      if (item.missing) page.problems.splice(0, page.problems.length, ...page.problems.filter(problem => !problem.endsWith(`/${item.lang}/${item.path}`) && !/status of 404/.test(problem)))
+      if (item.missing) page.problems.splice(0, page.problems.length, ...page.problems.filter(problem => !problem.endsWith(`/${item.lang}/${item.path}`)))
       await page.scrollThrough()
       const widest = await page.evaluate('document.documentElement.scrollWidth')
       if (widest > item.width) failures.push(`${label}: the page is ${widest}px wide`)
@@ -42,7 +42,8 @@ async function worker() {
     } catch (error) {
       failures.push(`${label}: ${error.message}`)
     } finally {
-      await page.close()
+      // When Chrome is gone there is nothing to close, and what was found is still printed.
+      await page.close().catch(() => {})
     }
   }
 }

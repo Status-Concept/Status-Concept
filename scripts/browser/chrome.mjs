@@ -133,8 +133,10 @@ export async function launchChrome() {
     async close() {
       const ended = chrome.exitCode !== null || chrome.signalCode !== null
         ? Promise.resolve() : new Promise(resolve => chrome.once('exit', resolve))
-      await send('Browser.close').catch(() => {})
-      await Promise.race([ended, sleep(5000).then(() => { chrome.kill() })])
+      send('Browser.close').catch(() => {})
+      const late = setTimeout(() => chrome.kill(), 5000)
+      await ended
+      clearTimeout(late)
       removeProfile(profile)
     },
   }

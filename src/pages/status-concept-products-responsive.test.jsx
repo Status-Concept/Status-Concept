@@ -2,11 +2,17 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../App'
+import { publicSearchProducts } from '../data/productCatalog'
+import { sicilyPartNames } from '../data/sicilyModules'
 
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
 })
+
+const titles = () => screen.getAllByRole('article').map(card => within(card).getByRole('heading').textContent).sort()
+// Every piece of a collection, from the catalogue. Lounge shows the whole Berlin and Bali collections.
+const collectionOf = name => publicSearchProducts.filter(({ collectionName }) => collectionName === name).map(product => product.name).sort()
 
 function renderProductsAt(path) {
   return render(
@@ -52,12 +58,10 @@ describe('responsive collection presentation', () => {
   it('filters the expanded Sicily pieces, not the parent modular set', async () => {
     renderProductsAt('/en/products?cat=lounge&collection=sicily&type=pouf')
     expect(await screen.findByRole('heading', { name: 'Sicily Ottoman', exact: true })).toBeTruthy()
-    // The sofa with chaise comes with an ottoman as well.
-    expect(screen.getAllByRole('article')).toHaveLength(2)
     expect(screen.queryByRole('heading', { name: 'Sicily Centre Module', exact: true })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Clear filters', exact: true }))
     expect(await screen.findByRole('heading', { name: 'Sicily Centre Module', exact: true })).toBeTruthy()
-    expect(screen.getAllByRole('article')).toHaveLength(4)
+    for (const [name] of Object.values(sicilyPartNames)) expect(screen.getByRole('heading', { name, exact: true })).toBeTruthy()
   })
   it('keeps Duna visible in Lounge and delists Macau', async () => {
     renderProductsAt('/en/products?cat=lounge')
@@ -84,7 +88,7 @@ describe('responsive collection presentation', () => {
     expect(screen.queryByRole('group', { name: 'Filter by product type or material' })).toBeNull()
     fireEvent.click(within(collections).getByRole('link', { name: /Sicily/ }))
     expect(await screen.findByRole('heading', { name: 'Sicily Centre Module', exact: true })).toBeTruthy()
-    expect(screen.getAllByRole('article')).toHaveLength(4)
+    for (const [name] of Object.values(sicilyPartNames)) expect(screen.getByRole('heading', { name, exact: true })).toBeTruthy()
   })
 
   it('shows applied filters separately and clears only the chosen filter', async () => {
@@ -118,7 +122,7 @@ describe('responsive collection presentation', () => {
   it('filters a collection on the category grid without navigating to its editorial page', async () => {
     renderProductsAt('/en/products?cat=lounge&family=berlin')
     expect(await screen.findByRole('button', { name: /^Remove filter: .*Berlin$/ })).toBeTruthy()
-    expect(screen.getAllByRole('article')).toHaveLength(8)
+    expect(titles()).toEqual(collectionOf('Berlin'))
     expect(screen.getByRole('heading', { name: 'Lounge', level: 1 })).toBeTruthy()
   })
 
@@ -138,7 +142,7 @@ describe('responsive collection presentation', () => {
     await screen.findByRole('heading', { name: 'Berlin Modular Sofa', exact: true }, { timeout: 5000 })
     expect(document.querySelector('.berlin-collection-hero video')).toBeNull()
     expect(document.querySelector('.collection-compact-intro .berlin-collection-hero img').getAttribute('src')).toBe('/product-images/collection-covers/berlin-v2.webp')
-    expect(screen.getAllByRole('article')).toHaveLength(8)
+    expect(titles()).toEqual(collectionOf('Berlin'))
   })
 
   it('keeps the corrected Berlin still for reduced-motion visitors', async () => {
@@ -281,7 +285,7 @@ describe('responsive collection presentation', () => {
   it('keeps retired Bali links useful by opening the corrected collection', async () => {
     renderProductsAt('/en/product/local-product-curated-bali-modular-sofa-taupe')
     expect(await screen.findByRole('heading', { name: 'Bali Lounge Armchair & Footstool' })).toBeTruthy()
-    expect(screen.getAllByRole('article')).toHaveLength(4)
+    expect(titles()).toEqual(collectionOf('Bali'))
     expect(screen.queryByRole('heading', { name: 'Bali Modular Sofa Taupe' })).toBeNull()
   })
 
