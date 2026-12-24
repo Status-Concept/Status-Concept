@@ -1,6 +1,7 @@
 import LocalizedLink from '../LocalizedLink'
 import StudioImage from '../StudioImage'
 import { productSrcSet } from '../../utils/imageVariants'
+import { kitchenWidth } from '../../utils/kitchenWidth'
 import { productCollectionLabel } from '../../utils/productLabels'
 import { productThumbnail } from '../../utils/productThumbnail'
 
@@ -17,7 +18,7 @@ function RelatedCard({ item, pt }) {
     <div className="rd-product-info">
       <span className="sr-only">{pt ? 'Ver ' : 'View '}</span><h3 className="ff" data-no-translate>{(pt && item.ptName) || item.name}</h3>
       <div aria-hidden="true" className={`rd-product-meta fs ${isKitchen ? 'kitchen-product-meta' : ''}`}>
-        <span data-no-translate>{productCollectionLabel(item, pt)}</span>
+        <span data-no-translate>{kitchenWidth(item, pt) || productCollectionLabel(item, pt)}</span>
         <span aria-hidden="true">↗</span>
       </div>
     </div>

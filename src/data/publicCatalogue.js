@@ -1,8 +1,10 @@
 import { fabrics } from './fabrics'
 import { withoutInternal } from './internalFields'
+import { confirmed } from './kitchenDetails'
 import { isWithdrawn, routableProducts } from './productCatalog.source'
 import { getProductFacets, sourceFacets } from './productTaxonomy'
 import { fabricStudies, productColourViews } from '../colour-preview/targets'
+import { parseDimensions } from '../utils/parseDimensions'
 
 // What visitors receive of each product. The build puts the result of this file in the site (scripts/public-data.mjs),
 // so the catalogue it starts from is never sent.
@@ -15,10 +17,20 @@ const makerOf = new Map(fabrics.map(({ name, manufacturer }) => [name, manufactu
 const fabricMaker = ({ id, photosByFabric, photographedFabric, photoFabrics }) => (productColourViews[id] || fabricStudies[id] ? makerOf.get('Lead Chine')
   : [...Object.keys(photosByFabric || {}), photographedFabric, ...(photoFabrics || [])].map(name => makerOf.get(name)).find(Boolean))
 
+// How wide a kitchen module is, in centimetres. For some the supplier only measured the worktop.
+function widthOf({ id, category, specs }) {
+  if (category !== 'kitchen') return null
+  const text = confirmed.get(id)?.dimensions || specs?.dimensions
+  const side = parseDimensions(text)?.w
+  if (!side) return null
+  if (!/^[\d.]+cm$/.test(side)) throw new Error(`The width of ${id} is not in centimetres: ${side}`)
+  return { width: parseFloat(side), ...(/work-surface/i.test(text) && { worktopOnly: true }) }
+}
+
 function publicRecord(product) {
   const withdrawn = isWithdrawn(product.id)
   const maker = fabricMaker(product)
-  const shown = { ...withoutInternal(product, withdrawn), ...(maker && { fabricMaker: maker }), ...(withdrawn && { withdrawn }) }
+  const shown = { ...withoutInternal(product, withdrawn), ...widthOf(product), ...(maker && { fabricMaker: maker }), ...(withdrawn && { withdrawn }) }
   // The filters may have read the type or the material in those notes. Then the record says it itself.
   const facets = sourceFacets(product)
   const read = getProductFacets(shown)

@@ -3,7 +3,7 @@ import { pageProduct, retiredCollections } from './productPages.source'
 import { productRecords } from './publicCatalogue'
 
 // Fields of the lists alone.
-const LISTS_ONLY = ['withdrawn', 'fabricMaker']
+const LISTS_ONLY = ['withdrawn', 'fabricMaker', 'width', 'worktopOnly']
 
 // What the page of a product says beyond its record in the lists. Like publicCatalogue.js, only its result is sent.
 

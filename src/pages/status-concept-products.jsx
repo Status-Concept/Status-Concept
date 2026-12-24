@@ -54,6 +54,8 @@ const CATEGORIES = [
   { key: 'decor', label: 'Accessories', ptLabel: 'Acessórios', chip: decorCategoryImg, title: 'Accessories' },
   { key: 'statues', label: 'Statues', chip: statuesCategoryImg, banner: statuesCategoryImg, title: 'Statues' },
 ]
+// The names other lists and old links give to the same types.
+const DINING_ALIASES = { 'bar-stool': 'bar', armchair: 'chair', 'dining-set': 'sets', set: 'sets' }
 const DINING_TYPES = [
   ['', 'All pieces', 'Todas'], ['chair', 'Chairs', 'Cadeiras'],
   ['table', 'Tables', 'Mesas'], ['bar', 'Bar chairs', 'Cadeiras altas'],
@@ -90,7 +92,7 @@ function readRequest(pageCategory, params) {
     subcategory: read('subcat') || (isKitchen ? type : ''),
     builtIn: isKitchen && read('mode') === 'built-in',
     view: params.get('view') === 'list' ? 'list' : 'grid',
-    sort: params.get('sort') === 'name' ? 'name' : 'featured',
+    sort: params.get('sort') === 'name' || (isKitchen && params.get('sort') === 'width') ? params.get('sort') : 'featured',
     collectionView: params.get('browse') === 'collections',
   }
 }
@@ -109,8 +111,13 @@ export default function Products() {
     return params
   }, [query, pageCategory])
   const request = readRequest(pageCategory, searchParams)
-  const { category, collection, isKitchen, family, type, subcategory: requestedSubcategory, builtIn, search, view, sort } = request
+  const { category, collection, isKitchen, family, subcategory: requestedSubcategory, builtIn, search, view, sort } = request
   const hasSearch = Boolean(search)
+  const dining = category === 'dining' && !hasSearch && !collection
+  // The dining list has a tab for each of its types. A type it does not know shows them all.
+  const diningType = DINING_ALIASES[request.type] || request.type
+  const type = !dining ? request.type : DINING_TYPES.some(([value]) => value === diningType) ? diningType : ''
+  const listedProducts = dining ? diningPool(allProducts, type) : allProducts
   const shownAddress = location.pathname + location.search
 
   // Close the quick view when the filters change, but not on first load: a reset
@@ -125,13 +132,12 @@ export default function Products() {
   // An option appears once the catalogue has a product for it. The one in the
   // address stays, so an old link still shows which filter to clear.
   const subcategories = (SUBCATEGORIES[category] || []).filter(({ key }) => key === requestedSubcategory
-    || refineProductResults(allProducts, { category, subcategory: key }).length > 0)
+    || refineProductResults(listedProducts, { category, subcategory: key }).length > 0)
   const subcategory = subcategories.some(({ key }) => key === requestedSubcategory) ? requestedSubcategory : ''
   // A range also answers by its name, as links from the search had it.
   const kitchenRange = isKitchen && !builtIn ? kitchenCollections.find(({ key, label }) => [key, slug(label)].includes(collection))?.key : null
   const unknownRange = isKitchen && !builtIn && Boolean(collection) && !kitchenRange
   const isCollectionPage = Boolean(collection) && !hasSearch && !isKitchen
-  const dining = category === 'dining' && !hasSearch && !collection
   const hasBrowseViews = ['lounge', 'dining', 'sunlounger'].includes(category) && !hasSearch && !collection
   const selectedCategory = CATEGORIES.find(({ key }) => key === category)
   const labelOf = item => (pt && item.ptLabel) || item.label
@@ -142,27 +148,33 @@ export default function Products() {
 
   const products = (() => {
     if ((!category && !hasSearch) || unknownRange) return []
-    const candidates = expandProductCollection(hasSearch ? found : allProducts, category === 'lounge' ? collection || family : '')
-    const listed = refineProductResults(dining ? diningPool(candidates, type) : candidates, {
+    const candidates = expandProductCollection(hasSearch ? found : listedProducts, category === 'lounge' ? collection || family : '')
+    const listed = refineProductResults(candidates, {
       category, collection: isKitchen ? kitchenRange : collection || family,
       subcategory, type: dining && type === 'sets' ? '' : type, builtIn,
     })
-    return sortProducts(listed, { byName: sort === 'name', hasSearch, dining, pt })
+    return sortProducts(listed, { by: sort, hasSearch, dining, pt })
   })()
 
-  const groups = collectionGroups(allProducts, category)
+  const groups = collectionGroups(listedProducts, category)
   const editorialCollections = groups.filter(({ key, productId }) => !productId && EDITORIAL_COLLECTION_KEYS.has(key))
   const goTo = (path, state) => navigate(withLang(path, lang), { state })
-  const updateQuery = changes => {
+  // This address with something changed. Everything else the visitor chose stays, the order and the view too.
+  const addressWith = changes => {
     const params = new URLSearchParams(searchParams)
     if (isKitchen && 'subcat' in changes) params.delete('type')
     for (const [key, value] of Object.entries(changes)) {
       if (value) params.set(key, value)
       else params.delete(key)
     }
-    // A filter keeps the visitor at the same place of the list. Another search starts at the top.
-    goTo(withQuery('/products', params), { keepPlace: !('q' in changes) })
+    return withQuery('/products', params)
   }
+  // The filters belong to one category; the order and the view chosen stay. Only the kitchens have widths.
+  const categoryAddress = key => addressWith({
+    cat: key, collection: null, family: null, subcat: null, type: null, mode: null, browse: null, ...(sort === 'width' && key !== 'kitchen' && { sort: null }),
+  })
+  // A filter keeps the visitor at the same place of the list. Another search starts at the top.
+  const updateQuery = changes => goTo(addressWith(changes), { keepPlace: !('q' in changes) })
 
   // Old links with ?cat= move to the address of the category.
   const address = withLang(shownAddress, lang)
@@ -175,9 +187,7 @@ export default function Products() {
   if (dining && request.collectionView) return <Navigate to={withLang('/products?cat=dining&type=sets', lang)} replace />
 
   if (hasBrowseViews && request.collectionView) {
-    const productsQuery = new URLSearchParams(searchParams)
-    productsQuery.delete('browse')
-    return <Layout><CollectionIndex collections={editorialCollections} category={category} productsPath={`/products?${productsQuery}`} pt={pt} /></Layout>
+    return <Layout><CollectionIndex collections={editorialCollections} category={category} productsPath={addressWith({ browse: null })} pt={pt} /></Layout>
   }
   const offered = CATEGORIES.filter(({ key }) => key === category || stockedCategories.has(key)).map(item => ({ ...item, label: labelOf(item) }))
   if (!category && !hasSearch) return <Layout><CatalogueLanding categories={offered} pt={pt} /></Layout>
@@ -189,14 +199,15 @@ export default function Products() {
   const inPortuguese = ({ value, label }) => ({ value, label: (pt && filterLabelsPt[value]) || label })
   const typeOptions = isKitchen || category === 'shade' ? [] : PRODUCT_CATEGORIES.find(({ key }) => key === category)?.types || []
   const productType = pt ? 'Tipo de produto' : 'Product type'
-  const fields = dining ? [] : [
-    (typeOptions.length || type) && { key: 'type', label: productType, value: type, options: typeOptions.map(inPortuguese) },
+  const fields = [
+    // The dining types have their own tabs.
+    !dining && (typeOptions.length || type) && { key: 'type', label: productType, value: type, options: typeOptions.map(inPortuguese) },
     !builtIn && (subcategories.length > 1 || subcategory) && {
-      key: 'subcat', label: category === 'lounge' ? 'Material' : productType, value: subcategory,
+      key: 'subcat', label: ['lounge', 'dining'].includes(category) ? 'Material' : productType, value: subcategory,
       options: subcategories.map(({ key, label }) => inPortuguese({ value: key, label })),
     },
     !isKitchen && !isCollectionPage && (familyOptions.length > 1 || family || collection) && {
-      key: collection ? 'collection' : 'family', label: category === 'shade' ? (pt ? 'Tipo de chapéu de sol' : 'Parasol type') : pt ? 'Conjunto' : 'Collection',
+      key: collection ? 'collection' : 'family', label: category === 'shade' ? (pt ? 'Tipo de chapéu de sol' : 'Parasol type') : pt ? 'Coleção' : 'Collection',
       value: collection || family, options: familyOptions,
     },
     isKitchen && !builtIn && hasSearch && {
@@ -224,7 +235,7 @@ export default function Products() {
   return (
     <Layout>
       {!hasSearch && <CategoryRail className="terrace-categories" aria-label={pt ? 'Mudar de categoria' : 'Switch category'}>
-        {offered.map(({ key, label }) => <LocalizedLink key={key} aria-current={category === key ? 'page' : undefined} to={'/products?cat=' + key}>{label}</LocalizedLink>)}
+        {offered.map(({ key, label }) => <LocalizedLink key={key} aria-current={category === key ? 'page' : undefined} to={categoryAddress(key)}>{label}</LocalizedLink>)}
       </CategoryRail>}
       <main>
         <div className={compactIntro ? 'collection-compact-intro statvs-frame' : undefined}>
@@ -236,11 +247,11 @@ export default function Products() {
           )}
           <div className={`rd-page-head catalogue-results-heading ${hasBrowseViews ? 'catalogue-category-head' : ''} ${hasSearch ? 'search-head' : ''} ${isKitchen && !hasSearch ? 'kitchen-page-head' : ''} ${isCollectionPage ? 'collection-page-head' : ''}`}>
             {isCollectionPage && EDITORIAL_COLLECTION_KEYS.has(collection) ? (
-              <LocalizedLink className="statvs-text-link" to={`/products?cat=${category}&browse=collections`}>{pt ? 'Voltar às coleções' : 'Back to collections'}</LocalizedLink>
-            ) : <button type="button" className="rd-back-to-cats" onClick={() => goTo(collection && category ? `/products?cat=${category}` : '/products')}>
+              <LocalizedLink className="statvs-text-link" to={addressWith({ collection: null, type: null, subcat: null, browse: 'collections' })}>{pt ? 'Voltar às coleções' : 'Back to collections'}</LocalizedLink>
+            ) : <button type="button" className="rd-back-to-cats" onClick={() => goTo(collection && category ? categoryAddress(category) : '/products')}>
               <span aria-hidden="true">←</span> Products
             </button>}
-            {hasBrowseViews && !dining && editorialCollections.length > 0 && <LocalizedLink className="statvs-text-link catalogue-collections-link" to={`/products?cat=${category}&browse=collections`}>{pt ? 'Explorar coleções' : 'Explore collections'}</LocalizedLink>}
+            {hasBrowseViews && !dining && editorialCollections.length > 0 && <LocalizedLink className="statvs-text-link catalogue-collections-link" to={addressWith({ browse: 'collections' })}>{pt ? 'Explorar coleções' : 'Explore collections'}</LocalizedLink>}
             <h1 className="rd-title ff">{title}</h1>
             {builtIn && !hasSearch && <p className="rd-lede fs">Built-in outdoor kitchen solutions for seamless, permanent installations.</p>}
           </div>
@@ -248,14 +259,13 @@ export default function Products() {
 
         <div className={`rd-products-layout ${isKitchen && !hasSearch ? 'kitchen-products-layout' : ''} ${isCollectionPage ? 'collection-products-layout' : ''} catalogue-results-layout`}>
           <section>
-            {/* The filters belong to one category; the order and the view chosen stay. */}
             {hasSearch && <ResultsSearch query={search} address={shownAddress} total={found.length} category={category} pt={pt}
               scopes={CATEGORIES.map(item => ({ key: item.key, label: labelOf(item), count: found.filter(product => getProductFacets(product).category === item.key).length })).filter(({ count }) => count > 0)}
-              onSearch={text => updateQuery({ q: text })} onScope={key => updateQuery({ cat: key, collection: null, family: null, subcat: null, type: null })} />}
+              onSearch={text => updateQuery({ q: text })} onScope={key => goTo(categoryAddress(key), { keepPlace: true })} />}
             {!hasSearch && isKitchen && !builtIn && (
               <nav className="kitchen-ranges" data-no-translate aria-label={pt ? 'Gamas de cozinhas' : 'Kitchen ranges'}>
                 {kitchenCollections.map(({ key, label, count }) => (
-                  <LocalizedLink key={key} to={'/products?cat=kitchen&collection=' + key}
+                  <LocalizedLink key={key} to={addressWith({ collection: key })}
                     aria-current={key === kitchenRange ? 'page' : undefined}>
                     <img {...kitchenCollectionPhotos[key]} sizes="33vw" loading="lazy" alt="" />
                     <span>{label}</span>
@@ -265,17 +275,16 @@ export default function Products() {
               </nav>
             )}
             {kitchenRange && !hasSearch && (
-              <LocalizedLink className="kitchen-all" to="/products?cat=kitchen" data-no-translate>
+              <LocalizedLink className="kitchen-all" to={addressWith({ collection: null })} data-no-translate>
                 ← {pt ? 'Ver todas as gamas' : 'All ranges'}
               </LocalizedLink>
             )}
             {dining && <CategoryRail data-no-translate className="dining-types" aria-label={pt ? 'Tipo de peça' : 'Piece type'}>
               {DINING_TYPES.map(([value, en, label]) => <LocalizedLink key={value}
-                aria-current={value === (type === 'bar-stool' ? 'bar' : type) ? 'page' : undefined}
-                to={'/products?cat=dining' + (value ? '&type=' + value : '')}>{pt ? label : en}</LocalizedLink>)}
+                aria-current={value === type ? 'page' : undefined} to={addressWith({ type: value })}>{pt ? label : en}</LocalizedLink>)}
             </CategoryRail>}
             <p className="sr-only" aria-live="polite" data-no-translate>{compact ? productCount(products.length, pt) : ''}</p>
-            {!compact && <CatalogueToolbar fields={fields} count={products.length} hasSearch={hasSearch} pt={pt} sort={sort} view={view}
+            {!compact && <CatalogueToolbar fields={fields} count={products.length} hasSearch={hasSearch} hasWidths={isKitchen} pt={pt} sort={sort} view={view}
               onChange={changes => updateQuery({ ...(category && Object.hasOwn(changes, 'type') ? { cat: category } : {}), ...changes })} />}
 
             {hasSearch && offersCollection && (
