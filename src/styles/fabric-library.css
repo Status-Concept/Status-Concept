@@ -22,17 +22,17 @@
 .fabric-library-sample {position:relative;display:grid;place-items:center;aspect-ratio:1.32;width:100%;background:var(--paper)!important}
 .fabric-library-sample img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .fabric-library-sample svg {width:40%;color:#645b4e}
-.fabric-library-expand {position:absolute;bottom:10px;right:10px;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;background:#fffc;font:22px var(--display)}
+.fabric-library-expand {position:absolute;bottom:10px;right:10px;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;background:#fffc}
 .fabric-library-sample:hover .fabric-library-expand {background:white}
 .fabric-library-caption {padding:15px 0;flex:1;color:var(--text-grey);font-size:13px}
 .fabric-library-caption h2 {margin:0 0 6px;font:400 clamp(19px,1.6vw,27px)/1.15 var(--display);color:var(--ink)}
 .fabric-library button.material-select,.fabric-library-dialog .material-select {min-height:44px;border:1px solid #c9c6bf;font-size:14px;padding:8px 14px}
 .fabric-library-dialog .material-select {display:block}
-.fabric-library button.material-select:hover,.fabric-library-dialog .material-select:hover,.fabric-library button.material-select[aria-pressed=true] {border-color:var(--ink);background:var(--ink);color:white}
+.fabric-library button.material-select:hover,.fabric-library-dialog .material-select:hover,.fabric-library button.material-select[data-chosen=true] {border-color:var(--ink);background:var(--ink);color:white}
 .material-plan {background:var(--paper);padding:clamp(20px,2.2vw,38px);position:sticky;top:calc(var(--header-h) + 18px);scroll-margin-top:calc(var(--header-h) + 14px)}
 .material-plan h2 {font:400 clamp(28px,2.3vw,38px)/1.1 var(--display);letter-spacing:-.03em;margin:0 0 24px}
 .material-plan label,.material-line button:first-child {font-size:13px;color:var(--text-grey)}
-.material-plan select {display:block;width:100%;text-overflow:ellipsis;border-bottom:1px solid #c9c6bf;height:44px;color:var(--ink);font-size:16px;margin-bottom:8px}
+.material-plan select {display:block;width:100%;text-overflow:ellipsis;border-bottom:1px solid var(--field-line);height:44px;color:var(--ink);font-size:16px;margin-bottom:8px}
 .material-line,.material-line button:first-child {display:flex;align-items:center;gap:12px;text-align:left}
 .material-line {border-bottom:1px solid #dcd8cf;padding:12px 0}
 .material-line button:first-child {flex:1;line-height:1.55}
@@ -57,10 +57,10 @@
   .fabric-library-heading>div:first-child {padding:22px}
   .fabric-library h1 {font-size:36px;margin-block:12px}
   .fabric-library-heading p {font-size:15px}
-  .material-tabs {gap:14px;flex-wrap:wrap}
+  .material-tabs {gap:4px clamp(8px,2.8vw,14px);flex-wrap:wrap}
   .material-tabs sup {display:none}
-  .material-tabs button {font-size:18px}
-  .material-tabs a {font-size:13px}
+  .material-tabs button {font-size:clamp(15px,4.2vw,18px);white-space:nowrap}
+  .material-tabs a {flex-basis:100%;text-align:right;font-size:14px}
   .fabric-library-grid {gap:24px 14px}
   .fabric-library-sample {aspect-ratio:1.1}
   .fabric-library-tools {margin:6px 0 12px}
@@ -89,7 +89,7 @@
 .material-comparison h2 {margin:0 48px 24px 0;font:400 clamp(30px,4vw,54px)/1.1 var(--display)}
 .material-comparison>div {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2.4vw,38px)}
 .material-comparison>div>div {display:flex;flex-direction:column}
-.material-comparison select {display:block;width:100%;height:48px;color:var(--ink);border:0;border-bottom:1px solid #d5d3cd;font-size:16px;font-family:inherit;background:none;margin-bottom:16px}
+.material-comparison select {display:block;width:100%;height:48px;color:var(--ink);border:0;border-bottom:1px solid var(--field-line);font-size:16px;font-family:inherit;background:none;margin-bottom:16px}
 .material-comparison .expand-photo > img {width:100%;aspect-ratio:1;max-height:48dvh;object-fit:cover}
 .material-comparison>div p {margin:14px 0;line-height:1.55;flex:1;font-size:14px}
 @media(max-width:500px){

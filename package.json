@@ -7,7 +7,6 @@
     "node": "^20.19.0 || ^22.12.0"
   },
   "scripts": {
-    "predev": "node scripts/generate-catalogue-opaque.mjs",
     "dev": "vite",
     "build": "vite build && node scripts/build-route-pages.mjs",
     "generate:demo-products": "node scripts/generate-demo-products.mjs",
@@ -19,6 +18,7 @@
     "validate:draft": "node scripts/catalog-draft/validate-selection.mjs && node scripts/catalog-draft/validate-drafts.mjs",
     "check:production-leaks": "node scripts/catalog-draft/check-production-leaks.mjs",
     "check:dist-size": "node scripts/check-dist-size.mjs",
+    "check:browser": "node scripts/check-browser.mjs",
     "check": "npm run lint && npm test"
   },
   "dependencies": {
@@ -30,11 +30,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@google/genai": "^2.10.0",
-    "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
-    "@types/react": "^19.2.14",
-    "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.1",
     "eslint": "^10.3.0",
     "eslint-plugin-react-hooks": "^7.1.1",

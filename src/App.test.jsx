@@ -3,6 +3,8 @@ import { render, screen, cleanup, fireEvent, within } from '@testing-library/rea
 import { vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import App from './App'
+import { kitchenProducts } from './data/kitchenProducts'
+import { kitchenRangeName } from './utils/productLabels'
 
 // App renders <Routes> and brings its own providers, but expects an ambient
 // Router (main.jsx supplies BrowserRouter). Tests supply MemoryRouter instead.
@@ -22,13 +24,13 @@ afterEach(() => {
 
 describe('routing', () => {
   it('keeps the kitchen range and Browse by choice together when searching', async () => {
-    renderAt('/en/products?cat=kitchen&collection=carbon-line-teak&subcat=accessories&q=cabinet')
+    renderAt('/en/products?cat=kitchen&collection=carbon-line-teak&subcat=storage&q=cabinet')
     // Wait for the lazy product route on cold CI workers.
     const articles = await screen.findAllByRole('article', {}, { timeout: 4000 })
     expect(articles.length).toBeGreaterThan(0)
     expect(articles.every((article) => article.textContent.includes('Teak Carbon Line'))).toBe(true)
     fireEvent.click(screen.getByRole('button', { name: /Remove filter:.*Carbon Line/i }))
-    expect(screen.getByRole('button', { name: 'Remove filter: Attachments & accessories' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /^Remove filter: .*Storage & worktops$/ })).toBeTruthy()
     expect(screen.getAllByRole('article').some((article) => !article.textContent.includes('Teak Carbon Line'))).toBe(true)
   })
 
@@ -48,8 +50,8 @@ describe('routing', () => {
     expect(await screen.findByText('Tell us what you need')).toBeTruthy()
     expect(screen.getByLabelText('Name').tagName).toBe('INPUT')
     expect(screen.getByLabelText('Email').type).toBe('email')
-    expect(screen.getByLabelText('Phone').type).toBe('tel')
-    expect(screen.getByLabelText('Interest').tagName).toBe('SELECT')
+    expect(screen.getByLabelText(/^Phone/).type).toBe('tel')
+    expect(screen.getByLabelText(/^Interest/).tagName).toBe('SELECT')
     expect(screen.getByLabelText('Message').tagName).toBe('TEXTAREA')
   })
 
@@ -81,8 +83,7 @@ describe('routing', () => {
     expect(within(location).getByText('Avenida 5 de Outubro 298, 8135-103 Almancil')).toBeTruthy()
     expect(within(location).getByRole('link', { name: 'Get directions' }).getAttribute('href')).toContain('Avenida')
     expect(within(location).getByRole('link', { name: '+351 289 092 890' }).getAttribute('href')).toBe('tel:+351289092890')
-    expect(screen.getByRole('img', { name: 'Showroom Almancil' })).toBeTruthy()
-    expect(screen.getByRole('img', { name: 'Showroom Almancil' }).getAttribute('src')).toContain('showroom-almancil-original-clean')
+    expect(document.querySelector('.contact-visit-photo img').getAttribute('src')).toContain('showroom-almancil-original-clean')
     expect(screen.getByText('AI-retouched photograph')).toBeTruthy()
     expect(screen.getByLabelText('Message').value).toContain('Sicily Modular Set')
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Test Visitor' } })
@@ -128,13 +129,13 @@ describe('routing', () => {
     const ranges = await screen.findByRole('navigation', { name: 'Kitchen ranges' })
     expect(within(ranges).getAllByRole('link')).toHaveLength(3)
     for (const photo of ranges.querySelectorAll('img')) expect(photo.srcset).toContain('480w')
-    expect(screen.getAllByRole('article')).toHaveLength(50)
-    for (const [name, count] of [['Black Stainless Steel', 13], ['Carbon Line Teak', 25], ['Teak', 12]]) {
+    expect(screen.getAllByRole('article')).toHaveLength(kitchenProducts.length)
+    for (const name of ['Black Stainless Steel', 'Teak Carbon Line', 'Teak']) {
       fireEvent.click(within(ranges).getByText(name))
-      expect(screen.getAllByRole('article')).toHaveLength(count)
+      expect(screen.getAllByRole('article')).toHaveLength(kitchenProducts.filter(product => kitchenRangeName(product.collectionName) === name).length)
     }
     fireEvent.click(screen.getByRole('link', {name: /All ranges/}))
-    expect(screen.getAllByRole('article')).toHaveLength(50)
+    expect(screen.getAllByRole('article')).toHaveLength(kitchenProducts.length)
   })
 
   it('only offers categories that have products', async () => {

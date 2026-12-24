@@ -5,15 +5,17 @@ import { studioLayers } from './studioLayers.js'
 // public/product-images/list-covers/<product id>.webp. Product pages keep the whole photograph.
 const cropped = new Set([
   'antalya-daybed', 'antigua-xl-lounge', 'bali', 'bali-double-sun-lounger', 'bali-lounge-2', 'bella-reclining-dining-set',
-  'berlin-armchair', 'berlin-coffee-table', 'berlin-side-table', 'berlin-sun-lounger', 'bern', 'bora-bora-slim', 'corsica', 'gibraltar',
+  'berlin-armchair', 'berlin-coffee-table', 'berlin-side-table', 'berlin-sun-lounger', 'bern', 'bora-bora-slim', 'corsica', 'crete-lounger', 'gibraltar',
   'glatz-alu-smart', 'glatz-alu-twist', 'glatz-castello-pro', 'glatz-palazzo-noblesse', 'glatz-sombrano-s-plus',
   'laguna-dining-set', 'lisbon-dining-armchair', 'lisbon-dining-table-lisbon-armchair', 'luanda', 'luanda-2', 'manila', 'maui', 'oxford', 'oxford-2', 'oxford-modular-sofa',
   'side-table-tray', 'snooze-emu', 'tahiti', 'tahiti-2', 'zagreb', 'zanzibar-2', 'zanzibar-dinning',
-  'local-product-0de81c3d00cb', 'local-product-2c87b088d9e8', 'local-product-3bc4a92b4f03', 'local-product-79d24eb70f26',
+  'local-product-2c87b088d9e8', 'local-product-3bc4a92b4f03', 'local-product-79d24eb70f26',
   'local-product-curated-celia-dining-armchair-artie-ivory-white-dune', 'local-product-curated-celia-living-armchair-artie-ivory-white-dune',
 ])
 // Corrected crops take a new name so cached copies are not shown.
-const revised = new Set(['antigua-xl-lounge', 'bali-double-sun-lounger', 'maui'])
+const revised = new Set(['antigua-xl-lounge', 'bali', 'bali-double-sun-lounger', 'bali-lounge-2', 'maui'])
+// These pages open on the photograph used for the fabrics. Its colours and number of pieces are the ones to show in lists.
+const opensOnFabricPhoto = new Set(['bali', 'bali-lounge-2', 'crete-lounger'])
 
 // The Sicily set's own first photograph is a single module: lists show the whole set, as its collection card does.
 const sicilySet = '/product-images/collection-covers/sicily-v3.webp'
@@ -24,6 +26,6 @@ export const listCover = id => cropped.has(id) ? '/product-images/list-covers/' 
 // The picture for search engines, which need a public address: some main photographs are bundled assets.
 // It is the one the product page shows. The build lays every cut-out on white under this address.
 export const publicPhoto = product => {
-  const path = [product.img, listCover(product.id)].find(path => path?.startsWith('/product-images/'))
+  const path = [opensOnFabricPhoto.has(product.id) && listCover(product.id), product.img, listCover(product.id)].find(path => path && path.startsWith('/product-images/'))
   return studioLayers[path] ? '/product-images/catalogue-opaque/' + studioLayers[path] + '.webp' : path
 }

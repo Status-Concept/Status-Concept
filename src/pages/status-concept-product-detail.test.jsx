@@ -43,11 +43,11 @@ it('shows the measurements of a kitchen in their own columns', () => {
     return Array.from(document.querySelectorAll('.rd-dim-table tr'), row => Array.from(row.children, cell => cell.textContent))
   }
   expect(table('teak-carbon-line-side-burner-cabinet-with-ceramic-top')).toEqual([
-    ['Piece', 'W', 'D', 'H'], ['Teak Carbon Line Side Burner Cabinet with Ceramic Top', '59cm', '62.5cm', '94.7cm'],
+    ['Piece', 'W', 'D', 'H'], ['Teak Carbon Line Side Burner Cabinet with Ceramic Top', '59 cm', '62.5 cm', '94.7 cm'],
   ])
   cleanup()
-  expect(table('teak-modular-outdoor-kitchen-barbecue-unit-with-6-burner-barbecue')[1].slice(1)).toEqual(['110cm*', '57.5cm*', '54cm*'])
-  expect(document.querySelector('.rd-dim-table + p').textContent).toContain('* 54cm (H) x 110cm (W)')
+  expect(table('teak-modular-outdoor-kitchen-barbecue-unit-with-6-burner-barbecue')[1].slice(1)).toEqual(['110 cm*', '57.5 cm*', '54 cm*'])
+  expect(document.querySelector('.rd-dim-table + p').textContent).toBe('* 110 × 57.5 × 54 cm (W × D × H). The depth leaves out the hood and the controls, which stick out; with the hood open it is 68 cm')
 })
 
 it.each(['glatz-castello-pro', 'teak-carbon-line-kamado-table'])('shows no empty measurements for %s, which has sizes to choose', id => {
@@ -91,7 +91,7 @@ it.each([
   expect(screen.getByRole('status').textContent).toBe(words[photographed][1])
   fireEvent.change(colour, { target: { value: words[other][0] } })
   expect(main()).toBe('/product-images/studio/' + id + '-' + other + '-' + other + revision + '.webp')
-  expect(screen.getByRole('status').textContent).toBe(words[other][1] + ' · digital preview')
+  expect(screen.getByRole('status').textContent).toBe(words[other][1] + ' · colour preview')
 })
 
 // The supplier's older picture of this set has a low table that cannot be raised.
@@ -107,13 +107,28 @@ it('shows the Bella two-seater set with its height-adjustable table only', () =>
 it.each(['table', 'chair'])('shows the Bella %s with the photographed set and no unlabelled previews', part => {
   renderProduct('local-product-951bb7c63b93?part=' + part)
   expect(Array.from(document.querySelectorAll('.rd-mobile-gallery-track img'), i => i.getAttribute('src')))
-    .toEqual(['/photography/dining/bella-' + part + '.webp', '/product-images/catalogue-photos/bella-dining-1.webp'])
+    .toEqual(['/photography/dining/bella-' + part + '.webp', '/product-images/catalogue-photos/bella-dining-1.webp',
+      '/product-images/terrace/local-product-951bb7c63b93.webp'])
+})
+
+it('shows the terrace illustration of a table only with the finishes in the picture', () => {
+  const pictures = () => Array.from(document.querySelectorAll('.rd-mobile-gallery-track img'), i => i.getAttribute('src'))
+  const { unmount } = renderProduct('florida-dining')
+  expect(pictures()).toContain('/product-images/terrace/florida-dining-v2.webp')
+  unmount()
+  renderProduct('florida-dining?frame=P2')
+  expect(pictures()).toHaveLength(1)
+})
+
+it('opens Seville on the photograph with its footstool', () => {
+  renderProduct('seville')
+  expect(document.querySelector('.rd-desktop-main-image img').getAttribute('src')).toBe('/product-images/catalogue-white/B07-v2.webp')
 })
 
 it('shows Duna on white by default and offers the supplied lifestyle video separately', () => {
   expect(publicSearchProducts.find(product => product.id === 'duna')?.category).toBe('lounge')
   renderProduct('duna')
-  expect(screen.getByRole('heading', { name: 'Duna', level: 1 })).toBeTruthy()
+  expect(screen.getByRole('heading', { name: 'Duna Lounge Set', level: 1 })).toBeTruthy()
   expect(document.querySelector('.rd-desktop-main-image img').getAttribute('src')).toBe('/product-images/catalogue-white/duna.webp')
   const film = document.querySelector('.catalogue-product-film')
   expect(film.open).toBe(false)
@@ -263,7 +278,7 @@ describe('product recommendation filters', () => {
   it('does not present detail photos or mixed dining sets as alternative tables', async () => {
     renderProduct('florida-dining')
     const region = (await screen.findByRole('heading', { name: 'You may also like' })).closest('section')
-    fireEvent.click(within(region).getByRole('button', { name: 'Table', exact: true }))
+    fireEvent.click(within(region).getByRole('button', { name: 'Tables', exact: true }))
     const names = [...region.querySelectorAll('h3')].map(item => item.textContent)
     expect(names.length).toBeGreaterThan(0)
     expect(names.filter(name => /\b(detail|chairs?|armchairs?|armchiars?)\b/i.test(name))).toEqual([])
@@ -388,7 +403,7 @@ it('offers Laguna finishes on the set\'s table view only, always showing the fin
 
 it('offers fabrics on a chair, not on the table of the same set', async () => {
   const src = () => document.querySelector('.rd-desktop-main-image img').getAttribute('src')
-  renderProduct('local-product-26644af809e8?part=chair')
+  renderProduct('local-product-c014dbcbcb5b?part=chair')
   expect(await screen.findByRole('button', {name:/Lead Chiné/})).toBeTruthy()
   cleanup()
   for (const [set, table] of [['26644af809e8', 'round-table'], ['c014dbcbcb5b', 'reno-bar-table-1']]) {
@@ -425,7 +440,7 @@ it('keeps the chosen size in the address, the photograph and the open tab', () =
   renderWithAddress(kamado)
   expect(pressedSize()).toBe('DRA5557')
   fireEvent.click(screen.getByRole('button', { name: 'Materials' }))
-  fireEvent.click(screen.getByRole('button', { name: /70cm Kamado Table/ }))
+  fireEvent.click(screen.getByRole('button', { name: /70 cm Kamado table/ }))
   expect(pressedSize()).toBe('DRA5558')
   expect(screen.getByRole('button', { name: 'Materials' }).className).toContain('active')
   const address = screen.getByTestId('address').textContent
@@ -504,4 +519,19 @@ it('offers only photographed Lisbon combinations and links to the selected finis
   expect(document.querySelector('.bespoke-entry').getAttribute('href')).toContain('finish=permateak-white-white')
   pick('Frame','Old Grey')
   expect(within(screen.getByLabelText('Rope')).queryByText('Brown')).toBeNull()
+})
+
+it.each([
+  ['bali', 'Single sun lounger with a thick grey cushion on a dark frame. The back reclines.'],
+  ['oxford', 'Shown with a parasol. Ask the showroom what is included.'],
+  ['zagreb', 'Shown with a footstool. Ask the showroom what is included.'],
+])('describes what the photograph of %s shows', (id, text) => {
+  renderProduct(id)
+  expect(screen.getByText(text)).toBeTruthy()
+})
+
+it('leaves the size numbers of a parasol and the doubtful fabric count off the page', () => {
+  renderProduct('glatz-palazzo-noblesse')
+  expect(document.querySelectorAll('[data-size]').length).toBeGreaterThan(5)
+  expect(document.body.textContent).not.toMatch(/PALAZZO-NOBLESSE-\d|Fabric quality/)
 })

@@ -1,7 +1,7 @@
 import { publicSearchProducts } from '../data/productCatalog'
 import { getProductFacets } from '../data/productTaxonomy'
 import { describe, expect, it } from "vitest";
-import { expandProductCollection, filterKitchenProducts, matchesSubcategory, productBrandLabel, productHasImage, refineProductResults } from "./status-concept-products";
+import { expandProductCollection, matchesSubcategory, productBrandLabel, productHasImage, refineProductResults } from "./status-concept-products";
 import { kitchenCollectionPhotos } from "../data/kitchenHero";
 import { kitchenProducts } from "../data/kitchenProducts";
 import { PRODUCT_MENU } from "../data/productMenu";
@@ -11,7 +11,7 @@ import { isRattanProduct } from "../data/productExclusions";
 describe("product catalogue helpers", () => {
   it("organises menu furniture by use and keeps materials as filters", () => {
     expect(PRODUCT_MENU.find(category => category.key === 'lounge').items.map(item => item.name)).toEqual(['Sofas', 'Corner & Modular Sofas', 'Lounge Armchairs', 'Poufs & Ottomans']);
-    expect(PRODUCT_MENU.find(category => category.key === 'dining').items.map(item => item.name)).toEqual(['Dining Chairs', 'Dining Tables', 'Bar Stools', 'Bar Tables', 'Dining Sets']);
+    expect(PRODUCT_MENU.find(category => category.key === 'dining').items.map(item => item.name)).toEqual(['Dining Chairs', 'Dining Tables', 'Bar Chairs', 'Bar Tables', 'Dining Sets']);
     expect(PRODUCT_MENU.find(category => category.key === 'tables').items.map(item => item.name)).toEqual(['Coffee Tables', 'Side Tables']);
   });
 
@@ -65,13 +65,14 @@ describe("product catalogue helpers", () => {
   it("does not turn a sink into a BBQ because its description mentions grills", () => {
     const sink = { category: "kitchen", name: "Sink Cabinet", description: "Works with the Draco Grills barbecue kitchen" };
     expect(matchesSubcategory(sink, "bbq")).toBe(false);
-    expect(matchesSubcategory(sink, "accessories")).toBe(true);
+    expect(matchesSubcategory(sink, "sink")).toBe(true);
+    expect(matchesSubcategory(sink, "accessories")).toBe(false);
   });
 
   it("combines search results with range and product-type filters", () => {
-    const results = refineProductResults(kitchenProducts, { category: "kitchen", collection: "carbon-line-teak", subcategory: "accessories" });
+    const results = refineProductResults(kitchenProducts, { category: "kitchen", collection: "carbon-line-teak", subcategory: "storage" });
     expect(results.length).toBeGreaterThan(0);
-    expect(results.every((product) => product.collection === "carbon-line-teak" && matchesSubcategory(product, "accessories"))).toBe(true);
+    expect(results.every((product) => product.collection === "carbon-line-teak" && matchesSubcategory(product, "storage"))).toBe(true);
     expect(refineProductResults(kitchenProducts, { category: "kitchen", builtIn: true })).toEqual([]);
   });
 
@@ -108,25 +109,6 @@ describe("product catalogue helpers", () => {
     expect(expandProductCollection([{ id: "sicily-modular-set" }], "")).toHaveLength(1);
   });
 
-  it("lists Bermuda's photographed chair and ottoman pieces separately", () => {
-    const products = expandProductCollection([
-      { id: "bermuda-divano", name: "BERMUDA (Divano)", img: "/product-images/corrections/229-bermuda-divano.webp", category: "lounge" },
-    ], "bermuda");
-
-    expect(products.map((product) => product.name)).toEqual([
-      "Bermuda Left Lounge Chair",
-      "Bermuda Ottoman",
-      "Bermuda Right Lounge Chair",
-    ]);
-    expect(products.map((product) => product.imageCrop)).toEqual(["left", "center", "right"]);
-    expect(products.every((product) => product.img.includes("229-bermuda-divano"))).toBe(true);
-    expect(products.map((product) => product.route)).toEqual([
-      "/product/bermuda-divano?part=left",
-      "/product/bermuda-divano?part=center",
-      "/product/bermuda-divano?part=right",
-    ]);
-  });
-
   it("excludes the photographed Celia rattan lounge set", () => {
     expect(isRattanProduct({ id: "local-product-1d8e527f1fa3", name: "Calia Sofa Set + Coffee Tables Set" })).toBe(true);
   });
@@ -158,8 +140,8 @@ describe("product catalogue helpers", () => {
     ]);
     expect(kitchenProducts.every((product) => !Object.prototype.hasOwnProperty.call(product, "price"))).toBe(true);
     expect(kitchenProducts.some((product) => product.specs?.dimensions?.startsWith("TODO:"))).toBe(false);
-    expect(productBrandLabel(kitchenProducts[0])).toBe("Black Steel");
-    expect(productCollectionLabel(kitchenProducts.find((product) => product.collection === "carbon-line-teak"))).toBe("Carbon Teak");
+    expect(productBrandLabel(kitchenProducts[0])).toBe("Black Stainless Steel");
+    expect(productCollectionLabel(kitchenProducts.find((product) => product.collection === "carbon-line-teak"))).toBe("Teak Carbon Line");
   });
 
   it("provides a collection-specific lifestyle hero for every kitchen range", () => {
@@ -178,24 +160,22 @@ describe("product catalogue helpers", () => {
     }
   });
 
-  it("keeps Browse by filtering inside the selected kitchen collection", () => {
-    const carbonAccessories = filterKitchenProducts(kitchenProducts, "carbon-line-teak", "accessories");
+  it("finds the barbecues of a kitchen range, and not the rest of it", () => {
+    const range = kitchenProducts.filter((product) => product.collection === "carbon-line-teak");
+    const barbecues = range.filter((product) => matchesSubcategory(product, "bbq"));
 
-    expect(carbonAccessories.length).toBeGreaterThan(0);
-    expect(carbonAccessories.every((product) => product.collection === "carbon-line-teak")).toBe(true);
-    expect(carbonAccessories.every((product) => matchesSubcategory(product, "accessories"))).toBe(true);
+    expect(barbecues.length).toBeGreaterThan(0);
+    expect(barbecues.length).toBeLessThan(range.length);
   });
 
-  it("separates modular and built-in kitchen navigation", () => {
+  it("leaves the empty built-in kitchens out of the menu", () => {
     const kitchenTabs = PRODUCT_MENU.filter((item) => item.key.includes("kitchen"));
     const outdoorKitchens = kitchenTabs.find((item) => item.key === "kitchen");
 
     expect(outdoorKitchens?.items.map((item) => item.name)).toEqual([
       "Modular Kitchens",
-      "Built-in Kitchens",
     ]);
     expect(outdoorKitchens?.items.find((item) => item.name === "Modular Kitchens")?.to).toBe("/products?cat=kitchen");
-    expect(outdoorKitchens?.items.find((item) => item.name === "Built-in Kitchens")?.to).toContain("mode=built-in");
   });
 
   it("offers exactly the categories that have products", () => {

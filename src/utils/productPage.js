@@ -1,0 +1,24 @@
+import { kitchenTitles } from '../data/kitchenTitles.js'
+import { isInternalCode } from './productLabels.js'
+import { productDescription, productText } from './siteMetadata.js'
+
+export const productName = (product, pt) => (pt && product.ptName) || product.name
+
+/** The name in the browser tab and in search results: short, for the kitchens. */
+export const productTitle = (product, pt) => kitchenTitles[product.id]?.[pt ? 1 : 0] || productName(product, pt)
+
+export const productSummary = (product, pt, ptTaglines) => productDescription(productTitle(product, pt), pt, productText(product, pt, ptTaglines))
+
+// Both ranges come from one maker: the parasol addresses and the kitchen category say which.
+const brandOf = product => product.id.startsWith('glatz-') ? 'Glatz' : product.category === 'kitchen' ? 'Draco Grills' : undefined
+
+/** What search engines read about a product. Only facts we have, and never a price. */
+export function productSchema(product, pt, { url, image, ptTaglines }) {
+  const brand = brandOf(product)
+  return {
+    '@context': 'https://schema.org', '@type': 'Product', name: productName(product, pt), url,
+    sku: product.sku && !isInternalCode(product.sku) ? product.sku : undefined, image,
+    description: productText(product, pt, ptTaglines) || undefined,
+    brand: brand && { '@type': 'Brand', name: brand },
+  }
+}

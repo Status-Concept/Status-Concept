@@ -55,7 +55,6 @@ const ids = [
   'lisbon-dining-armchair',
   'lisbon-dining-table-lisbon-armchair',
   'local-product-0b480251a4ef',
-  'local-product-0de81c3d00cb',
   'local-product-26644af809e8',
   'local-product-2c87b088d9e8',
   'local-product-3bc4a92b4f03',
@@ -129,32 +128,63 @@ const ids = [
 ]
 // Redone illustrations take a new name so cached copies are not shown.
 const revised = new Set([
-  'antigua-open-frame', 'bali', 'bali-double-sun-lounger', 'bella-reclining-sofa-set-dining-set', 'berlin-armchair', 'cairo-sofa-set', 'dakkar', 'dijon', 'duna', 'florida-dining',
+  'antigua-open-frame', 'bali', 'bali-double-sun-lounger', 'bella-reclining-sofa-set-dining-set', 'berlin-armchair', 'bora-bora-slim', 'cairo-sofa-set', 'dakkar', 'dijon', 'duna', 'florida-dining',
   'local-product-0b480251a4ef', 'local-product-26644af809e8', 'local-product-2c87b088d9e8', 'local-product-3bc4a92b4f03', 'local-product-d4a5fba0f1ba',
   'manila', 'maui', 'sicily-chaise', 'tahiti-2',
   '4-burner-black-stainless-steel-gas-barbecue',
   'black-stainless-steel-double-fridge-cabinet-with-granite-top',
+  'teak-carbon-line-outdoor-kitchen-2-door-add-on-cabinet-with-ceramic-top',
+  'teak-carbon-line-outdoor-kitchen-island-unit-with-ceramic-top',
+  'teak-modular-outdoor-kitchen-barbecue-unit-with-4-burner-barbecue',
+  'teak-modular-outdoor-kitchen-double-fridge-cabinet-with-ceramic-top',
+  'black-stainless-steel-double-door-cabinet-with-granite-top',
+  'black-stainless-steel-sear-station-with-granite-top',
+  'black-stainless-steel-single-fridge-cabinet-with-granite-top',
+  'black-stainless-steel-triple-drawer-cabinet-with-granite-top',
+  'black-stainless-steel-waste-bin-cabinet',
+  'teak-carbon-line-4-burner-stainless-steel-bbq-cabinet-with-ceramic-top',
+  'teak-carbon-line-6-burner-black-stainless-steel-bbq-cabinet-with-ceramic-top',
+  'teak-carbon-line-6-burner-stainless-steel-bbq-cabinet-with-ceramic-top',
+  'teak-carbon-line-modular-outdoor-kitchen-3-drawer-cabinet-with-ceramic-top',
+  'teak-carbon-line-modular-outdoor-kitchen-90-degree-corner-with-ceramic-top',
+  'teak-carbon-line-modular-outdoor-kitchen-single-door-cabinet-with-ceramic-top',
+  'teak-carbon-line-modular-outdoor-kitchen-sink-cabinet-with-ceramic-top',
+  'teak-modular-outdoor-kitchen-3-drawer-cabinet-with-ceramic-top',
+  'teak-modular-outdoor-kitchen-single-door-cabinet-with-ceramic-top',
+  'local-product-curated-celia-dining-armchair-artie-ivory-white-dune',
+  'local-product-curated-celia-living-armchair-artie-ivory-white-dune',
+  'local-product-e1b6a6b0bc6b',
+  'side-table-tray',
+  'zagreb',
+  'bern',
+  'teak-modular-outdoor-kitchen-wine-cabinet-with-ceramic-top',
+])
+const twice = new Set([
+  'seville', 'sicily-modular-set',
   'teak-carbon-line-4-burner-black-stainless-steel-bbq-cabinet-with-ceramic-top',
   'teak-carbon-line-black-double-fridge-cabinet-with-ceramic-top',
   'teak-carbon-line-black-solid-stainless-single-fridge-cabinet-with-ceramic-top',
   'teak-carbon-line-kamado-table',
   'teak-carbon-line-modular-outdoor-kitchen-3-drawer-unit-with-ceramic-top',
   'teak-carbon-line-modular-outdoor-kitchen-add-on-double-shelf',
-  'teak-carbon-line-outdoor-kitchen-2-door-add-on-cabinet-with-ceramic-top',
-  'teak-carbon-line-outdoor-kitchen-island-unit-with-ceramic-top',
   'teak-carbon-line-side-burner-cabinet-with-ceramic-top',
   'teak-carbon-line-solid-stainless-steel-double-fridge-cabinet-with-ceramic-top',
   'teak-carbon-line-solid-stainless-steel-single-fridge-cabinet-with-ceramic-top',
   'teak-carbon-line-stainless-steel-double-fridge-cabinet-with-ceramic-top',
-  'teak-modular-outdoor-kitchen-barbecue-unit-with-4-burner-barbecue',
-  'teak-modular-outdoor-kitchen-double-fridge-cabinet-with-ceramic-top',
   'teak-modular-outdoor-kitchen-single-fridge-cabinet-with-ceramic-top',
   'teak-modular-outdoor-kitchen-sink-cabinet-with-ceramic-top',
 ])
-const twice = new Set(['seville', 'sicily-modular-set'])
 const revision = id => twice.has(id) ? '-v3' : revised.has(id) ? '-v2' : ''
 export const terraceScenes = Object.fromEntries(ids.map(id => [id, `/product-images/terrace/${id}${revision(id)}.webp`]))
 // A set sold with two frame finishes: the same illustration with the other frame.
 export const frameScenes = { duna: { Beige: '/product-images/terrace/duna-beige.webp' } }
+// The illustration of a whole set, shown with each of its pieces too. The round Laguna set stays out:
+// the top in its picture is not one of those offered.
+const setScenes = {
+  'local-product-3bc4a92b4f03': terraceScenes['local-product-c014dbcbcb5b'], // the Reno bar table with its chairs
+  'local-product-c014dbcbcb5b': terraceScenes['local-product-c014dbcbcb5b'],
+  'local-product-951bb7c63b93': terraceScenes['local-product-951bb7c63b93'],
+}
 const own = (list, key) => (Object.hasOwn(list, key) ? list[key] : undefined)
 export const terraceScene = (id, frame) => (frame ? own(own(frameScenes, id) || {}, frame) : own(terraceScenes, id))
+export const setScene = id => own(setScenes, id)

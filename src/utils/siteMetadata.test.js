@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
-import { CATEGORY_TITLES, PAGE_DESCRIPTIONS, PAGE_TITLES, productDescription, productText } from './siteMetadata'
+import { CATEGORY_TITLES, PAGE_DESCRIPTIONS, PAGE_TITLES, collectionDescription, productDescription, productText } from './siteMetadata'
+import { productSchema, productSummary, productTitle } from './productPage'
 import { CATEGORY_SLUGS } from './categoryPaths'
 import { publicSearchProducts } from '../data/productCatalog'
 import { ptTaglines } from '../data/productCopyPt'
@@ -36,4 +37,35 @@ it('never exceeds the limit or cuts a word', () => {
   for (const product of publicSearchProducts) for (const pt of [false, true]) {
     expect(productDescription(product.name, pt, productText(product, pt, ptTaglines)).length, product.id).toBeLessThanOrEqual(155)
   }
+})
+
+it('gives every page its own description, short enough for a search result', () => {
+  const pages = Object.keys(PAGE_TITLES).filter(page => !['/', '/privacidade'].includes(page))
+  for (const language of [0, 1]) {
+    expect(new Set(pages.map(page => PAGE_DESCRIPTIONS[page]?.[language])).size).toBe(pages.length)
+    for (const page of pages) expect(PAGE_DESCRIPTIONS[page][language].length, page).toBeLessThanOrEqual(155)
+  }
+  for (const pt of [false, true]) for (const category of Object.keys(CATEGORY_TITLES)) {
+    expect(collectionDescription('Teak Carbon Line', category, pt)).toContain('Teak Carbon Line')
+    expect(collectionDescription('Teak Carbon Line', category, pt).length).toBeLessThanOrEqual(155)
+  }
+})
+
+it('keeps every product title within 60 characters, with none repeated', () => {
+  for (const pt of [false, true]) {
+    const titles = publicSearchProducts.map(product => productTitle(product, pt) + ' | STATVS')
+    for (const title of titles) expect(title.length, title).toBeLessThanOrEqual(60)
+    for (const product of publicSearchProducts) expect(productSummary(product, pt, ptTaglines).length, product.id).toBeLessThanOrEqual(155)
+    expect(titles.filter((title, index) => titles.indexOf(title) !== index)).toEqual([])
+  }
+})
+
+it('tells search engines only what the catalogue says about a product', () => {
+  const schema = id => productSchema(publicSearchProducts.find(product => product.id === id), false, { url: 'https://x/', image: undefined, ptTaglines })
+  const kitchen = schema('teak-carbon-line-kamado-table')
+  expect(kitchen).toMatchObject({ brand: { '@type': 'Brand', name: 'Draco Grills' } })
+  expect(kitchen.description).toContain('Egg is sold separately')
+  expect(schema('glatz-sombrano-s-plus')).toMatchObject({ brand: { name: 'Glatz' }, sku: undefined })
+  expect(schema('bali').brand).toBeUndefined()
+  for (const { id } of publicSearchProducts) expect(schema(id)).not.toHaveProperty('offers')
 })

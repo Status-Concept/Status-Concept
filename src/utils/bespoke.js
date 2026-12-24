@@ -1,3 +1,4 @@
+import { finishName } from '../data/finishNames'
 import { tableChoice, tableModels, aluminium, ceramic } from '../data/tableFinishes'
 import { SHOWROOMS } from '../data/showrooms'
 import { finishLibrary, finishValue } from '../data/fabrics'
@@ -12,7 +13,7 @@ export const labelsFor = pt => pt
   : { fabric: 'Fabrics', base: 'Aluminium', top: 'Ceramic tops', rope: 'Rope' }
 
 export const pieceName = (piece, pt) => (pt && piece.ptName) || piece.name
-export const finishName = name => name === 'Lead Chine' ? 'Lead Chiné' : name
+export { finishName }
 
 export function validateSelection(input) {
   const clean = {}
@@ -40,7 +41,9 @@ export function selectionFromProduct(params, saved) {
   if (table && !table.model.part) return { piece: piece.id, base: table.frame.name, top: table.top.code, ...(table.size && { size: table.size.sku }) }
   if (piece.finishes) return validateSelection({ piece: piece.id, finish: params.get('finish') })
   const fabric = params.get('sample') || piece.photographedFabric
-  return validateSelection({ ...saved, piece: piece.id, fabric, base: params.get('frame') || piece.photographedFrame || saved.base })
+  // What was chosen for another piece stays with it: a sofa takes no ceramic top or rope from the last table.
+  const own = saved.piece === piece.id ? saved : saved.piece ? {} : { base: saved.base }
+  return validateSelection({ ...own, piece: piece.id, fabric, base: params.get('frame') || piece.photographedFrame || own.base })
 }
 
 export function bespokeMessage(params, pt) {
@@ -52,7 +55,7 @@ export function bespokeMessage(params, pt) {
   const lines = showroom
     ? [pt ? 'Gostaria de ver as amostras no showroom de ' + showroom.name + '. Podem confirmar a disponibilidade antes da visita?'
       : 'I would like to see physical samples at the ' + showroom.name + ' showroom. Could you confirm availability before I visit?']
-    : [(pt ? 'Gostaria de uma proposta para ' : 'Please send me a quote for ') + subject + '.']
+    : [(pt ? 'Gostaria de uma proposta para ' : 'Please send me a proposal for ') + subject + '.']
   if (showroom && piece) lines.push(subject)
   const finish = piece?.finishes?.find(f => f.key === choices.finish)
   if (finish) {
@@ -68,7 +71,7 @@ export function bespokeMessage(params, pt) {
   for (const [kind, label] of Object.entries(labelsFor(pt))) {
     if ((kind === 'base' || kind === 'top') && table) continue
     const sample = finishLibrary[kind].find(f => finishValue(f) === choices[kind])
-    if (sample) lines.push([label, finishName(sample.name), sample.code, sample.supplier || sample.manufacturer].filter(Boolean).join(' · '))
+    if (sample) lines.push([label, finishName(sample.name, pt), sample.code, sample.manufacturer].filter(Boolean).join(' · '))
   }
   if (!showroom && lines.length > 1) lines.push(pt ? 'Podem confirmar a compatibilidade e a disponibilidade das amostras?' : 'Could you confirm compatibility and sample availability?')
   return lines.join('\n')

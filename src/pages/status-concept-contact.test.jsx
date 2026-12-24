@@ -112,7 +112,7 @@ describe('contact form without the enquiry email', () => {
     await screen.findByRole('button', { name: 'Copiar pedido' })
     const text = form.querySelector('.contact-prepared pre').textContent
     expect(text).toContain('Nome: Test Visitor')
-    expect(text).toContain('Interesse: Cozinhas exteriores')
+    expect(text).toContain('Interesse: Cozinhas de exterior')
     expect(text).not.toMatch(/Name:|Phone:|Interest:/)
   })
 

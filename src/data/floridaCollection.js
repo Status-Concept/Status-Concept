@@ -13,8 +13,6 @@ export const retiredFloridaProductIds = new Set([
 const root = '/product-images/florida-reference-v2'
 // The table opens on the finish its page selects first.
 const tablePhoto = tableChoice('florida-dining', new URLSearchParams()).image
-export const floridaCollectionCover = `${root}/collection-cover.webp`
-export const floridaCollectionHero = `${root}/set-minimal.webp`
 export const floridaProducts = [
   { id: 'florida-dining', name: 'Florida Dining Table', ptName: 'Mesa de jantar Florida', key: 'table', originalPhotos: true, copy: ['Choose an aluminium frame and a ceramic top to preview a bespoke combination.', 'Escolha uma estrutura de alumínio e um tampo cerâmico para visualizar uma combinação por medida.'], productType: ['table'] },
   { id: 'florida-dining-armchair', name: 'Florida Dining Armchair', key: 'armchair', productType: ['armchair'] },

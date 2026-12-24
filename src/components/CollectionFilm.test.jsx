@@ -27,6 +27,16 @@ it.each([[false, 'Pause video', 'Play video'], [true, 'Pausar vídeo', 'Reproduz
   expect(screen.getByRole('button', { name: pause })).toBeTruthy()
 })
 
+it.each([
+  ['a computer', false, false, true], ['a phone', true, false, false], ['a visitor saving data', false, true, false],
+])('starts by itself or waits for the button on %s', (_, phone, saveData, auto) => {
+  vi.stubGlobal('matchMedia', () => ({ matches: phone }))
+  vi.stubGlobal('navigator', Object.create(navigator, { connection: { value: { saveData } } }))
+  const film = render(<LoopingFilm file="film" poster="/film.jpg" />).container.querySelector('video')
+  expect([film.autoplay, film.getAttribute('preload'), film.getAttribute('poster')]).toEqual([auto, auto ? 'metadata' : 'none', '/film.jpg'])
+  vi.unstubAllGlobals()
+})
+
 it('gives the collection page its button over the film', async () => {
   render(<MemoryRouter initialEntries={['/en/products?cat=lounge&collection=luanda']}><App /></MemoryRouter>)
   const button = await screen.findByRole('button', { name: 'Play video' }, { timeout: 15000 })

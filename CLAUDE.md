@@ -25,9 +25,9 @@ Category pages have their own addresses (`/products/lounge`, from
   internal route (it causes a full reload). There is no text-matching
   nav interceptor anymore — links carry their own destination.
 - **i18n:** `src/components/TranslationLayer.jsx` translates by **exact trimmed
-  string match** against the `pt` dictionary. Consequences:
-  - every new user-visible EN string needs a `pt` key, or it renders in EN;
-  - if you change copy in JSX, update the matching dict key;
+  string match** against the dictionary in `src/data/translations.js`. Consequences:
+  - every new user-visible EN string needs a key there, or it renders in EN;
+  - if you change copy in JSX, update the matching key (`translations.test.js` fails for a key nothing writes);
   - wrap **raw catalog data** (product names, SKUs, dimensions, collection
     labels) in `data-no-translate` so a product literally named "New"/"All"
     isn't force-translated.
@@ -39,12 +39,15 @@ Category pages have their own addresses (`/products/lounge`, from
   on its own (see its README). With it off, the form opens the visitor's own email
   program. The privacy policy follows the same switch.
 - **Product data** (`src/data/catalogProducts.js`, `glatzProducts.js`,
-  `kitchenProducts.js`) is **generated** by `scripts/` — never hand-edit;
-  regenerate.
-- **Images:** catalogue images under `public/product-images/**` have generated
-  `-w400`/`-w800` variants; grid/thumbnail `<img>` use `productSrcSet()` from
+  `kitchenProducts.js`) stays as it was imported: do not edit it. The folder it came
+  from is not in the repository, so it cannot be generated again either. Corrections go
+  in `displayOverrides.js` (names, photographs), `kitchenDetails.js`, `kitchenCopy.js` and
+  `kitchenTitles.js` (kitchens), and `glatzDetails.js` (parasols). Files named
+  `*.generated.js` are written by the script in their first line.
+- **Images:** pictures under `public/product-images/**` have generated `-w400`/`-w800`
+  copies, and `-w1600` for the widest; every `<img>` of them uses `productSrcSet()` from
   `src/utils/imageVariants.js`. After adding product images, run
-  `node scripts/generate-image-variants.mjs`.
+  `node scripts/generate-image-variants.mjs`, which also records their widths.
 - **Contact data** (phones, email, addresses, hours) lives in
   `src/data/showrooms.js` — also mirrored in `index.html` JSON-LD; update both.
 - **Database:** `supabase-schema.sql` is the source of truth for DDL/policies —

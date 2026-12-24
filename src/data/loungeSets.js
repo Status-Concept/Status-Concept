@@ -27,7 +27,7 @@ const bellaOptions = (id, photos, base = 'dark', revision = '') => [base, base =
   return {
     // The key names the cushions and the top, as in links saved while they were separate choices.
     key: key + '-' + key, colour,
-    captions: photographed ? [en, pt] : [en + ' · digital preview', pt + ' · pré-visualização digital'],
+    captions: photographed ? [en, pt] : [en + ' · colour preview', pt + ' · pré-visualização de cor'],
     images: photographed ? photos : ['/product-images/studio/' + id + '-' + key + '-' + key + revision + '.webp'],
   }
 })
@@ -58,7 +58,7 @@ export const loungeSets = [
   lounge('cairo-sofa-set', 'Cairo Sofa Set', 'Conjunto de sofás Cairo', ['01-v2'],
     'Rounded seats in ivory, cinnamon and ochre face a central ottoman. Low cylindrical backrests follow the curves of the sofas.',
     'Assentos arredondados em marfim, canela e ocre rodeiam um pufe central. Os encostos cilíndricos baixos acompanham as curvas dos sofás.'),
-  lounge('dakkar', 'Dakkar Lounge', 'Conjunto Dakkar', ['01-v2'],
+  lounge('dakkar', 'Dakkar Lounge Set', 'Conjunto Dakkar', ['01-v2'],
     'The deep seats wrap around a low table on three sides. Alternating chestnut and ivory upholstery picks out each section of the sofa.',
     'Os assentos fundos rodeiam uma mesa baixa em três lados. Os estofos em tons de castanho e marfim distinguem as diferentes secções do sofá.'),
   // Match each Luanda colour selector to its existing studio view. The
@@ -71,16 +71,16 @@ export const loungeSets = [
     'The corner sofa faces an open-frame armchair and a low daybed. The overhead view shows the spacing between the seats and the slatted table.',
     'Em frente ao sofá de canto, uma poltrona de estrutura aberta e uma cama baixa de exterior completam o conjunto. A vista de cima mostra a disposição das peças em torno da mesa de ripas.',
     { standalone: false, sampleOnly: false }),
-  lounge('manila', 'Manila Lounge', 'Conjunto Manila', ['01-v2'],
+  lounge('manila', 'Manila Lounge Set', 'Conjunto Manila', ['01-v2'],
     'The sofa and two armchairs pair rounded upholstery with straight, flat armrests. The open sides reveal the angled supports beneath the seats.',
     'O sofá e as duas poltronas combinam estofos arredondados com braços retos e planos. As laterais abertas deixam ver os apoios inclinados sob os assentos.'),
-  lounge('tokyo-lounge', 'Tokyo Lounge', 'Conjunto Tokyo', [1, 2, 3, 4, 5],
+  lounge('tokyo-lounge', 'Tokyo Lounge Set', 'Conjunto Tokyo', [1, 2, 3, 4, 5],
     'A slim frame follows the arms and back of the sofa. Compare the two-seat and three-seat layouts with matching armchairs and a low table.',
     'Uma estrutura fina acompanha os braços e as costas do sofá. Compare as versões de dois e três lugares com poltronas a condizer e uma mesa baixa.'),
   lounge('tahiti-2', 'Tahiti Corner Sofa', 'Sofá de canto Tahiti', [1],
     'A slatted platform extends past the upholstered arms to form a shelf at each end. The low square table repeats the line of the slats.',
     'A plataforma de ripas prolonga-se para além dos braços estofados e forma uma superfície de apoio em cada ponta. A mesa baixa quadrada repete o desenho das ripas.'),
-  lounge('versailles-lounge', 'Versailles Lounge', 'Conjunto Versailles', [1, 2, 3, 4],
+  lounge('versailles-lounge', 'Versailles Lounge Set', 'Conjunto Versailles', [1, 2, 3, 4],
     'A low three-seat sofa, two individual seats and a rectangular ottoman can be arranged around an open centre. The gallery shows several layouts.',
     'Um sofá baixo de três lugares, dois assentos individuais e um pufe retangular permitem deixar o centro livre. A galeria mostra várias disposições.'),
 ]

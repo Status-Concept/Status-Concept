@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
 import { kitchenDetails } from '../data/kitchenDetails'
+import { kitchenProducts } from '../data/kitchenProducts'
 import { parseDimensions } from './parseDimensions'
 
 it.each([
@@ -22,9 +23,9 @@ it.each([undefined, '', 'Available on request', '80cm (W)', '80 × 94.7 × 60 cm
   expect(parseDimensions(text)).toBeNull()
 })
 
-it('reads the measurements of the 50 kitchens', () => {
+it('reads the measurements of every kitchen', () => {
   const kitchens = Object.values(kitchenDetails)
-  expect(kitchens).toHaveLength(50)
+  expect(kitchens).toHaveLength(kitchenProducts.length)
   const unread = kitchens.filter(({ specs }) => !parseDimensions(specs.find(spec => spec.label === 'Dimensions')?.value)).map(({ id }) => id)
   // These two have no measurement of their own: each size option has its own.
   expect(unread.sort()).toEqual(['teak-carbon-line-cabinet-table-with-kamado-egg', 'teak-carbon-line-kamado-table'])

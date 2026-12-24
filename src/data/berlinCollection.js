@@ -6,7 +6,6 @@ export const retiredBerlinProductIds = new Set([
 ])
 
 const root = '/product-images/berlin-catalogue'
-export const berlinCollectionCover = `${root}/modular-studio.webp`
 export const berlinProducts = [
   {
     id: 'berlin-modular-sofa', name: 'Berlin Modular Sofa', key: 'modular',

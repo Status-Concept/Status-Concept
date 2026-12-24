@@ -4,7 +4,9 @@ The contact form on statusconcept.site sends to `/api/enquiry`. This Cloudflare 
 enquiry and emails it to info@statusconcept.com. Replying to that email writes to the visitor.
 The form only uses it with `enquiryEmail: true` in `src/config/sitePhase.js`.
 
-It needs no keys or passwords, and it can only write to that one address. Sending to a verified
+It can only write to that one address, and only sends what passed a check against robots
+(Cloudflare Turnstile). That check has a public key, which goes in the site, and a secret, which only
+Cloudflare keeps. Never write the secret in a file of this repository. Sending to a verified
 address is free on every Cloudflare plan. In **Email Sending > Activity log** Cloudflare keeps a copy
 of each email for about seven days, and its subject line, with the visitor's name, for 31 days. The
 privacy policy says so.
@@ -20,21 +22,43 @@ cannot do any of this):
 2. **Compute > Email Service > Email Routing > Destination Addresses:** add info@statusconcept.com,
    then press the button in the email that Cloudflare sends there. Do not onboard a domain on this
    page: that is for receiving mail, and it would replace the forwarding that exists today.
-3. **SSL/TLS > Edge Certificates:** turn on **Always Use HTTPS**. The form does not send personal
+3. **DNS > Records:** the records of `statusconcept.site` that point to GitHub Pages need the orange
+   cloud (**Proxied**). With a grey cloud (**DNS only**) visits go straight to GitHub, `/api/enquiry`
+   never reaches the Worker and the form always fails.
+4. **SSL/TLS > Overview:** choose **Full (strict)**. GitHub Pages has its own certificate. **Flexible**
+   sends the visitor round in circles and the site stops opening.
+5. **SSL/TLS > Edge Certificates:** turn on **Always Use HTTPS**. The form does not send personal
    details from an unencrypted page.
+6. **Rules > Redirect Rules:** send `www.statusconcept.site` to `https://statusconcept.site`, if it does
+   not go there already. The Worker only answers the form of `https://statusconcept.site`.
+7. **Turnstile > Add widget:** any name, the hostname `statusconcept.site`, mode **Managed**. Copy the
+   **site key** to `ROBOT_CHECK_KEY` in `src/config/sitePhase.js`. Keep the **secret key** for the
+   next part.
 
 ## Deploy
 
 ```powershell
 npx wrangler login
 npx wrangler deploy --config workers/enquiry/wrangler.jsonc
+npx wrangler secret put ROBOT_CHECK_SECRET --config workers/enquiry/wrangler.jsonc
 ```
+
+The last command asks for the secret key of step 7. Without it the Worker sends nothing.
 
 Sign in to that same account.
 
-Send one test enquiry and check that it reaches the inbox, not the spam folder. Then set
-`enquiryEmail: true` in `src/config/sitePhase.js`, change the "Last updated" date of the privacy
-policy in `src/pages/status-concept-legal.jsx` (both languages) and publish the site.
+Before switching the form on, open https://statusconcept.site, press F12 and run this in **Console**:
+
+```js
+fetch('/api/enquiry', { method: 'POST', body: '{}' }).then(answer => console.log(answer.status))
+```
+
+`400` is right: the Worker answered and refused an empty enquiry. `404` or `405` came from GitHub Pages:
+go back to step 3. `403` means that the page is not on `https://statusconcept.site`.
+
+Then set `enquiryEmail: true` in `src/config/sitePhase.js`, change the "Last updated" date of the privacy
+policy in `src/pages/status-concept-legal.jsx` (both languages) and publish the site. Send one real
+enquiry with the form and check that it reaches the inbox, not the spam folder.
 
 Deploy again after a change to `index.js`, to `src/utils/enquiryText.js` or to the email address in
 `src/data/showrooms.js`. A new address also has to be verified (step 2) and changed in
@@ -51,6 +75,7 @@ Deploy again after a change to `index.js`, to `src/utils/enquiryText.js` or to t
 
 - When Cloudflare does not accept an enquiry, the form tells the visitor and offers phone, WhatsApp
   and email. **Workers & Pages > statvs-enquiry > Logs** shows the reason, without personal details.
+  `ROBOT_CHECK_SECRET is missing` means that the last command of **Deploy** was not run.
   `E_RECIPIENT_SUPPRESSED` means that the inbox is in the list above, for example after it was full.
 - Cloudflare can accept an email and still not deliver it. **Email Sending > Activity log** then
   shows "Spam rejected" or "Delivery failed", and the enquiry can be read there for seven days.

@@ -1,7 +1,8 @@
 // TODO: legal review — copy pending counsel sign-off. Company facts live in src/data/company.js.
 // Authored bilingually in-component (keyed off the URL lang) because long-form
 // legal prose does not fit the exact-string TranslationLayer dictionary.
-// Add accounts and Supabase again before enabling them (src/config/sitePhase.js).
+// The part about accounts appears with the `accounts` switch (src/config/sitePhase.js). Before turning it on,
+// confirm in it the country where the database is kept.
 import { useLocation } from "react-router-dom";
 import Layout from "../components/Layout";
 import LocalizedLink from "../components/LocalizedLink";
@@ -30,18 +31,18 @@ const companyLabels = {
 const byEmail = SITE_FEATURES.enquiryEmail;
 const form = {
   en: byEmail
-    ? "The contact form sends them to our email inbox when you press “Send enquiry”. WhatsApp opens with the text ready, and we receive it only if you send it."
-    : "The contact form does not send anything by itself. It opens your own email program with the text ready, and we receive it only if you send that email. The same happens with WhatsApp.",
+    ? "The contact form sends them to our email inbox when you press “Send enquiry”. The WhatsApp link hands the text you wrote, with your contact details, to WhatsApp as soon as you open it. We receive it only if you send it."
+    : "The contact form does not send anything by itself. It opens your own email program with the text ready, and we receive it only if you send that email. The WhatsApp link hands the text you wrote, with your contact details, to WhatsApp as soon as you open it. We receive it only if you send it.",
   pt: byEmail
-    ? "O formulário de contacto envia-os para a nossa caixa de email quando carrega em “Enviar pedido”. O WhatsApp abre com o texto pronto, e só o recebemos se o enviar."
-    : "O formulário de contacto não envia nada sozinho. Abre o seu próprio programa de email com o texto pronto, e só o recebemos se enviar esse email. O mesmo acontece com o WhatsApp.",
+    ? "O formulário de contacto envia-os para a nossa caixa de email quando carrega em “Enviar pedido”. A ligação do WhatsApp entrega ao WhatsApp, assim que a abre, o texto que escreveu com os seus contactos. Só o recebemos se o enviar."
+    : "O formulário de contacto não envia nada sozinho. Abre o seu próprio programa de email com o texto pronto, e só o recebemos se enviar esse email. A ligação do WhatsApp entrega ao WhatsApp, assim que a abre, o texto que escreveu com os seus contactos. Só o recebemos se o enviar.",
 };
 const cloudflare = {
   en: byEmail
-    ? "and Cloudflare, which delivers and protects it. Cloudflare also passes the enquiries sent with the form to our inbox. In case one does not arrive, it keeps a copy for about a week and the subject line, with your name, for about a month."
+    ? "and Cloudflare, which delivers and protects it. Cloudflare also passes the enquiries sent with the form to our inbox. In case one does not arrive, it keeps a copy for about a week and the subject line, with your name, for about a month. When you open the form, its Turnstile check looks at technical details of your browser and connection to tell people from robots."
     : "and Cloudflare, which delivers and protects it.",
   pt: byEmail
-    ? "e a Cloudflare, que o distribui e protege. A Cloudflare também entrega na nossa caixa de email os pedidos enviados pelo formulário. Para o caso de algum não chegar, guarda uma cópia durante cerca de uma semana e a linha de assunto, com o seu nome, durante cerca de um mês."
+    ? "e a Cloudflare, que o distribui e protege. A Cloudflare também entrega na nossa caixa de email os pedidos enviados pelo formulário. Para o caso de algum não chegar, guarda uma cópia durante cerca de uma semana e a linha de assunto, com o seu nome, durante cerca de um mês. Quando abre o formulário, a verificação Turnstile lê dados técnicos do seu navegador e da sua ligação para distinguir pessoas de robôs."
     : "e a Cloudflare, que o distribui e protege.",
 };
 
@@ -50,7 +51,7 @@ const CONTENT = {
     en: {
       kicker: "Legal",
       title: "Privacy Policy",
-      updated: "Last updated: 22 December 2026",
+      updated: "Last updated: 23 December 2026",
       intro: "This policy explains what personal data we receive when you use this website or contact us, why we use it and what you can ask us to do with it.",
       sections: [
         ["Who we are", [
@@ -64,6 +65,12 @@ const CONTENT = {
           <>The products you save and your material choices stay in your own browser. They reach us only if you include them in an enquiry. See the <LocalizedLink to="/cookies">Cookie Policy</LocalizedLink>.</>,
           "We do not take payments or collect payment details on this website.",
         ]],
+        ...(SITE_FEATURES.accounts ? [["If you create an account", [
+          "Your account holds your name, email, phone number if you give it, and the products you save. We use them only to give you the account you asked for (GDPR, article 6(1)(b)).",
+          "Supabase keeps the accounts for us. Your password is stored in a form that nobody can read, not even us.",
+          "While you are signed in, your browser keeps a session key. Signing out deletes it.",
+          <>We keep the account until you ask us to delete it: email {mail} from the address of the account.</>,
+        ]]] : []),
         ["Why we use it", [
           "To answer your enquiry and prepare a proposal: these are steps you ask us to take before a possible contract (GDPR, article 6(1)(b)).",
           "To answer other questions and messages: our legitimate interest in replying to people who contact us (article 6(1)(f)).",
@@ -72,14 +79,17 @@ const CONTENT = {
           "We do not sell your data or use it for advertising, and we make no automated decisions about you.",
         ]],
         ["Who else receives it", [
-          "The providers of our email service and, if you write to us there, WhatsApp, which in Europe is provided by WhatsApp Ireland Limited under its own privacy policy.",
+          "The company that provides our email service, which stores the messages we exchange with you.",
+          "If you write to us there, WhatsApp, which in Europe is provided by WhatsApp Ireland Limited. It belongs to the Meta group and may transfer data outside the European Union, with the safeguards described in its own privacy policy.",
           `GitHub, which hosts this website, ${cloudflare.en} Both companies are based in the United States and state that they are certified under the EU-US Data Privacy Framework, which the European Commission accepts as adequate protection. Contact us if you want to know more about these safeguards.`,
           "Public authorities, when the law requires it.",
           "Our links to maps and social networks open other companies' websites, which have their own policies.",
         ]],
         ["How long we keep it", [
           `We keep enquiries that do not lead to an order ${COMPANY.enquiryRetention.en}, and then delete them.`,
-          "If you buy from us, we keep invoices and their supporting documents for the 10 years required by Portuguese tax law.",
+          "The same applies to other messages, including WhatsApp conversations.",
+          "If you buy from us, we keep invoices and their supporting documents for the 10 years required by Portuguese tax law. We keep the messages about your order for as long as we need them for delivery, guarantees and our legal obligations.",
+          "GitHub and Cloudflare keep the technical details of each visit for the periods in their own policies. We do not keep a copy.",
           "Saved products and material choices stay in your browser until you delete them.",
         ]],
         ["Your rights", [
@@ -92,8 +102,8 @@ const CONTENT = {
     },
     pt: {
       kicker: "Legal",
-      title: "Política de Privacidade",
-      updated: "Última atualização: 22 de dezembro de 2026",
+      title: "Política de privacidade",
+      updated: "Última atualização: 23 de dezembro de 2026",
       intro: "Esta política explica que dados pessoais recebemos quando usa este site ou nos contacta, porque os usamos e o que nos pode pedir em relação a eles.",
       sections: [
         ["Quem somos", [
@@ -104,9 +114,15 @@ const CONTENT = {
           `Quando nos contacta: o seu nome, o email, o telefone se o indicar, a área de interesse e a mensagem. ${form.pt}`,
           "É livre de escolher o que nos diz. Precisamos do seu nome e de uma forma de responder; sem eles não conseguimos dar resposta ao seu pedido.",
           "Quando abre uma página: as empresas que disponibilizam este site recebem os dados técnicos de cada visita, como o endereço IP e o navegador.",
-          <>Os produtos que guarda e as suas escolhas de materiais ficam no seu navegador. Só nos chegam se os incluir num pedido. Consulte a <LocalizedLink to="/cookies">Política de Cookies</LocalizedLink>.</>,
+          <>Os produtos que guarda e as suas escolhas de materiais ficam no seu navegador. Só nos chegam se os incluir num pedido. Consulte a <LocalizedLink to="/cookies">Política de cookies</LocalizedLink>.</>,
           "Não recebemos pagamentos nem recolhemos dados de pagamento neste site.",
         ]],
+        ...(SITE_FEATURES.accounts ? [["Se criar uma conta", [
+          "A conta guarda o seu nome, o email, o telefone se o indicar, e os produtos que escolher. Usamo-los apenas para lhe dar a conta que pediu (RGPD, artigo 6.º, n.º 1, alínea b)).",
+          "A Supabase guarda as contas por nós. A sua palavra-passe fica guardada de uma forma que ninguém consegue ler, nem nós.",
+          "Enquanto tem a sessão iniciada, o seu navegador guarda uma chave de sessão. Ao terminar a sessão, a chave é apagada.",
+          <>Guardamos a conta até nos pedir para a apagar: escreva para {mail} a partir do email da conta.</>,
+        ]]] : []),
         ["Porque os usamos", [
           "Para responder ao seu pedido e preparar uma proposta: são diligências que nos pede antes de um eventual contrato (RGPD, artigo 6.º, n.º 1, alínea b)).",
           "Para responder a outras perguntas e mensagens: o nosso interesse legítimo em responder a quem nos contacta (artigo 6.º, n.º 1, alínea f)).",
@@ -115,14 +131,17 @@ const CONTENT = {
           "Não vendemos os seus dados, não os usamos para publicidade e não tomamos decisões automatizadas sobre si.",
         ]],
         ["Quem mais os recebe", [
-          "Os prestadores do nosso serviço de email e, se nos escrever por essa via, o WhatsApp, que na Europa é prestado pela WhatsApp Ireland Limited, com a sua própria política de privacidade.",
+          "A empresa que presta o nosso serviço de email, que guarda as mensagens que trocamos consigo.",
+          "Se nos escrever por essa via, o WhatsApp, que na Europa é prestado pela WhatsApp Ireland Limited. Pertence ao grupo Meta e pode transferir dados para fora da União Europeia, com as garantias descritas na sua própria política de privacidade.",
           `A GitHub, que aloja este site, ${cloudflare.pt} Ambas as empresas têm sede nos Estados Unidos e declaram estar certificadas ao abrigo do Quadro de Privacidade de Dados UE-EUA, que a Comissão Europeia aceita como proteção adequada. Contacte-nos se quiser saber mais sobre estas garantias.`,
           "As autoridades públicas, quando a lei o exige.",
           "As nossas ligações para mapas e redes sociais abrem sites de outras empresas, que têm as suas próprias políticas.",
         ]],
         ["Durante quanto tempo os guardamos", [
           `Guardamos os pedidos que não dão origem a uma encomenda ${COMPANY.enquiryRetention.pt} e depois apagamo-los.`,
-          "Se nos comprar algo, guardamos as faturas e os documentos de suporte durante os 10 anos exigidos pela lei fiscal portuguesa.",
+          "O mesmo se aplica às outras mensagens, incluindo as conversas por WhatsApp.",
+          "Se nos comprar algo, guardamos as faturas e os documentos de suporte durante os 10 anos exigidos pela lei fiscal portuguesa. Guardamos as mensagens sobre a sua encomenda durante o tempo necessário para a entrega, as garantias e as nossas obrigações legais.",
+          "A GitHub e a Cloudflare guardam os dados técnicos de cada visita durante os prazos das suas próprias políticas. Nós não guardamos uma cópia.",
           "Os produtos guardados e as escolhas de materiais ficam no seu navegador até os apagar.",
         ]],
         ["Os seus direitos", [
@@ -138,19 +157,21 @@ const CONTENT = {
     en: {
       kicker: "Legal",
       title: "Cookie Policy",
+      updated: "Last updated: 23 December 2026",
       intro: "This site keeps in your browser only what it needs to work, described below.",
       sections: [
-        ["Essential storage", "cookie_consent (remembers that you read the notice); status_concept_favorites and status_concept_favorite_details (the products you saved and their details); statvs-material-plan-v1 (your choices on the bespoke page). Only while the tab is open: statvs-development-access (the temporary access screen) and statvs-chunk-reload (the time of the last automatic reload after an update of the site)."],
+        ["Essential storage", "cookie_consent (remembers that you read the notice); status_concept_favorites and status_concept_favorite_details (the products you saved and their details); statvs-material-plan-v1 (your choices on the Materials page). Only while the tab is open: statvs-development-access (the temporary access screen) and statvs-chunk-reload (the time of the last automatic reload after an update of the site)."],
         ["No advertising or analytics cookies", "We do not use advertising or analytics cookies, nor tracking across sites."],
         ["Deleting this data", "You can delete everything at any time by clearing this site's data in your browser settings. Your saved products and bespoke choices are then lost, and the notice appears again."],
       ],
     },
     pt: {
       kicker: "Legal",
-      title: "Política de Cookies",
+      title: "Política de cookies",
+      updated: "Última atualização: 23 de dezembro de 2026",
       intro: "Este site guarda no seu navegador apenas o necessário para funcionar, descrito abaixo.",
       sections: [
-        ["Armazenamento essencial", "cookie_consent (memoriza que leu o aviso); status_concept_favorites e status_concept_favorite_details (os produtos que guardou e os seus detalhes); statvs-material-plan-v1 (as suas escolhas na página por medida). Só enquanto o separador está aberto: statvs-development-access (o ecrã de acesso temporário) e statvs-chunk-reload (a hora do último recarregamento automático depois de uma atualização do site)."],
+        ["Armazenamento essencial", "cookie_consent (memoriza que leu o aviso); status_concept_favorites e status_concept_favorite_details (os produtos que guardou e os seus detalhes); statvs-material-plan-v1 (as suas escolhas na página Materiais). Só enquanto o separador está aberto: statvs-development-access (o ecrã de acesso temporário) e statvs-chunk-reload (a hora do último recarregamento automático depois de uma atualização do site)."],
         ["Sem cookies de publicidade nem de análise", "Não usamos cookies de publicidade nem de análise, nem rastreamento entre sites."],
         ["Apagar estes dados", "Pode apagar tudo em qualquer altura, limpando os dados deste site nas definições do navegador. Perde os produtos guardados e as escolhas por medida, e o aviso volta a aparecer."],
       ],
@@ -160,20 +181,24 @@ const CONTENT = {
     en: {
       kicker: "Legal",
       title: "Terms",
+      updated: "Last updated: 23 December 2026",
       intro: "These terms govern the use of this informational website.",
       sections: [
         ["Informational catalogue", "This site presents our product range for reference. Product information, availability and specifications are indicative and non-contractual."],
         ["Enquiries are not orders", "Submitting an enquiry or requesting a proposal does not create a purchase contract. Orders are agreed directly with our team."],
+        ["Complaints", <>You can use the official online <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer">Complaints Book</a> (Livro de Reclamações). You can also write to us at {mail}.</>],
         ["Governing law", "These terms are governed by Portuguese law."],
       ],
     },
     pt: {
       kicker: "Legal",
       title: "Termos",
+      updated: "Última atualização: 23 de dezembro de 2026",
       intro: "Estes termos regem a utilização deste site informativo.",
       sections: [
         ["Catálogo informativo", "Este site apresenta a nossa gama de produtos para referência. As informações, disponibilidade e especificações dos produtos são indicativas e não contratuais."],
         ["Pedidos não são encomendas", "Submeter um pedido ou solicitar uma proposta não cria um contrato de compra. As encomendas são acordadas diretamente com a nossa equipa."],
+        ["Reclamações", <>Pode usar o <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer">Livro de Reclamações</a> eletrónico. Pode também escrever-nos para {mail}.</>],
         ["Lei aplicável", "Estes termos são regidos pela lei portuguesa."],
       ],
     },

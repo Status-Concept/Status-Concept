@@ -32,7 +32,7 @@ export default function ProductColourPicker({ model, selected, onChange, pt, inS
           : otherView ? (pt ? 'Esta fotografia mostra o tecido original. Escolha um tecido para o ver na fotografia de estúdio.' : 'This photo shows the original fabric. Select a fabric to see it on the studio photo.')
           : sampleOnly ? <>
             {mismatch && (pt ? 'Só amostra. ' : 'Fabric sample only. ')}
-            {photographed ? (pt ? 'Na foto: ' : 'Shown in: ') + photographed
+            {photographed ? (pt ? 'Na fotografia: ' : 'Shown in ') + photographed
               : (pt ? 'Na foto: almofada azul-marinho' : 'Shown with the original navy cushion')}
           </> : (pt ? 'Tons aproximados. Confirme com uma amostra.' : 'Colours are approximate. Check a physical sample.')}
       </span>
@@ -50,7 +50,7 @@ export default function ProductColourPicker({ model, selected, onChange, pt, inS
           <button type="button" aria-label={pt ? 'Fechar' : 'Close'} onClick={close}>×</button>
         </header>
         <p>{sampleOnly
-          ? (pt ? 'Escolha uma amostra para a sua proposta. A fotografia mantém o tecido original.' : 'Choose a sample for your quote. The photo keeps the original fabric.')
+          ? (pt ? 'Escolha uma amostra para a sua proposta. A fotografia mantém o tecido original.' : 'Choose a sample for your proposal. The photo keeps the original fabric.')
           : (pt ? 'Escolha uma amostra para ver o tecido na peça.' : 'Choose a sample to preview it on the furniture.')}</p>
         <div className="colour-samples">
           {model.colours.map(colour => {

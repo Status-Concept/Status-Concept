@@ -1,6 +1,8 @@
 import { readFile, writeFile } from 'node:fs/promises'
 
-const csvPath = 'C:/Users/Santi/Documents/Codex/2026-09-03/x20-x20/outputs/status-concept-images-organized/image-name-index.csv'
+// image-name-index.csv, from the folder of organised pictures.
+const csvPath = process.argv[2]
+if (!csvPath) throw new Error('Usage: node scripts/build-status-images-data.mjs <image-name-index.csv>')
 const outputPath = new URL('../src/data/statusConceptImages.json', import.meta.url)
 
 function parseCsv(text) {

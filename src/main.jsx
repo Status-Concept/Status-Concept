@@ -14,6 +14,7 @@ import './styles/browse.css'
 import './styles/finishes.css'
 import DevelopmentGate from './components/DevelopmentGate.jsx'
 import PageErrorBoundary from './components/PageErrorBoundary.jsx'
+import PageLoading from './components/PageLoading.jsx'
 import { legacyUrlTarget } from './utils/legacyUrl.js'
 import { reloadOnce } from './utils/reloadOnce.js'
 
@@ -31,7 +32,7 @@ createRoot(document.getElementById('root')).render(
     <DevelopmentGate>
       <BrowserRouter>
         <PageErrorBoundary>
-          <Suspense fallback={null}><App /></Suspense>
+          <Suspense fallback={<PageLoading />}><App /></Suspense>
         </PageErrorBoundary>
       </BrowserRouter>
     </DevelopmentGate>

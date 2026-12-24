@@ -1,6 +1,8 @@
+import { SITE_FEATURES } from '../config/sitePhase.js'
 import { CATEGORY_SLUGS } from './categoryPaths.js'
 
 export const PAGE_TITLES = {
+  '/': ['Outdoor Furniture Specialists · Algarve', 'Mobiliário de exterior no Algarve'],
   '/favorites': ['My Terrace', 'O meu terraço'],
   '/products': ['Products', 'Produtos'],
   '/images': ['Inspiration', 'Inspiração'],
@@ -8,7 +10,7 @@ export const PAGE_TITLES = {
   '/glatz-parasols': ['Glatz Parasols', 'Chapéus de sol Glatz'],
   '/projects': ['Plan your terrace', 'Planeie o seu terraço'],
   '/after-care': ['Furniture care', 'Cuidados com o mobiliário'],
-  '/about': ['About & Showrooms', 'Sobre nós e showrooms'],
+  '/about': ['Algarve Showrooms', 'Showrooms no Algarve'],
   '/contact': ['Contact & Showroom Visits', 'Contacto e visitas ao showroom'],
   '/privacy': ['Privacy Policy', 'Política de privacidade'],
   '/privacidade': ['Privacy Policy', 'Política de privacidade'],
@@ -20,10 +22,10 @@ export const PAGE_TITLES = {
 export const CATEGORY_TITLES = {
   lounge: ['Lounge', 'Lounge'],
   dining: ['Dining', 'Refeições'],
-  tables: ['Coffee & Side Tables', 'Mesas de centro e apoio'],
-  sunlounger: ['Sun Loungers & Day Beds', 'Espreguiçadeiras e daybeds'],
+  tables: ['Coffee & Side Tables', 'Mesas de centro e de apoio'],
+  sunlounger: ['Sun Loungers & Daybeds', 'Espreguiçadeiras e camas de exterior'],
   shade: ['Shade Solutions', 'Soluções de sombra'],
-  kitchen: ['Outdoor Kitchens', 'Cozinhas exteriores'],
+  kitchen: ['Outdoor Kitchens', 'Cozinhas de exterior'],
 }
 
 // Title and description of each category page.
@@ -31,27 +33,62 @@ const CATEGORY_PAGES = {
   lounge: [['Outdoor Lounge Furniture', 'Mobiliário lounge de exterior'],
     ['Outdoor sofas, modular sets and lounge armchairs for Algarve terraces. Compare fabrics and finishes in Quinta do Lago or Almancil.',
       'Sofás de exterior, conjuntos modulares e poltronas para terraços no Algarve. Compare tecidos e acabamentos na Quinta do Lago ou em Almancil.']],
-  dining: [['Outdoor Dining Furniture', 'Mobiliário de refeições para exterior'],
-    ['Outdoor dining tables, chairs, bar stools and sets for terraces in the Algarve. See them in our Quinta do Lago and Almancil showrooms.',
-      'Mesas, cadeiras, cadeiras altas e conjuntos de refeições para terraços no Algarve. Veja-os nos showrooms da Quinta do Lago e de Almancil.']],
-  tables: [['Outdoor Coffee & Side Tables', 'Mesas de centro e apoio para exterior'],
-    ['Outdoor coffee and side tables to complete a lounge set. Ask our team in Quinta do Lago or Almancil for a quotation.',
+  dining: [['Outdoor Dining Furniture', 'Mobiliário de jantar para exterior'],
+    ['Outdoor dining tables, chairs, bar chairs and sets for terraces in the Algarve. See them in our Quinta do Lago and Almancil showrooms.',
+      'Mesas, cadeiras, cadeiras altas e conjuntos de jantar para terraços no Algarve. Veja-os nos showrooms da Quinta do Lago e de Almancil.']],
+  tables: [['Outdoor Coffee & Side Tables', 'Mesas de centro e de apoio para exterior'],
+    ['Outdoor coffee and side tables to complete a lounge set. Ask our team in Quinta do Lago or Almancil for a proposal.',
       'Mesas de centro e de apoio para completar um conjunto lounge de exterior. Peça uma proposta à equipa da Quinta do Lago ou de Almancil.']],
-  sunlounger: [['Sun Loungers & Day Beds', 'Espreguiçadeiras e daybeds'],
-    ['Sun loungers and day beds for pools and terraces in the Algarve. See them in our Quinta do Lago and Almancil showrooms.',
-      'Espreguiçadeiras e daybeds para piscinas e terraços no Algarve. Veja-as nos showrooms da Quinta do Lago e de Almancil.']],
+  sunlounger: [['Sun Loungers & Daybeds', 'Espreguiçadeiras e camas de exterior'],
+    ['Sun loungers and daybeds for pools and terraces in the Algarve. See them in our Quinta do Lago and Almancil showrooms.',
+      'Espreguiçadeiras e camas de exterior para piscinas e terraços no Algarve. Veja-as nos showrooms da Quinta do Lago e de Almancil.']],
   shade: [['Parasols & Shade Solutions', 'Chapéus de sol e soluções de sombra'],
     ['Glatz parasols and shade for terraces, gardens and pools in the Algarve. Our showroom team helps you choose the size and the base.',
       'Chapéus de sol Glatz e sombra para terraços, jardins e piscinas no Algarve. A equipa do showroom ajuda a escolher o tamanho e a base.']],
-  kitchen: [['Outdoor Kitchens', 'Cozinhas exteriores'],
+  kitchen: [['Outdoor Kitchens', 'Cozinhas de exterior'],
     ['Modular outdoor kitchens with barbecues, sinks, fridges and storage. Plan yours with our team in Quinta do Lago or Almancil.',
-      'Cozinhas modulares de exterior com barbecues, lava-loiças, frigoríficos e arrumação. Planeie a sua com a equipa da Quinta do Lago ou de Almancil.']],
+      'Cozinhas modulares de exterior com churrasqueiras, lava-loiças, frigoríficos e arrumação. Planeie a sua com a equipa da Quinta do Lago ou de Almancil.']],
 }
-export const PAGE_DESCRIPTIONS = {}
+export const PAGE_DESCRIPTIONS = {
+  '/favorites': ['Your saved pieces, sizes and finishes, ready to send to the showroom.', 'As suas peças, medidas e acabamentos guardados, prontos para enviar ao showroom.'],
+  '/products': ['Outdoor sofas, dining tables, sun loungers, parasols and outdoor kitchens for the Algarve. Browse by category or by collection.',
+    'Sofás, mesas de jantar, espreguiçadeiras, chapéus de sol e cozinhas de exterior para o Algarve. Veja por categoria ou por coleção.'],
+  '/images': ['Photographs and films of our outdoor furniture collections, each with a link to its pieces.',
+    'Fotografias e filmes das nossas coleções de mobiliário de exterior, com ligação para as peças de cada uma.'],
+  '/fabric-library': ['Compare the fabrics, ropes, aluminium colours and table tops available for our outdoor furniture.',
+    'Compare os tecidos, cordas, cores de alumínio e tampos disponíveis para o nosso mobiliário de exterior.'],
+  '/glatz-parasols': ['Glatz parasols in the Algarve: side-mast, centre-pole and giant models. See sizes and fabrics with our showroom team.',
+    'Chapéus de sol Glatz no Algarve: mastro lateral, mastro central e modelos gigantes. Veja tamanhos e tecidos com a equipa do showroom.'],
+  '/projects': ['Plan your terrace in three steps: measure the space, arrange the seating and follow the sun. Then visit our Algarve showrooms.',
+    'Planeie o terraço em três passos: meça o espaço, organize os lugares e observe o sol. Depois visite os nossos showrooms no Algarve.'],
+  '/after-care': ['How to look after outdoor furniture: identify the finish, ask for the care instructions and plan for winter.',
+    'Como cuidar do mobiliário de exterior: identifique o acabamento, peça as instruções de cuidado e prepare o inverno.'],
+  '/about': ['Addresses, opening hours and directions for the STATVS showrooms in Quinta do Lago and Almancil.',
+    'Moradas, horários e direções dos showrooms STATVS na Quinta do Lago e em Almancil.'],
+  '/contact': ['Visit or call the STATVS showrooms in Quinta do Lago and Almancil. Monday to Saturday, 09:30–18:00.',
+    'Visite ou ligue para os showrooms STATVS na Quinta do Lago e em Almancil. Segunda a sábado, 09:30–18:00.'],
+  '/privacy': ['What data STATVS receives when you contact us, why we use it, how long we keep it and what you can ask us.',
+    'Que dados a STATVS recebe quando nos contacta, porque os usamos, durante quanto tempo os guardamos e o que nos pode pedir.'],
+  '/cookies': ['What this site keeps in your browser, for how long, and how to delete it.', 'O que este site guarda no seu navegador, durante quanto tempo e como o apagar.'],
+  '/terms': ['The terms for using the STATVS website: informational catalogue, enquiries and complaints.', 'Os termos de utilização do site da STATVS: catálogo informativo, pedidos e reclamações.'],
+}
+PAGE_DESCRIPTIONS['/privacidade'] = PAGE_DESCRIPTIONS['/privacy']
 for (const [key, [titles, descriptions]] of Object.entries(CATEGORY_PAGES)) {
   PAGE_TITLES['/products/' + CATEGORY_SLUGS[key]] = titles
   PAGE_DESCRIPTIONS['/products/' + CATEGORY_SLUGS[key]] = descriptions
 }
+
+// Their pages exist only while accounts are on, and stay out of search engines.
+export const ACCOUNT_TITLES = SITE_FEATURES.accounts ? {
+  '/login': ['Sign in', 'Entrar'],
+  '/register': ['Create an account', 'Criar conta'],
+  '/registar': ['Create an account', 'Criar conta'],
+  '/reset-password': ['Reset your password', 'Repor a palavra-passe'],
+  '/cliente': ['Client area', 'Área de cliente'],
+  '/cliente/perfil': ['Profile', 'Perfil'],
+  '/cliente/favoritos': ['Favourites', 'Favoritos'],
+} : {}
+Object.assign(PAGE_TITLES, ACCOUNT_TITLES)
 
 export const DESCRIPTIONS = {
   en: "Outdoor furniture, shade and outdoor kitchens for Algarve homes, with showrooms in Quinta do Lago and Almancil.",
@@ -67,6 +104,14 @@ export function alternatePaths(path) {
   return { en: origin + '/en' + relative + '/', pt: origin + '/pt' + (relative === '/privacy' ? '/privacidade' : relative) + '/' }
 }
 
+/** The listing of one collection: ?collection=sicily under a category. */
+export const collectionTitle = (name, category, pt) => name + ' · ' + CATEGORY_TITLES[category][pt ? 1 : 0]
+export const collectionDescription = (name, category, pt) => category === 'kitchen'
+  ? (pt ? `Módulos ${name} para cozinhas de exterior: compare medidas e acabamentos com a equipa da Quinta do Lago ou de Almancil.`
+    : `${name} modules for outdoor kitchens: compare sizes and finishes with our team in Quinta do Lago or Almancil.`)
+  : (pt ? `Coleção ${name} de mobiliário de exterior: veja as peças, os tecidos e os acabamentos nos showrooms da Quinta do Lago e de Almancil.`
+    : `The ${name} outdoor furniture collection: see the pieces, fabrics and finishes in our Quinta do Lago and Almancil showrooms.`)
+
 const DESCRIPTION_LIMIT = 155
 
 // The catalogue text of a product in one language, or '' when only the other one exists.
@@ -81,5 +126,5 @@ function shorten(text) {
 
 export function productDescription(name, pt, text = '') {
   if (text) return shorten(name + ' · ' + text)
-  return pt ? name + ' · Consulte os detalhes e peça uma proposta à equipa da Quinta do Lago ou de Almancil.' : name + ' · Explore the details and ask the team in Quinta do Lago or Almancil for a quotation.'
+  return pt ? name + ' · Consulte os detalhes e peça uma proposta à equipa da Quinta do Lago ou de Almancil.' : name + ' · Explore the details and ask the team in Quinta do Lago or Almancil for a proposal.'
 }

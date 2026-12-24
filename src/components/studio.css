@@ -4,11 +4,7 @@ img[data-studio] {
   padding: clamp(6px, 2.4%, 22px) !important;
   box-sizing: border-box;
 }
-.rd-lightbox img[data-studio] { width: min(94vw, 1820px); height: min(90dvh, 1180px); }
 .rd-thumb[data-studio] { padding: 2px !important; }
-@media (max-width: 760px) {
-  .rd-lightbox img[data-studio] { height: min(78dvh, 105vw); }
-}
 
 .statvs-content :is(.rd-product-media, .rd-main-photo, .viewer-photo):has(img[data-product-white-reference]),
 .statvs-content img[data-product-white-reference] {

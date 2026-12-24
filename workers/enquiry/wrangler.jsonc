@@ -8,8 +8,11 @@
   "preview_urls": false,
   // Whatever anyone sends, it can only write to the showroom's own inbox.
   "send_email": [{ "name": "EMAIL", "destination_address": "info@statusconcept.com" }],
-  // Five enquiries a minute from one connection.
-  "ratelimits": [{ "name": "LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }],
+  // Five enquiries a minute from one connection, and twenty a minute from everyone together.
+  "ratelimits": [
+    { "name": "LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } },
+    { "name": "TOTAL", "namespace_id": "1002", "simple": { "limit": 20, "period": 60 } }
+  ],
   // Errors are logged, visits are not.
   "observability": { "logs": { "enabled": true, "invocation_logs": false } }
 }

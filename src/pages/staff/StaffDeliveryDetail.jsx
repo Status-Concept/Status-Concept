@@ -125,7 +125,7 @@ export default function StaffDeliveryDetail() {
   }
 
   if (loading) return <div className="staff-panel"><p className="fs staff-muted">Loading delivery…</p></div>
-  if (!isSupabaseConfigured) return <div className="staff-panel"><div className="staff-notice fs">Supabase is not configured in this local environment. The delivery workspace will be available after the local keys and schema are applied.</div></div>
+  if (!isSupabaseConfigured) return <div className="staff-panel"><div className="staff-notice fs">Deliveries are not available right now.</div></div>
   if (!delivery) return <div className="staff-panel"><div className="staff-error fs">{error || 'Delivery not found.'}</div><button className="rd-back-link fs" type="button" onClick={() => navigate('/staff/deliveries')}>Back to deliveries</button></div>
 
   return (

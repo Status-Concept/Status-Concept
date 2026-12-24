@@ -24,7 +24,7 @@ const coverCodes = {
   "zanzibar-dinning": "D16",
   "bali-lounge-2": "B01-v2",
   "bora-bora-slim": "B03-v2",
-  "seville": "seville-lead-chine",
+  "seville": "B07-v2",
   "zagreb": "B08",
   "antalya-daybed": "P01-v2",
   "crete-lounger": "P03-v2",
@@ -37,7 +37,8 @@ const coverCodes = {
   "tahiti": "S08-v2"
 }
 const alternateCodes = {
-  "berlin-modular-sofa": "L08"
+  "berlin-modular-sofa": "L08",
+  "seville": "seville-lead-chine"
 }
 
 export const selectedCatalogueIds = new Set([

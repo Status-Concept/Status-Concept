@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { getLangFromPath, stripLangFromPath, withLang } from '../utils/language'
@@ -24,6 +24,7 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
   const [searchOpen, setSearchOpen] = useState(false)
   const [SearchPanel, setSearchPanel] = useState(searchPanel)
   const searchTrigger = useRef(null)
+  const closeSearch = useCallback(() => setSearchOpen(false), [])
   const closeFailedSearch = () => {
     setSearchOpen(false)
     setSearchPanel(searchPanel())
@@ -52,6 +53,8 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
     const handleSearchShortcut = (event) => {
       if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'k') return
       event.preventDefault()
+      // Behind an enlarged photograph the search would open unseen.
+      if (document.querySelector('dialog[open]')) return
       setSearchOpen(true)
     }
     document.addEventListener('keydown', handleSearchShortcut)
@@ -79,8 +82,8 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
   }, [langOpen])
 
   const changeLanguage = (lang) => {
-    const currentPath = `${stripLangFromPath(location.pathname)}${location.search}`
-    navigate(withLang(currentPath, lang))
+    // The same page in another language takes the place of this one, so Back goes to the page before.
+    navigate(withLang(`${stripLangFromPath(location.pathname)}${location.search}${location.hash}`, lang), { replace: true, state: location.state })
     setLangOpen(false)
   }
 
@@ -88,10 +91,10 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
     <>
     <header className={overHero ? "site-nav header-over-hero" : "site-nav"}>
       <div className="header-main">
-        <LocalizedLink to="/" aria-label="STATVS home" className="brand-logo-link brand-logo-link--header">
+        <LocalizedLink to="/" aria-label={currentLang === 'pt' ? 'STATVS, página inicial' : 'STATVS home'} className="brand-logo-link brand-logo-link--header">
           <BrandLogo variant={overHero ? "footer" : "default"} className="brand-logo--header" alt="" fetchPriority="high" />
         </LocalizedLink>
-        <nav className="fs nav-desktop">
+        <nav className="fs nav-desktop" aria-label={currentLang === 'pt' ? 'Principal' : 'Main'}>
           <div
             className="nav-products"
             onMouseEnter={() => setProductsOpen(true)}
@@ -148,7 +151,7 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
           ))}
         </nav>
         <div className="header-actions">
-          {SITE_FEATURES.accounts && <LocalizedLink to={isAuthenticated ? "/cliente" : "/login"}>{isAuthenticated ? firstName : "Login"}</LocalizedLink>}
+          {SITE_FEATURES.accounts && <LocalizedLink data-no-translate to={isAuthenticated ? "/cliente" : "/login"}>{isAuthenticated ? firstName : currentLang === "pt" ? "Entrar" : "Sign in"}</LocalizedLink>}
           <LocalizedLink className="terrace-nav" to="/favorites" aria-label={(currentLang === 'pt' ? 'O meu terraço' : 'My Terrace') + ' (' + favorites.length + ')'} title={currentLang === 'pt' ? 'O meu terraço' : 'My Terrace'}>
             <svg viewBox="0 0 24 24" aria-hidden="true" width="21" height="21" fill={favorites.length ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.5"><path d="M12 21 3.6 12.5C-2 6.4 6.3-1 12 5.4 17.7-1 26 6.4 20.4 12.5Z"/></svg>
             {favorites.length > 0 && <span>{favorites.length}</span>}
@@ -181,12 +184,8 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
             </button>
             {langOpen && (
               <div className="header-language-popover" role="group" aria-label={currentLang === 'pt' ? 'Idiomas' : 'Languages'} style={{ position: "absolute", top: "100%", right: 0, marginTop: 8, background: "var(--cream)", border: "1px solid var(--mid-grey)", padding: "8px 0", minWidth: 80, boxShadow: "0 8px 24px rgba(0,0,0,.08)" }}>
-                {["EN", "PT"].map(l => (
-                  <button key={l} type="button" aria-pressed={currentLang === l.toLowerCase()} className="fs" style={{ display: 'block', width: '100%', padding: "8px 16px", border: 0, background: 'transparent', textAlign: 'left', fontSize: "11px", letterSpacing: "2px", cursor: "pointer", color: "var(--text-body)", transition: "color .2s" }}
-                    onClick={() => changeLanguage(l.toLowerCase())}
-                    onMouseEnter={e => e.currentTarget.style.color = "var(--accent)"}
-                    onMouseLeave={e => e.currentTarget.style.color = "var(--text-body)"}
-                  >{l}</button>
+                {[["en", "English"], ["pt", "Português"]].map(([lang, name]) => (
+                  <button key={lang} type="button" lang={lang} aria-pressed={currentLang === lang} className="fs header-language" onClick={() => changeLanguage(lang)}>{name}</button>
                 ))}
               </div>
             )}
@@ -205,8 +204,8 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
     </header>
     {searchOpen && (
       <PageErrorBoundary fallback={<SearchFailed pt={currentLang === 'pt'} onClose={closeFailedSearch} />}>
-        <Suspense fallback={<div className="site-search-loading" role="status">Loading search</div>}>
-          <SearchPanel open={searchOpen} onClose={() => setSearchOpen(false)} />
+        <Suspense fallback={<div className="site-search-loading" role="status">Loading search…</div>}>
+          <SearchPanel open={searchOpen} onClose={closeSearch} />
         </Suspense>
       </PageErrorBoundary>
     )}

@@ -7,7 +7,8 @@ import { SITE_FEATURES } from '../config/sitePhase'
 import { getLangFromPath } from '../utils/language'
 import { photographySrcSet, productSrcSet } from '../utils/imageVariants'
 
-const ImageArchive = lazy(() => import('../components/ImageArchive'))
+// The build sets this constant (scripts/pages-assets.mjs), so its titles stay out while the archive is off.
+const ImageArchive = import.meta.env.IMAGE_ARCHIVE !== false && lazy(() => import('../components/ImageArchive'))
 
 // The names are written here so this page does not load the whole catalogue.
 // status-concept-images.test.jsx compares them with it.
@@ -26,12 +27,13 @@ export default function Images() {
 
   return (
     <Layout>
+      <main>
       <div className="rd-page-head images-page-head">
         <h1 className="rd-title ff">{isPortuguese ? 'Inspiração' : 'Inspiration'}</h1>
         <LocalizedLink className="statvs-text-link" to="/projects">{isPortuguese ? 'Planeie o seu terraço' : 'Plan your terrace'} ↗</LocalizedLink>
       </div>
 
-      <main className="images-page">
+      <div className="images-page">
         <section className="collection-films" aria-label={isPortuguese ? 'Filmes' : 'Films'}>
           <CollectionFilm pt={isPortuguese} />
         </section>
@@ -51,6 +53,7 @@ export default function Images() {
             {archiveOpen && <Suspense fallback={null}><ImageArchive pt={isPortuguese} /></Suspense>}
           </div>
         </>}
+      </div>
       </main>
     </Layout>
   )

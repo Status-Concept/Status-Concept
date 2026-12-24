@@ -95,23 +95,23 @@ export function FavoritesProvider({ children }) {
     if (!supabase) return;
     setLoading(true);
 
-    const localFavorites = readStorage(STORAGE_KEY, []);
-    const rowsToMigrate = localFavorites
-      .map((item) => favoriteId(item))
-      .filter(Boolean)
-      .map((id) => ({ user_id: user.id, product_id: id }));
-
-    if (rowsToMigrate.length > 0) {
-      await supabase.from("favorites").upsert(rowsToMigrate, { onConflict: "user_id,product_id" });
-      setFavoriteDetails((prev) => localFavorites.reduce((acc, item) => {
-        const id = favoriteId(item);
-        return id ? { ...acc, [id]: { ...item, id } } : acc;
-      }, prev));
+    // What was saved before signing in joins the account once. Kept in the browser, it would
+    // bring back at every visit the pieces removed since then.
+    const guestList = readFavorites().filter(favoriteId);
+    if (guestList.length > 0) {
+      const { error } = await supabase.from("favorites").upsert(
+        guestList.map((item) => ({ user_id: user.id, product_id: favoriteId(item), quantity: item.quantity || 1 })),
+        { onConflict: "user_id,product_id", ignoreDuplicates: true },
+      );
+      if (!error) {
+        removePreference(STORAGE_KEY);
+        setFavoriteDetails((prev) => guestList.reduce((acc, item) => ({ ...acc, [favoriteId(item)]: { ...item, id: favoriteId(item) } }), prev));
+      }
     }
 
     const { data, error } = await supabase
       .from("favorites")
-      .select("product_id, created_at")
+      .select("product_id, quantity, created_at")
       .eq("user_id", user.id)
       .order("created_at", { ascending: false });
 
@@ -120,6 +120,7 @@ export function FavoritesProvider({ children }) {
       setFavorites((data || []).map((row) => ({
         ...(details[row.product_id] || {}),
         id: row.product_id,
+        quantity: row.quantity,
         addedAt: new Date(row.created_at).getTime(),
       })));
     }
@@ -150,7 +151,10 @@ export function FavoritesProvider({ children }) {
 
       const optimistic = { ...product, id, addedAt: Date.now() };
       setFavorites((prev) => [...prev, optimistic]);
-      const { error } = await supabase.from("favorites").upsert({ user_id: user.id, product_id: id });
+      const { error } = await supabase.from("favorites").upsert(
+        { user_id: user.id, product_id: id },
+        { onConflict: "user_id,product_id", ignoreDuplicates: true },
+      );
       if (error) setFavorites((prev) => prev.filter((f) => favoriteId(f) !== id));
       return;
     }
@@ -173,11 +177,13 @@ export function FavoritesProvider({ children }) {
     }
   };
 
-  const setQuantity = (id, quantity) => {
+  const setQuantity = async (id, quantity) => {
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) return;
     const update = item => ({ ...item, quantity });
     setFavorites(prev => latest(STORAGE_KEY, prev).map(item => favoriteId(item) === id ? update(item) : item));
     setFavoriteDetails(prev => { const details = latest(DETAILS_KEY, prev); return { ...details, [id]: update(details[id]) } });
+    const supabase = user ? await getSupabase() : null;
+    if (supabase) await supabase.from("favorites").update({ quantity }).eq("user_id", user.id).eq("product_id", id);
   };
 
   const clearFavorites = async () => {

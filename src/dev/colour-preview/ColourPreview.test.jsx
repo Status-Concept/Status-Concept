@@ -7,6 +7,7 @@ import { getColourTarget, getLocalColourProduct } from './targets'
 import { demoProductIds } from '../../data/demoProducts'
 import { publishedCorrectionProducts, publicSearchProducts } from '../../data/productCatalog'
 import { fabrics } from '../../data/fabrics'
+import { fixedFrames } from '../../data/fixedFrames'
 
 afterEach(cleanup)
 
@@ -57,14 +58,15 @@ it.each([
   ['oxford-modular-sofa', 'oxford-modular', 'Oxford Modular Sofa'],
   ['oxford', 'oxford-daybed', 'Oxford Daybed'],
   ['gibraltar', 'gibraltar', 'Gibraltar Double Sun Lounger'],
-  ['crete-lounger', 'crete', 'Crete Day Bed'],
+  ['crete-lounger', 'crete', 'Crete Daybed'],
 ])('makes the approved configuration %s publicly discoverable with a working picker', async (id, key, name) => {
   expect(demoProductIds.has(id)).toBe(false)
   expect(publishedCorrectionProducts.some(product => product.id === id)).toBe(false)
   expect(publicSearchProducts.filter(product => product.id === id)).toHaveLength(1)
   render(<MemoryRouter initialEntries={[`/en/product/${id}`]}><App /></MemoryRouter>)
   expect(await screen.findByRole('heading', { name, exact: true, level: 1 })).toBeTruthy()
-  expect(await screen.findByRole('group', { name: 'Frame finish' })).toBeTruthy()
+  // Wood frames, and frames that are not seen, have no colour to choose.
+  expect(Boolean(screen.queryByRole('group', { name: 'Frame finish' }))).toBe(!fixedFrames.has(id))
   expect(screen.queryByRole('button', { name: 'Dimensions', exact: true })).toBeNull()
   const image = screen.getByRole('button', { name: 'Open full-size image' }).querySelector('img')
   const original = image.getAttribute('src')
@@ -208,7 +210,8 @@ it('shows the Sooty Berlin preview and resets the selection', async () => {
 it('keeps Sicily gallery views available when a fabric is selected', async () => {
   render(<MemoryRouter initialEntries={['/en/product/sicily-modular-set']}><App /></MemoryRouter>)
   fireEvent.click(await screen.findByRole('button', { name: 'Lungo 002', exact: true }))
-  expect(screen.getByRole('button', { name: 'View image 3' })).toBeTruthy()
-  fireEvent.click(screen.getByRole('button', { name: 'View image 2' }))
+  // The whole set comes first, then the three modules.
+  expect(screen.getByRole('button', { name: 'View image 4' })).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'View image 3' }))
   expect(screen.getByRole('button', { name: 'Open full-size image' }).querySelector('img').getAttribute('src')).toContain('sicily-centre-lungo-002')
 })

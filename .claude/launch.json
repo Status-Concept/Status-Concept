@@ -5,8 +5,7 @@
       "name": "dev",
       "runtimeExecutable": "npx",
       "runtimeArgs": ["vite", "--port", "5188"],
-      "port": 5188,
-      "cwd": "C:\\Users\\diogo\\Videos\\second brain\\Status-Concept"
+      "port": 5188
     }
   ]
 }

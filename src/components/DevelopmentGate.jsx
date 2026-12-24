@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { SITE_FEATURES } from '../config/sitePhase'
 
 const ACCESS_KEY = 'statvs-development-access'
 
@@ -11,6 +12,10 @@ function hasAccess() {
 }
 
 export default function DevelopmentGate({ children }) {
+  return SITE_FEATURES.developmentGate ? <DevelopmentScreen>{children}</DevelopmentScreen> : children
+}
+
+function DevelopmentScreen({ children }) {
   const [unlocked, setUnlocked] = useState(hasAccess)
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')

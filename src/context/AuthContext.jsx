@@ -9,6 +9,8 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(isSupabaseConfigured)
+  // True after the visitor opens the link of a password reset email.
+  const [recovering, setRecovering] = useState(false)
 
   const fetchProfile = useCallback(async (userId) => {
     const supabase = await getSupabase()
@@ -50,7 +52,8 @@ export function AuthProvider({ children }) {
       if (!mounted || !supabase) return
 
       const sessionRequest = supabase.auth.getSession()
-      listener = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      listener = supabase.auth.onAuthStateChange((event, nextSession) => {
+        if (event === 'PASSWORD_RECOVERY') setRecovering(true)
         setSession(nextSession)
         setUser(nextSession?.user || null)
         if (nextSession?.user) fetchProfile(nextSession.user.id).catch(() => setProfile(null))
@@ -81,7 +84,7 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(async ({ email, password }) => {
     const supabase = await getSupabase()
-    if (!supabase) throw new Error('Supabase nao esta configurado.')
+    if (!supabase) throw new Error('Accounts are not set up')
     const { data, error } = await supabase.auth.signInWithPassword({
       email: sanitizeText(email).toLowerCase(),
       password,
@@ -93,7 +96,7 @@ export function AuthProvider({ children }) {
 
   const register = useCallback(async ({ name, email, password, phone }) => {
     const supabase = await getSupabase()
-    if (!supabase) throw new Error('Supabase nao esta configurado.')
+    if (!supabase) throw new Error('Accounts are not set up')
     const cleanName = sanitizeText(name)
     const cleanPhone = sanitizePhone(phone)
 
@@ -122,7 +125,7 @@ export function AuthProvider({ children }) {
 
   const updateProfile = useCallback(async ({ name, phone }) => {
     const supabase = await getSupabase()
-    if (!supabase || !user) throw new Error('Sessao invalida.')
+    if (!supabase || !user) throw new Error('No session')
     const payload = {
       name: sanitizeText(name),
       phone: sanitizePhone(phone),
@@ -131,7 +134,8 @@ export function AuthProvider({ children }) {
 
     const { data, error } = await supabase
       .from('profiles')
-      .upsert({ id: user.id, ...payload }, { onConflict: 'id' })
+      .update(payload)
+      .eq('id', user.id)
       .select('id, name, phone, role, created_at, updated_at')
       .single()
 
@@ -139,6 +143,21 @@ export function AuthProvider({ children }) {
     setProfile(data)
     return data
   }, [user])
+
+  const requestPasswordReset = useCallback(async (email, returnTo) => {
+    const supabase = await getSupabase()
+    if (!supabase) throw new Error('Accounts are not set up')
+    const { error } = await supabase.auth.resetPasswordForEmail(sanitizeText(email).toLowerCase(), { redirectTo: returnTo })
+    if (error) throw error
+  }, [])
+
+  const changePassword = useCallback(async (password) => {
+    const supabase = await getSupabase()
+    if (!supabase) throw new Error('Accounts are not set up')
+    const { error } = await supabase.auth.updateUser({ password })
+    if (error) throw error
+    setRecovering(false)
+  }, [])
 
   const logout = useCallback(async () => {
     const supabase = await getSupabase()
@@ -161,14 +180,17 @@ export function AuthProvider({ children }) {
     profile,
     loading,
     isAuthenticated: Boolean(user),
+    recovering,
     isSupabaseConfigured,
     hasRole,
     login,
     register,
     logout,
     updateProfile,
+    requestPasswordReset,
+    changePassword,
     refreshProfile: () => fetchProfile(user?.id),
-  }), [session, user, profile, loading, login, register, logout, updateProfile, fetchProfile, hasRole])
+  }), [session, user, profile, loading, recovering, login, register, logout, updateProfile, requestPasswordReset, changePassword, fetchProfile, hasRole])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

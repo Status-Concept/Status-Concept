@@ -3,6 +3,7 @@
 const portuguese = {
   White: 'Branco', Charcoal: 'Antracite', Beige: 'Bege', 'Matte Black': 'Preto mate',
   Brown: 'Castanho', Grey: 'Cinzento', Dark: 'Escuro',
+  'Light Grey': 'Cinzento-claro', 'Ivory White': 'Branco-marfim', Ivory: 'Marfim', 'Olive Green': 'Verde-azeitona',
 }
 
-export const finishName = (name, pt) => (pt && portuguese[name]) || name
+export const finishName = (name, pt) => (pt && portuguese[name]) || (name === 'Lead Chine' ? 'Lead Chiné' : name)

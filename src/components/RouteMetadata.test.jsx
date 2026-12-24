@@ -1,9 +1,13 @@
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { act, cleanup, render, waitFor } from '@testing-library/react'
 import { MemoryRouter, useNavigate } from 'react-router-dom'
 import RouteMetadata from './RouteMetadata'
 import { CATEGORY_TITLES } from '../utils/siteMetadata'
 import { PRODUCT_CATEGORIES } from '../data/productTaxonomy'
+import { SITE_FEATURES } from '../config/sitePhase'
+
+vi.mock('../config/sitePhase', async original => ({ SITE_FEATURES: { ...(await original()).SITE_FEATURES } }))
+beforeEach(() => { SITE_FEATURES.developmentGate = true })
 
 afterEach(cleanup)
 
@@ -17,12 +21,12 @@ const titleAt = path => {
 it('names each category listing page instead of sharing one title', () => {
   expect(titleAt('/en/products')).toBe('Products | STATVS')
   expect(titleAt('/en/products/lounge')).toBe('Outdoor Lounge Furniture | STATVS')
-  expect(titleAt('/pt/products/outdoor-kitchens/')).toBe('Cozinhas exteriores | STATVS')
-  expect(titleAt('/pt/products/sun-loungers')).toBe('Espreguiçadeiras e daybeds | STATVS')
+  expect(titleAt('/pt/products/outdoor-kitchens/')).toBe('Cozinhas de exterior | STATVS')
+  expect(titleAt('/pt/products/sun-loungers')).toBe('Espreguiçadeiras e camas de exterior | STATVS')
   expect(titleAt('/en/products?cat=constructor')).toBe('Products | STATVS')
   expect(titleAt('/en/products/constructor')).toBe('Page Not Found | STATVS')
   expect(titleAt('/en/products/lounge?browse=collections')).toBe('Collections | STATVS')
-  expect(titleAt('/pt/products/lounge?browse=collections')).toBe('Conjuntos | STATVS')
+  expect(titleAt('/pt/products/lounge?browse=collections')).toBe('Coleções | STATVS')
   expect(titleAt('/en/products?cat=lounge&q=sofa')).toBe('Search: sofa | STATVS')
 })
 
@@ -44,8 +48,47 @@ it('describes a product with its own text and restores the general one when leav
   const Navigator = () => { go = useNavigate(); return null }
   render(<MemoryRouter initialEntries={['/en/product/teak-carbon-line-kamado-table']}><RouteMetadata /><Navigator /></MemoryRouter>)
   expect(meta.content).toContain('Explore the details')
-  await waitFor(() => expect(meta.content).toContain('Egg sold separately.'), { timeout: 10000 })
+  await waitFor(() => expect(meta.content).toContain('The Egg is sold separately.'), { timeout: 18000 })
   act(() => go('/en/contact'))
-  expect(meta.content).toContain('Outdoor furniture, shade and outdoor kitchens')
+  expect(meta.content).toContain('Visit or call the STATVS showrooms')
+  meta.remove()
+})
+
+it('says when a product does not exist instead of making a name from the address', async () => {
+  render(<MemoryRouter initialEntries={['/pt/product/abc']}><RouteMetadata /></MemoryRouter>)
+  await waitFor(() => expect(document.title).toBe('Produto não encontrado | STATVS'), { timeout: 18000 })
+  expect(document.querySelector('meta[name=robots]').content).toBe('noindex,follow')
+})
+
+it('shares the address and the picture of the page on screen', async () => {
+  let go
+  const Navigator = () => { go = useNavigate(); return null }
+  render(<MemoryRouter initialEntries={['/pt/product/berlin-armchair']}><RouteMetadata /><Navigator /></MemoryRouter>)
+  const share = name => document.querySelector(`meta[property="og:${name}"]`)?.content
+  await waitFor(() => expect(share('image')).toBe('https://statusconcept.site/social/berlin-armchair.jpg'), { timeout: 18000 })
+  expect(share('url')).toBe('https://statusconcept.site/pt/product/berlin-armchair/')
+  act(() => go('/en/contact'))
+  expect([share('url'), share('image')]).toEqual(['https://statusconcept.site/en/contact/', 'https://statusconcept.site/social/default.jpg'])
+  expect(document.querySelectorAll('meta[property="og:image"]')).toHaveLength(1)
+  expect(document.querySelector('link[hreflang="x-default"]').href).toBe('https://statusconcept.site/en/contact/')
+})
+
+it('asks search engines to list the pages only once the site is open', () => {
+  const robots = () => document.querySelector('meta[name=robots]').content
+  titleAt('/en/contact')
+  expect(robots()).toBe('noindex,follow')
+  SITE_FEATURES.developmentGate = false
+  titleAt('/en/contact')
+  expect(robots()).toBe('index,follow')
+  titleAt('/en/favorites')
+  expect(robots()).toBe('noindex,follow')
+})
+
+it('gives a collection its own title and description', () => {
+  const meta = document.head.appendChild(Object.assign(document.createElement('meta'), { name: 'description' }))
+  expect(titleAt('/pt/products/lounge?collection=sicily')).toBe('Sicily · Lounge | STATVS')
+  expect(meta.content).toContain('Coleção Sicily')
+  titleAt('/en/products/lounge')
+  expect(meta.content).toContain('Outdoor sofas, modular sets')
   meta.remove()
 })

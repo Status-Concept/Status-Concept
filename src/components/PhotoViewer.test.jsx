@@ -23,7 +23,7 @@ it('zooms with controls and keys, resets when browsing and keeps the selected ph
   </PhotoViewer>
   const {rerender} = render(view(0))
   const dialog = screen.getByRole('dialog')
-  const scale = () => screen.getByLabelText('Reset zoom').textContent
+  const scale = () => screen.getByLabelText(/^Reset zoom/).textContent
   fireEvent.click(screen.getByLabelText('Zoom in'))
   expect(scale()).toBe('150%')
   fireEvent.keyDown(dialog, {key:'+'})

@@ -42,6 +42,15 @@ describe('ScrollToTop', () => {
     fireEvent.click(getByRole('button', { name: 'Open another page' }))
     expect(scrollTo).toHaveBeenCalledWith(0, 0)
   })
+  it('stays at the same place of the page when only the language changes', () => {
+    const scrollTo = vi.fn()
+    vi.stubGlobal('scrollTo', scrollTo)
+    const Language = () => { const go = useNavigate(); return <button onClick={() => go('/pt/contact', { replace: true })}>PT</button> }
+    const { getByRole } = render(<MemoryRouter initialEntries={['/en/contact']}><ScrollToTop /><Language /></MemoryRouter>)
+    scrollTo.mockClear()
+    fireEvent.click(getByRole('button', { name: 'PT' }))
+    expect(scrollTo).not.toHaveBeenCalled()
+  })
   it.each(['/en/products', '/en/products/lounge'])('returns to the same place of %s after a product', path => {
     const scrollTo = vi.fn()
     vi.stubGlobal('scrollTo', scrollTo)

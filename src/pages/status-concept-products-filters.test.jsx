@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../App'
 import { refineProductResults } from './status-concept-products'
@@ -29,13 +29,14 @@ describe('combined catalogue search filters', () => {
     const names = [...document.querySelectorAll('article h3, article h2')].map(heading => heading.textContent)
     expect(names.filter(name => name === 'Laguna Dining Set')).toHaveLength(1)
     expect(new Set(names).size).toBe(names.length)
-    expect(names).toContain('Bora Bora Slim Bar')
+    expect(names).toContain('Bora Bora Slim Bar Table & Chairs')
   })
 
   it('finds the Sicily ottoman by type without requiring a separate collection parameter', async () => {
     open('/en/products?q=Sicily&cat=lounge&type=pouf')
     expect(await screen.findByRole('heading', { name: 'Sicily Ottoman', exact: true })).toBeTruthy()
-    expect(screen.getAllByRole('article')).toHaveLength(1)
+    // The sofa with chaise comes with an ottoman as well.
+    expect(screen.getAllByRole('article')).toHaveLength(2)
   })
 
   it.each(['type=nonexistent-type', 'subcat=rope&type=nonexistent-type'])(
@@ -45,12 +46,12 @@ describe('combined catalogue search filters', () => {
       expect(screen.queryByRole('region', { name: 'Collections' })).toBeNull()
       expect(screen.queryAllByRole('article')).toHaveLength(0)
       fireEvent.click(screen.getByRole('button', { name: 'Clear filters', exact: true }))
-      expect(await screen.findByRole('heading', { name: 'Duna', exact: true })).toBeTruthy()
+      expect(await screen.findByRole('heading', { name: 'Duna Lounge Set', exact: true })).toBeTruthy()
       expect(screen.queryByRole('region', { name: 'Collections' })).toBeNull()
     },
   )
 
-  it.each([['lounge', ['Upholstered', 'Aluminium'], ['Rope']], ['shade', [], ['Pergolas', 'Awnings']]])(
+  it.each([['lounge', ['Upholstered', 'Aluminium', 'Rope'], ['Teak']], ['shade', [], ['Pergolas', 'Awnings']]])(
     'offers only filters that return products in %s', async (category, present, absent) => {
       open(`/en/products?cat=${category}`)
       await screen.findAllByRole('article')
@@ -69,12 +70,12 @@ describe('combined catalogue search filters', () => {
 
   it.each([
     ['q=Berlin&cat=lounge&collection=berlin&subcat=upholstered&type=modular', 'Berlin Modular Sofa'],
-    ['q=Sicily&cat=lounge&collection=sicily&subcat=upholstered&type=pouf', 'Sicily Ottoman'],
-  ])('renders the exact positive intersection for %s', async (query, name) => {
+    ['q=Sicily&cat=lounge&collection=sicily&subcat=upholstered&type=pouf', 'Sicily Ottoman', 2],
+  ])('renders the exact positive intersection for %s', async (query, name, count = 1) => {
     open(`/en/products?${query}`)
     expect(await screen.findByRole('heading', { name, exact: true })).toBeTruthy()
-    expect(screen.getAllByRole('article')).toHaveLength(1)
-    expect(screen.getByText('1 result')).toBeTruthy()
+    expect(screen.getAllByRole('article')).toHaveLength(count)
+    expect(screen.getByText(count === 1 ? '1 result' : `${count} results`)).toBeTruthy()
   })
 
   it('does not reintroduce discontinued Bermuda pieces through the pouf filter', async () => {
@@ -83,12 +84,20 @@ describe('combined catalogue search filters', () => {
     expect(screen.queryAllByRole('article')).toHaveLength(0)
   })
 
+  it('keeps the order and the view when the category of the results changes', async () => {
+    open('/en/products?q=berlin&sort=name&view=list')
+    fireEvent.click(await screen.findByRole('button', { name: /^Lounge/ }))
+    await waitFor(() => expect(screen.getByRole('button', { name: /^Lounge/ }).getAttribute('aria-pressed')).toBe('true'))
+    expect(screen.getByRole('combobox', { name: /sort/i }).value).toBe('name')
+    expect(document.querySelector('.rd-product-grid.editorial')).toBeNull()
+  })
+
   it('does not offer a Lounge collection in an empty Dining search', async () => {
     open('/en/products?q=Bali&cat=dining')
     expect(await screen.findByText('0 results')).toBeTruthy()
     expect(screen.queryByRole('region', { name: 'Matching collection' })).toBeNull()
     expect(screen.queryAllByRole('article')).toHaveLength(0)
-    fireEvent.click(screen.getByRole('button', { name: /^All\s*3$/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^All\s*4$/ }))
     expect(await screen.findByRole('region', { name: 'Matching collection' })).toBeTruthy()
   })
 
@@ -106,7 +115,8 @@ describe('combined catalogue search filters', () => {
 })
 
 describe('filter intersection contract', () => {
-  const categories = ['lounge', 'dining', 'sunlounger', 'shade', 'kitchen', 'decor', 'statues']
+  // Kitchens and shade have one list of types in place of materials.
+  const categories = ['lounge', 'dining', 'sunlounger', 'decor', 'statues']
   const fixtures = categories.flatMap((category) => ['alpha', 'beta'].flatMap((collection) => (
     ['upholstered', 'rope', 'aluminium'].flatMap((material) => ['sofa', 'armchair'].map((type) => ({
       id: `${category}-${collection}-${material}-${type}`,

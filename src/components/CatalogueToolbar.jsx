@@ -1,15 +1,60 @@
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+
+// In a closed list each arrow key already picks an option. The page waits until the visitor stops.
+function PatientSelect({ value, onCommit, children, ...props }) {
+  const [draft, setDraft] = useState(null);
+  const byKey = useRef(false);
+  const settle = next => { setDraft(null); if (next !== value) onCommit(next); };
+  const latest = useRef(settle);
+  useEffect(() => { latest.current = settle; });
+  useEffect(() => {
+    if (draft === null) return undefined;
+    const wait = setTimeout(() => latest.current(draft), 900);
+    return () => clearTimeout(wait);
+  }, [draft]);
+  return (
+    <select {...props} value={draft ?? value}
+      onPointerDown={() => { byKey.current = false; }}
+      onKeyDown={(event) => { byKey.current = event.key !== "Enter"; if (!byKey.current && draft !== null) settle(draft); }}
+      onChange={(event) => { if (byKey.current) setDraft(event.target.value); else settle(event.target.value); }}
+      onBlur={() => { if (draft !== null) settle(draft); }}>
+      {children}
+    </select>
+  );
+}
 
 export default function CatalogueToolbar({ fields, count, hasSearch, pt, sort, view, onChange }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [link, setLink] = useState("");
   const triggerRef = useRef(null);
+  const chips = useRef(null);
+  const total = useRef(null);
+  const removed = useRef(null);
+  const more = useRef(null);
   const filtersId = useId();
   const active = fields.filter(({ value }) => value);
   const title = pt ? "Filtros" : "Filters";
-  const clear = () => onChange(Object.fromEntries(active.map(({ key }) => [key, null])));
+  const clear = () => { removed.current = Infinity; onChange(Object.fromEntries(active.map(({ key }) => [key, null]))); };
+  // The chip that was pressed is gone, so the keyboard goes on from the next one, or from the count.
+  useEffect(() => {
+    if (removed.current === null) return;
+    const next = chips.current?.children[Math.min(removed.current, active.length - 1)];
+    removed.current = null;
+    (next || total.current)?.focus();
+  }, [active.length]);
+  useEffect(() => {
+    const closeMore = event => { if (more.current?.open && !more.current.contains(event.target)) more.current.open = false; };
+    document.addEventListener("pointerdown", closeMore);
+    return () => document.removeEventListener("pointerdown", closeMore);
+  }, []);
   function closeOnEscape(event) {
+    if (event.key === "Escape" && more.current?.open) {
+      event.preventDefault();
+      more.current.open = false;
+      more.current.querySelector("summary").focus();
+      return;
+    }
     if (!open || event.key !== "Escape" || event.defaultPrevented) return;
     setOpen(false);
     triggerRef.current?.focus();
@@ -37,33 +82,33 @@ export default function CatalogueToolbar({ fields, count, hasSearch, pt, sort, v
         {fields.length > 0 && (
           <div id={filtersId} className="catalogue-inline" role="group" aria-label={title} aria-hidden={!open} inert={!open}>
             {fields.map(({ key, label, value, options, emptyLabel }) => (
-              <select key={key} aria-label={label} value={value || ""} onChange={(event) => onChange({ [key]: event.target.value || null })}>
+              <PatientSelect key={key} aria-label={label} title={value ? label : undefined} value={value || ""} onCommit={(next) => onChange({ [key]: next || null })}>
                 <option value="">{emptyLabel || (label === "Tipo de produto" || label === "Product type" ? (pt ? "Tipo" : "Type") : label)}</option>
                 {value && !options.some(option => option.value === value) && <option value={value}>{value}</option>}
                 {options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
-              </select>
+              </PatientSelect>
             ))}
           </div>
         )}
         <div className="catalogue-meta">
-          <p className="catalogue-result-count" role="status">
+          <p ref={total} tabIndex={-1} className="catalogue-result-count" role="status">
             {count} {pt ? (hasSearch ? (count === 1 ? "resultado" : "resultados") : (count === 1 ? "produto" : "produtos")) : (hasSearch ? (count === 1 ? "result" : "results") : (count === 1 ? "product shown" : "products shown"))}
           </p>
           {count > 1 && (
-            <select className="catalogue-sort" aria-label={pt ? "Ordenar produtos" : "Sort products"} value={sort} onChange={(event) => onChange({ sort: event.target.value === "featured" ? null : event.target.value })}>
+            <PatientSelect className="catalogue-sort" aria-label={pt ? "Ordenar produtos" : "Sort products"} value={sort} onCommit={(next) => onChange({ sort: next === "featured" ? null : next })}>
               <option value="featured">{hasSearch ? (pt ? "Relevância" : "Relevance") : (pt ? "Destaques" : "Featured")}</option>
               <option value="name">{pt ? "Nome (A–Z)" : "Name (A–Z)"}</option>
-            </select>
+            </PatientSelect>
           )}
-          {open && fields.length > 0 && (
-            <details className="catalogue-more">
+          {(open || fields.length === 0) && (
+            <details ref={more} className="catalogue-more">
               <summary>{pt ? "Mais" : "More"}</summary>
               <div className="catalogue-more-panel">
                 <label>{pt ? "Visualização" : "View"}
-                  <select aria-label={pt ? "Visualização" : "View"} value={view} onChange={(event) => onChange({ view: event.target.value === "list" ? "list" : null })}>
+                  <PatientSelect value={view} onCommit={(next) => onChange({ view: next === "list" ? "list" : null })}>
                     <option value="grid">{pt ? "Grelha" : "Grid"}</option>
                     <option value="list">{pt ? "Lista" : "List"}</option>
-                  </select>
+                  </PatientSelect>
                 </label>
                 <button type="button" className="catalogue-clear" onClick={share}>{pt ? "Copiar ligação atual" : "Copy current link"}</button>
                 {copied && <p role="status">{pt ? "Ligação copiada." : "Link copied."}</p>}
@@ -74,10 +119,10 @@ export default function CatalogueToolbar({ fields, count, hasSearch, pt, sort, v
         </div>
       </div>
       {active.length > 0 && (
-        <div className="catalogue-applied" role="group" aria-label={pt ? "Filtros aplicados" : "Applied filters"}>
-          {active.map(({ key, value, options }) => {
+        <div ref={chips} className="catalogue-applied" role="group" aria-label={pt ? "Filtros aplicados" : "Applied filters"}>
+          {active.map(({ key, label: field, value, options }, index) => {
             const label = options.find(option => option.value === value)?.label ?? value;
-            return <button key={key} type="button" aria-label={pt ? `Retirar filtro: ${label}` : `Remove filter: ${label}`} onClick={() => onChange({ [key]: null })}>{label}<CloseIcon /></button>;
+            return <button key={key} type="button" aria-label={pt ? `Retirar filtro: ${field}: ${label}` : `Remove filter: ${field}: ${label}`} onClick={() => { removed.current = index; onChange({ [key]: null }); }}><span className="catalogue-applied-field">{field}:</span> {label}<CloseIcon /></button>;
           })}
           <button type="button" className="catalogue-clear" onClick={clear}>{pt ? "Limpar filtros" : "Clear filters"}</button>
         </div>

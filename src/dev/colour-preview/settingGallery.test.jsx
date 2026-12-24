@@ -27,7 +27,9 @@ const open = async (id, lang = 'en') => {
   await screen.findByRole('group', { name: lang === 'en' ? 'Fabric colour' : 'Cor do tecido' }, { timeout: 5000 })
   return document.querySelector('.rd-desktop-main-image img')
 }
-const press = name => fireEvent.click(screen.getByRole('button', { name, exact: true }))
+// A thumbnail also says what it shows: "View image 2, In setting".
+const button = name => /imagem? \d+$/.test(name) ? new RegExp('^' + name + '(,|$)') : name
+const press = name => fireEvent.click(screen.getByRole('button', { name: button(name), exact: true }))
 const src = node => node.getAttribute('src')
 const pressPhoto = photo => {
   const button = [...document.querySelectorAll('.rd-thumbs button')].find(item => src(item.querySelector('img')) === photo)
@@ -92,14 +94,14 @@ it('preserves the selected fabric and frame if the setting fails in Portuguese',
   fireEvent.error(photo)
   expect(src(photo)).toBe(studio)
   expect(frame.getAttribute('aria-pressed')).toBe('true')
-  expect(screen.getByText(/fotografia de ambiente está indisponível/)).toBeTruthy()
-  expect(screen.queryByRole('button', { name: 'Ver imagem 2' })).toBeNull()
+  expect(screen.getAllByText(/fotografia de ambiente está indisponível/).length).toBeGreaterThan(0)
+  expect(screen.queryByRole('button', { name: button('Ver imagem 2') })).toBeNull()
   expect(new URL(document.querySelector('a[href*="enquiry=1"]').href).searchParams.get('product')).toContain('Tecido Sooty 3758 · Estrutura a confirmar · Branco')
 })
 
 it('ignores a failed hidden variant and keeps the selected module in the lightbox', async () => {
   const photo = await open('sicily-modular-set')
-  press('View image 3')
+  press('View image 4')
   press('Lead Chiné')
   fireEvent.error(document.querySelector('.rd-mobile-gallery-track img'))
   expect(src(photo)).toContain('sicily-ottoman-lead-chine')
@@ -146,7 +148,9 @@ it('matches a dedicated original to each mapped gallery slot', () => {
 it.each(Object.entries(productColourViews))('switches every prepared fabric on each %s view', async (id, keys) => {
   const photo = await open(id)
   const track = document.querySelector('.rd-mobile-gallery-track')
-  for (const [index, key] of keys.entries()) {
+  for (const [view, key] of keys.entries()) {
+    // The Sicily page opens with the whole set, before its modules.
+    const index = id === 'sicily-modular-set' ? view + 1 : view
     if (track.children.length > 1) press(`View image ${index + 1}`)
     else expect(index).toBe(0)
     const model = colourConfigurations.find(item => item.key === key)

@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { diningPieces, separateDining } from './diningPieces'
+import { catalogueRedirect } from './catalogueAliases'
+import { cataloguePhotos } from './cataloguePhotos'
+import { diningPieces, photosOfPiece, separateDining } from './diningPieces'
+import { lisbonDining } from './lisbonDining'
+import { publicSearchProducts } from './productCatalog'
 import { getProductFacets } from './productTaxonomy'
 import { tableChoice } from './tableFinishes'
 
@@ -40,11 +44,26 @@ describe('dining catalogue', () => {
 
   it('names the chairs with armrests as the set does and shows the table as its page opens', () => {
     const names = id => diningPieces(id).map(piece => [piece.name, piece.ptName])
-    expect(names('local-product-26644af809e8')).toEqual([['Round Dining Table', 'Mesa redonda'], ['Lisbon Dining Armchair · Old Grey', 'Cadeira Lisbon com braços · Old Grey']])
-    expect(names('local-product-7bd1a805d19d')[1]).toEqual(['Reno Dining Armchair', 'Cadeira Reno com braços'])
+    expect(names('local-product-26644af809e8')).toEqual([['Round Dining Table', 'Mesa de jantar redonda'], ['Lisbon Dining Armchair · Old Grey', 'Cadeira de jantar Lisbon com braços · Old Grey']])
+    expect(names('local-product-7bd1a805d19d')[1]).toEqual(['Reno Dining Armchair', 'Cadeira de jantar Reno com braços'])
     expect(names('local-product-694810e0af53')[1]).toEqual(['Oporto · White Bar Chair', 'Cadeira alta Oporto · Branco'])
     const id = 'local-product-7bd1a805d19d'
     expect(diningPieces(id)[0].img).toBe(tableChoice(id, new URLSearchParams('part=table')).image)
+  })
+
+  it('lists the Lisbon armchair once, and files the Reno chairs under Reno', () => {
+    const pieces = separateDining(publicSearchProducts)
+    expect(pieces.filter(piece => piece.name.startsWith('Lisbon Dining Armchair'))).toHaveLength(1)
+    expect(pieces.find(piece => piece.name === 'Reno Dining Armchair').collectionName).toBe('Reno')
+    expect(catalogueRedirect('local-product-26644af809e8', '?part=chair')).toBe('/product/lisbon-dining-armchair?finish=old-grey-grey-grey')
+    expect(lisbonDining.finishes.map(finish => finish.key)).toContain('old-grey-grey-grey')
+  })
+
+  it('leaves the close-up of the table out of the photographs of the Reno bar chair', () => {
+    const [table, chair] = diningPieces('local-product-c014dbcbcb5b')
+    const photos = cataloguePhotos.get('local-product-c014dbcbcb5b').images
+    expect(photosOfPiece(table, photos)).toHaveLength(3)
+    expect(photosOfPiece(chair, photos)).toHaveLength(2)
   })
 
   it('separates high tables and bar chairs even if the collection mentions both', () => {

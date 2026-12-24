@@ -1,4 +1,6 @@
+import { useLocation } from 'react-router-dom'
 import LocalizedLink from './LocalizedLink'
+import { getLangFromPath } from '../utils/language'
 import SocialLinks from './SocialIcons'
 import { CONTACT } from '../data/showrooms'
 import BrandLogo from './BrandLogo'
@@ -7,17 +9,16 @@ const ROUTES = {
   "Lounge": "/products?cat=lounge",
   "Dining": "/products?cat=dining",
   "Sun Loungers": "/products?cat=sunlounger",
-  "Day Beds": "/products?cat=sunlounger&type=bed",
+  "Daybeds": "/products?cat=sunlounger&type=bed",
   "Coffee & Side Tables": "/products?cat=tables",
-  "Bar Stools": "/products?cat=dining&type=bar",
+  "Bar Chairs": "/products?cat=dining&type=bar",
   "Glatz Parasols": "/glatz-parasols",
-  "Bioclimatic Pergolas": "/products?cat=shade",
   "Outdoor Kitchens": "/products?cat=kitchen",
-  "Projects": "/projects",
+  "Plan your terrace": "/projects",
   "My Terrace": "/favorites",
   "Materials": "/fabric-library",
-  "After Care": "/after-care",
-  "Why Us": "/about",
+  "Furniture care": "/after-care",
+  "Showrooms": "/about",
   "Showroom Quinta do Lago": "/contact?showroom=quinta-do-lago",
   "Showroom Almancil": "/contact?showroom=almancil",
   [CONTACT.phone]: CONTACT.phoneHref,
@@ -27,12 +28,13 @@ const ROUTES = {
 const isExternal = (href) => href?.startsWith("tel:") || href?.startsWith("mailto:")
 
 export default function Footer() {
+  const pt = getLangFromPath(useLocation().pathname) === 'pt'
   return (
     <footer className="statvs-footer">
       <div className="footer-grid statvs-footer-grid">
         <div>
           <div style={{marginBottom:20}}>
-            <LocalizedLink to="/" aria-label="STATVS home" className="brand-logo-link brand-logo-link--footer">
+            <LocalizedLink to="/" aria-label={pt ? "STATVS, página inicial" : "STATVS home"} className="brand-logo-link brand-logo-link--footer">
               <BrandLogo variant="footer" className="brand-logo--footer" alt="" loading="lazy" />
             </LocalizedLink>
           </div>
@@ -42,12 +44,12 @@ export default function Footer() {
           </div>
         </div>
         {[
-          {t:"Products",ls:["Lounge","Dining","Sun Loungers","Day Beds","Coffee & Side Tables","Bar Stools"]},
-          {t:"Solutions",ls:["Glatz Parasols","Bioclimatic Pergolas","Outdoor Kitchens","Materials","My Terrace","Projects","After Care"]},
-          {t:"Contact",ls:["Showroom Quinta do Lago","Showroom Almancil",CONTACT.phone,CONTACT.email,"Why Us"]},
+          {t:"Products",ls:["Lounge","Dining","Sun Loungers","Daybeds","Coffee & Side Tables","Bar Chairs"]},
+          {t:"Solutions",ls:["Glatz Parasols","Outdoor Kitchens","Materials","My Terrace","Plan your terrace","Furniture care"]},
+          {t:"Contact",ls:["Showroom Quinta do Lago","Showroom Almancil",CONTACT.phone,CONTACT.email,"Showrooms"]},
         ].map(c => (
           <div key={c.t}>
-            <h4 className="fs">{c.t}</h4>
+            <h2 className="fs">{c.t}</h2>
             <div className="footer-links">
               {c.ls.map(l => {
                 if (isExternal(ROUTES[l])) return (
@@ -63,11 +65,12 @@ export default function Footer() {
         ))}
       </div>
       <div className="fs" style={{display:"flex",justifyContent:"space-between",alignItems:"center",maxWidth:"var(--max-width)",margin:"0 auto",paddingTop:24,fontSize:12,color:"rgba(255,255,255,.62)",letterSpacing:1,flexWrap:"wrap",gap:12}}>
-        <span>© 2026 Statvs. All rights reserved.</span>
-        <div style={{display:"flex",gap:24}}>
+        <span><span data-no-translate>© {new Date().getFullYear()} STATVS.</span> <span>All rights reserved.</span></span>
+        <div style={{display:"flex",flexWrap:"wrap",gap:"10px 24px"}}>
           <LocalizedLink to="/privacy" style={{color:"inherit",textDecoration:"none"}}>Privacy Policy</LocalizedLink>
           <LocalizedLink to="/cookies" style={{color:"inherit",textDecoration:"none"}}>Cookie Policy</LocalizedLink>
           <LocalizedLink to="/terms" style={{color:"inherit",textDecoration:"none"}}>Terms</LocalizedLink>
+          <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer" style={{color:"inherit",textDecoration:"none"}} data-no-translate>{pt ? "Livro de Reclamações" : "Complaints Book"}</a>
         </div>
       </div>
     </footer>

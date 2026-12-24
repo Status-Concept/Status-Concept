@@ -22,4 +22,10 @@ export default defineConfig([
       'react-hooks/set-state-in-effect': 'off',
     },
   },
+  {
+    // The programs that build the site and its data run in Node.
+    files: ['**/*.mjs', 'scripts/**/*.js'],
+    extends: [js.configs.recommended],
+    languageOptions: { globals: globals.node },
+  },
 ])

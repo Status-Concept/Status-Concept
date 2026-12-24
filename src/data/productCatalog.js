@@ -1,5 +1,7 @@
 import { withDisplayOverride } from './displayOverrides'
 import { ptKitchenNames } from './kitchenNamesPt'
+import { kitchenCopy } from './kitchenCopy'
+import { kitchenRangeName } from '../utils/productLabels'
 import { approvedWhitePhoto, selectedCatalogueIds } from './approvedWhitePhotos'
 import { catalogueAliases } from './catalogueAliases'
 import { cataloguePhotos, distinctNames } from './cataloguePhotos'
@@ -54,6 +56,8 @@ const localProducts = publishedLocalProducts.filter((product) => !catalogueAlias
 const withCorrectionImage = (record) => {
   const product = { ...record, name: catalogueName(record.name), ...distinctNames.get(record.id) }
   if (ptKitchenNames[record.id]) product.ptName = ptKitchenNames[record.id]
+  if (record.category === 'kitchen') product.collectionName = kitchenRangeName(record.collectionName)
+  if (kitchenCopy[record.id]) product.desc = kitchenCopy[record.id][0]
   if (cataloguePhotos.has(product.id)) return { ...product, ...cataloguePhotos.get(product.id) }
   const configuredProduct = getLocalColourProduct(product.id)
   if (configuredProduct) return { ...product, ...configuredProduct }

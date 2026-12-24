@@ -13,13 +13,16 @@ export function pagesAssets() {
   return {
     name: 'statvs-pages-assets',
     apply: 'build',
-    config: () => ({ build: { copyPublicDir: false } }),
+    config: () => ({
+      build: { copyPublicDir: false },
+      // A constant lets the build drop the code and the titles of the archive while it is off.
+      define: { 'import.meta.env.IMAGE_ARCHIVE': JSON.stringify(SITE_FEATURES.imageArchive) },
+    }),
     configResolved(config) { root = config.root },
     async writeBundle({ dir }) {
       const source = path.join(root, 'public')
       const archive = 'status-concept-images'
       for (const entry of await readdir(source)) {
-        if (entry === 'sales') continue
         if (entry !== archive) {
           await cp(path.join(source, entry), path.join(dir, entry), { recursive: true, filter: src => path.basename(src) !== 'catalogue-opaque' && !isWithdrawnSet({ src: path.basename(src) }) })
         }

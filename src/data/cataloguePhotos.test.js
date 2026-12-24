@@ -9,9 +9,14 @@ import { productThumbnail } from '../utils/productThumbnail'
 
 it('keeps one public product per listing and resolves old links to photographed options', () => {
   const active = new Map(publicSearchProducts.map(p => [p.id, p]))
-  expect(catalogueAliases.size).toBe(10)
+  expect(catalogueAliases.size).toBe(11)
   for (const [old, target] of catalogueAliases) {
     expect(active.has(old)).toBe(false)
+    // Without a direct replacement the old link opens the list of the same kind of product.
+    if (target.path) {
+      expect(catalogueRedirect(old, '?ref=old')).toBe(target.path)
+      continue
+    }
     const product = active.get(target.id)
     expect(product).toBeDefined()
     const url = new URL(catalogueRedirect(old, '?ref=old'), 'https://statusconcept.site')
@@ -35,7 +40,7 @@ it('keeps the original galleries behind the approved catalogue covers', () => {
     if (record.finishes) expect(record.finishes.flatMap(f => f.images)).toEqual(record.images)
     photos.push(...product.images)
   }
-  // The close-up of the Reno top belongs to the bar set and to its table.
-  expect(photos).toHaveLength(52)
-  expect(new Set(photos).size).toBe(51)
+  // A photograph belongs to one product. Only the close-up of the Reno top is in the bar set and in its table.
+  const repeated = photos.filter((photo, index) => photos.indexOf(photo) !== index)
+  expect(repeated.every(photo => photo.includes('reno-bar')), repeated.join()).toBe(true)
 })

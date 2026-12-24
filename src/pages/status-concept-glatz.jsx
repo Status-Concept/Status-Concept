@@ -45,8 +45,8 @@ const CATEGORIES = [
 ];
 
 const WHY = [
-  { n: "1895", l: "Swiss made in Frauenfeld since" },
-  { n: "19", l: "Models: the world's largest range" },
+  { n: "1895", l: "Year Glatz was founded in Switzerland" },
+  { n: String(glatzProducts.length), l: "Parasol models" },
   { n: "20,000+", l: "Possible combinations" },
   { n: ">98%", l: "UV filtered: SPF 50 equivalent" },
 ];
@@ -74,7 +74,7 @@ const STATUS_CONCEPT_GLATZ = () => {
           src={heroImg}
           srcSet={productSrcSet(heroImg)}
           sizes="(max-width: 760px) 150vw, 100vw"
-          alt="Glatz parasol on a terrace"
+          alt={pt ? "Chapéu de sol Glatz num terraço" : "Glatz parasol on a terrace"}
           style={{ objectPosition: "center 57%" }}
         />
       </section>
@@ -191,10 +191,13 @@ const STATUS_CONCEPT_GLATZ = () => {
         <span className="fs sl">See them in the Algarve sun</span>
         <h2 className="ff" style={{ fontSize: "clamp(28px,3.6vw,44px)", fontWeight: 300, marginTop: 12, marginBottom: 20, letterSpacing: "-0.01em" }}>Configure your Glatz with us</h2>
         <p className="fs" style={{ fontSize: 14, color: "var(--sand-d)", maxWidth: 520, margin: "0 auto 36px", lineHeight: 1.7, fontWeight: 300 }}>
-          As a direct Glatz supplier we configure, deliver and install your parasol, and keep it beautiful with seasonal after care.
+          As a direct Glatz supplier we help you choose, deliver and install your parasol.
+        </p>
+        <p className="fs" style={{ fontSize: 14, margin: "-18px auto 36px" }}>
+          <LocalizedLink to="/after-care" className="statvs-text-link">See our care advice</LocalizedLink>
         </p>
         <div style={{ display: "flex", gap: 16, justifyContent: "center", flexWrap: "wrap" }}>
-          <LocalizedLink className="cb cg" to="/contact">Request quote</LocalizedLink>
+          <LocalizedLink className="cb cg" to="/contact">Request a proposal</LocalizedLink>
           <LocalizedLink className="cb cd" to="/products?cat=shade">Browse all shade</LocalizedLink>
         </div>
       </section>

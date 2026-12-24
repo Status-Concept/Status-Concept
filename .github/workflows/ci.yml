@@ -4,6 +4,9 @@ on:
     branches: [main, loop]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -16,6 +19,12 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
+      - uses: actions/cache@v4
+        with:
+          path: .cache/catalogue-opaque
+          key: catalogue-opaque-${{ hashFiles('public/product-images/studio/**', 'public/product-images/collection-originals/**', 'scripts/generate-catalogue-opaque.mjs', 'package-lock.json') }}
+          restore-keys: catalogue-opaque-
       - run: npm run build
       - run: npm run check:production-leaks
       - run: npm run check:dist-size
+      - run: npm run check:browser

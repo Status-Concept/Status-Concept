@@ -5,6 +5,7 @@ import { useToast } from '../context/ToastContext'
 import LocalizedLink from '../components/LocalizedLink'
 import { getLangFromPath, withLang } from '../utils/language'
 import BrandLogo from '../components/BrandLogo'
+import { accountError } from '../utils/accountError'
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -37,21 +38,21 @@ export default function Login() {
       showToast(isPortuguese ? 'Sessão iniciada com sucesso.' : 'Signed in successfully.')
       navigate(location.state?.from?.pathname || withLang('/cliente', lang), { replace: true })
     } catch (error) {
-      showToast(error.message || (isPortuguese ? 'Não foi possível iniciar sessão.' : 'Unable to sign in.'), 'error')
+      showToast(accountError(error, isPortuguese, ['We could not sign you in. Try again in a moment.', 'Não foi possível iniciar a sessão. Tente novamente daqui a pouco.']), 'error')
     } finally {
       setSubmitting(false)
     }
   }
 
   return (
-    <main className="auth-page">
+    <main className="auth-page" data-no-translate>
       <section className="auth-card">
-        <LocalizedLink to="/" className="auth-logo" aria-label="STATVS home">
+        <LocalizedLink to="/" className="auth-logo" aria-label={isPortuguese ? 'STATVS, página inicial' : 'STATVS home'}>
           <BrandLogo alt="" />
         </LocalizedLink>
         <span className="fs sl">{isPortuguese ? 'Área de cliente' : 'Client area'}</span>
         <h1 className="ff">{isPortuguese ? 'Entrar na conta' : 'Sign in to your account'}</h1>
-        <p className="fs auth-copy">{isPortuguese ? 'Aceda aos seus favoritos, dados pessoais e pedidos de orçamento.' : 'Access your favorites, personal details and proposal requests.'}</p>
+        <p className="fs auth-copy">{isPortuguese ? 'Aceda aos seus favoritos e dados pessoais.' : 'Access your favourites and personal details.'}</p>
 
         {!isSupabaseConfigured && (
           <div className="form-alert fs">{isPortuguese ? 'As contas ainda não estão disponíveis. Contacte o showroom e ajudamos.' : 'Accounts are not available yet. Contact the showroom and we will help.'}</div>
@@ -87,6 +88,9 @@ export default function Login() {
           </button>
         </form>
 
+        <p className="fs auth-switch">
+          <LocalizedLink to="/reset-password">{isPortuguese ? 'Esqueceu-se da palavra-passe?' : 'Forgot your password?'}</LocalizedLink>
+        </p>
         <p className="fs auth-switch">
           {isPortuguese ? 'Ainda não tem conta? ' : 'New to STATVS? '}
           <LocalizedLink to="/register">{isPortuguese ? 'Criar conta' : 'Create an account'}</LocalizedLink>

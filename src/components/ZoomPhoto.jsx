@@ -95,8 +95,11 @@ export default function ZoomPhoto({ pt, onSwipe, children }) {
     const last = pointer(event)
     const dx = last.x - first.x
     if (distance(first,last) < 7) {
-      if (pose.scale > 1) setPose(home)
-      else adjust(event.currentTarget, 2.5, last)
+      const { clientWidth, clientHeight } = event.currentTarget
+      if (pose.scale === 1) adjust(event.currentTarget, 2.5, last)
+      // Without dragging: a tap away from the middle brings that part to the middle, a tap in the middle goes back.
+      else if (distance(last, centre) > Math.min(clientWidth, clientHeight) / 5) adjust(event.currentTarget, 1, last, centre)
+      else setPose(home)
     } else if (pose.scale === 1 && Math.abs(dx) > Math.max(48,Math.abs(last.y - first.y))) {
       onSwipe?.(dx < 0 ? 1 : -1)
     }
@@ -105,7 +108,7 @@ export default function ZoomPhoto({ pt, onSwipe, children }) {
   return <>
     <div className="viewer-zoom" role="group" aria-label={pt ? 'Ampliação' : 'Zoom'}>
       <button type="button" disabled={pose.scale === 1} aria-label={pt ? 'Reduzir' : 'Zoom out'} onClick={() => adjust(panel.current,1/1.5)}>−</button>
-      <button type="button" className="viewer-reset" aria-label={pt ? 'Repor ampliação' : 'Reset zoom'} onClick={() => setPose(home)}>{Math.round(pose.scale*100)}%</button>
+      <button type="button" className="viewer-reset" aria-label={(pt ? 'Repor ampliação' : 'Reset zoom') + ' (' + Math.round(pose.scale*100) + '%)'} onClick={() => setPose(home)}>{Math.round(pose.scale*100)}%</button>
       <button type="button" disabled={pose.scale >= 5} aria-label={pt ? 'Ampliar' : 'Zoom in'} onClick={() => adjust(panel.current,1.5)}>+</button>
     </div>
     <div ref={panel} className="viewer-photo" data-zoomed={pose.scale > 1}

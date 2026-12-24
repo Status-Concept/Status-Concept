@@ -10,23 +10,26 @@ describe('reference-based Bali collection', () => {
     expect(baliProducts.some((product) => product.heroImage === baliCollectionHero)).toBe(false)
     expect(existsSync(`public${baliCollectionHero}`)).toBe(true)
   })
-  it('publishes only the three referenced models with distinct identities', () => {
+  // The sofa end module came with its fabric, Taupe, as its family.
+  const family = [...baliProducts.map((product) => product.id), 'local-product-e1b6a6b0bc6b']
+
+  it('publishes the three referenced models and the sofa end module', () => {
     expect(baliProducts.map((product) => product.name)).toEqual([
       'Bali Lounge Armchair & Footstool', 'Bali Sun Lounger', 'Bali Double Sun Lounger',
     ])
-    for (const products of [allProducts, publicSearchProducts]) {
+    for (const [products, ids] of [[allProducts, family.slice(0, -1)], [publicSearchProducts, family]]) {
       expect(products.filter((product) => product.collectionName === 'Bali').map((product) => product.id).sort())
-        .toEqual(baliProducts.map((product) => product.id).sort())
+        .toEqual([...ids].sort())
       expect(products.some((product) => retiredBaliProductIds.has(product.id))).toBe(false)
     }
   })
 
-  it('shows all three models from the existing Bali collection link without misclassifying loungers', () => {
+  it('shows the whole family from the existing Bali collection link without misclassifying loungers', () => {
     const results = refineProductResults(publicSearchProducts, { category: 'lounge', collection: 'bali' })
-    expect(results.map((product) => product.id)).toEqual(baliProducts.map((product) => product.id))
+    expect(results.map((product) => product.id).sort()).toEqual([...family].sort())
     expect(baliProducts.filter((product) => product.category === 'sunlounger')).toHaveLength(2)
     expect(refineProductResults(baliProducts, { category: 'lounge' })).toHaveLength(1)
-    expect(findProductCollectionMatch(publicSearchProducts, 'Bali')).toMatchObject({ count: 3 })
+    expect(findProductCollectionMatch(publicSearchProducts, 'Bali')).toMatchObject({ count: 4 })
   })
 
   it('uses a separate studio and minimal-background image for each model, with responsive files', () => {

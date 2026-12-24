@@ -19,7 +19,8 @@ it('keeps the approved brief separate from unrelated supplier finishes', () => {
   ])
   for (const finish of finishLibrary.top) expect(existsSync(`public${finish.image}`), finish.name).toBe(true)
   expect(finishLibrary.base.every(finish => finish.supplier === 'Divano' && finish.material === 'Aluminium' && !finish.image && !finish.models)).toBe(true)
-  expect(finishLibrary.base.every(finish => finish.availableOn === (finish.study ? 'Tray side table and Duna set' : 'All Divano models'))).toBe(true)
+  // Notes between the showroom and its suppliers stay out of the library.
+  for (const finish of [...finishLibrary.base, ...fabrics, ...ropes]) for (const note of ['grade', 'availableOn']) expect(finish, finish.name).not.toHaveProperty(note)
   expect(fabrics.find(finish => finish.name === 'Lead Chine')).toMatchObject({ manufacturer: 'Sunbrella', range: 'Solids', code: '3756', source: 'https://sunbrella.dickson-constant.com/en/solids-lead-chine-3756.html' })
   expect(fabrics.find(finish => finish.name === 'Sooty')).toMatchObject({ manufacturer: 'Sunbrella', range: 'Solids', code: '3758' })
   expect(fabrics.find(finish => finish.name === 'Savane Whisper')).toMatchObject({ manufacturer: 'Sunbrella', range: 'Savane', code: 'J349' })
@@ -27,7 +28,6 @@ it('keeps the approved brief separate from unrelated supplier finishes', () => {
   for (const finish of fabrics.filter(finish => finish.image)) expect(existsSync(`public${finish.image}`), finish.name).toBe(true)
   expect(fabrics.find(finish => finish.name === 'Nature Grey')).toMatchObject({ range: 'Natté', code: '10040', image: '/materials/sunbrella/nature-grey-10040.webp', source: 'https://sunbrella.dickson-constant.com/en/natte-nature-grey-10040.html' })
   expect(ropes.filter(finish => finish.supplier === 'Able').map(finish => finish.name)).toEqual(['Biscuit', 'Carbon Grey'])
-  expect(ropes.every(finish => !finish.grade)).toBe(true)
   expect(ropes.filter(finish => !finish.image).map(finish => finish.name)).toEqual(['Carbon Grey'])
 })
 

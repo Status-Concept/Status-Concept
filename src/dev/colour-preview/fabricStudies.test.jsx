@@ -28,7 +28,7 @@ const FRAMES = [
 ]
 
 it('ties every fabric study to one public product and to the exact photograph it was made from', async () => {
-  expect(Object.keys(fabricStudies)).toHaveLength(34)
+  expect(Object.keys(fabricStudies)).toHaveLength(33)
   for (const [id, study] of Object.entries(fabricStudies)) {
     const products = publicSearchProducts.filter(product => product.id === id)
     expect(products, id).toHaveLength(1)

@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import Layout from "../components/Layout";
 import LocalizedLink from "../components/LocalizedLink";
-import { SITE_FEATURES } from "../config/sitePhase";
+import RobotCheck from "../components/RobotCheck";
+import { ROBOT_CHECK_KEY, SITE_FEATURES } from "../config/sitePhase";
 import { SHOWROOMS, CONTACT, HOURS } from "../data/showrooms";
 import { useFavorites } from "../FavoritesContext";
 import { bespokeMessage } from "../utils/bespoke";
@@ -12,8 +13,9 @@ import { enquiryText, INTERESTS, isEmail } from "../utils/enquiryText";
 import { sendEnquiry } from "../utils/sendEnquiry";
 import { getLangFromPath } from "../utils/language";
 import "../styles/contact.css";
-const showroomAlmancilImg = "/photography/showroom-almancil-original-clean-1440.webp";
-const showroomQuintaImg = "/photography/showroom-quinta-1440.webp";
+import { quintaFromAbove, showroomPhotos } from "../data/showroomPhotos";
+
+const checksRobots = SITE_FEATURES.enquiryEmail && Boolean(ROBOT_CHECK_KEY);
 
 const FieldError = ({ field, text }) => text
   ? <p id={`enquiry-${field}-error`} className="rd-field-error fs" data-no-translate>{text}</p> : null;
@@ -39,6 +41,8 @@ const CONTACT_PAGE = () => {
   // From the latest values: typing at once must not undo what the page has just filled in.
   const change = ({ target: { name, value } }) => setFormData((prev) => ({ ...prev, [name]: value }));
   const [status, setStatus] = useState("idle"); // idle | sending | sent | error | prepared
+  const [robotAnswer, setRobotAnswer] = useState("");
+  const [attempt, setAttempt] = useState(0);
   const sentTitle = useRef(null);
   // The form is gone by then: without this the focus falls back to the top of the page.
   useEffect(() => { if (status === "sent") sentTitle.current?.focus(); }, [status]);
@@ -48,8 +52,8 @@ const CONTACT_PAGE = () => {
   const previousDraft = useRef('');
   const draft = terrace || bespokeMessage(searchParams, pt) || (enquiryProduct ? (
     dimensions
-      ? (pt ? 'Gostaria de saber as medidas de ' : 'Please send me the dimensions for ') + enquiryProduct + '.'
-      : (pt ? 'Gostaria de pedir uma proposta para: ' : "I'd like a proposal for the ") + enquiryProduct + '.'
+      ? (pt ? 'Gostaria de saber as medidas de: ' : 'Please send me the dimensions of: ') + enquiryProduct + '.'
+      : (pt ? 'Gostaria de pedir uma proposta para: ' : "I'd like a proposal for: ") + enquiryProduct + '.'
   ) : '');
   useEffect(() => {
     const previous = previousDraft.current;
@@ -63,8 +67,8 @@ const CONTACT_PAGE = () => {
   // Shared name/address/phone/maps come from the single-source data module;
   // the contact-page-specific fields (mobile, gps and image) stay here.
   const showroomExtra = {
-    "quinta-do-lago": { mobile: CONTACT.mobile, gps: "37.062229, -8.038336", img: showroomQuintaImg },
-    "almancil": { mobile: CONTACT.mobile, gps: "37.0927, -8.0400", img: showroomAlmancilImg },
+    "quinta-do-lago": { mobile: CONTACT.mobile, gps: "37.062229, -8.038336", photo: quintaFromAbove },
+    "almancil": { mobile: CONTACT.mobile, gps: "37.0927, -8.0400", photo: showroomPhotos.almancil },
   };
   useEffect(() => setActiveShowroom(searchParams.get("showroom") === "almancil" ? 1 : 0), [searchParams]);
   const showrooms = SHOWROOMS.map((s) => ({ name: s.name, address: s.address, phone: s.phone, maps: s.maps, ...showroomExtra[s.key] }));
@@ -102,7 +106,8 @@ const CONTACT_PAGE = () => {
       return;
     }
     setStatus("sending");
-    const enquiry = { ...formData, product: enquiryProduct, lang: pt ? "pt" : "en", leave_empty: event.currentTarget.elements.leave_empty.value };
+    const enquiry = { ...formData, product: enquiryProduct, lang: pt ? "pt" : "en", leave_empty: event.currentTarget.elements.leave_empty.value,
+      ...(checksRobots && { robot_check: robotAnswer }) };
     try {
       await sendEnquiry(enquiry);
       setStatus("sent");
@@ -112,6 +117,9 @@ const CONTACT_PAGE = () => {
       // contact routes, keeping the user's input so they can retry.
       setStatus("error");
     }
+    // The answer of the check serves once.
+    setRobotAnswer("");
+    setAttempt((count) => count + 1);
   };
 
   // Pre-composed mailto so a failed submit still has a one-click manual route.
@@ -143,17 +151,18 @@ const CONTACT_PAGE = () => {
               <a href={CONTACT.phoneHref}><span>Call the team</span><span data-no-translate>{CONTACT.phone}</span></a>
               <a href={CONTACT.emailHref}><span>Email us</span><span data-no-translate>{CONTACT.email}</span></a>
               <a {...whatsappProps(formData.message || (pt ? "Olá STATVS, gostaria de ajuda com o meu espaço exterior." : "Hello STATVS, I'd like help with my outdoor space."))}><span>WhatsApp</span><span>Send a message ↗</span></a>
-              {copyStatus && status !== "prepared" && <p role="status" data-no-translate>{copyStatus}</p>}
+              {copyStatus && status !== "prepared" && <p data-no-translate>{copyStatus}</p>}
             </div>
-            <img className="contact-terrace" src="/photography/showroom-quinta-1440.webp" alt="Showroom Quinta do Lago" loading="lazy" />
+            <img className="contact-terrace" {...showroomPhotos["quinta-do-lago"]} sizes="40vw" alt="" loading="lazy" />
           </div>}
         <div className="contact-form-panel">
           {enquiryProduct && <p className="contact-form-context fs" data-no-translate title={enquiryProduct}>{enquiryProduct}</p>}
           {directEnquiry ? <h1 id="enquiry-heading" className="ff">{pt ? "Pedir proposta" : "Request a proposal"}</h1> : <h2 id="enquiry-heading" className="ff">Tell us what you need</h2>}
 
+          <p className="sr-only" aria-live="polite" data-no-translate>{[status === "prepared" && (pt ? "O pedido está pronto. Veja os passos por baixo do formulário." : "Your enquiry is ready. See the steps below the form."), copyStatus].filter(Boolean).join(" ")}</p>
           {status === "sent" ? (
-            <div className="rd-form-success" role="status" style={{ padding: "32px 0" }}>
-              <h3 ref={sentTitle} tabIndex={-1} className="ff" style={{ fontSize: 26, fontWeight: 400, lineHeight: 1.25, marginBottom: 12, outline: "none" }}>Thank you — your enquiry is on its way.</h3>
+            <div className="rd-form-success" style={{ padding: "32px 0" }}>
+              <h2 ref={sentTitle} tabIndex={-1} className="ff" style={{ fontSize: 26, fontWeight: 400, lineHeight: 1.25, marginBottom: 12, outline: "none" }}>Thank you — your enquiry is on its way.</h2>
               <p className="fs rd-lede" style={{ marginBottom: 24 }}>The showroom team will be in touch. For anything urgent, call <a href={CONTACT.phoneHref} data-no-translate style={{ color: "var(--accent)", whiteSpace: "nowrap" }}>{CONTACT.phone}</a> or message us on <a href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener noreferrer" data-no-translate style={{ color: "var(--accent)" }}>WhatsApp</a>.</p>
               <button type="button" className="cb cd" style={{ alignSelf: "start" }} onClick={() => setStatus("idle")}>Send another enquiry</button>
             </div>
@@ -170,11 +179,11 @@ const CONTACT_PAGE = () => {
                 <FieldError field="email" text={shownErrors.email} />
               </div>
               <div className="rd-field">
-                <label htmlFor="enquiry-phone">Phone</label>
+                <label htmlFor="enquiry-phone"><span>Phone</span> <span className="field-optional" data-no-translate>({pt ? "opcional" : "optional"})</span></label>
                 <input id="enquiry-phone" name="phone" type="tel" maxLength={40} value={formData.phone} onChange={change} autoComplete="tel" />
               </div>
               <div className="rd-field">
-                <label htmlFor="enquiry-interest">Interest</label>
+                <label htmlFor="enquiry-interest"><span>Interest</span> <span className="field-optional" data-no-translate>({pt ? "opcional" : "optional"})</span></label>
                 <select id="enquiry-interest" name="interest" value={formData.interest} onChange={change}>
                   <option value="">Choose an option</option>
                   {Object.keys(INTERESTS).map((interest) => <option key={interest} value={interest}>{interest}</option>)}
@@ -182,11 +191,12 @@ const CONTACT_PAGE = () => {
               </div>
               <div className="rd-field">
                 <label htmlFor="enquiry-message">Message</label>
-                <textarea id="enquiry-message" name="message" rows={terrace ? Math.min(favorites.length * 3 + 3, 14) : 5} maxLength={4000} value={formData.message} onChange={change} required {...errorProps("message")} />
+                <textarea id="enquiry-message" name="message" rows={terrace ? Math.min(favorites.length * 3 + 3, 14) : 5} maxLength={20000} value={formData.message} onChange={change} required {...errorProps("message")} />
                 <FieldError field="message" text={shownErrors.message} />
               </div>
               {/* Only programs that fill in every field reach this one. */}
               <div className="contact-trap" aria-hidden="true"><input name="leave_empty" tabIndex={-1} autoComplete="off" /></div>
+              {checksRobots && <RobotCheck key={attempt} onAnswer={setRobotAnswer} />}
               <button type="submit" className="cb cg" style={{ alignSelf: "start", opacity: status === "sending" ? 0.6 : 1 }} disabled={status === "sending"}>
                 {status === "sending" ? "Sending…" : (SITE_FEATURES.enquiryEmail ? "Send enquiry" : "Prepare email enquiry")}
               </button>
@@ -204,7 +214,7 @@ const CONTACT_PAGE = () => {
                 {" "}<LocalizedLink to="/privacy" style={{ color: "inherit", textDecoration: "underline" }}>Privacy Policy</LocalizedLink>
               </p>
               {status === "prepared" && (
-                <div role="status" data-no-translate className="fs contact-prepared">
+                <div data-no-translate className="fs contact-prepared">
                   <p>{email.complete
                     ? (pt ? "Preparámos o email. Falta carregar em Enviar na sua aplicação de email." : "Your email is ready. Press Send in your email app to finish.")
                     : (pt ? "O pedido é demasiado longo para abrir já escrito. Cole o texto completo no email e carregue em Enviar." : "This enquiry is too long to open already written. Paste the full text into the email and press Send.")}</p>
@@ -240,7 +250,7 @@ const CONTACT_PAGE = () => {
             <dl className="contact-hours fs">{HOURS.map((hour) => <div key={hour.label}><dt>{hour.label}</dt><dd>{hour.value}</dd></div>)}</dl>
           </div>
           <figure className={`contact-visit-photo${activeShowroom === 1 ? " contact-visit-photo--almancil" : ""}`}>
-            <img src={activeShowroom === 0 ? "/photography/showroom-quinta-2-1440.webp" : active.img} srcSet={activeShowroom === 1 ? "/photography/showroom-almancil-original-clean-800.webp 800w, /photography/showroom-almancil-original-clean-1440.webp 1440w" : undefined} sizes="(max-width: 760px) 100vw, 55vw" alt={`Showroom ${active.name}`} loading="lazy" width="1440" height={activeShowroom === 1 ? "481" : "808"} />
+            <img {...active.photo} sizes="(max-width: 760px) 100vw, 55vw" alt="" loading="lazy" width="1440" height={activeShowroom === 1 ? "481" : "808"} />
             <figcaption className="fs"><span>{active.name}</span>{activeShowroom === 1 && <span>AI-retouched photograph</span>}</figcaption>
           </figure>
         </section>
