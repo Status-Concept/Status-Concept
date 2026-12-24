@@ -91,7 +91,7 @@ export default function StaffDeliveries() {
           <div className="staff-table-wrap">
             <table className="staff-table fs">
               <thead><tr><th>Reference</th><th>Customer</th><th>Date</th><th>Status</th><th /></tr></thead>
-              <tbody>{deliveries.map((delivery) => <tr key={delivery.id}><td><strong>{delivery.reference}</strong></td><td>{delivery.customer_name}</td><td>{delivery.delivery_date || '—'}</td><td><span className={`staff-status ${delivery.status}`}>{statusLabel(delivery.status)}</span></td><td><Link to={`/staff/deliveries/${delivery.id}`}>Open →</Link></td></tr>)}</tbody>
+              <tbody>{deliveries.map((delivery) => <tr key={delivery.id}><td><strong>{delivery.reference}</strong></td><td>{delivery.customer_name}</td><td>{delivery.delivery_date || '—'}</td><td><span className={`staff-status ${delivery.status}`}>{statusLabel(delivery.status)}</span></td><td><Link to={`/staff/deliveries/${delivery.id}`}>Open <span aria-hidden="true">→</span></Link></td></tr>)}</tbody>
             </table>
           </div>
         )}

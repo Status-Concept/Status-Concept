@@ -112,7 +112,7 @@ export default function CatalogueToolbar({ fields, count, hasSearch, hasWidths, 
                   </PatientSelect>
                 </label>
                 <button type="button" className="catalogue-clear" onClick={share}>{pt ? "Copiar ligação atual" : "Copy current link"}</button>
-                {copied && <p role="status">{pt ? "Ligação copiada." : "Link copied."}</p>}
+                <p role="status">{copied && (pt ? "Ligação copiada." : "Link copied.")}</p>
                 {link && <input aria-label={pt ? "Ligação para partilhar" : "Link to share"} readOnly value={link} onFocus={(event) => event.target.select()} />}
               </div>
             </details>

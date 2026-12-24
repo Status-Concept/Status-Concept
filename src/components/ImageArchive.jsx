@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { passFocus } from '../utils/passFocus'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import PhotoViewer from './PhotoViewer'
 import { uniquePhotos } from '../data/uniquePhotos'
 import { libraryPhotos } from '../data/libraryPhotos'
@@ -48,7 +49,20 @@ export default function ImageArchive({ pt: isPortuguese }) {
   const visibleImages = filteredImages.slice(0, visibleCount)
   const activeIndex = activeImage ? filteredImages.findIndex((image) => image.id === activeImage.id) : -1
 
+  // The last photographs are in and the button that brought them goes away: the keyboard goes on from the first of them.
+  const grid = useRef(null)
+  const firstNew = useRef(null)
+  useEffect(() => {
+    if (firstNew.current !== null) grid.current?.children[firstNew.current]?.querySelector('button')?.focus()
+    firstNew.current = null
+  }, [visibleCount])
+  const showMore = () => {
+    if (visibleCount + 36 >= filteredImages.length) firstNew.current = visibleCount
+    setPage({ key: filterKey, count: visibleCount + 36 })
+  }
+
   const clearFilters = () => {
+    document.getElementById('image-library-search').focus()
     setQuery('')
     setLetter('all')
     setSource('all')
@@ -77,7 +91,7 @@ export default function ImageArchive({ pt: isPortuguese }) {
               onChange={(event) => changeFilter(setQuery, event.target.value)}
               placeholder={isPortuguese ? 'Pesquisar nomes de imagens ou produtos' : 'Search image or product names'}
             />
-            {query && <button type="button" className="images-search-clear" onClick={() => changeFilter(setQuery, '')} aria-label={isPortuguese ? 'Limpar pesquisa' : 'Clear search'}>×</button>}
+            {query && <button type="button" className="images-search-clear" onClick={event => { passFocus(event, '.images-search', 'input'); changeFilter(setQuery, '') }} aria-label={isPortuguese ? 'Limpar pesquisa' : 'Clear search'}>×</button>}
           </div>
 
           <div className="images-filter-row">
@@ -118,8 +132,9 @@ export default function ImageArchive({ pt: isPortuguese }) {
           </div>
         </section>
 
+        <p className="sr-only" role="status" data-no-translate>{filteredImages.length > 0 ? '' : isPortuguese ? 'Nenhuma fotografia encontrada' : 'No photographs found'}</p>
         {filteredImages.length > 0 ? (
-          <section className={`images-grid ${view}`} aria-label={isPortuguese ? 'Galeria de imagens' : 'Image gallery'}>
+          <section ref={grid} className={`images-grid ${view}`} aria-label={isPortuguese ? 'Galeria de imagens' : 'Image gallery'}>
             {visibleImages.map((image, index) => (
               <article className="images-card" key={image.id}>
                 <button type="button" className="images-card-media" onClick={() => setActiveImage(image)} aria-label={`${isPortuguese ? 'Abrir' : 'Open'} ${image.productName}`}>
@@ -132,7 +147,7 @@ export default function ImageArchive({ pt: isPortuguese }) {
             ))}
           </section>
         ) : (
-          <section className="images-empty" aria-live="polite">
+          <section className="images-empty">
             <span className="rd-kicker fs">No matches yet</span>
             <h2 className="ff">Try a broader selection.</h2>
             <p className="fs">Search by product name, choose another source, or clear the filters.</p>
@@ -141,7 +156,7 @@ export default function ImageArchive({ pt: isPortuguese }) {
         )}
         {filteredImages.length > 0 && <div className="images-pagination fs">
           <p role="status">{isPortuguese ? 'Imagens carregadas' : 'Images loaded'}: {Math.min(visibleCount, filteredImages.length)} / {filteredImages.length}</p>
-          {visibleCount < filteredImages.length && <button type="button" className="cb cd fs" onClick={() => setPage({ key: filterKey, count: visibleCount + 36 })}>{isPortuguese ? 'Carregar mais imagens' : 'Load more images'}</button>}
+          {visibleCount < filteredImages.length && <button type="button" className="cb cd fs" onClick={showMore}>{isPortuguese ? 'Carregar mais imagens' : 'Load more images'}</button>}
         </div>}
       {activeImage && (
         <PhotoViewer pt={isPortuguese} label={activeImage.productName}

@@ -237,7 +237,7 @@ export default function SearchPanel({ open, onClose }) {
                     {CATEGORY_LINKS.map((item) => (
                       <LocalizedLink key={item.key} to={item.path} onClick={onClose}>
                         <span>{item.label}</span>
-                        <span aria-hidden="true">↗</span>
+                        <span aria-hidden="true">→</span>
                       </LocalizedLink>
                     ))}
                   </div>
@@ -262,7 +262,7 @@ export default function SearchPanel({ open, onClose }) {
                       <span className="site-search-product-copy">
                         {collectionMatch.category && <span className="fs" data-no-translate>{categoryTitle(collectionMatch.category, isPortuguese)}</span>}
                         <strong className="ff" data-no-translate>{collectionMatch.name}</strong>
-                        <small className="fs" data-no-translate>{productCount(collectionMatch.count, isPortuguese)} · {isPortuguese ? 'Abrir coleção' : 'Open collection'} →</small>
+                        <small className="fs" data-no-translate>{productCount(collectionMatch.count, isPortuguese)} · {isPortuguese ? 'Abrir coleção' : 'Open collection'} <span aria-hidden="true">→</span></small>
                       </span>
                     </LocalizedLink>
                   </div>

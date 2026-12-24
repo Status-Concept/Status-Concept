@@ -11,9 +11,7 @@
 .contact-page h2,
 .contact-page h3 { font-weight: 300; letter-spacing: -.035em; }
 .contact-text-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
+  display: inline-block;
   padding: 12px 0;
   color: inherit;
   font-size: 13px;
@@ -74,7 +72,7 @@
   padding: clamp(48px, 7vw, 96px) clamp(28px, 7vw, 108px);
   color: #f8f7f3;
   background: #302f2a;
-  scroll-margin-top: 130px;
+  scroll-margin-top: 45px;
 }
 .contact-enquiry-copy { padding-top: 4px; }
 .contact-enquiry .rd-kicker { color: #c7c3b9; }
@@ -143,7 +141,7 @@
   .contact-enquiry-copy h2 { font-size: clamp(34px, 8vw, 44px); }
   .contact-visit-photo img { aspect-ratio: 1.4; }
   .contact-visit-photo--almancil img { aspect-ratio: 1.8; object-position: 82% 50%; }
-  .contact-enquiry { gap: 28px; padding: 48px 24px; scroll-margin-top: 95px; }
+  .contact-enquiry { gap: 28px; padding: 48px 24px; scroll-margin-top: 22px; }
   .contact-direct { margin-top: 22px; }
   .contact-form-panel { padding: 26px 22px; }
 }

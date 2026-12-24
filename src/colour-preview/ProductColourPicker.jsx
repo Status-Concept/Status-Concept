@@ -1,3 +1,4 @@
+import { passFocus } from '../utils/passFocus'
 import { useState } from 'react'
 import ImageDialog from '../components/ImageDialog'
 import SamplesLink from '../components/product/SamplesLink'
@@ -37,7 +38,7 @@ export default function ProductColourPicker({ model, selected, onChange, pt, inS
               : (pt ? 'Na fotografia: almofada azul-marinho' : 'Shown with the original navy cushion')}
           </> : (pt ? 'Tons aproximados.' : 'Colours are approximate.')}
       </span>
-      {selected && <button className="finish-action" type="button" onClick={() => onChange(null)}>
+      {selected && <button className="finish-action" type="button" onClick={event => { passFocus(event, '.colour-product-picker', '.fabric-choices button:not(:disabled)'); onChange(null) }}>
         <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
           <path d="M3 3v5h5M3 8a7 7 0 1 1 1 6"/>
         </svg>

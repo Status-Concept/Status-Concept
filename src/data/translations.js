@@ -207,7 +207,7 @@ export const translations = {
   'AI-retouched photograph': 'Fotografia retocada com IA',
   'Call the team': 'Ligue à equipa',
   'Email us': 'Envie-nos um email',
-  'Send a message ↗': 'Enviar mensagem ↗',
+  'Send a message': 'Enviar mensagem',
   'Tell us what you need': 'Diga-nos o que precisa',
   Phone: 'Telefone',
   Interest: 'Interesse',

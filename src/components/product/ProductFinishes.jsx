@@ -1,3 +1,4 @@
+import { passFocus } from '../../utils/passFocus'
 import ChairFinishes from '../ChairFinishes'
 import SamplesLink from './SamplesLink'
 import { finishLibrary } from '../../data/fabrics'
@@ -15,7 +16,7 @@ export default function ProductFinishes({ product, choice, frames, showFabricNam
       <p>{pt
         ? 'Não há uma fotografia do acabamento escolhido neste ângulo. A que vê continua a mostrar a combinação anterior.'
         : 'The selected finish is not photographed from this angle. This photo still shows the previous finish.'}</p>
-      <button className="finish-action" type="button" onClick={() => onChange('finish-reference','')}>
+      <button className="finish-action" type="button" onClick={event => { passFocus(event, '.catalogue-description', '.chair-finishes select:not(:disabled)'); onChange('finish-reference','') }}>
         {pt ? 'Ver fotografias do acabamento escolhido' : 'View photos of the selected finish'}
       </button>
     </div>}
@@ -35,7 +36,7 @@ export default function ProductFinishes({ product, choice, frames, showFabricNam
       <p>{pt
         ? 'Não há uma fotografia deste tecido no mesmo ângulo e com a mesma disposição.'
         : 'This fabric is not photographed from the same angle and with the same layout.'}</p>
-      <button className="finish-action" type="button" onClick={() => onChange('fabric-photos', '1')}>
+      <button className="finish-action" type="button" onClick={event => { passFocus(event, '.catalogue-description', '.photographed-options [aria-pressed="true"]'); onChange('fabric-photos', '1') }}>
         {pt ? 'Ver fotografias deste tecido' : 'View photos of this fabric'}
       </button>
     </div>}

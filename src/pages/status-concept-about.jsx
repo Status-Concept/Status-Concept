@@ -1,3 +1,5 @@
+import StreetAddress from '../components/StreetAddress'
+import NewTab from '../components/NewTab'
 import Layout from "../components/Layout";
 import LocalizedLink from "../components/LocalizedLink";
 import { useLocation } from "react-router-dom";
@@ -49,10 +51,10 @@ const ABOUT_PAGE = () => {
               <img {...showroomPhotos[showroom.key]} sizes="(max-width: 760px) 100vw, 48vw" alt={`Showroom ${showroom.name}`} loading={index ? "lazy" : "eager"} decoding="async"
                 style={index ? { objectPosition: "82% 50%" } : undefined} />
               <h2>{showroom.name}</h2>
-              <address>{showroom.address}</address>
+              <address><StreetAddress>{showroom.address}</StreetAddress></address>
               <a href={`tel:${showroom.phone.replaceAll(" ", "")}`}>{showroom.phone}</a>
-              <LocalizedLink className="statvs-text-link" to={'/contact?showroom=' + showroom.key}>{pt ? "Visitar um showroom" : "Visit a showroom"} ↗</LocalizedLink>
-              <a href={showroom.maps} target="_blank" rel="noopener noreferrer">{pt ? "Como chegar" : "Get directions"}</a>
+              <LocalizedLink className="statvs-text-link" to={'/contact?showroom=' + showroom.key}>{pt ? "Visitar um showroom" : "Visit a showroom"}<span className="sr-only">: {showroom.name}</span> <span aria-hidden="true">→</span></LocalizedLink>
+              <a href={showroom.maps} target="_blank" rel="noopener noreferrer">{pt ? "Como chegar" : "Get directions"}<span className="sr-only">: {showroom.name}</span> <NewTab /></a>
             </article>
           ))}
         </div>

@@ -59,7 +59,7 @@ it.each(Object.keys(localColourPages))('keeps the %s setting separate from all s
     expect(photo().style.filter).toBe('')
     expect(src(photo())).toContain('/product-images/studio/')
     expect(src(mobile.children[0].querySelector('img'))).toBe(colour.image)
-    expect(decodeURIComponent(screen.getByRole('link', { name: 'WhatsApp us' }).href)).toContain(colour.name.replace('Lead Chine','Lead Chiné'))
+    expect(decodeURIComponent(screen.getByRole('link', { name: /^WhatsApp us/ }).href)).toContain(colour.name.replace('Lead Chine','Lead Chiné'))
     pressPhoto(source)
     await waitFor(() => expect(src(photo())).toBe(source))
     expect(screen.getByText(/setting shows the original/)).toBeTruthy()

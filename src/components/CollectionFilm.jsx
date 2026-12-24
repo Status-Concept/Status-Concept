@@ -66,7 +66,7 @@ export default function CollectionFilm({ pt }) {
   return <figure className="collection-film" data-no-translate>
     <FilmPlayer file="oxford-collection-hero-20261105" label={'Oxford · ' + caption}/>
     <figcaption>
-      <LocalizedLink to="/product/oxford-modular-sofa">Oxford ↗</LocalizedLink>
+      <LocalizedLink to="/product/oxford-modular-sofa">Oxford <span aria-hidden="true">→</span></LocalizedLink>
       <span>{caption} · 10 s</span>
     </figcaption>
   </figure>

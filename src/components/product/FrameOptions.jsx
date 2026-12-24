@@ -1,3 +1,4 @@
+import { passFocus } from '../../utils/passFocus'
 import { finishName } from '../../data/finishNames'
 
 export default function FrameOptions({ pt, names, selected, onChange, photographed = false, studies = [] }) {
@@ -7,7 +8,7 @@ export default function FrameOptions({ pt, names, selected, onChange, photograph
   return <div className="frame-options" data-no-translate>
     <div className="finish-heading">
       <strong>{pt ? 'Estrutura' : 'Frame'}{!photographed && <small>{pt ? ' · a confirmar' : ' · to confirm'}</small>}</strong>
-      {!photographed && selected && <button className="finish-action" type="button" onClick={() => onChange('')}>
+      {!photographed && selected && <button className="finish-action" type="button" onClick={event => { passFocus(event, '.frame-options', '.frame-choices button'); onChange('') }}>
         {pt ? 'Limpar' : 'Clear'}
       </button>}
     </div>

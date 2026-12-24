@@ -12,7 +12,7 @@
 .colour-studio-original { margin-top: 28px; min-height: 44px; padding: 10px 0; border: 0; background: none; font: inherit; font-size: 13px; color: inherit; text-decoration: underline; text-underline-offset: 5px; cursor: pointer; }
 .colour-studio-note { font-size: 12px; line-height: 1.8; color: var(--text-grey); border-top: 1px solid var(--mid-grey); padding-top: 24px; margin-top: 24px; }
 .colour-studio :focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
-.colour-preview-gallery .rd-main-photo { background: var(--white); align-self: start; scroll-margin-top: calc(var(--header-h) + 10px); }
+.colour-preview-gallery .rd-main-photo { background: var(--white); align-self: start; }
 .colour-preview-gallery .rd-main-photo img { height: auto; aspect-ratio: 3 / 2; }
 .colour-preview-gallery .rd-thumbs button { position: relative; --thumb-height: 64px; }
 .colour-preview-gallery .rd-thumb { display: block; height: var(--thumb-height); object-fit: contain; background: var(--white); border: none; }
@@ -34,7 +34,7 @@
 .colour-comparison button { color: inherit; background: none; border: 0; font: inherit; cursor: pointer; }
 .colour-comparison header button { font-size: 32px; width: 44px; height: 44px; }
 .colour-samples { display: flex; justify-content: center; gap: 16px; }
-.colour-samples button { position: relative; flex: 1; min-width: 0; max-width: 680px; padding: 5px; border: 1px solid transparent; text-align: left; }
+.colour-samples button { position: relative; display: flex; flex-direction: column; justify-content: flex-start; flex: 1; min-width: 0; max-width: 680px; padding: 5px; border: 1px solid transparent; text-align: left; }
 .colour-samples button:is(:hover, [aria-pressed="true"]) { border-color: currentColor; }
 .colour-samples img { display: block; width: 100%; aspect-ratio: 1.42; object-fit: cover; }
 .colour-samples strong, .colour-samples span { display: block; margin: 8px 0; font-weight: 500; }
@@ -44,7 +44,7 @@
   .colour-samples img { aspect-ratio: auto; height: clamp(90px, 15dvh, 190px); }
   .colour-samples button:only-child img { height: auto; }
   .colour-samples strong, .colour-samples span { margin: 5px 0; }
-  .colour-preview-gallery .rd-thumbs { order: 2; padding: 4px; }
+  .colour-preview-gallery .rd-thumbs { padding: 4px; }
   .colour-preview-gallery .rd-thumbs button { --thumb-height: 54px; }
   .colour-preview-gallery .rd-main-photo { min-width: 0; }
 }

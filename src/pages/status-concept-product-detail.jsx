@@ -180,7 +180,7 @@ function ProductPage({ id, baseProduct }) {
       setActiveImg(0)
     }
     replaceSearch(query)
-    if (window.innerWidth > 760 && window.innerWidth <= 1100 && (!table || mainPhoto.current?.getBoundingClientRect().bottom < 145)) {
+    if (window.innerWidth > 760 && window.innerWidth < 800 && (!table || mainPhoto.current?.getBoundingClientRect().bottom < 145)) {
       mainPhoto.current?.scrollIntoView?.({ block: 'start', behavior: 'instant' })
     }
   }
@@ -332,10 +332,10 @@ function ProductPage({ id, baseProduct }) {
           {product.sizeOptions?.length > 0 && <ProductSizes options={product.sizeOptions} selected={selectedSize} pt={pt} onChange={chooseSize} />}
           {!withdrawn && !piece && !product.fixedFinishes && isFurniture
             && <LocalizedLink data-no-translate className="bespoke-entry" to={bespokePath(id, { product, selection, table, finish, part: selectedPart })}>
-              {pt ? 'Explorar acabamentos por medida' : 'Explore bespoke finishes'} ↗
+              {pt ? 'Explorar acabamentos por medida' : 'Explore bespoke finishes'} <span aria-hidden="true">→</span>
             </LocalizedLink>}
           <ProductActions withdrawn={withdrawn} saved={isFavorite(entry.id)} onSave={() => toggleFavorite(entry)} proposalPath={proposalPath} enquiryName={enquiryName} page={page} pt={pt} />
-          {!withdrawn && !dimensionColumns(product).length && !product.sizeOptions?.length && <LocalizedLink data-no-translate className="dimension-request" to={proposalPath + '&dimensions=1'}>{pt ? 'Pedir medidas' : 'Ask for dimensions'} ↗</LocalizedLink>}
+          {!withdrawn && !dimensionColumns(product).length && !product.sizeOptions?.length && <LocalizedLink data-no-translate className="dimension-request" to={proposalPath + '&dimensions=1'}>{pt ? 'Pedir medidas' : 'Ask for dimensions'} <span aria-hidden="true">→</span></LocalizedLink>}
           <ProductTabs product={product} displayName={displayName} pt={pt} active={activeTab} onChange={setActiveTab} />
         </aside>
       </div>

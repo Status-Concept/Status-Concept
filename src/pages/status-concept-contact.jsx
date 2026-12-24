@@ -1,3 +1,5 @@
+import StreetAddress from '../components/StreetAddress'
+import NewTab from '../components/NewTab'
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import Layout from "../components/Layout";
@@ -152,7 +154,7 @@ const CONTACT_PAGE = () => {
             <div className="contact-direct fs">
               <a href={CONTACT.phoneHref}><span>Call the team</span><span data-no-translate>{CONTACT.phone}</span></a>
               <a href={CONTACT.emailHref}><span>Email us</span><span data-no-translate>{CONTACT.email}</span></a>
-              <a {...whatsappProps(formData.message || (pt ? "Olá STATVS, gostaria de ajuda com o meu espaço exterior." : "Hello STATVS, I'd like help with my outdoor space."))}><span>WhatsApp</span><span>Send a message ↗</span></a>
+              <a {...whatsappProps(formData.message || (pt ? "Olá STATVS, gostaria de ajuda com o meu espaço exterior." : "Hello STATVS, I'd like help with my outdoor space."))}><span>WhatsApp</span><span>Send a message <NewTab /></span></a>
               {copyStatus && status !== "prepared" && <p data-no-translate>{copyStatus}</p>}
             </div>
             <img className="contact-terrace" {...showroomPhotos["quinta-do-lago"]} sizes="40vw" alt="" loading="lazy" />
@@ -165,7 +167,7 @@ const CONTACT_PAGE = () => {
           {status === "sent" ? (
             <div className="rd-form-success" style={{ padding: "32px 0" }}>
               <h2 ref={sentTitle} tabIndex={-1} className="ff" style={{ fontSize: 26, fontWeight: 400, lineHeight: 1.25, marginBottom: 12, outline: "none" }}>Thank you — your enquiry is on its way.</h2>
-              <p className="fs rd-lede" style={{ marginBottom: 24 }}>The showroom team will be in touch. For anything urgent, call <a href={CONTACT.phoneHref} data-no-translate style={{ color: "var(--accent)", whiteSpace: "nowrap" }}>{CONTACT.phone}</a> or message us on <a href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener noreferrer" data-no-translate style={{ color: "var(--accent)" }}>WhatsApp</a>.</p>
+              <p className="fs rd-lede" style={{ marginBottom: 24 }}>The showroom team will be in touch. For anything urgent, call <a href={CONTACT.phoneHref} data-no-translate style={{ color: "var(--accent)", whiteSpace: "nowrap" }}>{CONTACT.phone}</a> or message us on <a href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener noreferrer" data-no-translate style={{ color: "var(--accent)" }}>WhatsApp <NewTab /></a>.</p>
               <button type="button" className="cb cd" style={{ alignSelf: "start" }} onClick={() => setStatus("idle")}>Send another enquiry</button>
             </div>
           ) : (
@@ -245,8 +247,8 @@ const CONTACT_PAGE = () => {
             </div>
             <div id="contact-location" className="contact-location" aria-live="polite" aria-atomic="true">
               <h3 className="ff">{active.name}</h3>
-              <address className="fs" data-no-translate>{active.address}</address>
-              <a className="contact-text-link fs" href={active.maps} target="_blank" rel="noopener noreferrer">Get directions <span aria-hidden="true">↗</span></a>
+              <address className="fs" data-no-translate><StreetAddress>{active.address}</StreetAddress></address>
+              <a className="contact-text-link fs" href={active.maps} target="_blank" rel="noopener noreferrer">Get directions <NewTab /></a>
               <a className="contact-location-phone fs" href={telHref(active.phone)} data-no-translate>{active.phone}</a>
             </div>
             <dl className="contact-hours fs">{HOURS.map((hour) => <div key={hour.label}><dt>{hour.label}</dt><dd>{hour.value}</dd></div>)}</dl>

@@ -91,8 +91,6 @@
   .statvs-content .rd-gallery-sticky .rd-thumbs button {--thumb-height:48px}
   .open-photo-mark {bottom:6px;right:6px;padding:6px;font-size:.75rem}
   .open-photo-mark svg {width:15px}
-  .statvs-content .rd-mobile-cta .cb {font-size:1rem;letter-spacing:0;text-transform:none}
-  .statvs-content .rd-mobile-cta {padding-bottom:max(12px,env(safe-area-inset-bottom))}
   .statvs-content .rd-detail-layout {padding-bottom:32px}
 }
 @media(max-width:370px) {
@@ -112,6 +110,7 @@
 @media(max-width:1100px){
   .catalogue-results-layout .dining-types+.catalogue-controls .catalogue-bar {border-top:none}
   .dining-types,.terrace-categories {flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;scroll-padding-inline:6px;scroll-snap-type:x proximity}
+  .terrace-categories {scroll-padding-inline:var(--terrace-edge)}
   .dining-types a,.terrace-categories a {scroll-snap-align:start}
   .dining-types a:focus-visible,.terrace-categories a:focus-visible {outline-offset:-2px}
 }

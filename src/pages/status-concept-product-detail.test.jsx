@@ -145,7 +145,7 @@ it('shows the Duna set with brown or beige aluminium and keeps the chosen fabric
   const press = name => fireEvent.click(screen.getByRole('button', { name, exact: true }))
   const pressed = () => within(screen.getByRole('group', { name: 'Aluminium finish' })).getAllByRole('button')
     .map(button => button.textContent + (button.getAttribute('aria-pressed') === 'true' ? ' *' : ''))
-  const whatsapp = () => decodeURIComponent(screen.getByRole('link', { name: 'WhatsApp us' }).getAttribute('href'))
+  const whatsapp = () => decodeURIComponent(screen.getByRole('link', { name: /^WhatsApp us/ }).getAttribute('href'))
   const library = () => screen.getByRole('link', { name: /Explore bespoke finishes/ }).getAttribute('href')
   renderProduct('duna')
   await screen.findByRole('button', { name: 'Sooty', exact: true }, { timeout: 5000 })

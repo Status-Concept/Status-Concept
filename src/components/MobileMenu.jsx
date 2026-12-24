@@ -1,3 +1,6 @@
+import NewTab from './NewTab'
+import { CONTACT } from '../data/showrooms'
+import { whatsappUrl } from '../utils/whatsapp'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import LocalizedLink from './LocalizedLink'
@@ -35,6 +38,10 @@ function MenuLinks({ close, pt }) {
       ...(SITE_FEATURES.afterCare ? [["Furniture care", "/after-care"]] : []),
     ].map(([label, path]) => <LocalizedLink key={path} to={path} aria-current={here(label === 'Collections' ? inSets : page === path)} onClick={close}>{label}</LocalizedLink>)}
     {SITE_FEATURES.accounts && <LocalizedLink data-no-translate to="/cliente" onClick={close}>{pt ? 'A minha conta' : 'My account'}</LocalizedLink>}
+    <p className="menu-contact" data-no-translate>
+      <a href={CONTACT.phoneHref}>{pt ? 'Telefone' : 'Phone'} <span>{CONTACT.phone}</span></a>
+      <a href={whatsappUrl(pt ? 'Olá STATVS, gostaria de falar com o showroom.' : 'Hello STATVS, I would like to talk to the showroom.')} target="_blank" rel="noopener noreferrer">WhatsApp <span>{CONTACT.mobile}</span> <NewTab /></a>
+    </p>
   </nav>
 }
 
@@ -85,7 +92,7 @@ export default function MobileMenu({ open, onClose }) {
     <>
       <div className="moo op" onClick={onClose} aria-hidden="true" />
       <div ref={panelRef} className="mo op" role="dialog" aria-modal="true" aria-label={isPortuguese ? 'Menu de navegação' : 'Navigation menu'}>
-        <button type="button" ref={closeRef} onClick={onClose} aria-label={isPortuguese ? 'Fechar menu' : 'Close menu'} style={{position:"absolute",top:28,right:28,background:"none",border:"none",fontSize:28,cursor:"pointer",color:"var(--stone)",fontWeight:300}}>×</button>
+        <button type="button" ref={closeRef} onClick={onClose} aria-label={isPortuguese ? 'Fechar menu' : 'Close menu'}>×</button>
         <MenuLinks close={onClose} pt={isPortuguese} />
       </div>
     </>

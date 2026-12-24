@@ -47,7 +47,7 @@
 .frame-choices {gap:8px}
 .frame-choices button {
   display:flex;align-items:center;justify-content:center;gap:8px;
-  border:1px solid #d5d3cd;border-radius:4px;min-height:46px;padding:8px 3px;
+  border:1px solid var(--field-line);border-radius:4px;min-height:46px;padding:8px 3px;
 }
 .frame-tone {border-radius:50%;width:18px;height:18px;border:1px solid #26221922;flex:none}
 .frame-tone[data-tone="White"] {background:#faf9f5}
@@ -80,8 +80,7 @@
   .finish-action {font-size:.82rem}
 }
 
-@media (max-width:760px) {
-  .statvs-content .statvs-product-actions .cb:first-child {display:none}
+@media (max-width:1100px) and (min-height:481px) {
   .rd-mobile-cta:has(.finish-preview) {display:flex;align-items:center;gap:12px}
   .rd-mobile-cta .finish-preview {
     flex:none;position:relative;width:80px;height:54px;border:1px solid var(--mid-grey);

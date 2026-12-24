@@ -81,7 +81,7 @@ const STATUS_CONCEPT_GLATZ = () => {
       <div className="rd-page-head">
         <span className="rd-kicker fs">We work with Glatz · Swiss made since 1895</span>
         <h1 className="rd-title ff">Glatz parasols</h1>
-        <LocalizedLink className="statvs-text-link" to="/products?cat=shade">{pt ? 'Todas as soluções de sombra' : 'All shade solutions'} ↗</LocalizedLink>
+        <LocalizedLink className="statvs-text-link" to="/products?cat=shade">{pt ? 'Todas as soluções de sombra' : 'All shade solutions'} <span aria-hidden="true">→</span></LocalizedLink>
         <p className="rd-lede fs">{pt ? 'Compare formatos, dimensões e posições do mastro para dar sombra à mesa ou à zona de estar.' : 'Compare canopy sizes, shapes and mast positions for shade over a dining table or seating area.'}</p>
       </div>
 
@@ -114,7 +114,7 @@ const STATUS_CONCEPT_GLATZ = () => {
         <div style={{ maxWidth: 1240, margin: "0 auto" }}>
           <div style={{ textAlign: "center", marginBottom: 28 }}>
             <span className="fs sl">{current.sub}</span>
-            <h2 className="ff" style={{ fontSize: "clamp(28px,3.6vw,44px)", fontWeight: 300, marginTop: 12, letterSpacing: "-0.01em" }}>{current.label}</h2>
+            <h2 className="glatz-title" style={{ marginTop: 12 }}>{current.label}</h2>
             <p className="fs" style={{ fontSize: 14, color: "var(--sand-d)", maxWidth: 520, margin: "16px auto 0", lineHeight: 1.7, fontWeight: 300 }}>{current.blurb}</p>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 20 }}>
@@ -136,7 +136,7 @@ const STATUS_CONCEPT_GLATZ = () => {
                     <span className="fs" style={{ fontSize: 12, letterSpacing: 2.5, textTransform: "uppercase", color: "var(--gold)", display: "inline-flex", alignItems: "center", gap: 8 }}>
                       {publishedIds.has(id) ? "Discover" : (
                         <LocalizedLink className="rd-card-link" data-no-translate to={enquiryPath({ name: [name], category: "shade" })}>
-                          {pt ? "Perguntar ao showroom" : "Ask the showroom"}
+                          {pt ? "Perguntar ao showroom" : "Ask the showroom"}<span className="sr-only">: {name}</span>
                         </LocalizedLink>
                       )} <span style={{ display: "inline-block", width: 18, height: 1, background: "var(--gold)" }} />
                     </span>
@@ -151,7 +151,7 @@ const STATUS_CONCEPT_GLATZ = () => {
       {/* WHY GLATZ */}
       <section id="glatz-why" data-animate style={{ padding: "var(--section-padding) 48px", textAlign: "center", ...S("glatz-why") }}>
         <span className="fs sl">Why Glatz</span>
-        <h2 className="ff" style={{ fontSize: "clamp(28px,3.6vw,44px)", fontWeight: 300, marginTop: 12, marginBottom: 48, letterSpacing: "-0.01em" }}>Swiss shade engineering</h2>
+        <h2 className="glatz-title" style={{ marginTop: 12, marginBottom: 48 }}>Swiss shade engineering</h2>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 32, maxWidth: 1100, margin: "0 auto" }}>
           {WHY.map((s) => (
             <div key={s.l}>
@@ -166,7 +166,7 @@ const STATUS_CONCEPT_GLATZ = () => {
       <section id="glatz-fabrics" data-animate style={{ padding: "var(--section-padding) 48px", background: "var(--stone)", color: "#fff", ...S("glatz-fabrics") }}>
         <div style={{ maxWidth: 1000, margin: "0 auto", textAlign: "center" }}>
           <span className="fs sl" style={{ color: "var(--gold-l)" }}>Made to measure</span>
-          <h2 className="ff" style={{ fontSize: "clamp(28px,3.6vw,44px)", fontWeight: 300, marginTop: 12, marginBottom: 18, letterSpacing: "-0.01em" }}>70 colours. Three fabric qualities.</h2>
+          <h2 className="glatz-title" style={{ marginTop: 12, marginBottom: 18 }}>70 colours. Three fabric qualities.</h2>
           <p className="fs" style={{ fontSize: 14, color: "rgba(255,255,255,.65)", maxWidth: 620, margin: "0 auto 44px", lineHeight: 1.8, fontWeight: 300 }}>
             From the "Morning Light" and "Sunset Glow" ranges. Every canopy filters more than 98% of UV rays, in every class. Choose your size, shape, frame finish and colour: over 20,000 combinations, configured with our team in the showroom.
           </p>
@@ -189,7 +189,7 @@ const STATUS_CONCEPT_GLATZ = () => {
       {/* CTA */}
       <section style={{ padding: "var(--section-padding) 48px", textAlign: "center" }}>
         <span className="fs sl">See them in the Algarve sun</span>
-        <h2 className="ff" style={{ fontSize: "clamp(28px,3.6vw,44px)", fontWeight: 300, marginTop: 12, marginBottom: 20, letterSpacing: "-0.01em" }}>Configure your Glatz with us</h2>
+        <h2 className="glatz-title" style={{ marginTop: 12, marginBottom: 20 }}>Configure your Glatz with us</h2>
         <p className="fs" style={{ fontSize: 14, color: "var(--sand-d)", maxWidth: 520, margin: "0 auto 36px", lineHeight: 1.7, fontWeight: 300 }}>
           We work with Glatz and help you choose, deliver and install your parasol.
         </p>

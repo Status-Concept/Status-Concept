@@ -34,7 +34,7 @@ it('restores guest variants and existing favourites before requesting a quotatio
   const items = screen.getAllByRole('article')
   expect(items).toHaveLength(3)
   fireEvent.click(within(items[1]).getByRole('button', {name:/^Increase quantity: /}))
-  const message = new URL(screen.getByRole('link', {name:'WhatsApp'}).href).searchParams.get('text')
+  const message = new URL(screen.getByRole('link', {name:/^WhatsApp/}).href).searchParams.get('text')
   expect(message).toContain('2 × Berlin Modular Sofa')
   expect(message).toContain('3758')
   expect(message).toContain('10040')

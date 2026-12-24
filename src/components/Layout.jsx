@@ -60,7 +60,7 @@ export default function Layout({ children }) {
           </button>
         </div>
       )}
-      <div ref={contentRef} id="main" className="statvs-content" data-catalogue-images={whiteProductPhotos ? "white" : undefined} tabIndex={-1} style={{ scrollMarginTop: 'var(--header-h)' }}><CatalogueWhitePhotos.Provider value={whiteProductPhotos}>{children}</CatalogueWhitePhotos.Provider></div>
+      <div ref={contentRef} id="main" className="statvs-content" data-catalogue-images={whiteProductPhotos ? "white" : undefined} tabIndex={-1}><CatalogueWhitePhotos.Provider value={whiteProductPhotos}>{children}</CatalogueWhitePhotos.Provider></div>
       <Footer />
     </div>
   )

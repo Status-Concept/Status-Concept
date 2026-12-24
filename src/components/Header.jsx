@@ -84,6 +84,8 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
   const changeLanguage = (lang) => {
     // The same page in another language takes the place of this one, so Back goes to the page before.
     navigate(withLang(`${stripLangFromPath(location.pathname)}${location.search}${location.hash}`, lang), { replace: true, state: location.state })
+    // The button that was pressed goes away with the menu.
+    languages.current.querySelector('button').focus()
     setLangOpen(false)
   }
 

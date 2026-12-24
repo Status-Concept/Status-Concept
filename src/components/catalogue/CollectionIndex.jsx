@@ -8,7 +8,7 @@ export default function CollectionIndex({ collections, category, productsPath, p
     <main className="collection-index">
       <header className="collection-index-intro statvs-frame">
         <h1>{pt ? 'Coleções' : 'Collections'}</h1>
-        <nav className="piece-picker" aria-label={pt ? 'Ambientes' : 'Settings'}>
+        <nav className="piece-picker" aria-label={pt ? 'Ambientes' : 'Outdoor spaces'}>
           <LocalizedLink aria-current="page" to="/products?cat=lounge&browse=collections">Lounge</LocalizedLink>
           <LocalizedLink to="/products?cat=dining&type=sets">{pt ? 'Refeições' : 'Dining'}</LocalizedLink>
         </nav>

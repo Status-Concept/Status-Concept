@@ -30,7 +30,7 @@ it('never links a card to a product without a page', async () => {
         linked.add(id)
       } else {
         const ask = card.querySelector('a')
-        expect(ask.textContent).toBe('Ask the showroom')
+        expect(ask.textContent).toMatch(/^Ask the showroom: ./)
         const { searchParams } = new URL(ask.href)
         expect([searchParams.get('product'), searchParams.get('interest')]).toEqual([card.querySelector('h3').textContent, 'Shade Solutions'])
       }
@@ -43,7 +43,7 @@ it('never links a card to a product without a page', async () => {
 it('shows the published models first and asks in Portuguese', async () => {
   await open('pt')
   expect(productId(cards()[0])).toBe('glatz-sombrano-s-plus')
-  expect(cards()[1].querySelector('a').textContent).toBe('Perguntar ao showroom')
+  expect(cards()[1].querySelector('a').textContent).toMatch(/^Perguntar ao showroom: ./)
 })
 
 it('writes the registered sign on the cards and on the product page', async () => {

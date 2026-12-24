@@ -1,3 +1,4 @@
+import { passFocus } from '../../utils/passFocus'
 import LocalizedLink from '../LocalizedLink'
 import StudioImage from '../StudioImage'
 import { productSrcSet } from '../../utils/imageVariants'
@@ -20,7 +21,7 @@ function RelatedCard({ item, pt }) {
       <span className="sr-only">{pt ? 'Ver ' : 'View '}</span><h3 className="ff" data-no-translate>{productTitle(item, pt)}</h3>
       <div aria-hidden="true" className={`rd-product-meta fs ${isKitchen ? 'kitchen-product-meta' : ''}`}>
         <span data-no-translate>{kitchenWidth(item, pt) || productCollectionLabel(item, pt)}</span>
-        <span aria-hidden="true">↗</span>
+        <span aria-hidden="true">→</span>
       </div>
     </div>
   </LocalizedLink>
@@ -49,7 +50,7 @@ export default function RelatedProducts({ title, items, features, feature, pt, o
           </button>
         ))}
         {feature && (
-          <button type="button" className="rd-related-clear fs" onClick={() => onFeature(null)}>
+          <button type="button" className="rd-related-clear fs" onClick={event => { passFocus(event, '.rd-related-filters', 'button'); onFeature(null) }}>
             {pt ? 'Limpar' : 'Clear'}
           </button>
         )}

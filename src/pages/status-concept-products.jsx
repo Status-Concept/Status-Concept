@@ -245,12 +245,12 @@ export default function Products() {
                 : <StudioImage src={poster} srcSet={productSrcSet(poster)} sizes="100vw" alt="" decoding="async" fetchPriority="high" style={{ objectFit: !film && banner === collectionCovers.get(collection) ? 'contain' : undefined, objectPosition: 'center' }} />}
             </section>
           )}
-          <div className={`rd-page-head catalogue-results-heading ${hasBrowseViews ? 'catalogue-category-head' : ''} ${hasSearch ? 'search-head' : ''} ${isKitchen && !hasSearch ? 'kitchen-page-head' : ''} ${isCollectionPage ? 'collection-page-head' : ''}`}>
+          <div className={`rd-page-head catalogue-results-heading ${hasBrowseViews ? 'catalogue-category-head' : ''} ${hasSearch ? 'search-head' : ''} ${isCollectionPage ? 'collection-page-head' : ''}`}>
             {isCollectionPage && EDITORIAL_COLLECTION_KEYS.has(collection) ? (
               <LocalizedLink className="statvs-text-link" to={addressWith({ collection: null, type: null, subcat: null, browse: 'collections' })}>{pt ? 'Voltar às coleções' : 'Back to collections'}</LocalizedLink>
-            ) : <button type="button" className="rd-back-to-cats" onClick={() => goTo(collection && category ? categoryAddress(category) : '/products')}>
+            ) : <LocalizedLink className="rd-back-to-cats" to={collection && category ? categoryAddress(category) : '/products'}>
               <span aria-hidden="true">←</span> Products
-            </button>}
+            </LocalizedLink>}
             {hasBrowseViews && !dining && editorialCollections.length > 0 && <LocalizedLink className="statvs-text-link catalogue-collections-link" to={addressWith({ browse: 'collections' })}>{pt ? 'Explorar coleções' : 'Explore collections'}</LocalizedLink>}
             <h1 className="rd-title ff">{title}</h1>
             {builtIn && !hasSearch && <p className="rd-lede fs">Built-in outdoor kitchen solutions for seamless, permanent installations.</p>}
@@ -276,7 +276,7 @@ export default function Products() {
             )}
             {kitchenRange && !hasSearch && (
               <LocalizedLink className="kitchen-all" to={addressWith({ collection: null })} data-no-translate>
-                ← {pt ? 'Ver todas as gamas' : 'All ranges'}
+                <span aria-hidden="true">←</span> {pt ? 'Ver todas as gamas' : 'All ranges'}
               </LocalizedLink>
             )}
             {dining && <CategoryRail data-no-translate className="dining-types" aria-label={pt ? 'Tipo de peça' : 'Piece type'}>
@@ -289,14 +289,14 @@ export default function Products() {
 
             {hasSearch && offersCollection && (
               <section className="rd-collection-choice search-collection-choice" aria-label={pt ? 'Coleção encontrada' : 'Matching collection'}>
-                <button type="button" className="rd-collection-choice-card" onClick={() => goTo(foundCollection.path)}>
+                <LocalizedLink className="rd-collection-choice-card" to={foundCollection.path}>
                   {foundCollection.image && <StudioImage src={foundCollection.image} srcSet={productSrcSet(foundCollection.image)} sizes="(max-width: 640px) 100vw, 40vw" alt="" loading="lazy" decoding="async" />}
                   <div>
                     <span className="rd-kicker fs">Collection</span>
                     <h2 className="ff" data-no-translate>{foundCollection.name}</h2>
                     <p className="fs" data-no-translate>{productCount(foundCollection.count, pt)} · {pt ? 'Abrir coleção' : 'Open collection'}</p>
                   </div>
-                </button>
+                </LocalizedLink>
               </section>
             )}
             {products.length ? (view === 'grid'
