@@ -32,5 +32,4 @@ export const shownWith = {
   'antigua-sofa-pair': ottoman, 'dunbar-lounge': ottoman,
   oxford: parasol, gibraltar: parasol,
   'antigua-xl-lounge': coffeeTable, 'aruba-s-lounge': coffeeTable, 'armona-lounge': coffeeTable,
-  zagreb: ['a footstool', 'um repousa-pés'],
 }

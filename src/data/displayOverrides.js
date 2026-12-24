@@ -16,7 +16,7 @@ const overrides = new Map([
   // Types read from the photographs, for products whose name does not say what they are.
   ['snooze-emu', { name: 'Snooze Deck Chair', ...describe(snooze), ...type('sun-lounger'), ...pt('Cadeira de repouso Snooze') }],
   ['bora-bora-slim', { name: 'Bora Bora Slim Bar Table & Chairs', category: 'dining', categoryLabel: 'Dining', ...type('dining-set'), ...pt('Mesa alta e cadeiras Bora Bora Slim') }],
-  ['bella-reclining-dining-set', { ...type('dining-set'), ...pt('Conjunto de jantar reclinável Bella') }],
+  ['bella-reclining-dining-set', { ...type('dining-set'), ...pt('Conjunto de jantar Bella com cadeiras reclináveis') }],
   ['bern', { name: 'Bern Dining Set', ...type('dining-set'), ...pt('Conjunto de jantar Bern') }],
   ['laguna-dining-set', { ...type('dining-set'), ...pt('Conjunto de jantar Laguna') }],
   ['orland-dining-set', { ...type('dining-set'), ...pt('Conjunto de jantar Orland') }],
@@ -36,14 +36,14 @@ const overrides = new Map([
   ['antigua-sofa-pair', { ...type('sofa', 'pouf'), ...madeOf('upholstered') }],
   ['sicily-chaise', { ...type('pouf'), ...madeOf('upholstered') }],
   ['local-product-d4a5fba0f1ba', madeOf('rope', 'upholstered')],
-  ['local-product-curated-celia-living-armchair-artie-ivory-white-dune', madeOf('rope', 'upholstered')],
+  ['local-product-curated-celia-living-armchair-artie-ivory-white-dune', { category: 'lounge', categoryLabel: 'Lounge', ...madeOf('rope', 'upholstered') }],
   ['local-product-curated-celia-dining-armchair-artie-ivory-white-dune', madeOf('rope')],
   // The maker's photograph, with the marks on its paper backdrop taken out.
   ['dijon', { name: 'Dijon Lounge Set', ...type('sofa', 'armchair'), ...madeOf('upholstered'), ...pt('Conjunto Dijon'), images: ['/product-images/catalog/dijon/01-v2.webp'] }],
   ['dunbar-lounge', { name: 'Dunbar Lounge Set', ...type('sofa', 'armchair', 'pouf'), ...madeOf('upholstered'), ...pt('Conjunto Dunbar') }],
   ['maui', { name: 'Maui Sun Lounger', ...pt('Espreguiçadeira Maui') }],
   ['duna', { name: 'Duna Lounge Set', ...type('sofa', 'armchair'), ...madeOf('aluminium', 'upholstered'), ...pt('Conjunto Duna') }],
-  ['santorini-lounge', { name: 'Santorini Lounge Set', ...describe(santorini), ...type('sofa', 'modular', 'pouf'), ...pt('Sofá modular Santorini') }],
+  ['santorini-lounge', { name: 'Santorini Modular Sofa', ...describe(santorini), ...type('sofa', 'modular', 'pouf'), ...pt('Sofá modular Santorini') }],
   ['zagreb', { name: 'Zagreb Lounge Armchair & Footstool', ...type('armchair', 'pouf'), ...madeOf('upholstered'), ...pt('Poltrona lounge e repousa-pés Zagreb') }],
   // Taupe is its fabric, not its family.
   ['local-product-e1b6a6b0bc6b', { collection: 'Bali', collectionName: 'Bali' }],

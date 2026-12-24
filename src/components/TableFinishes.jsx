@@ -6,11 +6,10 @@ export default function TableFinishes({ choice, pt, onChange }) {
   const label = item => pt ? item.pt : item.name
   return <section className="table-finishes" data-no-translate>
     {model.sizes && <fieldset className="table-sizes">
-      <legend>{pt ? 'Comprimento' : 'Length'} <span aria-live="polite">{size.label} · {size.sku}</span></legend>
+      <legend>{pt ? 'Comprimento' : 'Length'} <span aria-live="polite">{size.label}</span></legend>
       {model.sizes.length > 1 && <div>
         {model.sizes.map(item => (
-          <button type="button" key={item.sku} aria-pressed={size.sku === item.sku}
-            aria-label={item.label + ' · ' + item.sku} onClick={() => onChange('size', item.sku)}>
+          <button type="button" key={item.sku} aria-pressed={size.sku === item.sku} onClick={() => onChange('size', item.sku)}>
             {item.label}
           </button>
         ))}
@@ -21,12 +20,12 @@ export default function TableFinishes({ choice, pt, onChange }) {
       ['top', pt ? 'Tampo cerâmico' : 'Ceramic top', ceramic, top],
     ].map(([key, title, samples, selected]) => (
       <fieldset key={key}>
-        <legend>{title} <span aria-live="polite">{label(selected)}{key === 'frame' && ' · ' + selected.code}</span></legend>
+        <legend>{title} <span aria-live="polite">{label(selected)}</span></legend>
         <div>
           {samples.map(item => (
             <button type="button" key={item.code}
               aria-pressed={selected.code === item.code}
-              aria-label={label(item) + (key === 'frame' ? ' · ' + item.code : '')}
+              aria-label={label(item)}
               title={label(item)} onClick={() => onChange(key, item.code)}>
               <img src={item.image} alt="" width="44" height="44" />
             </button>

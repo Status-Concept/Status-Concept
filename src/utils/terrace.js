@@ -98,7 +98,6 @@ function currentConfiguration(item) {
 }
 
 // A saved piece keeps the name of the language it was saved in, so show the current one.
-// A piece of a dining set has no product of its own and keeps its name.
 export function inLanguage(saved, pt) {
   // A product that joined another one may stand for one of its fabrics.
   const item = { ...saved, configuration: currentConfiguration(saved), fabric: saved.fabric || fabricFor(savedChoice(saved).get('fabric'))?.name }
@@ -107,7 +106,8 @@ export function inLanguage(saved, pt) {
   if (sicilyPartNames[part] && savedProduct(item)?.id === 'sicily-modular-set') {
     return { ...item, name: sicilyPartNames[part][pt ? 1 : 0], configuration: undefined }
   }
-  const product = !part && savedProduct(item)
+  // A table or a chair of a dining set has no product of its own, but it has a name in both languages.
+  const product = part ? diningPieces(savedProduct(item)?.id).find(piece => piece.part === part) : savedProduct(item)
   if (!product) return item
   const name = (pt && product.ptName) || product.name
   // The showroom and the supplier know the kitchens by their English name.

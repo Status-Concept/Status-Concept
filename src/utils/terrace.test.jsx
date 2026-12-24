@@ -255,7 +255,7 @@ it('goes on from the next piece when one is removed', async () => {
   openPage('/en/favorites')
   fireEvent.click(await screen.findByRole('button', { name: 'Remove: One' }, { timeout: 15000 }))
   await waitFor(() => expect(document.activeElement.textContent).toBe('Two'))
-  expect(screen.getByText('One: removed')).toBeTruthy()
+  expect(screen.getByText('Removed: One')).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Remove: Two' }))
   await waitFor(() => expect(document.activeElement.textContent).toBe('My Terrace'))
 }, 30000)

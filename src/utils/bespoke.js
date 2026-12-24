@@ -106,7 +106,7 @@ function finishQuestion(choices, pt) {
 
 function samplesRequest(params, pt) {
   const showroom = SHOWROOMS.find(s => s.key === params.get('showroom'))
-  if (pt) return 'Gostaria de ver as amostras ' + (showroom ? 'no showroom de ' + showroom.name : 'num dos showrooms') + '. Podem confirmar a disponibilidade antes da visita?'
+  if (pt) return 'Gostaria de ver as amostras ' + (showroom ? 'no showroom ' + showroom.ofPt : 'num dos showrooms') + '. Podem confirmar a disponibilidade antes da visita?'
   return 'I would like to see physical samples at ' + (showroom ? 'the ' + showroom.name + ' showroom' : 'one of the showrooms') + '. Could you confirm availability before I visit?'
 }
 
