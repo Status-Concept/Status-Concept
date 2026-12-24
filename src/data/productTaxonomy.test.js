@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { refineProductResults } from '../pages/status-concept-products'
-import { allProducts, publicSearchProducts, routableProducts } from './productCatalog'
+import { refineProductResults } from '../utils/productList'
+import { allProducts } from './productCatalog.source'
+import { publicSearchProducts, routableProducts } from './productCatalog'
 import { demoProducts, demoProductIds } from './demoProducts'
 import { MAX_DEMO_PRODUCTS } from '../config/contentLimits'
 import { validateCatalogProducts } from './catalogValidation'
 import { getProductFacets } from './productTaxonomy'
 import { fixedFrames } from './fixedFrames'
-import { productColourViews } from '../dev/colour-preview/targets'
+import { productColourViews } from '../colour-preview/targets'
 import { searchProducts } from '../utils/productSearch'
 
 const isIn = (product, { category, type }) => {

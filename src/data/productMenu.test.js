@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 import { PRODUCT_MENU } from './productMenu'
 import { publicSearchProducts } from './productCatalog'
 import { separateDining } from './diningPieces'
-import { isSoldAsSet, refineProductResults } from '../pages/status-concept-products'
+import { isSoldAsSet, refineProductResults } from '../utils/productList'
 
 function count(to) {
   const query = new URL(to, 'http://localhost').searchParams

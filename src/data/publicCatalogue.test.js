@@ -1,0 +1,59 @@
+import { expect, it } from 'vitest'
+import { asModule, PUBLIC_DATA } from '../../scripts/public-data.mjs'
+import { glatzProducts } from './glatzProducts'
+import { kitchenRanges } from './kitchenRanges'
+import { isWithdrawn, routableProducts as source } from './productCatalog.source'
+import { pageProduct } from './productPages'
+import { pageProduct as sourcePage } from './productPages.source'
+import { productSheets, retiredPaths } from './productSheets'
+import { productRecords } from './publicCatalogue'
+import { getProductFacets, sourceFacets } from './productTaxonomy'
+import { shadeModels } from './shadeModels'
+
+const sent = { kitchenRanges, productRecords, productSheets, retiredPaths, shadeModels }
+
+it('sends no note of the import, and a brand only where the site shows it', () => {
+  expect(JSON.stringify(sent)).not.toMatch(/"(sourcePath|sourceCollection|url|sourceUrl)"|based on the [^"]+ model|\((Able|Deka|Divano)\)/)
+  const branded = productRecords.filter(product => product.supplier)
+  expect(branded.length).toBeGreaterThan(0)
+  expect(branded.every(({ id }) => !isWithdrawn(id))).toBe(true)
+  for (const { id, withdrawn } of productRecords.filter(product => product.withdrawn)) {
+    expect(withdrawn && pageProduct(id).supplier, id).toBeFalsy()
+    expect(JSON.stringify(pageProduct(id).specs || []), id).not.toContain('"Supplier"')
+  }
+})
+
+it('says the same of each product as the catalogue it comes from', () => {
+  expect(productRecords.map(({ id }) => id)).toEqual(source.map(({ id }) => id))
+  source.forEach((product, index) => {
+    for (const field of ['category', 'subcategory', 'productType', 'materialFamilies', 'collection', 'specs', 'images']) {
+      expect(getProductFacets(productRecords[index])[field], `${product.id} ${field}`).toEqual(sourceFacets(product)[field])
+    }
+    for (const field of ['name', 'ptName', 'images', 'specs', 'dims', 'finishes', 'sizeOptions']) {
+      expect(pageProduct(product.id)[field], `${product.id} ${field}`).toEqual(sourcePage(product.id)[field])
+    }
+    if (!isWithdrawn(product.id)) for (const field of ['desc', 'tagline']) expect(pageProduct(product.id)[field], `${product.id} ${field}`).toBe(sourcePage(product.id)[field])
+  })
+})
+
+it('has no page for an address that is not a product', () => {
+  for (const id of ['nothing-here', 'constructor', '__proto__']) expect(pageProduct(id)).toBeUndefined()
+})
+
+it('shows every parasol model on the page of the brand', () => {
+  expect(shadeModels.map(({ id }) => id)).toEqual(glatzProducts.map(({ id }) => id))
+})
+
+it.each(PUBLIC_DATA)('keeps %s in a form the build can write', async name => {
+  expect(asModule(await import(`./${name}.js`))).toMatch(/^(import .*\n)*export const /)
+})
+
+it('writes the values as a module, with the pictures of the site as imports', () => {
+  expect(asModule({ list: [{ id: 'a', img: '/src/assets/a.webp', ptName: undefined, images: ['/src/assets/a.webp', '/b.webp'] }] })).toBe([
+    'import picture0 from "/src/assets/a.webp"',
+    'export const list = [{"id":"a","img":picture0,"ptName":undefined,"images":[picture0,"/b.webp"]}]',
+    '',
+  ].join('\n'))
+  expect(() => asModule({ list: [{ sourcePath: 'x' }] })).toThrow('must stay out')
+  expect(() => asModule({ list: [() => 1] })).toThrow('not plain data')
+})

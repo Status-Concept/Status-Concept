@@ -1,0 +1,45 @@
+import ChairFinishes from '../ChairFinishes'
+import { finishLibrary } from '../../data/fabrics'
+import { fabricCode } from '../../utils/terrace'
+
+const fabricName = name => name.replace('Lead Chine', 'Lead Chiné')
+
+/** The short text of a product with the finishes, frames and fabrics it was photographed in. */
+export default function ProductFinishes({ product, choice, frames, showFabricName, pt, onChange }) {
+  const { finish, referenceFinish, photographedFinish, selectedFabric, photographedFabric, unmatchedFabricView } = choice
+  return <div className="catalogue-description" data-no-translate>
+    <p>{product.copy[pt ? 1 : 0]}</p>
+    {finish && <ChairFinishes fields={product.finishFields} options={product.finishes} selected={finish} photographed={photographedFinish} pt={pt} onChange={onChange} />}
+    {referenceFinish && <div className="finish-feedback" data-no-translate>
+      <p>{pt
+        ? 'Não há uma foto do acabamento escolhido neste ângulo. A imagem continua a mostrar a combinação anterior.'
+        : 'The selected finish is not photographed from this angle. This photo still shows the previous finish.'}</p>
+      <button className="finish-action" type="button" onClick={() => onChange('finish-reference','')}>
+        {pt ? 'Ver fotos do acabamento escolhido' : 'View photos of the selected finish'}
+      </button>
+    </div>}
+    {frames}
+    {product.photosByFabric && <div className="photographed-options">
+      <div className="finish-heading"><strong>{pt ? 'Tecido' : 'Fabric'}</strong></div>
+      <div className="fabric-choices" role="group" aria-label={pt ? 'Tecidos fotografados' : 'Photographed fabrics'}>
+        {finishLibrary.fabric.filter(f => product.photosByFabric[f.name]).map(({name, image}) => (
+          <button key={name} type="button" aria-pressed={selectedFabric === name} onClick={() => onChange('fabric', fabricCode(name))}>
+            <span className="fabric-texture"><img src={image} alt="" /></span>
+            {fabricName(name)}
+          </button>
+        ))}
+      </div>
+    </div>}
+    {unmatchedFabricView && <div className="finish-feedback" data-no-translate>
+      <p>{pt
+        ? 'Não há uma fotografia deste tecido no mesmo ângulo e com a mesma disposição.'
+        : 'This fabric is not photographed from the same angle and with the same layout.'}</p>
+      <button className="finish-action" type="button" onClick={() => onChange('fabric-photos', '1')}>
+        {pt ? 'Ver fotografias deste tecido' : 'View photos of this fabric'}
+      </button>
+    </div>}
+    {showFabricName && <span className="photographed-finish">
+      {pt ? 'Tecido na fotografia' : 'Photographed fabric'} · {fabricName(photographedFabric)} · {fabricCode(photographedFabric)}
+    </span>}
+  </div>
+}

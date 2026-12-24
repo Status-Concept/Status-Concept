@@ -1,4 +1,4 @@
-import { fabricOptionsByModel, fabrics } from '../../data/fabrics'
+import { fabricOptionsByModel, fabrics } from '../data/fabrics'
 import { colourTargets, fabricStudies, frameStudies } from './targets'
 
 // All previews were remade in December 2026, and these once more. The new name keeps cached copies of earlier ones

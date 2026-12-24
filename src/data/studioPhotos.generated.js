@@ -253,12 +253,12 @@ export const studioPhotos = {
   "/product-images/lisbon-chair/old-grey-white-grey-2.webp": "photo-lisbon-dining-armchair-48",
   "/product-images/lisbon-chair/old-grey-white-white-1.webp": "photo-lisbon-dining-armchair-49",
   "/product-images/lisbon-chair/old-grey-white-white-2.webp": "photo-lisbon-dining-armchair-50",
-  "/src/dev/colour-preview/images/antigua-xl-original-v3.webp": "base-antigua-xl",
-  "/src/dev/colour-preview/images/oxford-original-v3.webp": "base-oxford",
-  "/src/dev/colour-preview/images/oxford-modular-original-v3.webp": "base-oxford-modular",
-  "/src/dev/colour-preview/images/oxford-daybed-original-v3.webp": "base-oxford-daybed",
-  "/src/dev/colour-preview/images/gibraltar-original-v4.webp": "base-gibraltar",
-  "/src/dev/colour-preview/images/crete-original-v3.webp": "base-crete",
+  "/src/colour-preview/images/antigua-xl-original-v3.webp": "base-antigua-xl",
+  "/src/colour-preview/images/oxford-original-v3.webp": "base-oxford",
+  "/src/colour-preview/images/oxford-modular-original-v3.webp": "base-oxford-modular",
+  "/src/colour-preview/images/oxford-daybed-original-v3.webp": "base-oxford-daybed",
+  "/src/colour-preview/images/gibraltar-original-v4.webp": "base-gibraltar",
+  "/src/colour-preview/images/crete-original-v3.webp": "base-crete",
   "/product-images/cards-white-v1/sicily-centre-module.webp": "base-sicily-centre",
   "/product-images/cards-white-v1/sicily-ottoman.webp": "base-sicily-ottoman"
 }

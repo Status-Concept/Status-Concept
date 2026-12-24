@@ -1,0 +1,86 @@
+import sicilyCornerImg from '../assets/images/sicily-corner.jpg'
+import { getColourTarget, productColourViews } from '../colour-preview/targets'
+import { getFabricView, getStudyView } from '../colour-preview/variants'
+import { limitPageImages } from '../config/contentLimits'
+import { approvedExtraPhoto, approvedWhitePhoto, isApprovedWhitePhoto, parasolPhoto } from '../data/approvedWhitePhotos'
+import { listCover } from '../data/listCovers'
+import { withoutMaterialSwatches } from '../data/materialSwatchImages'
+import { setScene, terraceScene } from '../data/terraceScenes'
+import { fabricFor } from './terrace'
+
+/** The finishes, frame and fabric that the address asks for, as the photographs can show them. */
+export function chosenFinishes(id, product, params) {
+  const requestedFabric = fabricFor(params.get('fabric'))?.name
+  const requestedFrame = params.get('frame')
+  const requestedFinish = params.get('finish')
+  // A finish may have a different number of original camera angles.
+  const selectedFabric = product.photosByFabric?.[requestedFabric] ? requestedFabric : product.photographedFabric
+  const separateFabricPhotos = params.get('fabric-photos') === '1'
+  const keepFabricView = product.keepViewOnFabricChange && !separateFabricPhotos
+  const photographedFabric = keepFabricView ? product.photographedFabric : selectedFabric
+  const finish = product.finishes?.find(item => item.key === requestedFinish) || product.finishes?.[0]
+  const referenceFinish = id === 'lisbon-dining-armchair' && requestedFinish
+    ? product.finishes?.find(item => item.key === params.get('finish-reference')) : null
+  return {
+    requestedFabric, requestedFrame, requestedFinish, selectedFabric, separateFabricPhotos, photographedFabric, finish, referenceFinish,
+    unmatchedFabricView: keepFabricView && selectedFabric !== photographedFabric,
+    photographedFrame: Object.hasOwn(product.photosByFrame || {}, requestedFrame) ? requestedFrame : product.photographedFrame,
+    photographedFinish: referenceFinish || finish,
+  }
+}
+
+/**
+ * The photographs of the page in their order, each with the fabric preview it can show, and
+ * what the open one is: the whole set, a setting, or a view that takes another fabric.
+ */
+export function productGallery({ id, product, baseProduct, piece, table, choice, params, settingFailed, setFirst, activeImg }) {
+  const { requestedFabric, requestedFrame, requestedFinish, photographedFabric, photographedFrame, photographedFinish, separateFabricPhotos } = choice
+  const part = params.get('part')
+  const tablePhotos = table?.model.part ? [table.image, ...baseProduct.images] : [table?.image]
+  const gallery = withoutMaterialSwatches(table ? tablePhotos : photographedFinish?.images || product.photosByFrame?.[photographedFrame]
+    || product.photosByFabric?.[photographedFabric] || product.images)
+  const studioPhotos = limitPageImages(gallery.length ? gallery : [product.image || sicilyCornerImg], product)
+    .filter(image => !settingFailed || image !== product.settingImage)
+  // A fabric study is made from one exact photograph, usually the approved white cover,
+  // so that photograph stays in the gallery while a study fabric is selected.
+  // A table alone has no fabric to choose: its study would swap the table for the whole set.
+  const studyView = productColourViews[id] || piece?.part === 'table' ? null : getStudyView(id, requestedFabric, photographedFrame)
+  const usesDefaultPhotos = !part && !table && params.get('view') === null
+    && !requestedFinish && !requestedFrame && (!requestedFabric || Boolean(studyView))
+  const approvedMain = usesDefaultPhotos ? approvedWhitePhoto(id) || (params.get('size') ? undefined : parasolPhoto(id)) : undefined
+  const approvedExtra = usesDefaultPhotos ? approvedExtraPhoto(id) : undefined
+  // Start with the camera view used by the fabric renderer. A catalogue
+  // cover can show a different number of pieces or another frame finish.
+  const wholeSet = setFirst ? listCover(id) : undefined
+  const galleryOrder = productColourViews[id]
+    ? [wholeSet, ...studioPhotos, approvedMain, approvedExtra]
+    : [approvedMain, ...studioPhotos, approvedExtra]
+  // A labelled digital terrace illustration closes the standard gallery. It shows the
+  // catalogue fabric, so it is left out while another fabric's own photographs are open.
+  // It shows the frame the page opens with too: another finish has its own illustration or none.
+  const openingFrame = !requestedFrame || (product.photosByFrame && photographedFrame === product.photographedFrame)
+  // A table's shows the finishes it opens with. A piece of a set has the illustration of the set.
+  const ownScene = !part && (!table || table.original) ? terraceScene(id, table || openingFrame ? undefined : requestedFrame) : undefined
+  const scenes = !requestedFinish && !separateFabricPhotos ? [ownScene, setScene(id)].filter(Boolean) : []
+  const originals = [...new Set([...galleryOrder, ...scenes].filter(Boolean))]
+  const studioPosition = index => Math.max(0, studioPhotos.indexOf(originals[index]))
+  // Catalogue photographs take priority over older colour studies with different geometry.
+  const views = originals.map((image, index) => {
+    if (scenes.includes(image) || image === wholeSet) return {}
+    if (studyView) return image === studyView.model.original ? studyView : {}
+    const view = getFabricView(getColourTarget(id, null, studioPosition(index)), requestedFabric)
+    return isApprovedWhitePhoto(image) || view.model?.sampleOnly || product.sampleOnly ? { ...view, referenceOnly: true } : view
+  })
+  const active = activeImg < originals.length ? activeImg : 0
+  const open = originals[active]
+  const onScene = scenes.includes(open)
+  const inSetting = onScene || Boolean(product.settingImage && open === product.settingImage)
+  const onWholeSet = Boolean(wholeSet) && open === wholeSet
+  // Photographs without a view of their own offer the choices of the first one that has.
+  const { model: previewTarget, colour: previewColour } = studyView || views[inSetting || onWholeSet ? setFirst : active]
+  return {
+    active, originals, views, scenes, studioPhotos, studioPosition, studyView, onScene, inSetting, onWholeSet, previewTarget, previewColour,
+    images: originals.map((image, index) => (views[index].referenceOnly ? image : views[index].colour?.image || image)),
+    onStudyPhoto: Boolean(studyView) && open === studyView.model.original,
+  }
+}

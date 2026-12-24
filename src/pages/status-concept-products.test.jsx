@@ -1,7 +1,7 @@
 import { publicSearchProducts } from '../data/productCatalog'
-import { getProductFacets } from '../data/productTaxonomy'
+import { getProductFacets, sourceFacets } from '../data/productTaxonomy'
 import { describe, expect, it } from "vitest";
-import { expandProductCollection, matchesSubcategory, productBrandLabel, productHasImage, refineProductResults } from "./status-concept-products";
+import { expandProductCollection, matchesSubcategory, productBrandLabel, productHasImage, refineProductResults } from "../utils/productList";
 import { kitchenCollectionPhotos } from "../data/kitchenHero";
 import { kitchenProducts } from "../data/kitchenProducts";
 import { PRODUCT_MENU } from "../data/productMenu";
@@ -122,14 +122,15 @@ describe("product catalogue helpers", () => {
     expect(matchesSubcategory({ subcategories: ["upholstered", "aluminium"] }, "upholstered")).toBe(true);
   });
 
-  it("uses imported source metadata when product copy omits the material", () => {
+  it("reads the material in the notes of the import when the product text omits it", () => {
     const product = {
       name: "Berlin Modular Sofa",
       category: "lounge",
       sourcePath: "site-statusconcept.com/furniture-series/lounge/aluminium-4/berlin-modular-sofa",
     };
 
-    expect(matchesSubcategory(product, "aluminium")).toBe(true);
+    expect(sourceFacets(product).materialFamilies).toContain("aluminium");
+    expect(matchesSubcategory(product, "aluminium")).toBe(false);
   });
 
   it("keeps the Draco kitchen scope to the requested three ranges and omits prices", () => {

@@ -18,6 +18,10 @@ Category pages have their own addresses (`/products/lounge`, from
 `src/utils/categoryPaths.js`). Links may still say `/products?cat=lounge`:
 `withLang` turns them into the address, and old links redirect.
 
+A product's address can differ from its id (`src/utils/productSlugs.js`). Keep writing
+`/product/<id>`: `withLang` turns it into the address and adds the final slash the pages
+are served at. To rename an address, change that file; the id and saved pieces stay.
+
 ## Rules
 
 - **Internal links:** use `src/components/LocalizedLink.jsx`. Imperative
@@ -44,6 +48,11 @@ Category pages have their own addresses (`/products/lounge`, from
   in `displayOverrides.js` (names, photographs), `kitchenDetails.js`, `kitchenCopy.js` and
   `kitchenTitles.js` (kitchens), and `glatzDetails.js` (parasols). Files named
   `*.generated.js` are written by the script in their first line.
+- **What visitors receive:** `productCatalog.source.js` and `productPages.source.js` put the whole
+  catalogue together. Pages read `productCatalog.js` and `productPages.js`, which take the result of
+  `publicCatalogue.js`, `productSheets.js`, `shadeModels.js` and `kitchenRanges.js`. The build replaces
+  those four with their values (`scripts/public-data.mjs`): never import a source, `glatzProducts.js` or
+  `kitchenProducts.js` from a page. In `npm run dev` they just run, so an edit shows at once.
 - **Images:** pictures under `public/product-images/**` have generated `-w400`/`-w800`
   copies, and `-w1600` for the widest; every `<img>` of them uses `productSrcSet()` from
   `src/utils/imageVariants.js`. After adding product images, run

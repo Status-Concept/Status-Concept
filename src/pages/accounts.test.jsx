@@ -34,7 +34,7 @@ it('opens the client area of a signed-in visitor, in their language', async () =
   session = { user }
   open('/pt/cliente/favoritos')
   expect(await screen.findByRole('heading', { name: 'Os seus favoritos' })).toBeTruthy()
-  expect(screen.getByRole('link', { name: 'Perfil' }).getAttribute('href')).toBe('/pt/cliente/perfil')
+  expect(screen.getByRole('link', { name: 'Perfil' }).getAttribute('href')).toBe('/pt/cliente/perfil/')
   expect(document.querySelector('main').textContent).not.toMatch(/\b(tua|teus|tens|nao|sessao)\b/)
 })
 
@@ -55,7 +55,7 @@ it('sends a link to reset the password and then takes the new one', async () => 
   type('Email', 'ana@example.com')
   fireEvent.click(screen.getByRole('button', { name: 'Send the link' }))
   expect((await screen.findByText(/If there is an account with that email/))).toBeTruthy()
-  expect(auth.resetPasswordForEmail).toHaveBeenCalledWith('ana@example.com', { redirectTo: window.location.origin + '/en/reset-password' })
+  expect(auth.resetPasswordForEmail).toHaveBeenCalledWith('ana@example.com', { redirectTo: window.location.origin + '/en/reset-password/' })
 
   cleanup()
   document.body.innerHTML = '<div id="root"></div>'

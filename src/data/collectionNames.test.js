@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 import { familyName, familySlug } from './collectionNames'
 import { separateDining } from './diningPieces'
 import { publicSearchProducts } from './productCatalog'
-import { refineProductResults } from '../pages/status-concept-products'
+import { refineProductResults } from '../utils/productList'
 
 it.each([
   ['LUANDA', 'Luanda'], ['Athens Sun', 'Athens'], ['Bella Reclining', 'Bella'], ['Lisbon Dining', 'Lisbon'],

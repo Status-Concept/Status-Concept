@@ -14,7 +14,7 @@ const open = async (lang) => {
   await screen.findByRole('heading', { level: 1, name: /Glatz/ }, { timeout: 4000 })
 }
 const cards = () => [...document.querySelectorAll('.rd-product-card')]
-const productId = card => card.querySelector('a[href*="/product/"]')?.getAttribute('href').split('/').pop()
+const productId = card => card.querySelector('a[href*="/product/"]')?.getAttribute('href').split('/product/')[1].replace('/', '')
 
 it('never links a card to a product without a page', async () => {
   await open('en')

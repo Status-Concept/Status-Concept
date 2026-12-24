@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { SITE_FEATURES } from '../src/config/sitePhase'
 import { catalogueAliases } from '../src/data/catalogueAliases'
 import { publicSearchProducts, routableProducts } from '../src/data/productCatalog'
+import { productIdFromSlug, productSlug } from '../src/utils/productSlugs'
 import { CATEGORY_SLUGS } from '../src/utils/categoryPaths'
 import { PAGE_TITLES } from '../src/utils/siteMetadata'
 import { contentPolicy, isHidden, listPages, notFoundPage, pageModules, renderPage, robotsText, sitemapUrls, sitemapXml, withPolicies } from './route-pages.mjs'
@@ -71,7 +72,7 @@ describe('static route pages', () => {
     expect(home).toContain('<noscript><h1>Mobiliário de exterior no Algarve</h1>')
     for (const slug of Object.values(CATEGORY_SLUGS)) expect(home).toContain('href="/pt/products/' + slug + '/"')
     const lounge = renderPage('products/lounge', 'en', context)
-    const links = [...lounge.matchAll(/href="\/en\/product\/([^"]+)\/"/g)].map(([, id]) => decodeURIComponent(id))
+    const links = [...lounge.matchAll(/href="\/en\/product\/([^"]+)\/"/g)].map(([, slug]) => productIdFromSlug(decodeURIComponent(slug)))
     expect(links).toEqual(publicSearchProducts.filter(product => product.category === 'lounge').map(product => product.id))
   })
 
@@ -143,7 +144,7 @@ describe('static route pages', () => {
   it('lists every public page once per language in the sitemap', () => {
     const urls = sitemapUrls(pages, publicProducts)
     for (const id of publicProducts.keys()) for (const lang of ['en', 'pt'])
-      expect(urls).toContain(`https://statusconcept.site/${lang}/product/${encodeURIComponent(id)}/`)
+      expect(urls).toContain(`https://statusconcept.site/${lang}/product/${encodeURIComponent(productSlug(id))}/`)
     expect(urls.every(url => url.endsWith('/'))).toBe(true)
     expect(sitemapXml(['https://a.pt/?x=1&y=2/'])).toContain('<loc>https://a.pt/?x=1&amp;y=2/</loc>')
   })

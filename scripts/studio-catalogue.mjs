@@ -9,7 +9,7 @@ const urls = {}, queue = new Map()
 try {
   const {publicSearchProducts}=await server.ssrLoadModule('/src/data/productCatalog.js')
   const {mainPhotograph}=await server.ssrLoadModule('/src/utils/productThumbnail.js')
-  const {colourTargets}=await server.ssrLoadModule('/src/dev/colour-preview/targets.js')
+  const {colourTargets}=await server.ssrLoadModule('/src/colour-preview/targets.js')
   const bases = new Map(colourTargets.filter(p=>p.model!=='berlin'&&p.key!=='luanda-armchair').map(p=>[p.original,p.key]))
   for(const product of publicSearchProducts){
     if(product.id==='duna'||product.id==='florida-dining')continue

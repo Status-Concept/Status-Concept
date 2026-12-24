@@ -1,4 +1,4 @@
-import { allProducts } from './productCatalog'
+import { allProducts } from './productCatalog.source'
 import { noImageProducts } from './productImageStatus'
 import { limitDemoProducts } from '../config/contentLimits'
 import { approvedDemoProductIds } from './demoProducts.snapshot'

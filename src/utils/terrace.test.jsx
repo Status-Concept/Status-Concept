@@ -141,17 +141,17 @@ it('still offers every way to send a list that is too long for a link', async ()
   expect(written.mock.calls[0][0].match(/Teak Modular Outdoor Kitchen/g)).toHaveLength(20)
   vi.unstubAllGlobals()
   const side = document.querySelector('.my-terrace aside')
-  expect([...side.querySelectorAll('a')].map(link => link.getAttribute('href').split(/[?:]/)[0])).toEqual(['/en/contact', 'https', 'mailto', 'tel', '/en/contact'])
+  expect([...side.querySelectorAll('a')].map(link => link.getAttribute('href').split(/[?:]/)[0])).toEqual(['/en/contact/', 'https', 'mailto', 'tel', '/en/contact/'])
   expect(side.textContent).toContain('This is a long list')
 }, 15000)
 
 // A table with lengths, a parasol with sizes, a kitchen with sizes, a set's own table and a module.
 it.each([
-  ['dining', '/en/product/local-product-2c87b088d9e8'],
-  ['dining', '/en/product/local-product-7bd1a805d19d?part=table'],
-  ['shade', '/en/product/glatz-alu-smart'],
-  ['kitchen', '/en/product/teak-carbon-line-kamado-table'],
-  ['lounge&collection=sicily', '/en/product/sicily-modular-set?part=centre'],
+  ['dining', '/en/product/lisbon-dining-table/'],
+  ['dining', '/en/product/laguna-dining-table-reno-armchairs/?part=table'],
+  ['shade', '/en/product/glatz-alu-smart/'],
+  ['kitchen', '/en/product/teak-carbon-line-kamado-table/'],
+  ['lounge&collection=sicily', '/en/product/sicily-modular-set/?part=centre'],
 ])('knows a %s piece saved in the catalogue on its page: %s', async (category, path) => {
   openPage('/en/products?cat=' + category)
   await waitFor(() => expect(document.querySelector(`.rd-product-card a[href="${path}"]`)).toBeTruthy(), { timeout: 8000 })

@@ -2,10 +2,11 @@ import { afterEach, expect, it } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../../App'
-import { colourModels, colourConfigurations } from './variants'
-import { getColourTarget, getLocalColourProduct } from './targets'
+import { colourModels, colourConfigurations } from '../../colour-preview/variants'
+import { getColourTarget, getLocalColourProduct } from '../../colour-preview/targets'
 import { demoProductIds } from '../../data/demoProducts'
-import { publishedCorrectionProducts, publicSearchProducts } from '../../data/productCatalog'
+import { publishedCorrectionProducts } from '../../data/productCatalog.source'
+import { publicSearchProducts } from '../../data/productCatalog'
 import { fabrics } from '../../data/fabrics'
 import { fixedFrames } from '../../data/fixedFrames'
 
@@ -14,7 +15,7 @@ afterEach(cleanup)
 it('uses revised studio originals and a new name for every remade preview', () => {
   for (const key of ['antigua-xl', 'oxford', 'oxford-modular', 'oxford-daybed', 'gibraltar', 'crete']) {
     const revision = ['antigua-xl', 'gibraltar'].includes(key) ? 'v5' : 'v3'
-    expect(colourConfigurations.find(item => item.key === key).original).toBe(`/src/dev/colour-preview/images/${key}-original-${revision}.webp`)
+    expect(colourConfigurations.find(item => item.key === key).original).toBe(`/src/colour-preview/images/${key}-original-${revision}.webp`)
   }
   for (const { key, colours } of colourConfigurations) {
     for (const colour of colours) {
@@ -45,7 +46,7 @@ it('only exposes the explicit local page list, including for inherited object ke
 it('links the Portuguese studio to its local product page', async () => {
   render(<MemoryRouter initialEntries={['/pt/colour-preview?model=antigua&configuration=antigua-xl']}><App /></MemoryRouter>)
   const link = await screen.findByRole('link', { name: 'Ver página local do produto' })
-  expect(link.getAttribute('href')).toBe('/pt/product/antigua-xl-lounge')
+  expect(link.getAttribute('href')).toBe('/pt/product/antigua-xl-lounge/')
   fireEvent.click(link)
   expect(await screen.findByRole('group', { name: 'Acabamento da estrutura' })).toBeTruthy()
   fireEvent.click(await screen.findByRole('button', { name: 'Lead Chiné', exact: true }))

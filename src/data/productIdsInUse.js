@@ -1,4 +1,4 @@
-import { expandProductCollection } from '../pages/status-concept-products'
+import { expandProductCollection } from '../utils/productList'
 import { publicSearchProducts, routableProducts } from './productCatalog'
 
 // Every product that some page still opens, retired ones with a working link included. Only the tests and

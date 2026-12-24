@@ -5,7 +5,7 @@ import { productSrcSet } from '../utils/imageVariants'
 import './studio.css'
 
 // Vite hashes module assets on production builds. Resolve those URLs through its own imports.
-const modules = import.meta.glob(['/src/assets/images/sicily-*.jpg','/src/dev/colour-preview/images/*-original-*.webp'], {eager:true,query:'?url',import:'default'})
+const modules = import.meta.glob(['/src/assets/images/sicily-*.jpg','/src/colour-preview/images/*-original-*.webp'], {eager:true,query:'?url',import:'default'})
 const layers = new Map(Object.entries(studioLayers).map(([path, name]) =>
   [modules[path] || path, '/product-images/studio/' + name + '.webp']))
 

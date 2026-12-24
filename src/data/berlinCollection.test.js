@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { existsSync } from 'node:fs'
 import { berlinProducts, retiredBerlinProductIds } from './berlinCollection'
-import { allProducts, publicSearchProducts } from './productCatalog'
+import { allProducts } from './productCatalog.source'
+import { publicSearchProducts } from './productCatalog'
 import { findProductCollectionMatch } from '../utils/productSearch'
 
 describe('reference-based Berlin collection', () => {

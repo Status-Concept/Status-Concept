@@ -3,9 +3,9 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { MemoryRouter } from 'react-router-dom'
 import { existsSync } from 'node:fs'
 import sharp from 'sharp'
-import App from '../../App'
-import { publicSearchProducts } from '../../data/productCatalog'
-import { approvedWhitePhoto } from '../../data/approvedWhitePhotos'
+import App from '../App'
+import { publicSearchProducts } from '../data/productCatalog'
+import { approvedWhitePhoto } from '../data/approvedWhitePhotos'
 import { fabricStudies, frameStudies, productColourViews } from './targets'
 import { getStudyView } from './variants'
 
@@ -38,7 +38,7 @@ it('ties every fabric study to one public product and to the exact photograph it
     const { model } = getStudyView(id)
     expect(model.colours.map(colour => colour.name)).toEqual(study.colours)
     for (const colour of model.colours) {
-      expect(colour.swatch, colour.name).toMatch(/^\/materials\/(sunbrella|divano)\//)
+      expect(colour.swatch, colour.name).toMatch(/^\/materials\/(sunbrella|fabric)\//)
       expect(colour.image).toMatch(new RegExp(`^/product-images/studio/study-${id}-${colour.name.toLowerCase().replaceAll(' ', '-')}-v[56]\\.webp$`))
       for (const width of [400, 800]) expect(existsSync('public' + colour.image.replace('.webp', `-w${width}.webp`)), colour.image).toBe(true)
       const preview = await sharp('public' + colour.image).metadata()
@@ -101,7 +101,7 @@ it('shows a Seville study with the white frame left as photographed', async () =
 
 it('keeps a fabric that is chosen in the instant the page appears', async () => {
   // With its parts loaded beforehand the page appears in one go, as on a quick connection.
-  await Promise.all([import('../../pages/status-concept-product-detail'), import('./ProductColourPicker')])
+  await Promise.all([import('../pages/status-concept-product-detail'), import('./ProductColourPicker')])
   const sooty = () => [...document.querySelectorAll('.colour-product-picker button')].find(button => button.textContent.includes('Sooty'))
   const clicked = new Promise(resolve => {
     const watcher = new MutationObserver(() => {

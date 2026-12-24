@@ -15,7 +15,7 @@ tone. That leaves no rim of the old colour and no halo. Everything else stays as
   python scripts/fabric-previews.py --all                make every view again
 
 To move or add a cushion, repaint the mask at the photograph's size. A changed picture needs a new
-version, here and in src/dev/colour-preview/variants.js: browsers keep pictures for hours.
+version, here and in src/colour-preview/variants.js: browsers keep pictures for hours.
 The Crete sun lounger in Lead Chine is not made here: that fabric changes the stripe as well as the body.
 Needs what scripts/requirements.txt lists.
 """
@@ -37,7 +37,7 @@ VERSION = '-v5'
 # These were made once more, after the others.
 REMADE = re.compile(r'-savane-whisper$|^study-crete-sun-lounger-lead-chine$|^study-local-product-26644af809e8-')
 
-# The upholstery tones the owner confirmed: upholsteryRGB in src/dev/colour-preview/fabricDisplay.js.
+# The upholstery tones the owner confirmed: upholsteryRGB in src/colour-preview/fabricDisplay.js.
 TONE = {
     'lead-chine': (167, 166, 169), 'nature-grey': (153, 146, 142), 'sooty': (51, 51, 53),
     'savane-whisper': (180, 183, 181), 'lungo-002': (192, 188, 179),

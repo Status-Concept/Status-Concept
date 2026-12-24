@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useScrollAnimation } from "../hooks/useScrollAnimation";
 import Layout from "../components/Layout";
 import LocalizedLink from "../components/LocalizedLink";
-import { glatzProducts } from "../data/glatzProducts";
+import { shadeModels } from "../data/shadeModels";
 import catWoodImg from "../assets/images/glatz/type-wood.webp";
 import catCentreImg from "../assets/images/glatz/type-centre.webp";
 import catSidemastImg from "../assets/images/glatz/type-sidemast.webp";
@@ -12,13 +12,12 @@ import catVitaImg from "../assets/images/glatz/type-vita.webp";
 import catWindproofImg from "../assets/images/glatz/type-windproof.webp";
 import catGiantImg from "../assets/images/glatz/type-giant.webp";
 import { limitPageItems } from "../config/contentLimits";
-import { withDisplayOverride } from "../data/displayOverrides";
 import { routableProducts } from "../data/productCatalog";
 import { catalogueName } from "../utils/catalogueName";
 import { productSrcSet } from "../utils/imageVariants";
 
 const heroImg = "/product-images/glatz/vita-sfera/02.webp";
-const byId = Object.fromEntries(glatzProducts.map((p) => [p.id, withDisplayOverride(p)]));
+const byId = Object.fromEntries(shadeModels.map((p) => [p.id, p]));
 // Models without a product page keep their card and lead to the showroom.
 const publishedIds = new Set(routableProducts.map((p) => p.id));
 const publishedFirst = (models) => [...models].sort((a, b) => publishedIds.has(b) - publishedIds.has(a));
@@ -46,7 +45,7 @@ const CATEGORIES = [
 
 const WHY = [
   { n: "1895", l: "Year Glatz was founded in Switzerland" },
-  { n: String(glatzProducts.length), l: "Parasol models" },
+  { n: String(shadeModels.length), l: "Parasol models" },
   { n: "20,000+", l: "Possible combinations" },
   { n: ">98%", l: "UV filtered: SPF 50 equivalent" },
 ];

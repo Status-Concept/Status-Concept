@@ -1,4 +1,4 @@
-import StudioImage from '../../components/StudioImage'
+import StudioImage from '../components/StudioImage'
 
 export default function FabricImage({ view, ...props }) {
   // Unverified colours are swatches only. Keep the corresponding original camera view.

@@ -1,0 +1,65 @@
+import LocalizedLink from '../LocalizedLink'
+import StudioImage from '../StudioImage'
+import { productSrcSet } from '../../utils/imageVariants'
+import { productCollectionLabel } from '../../utils/productLabels'
+import { productThumbnail } from '../../utils/productThumbnail'
+
+function RelatedCard({ item, pt }) {
+  const photo = productThumbnail(item)
+  const isKitchen = item.category === 'kitchen'
+  return <LocalizedLink to={item.route || '/product/' + item.id} state={{ product: item, fromTop: true }}
+    className={`related-link rd-product-card ${isKitchen ? 'kitchen-product' : ''}`}
+    data-no-translate
+  >
+    <div className="rd-product-media">
+      <StudioImage src={photo} srcSet={productSrcSet(photo)} sizes="(max-width: 640px) 60vw, 280px" alt="" loading="lazy" decoding="async" />
+    </div>
+    <div className="rd-product-info">
+      <span className="sr-only">{pt ? 'Ver ' : 'View '}</span><h3 className="ff" data-no-translate>{(pt && item.ptName) || item.name}</h3>
+      <div aria-hidden="true" className={`rd-product-meta fs ${isKitchen ? 'kitchen-product-meta' : ''}`}>
+        <span data-no-translate>{productCollectionLabel(item, pt)}</span>
+        <span aria-hidden="true">↗</span>
+      </div>
+    </div>
+  </LocalizedLink>
+}
+
+export default function RelatedProducts({ title, items, features, feature, pt, onFeature, onViewAll }) {
+  return <section className="rd-section alt" aria-labelledby="related-products-heading">
+    <div className="rd-section-head">
+      <div>
+        <h2 id="related-products-heading" className="ff">{title}</h2>
+      </div>
+      <button type="button" className="rd-back-link" onClick={onViewAll}>View all</button>
+    </div>
+    {features.length > 0 && (
+      <div className="rd-related-filters" role="group" aria-label={pt ? 'Filtrar recomendações por característica' : 'Filter recommendations by feature'}>
+        <span className="rd-related-filters-label fs">{pt ? 'Explorar por' : 'Explore by'}</span>
+        {features.map(({ key, label }) => (
+          <button
+            key={key}
+            type="button"
+            className={`rd-filter-chip ${feature === key ? 'active' : ''}`}
+            aria-pressed={feature === key}
+            onClick={() => onFeature(feature === key ? null : key)}
+          >
+            {label}
+          </button>
+        ))}
+        {feature && (
+          <button type="button" className="rd-related-clear fs" onClick={() => onFeature(null)}>
+            {pt ? 'Limpar' : 'Clear'}
+          </button>
+        )}
+      </div>
+    )}
+    <div className="rd-horizontal-scroll">
+      {items.map(item => <RelatedCard key={item.id} item={item} pt={pt} />)}
+    </div>
+    {items.length === 0 && (
+      <p className="rd-related-empty fs">
+        {pt ? 'Não encontrámos recomendações com esta característica.' : 'No recommendations match this feature.'}
+      </p>
+    )}
+  </section>
+}

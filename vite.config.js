@@ -1,4 +1,5 @@
 import { pagesAssets } from './scripts/pages-assets.mjs'
+import { publicData } from './scripts/public-data.mjs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import draftCatalogDevPlugin from './scripts/catalog-draft/vite-plugin-draft-catalog.mjs'
@@ -11,6 +12,7 @@ export default defineConfig(({ command }) => ({
   plugins: [
     react(),
     pagesAssets(),
+    publicData(),
     ...(command === 'serve' ? [draftCatalogDevPlugin()] : []),
   ],
 }))

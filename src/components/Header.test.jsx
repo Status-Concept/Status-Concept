@@ -52,12 +52,12 @@ it('says which language is chosen and changes it', () => {
 it('puts the other language in the place of this page, with the same filters and data', () => {
   let place, go
   const Spy = () => { place = useLocation(); go = useNavigate(); return null }
-  render(<MemoryRouter initialEntries={['/en/about', { pathname: '/en/contact', search: '?enquiry=1', hash: '#form', state: { product: 'Teak' } }]}><AuthProvider><FavoritesProvider>
+  render(<MemoryRouter initialEntries={['/en/about/', { pathname: '/en/contact/', search: '?enquiry=1', hash: '#form', state: { product: 'Teak' } }]}><AuthProvider><FavoritesProvider>
     <Header onOpenMenu={() => {}} /><Spy /></FavoritesProvider></AuthProvider></MemoryRouter>)
   fireEvent.click(open().getByRole('button', { name: 'Português' }))
-  expect([place.pathname, place.search, place.hash, place.state]).toEqual(['/pt/contact', '?enquiry=1', '#form', { product: 'Teak' }])
+  expect([place.pathname, place.search, place.hash, place.state]).toEqual(['/pt/contact/', '?enquiry=1', '#form', { product: 'Teak' }])
   act(() => go(-1))
-  expect(place.pathname).toBe('/en/about')
+  expect(place.pathname).toBe('/en/about/')
 })
 
 it('does not open the search behind an enlarged photograph', async () => {

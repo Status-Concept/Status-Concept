@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../App'
-import { refineProductResults } from './status-concept-products'
+import { refineProductResults } from '../utils/productList'
 import { searchProducts } from '../utils/productSearch'
 
 afterEach(cleanup)

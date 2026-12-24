@@ -1,10 +1,10 @@
 import { afterEach, expect, it } from 'vitest'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import App from '../../App'
-import { publicSearchProducts } from '../../data/productCatalog'
+import App from '../App'
+import { publicSearchProducts } from '../data/productCatalog'
 import { getColourTarget, localColourPages } from './targets'
-import { fabrics } from '../../data/fabrics'
+import { fabrics } from '../data/fabrics'
 
 afterEach(cleanup)
 

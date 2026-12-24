@@ -1,6 +1,6 @@
 // Exclude the withdrawn rectangular set, including re-imports from its WhatsApp photo.
 export function isWithdrawnSet(item) {
-  return ['id', 'productId', 'product_id', 'img', 'src', 'name', 'ptName', 'productName', 'sourcePath'].some(key =>
+  return ['id', 'productId', 'product_id', 'img', 'src', 'name', 'ptName', 'productName'].some(key =>
     /12dcc5bab655|20210805[-_ ]?wa0027|^(?:mesa retangular|rectangular dining table & armchairs)\b/i.test(item?.[key] || ''))
 }
 
@@ -20,6 +20,6 @@ export const excludedRattanIds = new Set([
 ])
 
 export const isRattanProduct = (product) => {
-  const materialEvidence = [product.name, product.desc, product.sourcePath, product.specs?.material, ...(product.materialFamilies || [])].filter(Boolean).join(' ')
+  const materialEvidence = [product.name, product.desc, product.specs?.material, ...(product.materialFamilies || [])].filter(Boolean).join(' ')
   return excludedRattanIds.has(product.id) || /\b(?:rattan|wicker)\b/i.test(materialEvidence)
 }

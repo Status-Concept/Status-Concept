@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import { existsSync } from 'node:fs'
 import { publicSearchProducts } from '../data/productCatalog'
+import { productIdFromSlug } from '../utils/productSlugs'
 import Homepage from './status-concept-homepage'
 
 vi.mock('../components/Layout', () => ({ default: ({ children }) => children }))
@@ -51,7 +52,7 @@ describe('homepage carousel', () => {
       expect(sources).toHaveLength(5)
       for (const source of sources) expect(existsSync(`public${source}`), source).toBe(true)
       if (slide === 1) continue
-      const id = container.querySelector('.scene-title').getAttribute('href').split('/product/')[1]
+      const id = productIdFromSlug(container.querySelector('.scene-title').getAttribute('href').split('/product/')[1].replace('/', ''))
       expect(publicSearchProducts.some((product) => product.id === id), id).toBe(true)
     }
   })

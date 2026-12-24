@@ -9,8 +9,8 @@ beforeEach(() => { vi.spyOn(console, 'error').mockImplementation(() => {}) })
 afterEach(() => { cleanup(); vi.restoreAllMocks(); window.history.replaceState(null, '', '/') })
 
 it.each([
-  ['/en/contact', 'This page could not be loaded.', 'Reload the page', 'Go to the home page', '/en'],
-  ['/pt/contact', 'Não foi possível carregar esta página.', 'Recarregar a página', 'Ir para a página inicial', '/pt'],
+  ['/en/contact', 'This page could not be loaded.', 'Reload the page', 'Go to the home page', '/en/'],
+  ['/pt/contact', 'Não foi possível carregar esta página.', 'Recarregar a página', 'Ir para a página inicial', '/pt/'],
 ])('explains the failure at %s', (path, message, reload, home, href) => {
   window.history.replaceState(null, '', path)
   render(<PageErrorBoundary><Broken /></PageErrorBoundary>)

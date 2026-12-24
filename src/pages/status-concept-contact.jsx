@@ -6,8 +6,7 @@ import RobotCheck from "../components/RobotCheck";
 import { ROBOT_CHECK_KEY, SITE_FEATURES } from "../config/sitePhase";
 import { SHOWROOMS, CONTACT, HOURS } from "../data/showrooms";
 import { useFavorites } from "../FavoritesContext";
-import { bespokeMessage } from "../utils/bespoke";
-import { terraceMessage } from "../utils/terrace";
+import { useSelectionDraft } from "../utils/selectionDraft";
 import { enquiryMailto, enquiryWhatsapp, pasteNotice } from "../utils/enquiryLink";
 import { enquiryText, INTERESTS, isEmail } from "../utils/enquiryText";
 import { sendEnquiry } from "../utils/sendEnquiry";
@@ -27,7 +26,7 @@ const CONTACT_PAGE = () => {
   const location = useLocation();
   const pt = getLangFromPath(location.pathname) === "pt";
   const { favorites } = useFavorites();
-  const terrace = searchParams.has('terrace') && favorites.length ? terraceMessage(favorites, pt) : '';
+  const selection = useSelectionDraft(searchParams, favorites, pt);
   const showroomKey = searchParams.get("showroom");
   useEffect(() => {
     if (showroomKey) document.getElementById("visit-heading")?.scrollIntoView?.({ block: "start" });
@@ -50,7 +49,7 @@ const CONTACT_PAGE = () => {
   const [activeShowroom, setActiveShowroom] = useState(() => searchParams.get("showroom") === "almancil" ? 1 : 0);
 
   const previousDraft = useRef('');
-  const draft = terrace || bespokeMessage(searchParams, pt) || (enquiryProduct ? (
+  const draft = selection || (enquiryProduct ? (
     dimensions
       ? (pt ? 'Gostaria de saber as medidas de: ' : 'Please send me the dimensions of: ') + enquiryProduct + '.'
       : (pt ? 'Gostaria de pedir uma proposta para: ' : "I'd like a proposal for: ") + enquiryProduct + '.'
@@ -191,7 +190,7 @@ const CONTACT_PAGE = () => {
               </div>
               <div className="rd-field">
                 <label htmlFor="enquiry-message">Message</label>
-                <textarea id="enquiry-message" name="message" rows={terrace ? Math.min(favorites.length * 3 + 3, 14) : 5} maxLength={20000} value={formData.message} onChange={change} required {...errorProps("message")} />
+                <textarea id="enquiry-message" name="message" rows={selection && searchParams.has('terrace') ? Math.min(favorites.length * 3 + 3, 14) : 5} maxLength={20000} value={formData.message} onChange={change} required {...errorProps("message")} />
                 <FieldError field="message" text={shownErrors.message} />
               </div>
               {/* Only programs that fill in every field reach this one. */}

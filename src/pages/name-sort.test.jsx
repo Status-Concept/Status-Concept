@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, expect, it } from 'vitest'
 import App from '../App'
 import { routableProducts } from '../data/productCatalog'
-import { productHasImage } from './status-concept-products'
+import { productHasImage } from '../utils/productList'
 
 const slow = { timeout: 15000 }
 const open = path => render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
