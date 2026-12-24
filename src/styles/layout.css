@@ -311,7 +311,7 @@
 .rd-collection-choice-card:hover { border-color: var(--accent); }
 .rd-collection-choice-card img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; }
 .rd-collection-choice-card > div { padding: 24px clamp(24px, 4vw, 48px); }
-.rd-collection-choice-card h3 {
+.rd-collection-choice-card h2 {
   margin-bottom: 12px;
   font-size: clamp(28px, 3vw, 40px);
   line-height: 1;

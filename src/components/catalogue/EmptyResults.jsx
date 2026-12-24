@@ -20,6 +20,7 @@ export function EmptySearch({ query, pt }) {
 }
 
 function reason({ category, categoryName, unknownCollection, filtered, builtIn, pt }) {
+  if (unknownCollection && category === 'kitchen') return pt ? 'Esta gama já não está disponível. Veja as que há:' : 'This range is no longer available. Here are the ones we have:'
   if (unknownCollection) return pt ? 'Esta coleção já não está disponível. Veja as que há:' : 'This collection is no longer available. Here are the ones we have:'
   if (filtered) return pt ? 'Não há produtos com estes filtros. Experimente retirar um deles.' : 'No products match these filters. Try removing one.'
   if (category === 'tables') return pt ? 'Ainda não há mesas de centro nem de apoio publicadas individualmente. Os conjuntos continuam na secção Lounge.' : 'No individual coffee or side tables are listed yet. Furniture sets remain in Lounge.'

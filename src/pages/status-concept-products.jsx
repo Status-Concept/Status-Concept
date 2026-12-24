@@ -28,9 +28,10 @@ import { photographySrcSet, productSrcSet } from '../utils/imageVariants'
 import { getLangFromPath, withLang } from '../utils/language'
 import {
   EDITORIAL_COLLECTION_KEYS, SUBCATEGORIES, TYPE_ALIASES, ambientPhoto, collectionGroups, diningPool,
-  expandProductCollection, refineProductResults, sortProducts, titleOf,
+  expandProductCollection, refineProductResults, slug, sortProducts, titleOf,
 } from '../utils/productList'
-import { findProductCollectionMatch, searchProducts } from '../utils/productSearch'
+import { findResults } from '../utils/productSearch'
+import { searchText } from '../utils/searchText'
 import { CATEGORY_TITLES } from '../utils/siteMetadata'
 import { withQuery } from '../utils/withQuery'
 
@@ -82,7 +83,7 @@ function readRequest(pageCategory, params) {
   const isKitchen = category === 'kitchen'
   return {
     category, collection, isKitchen,
-    search: params.get('q')?.trim() || '',
+    search: searchText(params.get('q')),
     family: params.get('family')?.trim() || '',
     // The kitchens have a single list of types, so ?type= and ?subcat= mean the same there.
     type: isKitchen ? '' : category === 'dining' ? type : TYPE_ALIASES[type] || type,
@@ -126,20 +127,21 @@ export default function Products() {
   const subcategories = (SUBCATEGORIES[category] || []).filter(({ key }) => key === requestedSubcategory
     || refineProductResults(allProducts, { category, subcategory: key }).length > 0)
   const subcategory = subcategories.some(({ key }) => key === requestedSubcategory) ? requestedSubcategory : ''
-  const kitchenRange = isKitchen && !builtIn ? kitchenCollections.find(({ key }) => key === collection)?.key : null
+  // A range also answers by its name, as links from the search had it.
+  const kitchenRange = isKitchen && !builtIn ? kitchenCollections.find(({ key, label }) => [key, slug(label)].includes(collection))?.key : null
+  const unknownRange = isKitchen && !builtIn && Boolean(collection) && !kitchenRange
   const isCollectionPage = Boolean(collection) && !hasSearch && !isKitchen
   const dining = category === 'dining' && !hasSearch && !collection
   const hasBrowseViews = ['lounge', 'dining', 'sunlounger'].includes(category) && !hasSearch && !collection
   const selectedCategory = CATEGORIES.find(({ key }) => key === category)
   const labelOf = item => (pt && item.ptLabel) || item.label
 
-  const foundCollection = findProductCollectionMatch(allProducts, search)
+  const { collection: foundCollection, found } = findResults(allProducts, search)
   const offersCollection = foundCollection && EDITORIAL_COLLECTION_KEYS.has(foundCollection.key)
     && !(category || collection || family || subcategory || type)
-  const found = expandProductCollection(['bali', 'berlin'].includes(foundCollection?.key) ? foundCollection.products : searchProducts(allProducts, search), foundCollection?.key || '')
 
   const products = (() => {
-    if (!category && !hasSearch) return []
+    if ((!category && !hasSearch) || unknownRange) return []
     const candidates = expandProductCollection(hasSearch ? found : allProducts, category === 'lounge' ? collection || family : '')
     const listed = refineProductResults(dining ? diningPool(candidates, type) : candidates, {
       category, collection: isKitchen ? kitchenRange : collection || family,
@@ -183,6 +185,7 @@ export default function Products() {
   const familyOptions = groups
     .filter(group => !group.productId && (category === 'lounge' ? EDITORIAL_COLLECTION_KEYS.has(group.key) : category === 'shade' || group.count > 1))
     .map(({ key, name }) => ({ value: key, label: (pt && filterLabelsPt[key]) || name }))
+  const rangeOptions = kitchenCollections.map(({ key, label }) => ({ value: key, label }))
   const inPortuguese = ({ value, label }) => ({ value, label: (pt && filterLabelsPt[value]) || label })
   const typeOptions = isKitchen || category === 'shade' ? [] : PRODUCT_CATEGORIES.find(({ key }) => key === category)?.types || []
   const productType = pt ? 'Tipo de produto' : 'Product type'
@@ -197,7 +200,7 @@ export default function Products() {
       value: collection || family, options: familyOptions,
     },
     isKitchen && !builtIn && hasSearch && {
-      key: 'collection', label: pt ? 'Gama' : 'Range', value: collection, options: kitchenCollections.map(({ key, label }) => ({ value: key, label })),
+      key: 'collection', label: pt ? 'Gama' : 'Range', value: collection, options: rangeOptions,
     },
   ].filter(Boolean)
 
@@ -248,7 +251,7 @@ export default function Products() {
             {/* The filters belong to one category; the order and the view chosen stay. */}
             {hasSearch && <ResultsSearch query={search} address={shownAddress} total={found.length} category={category} pt={pt}
               scopes={CATEGORIES.map(item => ({ key: item.key, label: labelOf(item), count: found.filter(product => getProductFacets(product).category === item.key).length })).filter(({ count }) => count > 0)}
-              onSearch={text => updateQuery({ q: text })} onScope={key => updateQuery({ cat: key, collection: null, subcat: null, type: null })} />}
+              onSearch={text => updateQuery({ q: text })} onScope={key => updateQuery({ cat: key, collection: null, family: null, subcat: null, type: null })} />}
             {!hasSearch && isKitchen && !builtIn && (
               <nav className="kitchen-ranges" data-no-translate aria-label={pt ? 'Gamas de cozinhas' : 'Kitchen ranges'}>
                 {kitchenCollections.map(({ key, label, count }) => (
@@ -281,7 +284,7 @@ export default function Products() {
                   {foundCollection.image && <StudioImage src={foundCollection.image} srcSet={productSrcSet(foundCollection.image)} sizes="(max-width: 640px) 100vw, 40vw" alt="" loading="lazy" decoding="async" />}
                   <div>
                     <span className="rd-kicker fs">Collection</span>
-                    <h3 className="ff">{foundCollection.name}</h3>
+                    <h2 className="ff" data-no-translate>{foundCollection.name}</h2>
                     <p className="fs" data-no-translate>{productCount(foundCollection.count, pt)} · {pt ? 'Abrir coleção' : 'Open collection'}</p>
                   </div>
                 </button>
@@ -291,8 +294,8 @@ export default function Products() {
               ? <ProductGrid products={products} compact={compact} showBrand={showBrand} pt={pt} onPreview={setPreviewId} />
               : <ProductRows products={products} pt={pt} />)
               : hasSearch ? <EmptySearch query={search} pt={pt} />
-              : <EmptyList category={category} categoryName={categoryName} collections={familyOptions} builtIn={builtIn} pt={pt}
-                  unknownCollection={isCollectionPage && !refineProductResults(allProducts, { category, collection }).length}
+              : <EmptyList category={category} categoryName={categoryName} collections={isKitchen ? rangeOptions : familyOptions} builtIn={builtIn} pt={pt}
+                  unknownCollection={unknownRange || (isCollectionPage && !refineProductResults(allProducts, { category, collection }).length)}
                   filtered={fields.some(field => field.value && field.key !== 'collection')} />}
             {category === 'tables' && !hasSearch && !isCollectionPage && type !== 'side-table'
               && <SetTables sets={allProducts.filter(product => setsWithTable.has(product.id))} titleOf={item => titleOf(item, pt)} pt={pt} />}

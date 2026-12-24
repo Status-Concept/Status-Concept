@@ -9,7 +9,7 @@ export default function ResultsSearch({ query, address, total, scopes, category,
     setShownAddress(address)
     setText(query)
   }
-  const hint = pt ? 'Pesquisar produtos, coleções ou materiais' : 'Search products, collections or materials'
+  const label = pt ? 'Pesquisar produtos, coleções ou materiais' : 'Search products, collections or materials'
   const submit = event => {
     event.preventDefault()
     onSearch(text.trim())
@@ -25,14 +25,14 @@ export default function ResultsSearch({ query, address, total, scopes, category,
         <circle cx="10.8" cy="10.8" r="6.5" stroke="currentColor" strokeWidth="1.5" />
         <path d="m15.7 15.7 4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
       </svg>
-      <label className="sr-only" htmlFor="results-search-input">{hint}</label>
+      <label className="sr-only" htmlFor="results-search-input">{label}</label>
       <input
         id="results-search-input"
         className="ff"
         type="search"
         value={text}
         autoComplete="off"
-        placeholder={hint}
+        placeholder={pt ? 'O que procura?' : 'Search products'}
         onChange={event => setText(event.target.value)}
       />
       {text && <button type="button" className="site-search-clear fs" onClick={() => { setText(''); document.getElementById('results-search-input').focus() }}>Clear</button>}
