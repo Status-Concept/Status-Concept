@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { describe, it, expect, afterEach } from 'vitest'
 import { fireEvent, render, waitFor, cleanup } from '@testing-library/react'
 import { Link, MemoryRouter, Route, Routes } from 'react-router-dom'
@@ -26,6 +27,17 @@ describe('TranslationLayer', () => {
       </MemoryRouter>,
     )
     await waitFor(() => expect(getByTestId('t').textContent).toBe('Produtos'))
+  })
+
+  it('translates before the page is painted, so no English title shows first and moves the page', () => {
+    // An effect of a component written before the layer runs after the paint and before the layer's own.
+    let painted
+    function Paint() {
+      useEffect(() => { painted = document.getElementById('root').textContent }, [])
+      return null
+    }
+    renderInRoot(<MemoryRouter initialEntries={['/pt']}><Paint /><span>Products</span><TranslationLayer /></MemoryRouter>)
+    expect(painted).toBe('Produtos')
   })
 
   it('preserves leading/trailing whitespace around the translation', async () => {

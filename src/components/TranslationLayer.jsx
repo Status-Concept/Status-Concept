@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useLayoutEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { getLangFromPath } from '../utils/language'
 import { translations } from '../data/translations'
@@ -44,7 +44,8 @@ export default function TranslationLayer() {
   const location = useLocation()
   const lang = getLangFromPath(location.pathname)
 
-  useEffect(() => {
+  // Before the paint: after it, the English title would show first and the page would move.
+  useLayoutEffect(() => {
     const root = document.getElementById('root')
     if (!root) return
 
