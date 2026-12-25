@@ -1,4 +1,5 @@
 import { collectionCovers } from '../data/collectionCovers'
+import { brandsOf } from '../data/furnitureBrands'
 import { productThumbnail } from './productThumbnail'
 import { categoryNames, searchWords } from './searchWords'
 
@@ -71,7 +72,7 @@ const phrases = [
   ['conjunto de refeicoes', 'diningset'], ['conjuntos de refeicoes', 'diningset'],
 ]
 // Small words that say nothing about the product.
-const fillers = new Set(['de', 'da', 'do', 'das', 'dos', 'em', 'com', 'para', 'e', 'a', 'o', 'the', 'and', 'with', 'for', 'of', 'in'])
+const fillers = new Set(['de', 'da', 'do', 'das', 'dos', 'em', 'com', 'para', 'e', 'a', 'o', 'the', 'and', 'with', 'for', 'of', 'in', 'brand', 'marca'])
 
 const joinPhrases = (query) => phrases.reduce((text, [phrase, word]) => text.replaceAll(` ${phrase} `, ` ${word} `), ` ${query} `).trim()
 
@@ -117,6 +118,7 @@ function readDocument(product) {
     product.categoryLabel,
     product.category,
     product.supplier,
+    ...brandsOf(product),
     product.sourceCategory,
     product.tag,
   ].filter(Boolean).join(' '))
@@ -211,9 +213,9 @@ function withinOneEdit(a, b) {
   return restA.slice(1) === restB || restA === restB.slice(1) || restA.slice(1) === restB.slice(1)
 }
 
-// Names are where visitors misspell, so only words from names can correct a query.
+// Names are where visitors misspell, so only words from names and brands can correct a query.
 function correctQuery(products, query) {
-  const names = products.flatMap(({ name, ptName, collectionName }) => [name, ptName, collectionName].flatMap((value) => normalizeSearchText(value).split(' ')))
+  const names = products.flatMap((product) => [product.name, product.ptName, product.collectionName, ...brandsOf(product)].flatMap((value) => normalizeSearchText(value).split(' ')))
   const vocabulary = [...new Set(names)].filter((word) => word.length >= 5)
   const words = normalizeSearchText(query).split(' ').map((word) => (word.length < 5 || exactSearch(products, word, 1).length
     ? word

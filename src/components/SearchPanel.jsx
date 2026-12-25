@@ -2,6 +2,7 @@ import StudioImage from './StudioImage'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import LocalizedLink from './LocalizedLink'
+import ProductBrand from './ProductBrand'
 import { publicSearchProducts } from '../data/productCatalog'
 import { useLocalizedNavigate } from '../hooks/useLocalizedNavigate'
 import { useBackToClose } from '../hooks/useBackToClose'
@@ -281,7 +282,7 @@ export default function SearchPanel({ open, onClose }) {
                             <span className="site-search-product-copy">
                               <span className="fs">{product.categoryLabel || product.category || 'Outdoor living'}</span>
                               <strong className="ff" data-no-translate>{isPortuguese && product.ptName ? product.ptName : product.name}</strong>
-                              {(product.collectionName || product.collection) && <small className="fs" data-no-translate>{product.collectionName || product.collection}</small>}
+                              {(product.collectionName || product.collection) && <small className="fs" data-no-translate><ProductBrand product={product} pt={isPortuguese} before={product.collectionName || product.collection} /></small>}
                             </span>
                           </LocalizedLink>
                         )

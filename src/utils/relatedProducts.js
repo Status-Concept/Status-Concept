@@ -21,7 +21,7 @@ const SICILY_PIECES = [
   { id: 'sicily-centre-module', part: 'centre', productType: ['modular'], img: sicilyCentreImg },
   { id: 'sicily-ottoman', part: 'ottoman', productType: ['pouf'], img: sicilyOttomanImg },
 ].map(piece => ({
-  ...piece, name: sicilyPartNames[piece.part][0], ptName: sicilyPartNames[piece.part][1],
+  ...piece, setId: 'sicily-modular-set', name: sicilyPartNames[piece.part][0], ptName: sicilyPartNames[piece.part][1],
   collectionName: 'Sicily', category: 'lounge', route: `/product/sicily-modular-set?part=${piece.part}`,
 }))
 

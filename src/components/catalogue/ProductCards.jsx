@@ -2,8 +2,10 @@ import AmbientPhoto from '../AmbientPhoto'
 import LocalizedLink from '../LocalizedLink'
 import NoImagePlaceholder from '../NoImagePlaceholder'
 import PhotoViewer from '../PhotoViewer'
+import ProductBrand from '../ProductBrand'
 import StudioImage from '../StudioImage'
 import FavoriteButton from '../../FavoriteButton'
+import { brandsOf } from '../../data/furnitureBrands'
 import { ptTaglines } from '../../data/productCopyPt'
 import { cardSelection, earlierCardId } from '../../utils/cardSelection'
 import { productSrcSet } from '../../utils/imageVariants'
@@ -13,11 +15,18 @@ import { productThumbnail } from '../../utils/productThumbnail'
 const illustrationLabel = pt => (pt ? 'Ilustração IA' : 'AI illustration')
 const setLabel = pt => (pt ? 'Conjunto' : 'Set')
 
-function cardLabel(product, showBrand, pt) {
+function kindLabel(product, pt) {
   if (isIllustrated(product)) return illustrationLabel(pt)
   if (isSoldAsSet(product)) return setLabel(pt)
-  if (product.publishedCorrection) return illustrationLabel(pt)
-  return showBrand || product.supplier ? productBrandLabel(product) : ''
+  return product.publishedCorrection ? illustrationLabel(pt) : ''
+}
+
+// The line under the name: what kind of card it is and the brand. Without either, a search says the category.
+function CardLabel({ product, showBrand, pt, className }) {
+  const kind = kindLabel(product, pt)
+  const branded = brandsOf(product).length > 0
+  if (!kind && !branded && !showBrand && !product.supplier) return null
+  return <span className={className}>{kind || branded ? <ProductBrand product={product} pt={pt} before={kind} /> : productBrandLabel(product)}</span>
 }
 
 const Heart = ({ product, pt, ...props }) => <FavoriteButton product={cardSelection(product, pt)} earlierId={earlierCardId(product)} {...props} />
@@ -29,7 +38,6 @@ function Card({ product, index, sizes, showBrand, pt, onPreview }) {
   const thumbnail = productThumbnail(product)
   const ambient = hasImage ? ambientPhoto(product) : undefined
   const showsAmbient = ambient && ambient !== thumbnail
-  const label = cardLabel(product, showBrand, pt)
   const first = index < 4
   return (
     <article className={`rd-product-card studio-product product-white-card${showsAmbient ? ' has-ambient' : ''}`}>
@@ -48,7 +56,7 @@ function Card({ product, index, sizes, showBrand, pt, onPreview }) {
         </button>}
       </div>
       <div className="rd-product-info">
-        {label && <span className="rd-product-cat fs">{label}</span>}
+        <CardLabel product={product} showBrand={showBrand} pt={pt} className="rd-product-cat fs" />
         <Name product={product} pt={pt} />
       </div>
     </article>
@@ -73,7 +81,7 @@ export function ProductRows({ products, pt }) {
           ? <StudioImage src={productThumbnail(product)} srcSet={productSrcSet(productThumbnail(product))} whiteCanvas={isSicilySetCard(product)} sizes="(max-width: 760px) calc(100vw - 48px), 220px" alt="" loading="lazy" decoding="async" />
           : <NoImagePlaceholder list />}
         <div>
-          <span className="rd-kicker fs">{isIllustrated(product) ? illustrationLabel(pt) : isSoldAsSet(product) ? setLabel(pt) : productBrandLabel(product)}</span>
+          <CardLabel product={product} showBrand pt={pt} className="rd-kicker fs" />
           <Name product={product} pt={pt} />
           {product.desc && <p className="rd-lede fs">{(pt && ptTaglines[product.id]) || product.copy?.[pt ? 1 : 0] || product.desc}</p>}
         </div>
@@ -84,7 +92,7 @@ export function ProductRows({ products, pt }) {
 }
 
 /** One product of the list opened large, with the arrows going through the others. */
-export function QuickView({ products, openId, showBrand, pt, onOpen }) {
+export function QuickView({ products, openId, pt, onOpen }) {
   const items = openId ? products.filter(productHasImage) : []
   const index = items.findIndex(item => item.id === openId)
   const product = items[index]
@@ -94,7 +102,7 @@ export function QuickView({ products, openId, showBrand, pt, onOpen }) {
     label={title} onSelect={next => onOpen(items[next].id)} onClose={() => onOpen(null)}
     caption={<>
       <div className="viewer-name" aria-live="polite">
-        {(isIllustrated(product) || product.publishedCorrection) && <small>{cardLabel(product, showBrand, pt)}</small>}
+        {(isIllustrated(product) || product.publishedCorrection) && <small>{kindLabel(product, pt)}</small>}
         {title}
       </div>
       <div className="viewer-actions">

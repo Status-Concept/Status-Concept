@@ -18,6 +18,7 @@ import { baliCollectionHero } from '../data/baliCollection'
 import { collectionCovers } from '../data/collectionCovers'
 import { familySlug } from '../data/collectionNames'
 import { filterLabelsPt } from '../data/filterLabelsPt'
+import { BRANDS, brandsOf } from '../data/furnitureBrands'
 import { kitchenCollectionPhotos, kitchenHero } from '../data/kitchenHero'
 import { kitchenRanges } from '../data/kitchenRanges'
 import { publicSearchProducts as allProducts } from '../data/productCatalog'
@@ -58,6 +59,8 @@ const DINING_TYPES = [
   ['bar-table', 'Bar tables', 'Mesas altas'], ['sets', 'Dining sets', 'Conjuntos de jantar'],
 ]
 
+const BRAND_OPTIONS = BRANDS.map(name => ({ value: name.toLowerCase(), label: name }))
+
 // A category is offered once the catalogue has a product for it.
 const stockedCategories = new Set(allProducts.map(product => getProductFacets(product).category))
 
@@ -86,6 +89,7 @@ function readRequest(pageCategory, params) {
     // The kitchens have a single list of types, so ?type= and ?subcat= mean the same there.
     type: isKitchen ? '' : category === 'dining' ? type : TYPE_ALIASES[type] || type,
     subcategory: read('subcat') || (isKitchen ? type : ''),
+    brand: BRAND_OPTIONS.find(({ value }) => value === read('brand'))?.value || '',
     builtIn: isKitchen && read('mode') === 'built-in',
     view: params.get('view') === 'list' ? 'list' : 'grid',
     sort: params.get('sort') === 'name' ? 'name' : 'featured',
@@ -107,7 +111,7 @@ export default function Products() {
     return params
   }, [query, pageCategory])
   const request = readRequest(pageCategory, searchParams)
-  const { category, collection, isKitchen, family, type, subcategory: requestedSubcategory, builtIn, search, view, sort } = request
+  const { category, collection, isKitchen, family, type, subcategory: requestedSubcategory, brand, builtIn, search, view, sort } = request
   const hasSearch = Boolean(search)
   const shownAddress = location.pathname + location.search
 
@@ -137,14 +141,19 @@ export default function Products() {
     && !(category || collection || family || subcategory || type)
   const found = expandProductCollection(['bali', 'berlin'].includes(foundCollection?.key) ? foundCollection.products : searchProducts(allProducts, search), foundCollection?.key || '')
 
-  const products = (() => {
-    if (!category && !hasSearch) return []
+  const { products, offersBrands } = (() => {
+    if (!category && !hasSearch) return { products: [] }
     const candidates = expandProductCollection(hasSearch ? found : allProducts, category === 'lounge' ? collection || family : '')
-    const listed = refineProductResults(dining ? diningPool(candidates, type) : candidates, {
-      category, collection: isKitchen ? kitchenRange : collection || family,
-      subcategory, type: dining && type === 'sets' ? '' : type, builtIn,
-    })
-    return sortProducts(listed, { byName: sort === 'name', hasSearch, dining, pt })
+    const pool = dining ? diningPool(candidates, type) : candidates
+    const inCollection = { category, collection: isKitchen ? kitchenRange : collection || family, builtIn }
+    const ofType = dining && type === 'sets' ? '' : type
+    const listed = refineProductResults(pool, { ...inCollection, subcategory, type: ofType, brand })
+    // Of one brand only, the list has nothing to choose. The types of the dining page are its tabs, not a filter.
+    const brandsHere = new Set(refineProductResults(pool, { ...inCollection, type: dining ? ofType : '' }).flatMap(brandsOf))
+    return {
+      products: sortProducts(listed, { byName: sort === 'name', hasSearch, dining, pt }),
+      offersBrands: BRANDS.every(name => brandsHere.has(name)),
+    }
   })()
 
   const groups = collectionGroups(allProducts, category)
@@ -184,19 +193,20 @@ export default function Products() {
   const inPortuguese = ({ value, label }) => ({ value, label: (pt && filterLabelsPt[value]) || label })
   const typeOptions = isKitchen || category === 'shade' ? [] : PRODUCT_CATEGORIES.find(({ key }) => key === category)?.types || []
   const productType = pt ? 'Tipo de produto' : 'Product type'
-  const fields = dining ? [] : [
-    (typeOptions.length || type) && { key: 'type', label: productType, value: type, options: typeOptions.map(inPortuguese) },
+  const fields = [
+    !dining && (typeOptions.length || type) && { key: 'type', label: productType, value: type, options: typeOptions.map(inPortuguese) },
     !builtIn && (subcategories.length > 1 || subcategory) && {
       key: 'subcat', label: category === 'lounge' ? 'Material' : productType, value: subcategory,
       options: subcategories.map(({ key, label }) => inPortuguese({ value: key, label })),
     },
-    !isKitchen && !isCollectionPage && (familyOptions.length > 1 || family || collection) && {
+    !dining && !isKitchen && !isCollectionPage && (familyOptions.length > 1 || family || collection) && {
       key: collection ? 'collection' : 'family', label: category === 'shade' ? (pt ? 'Tipo de chapéu de sol' : 'Parasol type') : pt ? 'Conjunto' : 'Collection',
       value: collection || family, options: familyOptions,
     },
     isKitchen && !builtIn && hasSearch && {
       key: 'collection', label: pt ? 'Gama' : 'Range', value: collection, options: kitchenCollections.map(({ key, label }) => ({ value: key, label })),
     },
+    (offersBrands || brand) && { key: 'brand', label: pt ? 'Marca' : 'Brand', value: brand, options: BRAND_OPTIONS },
   ].filter(Boolean)
 
   // Without a cover of its own, a collection opens with one of its own pieces in a setting, never with another collection.
@@ -206,7 +216,7 @@ export default function Products() {
   const poster = film ? `/videos/${film}-poster.jpg` : banner
   const showsBanner = !hasSearch && banner && (isCollectionPage || category === 'statues' || builtIn)
   const stillFilm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-  const compact = isCollectionPage && products.length <= 4 && !type && !subcategory && !family
+  const compact = isCollectionPage && products.length <= 4 && !type && !subcategory && !family && !brand
   // A collection opens with its name beside the picture. Only a film above a longer list fills the page.
   const compactIntro = compact || (isCollectionPage && !film)
   const title = hasSearch ? 'Search results' : builtIn ? 'Built-in Kitchens'
@@ -246,7 +256,7 @@ export default function Products() {
             {/* The filters belong to one category; the order and the view chosen stay. */}
             {hasSearch && <ResultsSearch query={search} address={shownAddress} total={found.length} category={category} pt={pt}
               scopes={CATEGORIES.map(item => ({ key: item.key, label: labelOf(item), count: found.filter(product => getProductFacets(product).category === item.key).length })).filter(({ count }) => count > 0)}
-              onSearch={text => updateQuery({ q: text })} onScope={key => updateQuery({ cat: key, collection: null, subcat: null, type: null })} />}
+              onSearch={text => updateQuery({ q: text })} onScope={key => updateQuery({ cat: key, collection: null, subcat: null, type: null, brand: null })} />}
             {!hasSearch && isKitchen && !builtIn && (
               <nav className="kitchen-ranges" data-no-translate aria-label={pt ? 'Gamas de cozinhas' : 'Kitchen ranges'}>
                 {kitchenCollections.map(({ key, label, count }) => (
@@ -269,7 +279,7 @@ export default function Products() {
             {dining && <CategoryRail data-no-translate className="dining-types" aria-label={pt ? 'Tipo de peça' : 'Piece type'}>
               {DINING_TYPES.map(([value, en, label]) => <LocalizedLink key={value}
                 aria-current={value === (type === 'bar-stool' ? 'bar' : type) ? 'page' : undefined}
-                to={'/products?cat=dining' + (value ? '&type=' + value : '')}>{pt ? label : en}</LocalizedLink>)}
+                to={'/products?cat=dining' + (value ? '&type=' + value : '') + (brand ? '&brand=' + brand : '')}>{pt ? label : en}</LocalizedLink>)}
             </CategoryRail>}
             {!compact && <CatalogueToolbar fields={fields} count={products.length} hasSearch={hasSearch} pt={pt} sort={sort} view={view}
               onChange={changes => updateQuery({ ...(category && Object.hasOwn(changes, 'type') ? { cat: category } : {}), ...changes })} />}
@@ -297,7 +307,7 @@ export default function Products() {
               && <SetTables sets={allProducts.filter(product => setsWithTable.has(product.id))} titleOf={item => titleOf(item, pt)} pt={pt} />}
           </section>
         </div>
-        <QuickView products={products} openId={previewId} showBrand={showBrand} pt={pt} onOpen={setPreviewId} />
+        <QuickView products={products} openId={previewId} pt={pt} onOpen={setPreviewId} />
       </main>
     </Layout>
   )
