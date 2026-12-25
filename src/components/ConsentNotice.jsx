@@ -18,7 +18,7 @@ export default function ConsentNotice() {
   useLayoutEffect(() => {
     const root = document.documentElement
     if (!visible) return
-    const measure = () => root.style.setProperty('--notice', `${notice.current.offsetHeight + 24}px`)
+    const measure = () => root.style.setProperty('--notice', `${notice.current.offsetHeight}px`)
     measure()
     const observer = new ResizeObserver(measure)
     observer.observe(notice.current)
