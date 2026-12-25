@@ -7,8 +7,10 @@ const RING = 6
  */
 export function showWhole({ target }) {
   if (!target.matches(':focus-visible')) return
-  // The link of a card is its name, under the photograph, and the ring goes round the whole card.
-  if (target.matches('.rd-card-link')) target.closest('.rd-product-card, .rd-product-row, .account-favorite-card')?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' })
+  // The link of a card is its name, under the photograph, and the ring goes round the whole card. In a tall text box a browser
+  // shows the line to write on, and not always the rest of the box.
+  const whole = target.matches('.rd-card-link') ? target.closest('.rd-product-card, .rd-product-row, .account-favorite-card') : target.closest('textarea')
+  whole?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' })
   for (let row = target.parentElement; row && row !== document.body; row = row.parentElement) {
     if (row.scrollWidth <= row.clientWidth + 1 || !/auto|scroll/.test(getComputedStyle(row).overflowX)) continue
     const item = target.getBoundingClientRect()
