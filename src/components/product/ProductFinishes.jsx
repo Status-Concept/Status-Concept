@@ -2,6 +2,7 @@ import { passFocus } from '../../utils/passFocus'
 import ChairFinishes from '../ChairFinishes'
 import SamplesLink from './SamplesLink'
 import { finishLibrary } from '../../data/fabrics'
+import { fabricChip } from '../../utils/imageVariants'
 import { fabricCode } from '../../utils/terrace'
 
 const fabricName = name => name.replace('Lead Chine', 'Lead Chiné')
@@ -26,7 +27,7 @@ export default function ProductFinishes({ product, choice, frames, showFabricNam
       <div className="fabric-choices" role="group" aria-label={pt ? 'Tecidos fotografados' : 'Photographed fabrics'}>
         {finishLibrary.fabric.filter(f => product.photosByFabric[f.name]).map(({name, image}) => (
           <button key={name} type="button" aria-pressed={selectedFabric === name} onClick={() => onChange('fabric', fabricCode(name))}>
-            <span className="fabric-texture"><img src={image} alt="" /></span>
+            <span className="fabric-texture"><img src={fabricChip(image)} alt="" width="48" height="48" loading="lazy" /></span>
             {fabricName(name)}
           </button>
         ))}
