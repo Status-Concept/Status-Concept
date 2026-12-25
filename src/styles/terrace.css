@@ -12,6 +12,10 @@
 .terrace-heart[aria-pressed=true] svg {fill:currentColor}
 /* What the keyboard or a link brings into view stops clear of the header, of the proposal bar on phones and of the cookie notice. */
 html {scroll-padding:calc(var(--header-h) + 8px) 0 calc(var(--bottom-bar,0px) + var(--notice,0px) + 8px)}
+/* The same inside what scrolls by itself: the ring is clear of the edges, of the × of the menu and of the search box, which stay at the top. */
+:where(dialog,.mo,.site-search-panel,.header-products-popover) {scroll-padding:8px}
+.mo.op {scroll-padding-top:80px}
+.site-search-panel {scroll-padding-top:92px}
 #main:focus { outline:none }
 :where(a,button,select,input,textarea,summary):focus-visible {outline:2px solid var(--accent); outline-offset:4px}
 :where(.statvs-footer,.home-hero-copy,.rd-kitchen-hero-content) :focus-visible {outline-color:white}
