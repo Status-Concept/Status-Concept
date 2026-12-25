@@ -6,6 +6,7 @@ import MobileMenu from './MobileMenu'
 import Footer from './Footer'
 import { isListingPath } from '../utils/categoryPaths'
 import { getLangFromPath, stripLangFromPath, withLang } from '../utils/language'
+import { openingInSight } from '../utils/opening'
 import { showWhole } from '../utils/showWhole'
 
 export default function Layout({ children }) {
@@ -24,7 +25,8 @@ export default function Layout({ children }) {
     : ''
 
   useLayoutEffect(() => {
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    // The site takes the place of the drawn first screen without a change to see.
+    if (openingInSight() || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
     const entrance = contentRef.current?.animate?.([{ opacity: .88 }, { opacity: 1 }], {
       duration: 200, easing: 'ease-out',
     })

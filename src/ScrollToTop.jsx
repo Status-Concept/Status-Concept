@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { followHistory } from './hooks/useBackToClose'
 import { withLang } from './utils/language'
+import { openingInSight } from './utils/opening'
 
 // The same page in either language, at any address it has had.
 const pageOf = pathname => withLang(pathname, 'en')
@@ -57,7 +58,7 @@ export default function ScrollToTop() {
     const opened = key !== previous?.key && !state?.keepPlace
       && (navigationType === 'PUSH' || (navigationType === 'REPLACE' && sameAddress))
     // Whoever already moved down the drawn first screen stays there when the site takes its place.
-    const drawn = !previous && document.getElementById('opening')?.getClientRects().length > 0
+    const drawn = !previous && openingInSight()
     if (!drawn && (!previous || pageOf(pathname) !== pageOf(previous.pathname) || opened)) window.scrollTo(0, 0)
 
     previousLocation.current = { pathname, search, key }

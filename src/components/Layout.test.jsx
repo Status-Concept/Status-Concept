@@ -28,3 +28,18 @@ it('leaves the focus where it is in the menu while the page behind it changes', 
   await act(() => new Promise(resolve => setTimeout(resolve, 0)))
   expect(document.activeElement).toBe(contact)
 })
+
+it('changes page with a soft entrance, but not when it takes the place of the drawn first screen', () => {
+  const animate = vi.fn(() => ({ cancel: () => {} }))
+  Element.prototype.animate = animate
+  const open = () => { render(<MemoryRouter initialEntries={['/en/contact']}><AuthProvider><FavoritesProvider><Layout><p>Page</p></Layout></FavoritesProvider></AuthProvider></MemoryRouter>); cleanup() }
+  const drawn = document.body.appendChild(document.createElement('div'))
+  drawn.id = 'opening'
+  drawn.getClientRects = () => [{}]
+  open()
+  expect(animate).not.toHaveBeenCalled()
+  drawn.remove()
+  open()
+  expect(animate).toHaveBeenCalled()
+  delete Element.prototype.animate
+})

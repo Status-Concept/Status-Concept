@@ -18,6 +18,8 @@
     .rd-desktop-main-image img { opacity: .72; }
   }
 
+  /* Under the drawn first screen, which already shows this photograph. */
+  #opening ~ #root .rd-desktop-main-image img,
   :is(.header-language-trigger:focus-visible + .header-language-popover,
       .nav-desktop div:has(> .nl:focus-visible) .header-products-popover,
       .catalogue-more:has(summary:focus-visible) .catalogue-more-panel,
