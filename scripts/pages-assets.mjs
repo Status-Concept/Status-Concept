@@ -8,9 +8,12 @@ import { SITE_FEATURES } from '../src/config/sitePhase.js'
 import { archivePath } from '../src/utils/archivePath.js'
 
 // The pictures of products we no longer offer, but for the ones something on the site still names.
+// The import kept a folder for each piece of the first catalogue. Many never had a page: nothing names their folder.
 export function withdrawnPictures(site) {
   return file => {
     const picture = file.replaceAll('\\', '/').split('/public')[1] || ''
+    const folder = picture.match(/^\/product-images\/catalog\/[^/]+/)?.[0]
+    if (folder && !site.includes(folder + '/')) return true
     return picture.startsWith('/product-images/') && isWithdrawnPicture(picture) && !site.includes(picture.replace(/(-w\d+)?\.\w+$/, ''))
   }
 }

@@ -271,7 +271,7 @@ body:has([aria-modal="true"]) .cookie-banner { display: none; }
   .header-actions, .nav-desktop, .skip-link, .site-history-back-wrap, .cookie-banner, .rd-mobile-cta, .catalogue-controls, .rd-search-scopes,
   .rd-results-search, .terrace-categories, .film-toggle, .open-photo-mark, .rd-detail-back, .rd-back-to-cats, .statvs-product-actions, .site-search-layer,
   .page-tool, .page-print, .terrace-save, .bespoke-entry, .dimension-request, .rd-tabs, .rd-thumbs, .terrace-tools button, .terrace-heart,
-  .my-terrace .terrace-layout aside :is(.cb, .terrace-copy), .terrace-guide > img, .terrace-guide .cb, .statvs-text-link,
+  .my-terrace .terrace-layout aside :is(.cb, .terrace-copy), .terrace-guide > img, .terrace-guide .cb, .statvs-text-link, .rd-kitchen-hero a, .catalogue-product-film,
   .rd-section[aria-labelledby="related-products-heading"], .statvs-footer-grid > div:not(:last-child) { display: none !important; }
   .statvs-footer { padding-block: 24px 0 !important; background: none !important; border-top: 1px solid #999; }
   footer.statvs-footer :is(*, a) { color: #000 !important; }

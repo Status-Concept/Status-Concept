@@ -16,7 +16,7 @@ let session, announce
 const auth = {
   getSession: async () => ({ data: { session } }),
   onAuthStateChange: listener => { announce = listener; return { data: { subscription: { unsubscribe: () => {} } } } },
-  signInWithPassword: vi.fn(), resetPasswordForEmail: vi.fn(), updateUser: vi.fn(), signUp: vi.fn(),
+  signInWithPassword: vi.fn(), resetPasswordForEmail: vi.fn(), updateUser: vi.fn(), signUp: vi.fn(), resend: vi.fn(),
 }
 let saved, profile
 const rows = { order: async () => ({ data: saved, error: null }), maybeSingle: async () => ({ data: profile }) }
@@ -25,7 +25,7 @@ beforeEach(() => {
   saved = []
   profile = { id: 'u1', name: 'Ana', phone: '', role: 'client' }
   localStorage.clear()
-  for (const method of ['signInWithPassword', 'resetPasswordForEmail', 'updateUser', 'signUp']) auth[method].mockReset().mockResolvedValue({ data: {}, error: null })
+  for (const method of ['signInWithPassword', 'resetPasswordForEmail', 'updateUser', 'signUp', 'resend']) auth[method].mockReset().mockResolvedValue({ data: {}, error: null })
   getSupabase.mockResolvedValue({ auth, from: () => ({ select: () => ({ eq: () => rows }) }) })
   document.body.innerHTML = '<div id="root"></div>'
 })
@@ -125,6 +125,30 @@ it.each([
   open(`/${lang}/reset-password`)
   expect((await screen.findByRole('status')).textContent).toContain(words)
   expect(screen.getByLabelText('Email')).toBeTruthy()
+})
+
+it.each([
+  ['pt', 'Esta ligação já foi usada ou perdeu a validade.', 'Enviar outra ligação de confirmação', 'Se esta conta estiver por confirmar'],
+  ['en', 'This link has already been used or has expired.', 'Send another confirmation link', 'If this account is waiting to be confirmed'],
+])('explains a confirmation link that no longer works and sends another (%s)', async (lang, words, button, sent) => {
+  open(`/${lang}/cliente#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid`)
+  expect((await screen.findByText(new RegExp(words))).closest('.auth-card')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: button }))
+  expect(auth.resend).not.toHaveBeenCalled()
+  fireEvent.change(document.querySelector('input[type="email"]'), { target: { value: 'ana@example.com' } })
+  fireEvent.click(screen.getByRole('button', { name: button }))
+  expect(await screen.findByText(new RegExp(sent))).toBeTruthy()
+  expect(auth.resend).toHaveBeenCalledWith({ type: 'signup', email: 'ana@example.com', options: { emailRedirectTo: `${window.location.origin}/${lang}/cliente/` } })
+})
+
+it('offers another confirmation link to whoever has not confirmed the account', async () => {
+  auth.signInWithPassword.mockResolvedValue({ data: {}, error: { code: 'email_not_confirmed' } })
+  open('/en/login')
+  await screen.findByRole('heading', { name: 'Sign in to your account' })
+  expect(screen.queryByRole('button', { name: 'Send another confirmation link' })).toBeNull()
+  type('Email', 'ana@example.com'); type('Password', 'a-long-password')
+  fireEvent.click(document.querySelector('.auth-submit'))
+  expect(await screen.findByRole('button', { name: 'Send another confirmation link' })).toBeTruthy()
 })
 
 it('lists what keeps the visitor signed in on the cookies page', async () => {

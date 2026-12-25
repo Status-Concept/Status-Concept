@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import LocalizedLink from '../components/LocalizedLink'
 import BrandLogo from '../components/BrandLogo'
-import { accountError } from '../utils/accountError'
+import { accountError, brokenLink } from '../utils/accountError'
 import { isEmail } from '../utils/enquiryText'
 import { getLangFromPath, withLang } from '../utils/language'
 import '../styles/account.css'
@@ -20,8 +20,7 @@ export default function ResetPassword() {
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [sent, setSent] = useState(false)
-  // A link that expired or was used before comes back with an error in its address.
-  const [expired] = useState(() => /[#&?]error(_code)?=/.test(window.location.hash + window.location.search))
+  const [expired] = useState(() => brokenLink(window.location.hash + window.location.search))
   const change = field => event => setValues({ ...values, [field]: event.target.value })
 
   const problem = () => {

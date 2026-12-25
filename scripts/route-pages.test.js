@@ -239,5 +239,9 @@ describe('static route pages', () => {
     expect(new Set(categories).size).toBe(6)
     for (const address of categories) expect(address).toMatch(/\/social\/page-products-[a-z-]+\.jpg$/)
     expect(picture('contact')).toBe('https://statusconcept.site/social/default.jpg')
+    // An old address says "see the ones we have": it shows the category it leads to.
+    const old = Object.keys(retiredPaths).filter(id => /[?&]cat=|\/products\/\w/.test(retiredPaths[id])).map(id => picture('product/' + id))
+    expect(old.length).toBeGreaterThan(15)
+    for (const address of old) expect(address).toMatch(/\/social\/page-products-[a-z-]+\.jpg$/)
   })
 })

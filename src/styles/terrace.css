@@ -20,6 +20,10 @@ html {scroll-padding:calc(var(--header-h) + 8px) 0 var(--bottom-bar,0px)}
 .rd-thumbs :focus-visible {outline-offset:0}
 /* The whole card has the ring when its link has the keyboard. */
 .rd-card-link:focus-visible {outline:none}
+/* The photograph would cover a ring drawn on the card itself, so this one goes over it. */
+.related-link {position:relative}
+.related-link:focus-visible {outline:none}
+.related-link:focus-visible::after {content:"";position:absolute;inset:0;z-index:2;border:2px solid var(--accent);box-shadow:inset 0 0 0 2px #fff;pointer-events:none}
 .rd-card-link {scroll-margin-block:56px 98px}
 /* An announcement stays on the page while it has nothing to say, without taking room. */
 [role="status"]:empty {position:absolute;margin:0}
