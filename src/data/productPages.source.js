@@ -5,6 +5,7 @@ import { originalById } from './collectionOriginals'
 import { demoProducts } from './demoProducts'
 import { withDisplayOverride } from './displayOverrides'
 import { floridaProductById, retiredFloridaProductIds } from './floridaCollection'
+import { furnitureSizes } from './furnitureSizes'
 import { glatzDetails } from './glatzDetails'
 import { shortTexts } from './productTexts'
 import { kitchenDetails } from './kitchenDetails'
@@ -35,10 +36,11 @@ const sicilySet = {
     { label: 'Cushion fill', value: 'Quick-dry foam core' },
     { label: 'Use', value: 'Outdoor lounge' },
   ],
+  // From the measured drawings of the three modules. The height is the one of the back, without the cushions.
   dims: [
-    { piece: 'Corner Module', w: '85', d: '85', h: '68', sh: '42' },
-    { piece: 'Centre Module', w: '75', d: '85', h: '68', sh: '42' },
-    { piece: 'Ottoman', w: '75', d: '75', h: '42', sh: '-' },
+    { piece: 'Corner Module', w: '110 cm', d: '110 cm', h: '62 cm', sh: '41 cm' },
+    { piece: 'Centre Module', w: '105 cm', d: '110 cm', h: '62 cm', sh: '41 cm' },
+    { piece: 'Ottoman', w: '110 cm', d: '110 cm', h: '41 cm', sh: '-' },
   ],
   materials: ['Sunbrella fabric', 'Interpon powder coated aluminium', 'Quick-dry foam cushions', 'Weather resistant outdoor construction'],
 }
@@ -99,4 +101,8 @@ function sourceProduct(id) {
 }
 
 /** Everything the page of a product shows, or undefined when there is no such product. */
-export const pageProduct = id => withShowroomMeasures(withDisplayOverride(sourceProduct(id)))
+// What the showroom measures itself only fills what the previous website did not list.
+export const pageProduct = id => {
+  const product = withDisplayOverride(sourceProduct(id))
+  return withShowroomMeasures(product && Object.hasOwn(furnitureSizes, id) ? { ...product, dims: furnitureSizes[id] } : product)
+}

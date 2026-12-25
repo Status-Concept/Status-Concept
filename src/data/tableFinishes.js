@@ -11,7 +11,8 @@ export const ceramic = [
   ['australia-sandstone','Australia Sandstone'],['beige-cement','Beige Cement'],
 ].map(([code,name,pt=name]) => ({code,name,pt,image:'/materials/table/'+code+'.webp'}))
 
-// Lengths and SKUs from the supplier's list. Widths are not given there: the showroom confirms them.
+// Lengths and SKUs from the supplier's list. Widths are not given there: the showroom confirms them,
+// except for the models marked `measured`, whose page lists every size (furnitureSizes.js).
 const lengths = (...sizes) => sizes.map(([sku, cm]) => ({ sku, cm, label: cm + ' cm' }))
 
 // bespoke: the showroom confirms whether a combination is made for this model.
@@ -20,7 +21,7 @@ const lengths = (...sizes) => sizes.map(([sku, cm]) => ({ sku, cm, label: cm + '
 // view: the length every preview shows. The picture stays the same whatever length is chosen
 // (owner, 21-12-2026), so changing the size never moves or rescales the table.
 export const tableModels = new Map([
-  ['local-product-2c87b088d9e8',{key:'lisbon', frame:'PW1', size:'ABA09.0003', view:226,
+  ['local-product-2c87b088d9e8',{key:'lisbon', measured:true, frame:'PW1', size:'ABA09.0003', view:226,
     sizes: lengths(['ABA09.0002',166], ['ABA09.0003',226], ['ABA09.0004',284])}],
   ['florida-dining',{key:'florida', frame:'P1', bespoke:true, size:'ABA21.0003', view:240,
     sizes: lengths(['ABA21.0003',240], ['ABA21.0004',300])}],

@@ -20,6 +20,10 @@ function kindOf(product, { category, productType }) {
 
 const isArmchair = kind => kind.startsWith('armchair')
 
+// Chairs of any family go with a dining table. Sets and bar chairs do not.
+const isStandaloneDiningChair = ({ category, productType }) => category === 'dining'
+  && productType.length > 0 && productType.every(type => ['chair', 'armchair'].includes(type))
+
 /** The other pieces worth seeing after this one, the closest first. */
 export function relatedProducts(product, selectedPart) {
   if (product.id === 'sicily-modular-set') return SICILY_MODULES.filter(piece => piece.part !== selectedPart)
@@ -41,7 +45,7 @@ export function relatedProducts(product, selectedPart) {
     .filter(item => item.id !== product.id && !/\bdetail\b/i.test(item.name))
     .map(item => ({ item, facets: getProductFacets(item) }))
     .filter(({ item, facets }) => (facets.category === current.category || sameFamily(facets))
-      && (!isDiningTable || isStandaloneDiningTable(item, facets) || sameFamily(facets)))
+      && (!isDiningTable || isStandaloneDiningTable(item, facets) || isStandaloneDiningChair(facets) || sameFamily(facets)))
     .map(({ item, facets }) => ({ item, points: score(item, facets) }))
     .sort((a, b) => b.points - a.points)
     .map(({ item }) => item)

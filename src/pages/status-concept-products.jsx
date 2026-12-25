@@ -279,11 +279,12 @@ export default function Products() {
                 <span aria-hidden="true">←</span> {pt ? 'Ver todas as gamas' : 'All ranges'}
               </LocalizedLink>
             )}
+            {/* Above the tabs: the toolbar has to follow them directly to share their line. */}
+            <p className="sr-only" aria-live="polite" data-no-translate>{compact ? productCount(products.length, pt) : ''}</p>
             {dining && <CategoryRail data-no-translate className="dining-types" aria-label={pt ? 'Tipo de peça' : 'Piece type'}>
               {DINING_TYPES.map(([value, en, label]) => <LocalizedLink key={value}
                 aria-current={value === type ? 'page' : undefined} to={addressWith({ type: value })}>{pt ? label : en}</LocalizedLink>)}
             </CategoryRail>}
-            <p className="sr-only" aria-live="polite" data-no-translate>{compact ? productCount(products.length, pt) : ''}</p>
             {!compact && <CatalogueToolbar fields={fields} count={products.length} hasSearch={hasSearch} hasWidths={isKitchen} pt={pt} sort={sort} view={view}
               onChange={changes => updateQuery({ ...(category && Object.hasOwn(changes, 'type') ? { cat: category } : {}), ...changes })} />}
 

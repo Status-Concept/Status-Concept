@@ -51,7 +51,10 @@ function expectSamePages(pages) {
 
 for (const lang of ['en', 'pt']) {
   it(`keeps the ${lang} product pages as they are`, () => {
-    expectSamePages(pagesOf(publicSearchProducts.map(({ id }) => `/${lang}/product/${id}/`).sort()))
+    // Under the address it is served at: an older one only leads there and shows nothing of its own.
+    const pages = pagesOf(publicSearchProducts.map(({ id }) => withLang(`/product/${id}`, lang)).sort())
+    expect(new Set(Object.values(codes(pages))).size).toBe(pages.size)
+    expectSamePages(pages)
   }, 120000)
 
   it(`keeps the ${lang} lists as they are`, () => {

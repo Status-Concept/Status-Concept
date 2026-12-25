@@ -79,7 +79,7 @@ it('offers the showroom and the pieces of the first photograph at the top of the
   await open('/en/', '.home-hero')
   const copy = document.querySelector('.home-hero-copy')
   expect(within(copy).getAllByRole('link').map(link => link.getAttribute('href'))).toEqual(['/en/products/', '/en/contact/?visit=1'])
-  expect([...document.querySelectorAll('.scene-title')].map(link => link.textContent.trim())).toEqual(['Miami →', 'Lisbon →'])
+  expect([...document.querySelectorAll('.scene-title')].map(link => link.textContent.trim())).toEqual(['Miami', 'Lisbon'])
   expect([...document.querySelectorAll('#home-categories .home-category')].map(link => link.getAttribute('href')))
     .toEqual(['lounge', 'dining', 'sun-loungers', 'coffee-side-tables', 'shade', 'outdoor-kitchens'].map(slug => `/en/products/${slug}/`))
   expect(document.querySelector('.home-since').textContent).toBe('In the Algarve since 2013, with two showrooms.')

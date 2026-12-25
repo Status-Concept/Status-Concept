@@ -55,7 +55,7 @@ const ABOUT_PAGE = () => {
               <h2>{showroom.name}</h2>
               <address><StreetAddress>{showroom.address}</StreetAddress></address>
               <a href={`tel:${showroom.phone.replaceAll(" ", "")}`}>{showroom.phone}</a>
-              <LocalizedLink className="statvs-text-link" to={visitPath({ showroom: showroom.key })}>{pt ? "Visitar um showroom" : "Visit a showroom"}<span className="sr-only">: {showroom.name}</span> <span aria-hidden="true">→</span></LocalizedLink>
+              <LocalizedLink className="statvs-text-link" to={visitPath({ showroom: showroom.key })}>{pt ? "Visitar um showroom" : "Visit a showroom"}<span className="sr-only">: {showroom.name}</span></LocalizedLink>
               <a href={showroom.maps} target="_blank" rel="noopener noreferrer">{pt ? "Como chegar" : "Get directions"}<span className="sr-only">: {showroom.name}</span> <NewTab /></a>
               <ShowroomInside inside={SHOWROOM_FACTS.showrooms[showroom.key]} name={showroom.name} pt={pt} />
             </article>
@@ -69,8 +69,8 @@ const ABOUT_PAGE = () => {
           <h2 id="since-title">{pt ? "Desde 2013 no Algarve" : "In the Algarve since 2013"}</h2>
           <p>{pt ? "Na Quinta do Lago e em Almancil, ajudamos a escolher mobiliário, sombra e cozinhas para o exterior. Comece por uma planta ou uma fotografia do espaço." : "In Quinta do Lago and Almancil, we help you choose furniture, shade and kitchens for outdoor spaces. A floor plan or a photograph of your terrace is a good starting point."}</p>
           <ul>
-          <li>{pt ? "Arquitetos e decoradores: enviem-nos a planta do terraço e vemos em conjunto as peças, os acabamentos e as medidas." : "Architects and interior designers: send us the plan of the terrace, and we go through pieces, finishes and measurements together."} <LocalizedLink className="statvs-text-link" to={projectPath("design")}>{pt ? "Falar de um projeto" : "Talk about a project"} <span aria-hidden="true">→</span></LocalizedLink></li>
-          <li>{pt ? "Hotéis e restaurantes: digam-nos como é o espaço e quantas pessoas recebe, e ajudamos a escolher o mobiliário e a sombra." : "Hotels and restaurants: tell us about the space and how many people it seats, and we help you choose the furniture and the shade."} <LocalizedLink className="statvs-text-link" to={projectPath("hospitality")}>{pt ? "Falar do seu espaço" : "Talk about your space"} <span aria-hidden="true">→</span></LocalizedLink></li>
+          <li>{pt ? "Arquitetos e decoradores: enviem-nos a planta do terraço e vemos em conjunto as peças, os acabamentos e as medidas." : "Architects and interior designers: send us the plan of the terrace, and we go through pieces, finishes and measurements together."} <LocalizedLink className="statvs-text-link" to={projectPath("design")}>{pt ? "Falar de um projeto" : "Talk about a project"}</LocalizedLink></li>
+          <li>{pt ? "Hotéis e restaurantes: digam-nos como é o espaço e quantas pessoas recebe, e ajudamos a escolher o mobiliário e a sombra." : "Hotels and restaurants: tell us about the space and how many people it seats, and we help you choose the furniture and the shade."} <LocalizedLink className="statvs-text-link" to={projectPath("hospitality")}>{pt ? "Falar do seu espaço" : "Talk about your space"}</LocalizedLink></li>
           </ul>
         </div>
         <img {...quintaFromAbove} sizes="(max-width: 760px) 100vw, 48vw" loading="lazy" decoding="async" width="1440" height="808" alt={pt ? "O showroom da Quinta do Lago visto de cima" : "The Quinta do Lago showroom from above"} />

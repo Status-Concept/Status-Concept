@@ -28,8 +28,8 @@ export default function WithdrawnProduct({ product, pt }) {
           <p>{similar.length
             ? (pt ? 'Veja em baixo as peças parecidas, ou peça ajuda ao showroom para escolher outra.' : 'See the similar pieces below, or ask the showroom to help you choose another.')
             : (pt ? 'Peça ajuda ao showroom para escolher outra.' : 'Ask the showroom to help you choose another.')}</p>
-          <LocalizedLink className="statvs-text-link" to="/contact">{pt ? 'Falar com o showroom' : 'Contact the showroom'} <span aria-hidden="true">→</span></LocalizedLink>
-          {!similar.length && <LocalizedLink className="statvs-text-link" to={all}>{pt ? 'Ver todas as peças' : 'See all pieces'} <span aria-hidden="true">→</span></LocalizedLink>}
+          <LocalizedLink className="statvs-text-link" to="/contact">{pt ? 'Falar com o showroom' : 'Contact the showroom'}</LocalizedLink>
+          {!similar.length && <LocalizedLink className="statvs-text-link" to={all}>{pt ? 'Ver todas as peças' : 'See all pieces'}</LocalizedLink>}
         </div>
       </div>
       {similar.length > 0 && <RelatedProducts title="You may also like" items={similar} features={[]} pt={pt} allPath={all} />}

@@ -15,7 +15,7 @@ export function EmptySearch({ query, pt }) {
         <button key={suggestion} type="button" onClick={() => goTo(`/products?q=${encodeURIComponent(suggestion)}`)}>{suggestion}</button>
       ))}
     </div>
-    <LocalizedLink className="rd-search-empty-contact fs" to={searchedPath(query)}>Ask the showroom team <span aria-hidden="true">→</span></LocalizedLink>
+    <LocalizedLink className="rd-search-empty-contact fs" to={searchedPath(query)}>Ask the showroom team</LocalizedLink>
   </div>
 }
 
@@ -39,8 +39,8 @@ export function EmptyList({ category, categoryName, collections, unknownCollecti
       {collections.map(({ value, label }) => <LocalizedLink key={value} className="statvs-text-link" to={`/products?cat=${category}&collection=${value}`}>{label}</LocalizedLink>)}
     </nav>}
     <div className="catalogue-recovery">
-      <LocalizedLink className="statvs-text-link" to={nearest}>{builtIn ? (pt ? 'Ver cozinhas modulares' : 'See the modular kitchens') : pt ? 'Explorar mobiliário' : 'Explore furniture'} <span aria-hidden="true">→</span></LocalizedLink>
-      <LocalizedLink className="statvs-text-link" to={enquiryPath({ name: builtIn ? ['Built-in kitchens', 'Cozinhas de encastrar'] : CATEGORY_TITLES[category] || ['Outdoor furniture', 'Mobiliário de exterior'], category })}>{pt ? 'Pedir informações' : 'Ask the showroom'} <span aria-hidden="true">→</span></LocalizedLink>
+      <LocalizedLink className="statvs-text-link" to={nearest}>{builtIn ? (pt ? 'Ver cozinhas modulares' : 'See the modular kitchens') : pt ? 'Explorar mobiliário' : 'Explore furniture'}</LocalizedLink>
+      <LocalizedLink className="statvs-text-link" to={enquiryPath({ name: builtIn ? ['Built-in kitchens', 'Cozinhas de encastrar'] : CATEGORY_TITLES[category] || ['Outdoor furniture', 'Mobiliário de exterior'], category })}>{pt ? 'Pedir informações' : 'Ask the showroom'}</LocalizedLink>
     </div>
   </div>
 }

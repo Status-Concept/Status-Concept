@@ -110,13 +110,13 @@ export default function Homepage() {
           </div>
           <div className="home-hero-overlay" />
           <div className="home-hero-copy">
-            <span className="terrace-eyebrow">{pt ? "Mobiliário de exterior  /  Algarve" : "Outdoor furniture  /  Algarve"}</span>
-            <h1 id="home-title" data-no-translate>{pt ? <>Viver <em>ao ar livre.</em></> : <>Life <em>outdoors.</em></>}</h1>
-            <LocalizedLink className="terrace-cta" to="/products">{pt ? "Explorar mobiliário" : "Explore furniture"} <span aria-hidden="true">→</span></LocalizedLink>
+            <h1 id="home-title" data-no-translate>{pt ? "Viver ao ar livre." : "Life outdoors."}</h1>
+            <p className="home-hero-line" data-no-translate>{pt ? "Mobiliário de exterior no Algarve" : "Outdoor furniture in the Algarve"}</p>
+            <LocalizedLink className="terrace-cta" to="/products">{pt ? "Explorar mobiliário" : "Explore furniture"}</LocalizedLink>
             <LocalizedLink className="terrace-visit" to={visitPath()}>{pt ? "Visitar um showroom" : "Visit a showroom"}</LocalizedLink>
           </div>
           <div className="home-hero-gallery" data-playing={playing} role="group" aria-label={pt ? "Controlos da galeria" : "Slideshow controls"}>
-            {heroImages[heroSlide].pieces.map(([name, address]) => <LocalizedLink key={address} className="scene-title" data-no-translate to={address}>{name} <span aria-hidden="true">→</span></LocalizedLink>)}
+            {heroImages[heroSlide].pieces.map(([name, address]) => <LocalizedLink key={address} className="scene-title" data-no-translate to={address}>{name}</LocalizedLink>)}
             <span className="scene-count" aria-hidden="true">0{heroSlide + 1}</span>
             <button type="button" className="home-hero-play" onClick={() => setPlaying(!playing)} aria-label={playing ? (pt ? "Pausar apresentação" : "Pause slideshow") : (pt ? "Retomar apresentação" : "Resume slideshow")}>
               <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -150,13 +150,13 @@ export default function Homepage() {
         <section ref={categoriesRef} id="home-categories" className="home-categories" aria-labelledby="category-title" tabIndex={-1}>
           <div className="home-section-heading">
             <h2 id="category-title" className="ff">{pt ? "Explore o catálogo" : "Explore the catalogue"}</h2>
-            <LocalizedLink className="home-text-link fs" to="/products">View all products <span aria-hidden="true">→</span></LocalizedLink>
+            <LocalizedLink className="home-text-link fs" to="/products">View all products</LocalizedLink>
           </div>
           <div className="home-category-grid">
             {categories.map((category) => (
               <LocalizedLink key={category.key} className="home-category" to={`/products?cat=${category.key}`}>
                 <span className="home-category-image"><img src={category.image} srcSet={category.photo?.srcSet || productSrcSet(category.image)} sizes="(max-width: 700px) 100vw, 56vw" style={category.position && { objectPosition: category.position }} alt="" loading="lazy" decoding="async" /></span>
-                <span className="home-category-name">{category.title}<span aria-hidden="true">→</span></span>
+                <span className="home-category-name">{category.title}</span>
               </LocalizedLink>
             ))}
           </div>
@@ -167,14 +167,14 @@ export default function Homepage() {
           <div>
             <h2 id="materials-title">{pt ? "Tecidos para o Oxford" : "Fabrics for Oxford"}</h2>
             <div className="terrace-samples">{fabrics.filter(f => fabricOptionsByModel.oxford.includes(f.name)).map(f => <LocalizedLink key={f.code} to={'/product/oxford-modular-sofa?fabric='+f.code}><img loading="lazy" width="70" height="48" src={f.image} srcSet={fabricSrcSet(f.image)} sizes="70px" alt="" />{f.name.replace('Lead Chine','Lead Chiné')}</LocalizedLink>)}</div>
-            <LocalizedLink className="home-text-link" to="/fabric-library">{pt ? "Explorar materiais" : "Explore materials"} <span aria-hidden="true">→</span></LocalizedLink>
+            <LocalizedLink className="home-text-link" to="/fabric-library">{pt ? "Explorar materiais" : "Explore materials"}</LocalizedLink>
           </div>
         </section>
 
         <section className="home-categories showroom-pair" aria-labelledby="visit-title">
           <div className="home-section-heading">
             <h2 id="visit-title" className="ff">Showrooms</h2>
-            <LocalizedLink className="home-text-link fs" to="/about">{pt ? "Moradas e horários" : "Locations and hours"} <span aria-hidden="true">→</span></LocalizedLink>
+            <LocalizedLink className="home-text-link fs" to="/about">{pt ? "Moradas e horários" : "Locations and hours"}</LocalizedLink>
           </div>
           <p className="home-since fs" data-no-translate>{pt ? "No Algarve desde 2013, com dois showrooms." : "In the Algarve since 2013, with two showrooms."}</p>
           <div className="home-category-grid">

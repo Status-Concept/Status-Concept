@@ -50,6 +50,20 @@ it('shows the measurements of a kitchen in their own columns', () => {
   expect(document.querySelector('.rd-dim-table + p').textContent).toBe('* 110 × 57.5 × 54 cm (W × D × H). The depth leaves out the lid and the controls, which stick out; with the lid open it is 68 cm')
 })
 
+it('names length and width in the size table of the Lisbon table, in both languages', () => {
+  const table = language => {
+    renderProduct('local-product-2c87b088d9e8', language)
+    fireEvent.click(screen.getByRole('button', { name: 'Dimensions' }))
+    return Array.from(document.querySelectorAll('.rd-dim-table tr'), row => Array.from(row.children, cell => cell.textContent)).slice(0, 2)
+  }
+  expect(table()).toEqual([['Piece', 'L', 'W', 'H'], ['6 seats', '166 cm', '90 cm', '76 cm']])
+  expect(document.querySelector('.dimension-request')).toBeNull()
+  // The page gives the widths, so it does not leave them to the showroom.
+  expect(document.querySelector('.table-finishes p').textContent).not.toContain('width')
+  cleanup()
+  expect(table('pt')).toEqual([['Peça', 'C', 'L', 'A'], ['6 lugares', '166 cm', '90 cm', '76 cm']])
+})
+
 it.each(['glatz-castello-pro', 'teak-carbon-line-kamado-table'])('shows no empty measurements for %s, which has sizes to choose', id => {
   renderProduct(id)
   expect(screen.getByRole('button', { name: 'Specs' })).toBeTruthy()

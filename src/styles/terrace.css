@@ -26,7 +26,7 @@ html {scroll-padding:calc(var(--header-h) + 8px) 0 var(--bottom-bar,0px)}
 .statvs-content :is(h1,h2,h3) {text-wrap:balance}
 .statvs-content p {text-wrap:pretty}
 .statvs-content :is(.rd-title, .home-section-heading h2, .terrace-feature h2, .rd-section-head h2) {font-family:var(--display); letter-spacing:-.043em; line-height:1.07; font-weight:400}
-.terrace-eyebrow {font-size:12px; text-transform:uppercase; letter-spacing:.19em; font-weight:500}
+.terrace-eyebrow {font-size:15px; font-weight:400}
 /* Navigation */
 .site-nav {
   position: fixed; inset: 0 0 auto; z-index: 100;
@@ -51,8 +51,8 @@ html {scroll-padding:calc(var(--header-h) + 8px) 0 var(--bottom-bar,0px)}
 }
 .header-products-popover a:focus-visible {outline-offset:-2px}
 .header-products-popover {min-width:256px;width:max-content}
-.header-products-popover a {display:block;text-decoration:none;color:var(--text-body);font-size:12px;line-height:19px;padding:11px 22px;white-space:nowrap;letter-spacing:.3px;text-transform:none}
-.header-products-popover .menu-category {display:flex;align-items:center;justify-content:space-between;gap:16px;letter-spacing:2px;text-transform:uppercase;font-size:12px}
+.header-products-popover a {display:block;text-decoration:none;color:var(--text-body);font-size:14px;line-height:20px;padding:10px 22px;white-space:nowrap}
+.header-products-popover .menu-category {display:flex;align-items:center;justify-content:space-between;gap:16px}
 .header-products-popover a:is(:hover,:focus-visible,[aria-expanded="true"]) {color:var(--accent);background:var(--light-grey)}
 .menu-subcategories {position:absolute;left:calc(100% - 1px);top:8px;bottom:0;min-width:220px;width:max-content;border-left-color:var(--light-grey)}
 .mo.op {height:100dvh; padding:16px 28px 32px}
@@ -83,14 +83,11 @@ html {scroll-padding:calc(var(--header-h) + 8px) 0 var(--bottom-bar,0px)}
 @media (orientation:portrait) {.terrace-home.home-authentic-photography .home-hero-slide {object-position:var(--portrait-position,50%) center}}
 .terrace-home.home-authentic-photography .home-hero-overlay {background:linear-gradient(180deg,#13160fe0 0%,#1d1b1245 18%,transparent 34%,transparent 44%,#17170f8a 85%,#14140ebd),linear-gradient(40deg,#18160d59,transparent 52%)}
 .terrace-home.home-authentic-photography .home-hero-copy {inset:auto var(--page-edge) clamp(108px,15svh,168px); max-width:none; transform:none; text-align:left}
-.terrace-home .home-hero-copy>span {font-size:14px; letter-spacing:.16em; font-weight:500; margin:0 0 16px;text-shadow:0 0 3px #17170fb3,0 1px 14px #17170f}
+.home-hero-line {font-size:clamp(1.05rem,1.35vw,1.3rem);line-height:1.4;margin:0 0 1.7em;text-shadow:0 0 3px #17170fb3,0 1px 14px #17170f}
 .terrace-home.home-authentic-photography .home-hero-copy h1 {font:400 clamp(4rem,6.7vw,8rem)/1.01 var(--display); letter-spacing:-.048em; margin:0 0 .35em; color:inherit}
-.terrace-home .home-hero-copy em {font-weight:400}
 .terrace-cta,.terrace-visit {display:inline-flex; align-items:center; min-height:50px; font-size:1rem; font-weight:400; line-height:1.3; color:inherit}
 .terrace-cta {background:#fffef9;color:var(--ink);padding:0 23px;text-decoration:none;gap:32px;border-radius:2px;transition:background .22s}
-.terrace-cta span {font-size:22px;transition:translate .22s}
 .terrace-cta:hover {background:#f2ecde}
-.terrace-cta:hover span {translate:4px}
 .terrace-visit {margin-left:28px; text-underline-offset:6px; text-decoration-thickness:1px}
 .terrace-home .home-hero-gallery {inset:auto var(--terrace-edge) 26px auto;translate:none;background:none;padding:0;gap:4px}
 .scene-count {font-size:.78rem;letter-spacing:.08em;margin:0 8px;font-variant-numeric:tabular-nums}
@@ -114,7 +111,6 @@ html {scroll-padding:calc(var(--header-h) + 8px) 0 var(--bottom-bar,0px)}
 .home-category-name span {font:1.1rem var(--font-body)}
 @media(max-width:760px) {
   .terrace-home.home-authentic-photography .home-hero-copy h1 {font-size:clamp(2.65rem,11.9vw,4.5rem); margin-bottom:24px}
-  .terrace-home .home-hero-copy>span {font-size:12px;letter-spacing:.14em}
   .terrace-home .home-hero-gallery {bottom:18px;gap:3px}
   .terrace-home .home-hero-thumbnail {width:25px}
   .terrace-home .scene-title {display:none}
@@ -215,8 +211,8 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
 .terrace-guide article {display:flex;gap:28px;padding:24px 0;border-top:1px solid var(--mid-grey)}
 .terrace-guide article span {font-size:13px;font-variant-numeric:tabular-nums;color:var(--text-grey)}
 .terrace-guide h2 {font:400 27px/1.1 var(--display);letter-spacing:-.03em}
-.terrace-guide h2 a {color:inherit;text-decoration:none}
-.terrace-guide h2 a:hover {text-decoration:underline;text-underline-offset:5px}
+.terrace-guide h2 a {color:inherit;text-decoration:underline 1px;text-underline-offset:6px}
+.terrace-guide h2 a:hover {color:var(--accent)}
 .terrace-guide p {line-height:1.55;max-width:52ch;margin-top:12px}
 .terrace-guide .cb {margin-top:16px}
 .terrace-checklist {margin:20px 0 28px;padding:24px 0 8px;border-top:1px solid var(--mid-grey)}
@@ -298,7 +294,7 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
   display:flex; flex-wrap:wrap; align-items:center;justify-content:space-between;gap:16px; max-width:none
 }
 .statvs-catalogue-hero .rd-page-head h1 {margin:0}
-.statvs-catalogue-hero a,.catalogue-collections-link {border-bottom:1px solid currentColor;min-height:34px}
+.statvs-catalogue-hero a,.catalogue-collections-link {border-bottom:1px solid currentColor;min-height:34px;text-decoration:none}
 @media (max-width:1100px) {.statvs-catalogue-hero a,.catalogue-collections-link {min-height:44px}}
 .statvs-content .statvs-catalogue .cat-strip.landing {grid-template-columns:repeat(3,minmax(0,1fr)); gap:32px clamp(16px,2vw,32px)}
 .statvs-content .statvs-catalogue .cat-chip-img {aspect-ratio:1.55;border-radius:0;background:#fff}
@@ -328,7 +324,7 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
 .statvs-content .rd-product-card .rd-product-media {background:#fff;border:0;border-radius:0;box-shadow:none;isolation:isolate}
 .statvs-content .rd-product-card.product-white-card .rd-product-media>img {padding:5%;object-fit:contain}
 .statvs-content .rd-product-card .rd-product-info {padding-top:14px}
-.statvs-content .rd-product-info .rd-product-cat {letter-spacing:.1em;font-size:12px;line-height:1.5;font-weight:400;margin-bottom:5px;color:var(--text-grey)}
+.statvs-content .rd-product-info .rd-product-cat {font-size:14px;line-height:1.5;font-weight:400;margin-bottom:5px;color:var(--text-grey)}
 .statvs-content .rd-product-info :is(h2, h3) {font-size:clamp(1rem,1.3vw,1.38rem);line-height:1.25;letter-spacing:-.018em;font-weight:400}
 .statvs-content .rd-product-card:hover .rd-card-link {text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
 .statvs-content .collection-index {background:white;padding-block:clamp(32px,4vw,72px) 84px}
@@ -349,7 +345,6 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
 .statvs-content .rd-product-panel .piece-picker {margin-bottom:20px;border-bottom:1px solid var(--mid-grey)}
 .statvs-product-actions .cb:first-child {min-height:54px}
 .statvs-product-actions .cb:not(:first-child) {font-size:.91rem}
-.statvs-content .rd-product-panel .rd-kicker {letter-spacing:.14em}
 @media(min-width:1101px) {
   .statvs-content .rd-detail-layout {grid-template-columns:minmax(0,1.48fr) minmax(390px,1fr)}
 }
@@ -406,7 +401,7 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
   .statvs-content .rd-product-card.product-white-card .rd-product-media>img {padding:18% 2% 5%}
   .statvs-content .rd-product-media .terrace-heart {top:2px!important;right:2px!important;background:transparent!important;border:0!important}
   .statvs-content .rd-product-info :is(h2, h3) {font-size:1rem;overflow-wrap:anywhere}
-  .statvs-content .rd-product-info .rd-product-cat {font-size:12px}
+  .statvs-content .rd-product-info .rd-product-cat {font-size:13px}
   .statvs-content .rd-gallery-sticky {gap:8px}
   .statvs-content .rd-detail-layout {gap:18px;padding-top:8px}
   .statvs-content .rd-main-photo .rd-mobile-gallery-track img {object-fit:contain;aspect-ratio:1.25}

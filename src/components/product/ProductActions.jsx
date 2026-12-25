@@ -12,7 +12,7 @@ export default function ProductActions({ saved, onSave, proposalPath, piece, enq
         <span aria-hidden="true">{saved ? '♥' : '♡'}</span>
         {saved ? (pt ? 'Retirar do meu terraço' : 'Remove from My Terrace') : (pt ? 'Guardar no meu terraço' : 'Save to My Terrace')}
       </button>
-      {saved && <LocalizedLink to="/favorites">{pt ? 'Ver seleção' : 'View selection'} <span aria-hidden="true">→</span></LocalizedLink>}
+      {saved && <LocalizedLink to="/favorites">{pt ? 'Ver seleção' : 'View selection'}</LocalizedLink>}
       <ShareButton page={page} title={enquiryName} pt={pt} />
     </div>
     <div className="statvs-product-actions">
@@ -20,7 +20,7 @@ export default function ProductActions({ saved, onSave, proposalPath, piece, enq
       <LocalizedLink className="cb cd" to={visitPath({ piece })}>{pt ? 'Visitar um showroom' : 'Visit a showroom'}</LocalizedLink>
       <a className="cb cd" href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp us <NewTab /></a>
     </div>
-    {confirmedLines(SHOWROOM_FACTS.delivery, pt).length > 0 && <LocalizedLink data-no-translate className="statvs-text-link" to="/about#delivery">{pt ? 'Entrega e cuidados' : 'Delivery and care'} <span aria-hidden="true">→</span></LocalizedLink>}
+    {confirmedLines(SHOWROOM_FACTS.delivery, pt).length > 0 && <LocalizedLink data-no-translate className="statvs-text-link" to="/about#delivery">{pt ? 'Entrega e cuidados' : 'Delivery and care'}</LocalizedLink>}
     <PrintButton pt={pt} />
   </>
 }

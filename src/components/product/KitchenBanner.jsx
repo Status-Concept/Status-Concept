@@ -8,7 +8,7 @@ export default function KitchenBanner({ photo, name, range, pt }) {
     <div className="rd-kitchen-hero-content">
       <span className="rd-kicker fs" data-no-translate>{name} · {pt ? 'Cozinha modular de exterior' : 'Modular outdoor kitchen'}</span>
       <h2 className="ff" data-no-translate>{pt ? `A cozinha ${name} completa` : `The complete ${name} kitchen`}</h2>
-      <p className="rd-lede fs"><LocalizedLink to={'/products?cat=kitchen&collection=' + encodeURIComponent(range)}>{pt ? 'Ver módulos' : 'View modules'} <span aria-hidden="true">→</span></LocalizedLink></p>
+      <p className="rd-lede fs"><LocalizedLink to={'/products?cat=kitchen&collection=' + encodeURIComponent(range)}>{pt ? 'Ver módulos' : 'View modules'}</LocalizedLink></p>
     </div>
   </section>
 }

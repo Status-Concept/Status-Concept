@@ -1,0 +1,32 @@
+import { expect, it } from 'vitest'
+import { furnitureSizes } from './furnitureSizes'
+import { publicSearchProducts } from './productCatalog'
+import { ptSpecValues } from './productCopyPt'
+import { pageProduct } from './productPages'
+import { tableModels } from './tableFinishes'
+
+const published = new Set(publicSearchProducts.map(product => product.id))
+
+it.each(Object.entries(furnitureSizes))('shows the sizes of %s on its page, with a Portuguese name for every piece', (id, rows) => {
+  expect(published.has(id)).toBe(true)
+  expect(pageProduct(id).dims).toEqual(rows)
+  expect(new Set(rows.map(row => row.piece)).size).toBe(rows.length)
+  const sides = Object.keys(rows[0])
+  for (const { piece, ...sizes } of rows) {
+    expect(ptSpecValues[piece], piece).toBeTruthy()
+    // One kind of table for each page: width and depth, or length and width.
+    expect(['piece', ...Object.keys(sizes)]).toEqual(sides)
+    for (const size of Object.values(sizes)) expect(size, piece).toMatch(/^[1-9]\d{1,2} cm$/)
+  }
+})
+
+it('gives the Lisbon table the lengths it can be ordered in', () => {
+  const lengths = tableModels.get('local-product-2c87b088d9e8').sizes.map(size => size.label)
+  for (const id of ['local-product-2c87b088d9e8', 'lisbon-dining-table-lisbon-armchair']) expect(furnitureSizes[id].map(row => row.l)).toEqual(lengths)
+})
+
+it('keeps the sizes of the measured Sicily drawings', () => {
+  expect(pageProduct('sicily-modular-set').dims.map(({ w, d, h, sh }) => [w, d, h, sh])).toEqual([
+    ['110 cm', '110 cm', '62 cm', '41 cm'], ['105 cm', '110 cm', '62 cm', '41 cm'], ['110 cm', '110 cm', '41 cm', '-'],
+  ])
+})

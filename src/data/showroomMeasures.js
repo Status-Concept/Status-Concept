@@ -1,6 +1,6 @@
 import { productFacts } from './productFacts.generated'
 
-const hasMeasures = product => (product.dims || product.dimensions || []).some(row => ['w', 'd', 'h', 'sh'].some(side => row[side] && row[side] !== '-'))
+const hasMeasures = product => (product.dims || product.dimensions || []).some(row => ['l', 'w', 'd', 'h', 'sh'].some(side => row[side] && row[side] !== '-'))
 
 /**
  * A product with what the showroom measured (docs/product-facts.csv): its size, where the catalogue gives none,

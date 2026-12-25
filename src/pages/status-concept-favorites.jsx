@@ -73,7 +73,7 @@ export default function Terrace() {
       <p className="sr-only" aria-live="polite">{news}</p>
       {!favorites.length ? <div className="terrace-empty">
         <p>{pt ? 'Toque no coração para guardar peças e comparar tecidos. Pode pedir uma proposta para o conjunto.' : 'Select the heart on a piece to save it here. Compare fabrics and request one proposal for the whole terrace.'}</p>
-        <LocalizedLink className="cb cg" to="/products">{pt ? 'Explorar mobiliário' : 'Explore furniture'} <span aria-hidden="true">→</span></LocalizedLink>
+        <LocalizedLink className="cb cg" to="/products">{pt ? 'Explorar mobiliário' : 'Explore furniture'}</LocalizedLink>
       </div> : <div className="terrace-layout">
         <div ref={list}>
           {favorites.map((saved, index) => {
@@ -114,7 +114,7 @@ export default function Terrace() {
             </article>
           })}
           <div className="terrace-tools">
-            <LocalizedLink to="/products">{pt ? 'Adicionar peças' : 'Add furniture'} <span aria-hidden="true">→</span></LocalizedLink>
+            <LocalizedLink to="/products">{pt ? 'Adicionar peças' : 'Add furniture'}</LocalizedLink>
             <button onClick={()=> confirm ? clear() : setConfirm(true)}>{confirm ? (pt ? 'Confirmar e limpar' : 'Confirm removal') : (pt ? 'Limpar seleção' : 'Clear all')}</button>
             {confirm && <button onClick={event => { event.currentTarget.previousElementSibling.focus(); setConfirm(false) }}>{pt ? 'Cancelar' : 'Cancel'}</button>}
           </div>
@@ -123,7 +123,7 @@ export default function Terrace() {
           <h2>{pt ? 'Pedir proposta' : 'Request a proposal'}</h2>
           {offered > 0 ? <>
             <p>{pt ? 'A nossa equipa confirma as medidas, os acabamentos e a disponibilidade das peças.' : 'Our showroom team will check dimensions, finishes and availability for each piece.'}</p>
-            <LocalizedLink className="cb cg" to="/contact?enquiry=1&terrace=1">{pt ? 'Rever pedido' : 'Review enquiry'} <span aria-hidden="true">→</span></LocalizedLink>
+            <LocalizedLink className="cb cg" to="/contact?enquiry=1&terrace=1">{pt ? 'Rever pedido' : 'Review enquiry'}</LocalizedLink>
             <a className="cb cd" href={whatsapp.href} target="_blank" rel="noopener noreferrer" onClick={whatsapp.complete ? undefined : copyList}>WhatsApp <NewTab /></a>
             <button type="button" className="terrace-copy" onClick={copyList}>{pt ? 'Copiar a lista' : 'Copy the list'}</button>
             {!(whatsapp.complete && email.complete) && <p>{pt
