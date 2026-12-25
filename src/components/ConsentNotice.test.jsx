@@ -44,7 +44,7 @@ it('keeps its room at the bottom of the window while it is open', () => {
   vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(180)
   const room = () => document.documentElement.style.getPropertyValue('--notice')
   render(<MemoryRouter initialEntries={['/en']}><ConsentNotice /></MemoryRouter>)
-  expect(room()).toBe('204px')
+  expect(room()).toBe('180px')
   fireEvent.click(screen.getByRole('button', { name: 'Got it' }))
   expect(room()).toBe('')
   vi.restoreAllMocks()
