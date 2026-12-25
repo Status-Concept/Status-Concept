@@ -1,8 +1,12 @@
 import { passFocus } from '../../utils/passFocus'
 import { finishName } from '../../data/finishNames'
 
-export default function FrameOptions({ pt, names, selected, onChange, photographed = false, studies = [] }) {
-  const study = studies.includes(selected)
+/**
+ * The frame finishes of a product. `photographed` ones have photographs of their own. The others are
+ * colour studies: `shown` is the finish of the open photograph, when it can be shown in the others.
+ */
+export default function FrameOptions({ pt, names, selected, onChange, photographed = false, studies = [], shown }) {
+  const study = studies.includes(selected) || (shown && selected && selected !== shown)
   const title = photographed ? (pt ? 'Acabamento de alumínio' : 'Aluminium finish')
     : (pt ? 'Acabamento da estrutura' : 'Frame finish')
   return <div className="frame-options" data-no-translate>
@@ -20,7 +24,8 @@ export default function FrameOptions({ pt, names, selected, onChange, photograph
     </div>
     <div className="finish-feedback">
       <span>{study ? (pt ? 'Estudo de cor feito a partir das fotografias. Confirme com uma amostra física.' : 'Colour study made from the photographs. Check it against a physical sample.')
-        : photographed ? (pt ? 'Acabamento na fotografia' : 'Photographed finish')
+        : photographed || (shown && selected) ? (pt ? 'Acabamento na fotografia' : 'Photographed finish')
+        : shown ? (pt ? 'Escolha uma cor para a ver na peça.' : 'Choose a colour to see it on the piece.')
         : (pt ? 'Cor indicativa. A fotografia mantém a estrutura original.' : 'Indicative colour. The photo keeps the original frame.')}</span>
     </div>
   </div>

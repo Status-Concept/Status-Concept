@@ -84,12 +84,25 @@ it('compares supplier samples and applies the choice to the correct photo', asyn
   expect(screen.getByRole('button', { name: 'Sooty' }).getAttribute('aria-pressed')).toBe('true')
 })
 
+it('opens the piece when a frame colour is chosen on its setting photograph', async () => {
+  const photo = await open('gibraltar', 'en')
+  press('View photo 2')
+  expect(screen.getByText('Indicative colour. The photo keeps the original frame.')).toBeTruthy()
+  press('Beige')
+  expect(src(photo)).toContain('gibraltar-beige-frame-v1')
+  fireEvent.error(photo)
+  expect(src(photo)).toContain('gibraltar-original')
+  expect(screen.getByRole('button', { name: 'Beige' }).getAttribute('aria-pressed')).toBe('false')
+  expect(screen.getByRole('alert').textContent).toContain('This colour could not load.')
+})
+
 it('preserves the selected fabric and frame if the setting fails in Portuguese', async () => {
   const photo = await open('gibraltar', 'pt')
   press('Sooty')
-  const studio = src(photo)
   const frame = screen.getByRole('button', { name: 'Branco' })
   fireEvent.click(frame)
+  const studio = src(photo)
+  expect(studio).toContain('gibraltar-white-frame-sooty-v1')
   press('Ver fotografia 2')
   fireEvent.error(photo)
   expect(src(photo)).toBe(studio)

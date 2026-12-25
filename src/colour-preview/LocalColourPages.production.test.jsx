@@ -15,5 +15,5 @@ it.each(Object.keys(localColourPages))('offers the approved %s configuration out
   fireEvent.click(await screen.findByRole('button', { name: 'Lead Chiné', exact: true }))
   await waitFor(() => expect(screen.getByRole('button', { name: 'Open full-size photo' }).querySelector('img').getAttribute('src')).toContain('-lead-chine-'))
   const frames = screen.queryByRole('group', { name: 'Frame finish' })
-  expect(frames ? frames.querySelectorAll('button').length : 0).toBe(fixedFrames.has(id) ? 0 : 3)
+  expect(frames ? frames.querySelectorAll('button').length : 0).toBe(fixedFrames.has(id) ? 0 : 4)
 })

@@ -1,7 +1,8 @@
 import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import FabricImage from '../colour-preview/FabricImage'
-import { productColourViews } from '../colour-preview/targets'
+import { framePreviews, productColourViews } from '../colour-preview/targets'
+import { baseFrames, offeredFrame } from '../colour-preview/variants'
 import Layout from '../components/Layout'
 import PageErrorBoundary from '../components/PageErrorBoundary'
 import LocalizedLink from '../components/LocalizedLink'
@@ -140,7 +141,9 @@ function ProductPage({ id, baseProduct }) {
   const { active, images, originals, views, scenes, studioPhotos, studioPosition, studyView, onScene, inSetting, onWholeSet, onStudyPhoto, previewTarget, previewColour } = gallery
   const hasColourPreview = Boolean(previewTarget)
   const offersFrame = productColourViews[id] && !fixedFrames.has(id)
-  const frameFinish = offersFrame ? finishLibrary.base.find(item => item.name === requestedFrame && !item.study)?.name || '' : ''
+  const frameFinish = offeredFrame(id, requestedFrame)
+  // The finish of the open photograph, when it can be shown in the others too.
+  const shownFrame = !inSetting && !onWholeSet && !views[active].referenceOnly ? framePreviews[views[active].model?.key] : undefined
 
   const showPhoto = index => { setActiveImg(index); setPreviewError(false) }
   const goTo = path => navigate(withLang(path, pt ? 'pt' : 'en'))
@@ -195,7 +198,7 @@ function ProductPage({ id, baseProduct }) {
     if (value) next.set(key, value)
     else next.delete(key)
     if (!studyView && !inSetting && !onWholeSet && (active || selectedPart || next.has('view'))) next.set('view', String(studioPosition(active)))
-    if ((inSetting || onWholeSet) && key === 'fabric') next.delete('view')
+    if (inSetting || onWholeSet) next.delete('view')
     replaceSearch(next)
   }
   const chooseFabric = colour => {
@@ -204,12 +207,17 @@ function ProductPage({ id, baseProduct }) {
     updatePreference('fabric', colour ? fabricCode(colour.name) : '')
     setPreviewError(false)
   }
+  const chooseFrame = name => {
+    if (inSetting || !studioPhotos.includes(originals[active])) setActiveImg(setFirst)
+    updatePreference('frame', name)
+    setPreviewError(false)
+  }
   const photoError = index => {
     if (product.settingImage && originals[index] === product.settingImage) {
       setSettingFailed(true)
       if (inSetting) setActiveImg(0)
-    } else if (index === active && views[index].colour) {
-      updatePreference('fabric', '')
+    } else if (index === active && (views[index].framed || views[index].colour)) {
+      updatePreference(views[index].framed ? 'frame' : 'fabric', '')
       setPreviewError(true)
     }
   }
@@ -333,8 +341,7 @@ function ProductPage({ id, baseProduct }) {
             ))}
           </div>}
           {productColourViews[id] && !hasColourPreview && <p className="colour-studio-note">{pt ? 'Esta vista ainda não tem pré-visualização de cor. Selecione uma vista preparada na galeria.' : 'Colour preview is not prepared for this view yet. Select a prepared gallery view.'}</p>}
-          {offersFrame && <FrameOptions pt={pt} names={finishLibrary.base.filter(item => !item.study).map(item => item.name)}
-            selected={frameFinish} onChange={name => updatePreference('frame', name)} />}
+          {offersFrame && <FrameOptions pt={pt} names={baseFrames} selected={frameFinish} shown={shownFrame} onChange={chooseFrame} />}
           {!product.copy && frames}
           {settingFailed && <p data-no-translate>{pt ? 'A fotografia de ambiente está indisponível.' : 'The setting photo is unavailable.'}</p>}
           {previewError && <p role="alert">{pt ? 'Não foi possível carregar esta cor. Mostramos o original.' : 'This colour could not load. Showing the original.'}</p>}
