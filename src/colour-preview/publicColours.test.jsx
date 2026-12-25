@@ -51,20 +51,27 @@ it('makes every approved configuration discoverable exactly once', () => {
   }
 })
 
-it('carries independently selected fabric and frame finishes into enquiries without recolouring the frame', async () => {
+it('shows independently selected fabric and frame finishes together and carries both into enquiries', async () => {
   render(<MemoryRouter initialEntries={['/en/product/gibraltar']}><App /></MemoryRouter>)
   const base = await screen.findByRole('group', { name: 'Frame finish' })
-  expect(within(base).getAllByRole('button').map(button => button.textContent)).toEqual(['White', 'Charcoal', 'Permateak'])
+  expect(within(base).getAllByRole('button').map(button => button.textContent)).toEqual(['White', 'Charcoal', 'Permateak', 'Beige'])
+  expect(screen.getByText('Choose a colour to see it on the piece.')).toBeTruthy()
   fireEvent.click(await screen.findByRole('button', { name: 'Nature Grey', exact: true }))
   const image = screen.getByRole('button', { name: 'Open full-size image' }).querySelector('img')
-  const fabricImage = image.getAttribute('src')
+  expect(image.getAttribute('src')).toBe('/product-images/studio/gibraltar-nature-grey-v5.webp')
   const teak = within(base).getByRole('button', { name: 'Permateak' })
   fireEvent.click(teak)
-  expect(image.getAttribute('src')).toBe(fabricImage)
+  expect(image.getAttribute('src')).toBe('/product-images/studio/gibraltar-permateak-frame-nature-grey-v1.webp')
   expect(decodeURIComponent(screen.getByRole('link', { name: 'WhatsApp us' }).getAttribute('href'))).toContain('Fabric Nature Grey 10040 · Frame to confirm · Permateak')
-  expect(screen.getByText('Indicative colour. The photo keeps the original frame.')).toBeTruthy()
+  expect(screen.getByText('Colour study made from the photographs. Check it against a physical sample.')).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Original', exact: true }))
   expect(decodeURIComponent(screen.getByRole('link', { name: 'WhatsApp us' }).getAttribute('href'))).not.toContain('Nature Grey')
+  expect(image.getAttribute('src')).toBe('/product-images/studio/gibraltar-permateak-frame-v1.webp')
+  // The photograph shows a charcoal frame, so that finish is the photograph itself.
+  fireEvent.click(within(base).getByRole('button', { name: 'Charcoal' }))
+  expect(image.getAttribute('src')).toContain('gibraltar-original')
+  expect(screen.getByText('Photographed finish')).toBeTruthy()
+  fireEvent.click(teak)
   expect(teak.getAttribute('aria-pressed')).toBe('true')
   fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
   expect(teak.getAttribute('aria-pressed')).toBe('false')

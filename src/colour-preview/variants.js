@@ -1,11 +1,13 @@
-import { fabricOptionsByModel, fabrics } from '../data/fabrics'
-import { colourTargets, fabricStudies, frameStudies } from './targets'
+import { fabricOptionsByModel, fabrics, finishLibrary } from '../data/fabrics'
+import { fixedFrames } from '../data/fixedFrames'
+import { colourTargets, fabricStudies, framePreviews, frameStudies, productColourViews } from './targets'
 
 // All previews were remade in December 2026, and these once more. The new name keeps cached copies of earlier ones
 // from showing. The same list is in scripts/fabric-previews.py.
 const remade = /-savane-whisper$|^study-crete-sun-lounger-lead-chine$|^study-local-product-26644af809e8-/
+const fileName = text => text.toLowerCase().replaceAll(' ', '-')
 const previewImage = (key, fabric) => {
-  const name = `${key}-${fabric.toLowerCase().replaceAll(' ', '-')}`
+  const name = `${key}-${fileName(fabric)}`
   return `/product-images/studio/${name}-${remade.test(name) ? 'v6' : 'v5'}.webp`
 }
 const modelNames = { berlin: 'Berlin', sicily: 'Sicily', luanda: 'Luanda', antigua: 'Antigua', oxford: 'Oxford', bali: 'Bali', gibraltar: 'Gibraltar', crete: 'Crete Daybed' }
@@ -19,12 +21,27 @@ export const colourConfigurations = colourTargets.map(target => ({
 
 const configurationsByKey = new Map(colourConfigurations.map(item => [item.key, item]))
 
+export const baseFrames = finishLibrary.base.map(item => item.name)
+/** The frame finish of the address, where the product's page offers a choice of them. */
+export const offeredFrame = (productId, frame) =>
+  (productColourViews[productId] && !fixedFrames.has(productId) && baseFrames.includes(frame) ? frame : '')
+
+// The version is also in scripts/frame-previews.py.
+const framedImage = (key, frame, fabric) =>
+  `/product-images/studio/${key}-${fileName(frame)}-frame${fabric ? '-' + fileName(fabric) : ''}-v1.webp`
+
 // Fabric photographs belong to a specific view. Never reuse the first
 // configuration's photo on another module or on an editorial setting.
-export function getFabricView(target, name) {
+// With a frame other than the photographed one, `framed` is the view in that frame and its original fabric.
+export function getFabricView(target, name, frame) {
   const model = configurationsByKey.get(target?.key)
   const colour = model?.colours.find(item => item.name === name && item.image)
-  return { model, colour }
+  const photographedFrame = framePreviews[model?.key]
+  if (!photographedFrame || !frame || frame === photographedFrame) return { model, colour }
+  return {
+    model, framed: framedImage(model.key, frame),
+    colour: colour && { ...colour, image: framedImage(model.key, frame, name) },
+  }
 }
 
 const studyModel = ({ key, original, colours }) => ({
