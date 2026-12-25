@@ -191,7 +191,7 @@ export function renderPage(page, locale, { html, publicProducts, withdrawn, move
     '<meta property="og:image:height" content="630" />',
     '<meta property="og:image:alt" content="' + escapeHtml(label) + '" />',
     '<meta name="twitter:card" content="summary_large_image" />',
-    ...preloads(page, Boolean(drawn)),
+    ...preloads(page, { drawn: Boolean(drawn), pt }),
     // Behind the development screen it would be downloaded for nothing, and an old address opens another page.
     closed || old ? '' : photograph(page, lang),
     drawn ? '<script src="/opening.js"></script><noscript><style>#opening{display:none}</style></noscript>' : '',

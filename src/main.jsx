@@ -16,15 +16,18 @@ import DevelopmentGate from './components/DevelopmentGate.jsx'
 import PageErrorBoundary from './components/PageErrorBoundary.jsx'
 import PageLoading from './components/PageLoading.jsx'
 import { legacyUrlTarget } from './utils/legacyUrl.js'
-import { rememberedAddress } from './utils/language.js'
+import { getLangFromPath, rememberedAddress } from './utils/language.js'
 import { lazyPage } from './utils/lazyPage.js'
+import { loadPortuguese } from './utils/portuguese.js'
 
 const legacyTarget = legacyUrlTarget(window.location.href)
 if (legacyTarget) window.history.replaceState(window.history.state, '', legacyTarget)
 const chosenLanguage = rememberedAddress(window.location)
 if (chosenLanguage) window.history.replaceState(window.history.state, '', chosenLanguage)
 
-const App = lazyPage(() => import('./App.jsx'))
+// A page in Portuguese asks for its texts together with the site, not after it.
+const pageTexts = () => getLangFromPath(window.location.pathname) === 'pt' && loadPortuguese()
+const App = lazyPage(() => Promise.all([import('./App.jsx'), pageTexts()]).then(([app]) => app))
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

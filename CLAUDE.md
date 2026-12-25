@@ -35,6 +35,8 @@ are served at. To rename an address, change that file; the id and saved pieces s
 - **i18n:** `src/components/TranslationLayer.jsx` translates by **exact trimmed
   string match** against the dictionary in `src/data/translations.js`. Consequences:
   - every new user-visible EN string needs a key there, or it renders in EN;
+  - the dictionary and the other texts only Portuguese needs come in a file of their own, with the first
+    Portuguese page (`src/utils/portuguese.js`): read them with `portuguese()`, never import them in a page;
   - if you change copy in JSX, update the matching key (`translations.test.js` fails for a key nothing writes);
   - wrap **raw catalog data** (product names, SKUs, dimensions, collection
     labels) in `data-no-translate` so a product literally named "New"/"All"

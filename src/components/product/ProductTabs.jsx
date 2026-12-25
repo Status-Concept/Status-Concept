@@ -1,5 +1,5 @@
-import { ptSpecValue } from '../../data/productCopyPt'
 import { dimensionColumns, dimensionRows, dimensionText } from '../../utils/dimensions'
+import { portuguese } from '../../utils/portuguese'
 import { specText } from '../../utils/specText'
 
 function Dimensions({ product, displayName, pt }) {
@@ -32,13 +32,13 @@ const Specs = ({ product, pt }) => <div className="rd-spec-list fs">
   {(product.specs || []).map(spec => (
     <div key={spec.label}>
       <span>{spec.label}</span>
-      <strong data-no-translate>{pt ? ptSpecValue(spec.value) : specText(spec.value)}</strong>
+      <strong data-no-translate>{pt ? portuguese().ptSpecValue(spec.value) : specText(spec.value)}</strong>
     </div>
   ))}
 </div>
 
 const Materials = ({ product, pt }) => <div className="rd-spec-list fs">
-  {product.materials.map(material => <div key={material}><span data-no-translate>{pt ? ptSpecValue(material) : specText(material)}</span></div>)}
+  {product.materials.map(material => <div key={material}><span data-no-translate>{pt ? portuguese().ptSpecValue(material) : specText(material)}</span></div>)}
 </div>
 
 /** Specifications, measurements and materials, each behind its own button. On paper all of them are open. */

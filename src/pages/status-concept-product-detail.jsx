@@ -23,7 +23,6 @@ import { finishLibrary } from '../data/fabrics'
 import { fixedFrames } from '../data/fixedFrames'
 import { kitchenCollectionPhotos } from '../data/kitchenHero'
 import { ptKitchenNames } from '../data/kitchenNamesPt'
-import { ptTaglines } from '../data/productCopyPt'
 import { SICILY_PARTS, sicilyPartNames } from '../data/sicilyModules'
 import { movedProduct, pageProduct } from '../data/productPages'
 import { finishName } from '../data/finishNames'
@@ -34,6 +33,7 @@ import { useFavorites } from '../FavoritesContext'
 import { enquiryPath, samplesPath } from '../utils/enquiryPath'
 import { productSrcSet } from '../utils/imageVariants'
 import { getLangFromPath, withLang } from '../utils/language'
+import { portuguese } from '../utils/portuguese'
 import { withQuery } from '../utils/withQuery'
 import { getProductFacets } from '../data/productTaxonomy'
 import { productAddress, productIdFromSlug } from '../utils/productSlugs'
@@ -306,8 +306,8 @@ function ProductPage({ id, baseProduct }) {
           </nav>}
           {product.copy && <ProductFinishes product={product} choice={choice} frames={frames} showFabricName={photographedFabric && !previewColour} samplesPath={hasColourPreview ? '' : samples} pt={pt} onChange={switchFinish} />}
           {product.captions && caption && <p className="configuration-caption" data-no-translate>{caption[pt ? 1 : 0]}</p>}
-          {product.tagline && !shortTexts[id] && !product.copy && !product.captions && (pt && ptTaglines[product.id]
-            ? <p className="rd-lede fs" data-no-translate>{ptTaglines[product.id]}</p>
+          {product.tagline && !shortTexts[id] && !product.copy && !product.captions && (pt && portuguese().ptTaglines[product.id]
+            ? <p className="rd-lede fs" data-no-translate>{portuguese().ptTaglines[product.id]}</p>
             : <p className="rd-lede fs">{product.tagline}</p>)}
           {shortTexts[id] && <p className="rd-lede fs" data-no-translate>{shortTexts[id][pt ? 1 : 0]}</p>}
           {shownWith[id] && <p className="rd-lede fs" data-no-translate>{pt

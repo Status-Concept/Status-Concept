@@ -2,11 +2,14 @@ import { text } from 'node:stream/consumers'
 import { prerenderToNodeStream } from 'react-dom/static'
 import { StaticRouter } from 'react-router-dom'
 import App from './App'
-import { translations } from './data/translations'
+import { loadPortuguese, portuguese } from './utils/portuguese'
 import { translatedText } from './utils/translatedText'
 
+// The build draws the pages of both languages.
+await loadPortuguese()
+
 /** The words TranslationLayer puts in the place of the English ones. */
-export const inPortuguese = text => translatedText(text, translations)
+export const inPortuguese = text => translatedText(text, portuguese().translations)
 
 /**
  * A page of the site as text, for the build: the same components, so what the page file asks for early is

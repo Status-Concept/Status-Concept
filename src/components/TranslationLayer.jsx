@@ -1,7 +1,7 @@
 import { useLayoutEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { getLangFromPath } from '../utils/language'
-import { translations } from '../data/translations'
+import { portuguese } from '../utils/portuguese'
 import { UNTRANSLATED, translatedText } from '../utils/translatedText'
 
 const originalText = new WeakMap()
@@ -21,7 +21,7 @@ function translateTextNode(node, lang) {
   const original = originalText.get(node)
   if (!original.trim()) return
 
-  const nextValue = lang === 'pt' ? translatedText(original, translations) : original
+  const nextValue = lang === 'pt' ? translatedText(original, portuguese().translations) : original
 
   if (node.nodeValue !== nextValue) node.nodeValue = nextValue
   lastApplied.set(node, nextValue)

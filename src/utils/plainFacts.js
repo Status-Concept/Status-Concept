@@ -2,7 +2,7 @@ import { filterLabelsPt } from '../data/filterLabelsPt.js'
 import { ptSpecValue } from '../data/productCopyPt.js'
 import { tableModels } from '../data/tableFinishes.js'
 import { translations } from '../data/translations.js'
-import { dimensionColumns, dimensionRows, dimensionText } from './dimensions.js'
+import { dimensionColumns, dimensionRows, dimensionValue } from './dimensions.js'
 import { sizeText } from './sizeText.js'
 import { specText } from './specText.js'
 
@@ -14,8 +14,8 @@ export function plainFacts(product, pt) {
   const word = text => (pt && translations[text]) || text
   const columns = dimensionColumns(product)
   const measures = columns.length ? dimensionRows(product).map(row => [
-    row.piece === product.name && pt ? product.ptName || row.piece : (pt && row.ptPiece) || dimensionText(row.piece, pt),
-    columns.filter(([side]) => row[side] && row[side] !== '-').map(([side, en, ptHeading]) => `${pt ? ptHeading : en} ${dimensionText(row[side], pt)}`).join(' × '),
+    row.piece === product.name && pt ? product.ptName || row.piece : (pt && row.ptPiece) || say(dimensionValue(row.piece)),
+    columns.filter(([side]) => row[side] && row[side] !== '-').map(([side, en, ptHeading]) => `${pt ? ptHeading : en} ${say(dimensionValue(row[side]))}`).join(' × '),
   ]).filter(([, value]) => value) : []
   const table = tableModels.get(product.id)
   const sizes = table && !table.part ? table.sizes : product.sizeOptions

@@ -17,8 +17,8 @@ import statuesCategoryImg from '../assets/images/enhanced/category-statues-studi
 import { baliCollectionHero } from '../data/baliCollection'
 import { collectionCovers } from '../data/collectionCovers'
 import { familySlug } from '../data/collectionNames'
+import { portuguese } from '../utils/portuguese'
 import { productCollectionLabel } from '../utils/productLabels'
-import { filterLabelsPt } from '../data/filterLabelsPt'
 import { kitchenCollectionPhotos, kitchenHero } from '../data/kitchenHero'
 import { kitchenRanges } from '../data/kitchenRanges'
 import { publicSearchProducts as allProducts } from '../data/productCatalog'
@@ -194,9 +194,9 @@ export default function Products() {
 
   const familyOptions = groups
     .filter(group => !group.productId && (category === 'lounge' ? EDITORIAL_COLLECTION_KEYS.has(group.key) : category === 'shade' || group.count > 1))
-    .map(({ key, name }) => ({ value: key, label: (pt && filterLabelsPt[key]) || productCollectionLabel({ collection: name }) }))
+    .map(({ key, name }) => ({ value: key, label: (pt && portuguese().filterLabelsPt[key]) || productCollectionLabel({ collection: name }) }))
   const rangeOptions = kitchenCollections.map(({ key, label }) => ({ value: key, label }))
-  const inPortuguese = ({ value, label }) => ({ value, label: (pt && filterLabelsPt[value]) || label })
+  const inPortuguese = ({ value, label }) => ({ value, label: (pt && portuguese().filterLabelsPt[value]) || label })
   const typeOptions = isKitchen || category === 'shade' ? [] : PRODUCT_CATEGORIES.find(({ key }) => key === category)?.types || []
   const productType = pt ? 'Tipo de produto' : 'Product type'
   const fields = [

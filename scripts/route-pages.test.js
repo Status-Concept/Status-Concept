@@ -135,7 +135,7 @@ describe('static route pages', () => {
 
   it('brings the first screen of a page in its file, and nothing of the site behind the development screen', () => {
     const opening = (page, lang) => `<div id="opening" inert>${lang} ${page}</div>`
-    const preloads = (page, drawn) => [drawn ? '<link rel="stylesheet" href="/page.css" />' : '<link rel="preload" as="style" href="/page.css" />']
+    const preloads = (page, { drawn }) => [drawn ? '<link rel="stylesheet" href="/page.css" />' : '<link rel="preload" as="style" href="/page.css" />']
     const old = Object.keys(retiredPaths)[0]
     for (const page of ['', 'contact', 'product/berlin-armchair']) {
       const open = renderPage(page, 'pt', { ...context, opening, preloads })

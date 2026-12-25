@@ -71,7 +71,7 @@ for (const product of publicProducts.values()) {
 const pages = listPages(productIds)
 // A page's code is only requested once the app has started. Naming it here lets the
 // browser fetch both together.
-function preloads(page, drawn) {
+function preloads(page, { drawn, pt }) {
   const files = new Set()
   const visit = key => {
     const chunk = manifest[key]
@@ -82,6 +82,7 @@ function preloads(page, drawn) {
     chunk.imports?.forEach(visit)
   }
   visit('src/App.jsx')
+  if (pt) visit('src/data/portuguese.js')
   if (page) visit('src/pages/' + pageModules[page.split('/')[0]] + '.jsx')
   return [...files].filter(file => !html.includes(file)).map(file => file.endsWith('.css')
     // The first screen in the file needs its styles before it shows.

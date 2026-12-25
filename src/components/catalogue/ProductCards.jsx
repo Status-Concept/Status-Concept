@@ -6,10 +6,10 @@ import StudioImage from '../StudioImage'
 import FavoriteButton from '../../FavoriteButton'
 import { listTexts } from '../../data/listTexts'
 import { shortTexts } from '../../data/productTexts'
-import { ptTaglines } from '../../data/productCopyPt'
 import { cardSelection, earlierCardId } from '../../utils/cardSelection'
 import { productSrcSet } from '../../utils/imageVariants'
 import { kitchenWidth } from '../../utils/kitchenWidth'
+import { portuguese } from '../../utils/portuguese'
 import { ambientPhoto, isIllustrated, isSet, isSicilySetCard, productBrandLabel, productHasImage, titleOf } from '../../utils/productList'
 import { productRoute } from '../../utils/productLinks'
 import { productThumbnail } from '../../utils/productThumbnail'
@@ -39,7 +39,7 @@ const Seats = ({ product, pt }) => (product.seats ? <p className="rd-product-wid
 // What the list says of a piece: a text of its own, or the first sentence of the one on its page.
 const firstSentence = text => text?.match(/^.*?[.!?](?=\s|$)/)?.[0] || text
 function Sentence({ product, pt }) {
-  const text = listTexts[product.id]?.[pt ? 1 : 0] || (pt && ptTaglines[product.id]) || firstSentence((product.copy || shortTexts[product.id])?.[pt ? 1 : 0]) || product.desc
+  const text = listTexts[product.id]?.[pt ? 1 : 0] || (pt && portuguese().ptTaglines[product.id]) || firstSentence((product.copy || shortTexts[product.id])?.[pt ? 1 : 0]) || product.desc
   return text ? <p className="rd-lede fs">{text}</p> : null
 }
 

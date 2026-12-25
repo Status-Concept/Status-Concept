@@ -4,6 +4,7 @@ import { useLocation } from 'react-router-dom'
 import { getLangFromPath, stripLangFromPath } from '../utils/language'
 import { pagePicture } from '../data/pagePictures'
 import { categoryFromPath, isListingPath } from '../utils/categoryPaths'
+import { portuguese } from '../utils/portuguese'
 import { productIdFromSlug } from '../utils/productSlugs'
 import { ACCOUNT_TITLES, PAGE_DESCRIPTIONS, PAGE_TITLES, DESCRIPTIONS, alternatePaths, listMetadata } from '../utils/siteMetadata'
 import { searchText } from '../utils/searchText'
@@ -68,8 +69,9 @@ export default function RouteMetadata() {
     arriving.current = false
     if (!isProduct) showGeneral()
     else {
-      Promise.all([import('../data/productCatalog'), import('../data/productCopyPt'), import('../data/listCovers'), import('../utils/productPage')]).then(([{ publicSearchProducts, routableProducts }, { ptTaglines }, { publicPhoto }, { productName, productSchema, productSummary, productTitle }]) => {
+      Promise.all([import('../data/productCatalog'), import('../data/listCovers'), import('../utils/productPage')]).then(([{ publicSearchProducts, routableProducts }, { publicPhoto }, { productName, productSchema, productSummary, productTitle }]) => {
         if (!current) return
+        const { ptTaglines } = portuguese()
         const id = productIdFromSlug(path.slice('/product/'.length))
         const sameId = item => item.id === id
         const product = publicSearchProducts.find(sameId)
