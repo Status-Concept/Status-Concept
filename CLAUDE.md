@@ -2,6 +2,7 @@
 
 Commands: `npm run dev` | `build` | `lint` | `test` | `check` (lint+test) | `preview`
 Always run `npm run lint` and `npm test` before declaring work done.
+Steps to add a product, change a text or change contacts: `docs/how-to-change-the-site.md`.
 
 ## Architecture
 

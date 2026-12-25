@@ -91,6 +91,9 @@ To look at the live site by hand: `node scripts/check-published.mjs <address of 
 
 ## Working in this repo
 
+`docs/how-to-change-the-site.md` has the steps to add a product, change a text and change the
+contacts or hours.
+
 See `CLAUDE.md` for the conventions agents/contributors must follow (links,
 i18n contract, Supabase accessor, product data, image variants).
 `plans/` holds finished work, kept as a record.
