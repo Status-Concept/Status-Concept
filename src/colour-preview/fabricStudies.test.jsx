@@ -91,7 +91,7 @@ it('shows a Seville study with the white frame left as photographed', async () =
 
 it('keeps a fabric that is chosen in the instant the page appears', async () => {
   // With its parts loaded beforehand the page appears in one go, as on a quick connection.
-  await Promise.all([import('../pages/status-concept-product-detail'), import('./ProductColourPicker')])
+  await import('../pages/status-concept-product-detail')
   const sooty = () => [...document.querySelectorAll('.colour-product-picker button')].find(button => button.textContent.includes('Sooty'))
   const clicked = new Promise(resolve => {
     const watcher = new MutationObserver(() => {
