@@ -34,7 +34,6 @@ const sicilySet = {
     { label: 'Cushion Fill', value: 'Quick-dry Foam Core' },
     { label: 'Use', value: 'Outdoor Lounge' },
   ],
-  materials: ['Sunbrella fabric', 'Interpon powder coated aluminium', 'Quick-dry foam cushions', 'Weather resistant outdoor construction'],
 }
 
 /** Where the links to the pieces of a retired collection go now. */

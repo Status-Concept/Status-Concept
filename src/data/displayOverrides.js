@@ -1,4 +1,5 @@
 import { familyName } from './collectionNames'
+import { furnitureMaterials } from './furnitureMaterials'
 
 // Hand-written display data. Generated sources stay as imported.
 const type = (...productType) => ({ productType })
@@ -97,8 +98,12 @@ const withFamily = product => {
   return collectionName === product.collectionName ? product : { ...product, collectionName }
 }
 
-export const withDisplayOverride = product => {
-  if (!product) return product
+// The lists, the filters and the search read the materials too, not only the page.
+const withMaterials = product => (Object.hasOwn(furnitureMaterials, product.id) ? { ...product, materials: furnitureMaterials[product.id] } : product)
+
+export const withDisplayOverride = record => {
+  if (!record) return record
+  const product = withMaterials(record)
   if (!overrides.has(product.id)) return withFamily(product)
   const { desc, tagline, ...shown } = { ...product, ...overrides.get(product.id) }
   return withFamily({ ...shown, ...(desc && { desc: registered(desc) }), ...(tagline && { tagline: registered(tagline) }) })

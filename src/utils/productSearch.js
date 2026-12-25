@@ -39,6 +39,9 @@ const synonymGroups = [
   ['fabric', 'fabrics', 'tecido', 'tecidos', 'upholstered', 'estofado', 'estofada', 'estofados'],
   ['ceramic', 'ceramica'],
   ['granite', 'granito'],
+  ['olefin', 'olefina'],
+  ['foam', 'espuma'],
+  ['glass', 'vidro'],
   ['fridge', 'fridges', 'refrigerator', 'frigorifico', 'frigorificos'],
 ]
 
