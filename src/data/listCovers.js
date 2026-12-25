@@ -27,5 +27,6 @@ export const listCover = id => cropped.has(id) ? '/product-images/list-covers/' 
 // It is the one the product page shows. The build lays every cut-out on white under this address.
 export const publicPhoto = product => {
   const path = [opensOnFabricPhoto.has(product.id) && listCover(product.id), product.img, listCover(product.id)].find(path => path && path.startsWith('/product-images/'))
-  return studioLayers[path] ? '/product-images/catalogue-opaque/' + studioLayers[path] + '.webp' : path
+  const cutOut = studioLayers[path] ? studioLayers[path] + '.webp' : path?.split('/product-images/studio/')[1]
+  return cutOut ? '/product-images/catalogue-opaque/' + cutOut : path
 }

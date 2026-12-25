@@ -7,5 +7,5 @@ const steps = [
 ]
 
 export default function Projects() {
-  return <TerraceGuide titles={['Plan your terrace','Planeie o seu terraço']} image="florida-orlando" steps={steps} />
+  return <TerraceGuide titles={['Plan your terrace','Planeie o seu terraço']} image="florida-orlando-v2" steps={steps} />
 }

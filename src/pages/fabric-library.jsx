@@ -78,7 +78,7 @@ function PalettePhoto({ choices, pt }) {
     (fabric && product.photographedFabric === fabric && product.img)
   if (!framePhoto && !fabricPhoto) return null
   const finish = framePhoto ? base : finishName(fabric, pt)
-  const query = framePhoto ? 'frame=' + encodeURIComponent(base) + (view?.colour ? '&fabric=' + fabricCode(fabric) : '') : 'fabric=' + fabricCode(fabric)
+  const query = framePhoto ? 'frame=' + encodeURIComponent(base) + (view?.colour ? '&fabric=' + fabricCode(view.colour.name) : '') : 'fabric=' + fabricCode(fabric)
   const label = framePhoto ? (pt ? 'Alumínio' : 'Aluminium') : (pt ? 'Tecido' : 'Fabric')
   return <LocalizedLink className="palette-photo" to={'/product/' + product.id + '?' + query}>
     <StudioImage alt="" src={framePhoto || fabricPhoto} srcSet={productSrcSet(framePhoto || fabricPhoto)} sizes="100px" />

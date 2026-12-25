@@ -12,6 +12,7 @@ export const fabricOptionsByModel = Object.fromEntries(Object.entries({
   bali: ['Lead Chine', 'Nature Grey', 'Sooty'],
   gibraltar: ['Lead Chine', 'Nature Grey', 'Sooty'],
   crete: ['Lead Chine'],
+  miami: ['Lead Chine', 'Nature Grey', 'Sooty'],
 }).map(([model, colours]) => [model, [...new Set([...colours, 'Lead Chine'])]]))
 
 export const fabrics = [...new Set(Object.values(fabricOptionsByModel).flat())].map(name => ({

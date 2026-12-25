@@ -117,6 +117,26 @@ it('names an angle after the piece it shows', () => {
     expect(canonicalSavedId(id)).toBe(id)
 })
 
+it('lists a Duna set saved in brown aluminium as the beige one, once', async () => {
+  const saved = (query, more) => ({ id: '/product/duna' + query, productId: 'duna', route: '/product/duna' + query, name: 'Duna Lounge Set', frame: 'Brown', img: '/product-images/catalogue-white/duna.webp', ...more })
+  const inSooty = { fabric: 'Sooty', img: '/product-images/studio/study-duna-sooty-v5.webp' }
+  localStorage.setItem(FAVOURITES, JSON.stringify([saved('?frame=Brown', { quantity: 2 }), saved('?fabric=3758&frame=Brown', inSooty), saved('?frame=Beige', { frame: 'Beige' })]))
+  openPage('/en/favorites')
+  await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(2), { timeout: 10000 })
+  const [set, sooty] = screen.getAllByRole('article')
+  expect(set.textContent).toContain('Frame to confirm · Beige')
+  expect(set.querySelector('.terrace-piece').getAttribute('src')).toBe('/product-images/studio/study-duna-beige.webp')
+  expect(sooty.querySelector('.terrace-piece').getAttribute('src')).toBe('/product-images/studio/study-duna-beige-sooty-v5.webp')
+  expect(set.querySelector('a').getAttribute('href')).toBe('/en/product/duna/?frame=Beige')
+  const message = new URL(screen.getByRole('link', { name: 'WhatsApp' }).href).searchParams.get('text')
+  expect(message).toContain('2 × Duna Lounge Set')
+  expect(message).not.toContain('Brown')
+  expect(storedIds()).toEqual(['/product/duna?frame=Beige', '/product/duna?fabric=3758&frame=Beige'])
+  // An account keeps its own list: there the piece is shown and asked for in beige too.
+  expect(terraceMessage([saved('?frame=Brown')], true)).toContain('Estrutura a confirmar · Bege')
+  expect(currentPhoto(saved('?fabric=3758&frame=Brown', inSooty))).toBe('/product-images/studio/study-duna-beige-sooty-v5.webp')
+}, 15000)
+
 it('joins the angles of a list saved earlier and loses nothing', async () => {
   const saved = (id, quantity) => ({ id, productId: 'berlin-armchair', route: id, name: 'Berlin Armchair', quantity })
   localStorage.setItem(FAVOURITES, JSON.stringify([

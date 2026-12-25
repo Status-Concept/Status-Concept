@@ -170,8 +170,8 @@ it('links a confirmed frame back to its exact gallery and drafts a showroom samp
   localStorage.removeItem('statvs-material-plan-v1')
 })
 
-it('opens on the beige frame chosen for the Duna set and links back to it', async () => {
-  render(<MemoryRouter initialEntries={['/en/fabric-library?piece=duna&frame=Beige']}><App /></MemoryRouter>)
+it.each(['?piece=duna&frame=Beige', '?piece=duna&frame=Brown'])('opens on the beige frame of the Duna set and links back to it (%s)', async query => {
+  render(<MemoryRouter initialEntries={['/en/fabric-library' + query]}><App /></MemoryRouter>)
   await screen.findByRole('heading', {name:'Your palette'})
   const photo = within(document.getElementById('selection')).getByRole('link', {name:/View on piece/})
   expect(photo.getAttribute('href')).toBe('/en/product/duna/?frame=Beige')

@@ -18,7 +18,8 @@ it.each(colourConfigurations)('preserves the original silhouette and resolution 
     }
     return
   }
-  const base = sharp('public/product-images/studio/' + (studioLayers[model.original] || 'base-' + model.key) + '.webp')
+  // The Miami set opens on a picture that is a cut-out already.
+  const base = sharp('public' + (model.opening ? model.original : '/product-images/studio/' + (studioLayers[model.original] || 'base-' + model.key) + '.webp'))
   const {width,height} = await base.metadata()
   const alpha = file => file.extractChannel('alpha').raw().toBuffer()
   const shape = await alpha(base)

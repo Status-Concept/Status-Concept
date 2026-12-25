@@ -3,15 +3,14 @@
 docs/photography/fabric-masks holds one mask per view, drawn on the photograph the view starts
 from (white = fabric), and views.json with that photograph, the fabrics and the settings of each
 view. <view>-parts.png numbers cushions that are brought to the fabric's tone separately, where
-the photograph shows them in different colours or in different light. A view of the same photograph
-with its frame in another finish names the mask it shares.
+the photograph shows them in different colours or in different light.
 
 The outline is settled on the photograph itself: every soft edge pixel is split into its share of
 the old fabric and its share of whatever lies next to it, and only the fabric share takes the new
 tone. That leaves no rim of the old colour and no halo. Everything else stays as photographed.
 
   python scripts/fabric-previews.py --check              compare every saved preview, write nothing
-  python scripts/fabric-previews.py oxford study-duna    make these views again
+  python scripts/fabric-previews.py oxford study-manila  make these views again
   python scripts/fabric-previews.py --all                make every view again
 
 To move or add a cushion, repaint the mask at the photograph's size. A changed picture needs a new
@@ -35,7 +34,7 @@ PICTURES = os.path.join(ROOT, 'public', 'product-images')
 MASKS = os.path.join(ROOT, 'docs', 'photography', 'fabric-masks')
 VERSION = '-v5'
 # These were made once more, after the others.
-REMADE = re.compile(r'-savane-whisper$|^study-crete-sun-lounger-lead-chine$|^study-local-product-26644af809e8-')
+REMADE = re.compile(r'-savane-whisper$|^study-crete-sun-lounger-lead-chine$|^study-local-product-26644af809e8-|^study-antalya-daybed-')
 
 # The upholstery tones the owner confirmed: upholsteryRGB in src/colour-preview/fabricDisplay.js.
 TONE = {
@@ -239,11 +238,10 @@ def make(job):
     options = dict(view.get('settings', {}))
     calm = options.pop('neutral', False)
     img, alpha = load(os.path.join(PICTURES, view['photograph']))
-    mask = view.get('mask', key)
-    m = np.asarray(Image.open(os.path.join(MASKS, mask + '.png')).convert('L')) > 127
+    m = np.asarray(Image.open(os.path.join(MASKS, key + '.png')).convert('L')) > 127
     if m.shape != img.shape[:2]:
         return f'{key}: the mask is {m.shape[1]}x{m.shape[0]}, the photograph {img.shape[1]}x{img.shape[0]}'
-    numbered = os.path.join(MASKS, mask + '-parts.png')
+    numbered = os.path.join(MASKS, key + '-parts.png')
     parts = np.asarray(Image.open(numbered).convert('L')).astype(int) * m if os.path.exists(numbered) else None
     report = []
     for fabric, new in recolour(img, m, view['fabrics'], parts, **options).items():
