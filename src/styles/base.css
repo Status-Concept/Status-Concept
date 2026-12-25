@@ -24,6 +24,26 @@ body {
   min-height: 100vh;
 }
 
+/* The first screen of a page, drawn in its file, over the place where the site is about to appear. */
+#opening {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 10001;
+  min-height: 100vh;
+  overflow: clip;
+  background: var(--white);
+}
+/* The room of a scrollbar is kept from the start, so nothing moves when the page brings one. A dialog that holds
+   the page still takes the whole window. */
+.with-opening:not(:has(> body[style*="overflow: hidden"])) { scrollbar-gutter: stable; }
+@supports not (scrollbar-gutter: stable) {
+  #opening { min-height: calc(100vh + 1px); }
+}
+.no-opening #opening,
+.notice-read #opening .cookie-banner { display: none; }
+/* The notice is already in sight when the site takes the place of the drawn screen. */
+.with-opening .cookie-banner { animation: none; }
+
 img {
   max-width: 100%;
   display: block;

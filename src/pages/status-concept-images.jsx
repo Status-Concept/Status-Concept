@@ -46,7 +46,7 @@ export default function Images() {
         <section className="images-featured" aria-label={isPortuguese ? 'Ambientes selecionados' : 'Selected settings'}>
           {featured.map(({ id, name, ptName, image, illustration }, index) => (
             <LocalizedLink className="collection-index-card" key={id} to={`/product/${id}`}>
-              <img src={image} srcSet={productSrcSet(image)} sizes="(max-width: 760px) 100vw, (max-width: 1080px) 50vw, 33vw" alt="" loading={index ? 'lazy' : 'eager'} decoding="async" />
+              <img src={image} srcSet={productSrcSet(image)} sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 1080px) 50vw, 33vw" alt="" loading={index ? 'lazy' : 'eager'} decoding="async" />
               <div className="collection-index-caption"><h2 data-no-translate>{isPortuguese ? ptName : name}</h2>
                 {illustration && <small data-no-translate>{isPortuguese ? 'Ilustração IA' : 'AI illustration'}</small>}</div>
             </LocalizedLink>

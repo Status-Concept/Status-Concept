@@ -49,7 +49,7 @@ describe('homepage carousel', () => {
     for (let slide = 1; slide <= 5; slide++) {
       fireEvent.click(screen.getByRole('button', { name: `View photo ${slide}` }))
       const sources = container.querySelector('.home-hero-slide.is-active').srcset.split(', ').map((entry) => entry.split(' ')[0])
-      expect(sources).toHaveLength(5)
+      expect(sources).toHaveLength(6)
       for (const source of sources) expect(existsSync(`public${source}`), source).toBe(true)
       if (slide === 1) continue
       const id = productIdFromSlug(container.querySelector('.scene-title').getAttribute('href').split('/product/')[1].replace('/', ''))

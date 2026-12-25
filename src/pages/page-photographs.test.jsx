@@ -26,7 +26,7 @@ it('tells the story with a photograph of the showroom', async () => {
 it.each(['/en/after-care', '/en/projects'])('asks for a photograph as wide as it is drawn on %s', async path => {
   await open(path)
   const photograph = document.querySelector('.terrace-guide > img')
-  expect(photograph.sizes).toBe('(max-width: 1100px) 100vw, max(1300px, 48vw)')
+  expect(photograph.sizes).toBe('(max-width: 760px) calc(100vw - 40px), (max-width: 1100px) 100vw, max(1300px, 48vw)')
   expect(photograph.srcset).toContain('1440w')
 })
 

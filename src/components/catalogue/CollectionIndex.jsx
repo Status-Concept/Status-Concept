@@ -17,7 +17,7 @@ export default function CollectionIndex({ collections, addressWith, pt }) {
       <section className="collection-index-grid statvs-frame" aria-label={pt ? 'Coleções' : 'Collections'}>
         {collections.map(({ key, name, image }, index) => (
           <LocalizedLink key={key} className="collection-index-card" to={addressWith({ browse: null, collection: key })}>
-            {image && <StudioImage src={image} srcSet={productSrcSet(image)} sizes="(max-width: 760px) 100vw, 50vw" alt="" loading={index ? 'lazy' : 'eager'} decoding="async" />}
+            {image && <StudioImage src={image} srcSet={productSrcSet(image)} sizes="(max-width: 760px) calc(100vw - 40px), 50vw" alt="" loading={index ? 'lazy' : 'eager'} decoding="async" />}
             <div className="collection-index-caption">
               <h2>{name}</h2>
               <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.25">

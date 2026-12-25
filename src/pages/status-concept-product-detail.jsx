@@ -25,8 +25,6 @@ import { finishLibrary } from '../data/fabrics'
 import { fixedFrames } from '../data/fixedFrames'
 import { brandsOf } from '../data/furnitureBrands'
 import { kitchenCollectionPhotos } from '../data/kitchenHero'
-import { ptKitchenNames } from '../data/kitchenNamesPt'
-import { ptTaglines } from '../data/productCopyPt'
 import { SICILY_PARTS, sicilyPartNames } from '../data/sicilyModules'
 import { movedProduct, pageProduct } from '../data/productPages'
 import { finishName } from '../data/finishNames'
@@ -37,6 +35,7 @@ import { useFavorites } from '../FavoritesContext'
 import { enquiryPath, samplesPath } from '../utils/enquiryPath'
 import { productSrcSet } from '../utils/imageVariants'
 import { getLangFromPath, withLang } from '../utils/language'
+import { portuguese } from '../utils/portuguese'
 import { withQuery } from '../utils/withQuery'
 import { getProductFacets } from '../data/productTaxonomy'
 import { productAddress, productIdFromSlug } from '../utils/productSlugs'
@@ -48,6 +47,8 @@ import { earlierSavedId, fabricCode, fabricFor, selectionLine, terraceItem } fro
 import { siteAddress } from '../utils/siteAddress'
 import { whatsappUrl } from '../utils/whatsapp'
 import NotFound from './NotFound'
+// The words under the small photographs are written here, before the picker that has the rest of these styles arrives.
+import '../colour-preview/colour-preview.css'
 
 const ProductColourPicker = lazy(() => import('../colour-preview/ProductColourPicker'))
 
@@ -244,7 +245,7 @@ function ProductPage({ id, baseProduct }) {
   const caption = originals[active] === product.settingImage ? product.settingCaption
     : inSetting || studioPhotos.includes(originals[active]) ? configuration : undefined
   // The showroom and the supplier know the kitchens by their English name.
-  const kitchenReference = ptKitchenNames[id] ? product.name : undefined
+  const kitchenReference = product.category === 'kitchen' && product.ptName ? product.name : undefined
   const selection = terraceItem({
     product, name: displayName, image: (table?.model.part && table.image) || piece?.img || finish?.images[0] || images[askedPhoto], top: table?.top.code, configuration, finish: finish?.key, part: selectedPart,
     view: onModule ? partIndex : productColourViews[id] ? savedView(id, studioIndex) : 0,
@@ -316,8 +317,8 @@ function ProductPage({ id, baseProduct }) {
           </nav>}
           {product.copy && <ProductFinishes product={product} choice={choice} frames={frames} showFabricName={photographedFabric && !previewColour} samplesPath={hasColourPreview ? '' : samples} pt={pt} onChange={switchFinish} />}
           {product.captions && caption && <p className="configuration-caption" data-no-translate>{caption[pt ? 1 : 0]}</p>}
-          {product.tagline && !shortTexts[id] && !product.copy && !product.captions && (pt && ptTaglines[product.id]
-            ? <p className="rd-lede fs" data-no-translate>{ptTaglines[product.id]}</p>
+          {product.tagline && !shortTexts[id] && !product.copy && !product.captions && (pt && portuguese().ptTaglines[product.id]
+            ? <p className="rd-lede fs" data-no-translate>{portuguese().ptTaglines[product.id]}</p>
             : <p className="rd-lede fs">{product.tagline}</p>)}
           {shortTexts[id] && <p className="rd-lede fs" data-no-translate>{shortTexts[id][pt ? 1 : 0]}</p>}
           {shownWith[id] && <p className="rd-lede fs" data-no-translate>{pt

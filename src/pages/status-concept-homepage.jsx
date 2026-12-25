@@ -47,7 +47,7 @@ export default function Homepage() {
   // The neighbouring photographs wait until the first one is on screen, or the visitor moves on.
   const [neighboursReady, setNeighboursReady] = useState(false);
   const showsNeighbours = neighboursReady || heroSlide !== 0;
-  const [playing, setPlaying] = useState(() => !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+  const [playing, setPlaying] = useState(() => !globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
 
   useEffect(() => {
     const preference = window.matchMedia?.("(prefers-reduced-motion: reduce)");
@@ -155,7 +155,7 @@ export default function Homepage() {
           <div className="home-category-grid">
             {categories.map((category) => (
               <LocalizedLink key={category.key} className="home-category" to={`/products?cat=${category.key}`}>
-                <span className="home-category-image"><img src={category.image} srcSet={category.photo?.srcSet || productSrcSet(category.image)} sizes="(max-width: 700px) 100vw, 56vw" style={category.position && { objectPosition: category.position }} alt="" loading="lazy" decoding="async" /></span>
+                <span className="home-category-image"><img src={category.image} srcSet={category.photo?.srcSet || productSrcSet(category.image)} sizes="(max-width: 700px) calc(100vw - 40px), 56vw" style={category.position && { objectPosition: category.position }} alt="" loading="lazy" decoding="async" /></span>
                 <span className="home-category-name">{category.title}</span>
               </LocalizedLink>
             ))}
@@ -185,7 +185,7 @@ export default function Homepage() {
                   aria-label={(pt ? `Como chegar ${room.toPt} ` : `Directions to ${room.name} `) + newTabNote(pt)}>
                   <span className="home-category-image">
                     <img className={quinta ? undefined : "almancil-front"} src={(quinta ? showroom : almancil).src}
-                      srcSet={(quinta ? showroom : almancil).srcSet} sizes={quinta ? "(max-width: 700px) 100vw, 60vw" : "(max-width: 700px) 190vw, (max-width: 919px) 100vw, 80vw"} alt="" loading="lazy" decoding="async" />
+                      srcSet={(quinta ? showroom : almancil).srcSet} sizes={quinta ? "(max-width: 700px) calc(100vw - 40px), 60vw" : "(max-width: 700px) 190vw, (max-width: 919px) 100vw, 80vw"} alt="" loading="lazy" decoding="async" />
                   </span>
                   <span className="home-category-name">{room.name}<span aria-hidden="true">↗</span></span>
                 </a>

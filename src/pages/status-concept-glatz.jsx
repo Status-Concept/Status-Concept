@@ -137,7 +137,7 @@ const STATUS_CONCEPT_GLATZ = () => {
                 <article key={id} className="rd-product-card" style={{ background: "#fff", borderRadius: 4, overflow: "hidden", border: "1px solid var(--sand-l)" }}>
                   <div className="glatz-model-media">
                     {p.tag && <span className={`tag ${p.tag === "New" ? "tag-new" : "tag-popular"}`} style={{ position: "absolute", top: 12, left: 12 }}>{p.tag}</span>}
-                    <img className="glatz-model-image" src={p.img} srcSet={productSrcSet(p.img)} sizes="(max-width: 600px) 92vw, 420px" loading="lazy" decoding="async" alt={name} />
+                    <img className="glatz-model-image" src={p.img} srcSet={productSrcSet(p.img)} sizes="(max-width: 600px) min(92vw, 400px), 420px" loading="lazy" decoding="async" alt={name} />
                   </div>
                   <div style={{ padding: "18px 20px 20px", borderTop: "1px solid var(--sand-l)" }}>
                     <h3 className="ff" style={{ fontSize: 19, fontWeight: 400, marginBottom: 6 }}>{publishedIds.has(id)

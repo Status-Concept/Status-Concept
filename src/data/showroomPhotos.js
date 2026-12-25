@@ -5,8 +5,8 @@ const photo = (name, widths) => ({
 })
 
 export const showroomPhotos = {
-  'quinta-do-lago': photo('showroom-quinta', [480, 800, 1440]),
-  almancil: photo('showroom-almancil-original-clean', [800, 1440]),
+  'quinta-do-lago': photo('showroom-quinta', [480, 800, 1200, 1440]),
+  almancil: photo('showroom-almancil-original-clean', [800, 1200, 1440]),
 }
 // The view from above, on the contact page and in the story.
-export const quintaFromAbove = photo('showroom-quinta-2', [480, 800, 1440])
+export const quintaFromAbove = photo('showroom-quinta-2', [480, 800, 1200, 1440])

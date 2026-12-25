@@ -20,6 +20,19 @@ afterEach(() => {
 })
 
 describe('ScrollToTop', () => {
+  it('leaves whoever already moved down the drawn first screen where they are', () => {
+    const scrollTo = vi.fn()
+    vi.stubGlobal('scrollTo', scrollTo)
+    const drawn = document.body.appendChild(document.createElement('div'))
+    drawn.id = 'opening'
+    drawn.getClientRects = () => [{}]
+    const { getByRole } = render(<MemoryRouter initialEntries={['/en/products']}><ScrollToTop /><RouteControls /></MemoryRouter>)
+    expect(scrollTo).not.toHaveBeenCalled()
+    fireEvent.click(getByRole('button', { name: 'Open another page' }))
+    expect(scrollTo).toHaveBeenCalledWith(0, 0)
+    drawn.remove()
+  })
+
   it('scrolls to the top when opening a collection on the same route', () => {
     const scrollTo = vi.fn()
     vi.stubGlobal('scrollTo', scrollTo)

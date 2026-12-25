@@ -155,7 +155,7 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
   .terrace-home .home-section-heading {align-items:start;flex-wrap:wrap;gap:14px}
   body .cookie-banner {padding:12px 16px}
   /* On a first visit the notice takes the foot of the screen: the two buttons stay above it. */
-  body:has(.cookie-banner) .terrace-home.home-authentic-photography .home-hero-copy {bottom:184px}
+  html:not(.notice-read) body:has(.cookie-banner) .terrace-home.home-authentic-photography .home-hero-copy {bottom:184px}
   body .cookie-actions .cb {font-size:12px;letter-spacing:0;min-height:44px;padding:8px 4px}
 }
 @media(prefers-reduced-motion: reduce){

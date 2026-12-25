@@ -12,7 +12,8 @@ import '../styles/account.css'
 // Asks for the email first. The link in that email comes back here to choose the new password.
 export default function ResetPassword() {
   const navigate = useNavigate()
-  const lang = getLangFromPath(useLocation().pathname)
+  const location = useLocation()
+  const lang = getLangFromPath(location.pathname)
   const pt = lang === 'pt'
   const { recovering, requestPasswordReset, changePassword, isSupabaseConfigured } = useAuth()
   const { showToast } = useToast()
@@ -20,7 +21,7 @@ export default function ResetPassword() {
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [sent, setSent] = useState(false)
-  const [expired] = useState(() => brokenLink(window.location.hash + window.location.search))
+  const [expired] = useState(() => brokenLink(location.hash + location.search))
   const change = field => event => setValues({ ...values, [field]: event.target.value })
 
   const problem = () => {

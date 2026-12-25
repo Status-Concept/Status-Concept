@@ -12,7 +12,10 @@ is `React.lazy` except the homepage; the Supabase SDK is dynamic-imported too,
 so the entry chunk stays small.
 
 `scripts/build-route-pages.mjs` generates static route entry pages for GitHub
-Pages. Keep its route list aligned with App.jsx. Legacy hash links migrate
+Pages. Keep its route list aligned with App.jsx. It draws each page with the site's own
+components (`src/openingView.jsx`), so the file asks early for the first photograph and brings the
+first screen drawn (`scripts/opening-pages.mjs`) until the code arrives. That only happens with the
+development screen off, and a component that reads `window` while rendering breaks the build. Legacy hash links migrate
 before mounting via `src/utils/legacyUrl.js`; preserve query strings.
 
 Category pages have their own addresses (`/products/lounge`, from
@@ -32,6 +35,8 @@ are served at. To rename an address, change that file; the id and saved pieces s
 - **i18n:** `src/components/TranslationLayer.jsx` translates by **exact trimmed
   string match** against the dictionary in `src/data/translations.js`. Consequences:
   - every new user-visible EN string needs a key there, or it renders in EN;
+  - the dictionary and the other texts only Portuguese needs come in a file of their own, with the first
+    Portuguese page (`src/utils/portuguese.js`): read them with `portuguese()`, never import them in a page;
   - if you change copy in JSX, update the matching key (`translations.test.js` fails for a key nothing writes);
   - wrap **raw catalog data** (product names, SKUs, dimensions, collection
     labels) in `data-no-translate` so a product literally named "New"/"All"
@@ -55,7 +60,7 @@ are served at. To rename an address, change that file; the id and saved pieces s
   replaces those five with their values (`scripts/public-data.mjs`): never import a source, `glatzProducts.js` or
   `kitchenProducts.js` from a page. In `npm run dev` they just run, so an edit shows at once.
 - **Images:** pictures under `public/product-images/**` have generated `-w400`/`-w800`
-  copies, and `-w1600` for the widest; every `<img>` of them uses `productSrcSet()` from
+  copies, with `-w1200` and `-w1600` for the wider ones (`copyWidths` says which); every `<img>` of them uses `productSrcSet()` from
   `src/utils/imageVariants.js`. After adding product images, run
   `node scripts/generate-image-variants.mjs`, which also records their widths.
 - **Contact data** (phones, email, addresses, hours) lives in

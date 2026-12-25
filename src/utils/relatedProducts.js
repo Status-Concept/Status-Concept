@@ -1,6 +1,6 @@
-import { filterLabelsPt } from '../data/filterLabelsPt'
 import { publicSearchProducts } from '../data/productCatalog'
 import { formatFacetLabel, getProductFacets } from '../data/productTaxonomy'
+import { portuguese } from './portuguese'
 import { SICILY_MODULES, isSet } from './productList'
 
 const CORNER = /\bcorner\b|\bsectional\b|\bl[- ]shaped\b/i
@@ -61,7 +61,7 @@ export function matchesFeature(item, feature) {
 /** The features of this product that at least one of the related pieces shares. */
 export function relatedFeatures(product, related, pt) {
   const { category, productType, materialFamilies } = getProductFacets(product)
-  const label = value => (pt && filterLabelsPt[value]) || formatFacetLabel(value)
+  const label = value => (pt && portuguese().filterLabelsPt[value]) || formatFacetLabel(value)
   const typeLabel = type => (type === 'modular' && category === 'lounge' ? (pt ? 'Sofás modulares' : 'Modular sofas') : label(type))
   const text = [product.name, product.tagline, product.desc, ...(product.specs || []).map(spec => `${spec.label} ${spec.value}`)].join(' ')
   return [

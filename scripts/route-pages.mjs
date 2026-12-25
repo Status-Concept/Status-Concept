@@ -1,5 +1,4 @@
 import { ROBOT_CHECK_KEY, SITE_FEATURES } from '../src/config/sitePhase.js'
-import { heroImages } from '../src/data/homeHero.js'
 import { CATEGORY_SLUGS, categoryFromPath } from '../src/utils/categoryPaths.js'
 import { ACCOUNT_TITLES, PAGE_DESCRIPTIONS, PAGE_TITLES, CATEGORY_TITLES, DESCRIPTIONS, alternatePaths, listMetadata, origin } from '../src/utils/siteMetadata.js'
 import { withLang } from '../src/utils/language.js'
@@ -155,13 +154,11 @@ function plainContent(page, lang, { heading, description, publicProducts, pieces
       link('about', PAGE_TITLES['/about'][pt ? 1 : 0]), link('contact', PAGE_TITLES['/contact'][pt ? 1 : 0])]) + '</nav></noscript>'
 }
 
-// The largest picture of the first screen: the browser asks for it before the code arrives.
-const [first] = heroImages
-const firstPhotograph = '<link rel="preload" as="image" fetchpriority="high" href="' + first.src + '" imagesrcset="' + first.srcSet + '" imagesizes="' + first.sizes + '" />'
-
 // `closed`: the site is still behind the development screen, so no page asks to be listed.
+// `photograph` gives the request for the largest picture of the first screen, so that it does not wait for the code.
+// `opening` gives the first screen drawn, to show while the code arrives (scripts/opening-pages.mjs).
 // `withdrawn`, `movedTo`, `piecesOf` and `sheetOf` come from the catalogue: see build-route-pages.mjs.
-export function renderPage(page, locale, { html, publicProducts, withdrawn, movedTo, piecesOf = () => [], sheetOf = () => null, socialImages, preloads = () => [], closed = false }) {
+export function renderPage(page, locale, { html, publicProducts, withdrawn, movedTo, piecesOf = () => [], sheetOf = () => null, socialImages, preloads = () => [], photograph = () => '', opening = () => '', closed = false }) {
   const pt = locale === 'pt'
   const lang = pt ? 'pt' : 'en'
   const language = pt ? 1 : 0
@@ -181,6 +178,8 @@ export function renderPage(page, locale, { html, publicProducts, withdrawn, move
   const title = escapeHtml(product || old?.piece ? productTitle(product || old.piece, pt) : label) + ' | STATVS'
   const picture = escapeHtml(socialImages.get(product?.id) || pagePicture(old ? ['/products', CATEGORY_SLUGS[old.piece?.category || listCategory]].filter(Boolean).join('/') : path))
   const steps = breadcrumbs(path, pt, product && { category: product.category, name: label })
+  // Behind the development screen, nothing of the site may show before it.
+  const drawn = closed || old ? '' : opening(page, lang)
   const tags = [
     '<link rel="canonical" href="' + escapeHtml(links[lang]) + '" />',
     '<link rel="alternate" hreflang="en" href="' + escapeHtml(links.en) + '" />',
@@ -192,23 +191,26 @@ export function renderPage(page, locale, { html, publicProducts, withdrawn, move
     '<meta property="og:image:height" content="630" />',
     '<meta property="og:image:alt" content="' + escapeHtml(label) + '" />',
     '<meta name="twitter:card" content="summary_large_image" />',
-    ...preloads(page),
-    // Behind the development screen it would be downloaded for nothing.
-    page || closed ? '' : firstPhotograph,
+    ...preloads(page, { drawn: Boolean(drawn), pt }),
+    drawn ? '<noscript><style>#opening{display:none}#root{min-height:0}</style></noscript>' : '',
     closed || (isHidden(page, publicProducts) && !old?.product) ? '<meta name="robots" content="noindex,follow" />' : '',
     jsonScript(siteSchema(pt)),
     steps ? jsonScript(steps, 'breadcrumbs-json') : '',
     product ? jsonScript(structuredProduct(product, pt, links[lang]), 'product-json') : '',
   ]
+  // Asked for ahead of all the code of the site: the page shows nothing before the small file runs, and the
+  // photograph is what a visitor waits for next. Behind the development screen it would be downloaded for
+  // nothing, and an old address opens another page.
+  const first = (drawn ? '<script src="/opening.js"></script>\n    ' : '') + (closed || old ? '' : photograph(page, lang))
   const content = product
     ? plainProduct(product, pt, { name: label, text, picture, facts: plainFacts({ ...product, ...sheetOf(product.id) }, pt), moved: old && old.target })
     : plainContent(page, lang, { heading: label, description, publicProducts, piecesOf, target: old?.target })
   return html.replace('<html lang="en">', pt ? '<html lang="pt-PT">' : '<html lang="en">')
-    .replace(/<title>.*?<\/title>/, () => '<title>' + title + '</title>')
+    .replace(/<title>.*?<\/title>/, () => first + '<title>' + title + '</title>')
     .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*/g, (_, prefix) => prefix + escapeHtml(description))
     .replace(/(<meta property="og:title" content=")[^"]*/, (_, prefix) => prefix + title)
     .replace(/(<meta property="og:locale" content=")[^"]*/, (_, prefix) => prefix + (pt ? 'pt_PT' : 'en_GB'))
     .replace(/(<meta property="og:locale:alternate" content=")[^"]*/, (_, prefix) => prefix + (pt ? 'en_GB' : 'pt_PT'))
-    .replace('<div id="root"></div>', () => '<div id="root"></div>' + content)
+    .replace('<div id="root"></div>', () => drawn + '<div id="root"></div>' + content)
     .replace('</head>', () => tags.join('\n') + '</head>')
 }

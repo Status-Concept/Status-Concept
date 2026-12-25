@@ -17,8 +17,8 @@ import statuesCategoryImg from '../assets/images/enhanced/category-statues-studi
 import { baliCollectionHero } from '../data/baliCollection'
 import { collectionCovers } from '../data/collectionCovers'
 import { familySlug } from '../data/collectionNames'
+import { portuguese } from '../utils/portuguese'
 import { productCollectionLabel } from '../utils/productLabels'
-import { filterLabelsPt } from '../data/filterLabelsPt'
 import { BRANDS, brandsOf } from '../data/furnitureBrands'
 import { kitchenCollectionPhotos, kitchenHero } from '../data/kitchenHero'
 import { kitchenRanges } from '../data/kitchenRanges'
@@ -47,13 +47,16 @@ const COLLECTION_VIDEOS = {
 const VALID_CATEGORIES = PRODUCT_CATEGORIES.map(category => category.key)
 const LEGACY_CATEGORY_TYPES = { daybed: 'daybed', coffee: 'coffee', side: 'side', bar: 'bar', puffs: 'pouf' }
 
+// These two photographs lose less at the sides in the square, so a phone needs a smaller copy than for the others.
+const LESS_CROPPED = '(max-width: 760px) 60vw, 38vw'
+
 const CATEGORIES = [
   { key: 'lounge', label: 'Lounge', chip: '/photography/berlin-v2-800.webp', chipSrcSet: photographySrcSet('berlin-v2'), title: 'Lounge' },
   { key: 'dining', label: 'Dining', chip: '/photography/florida-orlando-v2-800.webp', chipSrcSet: photographySrcSet('florida-orlando-v2'), title: 'Dining' },
   { key: 'tables', label: 'Coffee & side tables', chip: '/photography/bella-800.webp', chipSrcSet: photographySrcSet('bella'), chipPosition: '62% center', title: 'Coffee & side tables' },
   { key: 'sunlounger', label: 'Sun loungers', chip: '/product-images/catalog/gibraltar/01.webp', chipPosition: '42% center', title: 'Sun loungers & daybeds' },
-  { key: 'shade', label: 'Shade solutions', chip: '/product-images/glatz/sombrano-s-plus/08.webp', title: 'Shade solutions' },
-  { key: 'kitchen', label: 'Outdoor kitchens', chip: kitchenHero.src, chipSrcSet: kitchenHero.srcSet, banner: kitchenHero.src, title: 'Outdoor kitchens' },
+  { key: 'shade', label: 'Shade solutions', chip: '/product-images/glatz/sombrano-s-plus/08.webp', chipSizes: LESS_CROPPED, title: 'Shade solutions' },
+  { key: 'kitchen', label: 'Outdoor kitchens', chip: kitchenHero.src, chipSrcSet: kitchenHero.srcSet, chipSizes: LESS_CROPPED, banner: kitchenHero.src, title: 'Outdoor kitchens' },
   { key: 'decor', label: 'Accessories', ptLabel: 'Acessórios', chip: decorCategoryImg, title: 'Accessories' },
   { key: 'statues', label: 'Statues', chip: statuesCategoryImg, banner: statuesCategoryImg, title: 'Statues' },
 ]
@@ -202,9 +205,9 @@ export default function Products() {
 
   const familyOptions = groups
     .filter(group => !group.productId && (category === 'lounge' ? EDITORIAL_COLLECTION_KEYS.has(group.key) : category === 'shade' || group.count > 1))
-    .map(({ key, name }) => ({ value: key, label: (pt && filterLabelsPt[key]) || productCollectionLabel({ collection: name }) }))
+    .map(({ key, name }) => ({ value: key, label: (pt && portuguese().filterLabelsPt[key]) || productCollectionLabel({ collection: name }) }))
   const rangeOptions = kitchenCollections.map(({ key, label }) => ({ value: key, label }))
-  const inPortuguese = ({ value, label }) => ({ value, label: (pt && filterLabelsPt[value]) || label })
+  const inPortuguese = ({ value, label }) => ({ value, label: (pt && portuguese().filterLabelsPt[value]) || label })
   const typeOptions = isKitchen || category === 'shade' ? [] : PRODUCT_CATEGORIES.find(({ key }) => key === category)?.types || []
   const productType = pt ? 'Tipo de produto' : 'Product type'
   const fields = [
@@ -230,7 +233,7 @@ export default function Products() {
   const film = (category === 'lounge' || collection === 'florida') && !hasSearch ? COLLECTION_VIDEOS[collection] : null
   const poster = film ? `/videos/${film}-poster.jpg` : banner
   const showsBanner = !hasSearch && banner && (isCollectionPage || category === 'statues' || builtIn)
-  const stillFilm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  const stillFilm = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   const compact = isCollectionPage && products.length <= 4 && !type && !subcategory && !family && !brand
   // A collection opens with its name beside the picture. Only a film above a longer list fills the page.
   const compactIntro = compact || (isCollectionPage && !film)
@@ -251,7 +254,7 @@ export default function Products() {
           {showsBanner && (
             <section className={`prod-banner ${isCollectionPage ? 'collection-hero-banner' : 'catalogue-category-banner'} ${compactIntro ? 'collection-hero-compact' : ''} ${['bali', 'florida', 'berlin'].map(key => (collection === key ? key + '-collection-hero' : '')).join(' ')}`}>
               {film && !stillFilm ? <LoopingFilm key={film} file={film} poster={poster} pt={pt} />
-                : <StudioImage src={poster} srcSet={productSrcSet(poster)} sizes="100vw" alt="" decoding="async" fetchPriority="high" style={{ objectFit: !film && banner === collectionCovers.get(collection) ? 'contain' : undefined, objectPosition: 'center' }} />}
+                : <StudioImage src={poster} srcSet={productSrcSet(poster)} sizes="(max-width: 760px) calc(100vw - 40px), 100vw" alt="" decoding="async" fetchPriority="high" style={{ objectFit: !film && banner === collectionCovers.get(collection) ? 'contain' : undefined, objectPosition: 'center' }} />}
             </section>
           )}
           <div className={`rd-page-head catalogue-results-heading ${hasBrowseViews ? 'catalogue-category-head' : ''} ${hasSearch ? 'search-head' : ''} ${isCollectionPage ? 'collection-page-head' : ''}`}>
@@ -300,7 +303,7 @@ export default function Products() {
             {hasSearch && offersCollection && (
               <section className="rd-collection-choice" aria-label={pt ? 'Coleção encontrada' : 'Matching collection'}>
                 <LocalizedLink className="rd-collection-choice-card" to={foundCollection.path}>
-                  {foundCollection.image && <StudioImage src={foundCollection.image} srcSet={productSrcSet(foundCollection.image)} sizes="(max-width: 640px) 100vw, 40vw" alt="" loading="lazy" decoding="async" />}
+                  {foundCollection.image && <StudioImage src={foundCollection.image} srcSet={productSrcSet(foundCollection.image)} sizes="(max-width: 640px) calc(100vw - 40px), 40vw" alt="" loading="lazy" decoding="async" />}
                   <div>
                     <span className="rd-kicker fs">Collection</span>
                     <h2 className="ff" data-no-translate>{foundCollection.name}</h2>

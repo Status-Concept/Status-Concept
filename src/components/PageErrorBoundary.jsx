@@ -1,5 +1,6 @@
 import { Component } from 'react'
 import { getLangFromPath } from '../utils/language'
+import { closeOpening } from '../utils/opening'
 import { isReloading } from '../utils/reloadOnce'
 
 // Works without the router, because the router may be what failed.
@@ -12,6 +13,7 @@ export default class PageErrorBoundary extends Component {
 
   componentDidCatch(error) {
     console.error('Page failed to load', error)
+    if (!isReloading()) closeOpening()
   }
 
   componentDidUpdate(previous) {
