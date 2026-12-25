@@ -2,6 +2,7 @@ import { separateDining } from '../data/diningPieces'
 import { finishName } from '../data/finishNames'
 import { sicilyIds, sicilyPartNames, SICILY_PARTS } from '../data/sicilyModules'
 import { aluminium, tableChoice } from '../data/tableFinishes'
+import { currentFrame } from '../data/replacedFrames'
 import { SHOWROOMS } from '../data/showrooms'
 import { finishLibrary, finishValue } from '../data/fabrics'
 import { publicSearchProducts } from '../data/productCatalog'
@@ -77,7 +78,7 @@ export function selectionFromProduct(params, saved) {
   const fabric = params.get('sample') || piece.photographedFabric
   // What was chosen for another piece stays with it: a sofa takes no ceramic top or rope from the last table.
   const own = saved.piece === piece.id ? saved : saved.piece ? {} : { base: saved.base }
-  return validateSelection({ ...own, piece: piece.id, fabric, base: params.get('frame') || piece.photographedFrame || own.base })
+  return validateSelection({ ...own, piece: piece.id, fabric, base: currentFrame(piece.id, params.get('frame')) || piece.photographedFrame || own.base })
 }
 
 /** The page of the chosen piece, on the finishes that were chosen when the piece is photographed in them. */

@@ -15,8 +15,8 @@ const ImageArchive = import.meta.env.IMAGE_ARCHIVE !== false && lazy(() => impor
 // status-concept-images.test.jsx compares them with it.
 // Photographs first. An illustration comes last and says what it is.
 const featured = [
-  { id: 'tahiti-2', name: 'Tahiti Corner Sofa', ptName: 'Sofá de canto Tahiti', image: 'catalog/tahiti-2/01' },
-  { id: 'antalya-daybed', name: 'Antalya Daybed', ptName: 'Cama de exterior Antalya', image: 'catalog/antalya-daybed/01' },
+  { id: 'tahiti-2', name: 'Tahiti Corner Sofa', ptName: 'Sofá de canto Tahiti', image: 'catalog/tahiti-2/01-v2' },
+  { id: 'antalya-daybed', name: 'Antalya Daybed', ptName: 'Cama de exterior Antalya', image: 'catalog/antalya-daybed/01-v2' },
   { id: 'bern', name: 'Bern Dining Set', ptName: 'Conjunto de jantar Bern', image: 'catalog/bern/01' },
   { id: 'tokyo-lounge', name: 'Tokyo Lounge Set', ptName: 'Conjunto Tokyo', image: 'catalog/tokyo-lounge/03' },
   { id: 'gibraltar', name: 'Gibraltar Double Sun Lounger', ptName: 'Espreguiçadeira dupla Gibraltar', image: 'catalog/gibraltar/01' },

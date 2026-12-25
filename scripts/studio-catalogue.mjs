@@ -15,7 +15,8 @@ try {
     if(product.id==='duna'||product.id==='florida-dining')continue
     const list=product.category==='shade'?[mainPhotograph(product)]:(product.images||[product.img])
     for(const [index,url] of list.entries()){
-      if(!url || url===product.settingImage)continue
+      // A picture made as a cut-out needs no other one.
+      if(!url || url===product.settingImage || url.startsWith('/product-images/studio/'))continue
       const name=bases.has(url)?'base-'+bases.get(url):'photo-'+product.id+'-'+(index+1)
       if(!urls[url]){
         urls[url]=name

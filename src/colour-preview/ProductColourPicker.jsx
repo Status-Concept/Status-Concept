@@ -7,7 +7,7 @@ import { fabrics } from '../data/fabrics'
 import ColourSwatches from './ColourSwatches'
 import './colour-preview.css'
 
-export default function ProductColourPicker({ model, selected, onChange, pt, inSetting, otherView, sampleOnly, photoFabric, samplesPath }) {
+export default function ProductColourPicker({ model, selected, onChange, pt, inSetting, otherView, sampleOnly, photoFabric, samplesPath, settingFabric }) {
   const [comparing, setComparing] = useState(false)
   if (!model) return null
   const compareLabel = model.colours.length === 1
@@ -30,7 +30,9 @@ export default function ProductColourPicker({ model, selected, onChange, pt, inS
     <ColourSwatches model={model} selected={selected} pt={pt} onChange={onChange} reset={false} />
     <div className="finish-feedback">
       <span role="status">
-        {inSetting ? (pt ? 'A fotografia de ambiente mostra o original. Escolha um tecido para ver a peça em estúdio.' : 'The setting shows the original fabric. Select a fabric to see the studio view.')
+        {settingFabric && (inSetting || otherView) ? (pt ? `Esta imagem mostra o tecido ${settingFabric.replace('Lead Chine', 'Lead Chiné')}. Escolha um tecido para o ver na fotografia de estúdio.`
+          : `This picture shows ${settingFabric.replace('Lead Chine', 'Lead Chiné')}. Select a fabric to see it on the studio photo.`)
+          : inSetting ? (pt ? 'A fotografia de ambiente mostra o original. Escolha um tecido para ver a peça em estúdio.' : 'The setting shows the original fabric. Select a fabric to see the studio view.')
           : otherView ? (pt ? 'Esta fotografia mostra o tecido original. Escolha um tecido para o ver na fotografia de estúdio.' : 'This photo shows the original fabric. Select a fabric to see it on the studio photo.')
           : sampleOnly ? <>
             {mismatch && (pt ? 'Só amostra. ' : 'Fabric sample only. ')}
@@ -38,7 +40,7 @@ export default function ProductColourPicker({ model, selected, onChange, pt, inS
               : (pt ? 'Na fotografia: almofada azul-marinho' : 'Shown with the original navy cushion')}
           </> : (pt ? 'Tons aproximados.' : 'Colours are approximate.')}
       </span>
-      {selected && <button className="finish-action" type="button" onClick={event => { passFocus(event, '.colour-product-picker', '.fabric-choices button:not(:disabled)'); onChange(null) }}>
+      {selected && selected.name !== model.opening && <button className="finish-action" type="button" onClick={event => { passFocus(event, '.colour-product-picker', '.fabric-choices button:not(:disabled)'); onChange(null) }}>
         <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
           <path d="M3 3v5h5M3 8a7 7 0 1 1 1 6"/>
         </svg>

@@ -4,6 +4,7 @@ import { finishName } from '../../data/finishNames'
 /**
  * The frame finishes of a product. `photographed` ones have photographs of their own. The others are
  * colour studies: `shown` is the finish of the open photograph, when it can be shown in the others.
+ * A single finish is named, without a button to press.
  */
 export default function FrameOptions({ pt, names, selected, onChange, photographed = false, studies = [], shown }) {
   const study = studies.includes(selected) || (shown && selected && selected !== shown)
@@ -16,12 +17,15 @@ export default function FrameOptions({ pt, names, selected, onChange, photograph
         {pt ? 'Limpar' : 'Clear'}
       </button>}
     </div>
-    <div className="frame-choices" role="group" aria-label={title}>
+    {names.length === 1 ? <p className="frame-only">
+      <span className="frame-tone" data-tone={names[0]} aria-hidden="true"/>
+      {pt ? 'Alumínio' : 'Aluminium'} · {finishName(names[0], pt)}
+    </p> : <div className="frame-choices" role="group" aria-label={title}>
       {names.map(name => <button key={name} type="button" aria-pressed={selected === name} onClick={() => onChange(name)}>
         <span className="frame-tone" data-tone={name} aria-hidden="true"/>
         {finishName(name, pt)}
       </button>)}
-    </div>
+    </div>}
     <div className="finish-feedback">
       <span>{study ? (pt ? 'Estudo de cor feito a partir das fotografias. Confirme com uma amostra física.' : 'Colour study made from the photographs. Check it against a physical sample.')
         : photographed || (shown && selected) ? (pt ? 'Acabamento na fotografia' : 'Photographed finish')

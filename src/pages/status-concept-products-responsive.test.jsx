@@ -193,7 +193,7 @@ describe('responsive collection presentation', () => {
     for (const card of cards) {
       expect(card.classList.contains('product-white-card')).toBe(true)
       expect(card.querySelector('.rd-product-image-hero')).toBeNull()
-      expect(card.querySelector('.rd-product-media img').getAttribute('src')).toContain('/catalogue-photos/miami-1.webp')
+      expect(card.querySelector('.rd-product-media img').getAttribute('src')).toContain('/studio/miami-lead-chine-v5.webp')
       expect(card.querySelector('.rd-product-media img').style.transform).toBe('')
     }
   })

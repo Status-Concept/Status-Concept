@@ -63,7 +63,7 @@ it('calls a set by the same rule in every list', async () => {
   expect(publicSearchProducts.filter(product => /\bset\b/i.test(product.name) && !isSet(product))).toEqual([])
   expect(kitchens.filter(isSet)).toEqual([])
   const cards = await open('/en/products/lounge')
-  const label = name => within(cards.find(card => within(card).queryByRole('heading', { name, exact: true }))).queryByText('Set', { exact: true })
+  const label = name => within(cards.find(card => within(card).queryByRole('heading', { name, exact: true }))).queryByText(/^Set\b/)
   for (const name of ['Duna Lounge Set', 'Luanda Corner Sofa & Table', 'Tokyo Lounge Set']) expect(label(name), name).toBeTruthy()
   for (const name of ['Berlin Three-Seater Sofa', 'Luanda Aluminium Armchair']) expect(label(name), name).toBeNull()
 }, 40000)

@@ -1,4 +1,5 @@
 import { collectionCovers } from '../data/collectionCovers'
+import { brandsOf } from '../data/furnitureBrands'
 import { getProductFacets } from '../data/productTaxonomy'
 import { slug } from './productLinks'
 import { expandProductCollection, refineProductResults } from './productList'
@@ -124,7 +125,7 @@ const SEATS = new RegExp(`\\b(\\d{1,2}|${Object.keys(NUMBERS).join('|')}) (?:sea
 // "Table for 8": only at the end of what was typed, since a text can say "for 2" of anything.
 const FOR_SEATS = new RegExp(` (?:for|para) (\\d{1,2}|${Object.keys(NUMBERS).join('|')})$`)
 // Small words that say nothing about the product.
-const fillers = new Set(['de', 'da', 'do', 'das', 'dos', 'em', 'com', 'para', 'e', 'a', 'o', 'the', 'and', 'with', 'for', 'of', 'in'])
+const fillers = new Set(['de', 'da', 'do', 'das', 'dos', 'em', 'com', 'para', 'e', 'a', 'o', 'the', 'and', 'with', 'for', 'of', 'in', 'brand', 'marca'])
 
 // "3 drawer", "three-drawer" and "três gavetas" too, for the parts the kitchens are named by.
 const PARTS = { burner: 'burner', queimador: 'burner', drawer: 'drawer', gaveta: 'drawer', door: 'door', porta: 'door' }
@@ -177,6 +178,7 @@ function readDocument(product) {
     product.categoryLabel,
     product.category,
     product.supplier,
+    ...brandsOf(product),
     product.sourceCategory,
   ].filter(Boolean).join(' '))
   const details = normalizeSearchText(flattenValues([
@@ -273,11 +275,11 @@ function withinOneEdit(a, b) {
   return restA.slice(1) === restB || restA === restB.slice(1) || restA.slice(1) === restB.slice(1)
 }
 
-// Names are where visitors misspell, so only words from names can correct a query. A price is not a colour ("preto").
+// Names are where visitors misspell, so only words from names and brands can correct a query. A price is not a colour ("preto").
 const WELL_WRITTEN = new Set(['preco', 'precos', 'price', 'prices'])
 
 function correctQuery(products, query) {
-  const names = products.flatMap(({ name, ptName, collectionName }) => [name, ptName, collectionName].flatMap((value) => normalizeSearchText(value).split(' ')))
+  const names = products.flatMap((product) => [product.name, product.ptName, product.collectionName, ...brandsOf(product)].flatMap((value) => normalizeSearchText(value).split(' ')))
   const vocabulary = [...new Set(names)].filter((word) => word.length >= 5)
   const words = normalizeSearchText(query).split(' ').map((word) => (word.length < 5 || WELL_WRITTEN.has(word) || exactSearch(products, word, 1).length
     ? word

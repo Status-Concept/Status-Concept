@@ -19,6 +19,7 @@ import { collectionCovers } from '../data/collectionCovers'
 import { familySlug } from '../data/collectionNames'
 import { portuguese } from '../utils/portuguese'
 import { productCollectionLabel } from '../utils/productLabels'
+import { BRANDS, brandsOf } from '../data/furnitureBrands'
 import { kitchenCollectionPhotos, kitchenHero } from '../data/kitchenHero'
 import { kitchenRanges } from '../data/kitchenRanges'
 import { publicSearchProducts as allProducts } from '../data/productCatalog'
@@ -50,8 +51,8 @@ const LEGACY_CATEGORY_TYPES = { daybed: 'daybed', coffee: 'coffee', side: 'side'
 const LESS_CROPPED = '(max-width: 760px) 60vw, 38vw'
 
 const CATEGORIES = [
-  { key: 'lounge', label: 'Lounge', chip: '/photography/berlin-800.webp', chipSrcSet: photographySrcSet('berlin'), title: 'Lounge' },
-  { key: 'dining', label: 'Dining', chip: '/photography/florida-orlando-800.webp', chipSrcSet: photographySrcSet('florida-orlando'), title: 'Dining' },
+  { key: 'lounge', label: 'Lounge', chip: '/photography/berlin-v2-800.webp', chipSrcSet: photographySrcSet('berlin-v2'), title: 'Lounge' },
+  { key: 'dining', label: 'Dining', chip: '/photography/florida-orlando-v2-800.webp', chipSrcSet: photographySrcSet('florida-orlando-v2'), title: 'Dining' },
   { key: 'tables', label: 'Coffee & side tables', chip: '/photography/bella-800.webp', chipSrcSet: photographySrcSet('bella'), chipPosition: '62% center', title: 'Coffee & side tables' },
   { key: 'sunlounger', label: 'Sun loungers', chip: '/product-images/catalog/gibraltar/01.webp', chipPosition: '42% center', title: 'Sun loungers & daybeds' },
   { key: 'shade', label: 'Shade solutions', chip: '/product-images/glatz/sombrano-s-plus/08.webp', chipSizes: LESS_CROPPED, title: 'Shade solutions' },
@@ -66,6 +67,8 @@ const DINING_TYPES = [
   ['table', 'Tables', 'Mesas'], ['bar', 'Bar chairs', 'Cadeiras altas'],
   ['bar-table', 'Bar tables', 'Mesas altas'], ['sets', 'Dining sets', 'Conjuntos de jantar'],
 ]
+
+const BRAND_OPTIONS = BRANDS.map(name => ({ value: name.toLowerCase(), label: name }))
 
 // A category is offered once the catalogue has a product for it.
 const stockedCategories = new Set(allProducts.map(product => getProductFacets(product).category))
@@ -93,6 +96,7 @@ function readRequest(pageCategory, params) {
     // The kitchens have a single list of types, so ?type= and ?subcat= mean the same there.
     type: isKitchen ? '' : category === 'dining' ? type : typeNamed(type),
     subcategory: read('subcat') || (isKitchen ? type : ''),
+    brand: BRAND_OPTIONS.find(({ value }) => value === read('brand'))?.value || '',
     builtIn: isKitchen && read('mode') === 'built-in',
     view: params.get('view') === 'list' ? 'list' : 'grid',
     sort: params.get('sort') === 'name' || (isKitchen && params.get('sort') === 'width') ? params.get('sort') : 'featured',
@@ -114,7 +118,7 @@ export default function Products() {
     return params
   }, [query, pageCategory])
   const request = readRequest(pageCategory, searchParams)
-  const { category, collection, isKitchen, family, subcategory: requestedSubcategory, builtIn, search, view, sort } = request
+  const { category, collection, isKitchen, family, subcategory: requestedSubcategory, brand, builtIn, search, view, sort } = request
   const hasSearch = Boolean(search)
   const dining = category === 'dining' && !hasSearch && !collection
   // The dining list has a tab for each of its types. A type it does not know shows them all.
@@ -149,14 +153,18 @@ export default function Products() {
   const offersCollection = foundCollection && EDITORIAL_COLLECTION_KEYS.has(foundCollection.key)
     && !(category || collection || family || subcategory || type)
 
-  const products = (() => {
-    if ((!category && !hasSearch) || unknownRange) return []
+  const { products, offersBrands } = (() => {
+    if ((!category && !hasSearch) || unknownRange) return { products: [] }
     const candidates = expandProductCollection(hasSearch ? found : listedProducts, category === 'lounge' ? collection || family : '')
-    const listed = refineProductResults(candidates, {
-      category, collection: isKitchen ? kitchenRange : collection || family,
-      subcategory, type: dining && type === 'sets' ? '' : type, builtIn,
-    })
-    return sortProducts(listed, { by: sort, hasSearch, dining, pt })
+    const inCollection = { category, collection: isKitchen ? kitchenRange : collection || family, builtIn }
+    const ofType = dining && type === 'sets' ? '' : type
+    const listed = refineProductResults(candidates, { ...inCollection, subcategory, type: ofType, brand })
+    // Of one brand only, the list has nothing to choose. The types of the dining page are its tabs, not a filter.
+    const brandsHere = new Set(refineProductResults(candidates, { ...inCollection, type: dining ? ofType : '' }).flatMap(brandsOf))
+    return {
+      products: sortProducts(listed, { by: sort, hasSearch, dining, pt }),
+      offersBrands: BRANDS.every(name => brandsHere.has(name)),
+    }
   })()
 
   const groups = collectionGroups(listedProducts, category)
@@ -216,6 +224,7 @@ export default function Products() {
     isKitchen && !builtIn && hasSearch && {
       key: 'collection', label: pt ? 'Gama' : 'Range', value: collection, options: rangeOptions,
     },
+    (offersBrands || brand) && { key: 'brand', label: pt ? 'Marca' : 'Brand', value: brand, options: BRAND_OPTIONS },
   ].filter(Boolean)
 
   // Without a cover of its own, a collection opens with one of its own pieces in a setting, never with another collection.
@@ -225,7 +234,7 @@ export default function Products() {
   const poster = film ? `/videos/${film}-poster.jpg` : banner
   const showsBanner = !hasSearch && banner && (isCollectionPage || category === 'statues' || builtIn)
   const stillFilm = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-  const compact = isCollectionPage && products.length <= 4 && !type && !subcategory && !family
+  const compact = isCollectionPage && products.length <= 4 && !type && !subcategory && !family && !brand
   // A collection opens with its name beside the picture. Only a film above a longer list fills the page.
   const compactIntro = compact || (isCollectionPage && !film)
   const title = hasSearch ? 'Search results' : builtIn ? 'Built-in kitchens'
@@ -314,7 +323,7 @@ export default function Products() {
               && <SetTables sets={allProducts.filter(product => setsWithTable.has(product.id))} titleOf={item => titleOf(item, pt)} pt={pt} />}
           </section>
         </div>
-        <QuickView products={products} openId={previewId} showBrand={showBrand} pt={pt} onOpen={setPreviewId} />
+        <QuickView products={products} openId={previewId} pt={pt} onOpen={setPreviewId} />
       </main>
     </Layout>
   )

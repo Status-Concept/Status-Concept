@@ -55,10 +55,11 @@ const records = [
     'Two long seats meet in the corner on a white aluminium frame, with low arms and separate back cushions.',
     'Dois assentos compridos encontram-se no canto, sobre uma estrutura de alumínio branco, com braços baixos e almofadas de encosto independentes.',
     { photographedFabric: 'Nature Grey', materialFamilies: ['aluminium'] }],
-  ['local-product-d4a5fba0f1ba', 'Miami Lounge Set', 'Conjunto Miami', photos('miami'),
-    'A sofa and two matching woven armchairs, with two low round tables.',
-    'Um sofá e duas poltronas entrançadas a condizer, com duas mesas baixas redondas.',
-    { productType: ['sofa', 'armchair'] }],
+  // The cushions and the table tops of the maker's photograph are in our own fabrics and ceramics (scripts/miami-set.py).
+  ['local-product-d4a5fba0f1ba', 'Miami Lounge Set', 'Conjunto Miami', ['/product-images/studio/miami-lead-chine-v5.webp'],
+    'A sofa and two matching woven armchairs, with two low round tables that have ceramic tops in Armani Grey and Snow Mountain.',
+    'Um sofá e duas poltronas entrançadas a condizer, com duas mesas baixas redondas de tampo cerâmico em Armani Grey e Snow Mountain.',
+    { photographedFabric: 'Lead Chine', productType: ['sofa', 'armchair'] }],
 ]
 
 export const cataloguePhotos = new Map(records.map(([id, name, ptName, images, en, pt, extra]) =>

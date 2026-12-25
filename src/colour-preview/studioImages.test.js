@@ -1,14 +1,13 @@
 import { expect, it } from 'vitest'
 import sharp from 'sharp'
 import { studioLayers } from '../data/studioLayers'
-import { fabricStudies, frameStudies } from './targets'
+import { fabricStudies } from './targets'
 import { colourConfigurations, getStudyView } from './variants'
 
 const publicFile = image => image.startsWith('/src/') ? image.slice(1) : 'public' + image
 
 it('keeps every recoloured picture in the shape of the photograph it replaces, and no smaller', async () => {
-  const models = [...colourConfigurations, ...Object.keys(fabricStudies).map(id => getStudyView(id).model),
-    ...Object.entries(frameStudies).flatMap(([id, frames]) => Object.keys(frames).map(frame => getStudyView(id, '', frame).model))]
+  const models = [...colourConfigurations, ...Object.keys(fabricStudies).map(id => getStudyView(id).model)]
   expect(models.length).toBeGreaterThan(50)
   await Promise.all(models.map(async ({ key, original, colours }) => {
     // The gallery shows the cut-out made from the original, when there is one.

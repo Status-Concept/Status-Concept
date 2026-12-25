@@ -8,17 +8,19 @@ import { colourTargets, framePreviews, getColourTarget, productColourViews } fro
 import { baseFrames, colourConfigurations, getFabricView, offeredFrame } from './variants'
 
 const target = key => colourTargets.find(item => item.key === key)
-const layerOf = original => `public/product-images/studio/${studioLayers[original.replace(/^\/assets\//, '/src/assets/')]}.webp`
+// The Miami set opens on a picture that is a cut-out already.
+const layerOf = original => (original.startsWith('/product-images/studio/') ? 'public' + original
+  : `public/product-images/studio/${studioLayers[original.replace(/^\/assets\//, '/src/assets/')]}.webp`)
 const otherFrames = key => baseFrames.filter(name => name !== framePreviews[key])
 
 it('shows every view of a product with a frame choice in all four base finishes', () => {
   const offered = Object.keys(productColourViews).filter(id => !fixedFrames.has(id))
-  expect(offered).toHaveLength(8)
+  expect(offered).toHaveLength(9)
   // The side views of the Berlin sofas have their pictures too, and the pages leave them out: they repeat an angle.
   expect(new Set([...offered.flatMap(id => productColourViews[id]), 'berlin-side', 'berlin-three-side'])).toEqual(new Set(Object.keys(framePreviews)))
   expect(baseFrames).toEqual(['White', 'Charcoal', 'Permateak', 'Beige'])
   // The library shows the first view of a piece.
-  for (const id of offered) expect(getFabricView(getColourTarget(id), undefined, 'Beige').framed, id).toMatch(/-beige-frame-v1\.webp$/)
+  for (const id of offered) expect(getFabricView(getColourTarget(id), undefined, 'Beige').framed, id).toMatch(/-beige-frame(-lead-chine)?-v1\.webp$/)
   for (const finish of Object.values(framePreviews)) expect(baseFrames).toContain(finish)
   // The script that makes the pictures starts from the same finishes.
   const script = readFileSync('scripts/frame-previews.py', 'utf8')
@@ -45,11 +47,11 @@ it('gives a saved piece the picture of its fabric and frame', () => {
 })
 
 it.each(Object.keys(framePreviews))('has every picture of %s, in the size of its photograph', async key => {
-  const { colours, original } = colourConfigurations.find(item => item.key === key)
+  const { colours, original, opening } = colourConfigurations.find(item => item.key === key)
   const { width, height } = await sharp(layerOf(original)).metadata()
   const images = otherFrames(key).flatMap(frame => [getFabricView(target(key), undefined, frame).framed,
     ...colours.map(({ name }) => getFabricView(target(key), name, frame).colour.image)])
-  expect(new Set(images).size).toBe(3 * (colours.length + 1))
+  expect(new Set(images).size).toBe(3 * (colours.length + (opening ? 0 : 1)))
   for (const image of images) {
     const size = await sharp('public' + image).metadata()
     expect([size.width, size.height, size.hasAlpha], image).toEqual([width, height, true])

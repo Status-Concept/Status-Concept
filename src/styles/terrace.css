@@ -166,6 +166,8 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
 .terrace-categories a {flex:none;text-decoration:none;font-size:15px; color:var(--text-body); padding:10px 0}
 .terrace-categories a:is(:hover,[aria-current]) {text-decoration:underline;text-underline-offset:7px}
 .statvs-content .berlin-collection-hero img {object-fit:contain; background:white}
+.brand-piece {white-space:nowrap}
+.statvs-content .product-brand {font-size:15px;line-height:1.55;color:var(--text-grey);margin:10px 0 14px}
 .statvs-content .configuration-caption {font-size:16px;line-height:1.55;color:var(--text-body);margin:12px 0}
 .statvs-content .colour-studio-note {color:var(--text-grey);font-size:13px;line-height:1.5}
 .withdrawn-page {max-width:1440px;margin:0 auto;padding:clamp(20px,3vw,40px) 5vw clamp(40px,6vw,80px)}
