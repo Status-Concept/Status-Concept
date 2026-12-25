@@ -121,8 +121,7 @@ it.each([
   ['pt', 'Esta ligação já foi usada ou perdeu a validade.'],
   ['en', 'This link has already been used or has expired.'],
 ])('explains a password link that no longer works (%s)', async (lang, words) => {
-  window.history.replaceState(null, '', `/${lang}/reset-password/#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid`)
-  open(`/${lang}/reset-password`)
+  open(`/${lang}/reset-password/#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid`)
   expect((await screen.findByRole('status')).textContent).toContain(words)
   expect(screen.getByLabelText('Email')).toBeTruthy()
 })
