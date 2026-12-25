@@ -78,7 +78,7 @@ export const finishLibrary = {
   base: Object.keys(traySideTable.photosByFrame).map(name => ({
     example: traySideTable.photosByFrame[name][0],
     name, kind: 'base', material: 'Aluminium',
-    // Beige is shown on the Tray and the Duna: the showroom confirms it for other models.
+    // Beige is a base finish like the others, but has no photograph of its own: its pictures are colour studies.
     ...(traySideTable.studyFrames.includes(name) ? { study: true } : {}),
   })),
   top: ceramic.map(({ code, name, image }) => ({

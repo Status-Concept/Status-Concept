@@ -1,6 +1,6 @@
 import sicilyCornerImg from '../assets/images/sicily-corner.jpg'
 import { getColourTarget, productColourViews } from '../colour-preview/targets'
-import { getFabricView, getStudyView } from '../colour-preview/variants'
+import { getFabricView, getStudyView, offeredFrame } from '../colour-preview/variants'
 import { limitPageImages } from '../config/contentLimits'
 import { approvedExtraPhoto, approvedWhitePhoto, isApprovedWhitePhoto, parasolPhoto } from '../data/approvedWhitePhotos'
 import { listCover } from '../data/listCovers'
@@ -68,7 +68,7 @@ export function productGallery({ id, product, baseProduct, piece, table, choice,
   const views = originals.map((image, index) => {
     if (scenes.includes(image) || image === wholeSet) return {}
     if (studyView) return image === studyView.model.original ? studyView : {}
-    const view = getFabricView(getColourTarget(id, null, studioPosition(index)), requestedFabric)
+    const view = getFabricView(getColourTarget(id, null, studioPosition(index)), requestedFabric, offeredFrame(id, requestedFrame))
     return isApprovedWhitePhoto(image) || view.model?.sampleOnly || product.sampleOnly ? { ...view, referenceOnly: true } : view
   })
   const active = activeImg < originals.length ? activeImg : 0
@@ -80,7 +80,7 @@ export function productGallery({ id, product, baseProduct, piece, table, choice,
   const { model: previewTarget, colour: previewColour } = studyView || views[inSetting || onWholeSet ? setFirst : active]
   return {
     active, originals, views, scenes, studioPhotos, studioPosition, studyView, onScene, inSetting, onWholeSet, previewTarget, previewColour,
-    images: originals.map((image, index) => (views[index].referenceOnly ? image : views[index].colour?.image || image)),
+    images: originals.map((image, index) => (views[index].referenceOnly ? image : views[index].colour?.image || views[index].framed || image)),
     onStudyPhoto: Boolean(studyView) && open === studyView.model.original,
   }
 }

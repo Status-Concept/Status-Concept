@@ -32,10 +32,21 @@ Every fabric on the site is the product's own photograph with only the upholster
 
 The beige frames of the Tray side table and the Duna set are colour studies as well: `scripts/tray-beige-study.py` and `scripts/duna-beige-study.py` repaint the metal in the photograph and nothing else. After a new run of the second one, make the `study-duna-beige` previews again. The Duna terrace illustration with beige frames (`terrace/duna-beige.webp`) is the brown one with only the metal changed; its beige was checked against that study.
 
+## Frame previews
+
+On the products whose page offers a frame colour, the picture shows the chosen base finish, together with the chosen fabric. `scripts/frame-previews.py` makes these pictures from the photograph and from each of its fabric previews: only the metal is repainted. Its notes explain `frame-masks/`, which holds the share of metal in every pixel and the metal itself in each finish.
+
+- `framePreviews` in `src/colour-preview/targets.js` names the views and the finish each photograph shows. That finish is the photograph itself.
+- The base finishes are White, Charcoal, Permateak and Beige. New pictures of a frame come in all four.
+- The colours are the ones measured on the Tray side table. Beige is the light warm beige of the dining tables. They are colour studies, and the page says so.
+- Parts of another material keep their colour: the coffee table of the Berlin set, and the parasol, its pole and the stone foot of the Gibraltar.
+- `src/data/fixedFrames.js` lists the products without a frame choice.
+- Make the frame previews of a view again after one of its fabric previews changed.
+
 A changed picture always gets a new file name, because browsers keep pictures for hours.
 
 ## Review
 
-Compare the Sicily corner module, centre and ottoman against their photographs. Check seams, structure, accent cushions and floor shadows at native size as well as in the catalogue. Test the original, every swatch and the fullscreen view on a phone and a desktop. For unsupported finishes use the original photograph with the named sample. Berlin and the Luanda armchair follow this rule.
+Compare the Sicily corner module, centre and ottoman against their photographs. Check seams, structure, accent cushions and floor shadows at native size as well as in the catalogue. Test the original, every swatch and the fullscreen view on a phone and a desktop. For a finish without a preview use the original photograph with the named sample.
 
 Fabric previews use digital sample means. Confirm colour using physical samples before ordering. The table sources in table-samples/sources.txt follow the order of the ceramic and aluminium arrays, followed by the Florida photograph. The [Lisbon finishes](https://statusconcept.com/catalogue/furniture-series/dining/lisbon-dining/) supply the preview palette. The [Florida photograph](https://statusconcept.com/catalogue/furniture-series/dining/dining-tables/florida-dining/) establishes the table shape. Keep Florida combinations labelled as bespoke requests pending showroom confirmation.

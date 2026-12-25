@@ -16,6 +16,7 @@ import { traySideTable } from '../data/traySideTable'
 import { productSrcSet, fabricSrcSet } from '../utils/imageVariants'
 import { fabricCode } from '../utils/terrace'
 import { fabricStudies, getColourTarget } from '../colour-preview/targets'
+import { getFabricView, offeredFrame } from '../colour-preview/variants'
 import '../styles/fabric-library.css'
 
 import { labelsFor, pieceName, pieces, finishName, validateSelection, selectionFromProduct, bespokeMessage } from '../utils/bespoke'
@@ -70,12 +71,14 @@ function PalettePhoto({ choices, pt }) {
     <span>{pt ? 'Referência fotografada' : 'Photographed reference'}<br/>{reference.captions[pt ? 1 : 0]}</span>
   </LocalizedLink>
   const { base, fabric } = choices
-  const framePhoto = product.photosByFrame?.[base]?.[0]
+  const frame = offeredFrame(product.id, base)
+  const view = frame && getFabricView(getColourTarget(product.id), fabric, frame)
+  const framePhoto = product.photosByFrame?.[base]?.[0] || (view && (view.colour?.image || view.framed || view.model.original))
   const fabricPhoto = product.photosByFabric?.[fabric]?.[0] ||
     (fabric && product.photographedFabric === fabric && product.img)
   if (!framePhoto && !fabricPhoto) return null
   const finish = framePhoto ? base : finishName(fabric, pt)
-  const query = framePhoto ? 'frame=' + encodeURIComponent(base) : 'fabric=' + fabricCode(fabric)
+  const query = framePhoto ? 'frame=' + encodeURIComponent(base) + (view?.colour ? '&fabric=' + fabricCode(fabric) : '') : 'fabric=' + fabricCode(fabric)
   const label = framePhoto ? (pt ? 'Alumínio' : 'Aluminium') : (pt ? 'Tecido' : 'Fabric')
   return <LocalizedLink className="palette-photo" to={'/product/' + product.id + '?' + query}>
     <StudioImage alt="" src={framePhoto || fabricPhoto} srcSet={productSrcSet(framePhoto || fabricPhoto)} sizes="100px" />
@@ -275,7 +278,6 @@ export default function FabricLibrary() {
             {selected.example && <p><LocalizedLink className="tray-example" to={'/product/' + traySideTable.id + '?frame=' + selected.name}>
               {pt ? 'Ver a mesa de apoio Tray' : 'View the Tray Side Table'}
             </LocalizedLink></p>}
-            {selected.study && <p>{pt ? 'Mostrado na mesa de apoio Tray e no conjunto Duna. O showroom confirma a disponibilidade noutros modelos.' : 'Shown on the Tray side table and the Duna set. The showroom confirms it for other models.'}</p>}
             {selected.example && <p>{selected.study
               ? (pt ? 'Estudo de cor: as fotografias da mesa branca, recoloridas no bege das nossas mesas de jantar. Confirme a cor com uma amostra física.' : 'Colour study: the photographs of the white table, recoloured in the beige of our dining tables. Check the colour against a physical sample.')
               : (pt ? 'Fotografia da peça. Confirme a cor com uma amostra física.' : 'This is a product photograph. Check the colour against a physical sample.')}</p>}

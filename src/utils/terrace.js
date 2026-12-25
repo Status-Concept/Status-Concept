@@ -5,7 +5,7 @@ import { tableChoice } from '../data/tableFinishes'
 import { finishName } from '../data/finishNames'
 import { diningPieces } from '../data/diningPieces'
 import { getColourTarget, productColourViews } from '../colour-preview/targets'
-import { getFabricView, getStudyView } from '../colour-preview/variants'
+import { getFabricView, getStudyView, offeredFrame } from '../colour-preview/variants'
 import { productThumbnail } from './productThumbnail'
 import { isInternalCode } from './productLabels'
 
@@ -58,8 +58,8 @@ function choicePhoto(product, params) {
   const fabric = fabricFor(params.get('fabric'))?.name
   if (part || productColourViews[id]) {
     const target = getColourTarget(id, part, Number(params.get('view')) || 0)
-    const { model, colour } = getFabricView(target, fabric)
-    if (part || colour || params.has('view')) return colour?.image || model?.original
+    const { model, colour, framed } = getFabricView(target, fabric, offeredFrame(id, params.get('frame')))
+    if (part || colour || framed || params.has('view')) return colour?.image || framed || model?.original
   }
   const finish = product.finishes?.find(item => item.key === params.get('finish'))
   const frame = params.get('frame')

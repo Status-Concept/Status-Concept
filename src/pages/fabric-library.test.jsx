@@ -99,7 +99,7 @@ it('separates Able rope from the confirmed Divano aluminium finish names', async
   expect(beige.getByRole('img', {name:'Tray Side Table · Beige'}).getAttribute('src')).toBe('/product-images/studio/study-side-table-tray-beige-1-v2.webp')
   expect(beige.getByText(/^Colour study: the photographs of the white table/)).toBeTruthy()
   expect(beige.queryByText('This is a product photograph. Check the colour against a physical sample.')).toBeNull()
-  expect(beige.getByText('Shown on the Tray side table and the Duna set. The showroom confirms it for other models.')).toBeTruthy()
+  expect(beige.queryByText(/showroom confirms it/)).toBeNull()
   expect(beige.queryByText('Available on all Divano models.')).toBeNull()
   expect(beige.getByRole('link', {name:'View the Tray Side Table'}).getAttribute('href')).toBe('/en/product/side-table-tray/?frame=Beige')
 })

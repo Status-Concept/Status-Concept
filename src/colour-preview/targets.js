@@ -46,6 +46,16 @@ export const productColourViews = {
   gibraltar: ['gibraltar'], 'crete-lounger': ['crete'],
 }
 
+// Views that are also shown with their frame in the other base finishes (scripts/frame-previews.py),
+// each with the finish its photograph shows.
+export const framePreviews = {
+  berlin: 'Charcoal', 'berlin-u': 'White', 'berlin-front': 'White', 'berlin-side': 'White',
+  'berlin-set': 'White', 'berlin-three-seat': 'White', 'berlin-armchair': 'White',
+  'berlin-three-front': 'White', 'berlin-three-side': 'White',
+  'luanda-armchair': 'Charcoal', 'bali-single': 'Charcoal', 'bali-double': 'White',
+  'antigua-xl': 'White', gibraltar: 'Charcoal',
+}
+
 // Fabric studies made from one exact catalogue photograph of the product (digital estimates).
 // A study replaces only that photograph; frames, tables and accent cushions stay as photographed.
 const studyFabrics = ['Lead Chine', 'Sooty', 'Nature Grey']
