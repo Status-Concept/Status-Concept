@@ -490,8 +490,6 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
   .statvs-content .rd-detail-layout {grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr);gap:32px}
   .statvs-content .rd-gallery-sticky {position:sticky;top:calc(var(--header-h) + 12px)}
 }
-/* In a low window the small photographs beside a product would stay under the cookie notice, and moving the page does not lift what is held. */
-:root:has(.cookie-banner) .statvs-content .rd-gallery-sticky:has(:focus-visible) {position:static}
 
 @media (min-width:761px) and (max-width:1100px) and (min-height:481px) {
   .statvs-content .rd-mobile-cta {display:flex;justify-content:flex-end;padding-inline:var(--terrace-edge)}

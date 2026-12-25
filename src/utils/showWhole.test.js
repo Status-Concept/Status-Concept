@@ -48,3 +48,28 @@ it('leaves the row where it is for a card in sight, for a click and outside a ro
   expect(reach(200, 180, { keyboard: false })).toBe(100)
   expect(reach(200, 180, { slides: false })).toBe(100)
 })
+
+it('lets go of the photographs held beside the text while the keyboard is in one that is out of sight', () => {
+  document.body.innerHTML = '<section class="rd-gallery-sticky"><button>1</button><button>2</button></section><a href="/x">Next</a>'
+  document.documentElement.style.scrollPadding = '80px 0px 90px'
+  const [gallery, one, two, next] = document.querySelectorAll('section, button, a')
+  const at = bottom => { one.getBoundingClientRect = () => ({ top: bottom - 60, bottom, left: 0, right: 60, width: 60 }) }
+  const keyboard = Element.prototype.matches
+  vi.spyOn(Element.prototype, 'matches').mockImplementation(function (rule) { return rule === ':focus-visible' || keyboard.call(this, rule) })
+  one.scrollIntoView = vi.fn()
+
+  at(window.innerHeight - 100)
+  showWhole({ target: one })
+  expect(gallery.style.position).toBe('')
+
+  at(window.innerHeight - 40)
+  showWhole({ target: one })
+  expect(gallery.style.position).toBe('static')
+  expect(one.scrollIntoView).toHaveBeenCalled()
+
+  one.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: two }))
+  expect(gallery.style.position).toBe('static')
+  two.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: next }))
+  expect(gallery.style.position).toBe('')
+  document.documentElement.style.scrollPadding = ''
+})
