@@ -1,7 +1,7 @@
 # Status Concept private catalogue draft
 
-This directory contains the versioned tooling and schemas for a local, private
-catalogue draft. It is deliberately separate from the catalogue on the site.
+This directory contains the steps and the schemas of a local, private catalogue
+draft. The scripts are in scripts/catalog-draft/. It is deliberately separate from the catalogue on the site.
 
 The source workbook, inventory rows, stock, selection photographs, research
 images and generated draft data live in .catalog-private/, which is ignored by
