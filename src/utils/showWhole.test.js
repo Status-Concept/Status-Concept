@@ -49,8 +49,8 @@ it('leaves the row where it is for a card in sight, for a click and outside a ro
   expect(reach(200, 180, { slides: false })).toBe(100)
 })
 
-it('lets go of the photographs held beside the text while the keyboard is in one that is out of sight', () => {
-  document.body.innerHTML = '<section class="rd-gallery-sticky"><button>1</button><button>2</button></section><a href="/x">Next</a>'
+it('lets go of what is held beside the rest of the page while the keyboard is in one that is out of sight', () => {
+  document.body.innerHTML = '<style>section { position: sticky }</style><div id="main"><section><p><button>1</button><button>2</button></p></section><a href="/x">Next</a></div>'
   document.documentElement.style.scrollPadding = '80px 0px 90px'
   const [gallery, one, two, next] = document.querySelectorAll('section, button, a')
   const at = bottom => { one.getBoundingClientRect = () => ({ top: bottom - 60, bottom, left: 0, right: 60, width: 60 }) }
@@ -70,6 +70,10 @@ it('lets go of the photographs held beside the text while the keyboard is in one
   one.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: two }))
   expect(gallery.style.position).toBe('static')
   two.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: next }))
+  expect(gallery.style.position).toBe('')
+  // The header is held too, and stays.
+  document.getElementById('main').id = ''
+  showWhole({ target: one })
   expect(gallery.style.position).toBe('')
   document.documentElement.style.scrollPadding = ''
 })

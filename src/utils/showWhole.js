@@ -8,9 +8,16 @@ if (typeof window !== 'undefined') {
   window.addEventListener('keydown', ({ key }) => { withKeyboard ||= key !== 'Escape' }, true)
 }
 
+// The photographs of a product, or the selection in My Terrace, are held beside the rest of the page.
+function heldAround(target) {
+  for (let node = target.closest('#main') && target.parentElement; node && node.id !== 'main'; node = node.parentElement) {
+    if (node.style.position === 'static' || getComputedStyle(node).position === 'sticky') return node
+  }
+}
+
 /**
- * The photographs of a product are held beside the text. In a low window the small ones are under its foot, a bar or the cookie notice, and
- * moving the page does not lift what is held: it is let go while the keyboard is in it.
+ * In a low window the end of what is held is under the foot of the window, a bar or the cookie notice, and moving the page does not lift it:
+ * it is let go while the keyboard is in it.
  */
 function letGo(held, target) {
   const { top, bottom } = target.getBoundingClientRect()
@@ -36,7 +43,7 @@ export function showWhole({ target }) {
   // shows the line to write on, and not always the rest of the box.
   const whole = target.matches('.rd-card-link') ? target.closest('.rd-product-card, .rd-product-row, .account-favorite-card') : target.closest('textarea')
   whole?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' })
-  const held = target.closest('.rd-gallery-sticky')
+  const held = heldAround(target)
   if (held) letGo(held, target)
   for (let row = target.parentElement; row && row !== document.body; row = row.parentElement) {
     if (row.scrollWidth <= row.clientWidth + 1 || !/auto|scroll/.test(getComputedStyle(row).overflowX)) continue
