@@ -19,7 +19,7 @@ afterEach(cleanup)
 
 it.each(['en', 'pt'])('names the selected pieces as the catalogue does in %s', async lang => {
   render(<MemoryRouter initialEntries={[`/${lang}/images`]}><App /></MemoryRouter>)
-  const region = await screen.findByRole('region', { name: /Selected settings|Ambientes selecionados/ }, { timeout: 15000 })
+  const region = await screen.findByRole('region', { name: /Selected settings|Ambientes selecionados/ })
   const links = within(region).getAllByRole('link')
   expect(links).toHaveLength(9)
   for (const link of links) {

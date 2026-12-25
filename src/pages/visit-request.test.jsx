@@ -15,7 +15,7 @@ async function open(path, selector = 'main') {
     const found = document.querySelector(selector)
     expect(found).not.toBeNull()
     return found
-  }, { timeout: 5000 })
+  })
 }
 const FORM = '.contact-form-panel form'
 const visitLinks = () => [...document.querySelectorAll('main a[href*="visit=1"]')]
@@ -25,7 +25,7 @@ const follow = async link => {
     const form = document.querySelector(FORM)
     expect(form).not.toBeNull()
     return form
-  }, { timeout: 5000 })
+  })
 }
 
 it('opens a request to visit from a product, with the piece already written', async () => {

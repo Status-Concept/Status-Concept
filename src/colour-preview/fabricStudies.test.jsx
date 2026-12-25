@@ -90,7 +90,7 @@ it('repaints only the aluminium for another frame finish, in the same fabrics', 
 
 it('shows a Seville study with the white frame left as photographed', async () => {
   render(<MemoryRouter initialEntries={['/en/product/seville']}><App /></MemoryRouter>)
-  fireEvent.click(await screen.findByRole('button', { name: 'Sooty', exact: true }, { timeout: 5000 }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Sooty', exact: true }))
   expect(mainImage().getAttribute('src')).toContain('study-seville-sooty')
   // The arm frames stay white: sample the left armrest's upright in the study.
   const { data, info } = await sharp('public/product-images/studio/study-seville-sooty-v5.webp').raw().toBuffer({ resolveWithObject: true })
@@ -158,7 +158,7 @@ it('shows the Tahiti cushions in the same fabric as the sofa', async () => {
 
 it('swaps only the studied photograph and carries the fabric into the enquiry', async () => {
   render(<MemoryRouter initialEntries={['/en/product/athens']}><App /></MemoryRouter>)
-  const sooty = await screen.findByRole('button', { name: 'Sooty', exact: true }, { timeout: 5000 })
+  const sooty = await screen.findByRole('button', { name: 'Sooty', exact: true })
   expect(screen.queryByRole('group', { name: 'Frame finish' })).toBeNull()
   const original = mainImage().getAttribute('src')
   expect(original).toContain('S01')
@@ -173,7 +173,7 @@ it('swaps only the studied photograph and carries the fabric into the enquiry', 
 
 it('opens a shared fabric link on the studied photograph, also for lounge sets', async () => {
   render(<MemoryRouter initialEntries={['/en/product/dakkar?fabric=10040']}><App /></MemoryRouter>)
-  const nature = await screen.findByRole('button', { name: 'Nature Grey', exact: true }, { timeout: 5000 })
+  const nature = await screen.findByRole('button', { name: 'Nature Grey', exact: true })
   expect(nature.getAttribute('aria-pressed')).toBe('true')
   expect(mainImage().getAttribute('src')).toContain('study-dakkar-nature-grey')
   expect(screen.queryByText(/Fabric sample only/)).toBeNull()

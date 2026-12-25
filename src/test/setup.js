@@ -5,7 +5,7 @@ import { configure } from '@testing-library/react'
 
 // The 1 s default for findBy/waitFor runs out when every core is busy with a full run,
 // and lazy pages then look missing. The test timeout in vitest.config.js covers the rest.
-configure({ asyncUtilTimeout: 5000 })
+configure({ asyncUtilTimeout: 20000 })
 
 class IONoop {
   constructor() {}

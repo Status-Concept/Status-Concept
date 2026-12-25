@@ -27,7 +27,7 @@ describe('routing', () => {
   it('keeps the kitchen range and Browse by choice together when searching', async () => {
     renderAt('/en/products?cat=kitchen&collection=carbon-line-teak&subcat=storage&q=cabinet')
     // Wait for the lazy product route on cold CI workers.
-    const articles = await screen.findAllByRole('article', {}, { timeout: 4000 })
+    const articles = await screen.findAllByRole('article')
     expect(articles.length).toBeGreaterThan(0)
     expect(articles.every((article) => article.textContent.includes('Teak Carbon Line'))).toBe(true)
     fireEvent.click(screen.getByRole('button', { name: /Remove filter:.*Carbon Line/i }))
@@ -151,7 +151,7 @@ describe('routing', () => {
     ['/pt/products/outdoor-kitchens/?collection=teak', 12],
   ])('opens a category from its old and its new address: %s', async (path, count) => {
     renderAt(path)
-    expect(await screen.findAllByRole('article', {}, { timeout: 4000 })).toHaveLength(count)
+    expect(await screen.findAllByRole('article')).toHaveLength(count)
     const all = screen.getAllByRole('link').find(link => link.className === 'kitchen-all')
     expect(all.getAttribute('href')).toBe('/pt/products/outdoor-kitchens/')
   })

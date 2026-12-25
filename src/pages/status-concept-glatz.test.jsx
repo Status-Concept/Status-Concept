@@ -12,7 +12,7 @@ afterEach(cleanup)
 
 const open = async (lang) => {
   render(<MemoryRouter initialEntries={[`/${lang}/glatz-parasols`]}><App /></MemoryRouter>)
-  await screen.findByRole('heading', { level: 1, name: /Glatz/ }, { timeout: 4000 })
+  await screen.findByRole('heading', { level: 1, name: /Glatz/ })
 }
 const cards = () => [...document.querySelectorAll('.rd-product-card')]
 const productId = card => card.querySelector('a[href*="/product/"]')?.getAttribute('href').split('/product/')[1].replace('/', '')
@@ -57,5 +57,5 @@ it('writes the registered sign on the cards and on the product page', async () =
   expect(names.filter(name => name.includes('(R)'))).toEqual([])
   cleanup()
   render(<MemoryRouter initialEntries={['/en/product/glatz-castello-pro']}><App /></MemoryRouter>)
-  expect((await screen.findByRole('heading', { level: 1 }, { timeout: 15000 })).textContent).toBe('CASTELLO® Pro')
+  expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe('CASTELLO® Pro')
 })

@@ -23,7 +23,7 @@ async function open(path, selector) {
     const found = document.querySelector(selector)
     expect(found).not.toBeNull()
     return found
-  }, { timeout: 5000 })
+  })
 }
 
 it('says when and in which languages the showroom answers, by the button of the form', async () => {
@@ -37,7 +37,7 @@ it('leads from a product to what the showroom says of delivery', async () => {
   const scroll = vi.fn()
   Element.prototype.scrollIntoView = scroll
   fireEvent.click(screen.getByRole('link', { name: /Delivery and care/ }))
-  await waitFor(() => expect(document.querySelector('#delivery')?.textContent).toContain('We deliver to Z.'), { timeout: 5000 })
+  await waitFor(() => expect(document.querySelector('#delivery')?.textContent).toContain('We deliver to Z.'))
   expect(scroll.mock.contexts.some(element => element.id === 'delivery')).toBe(true)
 })
 

@@ -24,7 +24,7 @@ afterEach(cleanup)
 
 const open = async (id, lang = 'en') => {
   render(<MemoryRouter initialEntries={[`/${lang}/product/${id}`]}><App /></MemoryRouter>)
-  await screen.findByRole('group', { name: lang === 'en' ? 'Fabric colour' : 'Cor do tecido' }, { timeout: 5000 })
+  await screen.findByRole('group', { name: lang === 'en' ? 'Fabric colour' : 'Cor do tecido' })
   return document.querySelector('.rd-desktop-main-image img')
 }
 // A thumbnail also says what it shows: "View photo 2, In setting".

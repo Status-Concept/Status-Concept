@@ -13,7 +13,7 @@ it.each([
   '/en/colour-preview?model=berlin', '/pt/colour-preview?model=sicily',
 ])('uses the central supplier sample images for the fabric buttons at %s', async path => {
   render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
-  const group = await screen.findByRole('group', { name: path.startsWith('/pt/') ? 'Cor do tecido' : 'Fabric colour' }, { timeout: 5000 })
+  const group = await screen.findByRole('group', { name: path.startsWith('/pt/') ? 'Cor do tecido' : 'Fabric colour' })
   const buttons = [...group.querySelectorAll('button')]
   expect(buttons).toHaveLength(3)
   for (const button of buttons) {

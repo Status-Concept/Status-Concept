@@ -162,7 +162,7 @@ it('shows the Duna set with brown or beige aluminium and keeps the chosen fabric
   const whatsapp = () => decodeURIComponent(screen.getAllByRole('link', { name: /^WhatsApp us/ })[0].getAttribute('href'))
   const library = () => screen.getByRole('link', { name: /Explore bespoke finishes/ }).getAttribute('href')
   renderProduct('duna')
-  await screen.findByRole('button', { name: 'Sooty', exact: true }, { timeout: 5000 })
+  await screen.findByRole('button', { name: 'Sooty', exact: true })
   expect(pressed()).toEqual(['Brown *', 'Beige'])
   expect(screen.getByText('Photographed finish')).toBeTruthy()
   expect(gallery()).toEqual([photo, terraceScene('duna')])

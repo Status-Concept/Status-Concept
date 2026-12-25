@@ -25,7 +25,7 @@ const openLibrary = (lang = 'en') => render(<StrictMode><MemoryRouter initialEnt
 
 it('lists only the requested fabrics and searches without unrelated supplier samples', async () => {
   openLibrary()
-  expect(await screen.findByRole('heading', { name: 'Fabric & finish library', exact: true }, { timeout: 15000 })).toBeTruthy()
+  expect(await screen.findByRole('heading', { name: 'Fabric & finish library', exact: true })).toBeTruthy()
   expect(screen.getAllByRole('article')).toHaveLength(finishLibrary.fabric.length)
   expect(screen.queryByText('LUNGO 003')).toBeNull()
   fireEvent.change(screen.getByLabelText('Search finishes'), { target: { value: 'lungo' } })

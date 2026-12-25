@@ -30,12 +30,12 @@ describe('responsive collection presentation', () => {
     modal.close = function () { this.open = false }
     try {
       renderProductsAt('/en/products?cat=lounge&type=sofa')
-      const buttons = await screen.findAllByRole('button', { name: /^Quick view: / }, { timeout: 15000 })
+      const buttons = await screen.findAllByRole('button', { name: /^Quick view: / })
       const cards = screen.getAllByRole('article')
       const title = card => within(card).getByRole('heading').textContent
       expect(buttons).toHaveLength(cards.length)
       fireEvent.click(buttons[0])
-      const dialog = await screen.findByRole('dialog', {}, { timeout: 5000 })
+      const dialog = await screen.findByRole('dialog')
       expect(within(dialog).getByText(title(cards[0]))).toBeTruthy()
       fireEvent.keyDown(dialog, { key: 'ArrowRight' })
       expect(within(dialog).getByText(title(cards[1]))).toBeTruthy()
@@ -69,7 +69,7 @@ describe('responsive collection presentation', () => {
     expect(screen.queryByRole('heading', { name: 'Macau Lounge', exact: true })).toBeNull()
     expect(screen.queryByRole('region', { name: 'Collections' })).toBeNull()
     fireEvent.click(within(product).getByRole('link'))
-    expect(await screen.findByRole('heading', { name: 'Duna Lounge Set', level: 1, exact: true }, { timeout: 15000 })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'Duna Lounge Set', level: 1, exact: true })).toBeTruthy()
   })
 
   it('separates editorial collections from single products and product filters', async () => {
@@ -145,7 +145,7 @@ describe('responsive collection presentation', () => {
   })
   it.each(['berlin', 'berlin-modular'])('opens %s with its white Lead Chiné picture beside the name, without a film', async (collection) => {
     renderProductsAt(`/en/products?cat=lounge&collection=${collection}`)
-    await screen.findByRole('heading', { name: 'Berlin Modular Sofa', exact: true }, { timeout: 5000 })
+    await screen.findByRole('heading', { name: 'Berlin Modular Sofa', exact: true })
     expect(document.querySelector('.berlin-collection-hero video')).toBeNull()
     expect(document.querySelector('.collection-compact-intro .berlin-collection-hero img').getAttribute('src')).toBe('/product-images/collection-covers/berlin-v2.webp')
     expect(titles()).toEqual(collectionOf('Berlin'))
@@ -154,7 +154,7 @@ describe('responsive collection presentation', () => {
   it('keeps the corrected Berlin still for reduced-motion visitors', async () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true }))
     renderProductsAt('/en/products?cat=lounge&collection=berlin')
-    await screen.findByRole('heading', { name: 'Berlin Modular Sofa', exact: true }, { timeout: 5000 })
+    await screen.findByRole('heading', { name: 'Berlin Modular Sofa', exact: true })
     expect(document.querySelector('.berlin-collection-hero video')).toBeNull()
     expect(document.querySelector('.berlin-collection-hero img').getAttribute('src')).toBe('/product-images/collection-covers/berlin-v2.webp')
   })
@@ -216,7 +216,7 @@ describe('responsive collection presentation', () => {
 
   it('shows the product in its setting only after the pointer reaches a white card', async () => {
     renderProductsAt('/en/products?cat=lounge')
-    const title = await screen.findByRole('heading', { name: 'Berlin Armchair · White Frame' }, { timeout: 5000 })
+    const title = await screen.findByRole('heading', { name: 'Berlin Armchair · White Frame' })
     const card = title.closest('article')
     expect(card.querySelector('.rd-product-media img').getAttribute('src')).not.toContain('/terrace/')
     expect(card.querySelector('.rd-product-ambient img')).toBeNull()
@@ -232,7 +232,7 @@ describe('responsive collection presentation', () => {
     ['a search', '/en/products?q=6%20burner'],
   ])('keeps kitchen cards on their white photo under the pointer in %s', async (place, url) => {
     renderProductsAt(url)
-    const title = await screen.findByRole('heading', { name: 'Teak Carbon Line Six-Burner Black Stainless Steel BBQ Cabinet with Ceramic Top' }, { timeout: 5000 })
+    const title = await screen.findByRole('heading', { name: 'Teak Carbon Line Six-Burner Black Stainless Steel BBQ Cabinet with Ceramic Top' })
     expect(title).toBeTruthy()
     for (const card of screen.getAllByRole('article')) {
       fireEvent.pointerEnter(card)
@@ -244,7 +244,7 @@ describe('responsive collection presentation', () => {
 
   it('shows the whole Sicily set on its card and first on its page, and one module under the pointer', async () => {
     renderProductsAt('/en/products?cat=lounge')
-    const title = await screen.findByRole('heading', { name: 'Sicily Modular Set' }, { timeout: 5000 })
+    const title = await screen.findByRole('heading', { name: 'Sicily Modular Set' })
     const card = title.closest('article')
     expect(card.querySelector('.rd-product-media img').getAttribute('src')).toBe('/product-images/collection-covers/sicily-v3.webp')
     fireEvent.pointerEnter(card)

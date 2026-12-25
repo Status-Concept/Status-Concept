@@ -7,7 +7,7 @@ import { publicSearchProducts } from '../data/productCatalog'
 
 const open = async path => {
   render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
-  await screen.findByRole('heading', { level: 1 }, { timeout: 10000 })
+  await screen.findByRole('heading', { level: 1 })
 }
 
 afterEach(cleanup)

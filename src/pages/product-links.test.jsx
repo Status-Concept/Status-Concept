@@ -16,7 +16,7 @@ async function open(path, selector) {
     const found = document.querySelector(selector)
     expect(found).not.toBeNull()
     return found
-  }, { timeout: 5000 })
+  })
 }
 
 it.each(['berlin-nature-grey-set', 'luanda-corner-sofa-nature-grey'])('offers the samples of a fabric that is only named in the photograph: %s', async id => {

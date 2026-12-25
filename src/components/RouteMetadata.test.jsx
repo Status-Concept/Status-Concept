@@ -49,7 +49,7 @@ it('describes a product with its own text and restores the general one when leav
   render(<MemoryRouter initialEntries={['/en/product/teak-carbon-line-kamado-table']}><RouteMetadata /><Navigator /></MemoryRouter>)
   // Until the catalogue arrives, the page keeps what it came with.
   expect(meta.content).toBe('')
-  await waitFor(() => expect(meta.content).toContain('Black reclaimed teak table with a ceramic top, made to hold a Kamado Egg.'), { timeout: 18000 })
+  await waitFor(() => expect(meta.content).toContain('Black reclaimed teak table with a ceramic top, made to hold a Kamado Egg.'))
   act(() => go('/en/contact'))
   expect(meta.content).toContain('Visit or call the STATVS showrooms')
   meta.remove()
@@ -57,7 +57,7 @@ it('describes a product with its own text and restores the general one when leav
 
 it('says when a product does not exist instead of making a name from the address', async () => {
   render(<MemoryRouter initialEntries={['/pt/product/abc']}><RouteMetadata /></MemoryRouter>)
-  await waitFor(() => expect(document.title).toBe('Produto não encontrado | STATVS'), { timeout: 18000 })
+  await waitFor(() => expect(document.title).toBe('Produto não encontrado | STATVS'))
   expect(document.querySelector('meta[name=robots]').content).toBe('noindex,follow')
 })
 
@@ -69,11 +69,11 @@ it('never shows the address of a product as its name while the page opens', asyn
   let go
   const Navigator = () => { go = useNavigate(); return null }
   render(<MemoryRouter initialEntries={['/pt/product/lisbon-dining-table']}><RouteMetadata /><Navigator /></MemoryRouter>)
-  await waitFor(() => expect(seen).toHaveLength(1), { timeout: 18000 })
+  await waitFor(() => expect(seen).toHaveLength(1))
   act(() => go('/pt/product/havana-deka'))
-  await waitFor(() => expect(seen).toHaveLength(2), { timeout: 18000 })
+  await waitFor(() => expect(seen).toHaveLength(2))
   act(() => go('/en/product/athens'))
-  await waitFor(() => expect(seen).toHaveLength(3), { timeout: 18000 })
+  await waitFor(() => expect(seen).toHaveLength(3))
   delete document.title
   expect(seen[0]).toBe('Mesa de jantar Lisbon | STATVS')
   expect(seen[2]).toBe('Athens Sun Lounger | STATVS')
@@ -87,7 +87,7 @@ it('tells search engines how the page on screen is reached', async () => {
   const steps = () => JSON.parse(document.getElementById('breadcrumbs-json')?.textContent || '{"itemListElement":[]}').itemListElement.map(({ name }) => name)
   expect(steps()).toEqual(['Produtos', 'Lounge'])
   act(() => go('/en/product/athens'))
-  await waitFor(() => expect(steps()).toEqual(['Products', 'Sun loungers & daybeds', 'Athens Sun Lounger']), { timeout: 18000 })
+  await waitFor(() => expect(steps()).toEqual(['Products', 'Sun loungers & daybeds', 'Athens Sun Lounger']))
   act(() => go('/en/contact'))
   expect(steps()).toEqual([])
 })
@@ -97,7 +97,7 @@ it('shares the address and the picture of the page on screen', async () => {
   const Navigator = () => { go = useNavigate(); return null }
   render(<MemoryRouter initialEntries={['/pt/product/berlin-armchair']}><RouteMetadata /><Navigator /></MemoryRouter>)
   const share = name => document.querySelector(`meta[property="og:${name}"]`)?.content
-  await waitFor(() => expect(share('image')).toBe('https://statusconcept.site/social/berlin-armchair.jpg'), { timeout: 18000 })
+  await waitFor(() => expect(share('image')).toBe('https://statusconcept.site/social/berlin-armchair.jpg'))
   expect(share('url')).toBe('https://statusconcept.site/pt/product/berlin-armchair/')
   act(() => go('/en/contact'))
   expect([share('url'), share('image')]).toEqual(['https://statusconcept.site/en/contact/', 'https://statusconcept.site/social/default.jpg'])

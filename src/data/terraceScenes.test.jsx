@@ -37,7 +37,7 @@ it('keeps an illustration for another frame only where the product is sold with 
 
 it('shows the Duna set on the terrace with the frame that is chosen', async () => {
   render(<MemoryRouter initialEntries={['/en/product/duna?frame=Beige']}><App /></MemoryRouter>)
-  await screen.findByRole('button', { name: 'Sooty', exact: true }, { timeout: 5000 })
+  await screen.findByRole('button', { name: 'Sooty', exact: true })
   const thumbs = () => screen.getAllByRole('button', { name: /^View photo \d+$/ })
   const main = () => screen.getByRole('button', { name: 'Open full-size photo' }).querySelector('img').getAttribute('src')
   expect(main()).toBe('/product-images/studio/study-duna-beige.webp')
@@ -51,12 +51,12 @@ it('shows the Duna set on the terrace with the frame that is chosen', async () =
 
 it('shows the illustration last, labels it and keeps fabric previews on the studio photo', async () => {
   render(<MemoryRouter initialEntries={['/en/product/athens']}><App /></MemoryRouter>)
-  await screen.findByRole('button', { name: 'Sooty', exact: true }, { timeout: 5000 })
+  await screen.findByRole('button', { name: 'Sooty', exact: true })
   const thumbs = screen.getAllByRole('button', { name: /^View photo \d+$/ })
   expect(thumbs.at(-1).querySelector('img').getAttribute('src')).toContain('/product-images/terrace/athens')
   expect(screen.queryByText(/AI illustration of a setting/)).toBeNull()
   fireEvent.click(thumbs.at(-1))
-  expect(await screen.findByText(/AI illustration of a setting, made from the product photograph/, {}, { timeout: 3000 })).toBeTruthy()
+  expect(await screen.findByText(/AI illustration of a setting, made from the product photograph/)).toBeTruthy()
   const main = () => screen.getByRole('button', { name: 'Open full-size photo' }).querySelector('img')
   expect(main().getAttribute('src')).toContain('/product-images/terrace/athens')
   fireEvent.click(screen.getByRole('button', { name: 'Sooty', exact: true }))

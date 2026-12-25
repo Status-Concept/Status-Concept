@@ -53,6 +53,6 @@ it.each([
 
 it('gives the collection page its button over the film', async () => {
   render(<MemoryRouter initialEntries={['/en/products?cat=lounge&collection=luanda']}><App /></MemoryRouter>)
-  const button = await screen.findByRole('button', { name: 'Play video' }, { timeout: 15000 })
+  const button = await screen.findByRole('button', { name: 'Play video' })
   expect(button.parentElement.querySelector('video[loop]')).toBeTruthy()
 })
