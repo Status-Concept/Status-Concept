@@ -24,6 +24,11 @@ it.each(['berlin-nature-grey-set', 'luanda-corner-sofa-nature-grey'])('offers th
   expect(screen.getByRole('link', { name: /amostras/ }).getAttribute('href')).toContain('intent=samples')
 })
 
+it.each(['berlin-armchair', 'berlin-three-seater', 'antigua-two-seater'])('offers the samples once where the fabric is named and can also be chosen: %s', async id => {
+  await open(`/pt/product/${id}/`, '.colour-product-picker')
+  expect(screen.getAllByRole('link', { name: /amostras/ })).toHaveLength(1)
+})
+
 it('names the category of every piece of a list in one language', async () => {
   await open('/pt/products/sun-loungers/?view=list', '.rd-kicker')
   const labels = [...document.querySelectorAll('.rd-kicker')].map(label => label.textContent)

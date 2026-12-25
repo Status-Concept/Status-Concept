@@ -302,7 +302,7 @@ function ProductPage({ id, baseProduct }) {
             </LocalizedLink>)}
             <LocalizedLink to={'/product/' + id} aria-current={!piece ? 'page' : undefined}>{pt ? 'Conjunto' : 'Full set'}</LocalizedLink>
           </nav>}
-          {product.copy && <ProductFinishes product={product} choice={choice} frames={frames} showFabricName={photographedFabric && !previewColour} samplesPath={samples} pt={pt} onChange={switchFinish} />}
+          {product.copy && <ProductFinishes product={product} choice={choice} frames={frames} showFabricName={photographedFabric && !previewColour} samplesPath={hasColourPreview ? '' : samples} pt={pt} onChange={switchFinish} />}
           {product.captions && caption && <p className="configuration-caption" data-no-translate>{caption[pt ? 1 : 0]}</p>}
           {product.tagline && !shortTexts[id] && !product.copy && !product.captions && (pt && ptTaglines[product.id]
             ? <p className="rd-lede fs" data-no-translate>{ptTaglines[product.id]}</p>

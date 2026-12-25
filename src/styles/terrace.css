@@ -248,7 +248,7 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
 
 .catalogue-description {margin:18px 0 22px;font-size:16px;line-height:1.6;color:var(--text-body)}
 .catalogue-description p {margin:0 0 10px}
-.photographed-finish {color:var(--text-grey);font-size:14px}
+.photographed-finish {display:block;color:var(--text-grey);font-size:14px}
 .catalogue-gallery .rd-thumbs .rd-thumb {display:block;object-fit:contain;background:white;width:84px;height:66px}
 .catalogue-gallery .rd-main-photo {background:white;min-width:0;align-self:start}
 .catalogue-gallery .rd-main-photo img {object-fit:contain;height:auto;aspect-ratio:3/2}
