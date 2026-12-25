@@ -1,10 +1,9 @@
-import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import FabricImage from '../colour-preview/FabricImage'
 import { framePreviews, productColourViews, settingFabrics } from '../colour-preview/targets'
 import { baseFrames, offeredFrame } from '../colour-preview/variants'
 import Layout from '../components/Layout'
-import PageErrorBoundary from '../components/PageErrorBoundary'
 import LocalizedLink from '../components/LocalizedLink'
 import PhotoViewer from '../components/PhotoViewer'
 import ProductBrand from '../components/ProductBrand'
@@ -47,10 +46,8 @@ import { earlierSavedId, fabricCode, fabricFor, selectionLine, terraceItem } fro
 import { siteAddress } from '../utils/siteAddress'
 import { whatsappUrl } from '../utils/whatsapp'
 import NotFound from './NotFound'
-// The words under the small photographs are written here, before the picker that has the rest of these styles arrives.
-import '../colour-preview/colour-preview.css'
-
-const ProductColourPicker = lazy(() => import('../colour-preview/ProductColourPicker'))
+// Comes with the page: when it loaded apart, the buttons under it moved down once it arrived.
+import ProductColourPicker from '../colour-preview/ProductColourPicker'
 
 const BERMUDA_NAMES = { left: 'Bermuda Left Lounge Chair', center: 'Bermuda Ottoman', right: 'Bermuda Right Lounge Chair' }
 
@@ -332,10 +329,9 @@ function ProductPage({ id, baseProduct }) {
             ? 'Ilustração IA. Confirme o modelo e os acabamentos com a nossa equipa.'
             : 'AI illustration. Please confirm the model and finishes with our team.'}</p>}
 
-          {hasColourPreview ? <PageErrorBoundary fallback={<p className="colour-studio-note" data-no-translate>{pt
-            ? 'Não foi possível carregar as cores. Verifique a ligação e recarregue a página.' : 'The colours could not be loaded. Check your connection and reload the page.'}</p>}><Suspense fallback={null}>
-            <ProductColourPicker settingFabric={settingFabrics[id]} photoFabric={product.photoFabrics?.[studioIndex]} sampleOnly={!studyView && Boolean(product.sampleOnly || previewTarget.sampleOnly)} otherView={Boolean(studyView) && !onStudyPhoto} model={previewTarget} selected={previewColour} pt={pt} inSetting={inSetting} samplesPath={samples} onChange={chooseFabric} />
-          </Suspense></PageErrorBoundary> : fabricClasses ? <p className="rd-fabric-classes fs" data-no-translate><span>{pt ? 'Classe do tecido' : 'Fabric class'}</span>
+          {hasColourPreview
+            ? <ProductColourPicker settingFabric={settingFabrics[id]} photoFabric={product.photoFabrics?.[studioIndex]} sampleOnly={!studyView && Boolean(product.sampleOnly || previewTarget.sampleOnly)} otherView={Boolean(studyView) && !onStudyPhoto} model={previewTarget} selected={previewColour} pt={pt} inSetting={inSetting} samplesPath={samples} onChange={chooseFabric} />
+          : fabricClasses ? <p className="rd-fabric-classes fs" data-no-translate><span>{pt ? 'Classe do tecido' : 'Fabric class'}</span>
             {fabricClasses.map(number => (pt ? 'Classe ' : 'Class ') + number).join(' · ')}</p>
           : Boolean(product.colors?.length) && <div className="rd-swatch-row" role="group" aria-label={pt ? 'Cores e acabamentos' : product.colorLabel || 'Colours'}>
             {product.colors.map(colour => (

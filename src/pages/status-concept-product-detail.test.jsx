@@ -25,6 +25,14 @@ const renderProduct = (id, lang = 'en') => render(
 
 afterEach(cleanup)
 
+// First in the file: a part that loads apart is only missing the first time it is asked for.
+it.each(['duna', 'athens'])('draws the fabrics of %s together with the buttons under them', id => {
+  renderProduct(id)
+  const picker = document.querySelector('.colour-product-picker')
+  expect(picker?.querySelectorAll('.fabric-choices button').length).toBeGreaterThan(0)
+  expect(picker.compareDocumentPosition(document.querySelector('.statvs-product-actions')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+})
+
 it('shows Portuguese filter names and kitchen names on Portuguese pages', () => {
   renderProduct('manila', 'pt')
   expect(document.body.textContent).toContain('Material: Estofado')
