@@ -47,7 +47,7 @@ export default function Homepage() {
   // The neighbouring photographs wait until the first one is on screen, or the visitor moves on.
   const [neighboursReady, setNeighboursReady] = useState(false);
   const showsNeighbours = neighboursReady || heroSlide !== 0;
-  const [playing, setPlaying] = useState(() => !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+  const [playing, setPlaying] = useState(() => !globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
 
   useEffect(() => {
     const preference = window.matchMedia?.("(prefers-reduced-motion: reduce)");

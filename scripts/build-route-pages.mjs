@@ -6,13 +6,18 @@ import { createServer } from 'vite'
 import { listCover, publicPhoto } from '../src/data/listCovers.js'
 import { pagePicture, pagePictures, showroomPicture } from '../src/data/pagePictures.js'
 import { CATEGORY_SLUGS } from '../src/utils/categoryPaths.js'
-import { LOCALES, listPages, notFoundPage, pageModules, renderPage, robotsText, sitemapUrls, sitemapXml, withPolicies } from './route-pages.mjs'
+import { SUPPORTED_LANGS, withLang } from '../src/utils/language.js'
+import { firstPhotograph, openPages } from './opening-pages.mjs'
+import { LOCALES, isHidden, listPages, notFoundPage, pageModules, renderPage, robotsText, sitemapUrls, sitemapXml, withPolicies } from './route-pages.mjs'
 import { SITE_FEATURES } from '../src/config/sitePhase.js'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const dist = path.join(root, 'dist')
 const html = withPolicies(await readFile(path.join(dist, 'index.html'), 'utf8'))
 const manifest = JSON.parse(await readFile(path.join(dist, '.vite/manifest.json'), 'utf8'))
+const closed = SITE_FEATURES.developmentGate
+// Behind the development screen nothing of a page is asked for or shown before it.
+const draw = closed ? null : await openPages(root)
 const server = await createServer({
   root, configFile: false, appType: 'custom', logLevel: 'error',
   optimizeDeps: { noDiscovery: true, entries: [] },
@@ -81,7 +86,10 @@ function preloads(page) {
   return [...files].filter(file => !html.includes(file)).map(file => file.endsWith('.css')
     ? '<link rel="preload" as="style" crossorigin href="/' + file + '" />' : '<link rel="modulepreload" crossorigin href="/' + file + '" />')
 }
-const closed = SITE_FEATURES.developmentGate
+const photographs = new Map()
+if (draw) for (const page of pages.filter(page => !isHidden(page, publicProducts))) for (const lang of SUPPORTED_LANGS) {
+  photographs.set(lang + '/' + page, firstPhotograph(await draw(withLang('/' + page, lang))))
+}
 let count = 0
 for (const locale of LOCALES) {
   for (const page of pages) {
@@ -89,7 +97,7 @@ for (const locale of LOCALES) {
     const relative = path.relative(dist, directory)
     if (relative.startsWith('..') || path.isAbsolute(relative)) throw new Error(`Invalid route: ${page}`)
     await mkdir(directory, { recursive: true })
-    await writeFile(path.join(directory, 'index.html'), renderPage(page, locale, { html, publicProducts, withdrawn, movedTo, sheetOf, piecesOf: category => lists.get(category), socialImages, preloads, closed }))
+    await writeFile(path.join(directory, 'index.html'), renderPage(page, locale, { html, publicProducts, withdrawn, movedTo, sheetOf, piecesOf: category => lists.get(category), socialImages, preloads, photograph: (page, lang) => photographs.get(lang + '/' + page) || '', closed }))
     count++
   }
 }

@@ -11,6 +11,7 @@ import { CONTACT, OPENING, SHOWROOMS, SOCIAL_PAGES } from '../src/data/showrooms
 import { productIdFromSlug, productSlug } from '../src/utils/productSlugs'
 import { CATEGORY_SLUGS } from '../src/utils/categoryPaths'
 import { PAGE_TITLES } from '../src/utils/siteMetadata'
+import { firstPhotograph } from './opening-pages.mjs'
 import { contentPolicy, isHidden, listPages, notFoundPage, pageModules, renderPage, robotsText, sitemapUrls, sitemapXml, withPolicies } from './route-pages.mjs'
 
 const app = readFileSync('src/App.jsx', 'utf8')
@@ -121,10 +122,22 @@ describe('static route pages', () => {
     expect(notFoundPage(html)).toContain('content="noindex,follow"')
   })
 
-  it('names the first photograph of the homepage once the site is open, and nowhere else', () => {
-    expect(renderPage('', 'en', context)).toContain('<link rel="preload" as="image" fetchpriority="high" href="/photography/hero-terrace-lisbon-miami-1920.webp"')
-    expect(renderPage('', 'en', { ...context, closed: true })).not.toContain('as="image"')
-    expect(renderPage('products', 'en', context)).not.toContain('as="image"')
+  it('asks early for the first photograph of a page once the site is open, and never for an old address', () => {
+    const photograph = (page, lang) => `<link rel="preload" as="image" href="/${lang}/${page}.webp" />`
+    const [old] = [...productIds].filter(id => !publicProducts.has(id))
+    for (const page of ['', 'products/lounge', 'product/berlin-armchair']) {
+      expect(renderPage(page, 'pt', { ...context, photograph })).toContain(photograph(page, 'pt'))
+      expect(renderPage(page, '', { ...context, photograph })).toContain(photograph(page, 'en'))
+      expect(renderPage(page, 'pt', { ...context, photograph, closed: true })).not.toContain('as="image"')
+    }
+    expect(renderPage('product/' + old, 'pt', { ...context, photograph })).not.toContain('as="image"')
+  })
+
+  it('reads the first photograph in the page itself, and leaves the logo and the later ones out', () => {
+    const markup = '<header><img src="/logo.png" fetchPriority="high"/></header><main><img src="/a.webp" loading="lazy"/><img src="/b.webp" srcSet="/b-w400.webp 400w, /b.webp 800w" sizes="50vw" fetchPriority="high"/></main>'
+    expect(firstPhotograph(markup)).toBe('<link rel="preload" as="image" fetchpriority="high" href="/b.webp" imagesrcset="/b-w400.webp 400w, /b.webp 800w" imagesizes="50vw" />')
+    expect(firstPhotograph(markup.replace('sizes="50vw"', 'sizes="50vw" loading="lazy"'))).toBe('')
+    expect(firstPhotograph('<main><p>.</p></main>')).toBe('')
   })
   it('asks search engines to stay out of every page while the site is closed, and only then', () => {
     for (const page of ['', 'contact', 'products/lounge', 'product/bali']) {

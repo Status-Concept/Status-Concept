@@ -18,7 +18,7 @@ export function withdrawnPictures(site) {
 // Keep the source PNGs in public for development. Only the deployed Inspiration
 // archive uses WebP. Product galleries, swatches and videos are copied verbatim.
 export function pagesAssets() {
-  let root
+  let root, server
   return {
     name: 'statvs-pages-assets',
     apply: 'build',
@@ -27,7 +27,10 @@ export function pagesAssets() {
       // A constant lets the build drop the code and the titles of the archive while it is off.
       define: { 'import.meta.env.IMAGE_ARCHIVE': JSON.stringify(SITE_FEATURES.imageArchive), 'import.meta.env.ACCOUNTS': JSON.stringify(SITE_FEATURES.accounts) },
     }),
-    configResolved(config) { root = config.root },
+    configResolved(config) {
+      root = config.root
+      server = Boolean(config.build.ssr)
+    },
     // The browser only finds out about the font when the first text is written, after the code has run.
     // Most of the text uses these two weights, so every page asks for them at once.
     transformIndexHtml: {
@@ -39,6 +42,8 @@ export function pagesAssets() {
       }),
     },
     async writeBundle({ dir }, bundle) {
+      // The pages drawn during the build (scripts/opening-views.mjs) need no pictures of their own.
+      if (server) return
       const source = path.join(root, 'public')
       const unused = withdrawnPictures(Object.values(bundle).map(file => String(file.code ?? file.source)).join('\n'))
       const archive = 'status-concept-images'

@@ -221,7 +221,7 @@ export default function Products() {
   const film = (category === 'lounge' || collection === 'florida') && !hasSearch ? COLLECTION_VIDEOS[collection] : null
   const poster = film ? `/videos/${film}-poster.jpg` : banner
   const showsBanner = !hasSearch && banner && (isCollectionPage || category === 'statues' || builtIn)
-  const stillFilm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  const stillFilm = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   const compact = isCollectionPage && products.length <= 4 && !type && !subcategory && !family
   // A collection opens with its name beside the picture. Only a film above a longer list fills the page.
   const compactIntro = compact || (isCollectionPage && !film)

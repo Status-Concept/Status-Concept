@@ -1,5 +1,4 @@
 import { ROBOT_CHECK_KEY, SITE_FEATURES } from '../src/config/sitePhase.js'
-import { heroImages } from '../src/data/homeHero.js'
 import { CATEGORY_SLUGS, categoryFromPath } from '../src/utils/categoryPaths.js'
 import { ACCOUNT_TITLES, PAGE_DESCRIPTIONS, PAGE_TITLES, CATEGORY_TITLES, DESCRIPTIONS, alternatePaths, listMetadata, origin } from '../src/utils/siteMetadata.js'
 import { withLang } from '../src/utils/language.js'
@@ -155,13 +154,10 @@ function plainContent(page, lang, { heading, description, publicProducts, pieces
       link('about', PAGE_TITLES['/about'][pt ? 1 : 0]), link('contact', PAGE_TITLES['/contact'][pt ? 1 : 0])]) + '</nav></noscript>'
 }
 
-// The largest picture of the first screen: the browser asks for it before the code arrives.
-const [first] = heroImages
-const firstPhotograph = '<link rel="preload" as="image" fetchpriority="high" href="' + first.src + '" imagesrcset="' + first.srcSet + '" imagesizes="' + first.sizes + '" />'
-
 // `closed`: the site is still behind the development screen, so no page asks to be listed.
+// `photograph` gives the request for the largest picture of the first screen, so that it does not wait for the code.
 // `withdrawn`, `movedTo`, `piecesOf` and `sheetOf` come from the catalogue: see build-route-pages.mjs.
-export function renderPage(page, locale, { html, publicProducts, withdrawn, movedTo, piecesOf = () => [], sheetOf = () => null, socialImages, preloads = () => [], closed = false }) {
+export function renderPage(page, locale, { html, publicProducts, withdrawn, movedTo, piecesOf = () => [], sheetOf = () => null, socialImages, preloads = () => [], photograph = () => '', closed = false }) {
   const pt = locale === 'pt'
   const lang = pt ? 'pt' : 'en'
   const language = pt ? 1 : 0
@@ -192,8 +188,8 @@ export function renderPage(page, locale, { html, publicProducts, withdrawn, move
     '<meta property="og:image:alt" content="' + escapeHtml(label) + '" />',
     '<meta name="twitter:card" content="summary_large_image" />',
     ...preloads(page),
-    // Behind the development screen it would be downloaded for nothing.
-    page || closed ? '' : firstPhotograph,
+    // Behind the development screen it would be downloaded for nothing, and an old address opens another page.
+    closed || old ? '' : photograph(page, lang),
     closed || (isHidden(page, publicProducts) && !old?.product) ? '<meta name="robots" content="noindex,follow" />' : '',
     jsonScript(siteSchema(pt)),
     steps ? jsonScript(steps, 'breadcrumbs-json') : '',
