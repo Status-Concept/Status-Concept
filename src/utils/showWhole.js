@@ -2,6 +2,24 @@
 const RING = 6
 
 /**
+ * The photographs of a product are held beside the text. In a low window the small ones are under its foot, a bar or the cookie notice, and
+ * moving the page does not lift what is held: it is let go while the keyboard is in it.
+ */
+function letGo(held, target) {
+  const { top, bottom } = target.getBoundingClientRect()
+  const { scrollPaddingTop, scrollPaddingBottom } = getComputedStyle(document.documentElement)
+  if (top >= parseFloat(scrollPaddingTop) - RING && bottom + RING <= window.innerHeight - parseFloat(scrollPaddingBottom)) return
+  held.style.position = 'static'
+  target.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' })
+  const hold = ({ relatedTarget }) => {
+    if (held.contains(relatedTarget)) return
+    held.style.position = ''
+    held.removeEventListener('focusout', hold)
+  }
+  held.addEventListener('focusout', hold)
+}
+
+/**
  * Moves the page to the whole card, and slides a row sideways, until what the keyboard reached is whole. A browser leaves alone what is already
  * half in sight, and the ring is then cut on that side.
  */
@@ -11,6 +29,8 @@ export function showWhole({ target }) {
   // shows the line to write on, and not always the rest of the box.
   const whole = target.matches('.rd-card-link') ? target.closest('.rd-product-card, .rd-product-row, .account-favorite-card') : target.closest('textarea')
   whole?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' })
+  const held = target.closest('.rd-gallery-sticky')
+  if (held) letGo(held, target)
   for (let row = target.parentElement; row && row !== document.body; row = row.parentElement) {
     if (row.scrollWidth <= row.clientWidth + 1 || !/auto|scroll/.test(getComputedStyle(row).overflowX)) continue
     const item = target.getBoundingClientRect()
