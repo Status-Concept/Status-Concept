@@ -116,19 +116,20 @@ const phrases = [
 ]
 // "3 seater", "three-seat" and "três lugares" are one thing. Only a piece whose own text says it is found by it.
 const NUMBERS = { two: 2, dois: 2, duas: 2, three: 3, tres: 3, four: 4, quatro: 4, five: 5, cinco: 5, six: 6, seis: 6, seven: 7, sete: 7, eight: 8, oito: 8, ten: 10, dez: 10 }
-const SEATS = new RegExp(`(?<= )(\\d{1,2}|${Object.keys(NUMBERS).join('|')}) (?:seats?|seaters?|lugar|lugares|people|pessoas)(?= )`, 'g')
+// Never (?<=…) in the site: on iPhones before iOS 16.4 the whole file would fail to load.
+const SEATS = new RegExp(`\\b(\\d{1,2}|${Object.keys(NUMBERS).join('|')}) (?:seats?|seaters?|lugar|lugares|people|pessoas)(?= )`, 'g')
 // "Table for 8": only at the end of what was typed, since a text can say "for 2" of anything.
-const FOR_SEATS = new RegExp(`(?<= )(?:for|para) (\\d{1,2}|${Object.keys(NUMBERS).join('|')})$`)
+const FOR_SEATS = new RegExp(` (?:for|para) (\\d{1,2}|${Object.keys(NUMBERS).join('|')})$`)
 // Small words that say nothing about the product.
 const fillers = new Set(['de', 'da', 'do', 'das', 'dos', 'em', 'com', 'para', 'e', 'a', 'o', 'the', 'and', 'with', 'for', 'of', 'in'])
 
 // "3 drawer", "three-drawer" and "três gavetas" too, for the parts the kitchens are named by.
 const PARTS = { burner: 'burner', queimador: 'burner', drawer: 'drawer', gaveta: 'drawer', door: 'door', porta: 'door' }
-const COUNTED = new RegExp(`(?<= )(\\d|double|triple|${Object.keys(NUMBERS).join('|')}) (${Object.keys(PARTS).join('|')})(?=e?s? )`, 'g')
+const COUNTED = new RegExp(`\\b(\\d|double|triple|${Object.keys(NUMBERS).join('|')}) (${Object.keys(PARTS).join('|')})(?=e?s? )`, 'g')
 const joinCounts = (text) => ` ${text} `.replace(COUNTED, (_, count, part) => `${{ double: 2, triple: 3 }[count] || NUMBERS[count] || count}${PARTS[part]} ${part}`).trim()
 
 const joinPhrases = (query) => phrases.reduce((text, [phrase, word]) => text.replaceAll(` ${phrase} `, ` ${word} `), ` ${query} `)
-  .replace(SEATS, (_, number) => `${NUMBERS[number] || number}seats`).trim().replace(FOR_SEATS, (_, number) => `${NUMBERS[number] || number}seats`)
+  .replace(SEATS, (_, number) => `${NUMBERS[number] || number}seats`).trim().replace(FOR_SEATS, (_, number) => ` ${NUMBERS[number] || number}seats`)
 
 const synonymIndex = new Map()
 
