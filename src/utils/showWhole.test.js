@@ -26,6 +26,19 @@ it('shows the start of a card wider than the row', () => {
   expect(reach(50, 400)).toBe(100 + 44)
 })
 
+it('brings the whole card when the link in it has the keyboard', () => {
+  document.body.innerHTML = '<article class="rd-product-card"><img alt=""><a class="rd-card-link" href="/x">Card</a><button>Save</button></article>'
+  const card = document.querySelector('article')
+  const [link, save] = document.querySelectorAll('a, button')
+  card.scrollIntoView = vi.fn()
+  const keyboard = Element.prototype.matches
+  vi.spyOn(Element.prototype, 'matches').mockImplementation(function (rule) { return rule === ':focus-visible' || keyboard.call(this, rule) })
+  showWhole({ target: save })
+  expect(card.scrollIntoView).not.toHaveBeenCalled()
+  showWhole({ target: link })
+  expect(card.scrollIntoView).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest', behavior: 'instant' })
+})
+
 it('leaves the row where it is for a card in sight, for a click and outside a row that slides', () => {
   expect(reach(60, 180)).toBe(100)
   expect(reach(200, 180, { keyboard: false })).toBe(100)

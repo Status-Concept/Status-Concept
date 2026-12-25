@@ -2,11 +2,13 @@
 const RING = 6
 
 /**
- * Slides a row sideways until what the keyboard reached in it is whole. A browser leaves alone what is already
+ * Moves the page to the whole card, and slides a row sideways, until what the keyboard reached is whole. A browser leaves alone what is already
  * half in sight, and the ring is then cut on that side.
  */
 export function showWhole({ target }) {
   if (!target.matches(':focus-visible')) return
+  // The link of a card is its name, under the photograph, and the ring goes round the whole card.
+  if (target.matches('.rd-card-link')) target.closest('.rd-product-card, .rd-product-row, .account-favorite-card')?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' })
   for (let row = target.parentElement; row && row !== document.body; row = row.parentElement) {
     if (row.scrollWidth <= row.clientWidth + 1 || !/auto|scroll/.test(getComputedStyle(row).overflowX)) continue
     const item = target.getBoundingClientRect()
