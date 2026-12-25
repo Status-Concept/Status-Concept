@@ -73,3 +73,21 @@ it('lets go of the photographs held beside the text while the keyboard is in one
   expect(gallery.style.position).toBe('')
   document.documentElement.style.scrollPadding = ''
 })
+
+it('leaves the page where it is when Esc closes what the mouse opened', () => {
+  document.body.innerHTML = '<textarea></textarea>'
+  const box = document.querySelector('textarea')
+  const keyboard = Element.prototype.matches
+  vi.spyOn(Element.prototype, 'matches').mockImplementation(function (rule) { return rule === ':focus-visible' || keyboard.call(this, rule) })
+  box.scrollIntoView = vi.fn()
+  const press = key => window.dispatchEvent(new KeyboardEvent('keydown', { key }))
+
+  window.dispatchEvent(new Event('pointerdown'))
+  press('Escape')
+  showWhole({ target: box })
+  expect(box.scrollIntoView).not.toHaveBeenCalled()
+  press('Tab')
+  press('Escape')
+  showWhole({ target: box })
+  expect(box.scrollIntoView).toHaveBeenCalled()
+})

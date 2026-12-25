@@ -1,6 +1,13 @@
 // The keyboard ring around what is reached: its line and the space before it.
 const RING = 6
 
+// Esc also closes what the mouse opened, and a browser then shows the ring where the focus goes back to: the page stays where it is.
+let withKeyboard = true
+if (typeof window !== 'undefined') {
+  window.addEventListener('pointerdown', () => { withKeyboard = false }, true)
+  window.addEventListener('keydown', ({ key }) => { withKeyboard ||= key !== 'Escape' }, true)
+}
+
 /**
  * The photographs of a product are held beside the text. In a low window the small ones are under its foot, a bar or the cookie notice, and
  * moving the page does not lift what is held: it is let go while the keyboard is in it.
@@ -24,7 +31,7 @@ function letGo(held, target) {
  * half in sight, and the ring is then cut on that side.
  */
 export function showWhole({ target }) {
-  if (!target.matches(':focus-visible')) return
+  if (!withKeyboard || !target.matches(':focus-visible')) return
   // The link of a card is its name, under the photograph, and the ring goes round the whole card. In a tall text box a browser
   // shows the line to write on, and not always the rest of the box.
   const whole = target.matches('.rd-card-link') ? target.closest('.rd-product-card, .rd-product-row, .account-favorite-card') : target.closest('textarea')
