@@ -6,7 +6,8 @@ export function measureText(value, pt) {
   const text = String(value ?? '')
     .replace(/(\d) ?SqM\b/g, `$1${SPACE}m²`)
     .replace(/(\d) ?(cm|mm)\b/g, `$1${SPACE}$2`)
-    .replace(/(?<=[\d)m]) x (?=[\d(])/g, ' × ')
+    // Not (?<=…): on iPhones before iOS 16.4 the whole file would fail to load.
+    .replace(/([\d)m]) x (?=[\d(])/g, '$1 × ')
   return pt ? text.replace(/(\d)\.(\d+)(?=\s?(?:cm|mm|m²|×))/g, '$1,$2') : text
 }
 
@@ -22,6 +23,6 @@ export function sizeText(value, pt) {
   const table = text.match(/^([\d.]+) ?cm Kamado Table$/)
   if (table) return pt ? `Mesa Kamado de ${cm(table[1])}` : `${cm(table[1])} Kamado table`
   const egg = text.match(/^(\d+)" Egg [—–-] ([\d.]+) ?cm Cabinet$/)
-  if (egg) return pt ? `Kamado Egg de ${egg[1]}" · armário de ${cm(egg[2])}` : `${egg[1]}" Egg · ${cm(egg[2])} cabinet`
+  if (egg) return pt ? `Kamado Egg de ${egg[1]}" · armário de ${cm(egg[2])}` : `${egg[1]}" Kamado Egg · ${cm(egg[2])} cabinet`
   return measureText(text, pt)
 }

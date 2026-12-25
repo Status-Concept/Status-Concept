@@ -18,13 +18,30 @@ it('names the type of every cabinet in full', () => {
   for (const [id, product] of Object.entries(kitchenDetails)) expect(product.specs.find(spec => spec.label === 'Type').value, id).toMatch(/^(Outdoor Kitchen|Barbecue) > /)
 })
 
+it('says what each module of the Teak Carbon Line does, as the other two ranges do', () => {
+  const does = [[/fridge/i, 'Fridges'], [/four-burner/i, '4 Burner'], [/six-burner/i, '6 Burner'], [/side burner/i, 'Side Burner'], [/sink/i, 'Sinks'], [/sear station/i, 'Sear Station']]
+  for (const [id, { name, specs }] of Object.entries(kitchenDetails)) {
+    const said = does.filter(([words]) => words.test(name))
+    if (said.length !== 1 || /^\S+-burner .*gas barbecue$/i.test(name)) continue
+    expect(specs.find(spec => spec.label === 'Type').value, id).toBe('Outdoor Kitchen > ' + said[0][1])
+  }
+})
+
+it('writes the labels as the rest of the page does, and names the finish after its range', () => {
+  const labels = new Set(Object.values(kitchenDetails).flatMap(product => product.specs.map(spec => spec.label)))
+  expect([...labels].sort()).toEqual(['Cooking area', 'Dimensions', 'Heat output', 'Material', 'SKU', 'Type'])
+  const finishes = new Set(Object.values(kitchenDetails).flatMap(product => product.colors.map(colour => colour.name)))
+  expect([...finishes].sort()).toEqual(['Black Stainless Steel', 'Teak', 'Teak Carbon Line'])
+})
+
 it('publishes no measurement in metres', () => {
   for (const [id, product] of Object.entries(kitchenDetails)) expect(JSON.stringify(product), id).not.toMatch(/\d\s*m \(/)
 })
 
 it('changes nothing in the specifications but the confirmed texts', () => {
   expect(Object.keys(kitchenDetails)).toEqual(Object.keys(kitchenProductDetails))
-  for (const [id, product] of Object.entries(kitchenDetails)) if (!confirmed.has(id)) expect(product.specs).toEqual(kitchenProductDetails[id].specs)
+  const facts = specs => specs.map(({ label, value }) => [label.toLowerCase(), value])
+  for (const [id, product] of Object.entries(kitchenDetails)) if (!confirmed.has(id)) expect(facts(product.specs), id).toEqual(facts(kitchenProductDetails[id].specs))
 })
 
 it('gives each kitchen its measurements in their own columns', () => {

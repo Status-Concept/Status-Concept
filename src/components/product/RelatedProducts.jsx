@@ -1,14 +1,17 @@
+import { passFocus } from '../../utils/passFocus'
 import LocalizedLink from '../LocalizedLink'
 import ProductBrand from '../ProductBrand'
 import StudioImage from '../StudioImage'
 import { productSrcSet } from '../../utils/imageVariants'
+import { kitchenWidth } from '../../utils/kitchenWidth'
 import { productCollectionLabel } from '../../utils/productLabels'
 import { productThumbnail } from '../../utils/productThumbnail'
+import { productTitle } from '../../utils/productPage'
 
 function RelatedCard({ item, pt }) {
   const photo = productThumbnail(item)
   const isKitchen = item.category === 'kitchen'
-  return <LocalizedLink to={item.route || '/product/' + item.id} state={{ product: item, fromTop: true }}
+  return <LocalizedLink to={item.route || '/product/' + item.id} state={{ product: item }}
     className={`related-link rd-product-card ${isKitchen ? 'kitchen-product' : ''}`}
     data-no-translate
   >
@@ -16,21 +19,21 @@ function RelatedCard({ item, pt }) {
       <StudioImage src={photo} srcSet={productSrcSet(photo)} sizes="(max-width: 640px) 60vw, 280px" alt="" loading="lazy" decoding="async" />
     </div>
     <div className="rd-product-info">
-      <span className="sr-only">{pt ? 'Ver ' : 'View '}</span><h3 className="ff" data-no-translate>{(pt && item.ptName) || item.name}</h3>
+      <span className="sr-only">{pt ? 'Ver ' : 'View '}</span><h3 className="ff" data-no-translate>{productTitle(item, pt)}</h3>
       <div aria-hidden="true" className={`rd-product-meta fs ${isKitchen ? 'kitchen-product-meta' : ''}`}>
-        <span data-no-translate><ProductBrand product={item} pt={pt} before={productCollectionLabel(item, pt)} /></span>
+        <span data-no-translate><ProductBrand product={item} pt={pt} before={kitchenWidth(item, pt) || productCollectionLabel(item, pt)} /></span>
       </div>
     </div>
   </LocalizedLink>
 }
 
-export default function RelatedProducts({ title, items, features, feature, pt, onFeature, onViewAll }) {
+export default function RelatedProducts({ title, items, features, feature, pt, onFeature, allPath }) {
   return <section className="rd-section alt" aria-labelledby="related-products-heading">
     <div className="rd-section-head">
       <div>
         <h2 id="related-products-heading" className="ff">{title}</h2>
       </div>
-      <button type="button" className="rd-back-link" onClick={onViewAll}>View all</button>
+      <LocalizedLink className="rd-back-link" to={allPath}>View all</LocalizedLink>
     </div>
     {features.length > 0 && (
       <div className="rd-related-filters" role="group" aria-label={pt ? 'Filtrar recomendações por característica' : 'Filter recommendations by feature'}>
@@ -47,7 +50,7 @@ export default function RelatedProducts({ title, items, features, feature, pt, o
           </button>
         ))}
         {feature && (
-          <button type="button" className="rd-related-clear fs" onClick={() => onFeature(null)}>
+          <button type="button" className="rd-related-clear fs" onClick={event => { passFocus(event, '.rd-related-filters', 'button'); onFeature(null) }}>
             {pt ? 'Limpar' : 'Clear'}
           </button>
         )}

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { getLangFromPath, stripLangFromPath, withLang } from '../utils/language'
+import { getLangFromPath, rememberLanguage, stripLangFromPath, withLang } from '../utils/language'
 import LocalizedLink from './LocalizedLink'
 import { useFavorites } from '../FavoritesContext'
 import { PRODUCT_MENU } from '../data/productMenu'
@@ -82,8 +82,11 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
   }, [langOpen])
 
   const changeLanguage = (lang) => {
+    rememberLanguage(lang)
     // The same page in another language takes the place of this one, so Back goes to the page before.
     navigate(withLang(`${stripLangFromPath(location.pathname)}${location.search}${location.hash}`, lang), { replace: true, state: location.state })
+    // The button that was pressed goes away with the menu.
+    languages.current.querySelector('button').focus()
     setLangOpen(false)
   }
 
@@ -151,7 +154,7 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
           ))}
         </nav>
         <div className="header-actions">
-          {SITE_FEATURES.accounts && <LocalizedLink data-no-translate to={isAuthenticated ? "/cliente" : "/login"}>{isAuthenticated ? firstName : currentLang === "pt" ? "Entrar" : "Sign in"}</LocalizedLink>}
+          {SITE_FEATURES.accounts && <LocalizedLink className="account-link" data-no-translate to={isAuthenticated ? "/cliente" : "/login"}>{isAuthenticated ? firstName : currentLang === "pt" ? "Entrar" : "Sign in"}</LocalizedLink>}
           <LocalizedLink className="terrace-nav" to="/favorites" aria-label={(currentLang === 'pt' ? 'O meu terraço' : 'My Terrace') + ' (' + favorites.length + ')'} title={currentLang === 'pt' ? 'O meu terraço' : 'My Terrace'}>
             <svg viewBox="0 0 24 24" aria-hidden="true" width="21" height="21" fill={favorites.length ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.5"><path d="M12 21 3.6 12.5C-2 6.4 6.3-1 12 5.4 17.7-1 26 6.4 20.4 12.5Z"/></svg>
             {favorites.length > 0 && <span>{favorites.length}</span>}

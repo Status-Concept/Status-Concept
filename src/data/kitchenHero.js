@@ -20,7 +20,7 @@ export const kitchenHero = {
 // One photograph for each kitchen collection, by collection slug.
 export const kitchenCollectionPhotos = {
   'black-stainless-steel': {
-    src: blackFull, srcSet: `${black480} 480w, ${black800} 800w, ${black1440} 1440w, ${blackFull} 3000w`, width: 3000, height: 1687,
+    src: blackFull, srcSet: `${black480} 480w, ${black800} 800w, ${black1440} 1440w, ${blackFull} 2560w`, width: 2560, height: 1440,
   },
   'carbon-line-teak': {
     src: carbonFull, srcSet: `${carbon480} 480w, ${carbon800} 800w, ${carbon1440} 1440w, ${carbonFull} 1800w`, width: 1800, height: 1013,

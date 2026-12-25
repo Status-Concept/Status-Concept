@@ -4,18 +4,18 @@ import sicilyOttomanImg from '../assets/images/sicily-ottoman.jpg'
 import { collectionCovers } from '../data/collectionCovers'
 import { isDiningSet, separateDining } from '../data/diningPieces'
 import { brandsOf } from '../data/furnitureBrands'
-import { sicilyPartNames } from '../data/productCopyPt'
 import { noImageProducts } from '../data/productImageStatus'
 import { PRODUCT_CATEGORIES, getProductFacets } from '../data/productTaxonomy'
+import { sicilyPartNames } from '../data/sicilyModules'
 import { terraceScene } from '../data/terraceScenes'
 import { productCollectionLabel } from './productLabels'
+import { slug } from './productLinks'
 import { productThumbnail } from './productThumbnail'
 
 // Which products a list shows, in which order, and what each card says and pictures.
 
 // Reviewed families with distinct published pieces/configurations, not colour/photo counts.
 export const EDITORIAL_COLLECTION_KEYS = new Set(['sicily', 'berlin', 'bali', 'luanda', 'antigua', 'oxford', 'florida'])
-export const slug = value => value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
 const familyOf = product => slug(product.collectionName || product.collection)
 
 export const SUBCATEGORIES = {
@@ -25,6 +25,13 @@ export const SUBCATEGORIES = {
     { key: 'aluminium', label: 'Aluminium' },
     { key: 'teak', label: 'Teak' },
   ],
+  dining: [
+    { key: 'upholstered', label: 'Upholstered' },
+    { key: 'rope', label: 'Rope' },
+    { key: 'aluminium', label: 'Aluminium' },
+    { key: 'teak', label: 'Teak' },
+    { key: 'ceramic', label: 'Ceramic' },
+  ],
   shade: [
     { key: 'pergolas', label: 'Pergolas' },
     { key: 'parasols', label: 'Parasols' },
@@ -33,7 +40,9 @@ export const SUBCATEGORIES = {
   kitchen: PRODUCT_CATEGORIES.find(({ key }) => key === 'kitchen').types.map(({ value, label }) => ({ key: value, label })),
 }
 // Types as old links and the menus of other sites write them.
-export const TYPE_ALIASES = { bar: 'bar-stool', coffee: 'coffee-table', side: 'side-table', daybed: 'day-bed', bed: 'day-bed', lounger: 'sun-lounger', corner: 'modular' }
+const TYPE_ALIASES = { bar: 'bar-stool', coffee: 'coffee-table', side: 'side-table', daybed: 'day-bed', bed: 'day-bed', lounger: 'sun-lounger', corner: 'modular' }
+// The type comes from the address: an object also answers to names such as "constructor".
+export const typeNamed = type => (Object.hasOwn(TYPE_ALIASES, type) ? TYPE_ALIASES[type] : type)
 const KNOWN_TYPES = new Set(['sofa', 'modular', 'armchair', 'pouf', 'chair', 'table', 'bar-stool', 'bar-table', 'coffee-table', 'side-table', 'sun-lounger', 'day-bed'])
 
 const SHADE_TYPES = { pergolas: 'pergola', parasols: 'parasol', awnings: 'awning' }
@@ -48,6 +57,11 @@ export const matchesSubcategory = (product, key) => {
 // Sets shown in one photograph, whether or not their pieces also have their own cards.
 export const isSoldAsSet = product => isDiningSet(product)
   || (getProductFacets(product).category === 'dining' && getProductFacets(product).productType.includes('dining-set'))
+
+// What a card calls a set: several pieces of furniture that share one photograph, as the name of the product says.
+// Kitchen names say "with" of the worktop, and those are single modules.
+export const isSet = product => !product.part && (isSoldAsSet(product)
+  || (!['kitchen', 'shade'].includes(getProductFacets(product).category) && /\b(?:set|with)\b|&/i.test(product.name)))
 
 // The set shows all its modules on the card, then each module by itself.
 export const SICILY_MODULES = [
@@ -76,7 +90,7 @@ export const expandProductCollection = (products, collection) => (collection !==
 
 export const refineProductResults = (products, { category, collection, subcategory, type, brand, builtIn = false }) => {
   if (category === 'kitchen' && builtIn) return []
-  const canonicalType = TYPE_ALIASES[type] || type
+  const canonicalType = typeNamed(type)
   const inCategory = product => !category || getProductFacets(product).category === category
     || (category === 'lounge' && ['bali', 'berlin'].includes(collection) && slug(product.collectionName || '') === collection)
   const inCollection = product => !collection || (product.category === 'kitchen' ? product.collection === collection
@@ -110,29 +124,31 @@ export const ambientPhoto = product => (product.category === 'kitchen' ? undefin
 const CATEGORY_LABELS = {
   lounge: 'Lounge',
   dining: 'Dining',
-  tables: 'Coffee & Side Tables',
-  sunlounger: 'Sun Loungers',
+  tables: 'Coffee & side tables',
+  sunlounger: 'Sun loungers',
   shade: 'Shade',
-  kitchen: 'Outdoor Kitchens',
+  kitchen: 'Outdoor kitchens',
   decor: 'Decor',
   statues: 'Statues',
 }
 
 export const productBrandLabel = product => product.supplier?.trim()
-  || (product.category === 'kitchen' ? productCollectionLabel(product) || CATEGORY_LABELS[product.category] : product.categoryLabel || CATEGORY_LABELS[product.category] || 'Outdoor living')
+  || (product.category === 'kitchen' ? productCollectionLabel(product) || CATEGORY_LABELS[product.category] : CATEGORY_LABELS[product.category] || product.categoryLabel || 'Outdoor living')
 
-export const productRoute = product => product.route || `/product/${product.id || slug(product.name)}`
 export const titleOf = (product, pt) => (pt && product.ptName) || product.name
 export const isIllustrated = product => Boolean(product.parentId && !product.originalPhotos)
 
-/** The order of the list: by name, or as the catalogue features them. */
-export function sortProducts(products, { byName, hasSearch, dining, pt }) {
+/** The order of the list: by name, from the narrowest kitchen module, or as the catalogue features them. */
+export function sortProducts(products, { by, hasSearch, dining, pt }) {
   const diningOrder = product => ['chair', 'table', 'bar-stool', 'bar-table'].indexOf(getProductFacets(product).productType[0])
   return [...products].sort((a, b) => {
     // Products without a clean white-bg image always sink to the bottom.
     const missing = (productHasImage(a) ? 0 : 1) - (productHasImage(b) ? 0 : 1)
     if (missing) return missing
-    if (byName) return titleOf(a, pt).localeCompare(titleOf(b, pt), pt ? 'pt' : 'en', { numeric: true })
+    const names = () => titleOf(a, pt).localeCompare(titleOf(b, pt), pt ? 'pt' : 'en', { numeric: true })
+    if (by === 'name') return names()
+    // Those without a width go last.
+    if (by === 'width') return (a.width || Infinity) - (b.width || Infinity) || names()
     if (hasSearch) return 0
     if (dining) return diningOrder(a) - diningOrder(b)
     return (b.tag ? 1 : 0) - (a.tag ? 1 : 0)
@@ -160,5 +176,6 @@ export function collectionGroups(products, category) {
     count: (category === 'lounge' && ['bali', 'berlin'].includes(group.key) ? products : members)
       .filter(product => nameOf(product) && (familyOf(product) === group.key || familyOf(product).startsWith(`${group.key}-`))).length
       + (category === 'lounge' && group.key === 'sicily' ? 2 : 0),
-  }))
+  // Only a collection of one piece is that piece.
+  })).map(group => (group.count > 1 ? { ...group, productId: null } : group))
 }

@@ -48,7 +48,7 @@
 .frame-choices:has(> :nth-child(4):last-child) {grid-template-columns:repeat(2,minmax(0,1fr))}
 .frame-choices button {
   display:flex;align-items:center;justify-content:center;gap:8px;
-  border:1px solid #d5d3cd;border-radius:4px;min-height:46px;padding:8px 3px;
+  border:1px solid var(--field-line);border-radius:4px;min-height:46px;padding:8px 3px;
 }
 .frame-only {display:flex;align-items:center;gap:8px}
 .frame-tone {border-radius:50%;width:18px;height:18px;border:1px solid #26221922;flex:none}
@@ -81,8 +81,7 @@
   .finish-action {font-size:.82rem}
 }
 
-@media (max-width:760px) {
-  .statvs-content .statvs-product-actions .cb:first-child {display:none}
+@media (max-width:1100px) and (min-height:481px) {
   .rd-mobile-cta:has(.finish-preview) {display:flex;align-items:center;gap:12px}
   .rd-mobile-cta .finish-preview {
     flex:none;position:relative;width:80px;height:54px;border:1px solid var(--mid-grey);
@@ -102,4 +101,11 @@
   .colour-comparison[open] .colour-samples button {width:100%;margin-inline:auto}
   .colour-comparison[open] .colour-samples img {height:clamp(84px,14dvh,144px)}
   .colour-comparison[open] .colour-samples button:only-child img {height:36dvh}
+}
+/* The smallest phones: the four parts of the bar share 320px. */
+@media (max-width:389px) {
+  .rd-mobile-cta:has(.phone-bar-icon) {gap:8px;padding-inline:10px}
+  .rd-mobile-cta .finish-preview {width:58px;height:46px}
+  .phone-bar-icon {width:44px;height:44px}
+  .rd-mobile-cta .cb {padding:0 2px}
 }

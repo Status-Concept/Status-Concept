@@ -1,5 +1,8 @@
 # Pesquisa de produto e benchmark — STATVS / Status Concept
 
+> **Registo de 15 de julho de 2026.** O site mudou desde então: serve para saber o que se decidiu nesse dia, não
+> como funciona agora. O README e o `CLAUDE.md` descrevem o site de hoje.
+
 Data: 15 de julho de 2026  
 Âmbito: descoberta de produto, pesquisa global e experiência do catálogo de mobiliário de exterior premium.
 

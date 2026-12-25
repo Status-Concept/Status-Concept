@@ -1,3 +1,5 @@
+import { withQuery } from '../utils/withQuery'
+
 // Preserve old bookmarks, including the pictured finish when a product was merged.
 export const catalogueAliases = new Map([
   ['local-product-c2e35caa3462', { id: 'local-product-3bc4a92b4f03' }],
@@ -25,5 +27,5 @@ export function catalogueRedirect(id, search) {
   if (alias.path) return alias.path
   const params = new URLSearchParams(alias.query)
   for (const [key, value] of new URLSearchParams(search)) params.set(key, value)
-  return '/product/' + alias.id + (params.size ? '?' + params : '')
+  return withQuery('/product/' + alias.id, params)
 }

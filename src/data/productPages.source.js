@@ -7,10 +7,12 @@ import { withDisplayOverride } from './displayOverrides'
 import { floridaProductById, retiredFloridaProductIds } from './floridaCollection'
 import { furnitureSizes } from './furnitureSizes'
 import { glatzDetails } from './glatzDetails'
+import { shortTexts } from './productTexts'
 import { kitchenDetails } from './kitchenDetails'
 import { ptKitchenNames } from './kitchenNamesPt'
 import { dunaProduct, isWithdrawn, publishedCorrectionProducts, selectedCatalogueProduct } from './productCatalog.source'
 import { normalizeSource } from './productTaxonomy'
+import { withShowroomMeasures } from './showroomMeasures'
 import { getLocalColourProduct } from '../colour-preview/targets'
 import { catalogueName } from '../utils/catalogueName'
 import sicilyCornerImg from '../assets/images/sicily-corner.jpg'
@@ -24,15 +26,15 @@ const sicilySet = {
   collectionSlug: 'sicily',
   category: 'lounge',
   tag: 'Popular',
-  tagline: 'A contemporary modular outdoor sofa with generous proportions and flexible configurations.',
+  tagline: shortTexts['sicily-modular-set'][0],
   images: [sicilyCornerImg, sicilyCentreImg, sicilyOttomanImg],
   specs: [
-    { label: 'Type', value: 'Modular Sofa Set' },
-    { label: 'Frame', value: 'Premium Aluminium' },
-    { label: 'Coating', value: 'Interpon Powder Coated' },
-    { label: 'Upholstery', value: 'Sunbrella Acrylic Fabric' },
-    { label: 'Cushion Fill', value: 'Quick-dry Foam Core' },
-    { label: 'Use', value: 'Outdoor Lounge' },
+    { label: 'Type', value: 'Modular sofa set' },
+    { label: 'Frame', value: 'Premium aluminium' },
+    { label: 'Coating', value: 'Interpon powder coated' },
+    { label: 'Upholstery', value: 'Sunbrella acrylic fabric' },
+    { label: 'Cushion fill', value: 'Quick-dry foam core' },
+    { label: 'Use', value: 'Outdoor lounge' },
   ],
 }
 
@@ -55,11 +57,8 @@ function catalogueSheet(record, withdrawn) {
     tagline: product.tagline || product.desc,
     specs: [
       ...product.specs,
-      { label: 'Category', value: product.categoryLabel },
-      { label: 'Collection', value: product.collectionName },
       product.supplier && !withdrawn ? { label: 'Supplier', value: product.supplier } : null,
       record.sku ? { label: 'SKU', value: record.sku } : null,
-      withdrawn ? null : { label: 'Availability', value: 'Through the showroom team' },
     ].filter(Boolean),
     dims: product.dimensions,
   }
@@ -84,7 +83,7 @@ function sourceProduct(id) {
     ...(curated || cataloguePhotos.get(id)),
     ptName: correction.ptName,
     id: correction.id,
-    name: correction.name,
+    name: catalogueName(correction.name),
     category: correction.category,
     collection: correction.collectionName || correction.collection,
     images: correction.images,
@@ -95,7 +94,8 @@ function sourceProduct(id) {
 }
 
 /** Everything the page of a product shows, or undefined when there is no such product. */
+// What the showroom measures itself only fills what the previous website did not list.
 export const pageProduct = id => {
   const product = withDisplayOverride(sourceProduct(id))
-  return product && Object.hasOwn(furnitureSizes, id) ? { ...product, dims: furnitureSizes[id] } : product
+  return withShowroomMeasures(product && Object.hasOwn(furnitureSizes, id) ? { ...product, dims: furnitureSizes[id] } : product)
 }

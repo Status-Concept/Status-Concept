@@ -1,5 +1,6 @@
-import { tableChoice } from '../data/tableFinishes'
-import { SICILY_MODULES, productRoute, slug, titleOf } from './productList'
+import { tableCaption, tableChoice } from '../data/tableFinishes'
+import { productRoute, slug } from './productLinks'
+import { SICILY_MODULES, titleOf } from './productList'
 import { productThumbnail } from './productThumbnail'
 import { terraceItem } from './terrace'
 
@@ -8,7 +9,7 @@ export function cardSelection(product, pt) {
   const name = titleOf(product, pt)
   const table = tableChoice(product.parentId || product.id, new URLSearchParams(product.part && { part: product.part }))
   const size = table?.size || product.sizeOptions?.[0]
-  const configuration = table && ['Ceramic top · ' + table.top.name, 'Tampo cerâmico · ' + table.top.pt]
+  const configuration = table && tableCaption(table)
   const tableFinishes = { top: table?.top.code, frame: table?.frame.name, size }
   if (product.parentId) return terraceItem({
     product: { id: product.parentId }, part: product.part, image: product.img, name: pt ? product.ptName : product.name, configuration, ...tableFinishes,

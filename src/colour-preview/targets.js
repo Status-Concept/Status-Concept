@@ -36,9 +36,9 @@ export const colourTargets = [
 
 // Fixed-colour catalogue records stay unchanged; prepared views are matched explicitly.
 export const productColourViews = {
-  'berlin-modular-sofa': ['berlin', 'berlin-u', 'berlin-front', 'berlin-side'],
-  'berlin-armchair': ['berlin-armchair', 'berlin-armchair-front', 'berlin-armchair-side'],
-  'berlin-three-seater': ['berlin-three-seat', 'berlin-three-front', 'berlin-three-side'],
+  'berlin-modular-sofa': ['berlin', 'berlin-u', 'berlin-front'],
+  'berlin-armchair': ['berlin-armchair', 'berlin-armchair-front'],
+  'berlin-three-seater': ['berlin-three-seat', 'berlin-three-front'],
   berlin: ['berlin-set', 'berlin-three-seat', 'berlin-armchair'],
   'sicily-modular-set': ['sicily', 'sicily-centre', 'sicily-ottoman'],
   'luanda-2': ['luanda'], luanda: ['luanda-lounge'],
@@ -116,7 +116,7 @@ export function getLocalColourProduct(id) {
     id, name: page.name, ptName: page.ptName, category: page.category,
     collection: target.model, collectionSlug: target.model,
     collectionName: target.model[0].toUpperCase() + target.model.slice(1),
-    categoryLabel: page.category === 'lounge' ? 'Lounge' : 'Sun Loungers',
+    categoryLabel: page.category === 'lounge' ? 'Lounge' : 'Sun loungers',
     img: target.original, images: [target.original, settingImage], settingImage,
     curatedImages: true, fit: 'contain',
   }

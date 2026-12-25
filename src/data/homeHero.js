@@ -11,10 +11,12 @@ const heroPhoto = (name) => ({
   height: 1080,
 });
 
+// The pieces of a scene are named on it: one address, or a name and an address for each piece.
+// On a screen taller than wide, the last value places the photograph on whole pieces instead of its middle.
 export const heroImages = [
-  ["terrace-lisbon-miami-v2", "Outdoor living", "Miami rope lounge set with a Lisbon dining table on a sunny terrace", "Conjunto de estar Miami em corda com uma mesa de jantar Lisbon num terraço ao sol", "/products"],
-  ["sicily-golden-hour-v2", "Sicily", "Sicily modular sofa on a terrace at golden hour", "Sofá modular Sicily num terraço ao fim da tarde", "/product/sicily-modular-set"],
-  ["laguna-reno-rope-v2", "Laguna & Reno", "Round Laguna table with Reno rope armchairs on a terrace by the sea", "Mesa redonda Laguna com cadeiras Reno em corda num terraço junto ao mar", "/product/local-product-7bd1a805d19d"],
-  ["antalya-lead-chine", "Antalya", "Antalya daybed in Lead Chiné with white curtains beside a pool", "Cama de exterior Antalya em Lead Chiné com cortinas brancas junto à piscina", "/product/antalya-daybed"],
-  ["tahiti-lead-chine", "Tahiti", "Tahiti corner sofa in Lead Chiné and teak coffee table on a terrace", "Sofá de canto Tahiti em Lead Chiné e mesa de centro em teca num terraço", "/product/tahiti-2"],
-].map(([name, label, alt, altPt, to]) => ({ ...heroPhoto(name), label, alt, altPt, to }));
+  ["terrace-lisbon-miami-v2", "Outdoor living", "Miami rope lounge set with a Lisbon dining table on a sunny terrace", "Conjunto de estar Miami em corda com uma mesa de jantar Lisbon num terraço ao sol", [["Miami", "/product/local-product-d4a5fba0f1ba"], ["Lisbon", "/product/local-product-2c87b088d9e8"]]],
+  ["sicily-golden-hour-v2", "Sicily", "Sicily modular sofa on a terrace at golden hour", "Sofá modular Sicily num terraço ao fim da tarde", "/product/sicily-modular-set", "89%"],
+  ["laguna-reno-rope-v2", "Laguna & Reno", "Round Laguna table with Reno rope armchairs on a terrace by the sea", "Mesa redonda Laguna com cadeiras Reno em corda num terraço junto ao mar", "/product/local-product-7bd1a805d19d", "77%"],
+  ["antalya-lead-chine", "Antalya", "Antalya daybed in Lead Chiné with white curtains beside a pool", "Cama de exterior Antalya em Lead Chiné com cortinas brancas junto à piscina", "/product/antalya-daybed", "52%"],
+  ["tahiti-lead-chine", "Tahiti", "Tahiti corner sofa in Lead Chiné and teak coffee table on a terrace", "Sofá de canto Tahiti em Lead Chiné e mesa de centro em teca num terraço", "/product/tahiti-2", "78%"],
+].map(([name, label, alt, altPt, to, portraitPosition]) => ({ ...heroPhoto(name), alt, altPt, pieces: Array.isArray(to) ? to : [[label, to]], portraitPosition }));

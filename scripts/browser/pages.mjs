@@ -13,7 +13,32 @@ export const pages = [
       expect(await page.waitFor(`${card}.querySelector('.rd-product-ambient img')?.currentSrc.includes('base-sicily')`), 'the Sicily card does not show one module under the pointer')
     },
   },
-  { name: 'dining', path: 'products/dining/' },
+  {
+    name: 'dining', path: 'products/dining/',
+    // Choosing an order keeps the visitor in the list. On a phone the page runs without the newest functions.
+    async check(page, { expect, lang }) {
+      await page.evaluate(`(() => {
+        const list = [...document.querySelectorAll('select')].find(select => [...select.options].some(option => option.value === 'name'))
+        list.value = 'name'
+        list.dispatchEvent(new Event('change', { bubbles: true }))
+      })()`)
+      expect(await page.waitFor(`location.search.includes('sort=name') && location.pathname`) === `/${lang}/products/dining/`, 'choosing an order leaves the list')
+      expect(await page.evaluate(`document.querySelectorAll('article').length > 5`), 'the ordered list is empty')
+    },
+  },
+  { name: 'loungers', path: 'products/sun-loungers/' },
+  {
+    name: 'coffee tables', path: 'products/coffee-side-tables/',
+    // A product opened from the middle of a list shows its top at once, not after a glide through the page.
+    async check(page, { expect }) {
+      await page.evaluate(`window.scrollTo({ top: 2000, behavior: 'instant' })`)
+      await page.evaluate(`[...document.querySelectorAll('article a[href*="/product/"]')].at(-1).click()`)
+      expect(await page.waitFor(`location.pathname.includes('/product/') && document.querySelector('.rd-product-panel') && 1`), 'the product does not open')
+      expect(await page.evaluate('window.scrollY') === 0, 'the product does not open at its top')
+    },
+  },
+  { name: 'shade', path: 'products/shade/' },
+  { name: 'all products', path: 'products/' },
   {
     name: 'kitchens', path: 'products/outdoor-kitchens/',
     async check(page, { expect }) {
@@ -42,6 +67,36 @@ export const pages = [
     },
   },
   { name: 'glatz product', path: 'product/glatz-castello-pro/' },
+  { name: 'glatz', path: 'glatz-parasols/' },
+  { name: 'dining product', path: 'product/lisbon-dining-table/' },
+  { name: 'lounger product', path: 'product/bali-double-sun-lounger/' },
+  { name: 'kitchen product', path: 'product/teak-carbon-line-modular-outdoor-kitchen-add-on-double-shelf/' },
+  {
+    name: 'withdrawn product', path: 'product/jamaica-slim-able/',
+    async check(page, { expect, pt }) {
+      expect(await page.evaluate(`!document.querySelector('main a[href*="enquiry=1"], .rd-mobile-cta')`), 'a withdrawn product still asks for a proposal')
+      expect(await page.waitFor(`document.querySelector('main').textContent.includes('${pt ? 'Já não faz parte' : 'No longer'}')`), 'the page does not say that the product was withdrawn')
+    },
+  },
+  {
+    name: 'old address', path: 'product/snooze-emu/',
+    async check(page, { expect, lang }) {
+      expect(await page.waitFor(`location.pathname === '/${lang}/product/snooze-deck-chair/'`), 'an old address does not open the product at the new one')
+    },
+  },
+  { name: 'about', path: 'about/' },
+  { name: 'plan your terrace', path: 'projects/' },
+  { name: 'furniture care', path: 'after-care/' },
+  { name: 'inspiration', path: 'images/' },
+  { name: 'privacy', path: 'privacy/' },
+  { name: 'cookies', path: 'cookies/' },
+  { name: 'terms', path: 'terms/' },
+  {
+    name: 'not found', path: 'no-such-page/', missing: true,
+    async check(page, { expect }) {
+      expect(await page.evaluate(`document.querySelectorAll('main a[href]').length > 0`), 'the not-found page gives no way out')
+    },
+  },
   {
     name: 'search', path: 'products/?q=dining',
     async check(page, { expect }) {

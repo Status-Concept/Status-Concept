@@ -7,7 +7,9 @@ import publicImages from './statusConceptPublicImages.json'
 describe('public image library', () => {
   it('shows each identical photograph once, including when filtered by an alternate name', () => {
     const photos = uniquePhotos(publicImages)
-    expect(photos).toHaveLength(730)
+    expect(photos).not.toHaveLength(0)
+    expect(photos.filter(photo => !photo.src || !photo.name)).toEqual([])
+    expect(new Set(photos.map(photo => photo.src)).size).toBe(photos.length)
     expect(uniquePhotos(photos)).toEqual(photos)
     for (const photo of publicImages) expect(uniquePhotos([photo])).toEqual([photo])
   })

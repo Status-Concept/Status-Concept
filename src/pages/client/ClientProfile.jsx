@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
@@ -14,8 +14,12 @@ export default function ClientProfile() {
   const [errors, setErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
 
+  // Once per person: what is being typed stays, whatever the account sends again meanwhile.
+  const filledFor = useRef(null)
   useEffect(() => {
-    setValues({ name: profile?.name || '', phone: profile?.phone || '' })
+    if (!profile || filledFor.current === profile.id) return
+    filledFor.current = profile.id
+    setValues({ name: profile.name || '', phone: profile.phone || '' })
   }, [profile])
 
   const validate = () => {
@@ -48,7 +52,7 @@ export default function ClientProfile() {
       <form className="auth-form profile-form" onSubmit={handleSubmit} noValidate>
         <label className="form-field">
           <span className="fs">{pt ? 'Nome' : 'Name'}</span>
-          <input className={errors.name ? 'invalid' : ''} value={values.name} onChange={(e) => setValues({ ...values, name: e.target.value })} />
+          <input className={errors.name ? 'invalid' : ''} maxLength={200} value={values.name} onChange={(e) => setValues({ ...values, name: e.target.value })} />
           {errors.name && <small>{errors.name}</small>}
         </label>
 
@@ -59,7 +63,7 @@ export default function ClientProfile() {
 
         <label className="form-field">
           <span className="fs">{pt ? 'Telefone' : 'Phone'}</span>
-          <input value={values.phone} onChange={(e) => setValues({ ...values, phone: e.target.value })} />
+          <input maxLength={40} value={values.phone} onChange={(e) => setValues({ ...values, phone: e.target.value })} />
         </label>
 
         <button type="submit" className="cb cg auth-submit" disabled={submitting}>

@@ -14,7 +14,9 @@ import catGiantImg from "../assets/images/glatz/type-giant.webp";
 import { limitPageItems } from "../config/contentLimits";
 import { routableProducts } from "../data/productCatalog";
 import { catalogueName } from "../utils/catalogueName";
+import { enquiryPath } from "../utils/enquiryPath";
 import { productSrcSet } from "../utils/imageVariants";
+import { sizeText } from "../utils/sizeText";
 
 const heroImg = "/product-images/glatz/vita-sfera/02.webp";
 const byId = Object.fromEntries(shadeModels.map((p) => [p.id, p]));
@@ -23,22 +25,22 @@ const publishedIds = new Set(routableProducts.map((p) => p.id));
 const publishedFirst = (models) => [...models].sort((a, b) => publishedIds.has(b) - publishedIds.has(a));
 
 const CATEGORIES = [
-  { key: "sidemast", label: "Side-Mast Parasols", sub: "Garden parasols", img: catSidemastImg,
+  { key: "sidemast", label: "Side-mast parasols", sub: "Garden parasols", img: catSidemastImg,
     blurb: "Cantilever shade that floats above the furniture: move freely beneath the canopy.",
     models: ["glatz-sunwing-casa", "glatz-sombrano-s-plus", "glatz-pendalex-p-plus", "glatz-ambiente-nova", "glatz-fortano", "glatz-vita-sfera"] },
-  { key: "centre", label: "Aluminium Centre-Pole", sub: "Garden parasols", img: catCentreImg,
+  { key: "centre", label: "Aluminium centre-pole", sub: "Garden parasols", img: catCentreImg,
     blurb: "The everyday classics: precise, convenient and made for dining tables and terraces.",
     models: ["glatz-alu-twist", "glatz-alu-smart", "glatz-vita-torna", "glatz-vita-piana"] },
-  { key: "wood", label: "Wood & Wood Look", sub: "Garden parasols", img: catWoodImg,
+  { key: "wood", label: "Wood & wood look", sub: "Garden parasols", img: catWoodImg,
     blurb: "Warm, natural elegance: from precious timber to wind-resistant wood-look frames.",
     models: ["glatz-piazza", "glatz-teakwood", "glatz-alexo"] },
   { key: "vita", label: "VITA® Line", sub: "Design line", img: catVitaImg,
     blurb: "Glatz's design line: minimalist forms with fully resolved ergonomics.",
     models: ["glatz-vita-torna", "glatz-vita-piana", "glatz-vita-sfera"] },
-  { key: "windproof", label: "Windproof Parasols", sub: "Contract line", img: catWindproofImg,
+  { key: "windproof", label: "Windproof parasols", sub: "Contract line", img: catWindproofImg,
     blurb: "Engineered for exposed coastal terraces, restaurants and beach clubs.",
     models: ["glatz-fortano", "glatz-fortino-pro", "glatz-fortello-led", "glatz-fortello-pro", "glatz-fortero-pro"] },
-  { key: "giant", label: "Giant Parasols", sub: "Contract line", img: catGiantImg,
+  { key: "giant", label: "Giant parasols", sub: "Contract line", img: catGiantImg,
     blurb: "Large-format Swiss shading for hotels, events and grand gatherings.",
     models: ["glatz-castello-pro", "glatz-palazzo-style", "glatz-palazzo-noblesse", "glatz-palazzo-royal"] },
 ];
@@ -52,9 +54,19 @@ const WHY = [
 
 const FABRICS = [
   { cls: "Class 5", mat: "100% polyacrylic · 300 g/m²", light: "350–700 sunny days", note: "Glatz recommends" },
-  { cls: "Class 4", mat: "100% polyester staple fibre · 250 g/m²", light: "min. 350 days", note: "" },
-  { cls: "Class 2", mat: "100% polyester · 220 g/m²", light: "80–160 days", note: "" },
+  { cls: "Class 4", mat: "100% polyester staple fibre · 250 g/m²", light: "at least 350 sunny days", note: "" },
+  { cls: "Class 2", mat: "100% polyester · 220 g/m²", light: "80–160 sunny days", note: "" },
 ];
+
+const SHAPES = [["round", "Round", "Redondo"], ["square", "Square", "Quadrado"], ["rectangular", "Rectangular", "Retangular"]];
+
+// The shapes a model comes in and the largest canopy of each.
+const CanopySizes = ({ largest, pt }) => {
+  const shapes = SHAPES.filter(([shape]) => largest[shape]);
+  return shapes.length > 0 && <ul className="glatz-sizes fs" data-no-translate>
+    {shapes.map(([shape, en, portuguese]) => <li key={shape}>{pt ? `${portuguese} até` : `${en} up to`} {sizeText(largest[shape], pt)}</li>)}
+  </ul>;
+};
 
 const STATUS_CONCEPT_GLATZ = () => {
   const pt = getLangFromPath(useLocation().pathname) === "pt";
@@ -78,8 +90,8 @@ const STATUS_CONCEPT_GLATZ = () => {
         />
       </section>
       <div className="rd-page-head">
-        <span className="rd-kicker fs">Official Glatz partner · Swiss made since 1895</span>
-        <h1 className="rd-title ff">Glatz Parasols</h1>
+        <span className="rd-kicker fs">We work with Glatz · Swiss made since 1895</span>
+        <h1 className="rd-title ff">Glatz parasols</h1>
         <LocalizedLink className="statvs-text-link" to="/products?cat=shade">{pt ? 'Todas as soluções de sombra' : 'All shade solutions'}</LocalizedLink>
         <p className="rd-lede fs">{pt ? 'Compare formatos, dimensões e posições do mastro para dar sombra à mesa ou à zona de estar.' : 'Compare canopy sizes, shapes and mast positions for shade over a dining table or seating area.'}</p>
       </div>
@@ -88,10 +100,10 @@ const STATUS_CONCEPT_GLATZ = () => {
       <section id="glatz-intro" data-animate style={{ padding: "clamp(48px, 5vw, 68px) clamp(20px, 4vw, 48px)", textAlign: "center", ...S("glatz-intro") }}>
         <div className="la" style={{ margin: "0 auto 18px" }} />
         <p className="ff" style={{ fontSize: "clamp(18px, 2vw, 25px)", fontWeight: 300, lineHeight: 1.4, maxWidth: 680, margin: "0 auto", color: "var(--stone-l)" }}>
-          Every Glatz parasol is designed and engineered in Switzerland. Production and assembly under one roof, every detail optimised for ergonomics, every model proven in the wind tunnel.
+          Glatz parasols are designed in Switzerland, with attention to comfortable use and with wind-tunnel tests.
         </p>
         <div style={{ display: "flex", justifyContent: "center", gap: 16, marginTop: 24, flexWrap: "wrap" }}>
-          <span className="mb">Swiss made</span><span className="mb">Wind-Tunnel Tested</span><span className="mb">UV Protection SPF 50</span><span className="mb">PFAS-Free Fabrics</span>
+          <span className="mb">Swiss made</span><span className="mb">Wind-tunnel tested</span><span className="mb">UV protection SPF 50</span><span className="mb">PFAS-free fabrics</span>
         </div>
       </section>
 
@@ -113,7 +125,7 @@ const STATUS_CONCEPT_GLATZ = () => {
         <div style={{ maxWidth: 1240, margin: "0 auto" }}>
           <div style={{ textAlign: "center", marginBottom: 28 }}>
             <span className="fs sl">{current.sub}</span>
-            <h2 className="ff" style={{ fontSize: "clamp(28px,3.6vw,44px)", fontWeight: 300, marginTop: 12, letterSpacing: "-0.01em" }}>{current.label}</h2>
+            <h2 className="glatz-title" style={{ marginTop: 12 }}>{current.label}</h2>
             <p className="fs" style={{ fontSize: 14, color: "var(--sand-d)", maxWidth: 520, margin: "16px auto 0", lineHeight: 1.7, fontWeight: 300 }}>{current.blurb}</p>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 20 }}>
@@ -132,10 +144,11 @@ const STATUS_CONCEPT_GLATZ = () => {
                       ? <LocalizedLink className="rd-card-link" data-no-translate to={`/product/${id}`}>{name}</LocalizedLink>
                       : <span data-no-translate>{name}</span>}</h3>
                     <p className="fs" style={{ fontSize: 12.5, color: "var(--sand-d)", lineHeight: 1.6, fontWeight: 300, marginBottom: 12 }}>{p.desc}</p>
+                    <CanopySizes largest={p.largest} pt={pt} />
                     <span className="fs" style={{ fontSize: 14, color: "var(--gold)", display: "inline-flex", alignItems: "center", gap: 8 }}>
                       {publishedIds.has(id) ? "Discover" : (
-                        <LocalizedLink className="rd-card-link" data-no-translate to={"/contact?enquiry=1&product=" + encodeURIComponent(name)}>
-                          {pt ? "Perguntar ao showroom" : "Ask the showroom"}
+                        <LocalizedLink className="rd-card-link" data-no-translate to={enquiryPath({ name: [name], category: "shade" })}>
+                          {pt ? "Perguntar ao showroom" : "Ask the showroom"}<span className="sr-only">: {name}</span>
                         </LocalizedLink>
                       )} <span style={{ display: "inline-block", width: 18, height: 1, background: "var(--gold)" }} />
                     </span>
@@ -150,7 +163,7 @@ const STATUS_CONCEPT_GLATZ = () => {
       {/* WHY GLATZ */}
       <section id="glatz-why" data-animate style={{ padding: "var(--section-padding) 48px", textAlign: "center", ...S("glatz-why") }}>
         <span className="fs sl">Why Glatz</span>
-        <h2 className="ff" style={{ fontSize: "clamp(28px,3.6vw,44px)", fontWeight: 300, marginTop: 12, marginBottom: 48, letterSpacing: "-0.01em" }}>Swiss shade engineering</h2>
+        <h2 className="glatz-title" style={{ marginTop: 12, marginBottom: 48 }}>Swiss shade engineering</h2>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 32, maxWidth: 1100, margin: "0 auto" }}>
           {WHY.map((s) => (
             <div key={s.l}>
@@ -165,7 +178,7 @@ const STATUS_CONCEPT_GLATZ = () => {
       <section id="glatz-fabrics" data-animate style={{ padding: "var(--section-padding) 48px", background: "var(--stone)", color: "#fff", ...S("glatz-fabrics") }}>
         <div style={{ maxWidth: 1000, margin: "0 auto", textAlign: "center" }}>
           <span className="fs sl" style={{ color: "var(--gold-l)" }}>Made to measure</span>
-          <h2 className="ff" style={{ fontSize: "clamp(28px,3.6vw,44px)", fontWeight: 300, marginTop: 12, marginBottom: 18, letterSpacing: "-0.01em" }}>70 colours. Three fabric qualities.</h2>
+          <h2 className="glatz-title" style={{ marginTop: 12, marginBottom: 18 }}>70 colours. Three fabric qualities.</h2>
           <p className="fs" style={{ fontSize: 14, color: "rgba(255,255,255,.65)", maxWidth: 620, margin: "0 auto 44px", lineHeight: 1.8, fontWeight: 300 }}>
             From the "Morning Light" and "Sunset Glow" ranges. Every canopy filters more than 98% of UV rays, in every class. Choose your size, shape, frame finish and colour: over 20,000 combinations, configured with our team in the showroom.
           </p>
@@ -188,12 +201,12 @@ const STATUS_CONCEPT_GLATZ = () => {
       {/* CTA */}
       <section style={{ padding: "var(--section-padding) 48px", textAlign: "center" }}>
         <span className="fs sl">See them in the Algarve sun</span>
-        <h2 className="ff" style={{ fontSize: "clamp(28px,3.6vw,44px)", fontWeight: 300, marginTop: 12, marginBottom: 20, letterSpacing: "-0.01em" }}>Configure your Glatz with us</h2>
+        <h2 className="glatz-title" style={{ marginTop: 12, marginBottom: 20 }}>Configure your Glatz with us</h2>
         <p className="fs" style={{ fontSize: 14, color: "var(--sand-d)", maxWidth: 520, margin: "0 auto 36px", lineHeight: 1.7, fontWeight: 300 }}>
-          As a direct Glatz supplier we help you choose, deliver and install your parasol.
+          We work with Glatz and help you choose, deliver and install your parasol.
         </p>
         <p className="fs" style={{ fontSize: 14, margin: "-18px auto 36px" }}>
-          <LocalizedLink to="/after-care" className="statvs-text-link">See our care advice</LocalizedLink>
+          <LocalizedLink to="/after-care" className="statvs-text-link">Ask about care</LocalizedLink>
         </p>
         <div style={{ display: "flex", gap: 16, justifyContent: "center", flexWrap: "wrap" }}>
           <LocalizedLink className="cb cg" to="/contact">Request a proposal</LocalizedLink>

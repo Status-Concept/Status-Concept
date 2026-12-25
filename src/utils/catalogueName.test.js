@@ -49,3 +49,9 @@ it('still finds the parasols by the name people write', () => {
 it('gives the photo library no title that starts with a camera name', () => {
   expect(gallery.map(image => catalogueName(image.productName)).filter(name => /^dsc/i.test(name))).toEqual([])
 })
+
+it('counts the doors, drawers and burners of every kitchen in the same way', () => {
+  const kitchens = publicSearchProducts.filter(product => product.category === 'kitchen')
+  for (const { id, name } of kitchens) expect(name, id).not.toMatch(/\b\d (Burner|Drawer|Door)|Triple Drawer|Double Door|Stainless (Single|Double)/)
+  expect(new Set(kitchens.map(({ name }) => name)).size).toBe(kitchens.length)
+})

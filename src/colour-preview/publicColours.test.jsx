@@ -13,14 +13,14 @@ it.each([
   '/en/colour-preview?model=berlin', '/pt/colour-preview?model=sicily',
 ])('uses the central supplier sample images for the fabric buttons at %s', async path => {
   render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
-  const group = await screen.findByRole('group', { name: path.startsWith('/pt/') ? 'Cor do tecido' : 'Fabric colour' }, { timeout: 5000 })
+  const group = await screen.findByRole('group', { name: path.startsWith('/pt/') ? 'Cor do tecido' : 'Fabric colour' })
   const buttons = [...group.querySelectorAll('button')]
   expect(buttons).toHaveLength(3)
   for (const button of buttons) {
     const fabric = fabrics.find(item => item.name === button.textContent.trim().replace('Lead Chiné', 'Lead Chine'))
-    const sample = button.querySelector('img.colour-studio-chip')
+    const sample = button.querySelector('.fabric-texture img')
     expect(sample, fabric.name).not.toBeNull()
-    expect(sample.getAttribute('src')).toBe(fabric.image)
+    expect(sample.getAttribute('src')).toBe(fabric.image.replace('.webp', '-chip.webp'))
     expect(sample.getAttribute('alt')).toBe('')
     expect(sample.getAttribute('aria-hidden')).toBe('true')
   }
@@ -30,7 +30,7 @@ it('offers both fabric finishes on the identified Luanda armchair without changi
   for (const id of ['local-product-0b480251a4ef', 'local-product-7794651d9fa7', 'local-product-cca8c97d28dc', 'local-product-2b4c98b554df']) expect(getColourTarget(id)).toBeNull()
   render(<MemoryRouter initialEntries={['/en/product/local-product-79d24eb70f26']}><App /></MemoryRouter>)
   const lead = await screen.findByRole('button', { name: 'Lead Chiné', exact: true })
-  const image = screen.getByRole('button', { name: 'Open full-size image' }).querySelector('img')
+  const image = screen.getByRole('button', { name: 'Open full-size photo' }).querySelector('img')
   const original = image.getAttribute('src')
   expect(original).toContain('/catalogue-photos/luanda-chair-1.webp')
   fireEvent.click(lead)
@@ -57,15 +57,15 @@ it('shows independently selected fabric and frame finishes together and carries 
   expect(within(base).getAllByRole('button').map(button => button.textContent)).toEqual(['White', 'Charcoal', 'Permateak', 'Beige'])
   expect(screen.getByText('Choose a colour to see it on the piece.')).toBeTruthy()
   fireEvent.click(await screen.findByRole('button', { name: 'Nature Grey', exact: true }))
-  const image = screen.getByRole('button', { name: 'Open full-size image' }).querySelector('img')
+  const image = screen.getByRole('button', { name: 'Open full-size photo' }).querySelector('img')
   expect(image.getAttribute('src')).toBe('/product-images/studio/gibraltar-nature-grey-v5.webp')
   const teak = within(base).getByRole('button', { name: 'Permateak' })
   fireEvent.click(teak)
   expect(image.getAttribute('src')).toBe('/product-images/studio/gibraltar-permateak-frame-nature-grey-v1.webp')
-  expect(decodeURIComponent(screen.getByRole('link', { name: 'WhatsApp us' }).getAttribute('href'))).toContain('Fabric Nature Grey 10040 · Frame to confirm · Permateak')
+  expect(decodeURIComponent(screen.getAllByRole('link', { name: /^WhatsApp us/ })[0].getAttribute('href'))).toContain('Fabric Nature Grey 10040 · Frame to confirm: Permateak')
   expect(screen.getByText('Colour study made from the photographs. Check it against a physical sample.')).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Original', exact: true }))
-  expect(decodeURIComponent(screen.getByRole('link', { name: 'WhatsApp us' }).getAttribute('href'))).not.toContain('Nature Grey')
+  expect(decodeURIComponent(screen.getAllByRole('link', { name: /^WhatsApp us/ })[0].getAttribute('href'))).not.toContain('Nature Grey')
   expect(image.getAttribute('src')).toBe('/product-images/studio/gibraltar-permateak-frame-v1.webp')
   // The photograph shows a charcoal frame, so that finish is the photograph itself.
   fireEvent.click(within(base).getByRole('button', { name: 'Charcoal' }))
@@ -75,5 +75,5 @@ it('shows independently selected fabric and frame finishes together and carries 
   expect(teak.getAttribute('aria-pressed')).toBe('true')
   fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
   expect(teak.getAttribute('aria-pressed')).toBe('false')
-  expect(screen.getByRole('link', { name: 'WhatsApp us' }).href).not.toContain('Permateak')
+  expect(screen.getAllByRole('link', { name: /^WhatsApp us/ })[0].href).not.toContain('Permateak')
 })

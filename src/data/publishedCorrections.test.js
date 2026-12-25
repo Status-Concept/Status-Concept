@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { existsSync } from 'node:fs'
 import { allProducts, publishedCorrectionProducts } from './productCatalog.source'
 import { publicSearchProducts, routableProducts } from './productCatalog'
+import { routableProducts as source } from './productCatalog.source'
 import { demoProductIds } from './demoProducts'
 import { publishedCorrectionImages, publishedLocalProducts } from './publishedCorrections.generated'
 import { minimalProductHeroes } from './minimalProductHeroes.generated'
@@ -14,8 +15,8 @@ import { retiredBerlinProductIds, berlinProductById } from './berlinCollection'
 
 describe('public correction release', () => {
   it('maps every hover product to an existing minimal photo and responsive variants', () => {
-    const hoverProducts = routableProducts.filter((product) => product.heroImage && !product.curatedImages)
-    expect(Object.keys(minimalProductHeroes).filter((id) => !isWithdrawnSet({ id }) && !catalogueAliases.has(id) && !routableProducts.some((product) => product.id === id && product.originalPhotos) && !retiredBaliProductIds.has(id) && !retiredFloridaProductIds.has(id) && !floridaProductById.has(id) && !retiredBerlinProductIds.has(id) && !berlinProductById.has(id)).sort()).toEqual(hoverProducts.map((product) => product.id).sort())
+    const hoverProducts = source.filter((product) => product.heroImage && !product.curatedImages)
+    expect(Object.keys(minimalProductHeroes).filter((id) => !isWithdrawnSet({ id }) && !catalogueAliases.has(id) && !source.some((product) => product.id === id && product.originalPhotos) && !retiredBaliProductIds.has(id) && !retiredFloridaProductIds.has(id) && !floridaProductById.has(id) && !retiredBerlinProductIds.has(id) && !berlinProductById.has(id)).sort()).toEqual(hoverProducts.map((product) => product.id).sort())
     for (const product of hoverProducts) {
       expect(product.heroImage, product.id).toBe(minimalProductHeroes[product.id])
       for (const suffix of ['', '-w400', '-w800']) {

@@ -12,7 +12,7 @@ export const PRODUCT_CATEGORIES = [
       { value: 'sofa', label: 'Sofas' },
       { value: 'modular', label: 'Modular' },
       { value: 'armchair', label: 'Armchairs' },
-      { value: 'pouf', label: 'Poufs & Footstools' },
+      { value: 'pouf', label: 'Poufs & footstools' },
     ],
     materials: [
       { value: 'upholstered', label: 'Upholstered' },
@@ -29,36 +29,36 @@ export const PRODUCT_CATEGORIES = [
     types: [
       { value: 'table', label: 'Tables' },
       { value: 'chair', label: 'Chairs' },
-      { value: 'bar-stool', label: 'Bar Chairs' },
+      { value: 'bar-stool', label: 'Bar chairs' },
     ],
     materials: [],
   },
   {
     key: 'tables',
-    label: 'Coffee & Side Tables',
-    title: 'Coffee & Side Tables',
+    label: 'Coffee & side tables',
+    title: 'Coffee & side tables',
     copy: 'Coffee and side tables for outdoor living.',
     types: [
-      { value: 'coffee-table', label: 'Coffee Tables' },
-      { value: 'side-table', label: 'Side Tables' },
+      { value: 'coffee-table', label: 'Coffee tables' },
+      { value: 'side-table', label: 'Side tables' },
     ],
     materials: [],
   },
   {
     key: 'sunlounger',
-    label: 'Sun Loungers & Daybeds',
-    title: 'Sun Loungers & Daybeds',
+    label: 'Sun loungers & daybeds',
+    title: 'Sun loungers & daybeds',
     copy: 'Poolside loungers and daybeds made for Algarve summers.',
     types: [
-      { value: 'sun-lounger', label: 'Sun Loungers' },
+      { value: 'sun-lounger', label: 'Sun loungers' },
       { value: 'day-bed', label: 'Daybeds' },
     ],
     materials: [],
   },
   {
     key: 'shade',
-    label: 'Shade Solutions',
-    title: 'Shade Solutions',
+    label: 'Shade solutions',
+    title: 'Shade solutions',
     copy: 'Parasols for comfortable outdoor rooms.',
     types: [
       { value: 'parasol', label: 'Parasols' },
@@ -69,8 +69,8 @@ export const PRODUCT_CATEGORIES = [
   },
   {
     key: 'kitchen',
-    label: 'Outdoor Kitchens',
-    title: 'Outdoor Kitchens',
+    label: 'Outdoor kitchens',
+    title: 'Outdoor kitchens',
     copy: 'Modular kitchens, built-in modules, attachments and BBQs.',
     types: [
       { value: 'bbq', label: 'Barbecues' },
@@ -244,7 +244,8 @@ function materialsFor(product, category, text) {
   ].flatMap(fieldValues).join(' '))
 
   if (hasAny(materialText, ['rope', 'cord'])) values.push('rope')
-  if (hasAny(materialText, ['upholstered', 'upholstery', 'fabric', 'textile', 'cushion'])) values.push('upholstered')
+  // The fabric of a parasol is its canopy.
+  if (category !== 'shade' && hasAny(materialText, ['upholstered', 'upholstery', 'fabric', 'textile', 'cushion'])) values.push('upholstered')
   if (hasAny(materialText, ['aluminium', 'aluminum'])) values.push('aluminium')
   // Only the name and the material of a kitchen say its steel. Elsewhere the text means the screws.
   const steel = category === 'kitchen' && normalized([product.name, normalizedMaterials(product), product.specs?.material].flatMap(fieldValues).join(' '))
@@ -328,10 +329,10 @@ export const normalizeSource = product => ({ ...product, ...sourceFacets(product
 
 export function formatFacetLabel(value) {
   const labels = {
-    'bar-stool': 'Bar Chairs', 'day-bed': 'Daybeds', daybed: 'Daybeds',
-    sofa: 'Sofas', armchair: 'Armchairs', pouf: 'Poufs & Footstools', footstool: 'Footstools', chair: 'Chairs', table: 'Tables', parasol: 'Parasols',
-    'dining-set': 'Dining Sets', 'coffee-table': 'Coffee Tables', 'side-table': 'Side Tables', 'bar-table': 'Bar Tables', double: 'Double Loungers', pergola: 'Pergolas',
-    'sun-lounger': 'Sun Loungers',
+    'bar-stool': 'Bar chairs', 'day-bed': 'Daybeds', daybed: 'Daybeds',
+    sofa: 'Sofas', armchair: 'Armchairs', pouf: 'Poufs & footstools', footstool: 'Footstools', chair: 'Chairs', table: 'Tables', parasol: 'Parasols',
+    'dining-set': 'Dining sets', 'coffee-table': 'Coffee tables', 'side-table': 'Side tables', 'bar-table': 'Bar tables', double: 'Double loungers', pergola: 'Pergolas',
+    'sun-lounger': 'Sun loungers',
     'stainless-steel': 'Stainless steel',
     'black-stainless-steel': 'Black stainless steel',
     bbq: 'Barbecues', fridge: 'Fridges', sink: 'Sinks', storage: 'Storage & worktops', corner: 'Corner units', accessories: 'Add-ons',

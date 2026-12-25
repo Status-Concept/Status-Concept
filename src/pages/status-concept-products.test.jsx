@@ -10,9 +10,9 @@ import { isRattanProduct } from "../data/productExclusions";
 
 describe("product catalogue helpers", () => {
   it("organises menu furniture by use and keeps materials as filters", () => {
-    expect(PRODUCT_MENU.find(category => category.key === 'lounge').items.map(item => item.name)).toEqual(['Sofas', 'Corner & Modular Sofas', 'Lounge Armchairs', 'Poufs & Ottomans']);
-    expect(PRODUCT_MENU.find(category => category.key === 'dining').items.map(item => item.name)).toEqual(['Dining Chairs', 'Dining Tables', 'Bar Chairs', 'Bar Tables', 'Dining Sets']);
-    expect(PRODUCT_MENU.find(category => category.key === 'tables').items.map(item => item.name)).toEqual(['Coffee Tables', 'Side Tables']);
+    expect(PRODUCT_MENU.find(category => category.key === 'lounge').items.map(item => item.name)).toEqual(['Sofas', 'Corner & modular sofas', 'Lounge armchairs', 'Poufs & footstools']);
+    expect(PRODUCT_MENU.find(category => category.key === 'dining').items.map(item => item.name)).toEqual(['Dining chairs', 'Dining tables', 'Bar chairs', 'Bar tables', 'Dining sets']);
+    expect(PRODUCT_MENU.find(category => category.key === 'tables').items.map(item => item.name)).toEqual(['Coffee tables', 'Side tables']);
   });
 
   it("uses canonical categories and merges dining armchairs into dining chairs", () => {
@@ -105,12 +105,12 @@ describe("product catalogue helpers", () => {
       "/product/sicily-modular-set?part=centre",
       "/product/sicily-modular-set?part=ottoman",
     ]);
-    expect(new Set(products.map((product) => product.img)).size).toBe(3);
+    expect(new Set(products.map((product) => product.img)).size).toBe(products.length);
     expect(expandProductCollection([{ id: "sicily-modular-set" }], "")).toHaveLength(1);
   });
 
   it("excludes the photographed Celia rattan lounge set", () => {
-    expect(isRattanProduct({ id: "local-product-1d8e527f1fa3", name: "Calia Sofa Set + Coffee Tables Set" })).toBe(true);
+    expect(isRattanProduct({ id: "local-product-1d8e527f1fa3", name: "Calia Sofa Set + Coffee tables Set" })).toBe(true);
   });
 
   it("keeps shade imagery visible and shows its supplier brand", () => {
@@ -174,9 +174,9 @@ describe("product catalogue helpers", () => {
     const outdoorKitchens = kitchenTabs.find((item) => item.key === "kitchen");
 
     expect(outdoorKitchens?.items.map((item) => item.name)).toEqual([
-      "Modular Kitchens",
+      "Modular kitchens",
     ]);
-    expect(outdoorKitchens?.items.find((item) => item.name === "Modular Kitchens")?.to).toBe("/products?cat=kitchen");
+    expect(outdoorKitchens?.items.find((item) => item.name === "Modular kitchens")?.to).toBe("/products?cat=kitchen");
   });
 
   it("offers exactly the categories that have products", () => {

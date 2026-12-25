@@ -1,5 +1,6 @@
 import LocalizedLink from '../LocalizedLink'
 import { useLocalizedNavigate } from '../../hooks/useLocalizedNavigate'
+import { enquiryPath, searchedPath } from '../../utils/enquiryPath'
 import { popularSearches } from '../../utils/productSearch'
 import { CATEGORY_TITLES } from '../../utils/siteMetadata'
 
@@ -14,11 +15,12 @@ export function EmptySearch({ query, pt }) {
         <button key={suggestion} type="button" onClick={() => goTo(`/products?q=${encodeURIComponent(suggestion)}`)}>{suggestion}</button>
       ))}
     </div>
-    <LocalizedLink className="rd-search-empty-contact fs" to="/contact">Ask the showroom team</LocalizedLink>
+    <LocalizedLink className="rd-search-empty-contact fs" to={searchedPath(query)}>Ask the showroom team</LocalizedLink>
   </div>
 }
 
 function reason({ category, categoryName, unknownCollection, filtered, builtIn, pt }) {
+  if (unknownCollection && category === 'kitchen') return pt ? 'Esta gama já não está disponível. Veja as que há:' : 'This range is no longer available. Here are the ones we have:'
   if (unknownCollection) return pt ? 'Esta coleção já não está disponível. Veja as que há:' : 'This collection is no longer available. Here are the ones we have:'
   if (filtered) return pt ? 'Não há produtos com estes filtros. Experimente retirar um deles.' : 'No products match these filters. Try removing one.'
   if (category === 'tables') return pt ? 'Ainda não há mesas de centro nem de apoio publicadas individualmente. Os conjuntos continuam na secção Lounge.' : 'No individual coffee or side tables are listed yet. Furniture sets remain in Lounge.'
@@ -31,14 +33,14 @@ function reason({ category, categoryName, unknownCollection, filtered, builtIn, 
 /** A list without products says why, and offers the nearest list that has some. */
 export function EmptyList({ category, categoryName, collections, unknownCollection, filtered, builtIn, pt }) {
   const nearest = category === 'tables' ? '/products?cat=lounge' : builtIn ? '/products?cat=kitchen' : unknownCollection ? `/products?cat=${category}` : '/products'
-  return <div className="rd-empty-state fs" role="status" style={{ textAlign: 'center', padding: '64px 24px', color: 'var(--text-grey)' }}>
+  return <div className="fs" role="status" style={{ textAlign: 'center', padding: '64px 24px', color: 'var(--text-grey)' }}>
     {reason({ category, categoryName, unknownCollection, filtered, builtIn, pt })}
     {unknownCollection && <nav className="catalogue-recovery" data-no-translate aria-label={pt ? 'Coleções' : 'Collections'}>
       {collections.map(({ value, label }) => <LocalizedLink key={value} className="statvs-text-link" to={`/products?cat=${category}&collection=${value}`}>{label}</LocalizedLink>)}
     </nav>}
     <div className="catalogue-recovery">
       <LocalizedLink className="statvs-text-link" to={nearest}>{builtIn ? (pt ? 'Ver cozinhas modulares' : 'See the modular kitchens') : pt ? 'Explorar mobiliário' : 'Explore furniture'}</LocalizedLink>
-      <LocalizedLink className="statvs-text-link" to={'/contact?enquiry=1&product=' + encodeURIComponent(categoryName)}>{pt ? 'Pedir informações' : 'Ask the showroom'}</LocalizedLink>
+      <LocalizedLink className="statvs-text-link" to={enquiryPath({ name: builtIn ? ['Built-in kitchens', 'Cozinhas de encastrar'] : CATEGORY_TITLES[category] || ['Outdoor furniture', 'Mobiliário de exterior'], category })}>{pt ? 'Pedir informações' : 'Ask the showroom'}</LocalizedLink>
     </div>
   </div>
 }

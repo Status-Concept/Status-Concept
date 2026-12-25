@@ -6,18 +6,23 @@ import ProductBrand from '../ProductBrand'
 import StudioImage from '../StudioImage'
 import FavoriteButton from '../../FavoriteButton'
 import { brandsOf } from '../../data/furnitureBrands'
+import { listTexts } from '../../data/listTexts'
+import { shortTexts } from '../../data/productTexts'
 import { ptTaglines } from '../../data/productCopyPt'
 import { cardSelection, earlierCardId } from '../../utils/cardSelection'
 import { productSrcSet } from '../../utils/imageVariants'
-import { ambientPhoto, isIllustrated, isSicilySetCard, isSoldAsSet, productBrandLabel, productHasImage, productRoute, titleOf } from '../../utils/productList'
+import { kitchenWidth } from '../../utils/kitchenWidth'
+import { ambientPhoto, isIllustrated, isSet, isSicilySetCard, productBrandLabel, productHasImage, titleOf } from '../../utils/productList'
+import { productRoute } from '../../utils/productLinks'
 import { productThumbnail } from '../../utils/productThumbnail'
+import { seatsText } from '../../utils/seatsText'
 
 const illustrationLabel = pt => (pt ? 'Ilustração IA' : 'AI illustration')
 const setLabel = pt => (pt ? 'Conjunto' : 'Set')
 
 function kindLabel(product, pt) {
   if (isIllustrated(product)) return illustrationLabel(pt)
-  if (isSoldAsSet(product)) return setLabel(pt)
+  if (isSet(product)) return setLabel(pt)
   return product.publishedCorrection ? illustrationLabel(pt) : ''
 }
 
@@ -33,6 +38,20 @@ const Heart = ({ product, pt, ...props }) => <FavoriteButton product={cardSelect
 
 const Name = ({ product, pt }) => <h2 className="ff"><LocalizedLink className="rd-card-link" data-no-translate to={productRoute(product)} state={{ product }}>{titleOf(product, pt)}</LocalizedLink></h2>
 
+const Width = ({ product, pt }) => {
+  const width = kitchenWidth(product, pt)
+  return width && <p className="rd-product-width fs" data-no-translate>{width}</p>
+}
+
+const Seats = ({ product, pt }) => (product.seats ? <p className="rd-product-width fs" data-no-translate>{seatsText(product.seats, pt)}</p> : null)
+
+// What the list says of a piece: a text of its own, or the first sentence of the one on its page.
+const firstSentence = text => text?.match(/^.*?[.!?](?=\s|$)/)?.[0] || text
+function Sentence({ product, pt }) {
+  const text = listTexts[product.id]?.[pt ? 1 : 0] || (pt && ptTaglines[product.id]) || firstSentence((product.copy || shortTexts[product.id])?.[pt ? 1 : 0]) || product.desc
+  return text ? <p className="rd-lede fs">{text}</p> : null
+}
+
 function Card({ product, index, sizes, showBrand, pt, onPreview }) {
   const hasImage = productHasImage(product)
   const thumbnail = productThumbnail(product)
@@ -40,7 +59,7 @@ function Card({ product, index, sizes, showBrand, pt, onPreview }) {
   const showsAmbient = ambient && ambient !== thumbnail
   const first = index < 4
   return (
-    <article className={`rd-product-card studio-product product-white-card${showsAmbient ? ' has-ambient' : ''}`}>
+    <article className="rd-product-card studio-product product-white-card">
       <div className="rd-product-media">
         <Heart product={product} pt={pt} size={16} style={{ position: 'absolute', top: 12, right: 12 }} />
         {hasImage
@@ -58,6 +77,8 @@ function Card({ product, index, sizes, showBrand, pt, onPreview }) {
       <div className="rd-product-info">
         <CardLabel product={product} showBrand={showBrand} pt={pt} className="rd-product-cat fs" />
         <Name product={product} pt={pt} />
+        <Width product={product} pt={pt} />
+        <Seats product={product} pt={pt} />
       </div>
     </article>
   )
@@ -83,7 +104,9 @@ export function ProductRows({ products, pt }) {
         <div>
           <CardLabel product={product} showBrand pt={pt} className="rd-kicker fs" />
           <Name product={product} pt={pt} />
-          {product.desc && <p className="rd-lede fs">{(pt && ptTaglines[product.id]) || product.copy?.[pt ? 1 : 0] || product.desc}</p>}
+          <Width product={product} pt={pt} />
+          <Seats product={product} pt={pt} />
+          <Sentence product={product} pt={pt} />
         </div>
         <Heart product={product} pt={pt} size={16} style={{ position: 'relative' }} />
       </article>

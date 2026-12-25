@@ -1,15 +1,23 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 import SearchPanel from './SearchPanel'
+import { publicSearchProducts } from '../data/productCatalog'
+import { findResults } from '../utils/productSearch'
 
 afterEach(() => cleanup())
 
-function renderSearch() {
+function Address() {
+  const { pathname, search } = useLocation()
+  return <p data-testid="address">{pathname + search}</p>
+}
+
+function renderSearch(address = '/en/products') {
   const onClose = vi.fn()
   render(
-    <MemoryRouter initialEntries={['/en/products']}>
+    <MemoryRouter initialEntries={[address]}>
       <SearchPanel open onClose={onClose} />
+      <Address />
     </MemoryRouter>,
   )
   return onClose
@@ -45,7 +53,7 @@ describe('SearchPanel', () => {
     fireEvent.change(screen.getByRole('combobox'), { target: { value: 'lisbon' } })
     const card = await screen.findByRole('option', { name: /Open collection/ })
     expect(card.className).toContain('site-search-collection-result')
-    fireEvent.mouseEnter(card)
+    fireEvent.keyDown(screen.getByRole('combobox'), { key: 'ArrowDown' })
     expect(card.className).toBe('site-search-collection-result is-active')
   })
 
@@ -65,8 +73,53 @@ describe('SearchPanel', () => {
   it('leads "coffee" to the coffee tables', async () => {
     renderSearch()
     fireEvent.change(screen.getByRole('combobox'), { target: { value: 'coffee' } })
-    expect((await screen.findByRole('option', { name: 'Coffee & Side Tables' })).getAttribute('href')).toMatch(/coffee|tables/)
-    expect(screen.queryByRole('option', { name: 'Dining' })).toBeNull()
+    expect((await screen.findByRole('option', { name: /^Coffee & side tables\s*→?$/ })).getAttribute('href')).toMatch(/coffee|tables/)
+    expect(screen.queryByRole('option', { name: /^Dining→?$/ })).toBeNull()
+  })
+
+  it('opens the results with Enter, wherever the pointer rests', async () => {
+    renderSearch()
+    const input = screen.getByRole('combobox')
+    fireEvent.change(input, { target: { value: 'sofa' } })
+    const second = (await screen.findAllByRole('option'))[1]
+    fireEvent.mouseEnter(second)
+    fireEvent.mouseMove(second)
+    expect(second.getAttribute('aria-selected')).toBe('false')
+    fireEvent.keyDown(input, { key: 'Enter' })
+    expect(screen.getByTestId('address').textContent).toBe('/en/products/?q=sofa')
+  })
+
+  it.each([' ', '!', ' -- '])('suggests nothing for "%s"', value => {
+    renderSearch()
+    fireEvent.change(screen.getByRole('combobox'), { target: { value } })
+    expect(screen.queryAllByRole('option')).toHaveLength(0)
+    expect(screen.getByRole('status').textContent).toBe('')
+    expect(screen.getByText('Popular searches')).toBeTruthy()
+    fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Enter' })
+    expect(screen.getByTestId('address').textContent).toBe('/en/products')
+  })
+
+  it('keeps the keyboard in the search box after a suggestion', async () => {
+    renderSearch()
+    const input = screen.getByRole('combobox')
+    fireEvent.change(input, { target: { value: 'zzzz' } })
+    const suggestion = await screen.findByRole('button', { name: 'Modular sofas' })
+    suggestion.focus()
+    fireEvent.click(suggestion)
+    expect(input.value).toBe('Modular sofas')
+    expect(document.activeElement).toBe(input)
+  })
+
+  it.each(['glatz', 'cozinha', 'mesa', 'berlin', 'espreguiçadeira', 'sicilia', 'celia', 'teak carbon line'])('shows "%s" in Portuguese on a Portuguese page', async value => {
+    renderSearch('/pt/products')
+    fireEvent.change(screen.getByRole('combobox'), { target: { value } })
+    const options = await screen.findAllByRole('option')
+    expect(options.length).toBeGreaterThan(1)
+    for (const option of options.filter(link => /\/product\/|collection=|\?q=celia/i.test(link.getAttribute('href')))) {
+      expect(option.textContent).not.toMatch(/Parasols|kitchen|sunlounger|dining|tables|shade|Outdoor/)
+      expect(option.querySelector('.site-search-product-copy > span')?.hasAttribute('data-no-translate') ?? true).toBe(true)
+    }
+    expect(options.some(link => link.textContent.includes(`Ver os ${findResults(publicSearchProducts, value).found.length} resultados`))).toBe(true)
   })
 
   it('submits search with Enter', async () => {

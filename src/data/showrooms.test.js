@@ -1,13 +1,14 @@
 import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
-import { CONTACT, HOURS, SHOWROOMS } from './showrooms'
+import { PAGE_DESCRIPTIONS } from '../utils/siteMetadata'
+import { siteSchema } from '../utils/structuredData'
+import { CONTACT, HOURS, OPENING, SHOWROOMS, callCost } from './showrooms'
 
-const html = readFileSync('index.html', 'utf8')
-const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph']
+const graph = siteSchema(false)['@graph']
 const digits = phone => phone.replace(/[^\d+]/g, '')
 
-// Search engines read index.html and visitors read showrooms.js.
-it('gives the same showroom details in the page source as on the site', () => {
+// Search engines read structuredData.js and visitors read the pages.
+it('gives search engines the same showroom details as the site', () => {
   const stores = graph.filter(item => item['@type'] === 'FurnitureStore')
   expect(stores).toHaveLength(SHOWROOMS.length)
   for (const { name, address, phone } of SHOWROOMS) {
@@ -22,6 +23,18 @@ it('gives the same showroom details in the page source as on the site', () => {
   expect(weekdays.label).toBe('Mon – Sat')
   expect(sunday.value).toBe('Closed')
   for (const store of stores) expect(store.openingHours).toBe('Mo-Sa ' + weekdays.value.replace(' – ', '-'))
+  // Written once: nothing else may keep a copy of the hours.
+  for (const [language, sentence] of OPENING.sentence.entries()) {
+    expect(sentence).toContain(weekdays.value.replace(' – ', '–'))
+    expect(PAGE_DESCRIPTIONS['/contact'][language]).toContain(sentence)
+  }
+  expect(readFileSync('index.html', 'utf8')).not.toMatch(/\d\d:\d\d|\+351/)
+})
+
+it('says what a call to each number is charged as', () => {
+  for (const phone of [CONTACT.phone, ...SHOWROOMS.map(showroom => showroom.phone)]) expect(callCost(phone, true)).toBe('Chamada para a rede fixa nacional')
+  expect(callCost(CONTACT.mobile, true)).toBe('Chamada para a rede móvel nacional')
+  expect(callCost(CONTACT.phone, false)).toBe('Call to a Portuguese landline')
 })
 
 it('keeps the phone and email links pointing at the number and address shown', () => {

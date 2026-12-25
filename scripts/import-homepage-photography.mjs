@@ -39,9 +39,10 @@ for (const [name, path, corrected] of selections) {
     const file = `${corrected || name}-${width}.webp`
     const output = await sharp(buffer).rotate().resize({ width, withoutEnlargement: true }).webp({ quality: 88 }).toBuffer()
     await writeFile(new URL(file, web), output)
-    variants.push({ src: `/photography/${file}`, width, bytes: output.length })
+    variants.push({ src: `/photography/${file}`, width })
   }
-  manifest.push({ name, source, width: metadata.width, height: metadata.height, originalBytes, variants })
+  // Every visitor receives this list: only what the page uses.
+  manifest.push({ name, width: metadata.width, height: metadata.height, variants })
   console.log(`${name}: ${metadata.width} x ${metadata.height}, ${originalBytes} bytes`)
 }
 await writeFile(new URL('../src/data/homepagePhotography.json', import.meta.url), `${JSON.stringify(manifest, null, 2)}\n`)

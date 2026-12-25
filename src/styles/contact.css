@@ -11,9 +11,7 @@
 .contact-page h2,
 .contact-page h3 { font-weight: 300; letter-spacing: -.035em; }
 .contact-text-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
+  display: inline-block;
   padding: 12px 0;
   color: inherit;
   font-size: 13px;
@@ -74,7 +72,7 @@
   padding: clamp(48px, 7vw, 96px) clamp(28px, 7vw, 108px);
   color: #f8f7f3;
   background: #302f2a;
-  scroll-margin-top: 130px;
+  scroll-margin-top: 45px;
 }
 .contact-enquiry-copy { padding-top: 4px; }
 .contact-enquiry .rd-kicker { color: #c7c3b9; }
@@ -93,6 +91,7 @@
 }
 .contact-direct a span:first-child { color: #c7c3b9; }
 .contact-direct a span:last-child { text-align: right; }
+.contact-direct .call-cost { margin: -8px 0 12px; color: var(--text-grey); font-size: 13px; text-align: right; }
 .contact-direct a:hover span:last-child { color: #d2bd95; }
 
 .contact-form-panel {
@@ -143,7 +142,7 @@
   .contact-enquiry-copy h2 { font-size: clamp(34px, 8vw, 44px); }
   .contact-visit-photo img { aspect-ratio: 1.4; }
   .contact-visit-photo--almancil img { aspect-ratio: 1.8; object-position: 82% 50%; }
-  .contact-enquiry { gap: 28px; padding: 48px 24px; scroll-margin-top: 95px; }
+  .contact-enquiry { gap: 28px; padding: 48px 24px; scroll-margin-top: 22px; }
   .contact-direct { margin-top: 22px; }
   .contact-form-panel { padding: 26px 22px; }
 }
@@ -154,8 +153,10 @@
   .contact-form-panel .rd-field select,
   .contact-form-panel .rd-field textarea { font-size: 16px; }
   .contact-direct a { align-items: flex-start; flex-direction: column; }
-  .contact-direct a span:last-child { text-align: left; }
+  .contact-direct a span:last-child, .contact-direct .call-cost { text-align: left; }
 }
 
 .contact-terrace {display:block;width:100%;margin-top:32px;aspect-ratio:1.75;object-fit:cover}
 @media (max-width: 900px) { .contact-terrace {display:none} }
+.contact-form-panel .field-note { margin: 8px 0 0; color: var(--contact-muted); font-size: 13px; line-height: 1.5; }
+.contact-page .contact-addresses { margin-top: 14px; }

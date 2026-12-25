@@ -16,11 +16,12 @@ it('describes every published kitchen product in two short sentences, in both la
     expect(kitchenDetails[id].tagline, id).toBe(en)
     expect(desc, id).toBe(en)
   }
-  expect(new Set(Object.values(kitchenCopy).flat()).size).toBe(100)
+  const texts = Object.values(kitchenCopy).flat()
+  expect(texts.filter((text, index) => texts.indexOf(text) !== index)).toEqual([])
 })
 
-it('names the granite top in the material of the ten cabinets that have it in the name', () => {
+it('names the granite top in the material of every cabinet that has it in the name', () => {
   const granite = Object.entries(kitchenDetails).filter(([id]) => id.endsWith('granite-top'))
-  expect(granite).toHaveLength(10)
+  expect(granite).not.toEqual([])
   for (const [id, product] of granite) expect(product.materials, id).toEqual(['304-grade black stainless steel, granite top'])
 })

@@ -8,16 +8,16 @@ const pt = ptName => ({ ptName })
 const madeOf = (...materialFamilies) => ({ materialFamilies })
 const describe = text => ({ desc: text, tagline: text })
 const glatz = (model, ...photos) => photos.map(photo => `/product-images/glatz/${model}/${photo}.webp`)
-const snooze = 'A low outdoor chair with a reclined back, an open-weave seat, slim armrests and crossed legs, shown in several colours.'
+const snooze = 'A low outdoor chair with a reclined back, an open-weave seat, slim armrests and crossed legs.'
 // The parts of the set as the previous website listed them. The pictures show its ottoman in place of a coffee table.
-const santorini = 'A modular corner sofa upholstered in Sunbrella fabric, with medium-firm seats and backrests. The set has a left arm, a right arm, a corner and three single seats. The ottoman, shown here as a coffee table, and the scatter cushions are available separately.'
+const santorini = 'A modular corner sofa upholstered in Sunbrella fabric, with medium-firm seats and backrests. The set has a left arm, a right arm, a corner and three single seats. The ottoman, which also serves as a coffee table, and the scatter cushions are available separately.'
 
 // One entry for each product: a second one with the same id would replace the first.
 const overrides = new Map([
   // Types read from the photographs, for products whose name does not say what they are.
   ['snooze-emu', { name: 'Snooze Deck Chair', ...describe(snooze), ...type('sun-lounger'), ...pt('Cadeira de repouso Snooze') }],
   ['bora-bora-slim', { name: 'Bora Bora Slim Bar Table & Chairs', category: 'dining', categoryLabel: 'Dining', ...type('dining-set'), ...pt('Mesa alta e cadeiras Bora Bora Slim') }],
-  ['bella-reclining-dining-set', { ...type('dining-set'), ...pt('Conjunto de jantar reclinável Bella') }],
+  ['bella-reclining-dining-set', { ...type('dining-set'), ...pt('Conjunto de jantar Bella com cadeiras reclináveis') }],
   ['bern', { name: 'Bern Dining Set', ...type('dining-set'), ...pt('Conjunto de jantar Bern') }],
   ['laguna-dining-set', { ...type('dining-set'), ...pt('Conjunto de jantar Laguna') }],
   ['orland-dining-set', { ...type('dining-set'), ...pt('Conjunto de jantar Orland') }],
@@ -37,19 +37,20 @@ const overrides = new Map([
   ['antigua-sofa-pair', { ...type('sofa', 'pouf'), ...madeOf('upholstered') }],
   ['sicily-chaise', { ...type('pouf'), ...madeOf('upholstered') }],
   ['local-product-d4a5fba0f1ba', madeOf('aluminium', 'rope', 'upholstered')],
-  ['local-product-curated-celia-living-armchair-artie-ivory-white-dune', madeOf('rope', 'upholstered')],
+  ['local-product-curated-celia-living-armchair-artie-ivory-white-dune', { category: 'lounge', categoryLabel: 'Lounge', ...madeOf('rope', 'upholstered') }],
   ['local-product-curated-celia-dining-armchair-artie-ivory-white-dune', madeOf('rope')],
   // The maker's photograph, with the marks on its paper backdrop taken out.
   ['dijon', { name: 'Dijon Lounge Set', ...type('sofa', 'armchair'), ...madeOf('upholstered'), ...pt('Conjunto Dijon'), images: ['/product-images/catalog/dijon/01-v2.webp'] }],
   ['dunbar-lounge', { name: 'Dunbar Lounge Set', ...type('sofa', 'armchair', 'pouf'), ...madeOf('upholstered'), ...pt('Conjunto Dunbar') }],
   ['maui', { name: 'Maui Sun Lounger', ...pt('Espreguiçadeira Maui') }],
   ['duna', { name: 'Duna Lounge Set', ...type('sofa', 'armchair'), ...madeOf('aluminium', 'upholstered'), ...pt('Conjunto Duna') }],
-  ['santorini-lounge', { name: 'Santorini Lounge Set', ...describe(santorini), ...type('sofa', 'modular', 'pouf'), ...pt('Sofá modular Santorini') }],
+  ['santorini-lounge', { name: 'Santorini Modular Sofa', ...describe(santorini), ...type('sofa', 'modular', 'pouf'), ...pt('Sofá modular Santorini') }],
   ['zagreb', { name: 'Zagreb Lounge Armchair & Footstool', ...type('armchair', 'pouf'), ...madeOf('upholstered'), ...pt('Poltrona lounge e repousa-pés Zagreb') }],
   // Taupe is its fabric, not its family.
   ['local-product-e1b6a6b0bc6b', { collection: 'Bali', collectionName: 'Bali' }],
   // The supplier's file writes the registered sign as (R).
-  ['glatz-castello-pro', { name: 'CASTELLO® Pro' }],
+  // The third photograph has text printed on it.
+  ['glatz-castello-pro', { name: 'CASTELLO® Pro', images: glatz('castello-pro', '01', '02', '04', '05') }],
   ['glatz-palazzo-noblesse', { name: 'PALAZZO® Noblesse', images: glatz('palazzo-noblesse', '02', '01', '03', '04') }],
   ['glatz-sombrano-s-plus', { name: 'SOMBRANO® S+', images: glatz('sombrano-s-plus', '01', '02', '03', '04') }],
   // The supplier's files also hold repeats, other models and scenes with wicker chairs.
@@ -66,9 +67,12 @@ const overrides = new Map([
   }],
   ['antigua-xl-lounge', { ...madeOf('upholstered'), ...pt('Sofá de canto Antigua') }],
   ['athens', pt('Espreguiçadeira Athens')],
+  // Its page offers aluminium frames and ceramic tops.
+  ['florida-dining', madeOf('aluminium', 'ceramic')],
   ['bali', pt('Espreguiçadeira Bali')],
   ['bali-double-sun-lounger', { ...type('sun-lounger', 'double'), ...pt('Espreguiçadeira dupla Bali') }],
-  ['bali-lounge-2', { ...type('armchair', 'pouf'), ...madeOf('upholstered'), ...pt('Poltrona lounge e repousa-pés Bali') }],
+  // "Reinforced 2 mm aluminium frame", in the catalogue.
+  ['bali-lounge-2', { ...type('armchair', 'pouf'), ...madeOf('aluminium', 'upholstered'), ...pt('Poltrona lounge e repousa-pés Bali') }],
   ['berlin-modular-sofa', { ...type('sofa', 'modular', 'armchair'), ...madeOf('upholstered'), ...pt('Sofá modular Berlin') }],
   ['corsica', pt('Espreguiçadeira Corsica')],
   ['crete-lounger', { name: 'Crete Daybed', ...pt('Cama de exterior Crete') }],

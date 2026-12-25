@@ -21,7 +21,12 @@ export default function ImageDialog({ className, label, onClose, onKeyDown, chil
   return (
     <dialog ref={ref} className={className} aria-label={label} onKeyDown={onKeyDown}
       style={{ width: '100vw', height: '100dvh', maxWidth: 'none', maxHeight: 'none', margin: 0, border: 0 }}
-      onCancel={(event) => { event.preventDefault(); onClose() }}
+      onCancel={(event) => {
+        // React also passes on the Esc of a photograph opened from inside this window.
+        if (event.target !== event.currentTarget) return
+        event.preventDefault()
+        onClose()
+      }}
       onClick={(event) => { if (event.target === event.currentTarget) onClose() }}>
       {children}
     </dialog>

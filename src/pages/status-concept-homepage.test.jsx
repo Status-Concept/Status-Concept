@@ -12,7 +12,7 @@ beforeEach(() => vi.useFakeTimers())
 afterEach(() => { cleanup(); vi.useRealTimers() })
 
 const mount = () => render(<MemoryRouter><Homepage /></MemoryRouter>)
-const active = (index) => screen.getByRole('button', { name: `Go to slide ${index}` }).getAttribute('aria-pressed')
+const active = (index) => screen.getByRole('button', { name: `View photo ${index}` }).getAttribute('aria-pressed')
 
 describe('homepage carousel', () => {
   it('advances automatically and lets visitors pause and resume', () => {
@@ -39,7 +39,7 @@ describe('homepage carousel', () => {
 
   it('does not wait for the first photograph when the visitor changes slide', () => {
     const { container } = mount()
-    fireEvent.click(screen.getByRole('button', { name: 'Go to slide 3' }))
+    fireEvent.click(screen.getByRole('button', { name: 'View photo 3' }))
     expect(container.querySelectorAll('.home-hero-slide')).toHaveLength(3)
     expect(container.querySelector('.home-hero-slide.is-active').alt).toBe('Round Laguna table with Reno rope armchairs on a terrace by the sea')
   })
@@ -47,7 +47,7 @@ describe('homepage carousel', () => {
   it('shows only current products, with every photograph size on file', () => {
     const { container } = mount()
     for (let slide = 1; slide <= 5; slide++) {
-      fireEvent.click(screen.getByRole('button', { name: `Go to slide ${slide}` }))
+      fireEvent.click(screen.getByRole('button', { name: `View photo ${slide}` }))
       const sources = container.querySelector('.home-hero-slide.is-active').srcset.split(', ').map((entry) => entry.split(' ')[0])
       expect(sources).toHaveLength(5)
       for (const source of sources) expect(existsSync(`public${source}`), source).toBe(true)
@@ -60,7 +60,7 @@ describe('homepage carousel', () => {
   it('supports direct slide selection without arrows', () => {
     mount()
     expect(screen.queryByRole('button', { name: /previous slide|next slide/i })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Go to slide 4' }))
+    fireEvent.click(screen.getByRole('button', { name: 'View photo 4' }))
     act(() => vi.advanceTimersByTime(6500))
     expect(active(4)).toBe('true')
   })
@@ -96,6 +96,6 @@ describe('homepage carousel', () => {
 it('serves every category and showroom tile in sizes that fit the tile', () => {
   mount()
   const tiles = document.querySelectorAll('.home-category-image img')
-  expect(tiles).toHaveLength(6)
+  expect(tiles).toHaveLength(8)
   for (const tile of tiles) expect(tile.getAttribute('srcset')).toMatch(/ 800w/)
 })

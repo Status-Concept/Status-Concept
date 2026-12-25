@@ -77,7 +77,7 @@ function DevelopmentScreen({ children }) {
             required
           />
           <p className="development-gate-error" role="alert">{error}</p>
-          <button type="submit">Enter site <span aria-hidden="true">↗</span></button>
+          <button type="submit">Enter site <span aria-hidden="true">→</span></button>
         </form>
       </div>
       <span className="development-gate-footer">STATVS · OUTDOOR FURNITURE SPECIALISTS</span>

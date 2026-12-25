@@ -8,7 +8,7 @@ afterEach(cleanup)
 
 const open = async (address, title) => {
   render(<MemoryRouter initialEntries={[`/en/products/${address}`]}><App /></MemoryRouter>)
-  expect(await screen.findByRole('heading', { level: 1, name: title }, { timeout: 4000 })).toBeTruthy()
+  expect(await screen.findByRole('heading', { level: 1, name: title })).toBeTruthy()
   const image = document.querySelector('.collection-hero-banner img')
   const pieces = [...document.querySelectorAll('article.rd-product-card .rd-card-link')].map(link => productIdFromSlug(link.getAttribute('href').split('/product/')[1].replace('/', '')))
   return { banner: image?.getAttribute('src'), pieces }

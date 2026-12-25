@@ -1,6 +1,6 @@
 import { approvedWhitePhoto } from '../data/approvedWhitePhotos'
 import { listCover } from '../data/listCovers'
-import { productThumbnails } from '../data/productThumbnails.generated'
+import { productThumbnails } from '../data/publicThumbnails'
 
 // The whole photograph, as on the product page.
 export const mainPhotograph = product => (!product.part && approvedWhitePhoto(product.id)) || (product.curatedImages && product.img) || productThumbnails[product.id] || product.img || product.image

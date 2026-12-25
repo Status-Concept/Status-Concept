@@ -5,20 +5,23 @@ import { useToast } from '../context/ToastContext'
 import LocalizedLink from '../components/LocalizedLink'
 import { getLangFromPath, withLang } from '../utils/language'
 import BrandLogo from '../components/BrandLogo'
-import { accountError } from '../utils/accountError'
-
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+import { accountError, brokenLink } from '../utils/accountError'
+import { emailPattern } from '../utils/emailPattern'
+import '../styles/account.css'
 
 export default function Login() {
   const navigate = useNavigate()
   const location = useLocation()
-  const { login, isSupabaseConfigured } = useAuth()
+  const { login, sendConfirmation, isSupabaseConfigured } = useAuth()
   const { showToast } = useToast()
   const lang = getLangFromPath(location.pathname)
   const isPortuguese = lang === 'pt'
   const [values, setValues] = useState({ email: '', password: '' })
   const [errors, setErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
+  // The link that confirms an account opens the client area, which sends whoever is not signed in here.
+  const [expired] = useState(() => brokenLink(location.state?.from?.hash))
+  const [unconfirmed, setUnconfirmed] = useState(expired)
 
   const validate = () => {
     const next = {}
@@ -27,6 +30,23 @@ export default function Login() {
     if (!values.password) next.password = isPortuguese ? 'A palavra-passe é obrigatória.' : 'Password is required.'
     setErrors(next)
     return Object.keys(next).length === 0
+  }
+
+  const handleConfirmation = async () => {
+    if (!emailPattern.test(values.email)) {
+      setErrors({ email: isPortuguese ? 'Introduza um email válido.' : 'Enter a valid email.' })
+      return
+    }
+    setSubmitting(true)
+    try {
+      await sendConfirmation(values.email, window.location.origin + withLang('/cliente', lang))
+      // The same words whether or not the address has an account waiting to be confirmed.
+      showToast(isPortuguese ? 'Se esta conta estiver por confirmar, enviámos outra ligação para este email.' : 'If this account is waiting to be confirmed, we have sent another link to this email.')
+    } catch (error) {
+      showToast(accountError(error, isPortuguese, ['We could not send the link. Try again in a moment.', 'Não foi possível enviar a ligação. Tente novamente daqui a pouco.']), 'error')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   const handleSubmit = async (event) => {
@@ -38,6 +58,7 @@ export default function Login() {
       showToast(isPortuguese ? 'Sessão iniciada com sucesso.' : 'Signed in successfully.')
       navigate(location.state?.from?.pathname || withLang('/cliente', lang), { replace: true })
     } catch (error) {
+      if (error?.code === 'email_not_confirmed') setUnconfirmed(true)
       showToast(accountError(error, isPortuguese, ['We could not sign you in. Try again in a moment.', 'Não foi possível iniciar a sessão. Tente novamente daqui a pouco.']), 'error')
     } finally {
       setSubmitting(false)
@@ -56,6 +77,10 @@ export default function Login() {
 
         {!isSupabaseConfigured && (
           <div className="form-alert fs">{isPortuguese ? 'As contas ainda não estão disponíveis. Contacte o showroom e ajudamos.' : 'Accounts are not available yet. Contact the showroom and we will help.'}</div>
+        )}
+
+        {expired && (
+          <p className="fs auth-copy" role="status">{isPortuguese ? 'Esta ligação já foi usada ou perdeu a validade. Se já confirmou a conta, entre. Se não, escreva o seu email e peça outra ligação.' : 'This link has already been used or has expired. If your account is confirmed, sign in. If not, write your email and ask for another link.'}</p>
         )}
 
         <form onSubmit={handleSubmit} className="auth-form" noValidate>
@@ -86,6 +111,11 @@ export default function Login() {
           <button className="cb cg auth-submit" type="submit" disabled={submitting || !isSupabaseConfigured}>
             {submitting ? (isPortuguese ? 'A processar...' : 'Signing in...') : (isPortuguese ? 'Entrar' : 'Sign in')}
           </button>
+          {unconfirmed && (
+            <button className="account-clear fs" type="button" onClick={handleConfirmation} disabled={submitting || !isSupabaseConfigured}>
+              {isPortuguese ? 'Enviar outra ligação de confirmação' : 'Send another confirmation link'}
+            </button>
+          )}
         </form>
 
         <p className="fs auth-switch">

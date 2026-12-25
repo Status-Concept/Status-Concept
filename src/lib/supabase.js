@@ -7,6 +7,9 @@ const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
 // so with accounts off nobody downloads the SDK, even where the keys exist.
 export const isSupabaseConfigured = Boolean(SITE_FEATURES.accounts && supabaseUrl && supabaseAnonKey)
 
+// The build leaves the library out of the published files while accounts are off.
+const library = import.meta.env.ACCOUNTS !== false && (() => import('@supabase/supabase-js'))
+
 // Lazily import the SDK so it stays out of the entry chunk. The vast majority
 // of visitors (anonymous catalogue browsers) never hit an auth/enquiry path,
 // so the client only loads on first real need. Memoized: created once.
@@ -14,7 +17,7 @@ let clientPromise = null
 export function getSupabase() {
   if (!isSupabaseConfigured) return Promise.resolve(null)
   if (!clientPromise) {
-    clientPromise = import('@supabase/supabase-js').then(({ createClient }) =>
+    clientPromise = library().then(({ createClient }) =>
       createClient(supabaseUrl, supabaseAnonKey),
     )
   }

@@ -6,9 +6,6 @@ import { productIdFromSlug, productSlug } from '../utils/productSlugs'
 
 const records = new Map(productRecords.map(record => [record.id, record]))
 
-/** An old link to a product we no longer offer still opens its page, without the buttons to ask for it. */
-export const isWithdrawn = id => Boolean(records.get(id)?.withdrawn)
-
 // The query with today's finish, when it asks for a frame that was replaced.
 function withCurrentFrame(id, search) {
   const params = new URLSearchParams(search)
@@ -30,5 +27,5 @@ export function movedProduct(slug, search = '') {
 /** Everything the page of a product shows, or undefined when there is no such product. */
 export function pageProduct(id) {
   const record = records.get(id)
-  return record && { ...record, ...productSheets[id] }
+  return record && { ...record, ...(record.desc && { tagline: record.tagline || record.desc }), ...productSheets[id] }
 }

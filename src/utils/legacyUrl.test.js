@@ -16,4 +16,10 @@ describe('legacy hash links', () => {
       expect(legacyUrlTarget(`https://statusconcept.site${suffix}`)).toBeNull()
     }
   })
+
+  it('opens an address typed with capitals under its own address', () => {
+    expect(legacyUrlTarget('https://statusconcept.site/PT/contact?q=Sofa#Mapa')).toBe('/pt/contact?q=Sofa#Mapa')
+    expect(legacyUrlTarget('https://statusconcept.site/en/products/Lounge/')).toBe('/en/products/lounge/')
+    expect(legacyUrlTarget('https://statusconcept.site/pt/product/%C3%A1/')).toBeNull()
+  })
 })

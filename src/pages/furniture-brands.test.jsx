@@ -14,7 +14,7 @@ describe('the brand on cards', () => {
     open('/en/products/lounge')
     expect(within(await card('Duna Lounge Set')).getByText('ABLE')).toBeTruthy()
     expect(within(await card('Sicily Modular Set')).getByText('DIVANO')).toBeTruthy()
-    expect((await card('Berlin Lounge Set · Lead Chiné')).querySelector('.rd-product-cat').textContent).toBe('Seating: DIVANO · Table: ABLE')
+    expect((await card('Berlin Lounge Set · Lead Chiné')).querySelector('.rd-product-cat').textContent).toBe('Set · Seating: DIVANO · Table: ABLE')
   })
 
   it('keeps saying that dining sets are sets, also in Portuguese', async () => {
@@ -49,7 +49,7 @@ describe('the brand filter', () => {
     open('/en/products/dining?brand=divano')
     expect((await screen.findAllByRole('article')).length).toBe(4)
     fireEvent.click(within(screen.getByRole('navigation', { name: 'Piece type' })).getByRole('link', { name: 'Chairs' }))
-    await waitFor(() => expect(screen.getByTestId('address').textContent).toBe('/en/products/dining/?type=chair&brand=divano'))
+    await waitFor(() => expect(screen.getByTestId('address').textContent).toBe('/en/products/dining/?brand=divano&type=chair'))
     expect([...document.querySelectorAll('.rd-product-cat')].map(line => line.textContent).join()).not.toContain('ABLE')
     cleanup()
     open('/en/products?q=berlin&brand=able')

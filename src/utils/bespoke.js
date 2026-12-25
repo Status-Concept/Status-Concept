@@ -1,45 +1,79 @@
+import { separateDining } from '../data/diningPieces'
 import { finishName } from '../data/finishNames'
-import { tableChoice, tableModels, aluminium, ceramic } from '../data/tableFinishes'
+import { sicilyIds, sicilyPartNames, SICILY_PARTS } from '../data/sicilyModules'
+import { aluminium, tableChoice } from '../data/tableFinishes'
 import { currentFrame } from '../data/replacedFrames'
 import { SHOWROOMS } from '../data/showrooms'
 import { finishLibrary, finishValue } from '../data/fabrics'
 import { publicSearchProducts } from '../data/productCatalog'
+import { siteAddress } from './siteAddress'
+import { withQuery } from './withQuery'
 
-export const pieces = publicSearchProducts.filter(product =>
-  ['lounge', 'sunlounger', 'tables', 'dining'].includes(product.category)
-).sort((a, b) => a.name.localeCompare(b.name))
+const furniture = publicSearchProducts.filter(product => ['lounge', 'sunlounger', 'tables', 'dining'].includes(product.category))
+
+/** The pieces the form offers: the ones on the lists, where a dining set is a table and its chairs. */
+export const pieces = separateDining(furniture)
+
+// The page of a whole set and the page of a Sicily module lead here as well.
+const modules = SICILY_PARTS.map(part => ({
+  id: sicilyIds[part], parentId: 'sicily-modular-set', part, category: 'lounge', name: sicilyPartNames[part][0], ptName: sicilyPartNames[part][1],
+  route: '/product/sicily-modular-set?part=' + part,
+}))
+const known = new Map([...furniture, ...modules, ...pieces].map(piece => [piece.id, piece]))
+
+/** The piece an address or a stored choice names. A part of a set may come as the set and the part. */
+export const pieceOf = (id, part) => (part && [...known.values()].find(piece => piece.parentId === id && piece.part === part)) || known.get(id)
 
 export const labelsFor = pt => pt
   ? { fabric: 'Tecidos', base: 'Alumínio', top: 'Tampos cerâmicos', rope: 'Cordas' }
   : { fabric: 'Fabrics', base: 'Aluminium', top: 'Ceramic tops', rope: 'Rope' }
 
+// The tabs name the families. A message names the one finish of each that was chosen.
+const labelsOfOne = pt => pt
+  ? { fabric: 'Tecido', base: 'Alumínio', top: 'Tampo cerâmico', rope: 'Corda' }
+  : { fabric: 'Fabric', base: 'Aluminium', top: 'Ceramic top', rope: 'Rope' }
+
 export const pieceName = (piece, pt) => (pt && piece.ptName) || piece.name
 export { finishName }
 
+/** The table that was chosen, with the finishes it shows while no other is chosen. Nothing for any other piece. */
+export function tableOf(choices) {
+  const piece = pieceOf(choices.piece, choices.part)
+  if (!piece) return null
+  const params = new URLSearchParams(piece.part && { part: piece.part })
+  for (const [key, value] of [['frame', choices.base], ['top', choices.top], ['size', choices.size]]) if (value) params.set(key, value)
+  return tableChoice(piece.parentId || piece.id, params)
+}
+
+// A table comes in one frame more than the samples of the other pieces.
+const finishesOf = kind => (kind === 'base' ? [...finishLibrary.base, ...aluminium] : finishLibrary[kind])
+const findFinish = (kind, value) => finishesOf(kind).find(f => finishValue(f) === value)
+
 export function validateSelection(input) {
   const clean = {}
-  const piece = pieces.find(p => p.id === input.piece)
+  const piece = pieceOf(input.piece, input.part)
   if (piece) clean.piece = piece.id
   if (piece?.finishes?.some(f => f.key === input.finish)) clean.finish = input.finish
-  for (const [kind, finishes] of Object.entries(finishLibrary)) {
-    if (finishes.some(f => finishValue(f) === input[kind])) clean[kind] = input[kind]
-  }
-  if (tableModels.has(clean.piece)) {
-    const { part } = tableModels.get(clean.piece)
-    if (part && part === input.part) clean.part = part
-    if (aluminium.some(f => f.name === input.base)) clean.base = input.base
-    if (ceramic.some(t => t.code === input.top)) clean.top = input.top
-    if (tableModels.get(clean.piece).sizes?.some(s => s.sku === input.size)) clean.size = input.size
-  }
+  for (const kind of Object.keys(finishLibrary)) if (findFinish(kind, input[kind])) clean[kind] = input[kind]
+  // The page shows a table with its frame, top and length already chosen, so they are a part of the request.
+  const table = tableOf(input)
+  if (table) Object.assign(clean, { base: table.frame.name, top: table.top.code, ...(table.size && { size: table.size.sku }) })
   return clean
 }
 
+/** The choices for another piece. What was chosen for a table stays with it, and so does the rope of a piece. */
+export function changePiece({ fabric, rope, ...choices }, id) {
+  const { base, top } = tableOf(choices) && !tableOf({ piece: id }) ? {} : choices
+  if (tableOf({ piece: id })) return validateSelection({ piece: id, base, top })
+  if (!pieceOf(id)) return validateSelection({ fabric, rope, base, top })
+  return validateSelection({ piece: id, fabric, base, rope: choices.piece ? undefined : rope })
+}
+
 export function selectionFromProduct(params, saved) {
-  const piece = pieces.find(p => p.id === params.get('piece'))
+  const piece = pieceOf(params.get('piece'), params.get('part'))
   if (!piece) return validateSelection(saved)
-  const table = tableChoice(piece.id, params)
-  if (table?.model.part && table.chosen) return { piece: piece.id, part: table.model.part, base: table.frame.name, top: table.top.code }
-  if (table && !table.model.part) return { piece: piece.id, base: table.frame.name, top: table.top.code, ...(table.size && { size: table.size.sku }) }
+  const table = { piece: piece.id, base: params.get('frame'), top: params.get('top'), size: params.get('size') }
+  if (tableOf(table)) return validateSelection(table)
   if (piece.finishes) return validateSelection({ piece: piece.id, finish: params.get('finish') })
   const fabric = params.get('sample') || piece.photographedFabric
   // What was chosen for another piece stays with it: a sofa takes no ceramic top or rope from the last table.
@@ -47,33 +81,63 @@ export function selectionFromProduct(params, saved) {
   return validateSelection({ ...own, piece: piece.id, fabric, base: currentFrame(piece.id, params.get('frame')) || piece.photographedFrame || own.base })
 }
 
+/** The page of the chosen piece, on the finishes that were chosen when the piece is photographed in them. */
+export function pieceRoute(choices) {
+  const piece = pieceOf(choices.piece)
+  if (!piece) return ''
+  const [page, query] = (piece.route || '/product/' + piece.id).split('?')
+  const params = new URLSearchParams(query)
+  const table = tableOf(choices)
+  if (table) for (const [key, value] of [['frame', table.frame.name], ['top', table.top.code], ['size', table.size?.sku]]) if (value) params.set(key, value)
+  if (choices.finish) params.set('finish', choices.finish)
+  return withQuery(page, params)
+}
+
+const sampleLine = (kind, choices, pt) => {
+  const sample = findFinish(kind, choices[kind])
+  return sample && [labelsOfOne(pt)[kind], finishName(sample.name, pt), sample.code, sample.manufacturer].filter(Boolean).join(' · ')
+}
+
+// "Ask about this finish": a question about one sample, with the name the page shows.
+function finishQuestion(choices, pt) {
+  const kind = Object.keys(finishLibrary).find(key => choices[key])
+  const finish = kind && sampleLine(kind, choices, pt)
+  return finish ? (pt ? 'Gostaria de saber mais sobre este acabamento: ' : 'I would like to know more about this finish: ') + finish + '.' : ''
+}
+
+function samplesRequest(params, pt) {
+  const showroom = SHOWROOMS.find(s => s.key === params.get('showroom'))
+  if (pt) return 'Gostaria de ver as amostras ' + (showroom ? 'no showroom ' + showroom.ofPt : 'num dos showrooms') + '. Podem confirmar a disponibilidade antes da visita?'
+  return 'I would like to see physical samples at ' + (showroom ? 'the ' + showroom.name + ' showroom' : 'one of the showrooms') + '. Could you confirm availability before I visit?'
+}
+
 export function bespokeMessage(params, pt) {
   if (params.get('bespoke') !== '1') return ''
   const choices = validateSelection(Object.fromEntries(params))
-  const piece = pieces.find(p => p.id === choices.piece)
+  if (params.get('intent') === 'finish') return finishQuestion(choices, pt)
+  const piece = pieceOf(choices.piece)
   const subject = piece ? pieceName(piece, pt) : (pt ? 'um projeto totalmente à medida' : 'a fully bespoke project')
-  const showroom = params.get('intent') === 'samples' && SHOWROOMS.find(s => s.key === params.get('showroom'))
-  const lines = showroom
-    ? [pt ? 'Gostaria de ver as amostras no showroom de ' + showroom.name + '. Podem confirmar a disponibilidade antes da visita?'
-      : 'I would like to see physical samples at the ' + showroom.name + ' showroom. Could you confirm availability before I visit?']
-    : [(pt ? 'Gostaria de uma proposta para ' : 'Please send me a proposal for ') + subject + '.']
-  if (showroom && piece) lines.push(subject)
+  const samples = params.get('intent') === 'samples'
+  const lines = [samples ? samplesRequest(params, pt) : (pt ? 'Gostaria de uma proposta para ' : 'Please send me a proposal for ') + subject + '.']
+  if (samples && piece) lines.push(subject)
   const finish = piece?.finishes?.find(f => f.key === choices.finish)
   if (finish) {
     lines.push((pt ? 'Referência fotografada · ' : 'Photographed reference · ') + finish.captions[pt ? 1 : 0])
     if (choices.base || choices.fabric || choices.rope) lines.push(pt ? 'Alterações a confirmar' : 'Requested changes to confirm')
   }
-  const table = tableChoice(choices.piece, new URLSearchParams({frame: choices.base, top: choices.top, ...(choices.part && { part: choices.part }), ...(choices.size && { size: choices.size })}))
+  const table = tableOf(choices)
   if (table) {
-    if (choices.size) lines.push((pt ? 'Comprimento · ' : 'Length · ') + table.size.label + ' · ' + table.size.sku)
-    if (choices.base) lines.push((pt ? 'Alumínio · ' + table.frame.pt : 'Aluminium · ' + table.frame.name) + ' · ' + table.frame.code)
-    if (choices.top) lines.push(pt ? 'Tampo cerâmico · ' + table.top.pt : 'Ceramic top · ' + table.top.name)
+    if (table.size) lines.push((pt ? 'Comprimento · ' : 'Length · ') + table.size.label + ' · ' + table.size.sku)
+    lines.push((pt ? 'Alumínio · ' + table.frame.pt : 'Aluminium · ' + table.frame.name) + ' · ' + table.frame.code)
+    lines.push(pt ? 'Tampo cerâmico · ' + table.top.pt : 'Ceramic top · ' + table.top.name)
   }
-  for (const [kind, label] of Object.entries(labelsFor(pt))) {
+  for (const kind of Object.keys(labelsFor(pt))) {
     if ((kind === 'base' || kind === 'top') && table) continue
-    const sample = finishLibrary[kind].find(f => finishValue(f) === choices[kind])
-    if (sample) lines.push([label, finishName(sample.name, pt), sample.code, sample.manufacturer].filter(Boolean).join(' · '))
+    const line = sampleLine(kind, choices, pt)
+    if (line) lines.push(line)
   }
-  if (!showroom && lines.length > 1) lines.push(pt ? 'Podem confirmar a compatibilidade e a disponibilidade das amostras?' : 'Could you confirm compatibility and sample availability?')
+  const chosen = lines.length > 1
+  if (piece) lines.push(siteAddress(pieceRoute(choices), pt))
+  if (!samples && chosen) lines.push(pt ? 'Podem confirmar a compatibilidade e a disponibilidade das amostras?' : 'Could you confirm compatibility and sample availability?')
   return lines.join('\n')
 }

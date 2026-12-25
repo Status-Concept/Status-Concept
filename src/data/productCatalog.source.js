@@ -8,12 +8,13 @@ import { cataloguePhotos, distinctNames } from './cataloguePhotos'
 import { collectionOriginals, originalById } from './collectionOriginals'
 import { catalogueName } from '../utils/catalogueName'
 import { catalogProducts } from './catalogProducts'
-import { glatzProducts } from './glatzProducts'
+import { glatzList } from './glatzDetails'
+import { shortTexts } from './productTexts'
 import { kitchenProducts } from './kitchenProducts'
 import { demoProducts } from './demoProducts'
 import { publishedCorrectionImages, publishedLocalProducts } from './publishedCorrections.generated'
 import { isRattanProduct, isWithdrawnSet } from './productExclusions'
-import { discontinuedCatalogueProductIds } from './discontinuedCatalogueProducts'
+import { discontinuedCatalogueProductIds, withdrawnProductIds } from './discontinuedCatalogueProducts'
 import { minimalProductHeroes } from './minimalProductHeroes.generated'
 import { baliProducts, baliProductById, retiredBaliProductIds } from './baliCollection'
 import { floridaProducts, floridaProductById, retiredFloridaProductIds } from './floridaCollection'
@@ -38,14 +39,14 @@ const sicilyModularSet = {
   images: [sicilyCornerImg, sicilyCentreImg, sicilyOttomanImg],
   subcategories: ['upholstered', 'aluminium'],
   tag: 'Popular',
-  desc: 'A contemporary modular lounge system for generous outdoor living areas.',
+  desc: shortTexts['sicily-modular-set'][0],
 }
 
 // Written by hand, on top of the datasets that were imported. It is where the site's catalogue is put together;
 // the pages read its public side, in publicCatalogue.js.
 const sourceProducts = [
   sicilyModularSet,
-  ...glatzProducts,
+  ...glatzList,
   ...kitchenProducts,
   ...catalogProducts.filter((product) => product.category !== 'kitchen' && !originalById.has(product.id)),
 ]
@@ -53,11 +54,15 @@ const sourceProducts = [
 const catalogueProducts = sourceProducts.filter((product) => !isRattanProduct(product))
 const localProducts = publishedLocalProducts.filter((product) => !catalogueAliases.has(product.id) && !isRattanProduct(product) && !retiredBaliProductIds.has(product.id) && !retiredFloridaProductIds.has(product.id) && !retiredBerlinProductIds.has(product.id))
 
+// The prepared list below keeps the parasols as they were imported.
+const glatzTexts = new Map(glatzList.map(({ id, desc, tagline }) => [id, { desc, tagline }]))
+
 const withCorrectionImage = (record) => {
   const product = { ...record, name: catalogueName(record.name), ...distinctNames.get(record.id) }
   if (ptKitchenNames[record.id]) product.ptName = ptKitchenNames[record.id]
   if (record.category === 'kitchen') product.collectionName = kitchenRangeName(record.collectionName)
   if (kitchenCopy[record.id]) product.desc = kitchenCopy[record.id][0]
+  if (glatzTexts.has(record.id)) Object.assign(product, glatzTexts.get(record.id))
   if (cataloguePhotos.has(product.id)) return { ...product, ...cataloguePhotos.get(product.id) }
   const configuredProduct = getLocalColourProduct(product.id)
   if (configuredProduct) return { ...product, ...configuredProduct }
@@ -149,10 +154,8 @@ export const routableProducts = [
   ...selectedCatalogueProducts.filter(p => !publishedCorrectionProducts.some(item => item.id === p.id)),
 ].filter(isCanonical).map(withPrimaryPhoto).map(withDisplayOverride)
 
-// A spare castor and a tabletop close-up are archive references. Keep old links working.
-export const referenceOnlyIds = new Set(['local-product-72fcff5f1b7f', 'local-product-ab6eb75f4a18'])
 // An old link to a product we no longer offer still opens its page, without the buttons to ask for it.
-export const isWithdrawn = id => discontinuedCatalogueProductIds.has(id) || referenceOnlyIds.has(id)
+export const isWithdrawn = id => withdrawnProductIds.has(id)
 
 const expectedCorrectionCount = Object.keys(publishedCorrectionImages).filter((id) => !isWithdrawnSet({ id }) && !catalogueAliases.has(id) && !isRattanProduct({ id }) && !retiredBaliProductIds.has(id) && !retiredFloridaProductIds.has(id) && !retiredBerlinProductIds.has(id)).length
 if (import.meta.env.DEV && correctedIds.size !== expectedCorrectionCount) {

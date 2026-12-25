@@ -3,7 +3,7 @@ import { createServer } from 'vite'
 
 // These files work out what visitors may read from the catalogue the site is written with. A build carries their
 // result, not the catalogue. In development and in the tests they simply run.
-export const PUBLIC_DATA = ['kitchenRanges', 'productSheets', 'publicCatalogue', 'shadeModels']
+export const PUBLIC_DATA = ['kitchenRanges', 'productSheets', 'publicCatalogue', 'publicThumbnails', 'shadeModels']
 
 const NEVER_SENT = new Set(['sourcePath'])
 

@@ -2,6 +2,7 @@
 
 Commands: `npm run dev` | `build` | `lint` | `test` | `check` (lint+test) | `preview`
 Always run `npm run lint` and `npm test` before declaring work done.
+Steps to add a product, change a text or change contacts: `docs/how-to-change-the-site.md`.
 
 ## Architecture
 
@@ -50,15 +51,15 @@ are served at. To rename an address, change that file; the id and saved pieces s
   `*.generated.js` are written by the script in their first line.
 - **What visitors receive:** `productCatalog.source.js` and `productPages.source.js` put the whole
   catalogue together. Pages read `productCatalog.js` and `productPages.js`, which take the result of
-  `publicCatalogue.js`, `productSheets.js`, `shadeModels.js` and `kitchenRanges.js`. The build replaces
-  those four with their values (`scripts/public-data.mjs`): never import a source, `glatzProducts.js` or
+  `publicCatalogue.js`, `productSheets.js`, `publicThumbnails.js`, `shadeModels.js` and `kitchenRanges.js`. The build
+  replaces those five with their values (`scripts/public-data.mjs`): never import a source, `glatzProducts.js` or
   `kitchenProducts.js` from a page. In `npm run dev` they just run, so an edit shows at once.
 - **Images:** pictures under `public/product-images/**` have generated `-w400`/`-w800`
   copies, and `-w1600` for the widest; every `<img>` of them uses `productSrcSet()` from
   `src/utils/imageVariants.js`. After adding product images, run
   `node scripts/generate-image-variants.mjs`, which also records their widths.
 - **Contact data** (phones, email, addresses, hours) lives in
-  `src/data/showrooms.js` — also mirrored in `index.html` JSON-LD; update both.
+  `src/data/showrooms.js`. The structured data and the search descriptions take them from there.
 - **Database:** `supabase-schema.sql` is the source of truth for DDL/policies —
   any new table/policy goes there first.
 - **Env:** never commit `.env`. The anon key is publishable-class but still

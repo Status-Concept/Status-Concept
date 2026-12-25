@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { MemoryRouter } from 'react-router-dom'
 import { StrictMode } from 'react'
 import App from '../App'
+import { finishLibrary } from '../data/fabrics'
 
 const originalShowModal = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal')
 const originalClose = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'close')
@@ -24,8 +25,8 @@ const openLibrary = (lang = 'en') => render(<StrictMode><MemoryRouter initialEnt
 
 it('lists only the requested fabrics and searches without unrelated supplier samples', async () => {
   openLibrary()
-  expect(await screen.findByRole('heading', { name: 'Fabric & finish library', exact: true }, { timeout: 15000 })).toBeTruthy()
-  expect(screen.getAllByRole('article')).toHaveLength(5)
+  expect(await screen.findByRole('heading', { name: 'Fabric & finish library', exact: true })).toBeTruthy()
+  expect(screen.getAllByRole('article')).toHaveLength(finishLibrary.fabric.length)
   expect(screen.queryByText('LUNGO 003')).toBeNull()
   fireEvent.change(screen.getByLabelText('Search finishes'), { target: { value: 'lungo' } })
   expect(screen.getAllByRole('article')).toHaveLength(1)
@@ -33,7 +34,7 @@ it('lists only the requested fabrics and searches without unrelated supplier sam
   expect(screen.queryAllByRole('article')).toHaveLength(0)
   expect(screen.getByRole('button', { name: 'Clear filters' })).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
-  expect(screen.getAllByRole('article')).toHaveLength(5)
+  expect(screen.getAllByRole('article')).toHaveLength(finishLibrary.fabric.length)
 })
 
 it('opens a named sample with its source and a prefilled enquiry', async () => {
@@ -46,7 +47,7 @@ it('opens a named sample with its source and a prefilled enquiry', async () => {
   fireEvent.click(within(dialog).getByText(/^Compatible pieces/))
   expect(within(dialog).getByRole('link', { name: 'Sicily Modular Set' }).getAttribute('href')).toBe('/en/product/sicily-modular-set/?fabric=002')
   expect(screen.getByRole('link', { name: 'Ask about this finish' }).getAttribute('href'))
-    .toContain('product=Fabric%20%E2%80%94%20Lungo%20002')
+    .toBe('/en/contact/?bespoke=1&intent=finish&interest=Outdoor+Furniture&fabric=Lungo+002')
   fireEvent.click(screen.getByRole('button', { name: 'Close sample' }))
   expect(screen.queryByRole('dialog')).toBeNull()
   expect(document.activeElement).toBe(trigger)
@@ -62,7 +63,7 @@ it('separates Able rope from the confirmed Divano aluminium finish names', async
   openLibrary()
   await screen.findByRole('heading', { name: 'Fabric & finish library', exact: true })
   fireEvent.click(screen.getByRole('button', {name: 'Rope'}))
-  expect(screen.getAllByRole('article')).toHaveLength(13)
+  expect(screen.getAllByRole('article')).toHaveLength(finishLibrary.rope.length)
   expect(screen.getByRole('heading', { name: 'Biscuit', exact: true })).toBeTruthy()
   expect(screen.getByRole('heading', { name: 'Carbon Grey', exact: true })).toBeTruthy()
   expect(screen.queryByRole('heading', { name: 'Lead Chine', exact: true })).toBeNull()
@@ -85,14 +86,14 @@ it('separates Able rope from the confirmed Divano aluminium finish names', async
   expect(within(screen.getByRole('dialog')).getByText('Olefin · 6 mm')).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Close sample' }))
   fireEvent.click(screen.getByRole('button', {name: 'Aluminium'}))
-  expect(screen.getAllByRole('article')).toHaveLength(4)
+  expect(screen.getAllByRole('article')).toHaveLength(finishLibrary.base.length)
   for (const name of ['White', 'Charcoal', 'Permateak', 'Beige']) expect(screen.getByRole('heading', { name, exact: true })).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'View Permateak' }))
   const dialog = within(screen.getByRole('dialog'))
   expect(dialog.getByRole('img', {name:'Tray Side Table · Permateak'}).getAttribute('src')).toContain('side-table-tray-5.webp')
   expect(dialog.getByRole('link', {name:'View the Tray Side Table'}).getAttribute('href')).toBe('/en/product/side-table-tray/?frame=Permateak')
   expect(dialog.getByText('This is a product photograph. Check the colour against a physical sample.')).toBeTruthy()
-  expect(screen.getByRole('link', { name: 'Ask about this finish' }).getAttribute('href')).toContain('product=Base%20')
+  expect(screen.getByRole('link', { name: 'Ask about this finish' }).getAttribute('href')).toContain('base=Permateak')
   fireEvent.click(screen.getByRole('button', { name: 'Close sample' }))
   fireEvent.click(screen.getByRole('button', { name: 'View Beige' }))
   const beige = within(screen.getByRole('dialog'))
@@ -107,7 +108,7 @@ it('separates Able rope from the confirmed Divano aluminium finish names', async
 it('lists the ceramic tops, links each to the tables and keeps its code in the palette', async () => {
   openLibrary()
   fireEvent.click(await screen.findByRole('button', { name: 'Ceramic tops' }))
-  expect(screen.getAllByRole('article')).toHaveLength(4)
+  expect(screen.getAllByRole('article')).toHaveLength(finishLibrary.top.length)
   for (const name of ['Snow Mountain', 'Armani Grey', 'Australia Sandstone', 'Beige Cement']) expect(screen.getByRole('heading', { name, exact: true })).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'View Armani Grey' }))
   const dialog = within(screen.getByRole('dialog'))

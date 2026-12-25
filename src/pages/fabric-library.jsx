@@ -1,13 +1,17 @@
+import { passFocus } from '../utils/passFocus'
+import NewTab from '../components/NewTab'
 import ExpandablePhoto from '../components/ExpandablePhoto'
 import StudioImage from '../components/StudioImage'
 import TableFinishes from '../components/TableFinishes'
-import { tableChoice, aluminium } from '../data/tableFinishes'
+import { aluminium } from '../data/tableFinishes'
 import { lisbonDining, lisbonRopes } from '../data/lisbonDining'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import Layout from '../components/Layout'
 import LocalizedLink from '../components/LocalizedLink'
 import ImageDialog from '../components/ImageDialog'
+import { MaterialAdvice } from '../components/ShowroomFacts'
+import { SHOWROOM_FACTS } from '../data/showroomFacts'
 import { getLangFromPath } from '../utils/language'
 import { fabricOptionsByModel, finishLibrary, finishValue } from '../data/fabrics'
 import { publicSearchProducts } from '../data/productCatalog'
@@ -19,8 +23,10 @@ import { fabricStudies, getColourTarget } from '../colour-preview/targets'
 import { getFabricView, offeredFrame } from '../colour-preview/variants'
 import '../styles/fabric-library.css'
 
-import { labelsFor, pieceName, pieces, finishName, validateSelection, selectionFromProduct, bespokeMessage } from '../utils/bespoke'
+import { bespokeMessage, changePiece, finishName, labelsFor, pieceName, pieceOf, pieceRoute, pieces, selectionFromProduct, tableOf, validateSelection } from '../utils/bespoke'
 import { readJsonPreference, savePreference } from '../utils/browserStorage'
+import { finishPath, samplesPath } from '../utils/enquiryPath'
+import { finishNotes } from '../data/finishNames'
 import { whatsappUrl } from '../utils/whatsapp'
 
 function CompareFabrics({ pt, current, onChoose, onClose }) {
@@ -57,16 +63,15 @@ function CompareFabrics({ pt, current, onChoose, onClose }) {
 
 const storageKey = 'statvs-material-plan-v1'
 function PalettePhoto({ choices, pt }) {
-  const product = pieces.find(item => item.id === choices.piece)
+  const product = pieceOf(choices.piece)
   if (!product) return null
-  const params = new URLSearchParams({frame:choices.base,top:choices.top,...(choices.size && {size:choices.size})})
-  const table = tableChoice(product.id, params)
-  if (table) return <LocalizedLink className="palette-photo" to={'/product/' + product.id + '?' + params}>
+  const table = tableOf(choices)
+  if (table) return <LocalizedLink className="palette-photo" to={pieceRoute(choices)}>
     <StudioImage src={table.image} sizes="110px" alt="" />
     <span>{[table.size?.label, pt ? table.frame.pt : table.frame.name, pt ? table.top.pt : table.top.name].filter(Boolean).join(' · ')}</span>
   </LocalizedLink>
   const reference = product.finishes?.find(f => f.key === choices.finish)
-  if (reference) return <LocalizedLink className="palette-photo" to={'/product/' + product.id + '?finish=' + reference.key}>
+  if (reference) return <LocalizedLink className="palette-photo" to={pieceRoute(choices)}>
     <StudioImage alt="" src={reference.images[0]} srcSet={productSrcSet(reference.images[0])} sizes="100px" />
     <span>{pt ? 'Referência fotografada' : 'Photographed reference'}<br/>{reference.captions[pt ? 1 : 0]}</span>
   </LocalizedLink>
@@ -87,11 +92,10 @@ function PalettePhoto({ choices, pt }) {
 }
 
 function SampleRequest({ pt, choices }) {
-  const request = new URLSearchParams({ enquiry:'1', bespoke:'1', interest:'Outdoor Furniture', intent:'samples', ...choices })
   return <details className="sample-request">
     <summary>{pt ? 'Pedir amostras no showroom' : 'Request showroom samples'}</summary>
     <p>{pt ? 'Escolha o showroom para pedir a confirmação das amostras antes da visita.' : 'Choose a showroom to ask which samples you can see before visiting.'}</p>
-    {SHOWROOMS.map(room => <LocalizedLink key={room.key} to={'/contact?' + request + '&showroom=' + room.key}>
+    {SHOWROOMS.map(room => <LocalizedLink key={room.key} to={samplesPath({ ...choices, showroom: room.key })}>
       {room.name}
     </LocalizedLink>)}
   </details>
@@ -110,16 +114,18 @@ export default function FabricLibrary() {
   const [params, setParams] = useSearchParams()
   const [comparing, setComparing] = useState(false)
   const [query, setQuery] = useState('')
-  const sortedPieces = useMemo(() => [...pieces].sort((a, b) =>
-    pieceName(a, pt).localeCompare(pieceName(b, pt), pt ? 'pt' : 'en', { numeric: true })), [pt])
   const tab = params.get('material')
   const material = Object.hasOwn(finishLibrary, tab) ? tab :
     params.has('frame') && !params.has('sample') ? 'base' : 'fabric'
   const [selected, setSelected] = useState(null)
   const labels = labelsFor(pt)
   const [choices, setChoices] = useState(() => selectionFromProduct(params, readJsonPreference(storageKey, {})))
+  // A whole set, or a module of the Sicily, is on the list while it is the one chosen.
+  const chosenPiece = pieceOf(choices.piece)
+  const offered = [...new Set([...pieces, ...(chosenPiece ? [chosenPiece] : [])])].sort((a, b) =>
+    pieceName(a, pt).localeCompare(pieceName(b, pt), pt ? 'pt' : 'en', { numeric: true }))
   const keys = Object.keys(labels)
-  const table = tableChoice(choices.piece, new URLSearchParams({frame:choices.base, top:choices.top, ...(choices.size && {size:choices.size})}))
+  const table = tableOf(choices)
   const count = keys.filter(key => choices[key]).length
   const change = next => {
     const clean = validateSelection(next)
@@ -132,13 +138,14 @@ export default function FabricLibrary() {
   const chooseMaterial = kind => {
     const next = new URLSearchParams(params)
     next.set('material', kind)
-    setParams(next, { replace: true })
+    setParams(next, { replace: true, state: { keepPlace: true } })
     setQuery('')
   }
   const search = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase()
   const ropeDetails = material === 'rope' ? lisbonRopes.filter(f => search('Lisbon ' + labels.rope + ' ' + f.name).includes(search(query))) : []
   const finishes = table && material === 'base' ? aluminium.map(f => ({...f, kind:'base'})) : finishLibrary[material]
   const shown = finishes.filter(finish => search([finish.name, finishName(finish.name, pt), finish.code, finish.range, finish.manufacturer, labels[material]].join(' ')).includes(search(query)))
+  const found = shown.length + ropeDetails.length
   const compatible = selected?.kind === 'fabric' ? publicSearchProducts.filter(({ id, photographedFabric, photosByFabric }) => {
     const model = getColourTarget(id)?.model
     return photographedFabric === selected.name || photosByFabric?.[selected.name] || (model && fabricOptionsByModel[model]?.includes(selected.name)) || fabricStudies[id]?.colours.includes(selected.name)
@@ -156,7 +163,7 @@ export default function FabricLibrary() {
           <img className="materials-terrace" alt="" width="2688" height="1520" fetchPriority="high"
             src="/photography/materials-terrace-1280.webp"
             srcSet="/photography/materials-terrace-480.webp 480w, /photography/materials-terrace-800.webp 800w, /photography/materials-terrace-1280.webp 1280w, /photography/materials-terrace-1920.webp 1920w"
-            sizes="(max-width: 600px) 90vw, (max-width: 1640px) 76vw, 1250px" />
+            sizes="(max-width: 600px) 90vw, (max-width: 1640px) 76vw, 1480px" />
         </header>
         <div className="material-workspace">
           <section aria-label={pt ? 'Amostras' : 'Samples'}>
@@ -164,15 +171,18 @@ export default function FabricLibrary() {
               {keys.map(key => <button id={"tab-" + key} key={key} type="button" aria-pressed={material === key} onClick={() => chooseMaterial(key)}>
                 {labels[key]}<sup aria-hidden="true">{(key === 'base' && table ? aluminium.length : finishLibrary[key].length) + (key === 'rope' ? lisbonRopes.length : 0)}</sup>
               </button>)}
-              <a href="#selection">{pt ? 'Seleção' : 'Palette'} ({count}) ↓</a>
+              <a href="#selection">{pt ? 'Seleção' : 'Palette'} ({count}) <span aria-hidden="true">↓</span></a>
             </div>
             <div className="fabric-library-tools">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
               <input aria-label={pt ? 'Pesquisar acabamentos' : 'Search finishes'} type="search" value={query} onChange={event => setQuery(event.target.value)}
                 placeholder={pt ? 'Pesquisar por nome ou código' : 'Search by name or code'} />
               {material === 'fabric' && !query && <button type="button" onClick={() => setComparing(true)}>{pt ? 'Comparar tecidos' : 'Compare fabrics'}</button>}
-              {query && <button type="button" onClick={() => setQuery('')}>{pt ? 'Limpar filtros' : 'Clear filters'}</button>}
+              {query && <button type="button" onClick={event => { passFocus(event, '.fabric-library-tools', 'input'); setQuery('') }}>{pt ? 'Limpar filtros' : 'Clear filters'}</button>}
             </div>
+            <p className="finish-count" role="status">{found
+              ? found + (pt ? (found === 1 ? ' acabamento' : ' acabamentos') : (found === 1 ? ' finish' : ' finishes'))
+              : (pt ? 'Não foram encontrados acabamentos. Experimente outro código ou limpe os filtros.' : 'No finishes found. Try another code or clear the filters.')}</p>
             {ropeDetails.length > 0 && <section className="rope-details">
               <h2>{pt ? 'Cordas da cadeira Lisbon' : 'Lisbon rope details'}</h2>
               <div>{ropeDetails.map(f => <LocalizedLink key={f.key} to={'/product/' + lisbonDining.id + '?finish=' + f.key}>
@@ -210,21 +220,21 @@ export default function FabricLibrary() {
                 <div className="fabric-library-caption">
                   <h2>{finishName(f.name, pt)}</h2><span>{[f.manufacturer, f.code, ropeLabel(f, pt)].filter(Boolean).join(' · ')}</span>
                 </div>
+                {finishNotes[f.name] && <p className="finish-note">{finishNotes[f.name][pt ? 1 : 0]}</p>}
                 <button type="button" className="material-select" data-chosen={chosen(f)} onClick={() => toggle(f)}
                   aria-label={(chosen(f) ? (pt ? 'Selecionado' : 'Selected') : addLabel) + ' ' + finishName(f.name, pt)}>
                   {chosen(f) ? '✓ ' + (pt ? 'Selecionado' : 'Selected') : '+ ' + addLabel}
                 </button>
               </article>)}
             </div>
-            {!shown.length && !ropeDetails.length && <p role="status">{pt ? 'Não foram encontrados acabamentos. Experimente outro código ou limpe os filtros.' : 'No finishes found. Try another code or clear the filters.'}</p>}
             <p className="sample-note">{pt ? 'As cores no ecrã podem diferir das amostras físicas. Compare-as à luz natural no showroom.' : 'Screen colours can vary. Compare physical samples in daylight at either showroom.'}</p>
           </section>
           <aside id="selection" className="material-plan" tabIndex="-1">
             <h2>{pt ? 'A sua seleção' : 'Your palette'}</h2>
             <label>{pt ? 'Peça ou projeto' : 'Piece or project'}
-              <select value={choices.piece || ''} onChange={e => change({...choices, piece: e.target.value})}>
+              <select value={choices.piece || ''} onChange={e => change(changePiece(choices, e.target.value))}>
                 <option value="">{pt ? 'Projeto totalmente à medida' : 'Fully bespoke design'}</option>
-                {sortedPieces.map(piece => <option key={piece.id} value={piece.id}>{pieceName(piece, pt)}</option>)}
+                {offered.map(piece => <option key={piece.id} value={piece.id}>{pieceName(piece, pt)}</option>)}
               </select>
             </label>
             <div aria-live="polite">
@@ -246,7 +256,7 @@ export default function FabricLibrary() {
                     {f?.image ? <img src={f.image} srcSet={fabricSrcSet(f.image)} sizes="60px" width="44" height="44" alt=""/> : <span aria-hidden="true">{f ? '✓' : '+'}</span>}
                     <span>{labels[kind]}<strong>{f ? [finishName(f.name, pt),f.code].filter(Boolean).join(' · ') : (pt ? 'Escolher' : 'Choose a finish')}</strong></span>
                   </button>
-                  {f && <button type="button" aria-label={(pt ? 'Retirar da seleção ' : 'Clear ') + finishName(f.name, pt)} onClick={() => toggle(f)}>×</button>}
+                  {f && <button type="button" aria-label={(pt ? 'Retirar da seleção ' : 'Clear ') + finishName(f.name, pt)} onClick={event => { event.currentTarget.previousElementSibling.focus(); toggle(f) }}>×</button>}
                 </div>
               })}
             </div>
@@ -254,11 +264,12 @@ export default function FabricLibrary() {
             <LocalizedLink className="plan-quote" to={'/contact?' + brief}>{pt ? 'Pedir proposta' : 'Request a proposal'}</LocalizedLink>
             {(count > 0 || choices.finish) && <SampleRequest pt={pt} choices={choices} />}
             <div className="material-actions">
-              <a href={whatsappUrl(bespokeMessage(brief, pt))} target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>
-              {(count > 0 || choices.piece) && <button onClick={() => change({})}>{pt ? 'Recomeçar' : 'Start over'}</button>}
+              <a href={whatsappUrl(bespokeMessage(brief, pt))} target="_blank" rel="noopener noreferrer">WhatsApp <NewTab /></a>
+              {(count > 0 || choices.piece) && <button onClick={event => { passFocus(event, '.material-plan', 'select'); change({}) }}>{pt ? 'Recomeçar' : 'Start over'}</button>}
             </div>
           </aside>
         </div>
+        <MaterialAdvice care={SHOWROOM_FACTS.care} pt={pt} />
       </main>
       {comparing && <CompareFabrics current={choices.fabric} pt={pt} onClose={() => setComparing(false)}
         onChoose={fabric => { change({...choices, fabric}); setComparing(false) }} />}
@@ -300,7 +311,7 @@ export default function FabricLibrary() {
             </details>}
             <button className="material-select" type="button" onClick={() => { toggle(selected); setSelected(null) }}>{chosen(selected) ? removeLabel : addLabel} · {finishName(selected.name, pt)}</button>
             <SampleRequest pt={pt} choices={{[selected.kind]: finishValue(selected)}} />
-            <LocalizedLink className="cb cd" to={`/contact?enquiry=1&product=${encodeURIComponent(`${pt ? labels[selected.kind] : { rope: 'Rope', base: 'Base', fabric: 'Fabric', top: 'Ceramic top' }[selected.kind]} — ${selected.name}`)}`}>
+            <LocalizedLink className="cb cd" to={finishPath({ [selected.kind]: finishValue(selected) })}>
               {pt ? 'Pedir informações sobre este acabamento' : 'Ask about this finish'}
             </LocalizedLink>
           </div>

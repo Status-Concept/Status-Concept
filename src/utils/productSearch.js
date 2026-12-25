@@ -1,5 +1,8 @@
 import { collectionCovers } from '../data/collectionCovers'
 import { brandsOf } from '../data/furnitureBrands'
+import { getProductFacets } from '../data/productTaxonomy'
+import { slug } from './productLinks'
+import { expandProductCollection, refineProductResults } from './productList'
 import { productThumbnail } from './productThumbnail'
 import { categoryNames, searchWords } from './searchWords'
 
@@ -9,41 +12,77 @@ export const popularSearches = {
   pt: ['Sofás modulares', 'Chapéus de sol', 'Cozinhas de exterior', 'Espreguiçadeiras'],
 }
 
+// Words that mean the same, in both languages. A search gives the same list for any word of a group.
 const synonymGroups = [
   ['sofa', 'sofas', 'couch', 'settee'],
   ['chair', 'chairs', 'cadeira', 'cadeiras', 'armchair', 'poltrona', 'poltronas'],
   ['table', 'tables', 'mesa', 'mesas'],
   ['lounger', 'loungers', 'sunlounger', 'sunloungers', 'espreguicadeira', 'espreguicadeiras', 'sunbed', 'sunbeds'],
   ['daybed', 'daybeds', 'day bed', 'cama', 'camas'],
+  ['double', 'duplo', 'dupla', 'duplos', 'duplas'],
   ['parasol', 'parasols', 'umbrella', 'umbrellas', 'sombrinha', 'sombrinhas', 'chapeu', 'chapeus'],
   // No pergolas or awnings in the catalogue: they lead to the shade there is.
   ['shade', 'sombra', 'sombras', 'pergola', 'pergolas', 'awning', 'awnings', 'toldo', 'toldos'],
   ['solution', 'solutions', 'solucao', 'solucoes'],
   ['furniture', 'mobiliario', 'movel', 'moveis'],
-  ['outdoor', 'exterior', 'exteriores'],
+  ['outdoor', 'outdoors', 'exterior', 'exteriores', 'garden', 'gardens', 'jardim', 'jardins', 'terrace', 'terraces', 'terraco', 'terracos'],
+  ['pool', 'pools', 'poolside', 'piscina', 'piscinas'],
   ['dining', 'jantar', 'refeicao', 'refeicoes'],
   ['set', 'sets', 'conjunto', 'conjuntos'],
   ['kitchen', 'kitchens', 'cozinha', 'cozinhas'],
-  ['barbecue', 'barbecues', 'bbq', 'bbqs', 'grelhador', 'grelhadores', 'churrasqueira', 'churrasqueiras'],
+  ['barbecue', 'barbecues', 'bbq', 'bbqs', 'grill', 'grills', 'grelhador', 'grelhadores', 'grelha', 'grelhas', 'churrasqueira', 'churrasqueiras'],
+  ['burner', 'burners', 'queimador', 'queimadores'],
+  ['storage', 'arrumacao', 'arrumacoes'],
+  ['worktop', 'worktops', 'countertop', 'countertops', 'bancada', 'bancadas'],
+  ['cabinet', 'cabinets', 'armario', 'armarios'],
+  ['drawer', 'drawers', 'gaveta', 'gavetas'],
+  ['door', 'doors', 'porta', 'portas'],
+  ['island', 'islands', 'ilha', 'ilhas'],
+  ['wine', 'wines', 'vinho', 'vinhos'],
+  ['waste', 'bin', 'bins', 'lixo', 'caixote', 'caixotes'],
+  ['coffee', 'cafe'],
+  ['accessory', 'accessories', 'acessorio', 'acessorios', 'complemento', 'complementos'],
+  ['module', 'modules', 'unit', 'units', 'modulo', 'modulos'],
+  ['wood', 'woods', 'wooden', 'timber', 'madeira', 'madeiras'],
   ['teak', 'teca'],
   ['aluminium', 'aluminum', 'aluminio'],
-  ['stainless', 'inox', 'aco'],
+  ['stainless', 'inox', 'inoxidavel'],
+  ['steel', 'aco'],
   ['modular', 'modulars', 'modularidade'],
   ['ottoman', 'ottomans', 'pouf', 'poufs', 'puff', 'puffs', 'pufe', 'pufes', 'footstool', 'footstools'],
-  ['stool', 'stools', 'banco', 'bancos'],
+  ['stool', 'stools', 'bench', 'benches', 'banco', 'bancos'],
   ['grey', 'gray', 'cinza', 'cinzento', 'cinzenta'],
   ['white', 'branco', 'branca'],
   ['black', 'preto', 'preta'],
+  ['beige', 'bege'],
+  ['brown', 'castanho', 'castanha'],
+  ['blue', 'azul'],
+  ['anthracite', 'antracite'],
   ['round', 'redondo', 'redonda'],
   ['corner', 'canto', 'cantos'],
   ['rope', 'woven', 'corda', 'cordas', 'entrancado', 'entrancada'],
-  ['fabric', 'fabrics', 'tecido', 'tecidos', 'upholstered', 'estofado', 'estofada', 'estofados'],
+  ['fabric', 'fabrics', 'tecido', 'tecidos'], ['upholstered', 'upholstery', 'estofado', 'estofada', 'estofados', 'estofadas'],
+  ['cushion', 'cushions', 'almofada', 'almofadas'],
+  ['cover', 'covers', 'capa', 'capas'],
   ['ceramic', 'ceramica'],
   ['granite', 'granito'],
   ['olefin', 'olefina'],
   ['foam', 'espuma'],
   ['glass', 'vidro'],
   ['fridge', 'fridges', 'refrigerator', 'frigorifico', 'frigorificos'],
+  ['giant', 'giants', 'gigante', 'gigantes'],
+  ['heater', 'heaters', 'aquecedor', 'aquecedores'],
+  // The words of the texts and the specifications: many of them are written in one language only.
+  ['glass', 'vidro', 'vidros'], ['stone', 'pedra', 'pedras'], ['sink', 'sinks', 'cuba', 'cubas'], ['shelf', 'shelves', 'prateleira', 'prateleiras'],
+  ['crank', 'cranks', 'manivela', 'manivelas'], ['canopy', 'canopies', 'cobertura', 'coberturas'], ['mast', 'masts', 'mastro', 'mastros'],
+  ['rib', 'ribs', 'vareta', 'varetas'], ['tilt', 'inclinacao', 'inclinavel'], ['swivel', 'rotating', 'rotativo', 'rotativa', 'giratorio', 'giratoria'],
+  ['wall', 'walls', 'parede', 'paredes'], ['wind', 'vento', 'ventos'], ['lighting', 'light', 'lights', 'iluminacao', 'luz', 'luzes'],
+  ['backrest', 'backrests', 'encosto', 'encostos'], ['armrest', 'armrests', 'arm', 'arms', 'braco', 'bracos'], ['leg', 'legs', 'perna', 'pernas'],
+  ['frame', 'frames', 'estrutura', 'estruturas'], ['slatted', 'slats', 'ripado', 'ripada', 'ripas'], ['tray', 'trays', 'tabuleiro', 'tabuleiros', 'bandeja', 'bandejas'],
+  ['reclining', 'recline', 'reclinavel', 'reclinaveis'], ['quilted', 'acolchoado', 'acolchoada'], ['curved', 'curvo', 'curva', 'curvos', 'curvas'],
+  ['square', 'quadrado', 'quadrada', 'quadrados', 'quadradas'], ['rectangular', 'retangular', 'retangulares'],
+  ['small', 'pequeno', 'pequena', 'pequenos', 'pequenas'], ['large', 'big', 'grande', 'grandes'], ['dark', 'escuro', 'escura', 'escuros', 'escuras'],
+  ['low', 'baixo', 'baixa', 'baixos', 'baixas'], ['charcoal', 'carvao'], ['powder-coated', 'powder coated', 'lacado', 'lacada', 'lacados'],
 ]
 
 export function normalizeSearchText(value) {
@@ -62,19 +101,39 @@ const phrases = [
   ['chapeu de sol', 'parasol'], ['chapeus de sol', 'parasol'],
   ['cama de dia', 'daybed'], ['camas de dia', 'daybed'], ['day bed', 'daybed'], ['day beds', 'daybed'],
   ['chaise longue', 'chaise'], ['chaise lounge', 'chaise'], ['repousa pes', 'ottoman'],
+  ['chaise long', 'chaise'], ['sun bed', 'sunbed'], ['sun beds', 'sunbed'], ['cama de sol', 'sunbed'], ['camas de sol', 'sunbed'],
+  ['sun lounger', 'lounger'], ['sun loungers', 'lounger'],
+  ['lava loica', 'sink'], ['lava loicas', 'sink'], ['lava louca', 'sink'], ['lava loucas', 'sink'],
+  ['add on', 'accessory'], ['add ons', 'accessory'],
+  ['mastro lateral', 'side mast'], ['mastro central', 'centre pole'], ['center pole', 'centre pole'],
   // The catalogue calls every bar seat a chair.
   ['banco de bar', 'bar chair'], ['bancos de bar', 'bar chair'], ['bar stool', 'bar chair'], ['bar stools', 'bar chair'],
-  ['cadeira alta', 'bar chair'], ['cadeiras altas', 'bar chair'], ['mesa alta', 'bar table'], ['mesas altas', 'bar table'],
+  ['cadeira alta', 'bar chair'], ['cadeiras altas', 'bar chair'], ['banco alto', 'bar chair'], ['bancos altos', 'bar chair'], ['mesa alta', 'bar table'], ['mesas altas', 'bar table'],
   ['coffee table', 'coffeetable'], ['coffee tables', 'coffeetable'], ['mesa de centro', 'coffeetable'], ['mesas de centro', 'coffeetable'],
   ['side table', 'sidetable'], ['side tables', 'sidetable'], ['mesa de apoio', 'sidetable'], ['mesas de apoio', 'sidetable'],
   ['dining set', 'diningset'], ['dining sets', 'diningset'], ['conjunto de jantar', 'diningset'], ['conjuntos de jantar', 'diningset'],
   ['conjunto de refeicao', 'diningset'], ['conjuntos de refeicao', 'diningset'],
   ['conjunto de refeicoes', 'diningset'], ['conjuntos de refeicoes', 'diningset'],
+  // The collections that carry the name of a place, as a Portuguese visitor writes it.
+  ['sicilia', 'sicily'], ['berlim', 'berlin'], ['lisboa', 'lisbon'], ['atenas', 'athens'], ['corsega', 'corsica'], ['creta', 'crete'],
+  ['sevilha', 'seville'], ['toquio', 'tokyo'], ['berna', 'bern'], ['versalhes', 'versailles'], ['taiti', 'tahiti'], ['dacar', 'dakkar'], ['dakar', 'dakkar'],
 ]
+// "3 seater", "three-seat" and "três lugares" are one thing. Only a piece whose own text says it is found by it.
+const NUMBERS = { two: 2, dois: 2, duas: 2, three: 3, tres: 3, four: 4, quatro: 4, five: 5, cinco: 5, six: 6, seis: 6, seven: 7, sete: 7, eight: 8, oito: 8, ten: 10, dez: 10 }
+// Never (?<=…) in the site: on iPhones before iOS 16.4 the whole file would fail to load.
+const SEATS = new RegExp(`\\b(\\d{1,2}|${Object.keys(NUMBERS).join('|')}) (?:seats?|seaters?|lugar|lugares|people|pessoas)(?= )`, 'g')
+// "Table for 8": only at the end of what was typed, since a text can say "for 2" of anything.
+const FOR_SEATS = new RegExp(` (?:for|para) (\\d{1,2}|${Object.keys(NUMBERS).join('|')})$`)
 // Small words that say nothing about the product.
 const fillers = new Set(['de', 'da', 'do', 'das', 'dos', 'em', 'com', 'para', 'e', 'a', 'o', 'the', 'and', 'with', 'for', 'of', 'in', 'brand', 'marca'])
 
-const joinPhrases = (query) => phrases.reduce((text, [phrase, word]) => text.replaceAll(` ${phrase} `, ` ${word} `), ` ${query} `).trim()
+// "3 drawer", "three-drawer" and "três gavetas" too, for the parts the kitchens are named by.
+const PARTS = { burner: 'burner', queimador: 'burner', drawer: 'drawer', gaveta: 'drawer', door: 'door', porta: 'door' }
+const COUNTED = new RegExp(`\\b(\\d|double|triple|${Object.keys(NUMBERS).join('|')}) (${Object.keys(PARTS).join('|')})(?=e?s? )`, 'g')
+const joinCounts = (text) => ` ${text} `.replace(COUNTED, (_, count, part) => `${{ double: 2, triple: 3 }[count] || NUMBERS[count] || count}${PARTS[part]} ${part}`).trim()
+
+const joinPhrases = (query) => phrases.reduce((text, [phrase, word]) => text.replaceAll(` ${phrase} `, ` ${word} `), ` ${query} `)
+  .replace(SEATS, (_, number) => `${NUMBERS[number] || number}seats`).trim().replace(FOR_SEATS, (_, number) => ` ${NUMBERS[number] || number}seats`)
 
 const synonymIndex = new Map()
 
@@ -106,7 +165,8 @@ function productDocument(product) {
 }
 
 function readDocument(product) {
-  const primary = normalizeSearchText([product.name, product.id].filter(Boolean).join(' '))
+  // Not its id: nobody reads it, and it keeps the names the product had before.
+  const primary = normalizeSearchText(product.name)
   const secondary = normalizeSearchText([
     product.collectionName,
     product.collection,
@@ -120,26 +180,31 @@ function readDocument(product) {
     product.supplier,
     ...brandsOf(product),
     product.sourceCategory,
-    product.tag,
   ].filter(Boolean).join(' '))
   const details = normalizeSearchText(flattenValues([
+    product.copy,
     product.desc,
-    product.description,
     product.tagline,
+    product.captions,
     product.materials,
     product.specs,
     product.dims,
     product.sizeOptions,
-    searchWords(product),
   ]).join(' '))
+  const words = normalizeSearchText(searchWords(product))
 
   return {
-    primary, secondary, details,
+    primary, secondary, details: `${details} ${words}`,
     // A space before each word, so that "round" does not find "around".
-    all: ` ${joinPhrases(`${primary} ${secondary} ${details}`)}`,
+    said: ` ${joinCounts(joinPhrases(`${primary} ${secondary} ${words}`))} `,
+    texts: ` ${joinPhrases(details)} `,
     names: categoryNames(product).map(normalizeSearchText),
   }
 }
+
+// The start of a word is enough in names. In the long texts a short word has to be whole: "capa" is not in "capacity".
+const says = (document, option) => document.said.includes(` ${option}`)
+  || document.texts.includes(option.length > 4 || /\d/.test(option) ? ` ${option}` : ` ${option} `)
 
 // The word as typed and its singular, in English and Portuguese.
 const forms = (token) => (token.length < 4 ? [token] : [...new Set([
@@ -150,10 +215,7 @@ const tokenOptions = (token) => [...new Set(forms(token).flatMap((form) => synon
 
 function scoreProduct(product, normalizedQuery, queryTokens) {
   const document = productDocument(product)
-  const tokenMatches = queryTokens.map((token) => {
-    const options = tokenOptions(token)
-    return options.some((option) => document.all.includes(` ${option}`))
-  })
+  const tokenMatches = queryTokens.map((token) => tokenOptions(token).some((option) => says(document, option)))
 
   if (!tokenMatches.every(Boolean) && !document.names.includes(normalizedQuery)) return 0
 
@@ -181,7 +243,7 @@ function exactSearch(products, query, limit) {
   const normalizedQuery = normalizeSearchText(query)
   if (!normalizedQuery) return []
 
-  const words = joinPhrases(normalizedQuery).split(' ').filter(Boolean)
+  const words = joinCounts(joinPhrases(normalizedQuery)).split(' ').filter(Boolean)
   const meaningful = words.filter((word) => !fillers.has(word))
   const queryTokens = meaningful.length ? meaningful : words
   const seen = new Set()
@@ -213,11 +275,13 @@ function withinOneEdit(a, b) {
   return restA.slice(1) === restB || restA === restB.slice(1) || restA.slice(1) === restB.slice(1)
 }
 
-// Names are where visitors misspell, so only words from names and brands can correct a query.
+// Names are where visitors misspell, so only words from names and brands can correct a query. A price is not a colour ("preto").
+const WELL_WRITTEN = new Set(['preco', 'precos', 'price', 'prices'])
+
 function correctQuery(products, query) {
   const names = products.flatMap((product) => [product.name, product.ptName, product.collectionName, ...brandsOf(product)].flatMap((value) => normalizeSearchText(value).split(' ')))
   const vocabulary = [...new Set(names)].filter((word) => word.length >= 5)
-  const words = normalizeSearchText(query).split(' ').map((word) => (word.length < 5 || exactSearch(products, word, 1).length
+  const words = normalizeSearchText(query).split(' ').map((word) => (word.length < 5 || WELL_WRITTEN.has(word) || exactSearch(products, word, 1).length
     ? word
     : vocabulary.find((candidate) => withinOneEdit(word, candidate))))
   return words.every(Boolean) ? words.join(' ') : ''
@@ -228,35 +292,37 @@ export function searchProducts(products, query, { limit = Number.POSITIVE_INFINI
   return exact.length ? exact : exactSearch(products, correctQuery(products, query), limit)
 }
 
+// These two show all their pieces together, whatever their category.
+const WHOLE_COLLECTIONS = new Set(['bali', 'berlin'])
+const collectionOf = (product) => product.collectionName || product.collection
+
+/** The collection whose name was typed, with the pieces its page shows and the address of that page. */
 export function findProductCollectionMatch(products, query) {
-  const normalizedQuery = normalizeSearchText(query).replace(/\s+collection$/, '').trim()
-  if (!normalizedQuery) return null
+  const asked = joinPhrases(normalizeSearchText(query)).replace(/^(?:collection|colecao) /, '').replace(/ (?:collection|colecao)$/, '')
+  const pieces = asked ? products.filter((product) => normalizeSearchText(collectionOf(product)) === asked) : []
+  if (!pieces.length) return null
 
-  const groups = new Map()
-  products.forEach((product) => {
-    const name = product.collectionName || product.collection
-    const normalizedName = normalizeSearchText(name)
-    if (!name || normalizedName !== normalizedQuery) return
-
-    const key = ['bali', 'berlin'].includes(normalizedName) ? normalizedName : `${product.category || ''}:${normalizedName}`
-    const group = groups.get(key) || { key: normalizedName.replace(/\s+/g, '-'), name, category: product.category, products: [] }
-    if (!group.products.some((item) => item.id === product.id)) group.products.push(product)
-    groups.set(key, group)
-  })
-
+  const name = collectionOf(pieces[0])
+  const key = pieces[0].category === 'kitchen' ? pieces[0].collection : slug(name)
+  // The same list as the page that opens, so the number here is the number there.
+  const listed = (category) => refineProductResults(expandProductCollection(products, key), { category, collection: key })
+  const categories = WHOLE_COLLECTIONS.has(key) ? ['lounge'] : [...new Set(pieces.map((product) => getProductFacets(product).category))]
+  const category = categories.find((one) => listed(one).length > 1)
+  const found = category ? listed(category) : pieces
   // One piece is a product, not a collection.
-  const match = [...groups.values()].find((group) => group.key === 'sicily' || group.products.length > 1)
-  if (!match) return null
+  if (found.length < 2) return null
 
-  const slug = match.key
-  // The collection page shows the Sicily set as its three modules.
-  const splitCount = slug === 'sicily' ? match.products.length + 2 : match.products.length
   return {
-    ...match,
-    count: splitCount,
+    key, name, category, products: found, count: found.length,
     // The whole collection, not its first piece.
-    image: collectionCovers.get(slug) || productThumbnail(match.products[0]),
-    path: `/products?cat=${encodeURIComponent(match.category || 'lounge')}&collection=${encodeURIComponent(slug)}`,
+    image: collectionCovers.get(key) || productThumbnail(found[0]),
+    // Pieces of different categories only meet in the search.
+    path: category ? `/products?cat=${category}&collection=${encodeURIComponent(key)}` : `/products?q=${encodeURIComponent(name)}`,
   }
 }
 
+/** What a search finds, as the results page lists it, and the collection it names. */
+export function findResults(products, query) {
+  const collection = findProductCollectionMatch(products, query)
+  return { collection, found: WHOLE_COLLECTIONS.has(collection?.key) ? collection.products : expandProductCollection(searchProducts(products, query), collection?.key) }
+}

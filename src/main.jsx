@@ -1,4 +1,4 @@
-import { lazy, StrictMode, Suspense } from 'react'
+import { StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 // Outfit is served by the site itself, so no visitor address goes to a font service.
@@ -16,16 +16,15 @@ import DevelopmentGate from './components/DevelopmentGate.jsx'
 import PageErrorBoundary from './components/PageErrorBoundary.jsx'
 import PageLoading from './components/PageLoading.jsx'
 import { legacyUrlTarget } from './utils/legacyUrl.js'
-import { reloadOnce } from './utils/reloadOnce.js'
+import { rememberedAddress } from './utils/language.js'
+import { lazyPage } from './utils/lazyPage.js'
 
 const legacyTarget = legacyUrlTarget(window.location.href)
 if (legacyTarget) window.history.replaceState(window.history.state, '', legacyTarget)
+const chosenLanguage = rememberedAddress(window.location)
+if (chosenLanguage) window.history.replaceState(window.history.state, '', chosenLanguage)
 
-window.addEventListener('vite:preloadError', (event) => {
-  if (reloadOnce()) event.preventDefault()
-})
-
-const App = lazy(() => import('./App.jsx'))
+const App = lazyPage(() => import('./App.jsx'))
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

@@ -1,10 +1,24 @@
 import { generateCatalogueOpaque } from './generate-catalogue-opaque.mjs'
 import { isWithdrawnSet } from '../src/data/productExclusions.js'
+import { isWithdrawnPicture } from '../src/data/discontinuedCatalogueProducts.js'
 import { cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import sharp from 'sharp'
 import { SITE_FEATURES } from '../src/config/sitePhase.js'
 import { archivePath } from '../src/utils/archivePath.js'
+
+// The pictures of products we no longer offer, but for the ones something on the site still names.
+// The import kept a folder for each piece of the first catalogue. Many never had a page: nothing names their folder.
+// The corrected photographs share one folder, where every file the site uses is named in full.
+export function withdrawnPictures(site) {
+  return file => {
+    const picture = file.replaceAll('\\', '/').split('/public')[1] || ''
+    const folder = picture.match(/^\/product-images\/catalog\/[^/]+/)?.[0]
+    if (folder && !site.includes(folder + '/')) return true
+    if (!picture.startsWith('/product-images/corrections/') && !(picture.startsWith('/product-images/') && isWithdrawnPicture(picture))) return false
+    return !site.includes(picture.replace(/(-w\d+)?\.\w+$/, ''))
+  }
+}
 
 // Keep the source PNGs in public for development. Only the deployed Inspiration
 // archive uses WebP. Product galleries, swatches and videos are copied verbatim.
@@ -16,15 +30,26 @@ export function pagesAssets() {
     config: () => ({
       build: { copyPublicDir: false },
       // A constant lets the build drop the code and the titles of the archive while it is off.
-      define: { 'import.meta.env.IMAGE_ARCHIVE': JSON.stringify(SITE_FEATURES.imageArchive) },
+      define: { 'import.meta.env.IMAGE_ARCHIVE': JSON.stringify(SITE_FEATURES.imageArchive), 'import.meta.env.ACCOUNTS': JSON.stringify(SITE_FEATURES.accounts) },
     }),
     configResolved(config) { root = config.root },
-    async writeBundle({ dir }) {
+    // The browser only finds out about the font when the first text is written, after the code has run.
+    // Most of the text uses these two weights, so every page asks for them at once.
+    transformIndexHtml: {
+      order: 'post',
+      handler: (html, { bundle }) => ['300', '400'].map(weight => {
+        const font = Object.keys(bundle).find(file => file.includes(`outfit-latin-${weight}-normal`) && file.endsWith('.woff2'))
+        if (!font) throw new Error('No font file for weight ' + weight)
+        return { tag: 'link', attrs: { rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: '', href: '/' + font }, injectTo: 'head' }
+      }),
+    },
+    async writeBundle({ dir }, bundle) {
       const source = path.join(root, 'public')
+      const unused = withdrawnPictures(Object.values(bundle).map(file => String(file.code ?? file.source)).join('\n'))
       const archive = 'status-concept-images'
       for (const entry of await readdir(source)) {
         if (entry !== archive) {
-          await cp(path.join(source, entry), path.join(dir, entry), { recursive: true, filter: src => path.basename(src) !== 'catalogue-opaque' && !isWithdrawnSet({ src: path.basename(src) }) })
+          await cp(path.join(source, entry), path.join(dir, entry), { recursive: true, filter: src => path.basename(src) !== 'catalogue-opaque' && !unused(src) && !isWithdrawnSet({ src: path.basename(src) }) })
         }
       }
       await generateCatalogueOpaque(source, dir)
@@ -45,8 +70,9 @@ export function pagesAssets() {
           await writeFile(path.join(dir, archivePath(record.id)), data)
         }
       }
+      const prepared = queue.length
       await Promise.all(Array.from({ length: 3 }, worker))
-      console.log('Prepared ' + records.length + ' full-resolution archive images for Pages.')
+      console.log('Prepared ' + prepared + ' full-resolution archive images for Pages.')
     },
   }
 }

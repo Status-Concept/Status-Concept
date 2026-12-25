@@ -85,13 +85,13 @@ export default function StaffDeliveries() {
         </form>
       )}
 
-      <section className="staff-delivery-list" aria-labelledby="staff-delivery-list-title">
+      <section aria-labelledby="staff-delivery-list-title">
         <div className="staff-list-heading"><h3 id="staff-delivery-list-title" className="ff">Delivery records</h3><button type="button" className="staff-refresh fs" onClick={loadDeliveries}>Refresh</button></div>
         {loading ? <p className="fs staff-muted">Loading deliveries…</p> : deliveries.length === 0 ? <p className="fs staff-muted">No delivery records yet.</p> : (
           <div className="staff-table-wrap">
             <table className="staff-table fs">
               <thead><tr><th>Reference</th><th>Customer</th><th>Date</th><th>Status</th><th /></tr></thead>
-              <tbody>{deliveries.map((delivery) => <tr key={delivery.id}><td><strong>{delivery.reference}</strong></td><td>{delivery.customer_name}</td><td>{delivery.delivery_date || '—'}</td><td><span className={`staff-status ${delivery.status}`}>{statusLabel(delivery.status)}</span></td><td><Link to={`/staff/deliveries/${delivery.id}`}>Open →</Link></td></tr>)}</tbody>
+              <tbody>{deliveries.map((delivery) => <tr key={delivery.id}><td><strong>{delivery.reference}</strong></td><td>{delivery.customer_name}</td><td>{delivery.delivery_date || '—'}</td><td><span className={`staff-status ${delivery.status}`}>{statusLabel(delivery.status)}</span></td><td><Link to={`/staff/deliveries/${delivery.id}`}>Open</Link></td></tr>)}</tbody>
             </table>
           </div>
         )}

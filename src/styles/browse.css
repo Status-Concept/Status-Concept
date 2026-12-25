@@ -42,6 +42,7 @@
 .statvs-content .rd-product-card .rd-product-info .rd-product-cat {order:1;margin:6px 0 0}
 .statvs-content .rd-product-grid .rd-product-info :is(h2, h3) {min-height:0;display:block;font-size:clamp(1.08rem,1.42vw,1.45rem);text-wrap:pretty;letter-spacing:-.025em}
 .statvs-content .rd-product-grid .rd-product-cat {color:var(--accent)}
+.statvs-content .rd-product-width {margin:6px 0 0;font-size:.9rem;color:var(--text-grey);font-variant-numeric:tabular-nums}
 .statvs-content .rd-gallery-sticky .rd-thumbs[hidden] {display:none}
 .open-photo-mark {display:flex;align-items:center;gap:10px;position:absolute;right:12px;bottom:12px;background:#ffffffdf;padding:10px 12px;pointer-events:none;color:var(--ink);font:400 .84rem var(--font-body);font-variant-numeric:tabular-nums}
 .statvs-content .rd-main-photo .rd-desktop-main-image img {height:auto;max-height:68svh;padding:2%;aspect-ratio:1.36}
@@ -90,8 +91,6 @@
   .statvs-content .rd-gallery-sticky .rd-thumbs button {--thumb-height:48px}
   .open-photo-mark {bottom:6px;right:6px;padding:6px;font-size:.75rem}
   .open-photo-mark svg {width:15px}
-  .statvs-content .rd-mobile-cta .cb {font-size:1rem;letter-spacing:0;text-transform:none}
-  .statvs-content .rd-mobile-cta {padding-bottom:max(12px,env(safe-area-inset-bottom))}
   .statvs-content .rd-detail-layout {padding-bottom:32px}
 }
 @media(max-width:370px) {
@@ -120,6 +119,7 @@
 @media(max-width:1100px){
   .catalogue-results-layout .dining-types+.catalogue-controls .catalogue-bar {border-top:none}
   .dining-types,.terrace-categories {flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;scroll-padding-inline:6px;scroll-snap-type:x proximity}
+  .terrace-categories {scroll-padding-inline:var(--terrace-edge)}
   .dining-types a,.terrace-categories a {scroll-snap-align:start}
   .dining-types a:focus-visible,.terrace-categories a:focus-visible {outline-offset:-2px}
 }

@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { findProductCollectionMatch, normalizeSearchText, popularSearches, searchProducts } from './productSearch'
+import { findProductCollectionMatch, findResults, normalizeSearchText, popularSearches, searchProducts } from './productSearch'
 import { collectionCovers } from '../data/collectionCovers'
 import { publicSearchProducts } from '../data/productCatalog'
+import { filterLabelsPt } from '../data/filterLabelsPt'
+import { getProductFacets, PRODUCT_CATEGORIES } from '../data/productTaxonomy'
+import { expandProductCollection, refineProductResults } from './productList'
+import { searchText } from './searchText'
 
 const products = [
   {
@@ -16,7 +20,7 @@ const products = [
     name: 'Sicily Modular Sofa',
     category: 'lounge',
     collectionName: 'Sicily',
-    description: 'A modular lounge system.',
+    desc: 'A modular lounge system.',
   },
   {
     id: 'teak-kitchen',
@@ -53,7 +57,7 @@ describe('product search', () => {
   it('ranks an exact product name ahead of contextual matches', () => {
     const results = searchProducts([
       ...products,
-      { id: 'secondary', name: 'Outdoor Chair', description: 'Works with the Sicily Modular Sofa' },
+      { id: 'secondary', name: 'Outdoor Chair', desc: 'Works with the Sicily Modular Sofa' },
     ], 'Sicily Modular Sofa')
     expect(results[0]?.id).toBe('sicily-sofa')
   })
@@ -105,11 +109,11 @@ describe('search on the published catalogue', () => {
 
   // The words of the menus, of the site and of whoever visits it, with the fewest products each must find.
   it.each([
-    ['rope', 4], ['corda', 4], ['cordas', 4], ['Dining Sets', 12], ['dining set', 12], ['conjunto de jantar', 12],
+    ['rope', 4], ['corda', 4], ['cordas', 4], ['Dining sets', 12], ['dining set', 12], ['conjunto de jantar', 12],
     ['outdoor furniture', 60], ['mobiliário', 60], ['mobiliário de exterior', 60], ['refeições', 15],
-    ['soluções de sombra', 5], ['Shade Solutions', 5], ['pergola', 5], ['toldo', 5],
+    ['soluções de sombra', 5], ['Shade solutions', 5], ['pergola', 5], ['toldo', 5],
     ['cadeiras altas', 2], ['mesas altas', 3], ['stool', 2], ['coffee table', 1], ['mesas de centro', 1], ['mesas de apoio', 2],
-    ['sunbed', 10], ['Sun Loungers & Day Beds', 14], ['Sun Loungers & Daybeds', 14], ['Espreguiçadeiras e daybeds', 14], ['Espreguiçadeiras e camas de exterior', 14], ['chaise longue', 1], ['mesa redonda', 2], ['round table', 2],
+    ['sunbed', 10], ['Sun loungers & Day Beds', 14], ['Sun loungers & daybeds', 14], ['Espreguiçadeiras e daybeds', 14], ['Espreguiçadeiras e camas de exterior', 14], ['chaise longue', 1], ['mesa redonda', 2], ['round table', 2],
     ['tecido', 20], ['estofado', 20], ['cozinhas exteriores', 50], ['frigoríficos', 13], ['lava-loiças', 4], ['ABA09.0002', 1], ['PW1', 1],
   ])('finds products for "%s"', (query, least) => {
     expect(ids(query).length).toBeGreaterThanOrEqual(least)
@@ -131,4 +135,107 @@ describe('search on the published catalogue', () => {
   it.each(['wicker', 'xyzxyz', 'sofa xyzxyz', 'tekk'])('finds nothing for "%s"', (query) => {
     expect(ids(query)).toEqual([])
   })
+})
+
+describe('the same search in both languages', () => {
+  const ids = query => searchProducts(publicSearchProducts, query).map(({ id }) => id).sort()
+
+  // Whoever writes either word looks for the same thing.
+  it.each([
+    ['wood', 'madeira'], ['grill', 'grelhador'], ['grills', 'grelhadores'], ['barbecue', 'churrasqueira'], ['chaise longue', 'chaise long'], ['sun bed', 'espreguiçadeira'],
+    ['bar stool', 'banco alto'], ['sicily', 'Sicília'], ['lisbon', 'lisboa'], ['athens', 'atenas'], ['cushion', 'almofada'], ['2 seater', '2 lugares'], ['two-seater', 'dois lugares'],
+    ['3 seater', '3 lugares'], ['three-seater sofa', 'sofá de três lugares'], ['storage', 'arrumação'], ['worktops', 'bancadas'], ['accessories', 'Complementos'],
+    ['side mast', 'Mastro lateral'], ['giant', 'Gigantes'], ['centre pole', 'mastro central'], ['stainless steel', 'Aço inoxidável'], ['black stainless steel', 'aço inoxidável preto'],
+    ['sun lounger', 'espreguiçadeira'], ['double sun lounger', 'espreguiçadeira dupla'], ['fridge', 'frigorífico'], ['sink', 'lava-loiça'], ['wine cabinet', 'armário de vinhos'],
+    ['drawers', 'gavetas'], ['burner', 'queimador'], ['island', 'ilha'], ['waste bin', 'caixote do lixo'], ['coffee bar', 'bar de café'], ['corner', 'canto'],
+    ['beige', 'bege'], ['garden furniture', 'móveis de jardim'], ['pool', 'piscina'], ['dining', 'refeições'], ['side table', 'mesa de apoio'], ['footstool', 'repousa-pés'], ['heater', 'aquecedor'], ['sofa for 3', 'sofá para três'],
+  ])('"%s" and "%s"', (en, pt) => {
+    expect(ids(en).length).toBeGreaterThan(0)
+    expect(ids(pt)).toEqual(ids(en))
+  })
+
+  it('finds something for every name of a filter', () => {
+    const labels = Object.fromEntries(PRODUCT_CATEGORIES.flatMap(({ types, materials }) => [...types, ...materials]).map(({ value, label }) => [value, label]))
+    const found = Object.entries(filterLabelsPt).map(([key, label]) => [label, ids(label), labels[key] && ids(labels[key])])
+    expect(found.filter(([, pt]) => !pt.length).map(([label]) => label)).toEqual([])
+    expect(found.filter(([, pt, en]) => en && String(en) !== String(pt)).map(([label]) => label)).toEqual([])
+  })
+
+  it('finds a number of seats only where the piece says it', () => {
+    const text = product => normalizeSearchText([product.name, product.ptName, product.copy, product.tagline, product.captions].flat(3).join(' '))
+    for (const [query, words] of [['2 lugares', /\b(two seat|2 seat|dois lugares)/], ['3 lugares', /\b(three seat|3 seat|tres lugares)/]])
+      expect(ids(query)).toEqual(publicSearchProducts.filter(product => words.test(text(product))).map(({ id }) => id).sort())
+    expect([ids('mesa 8 lugares'), ids('mesa para 8'), ids('table for 8')]).toEqual([[], [], []])
+  })
+
+  it('keeps parasols out of the upholstered pieces, and cabinets out of the covers', () => {
+    const category = query => new Set(searchProducts(publicSearchProducts, query).map(product => product.category))
+    for (const query of ['upholstered', 'estofado', 'estofados']) expect(category(query).has('shade'), query).toBe(false)
+    expect(category('tecido').has('shade')).toBe(true)
+    for (const query of ['cover', 'capa', 'capas']) expect(ids(query), query).toEqual([])
+  })
+
+  it('finds the fabric of every page that shows it', () => {
+    expect(ids('sunbrella')).toEqual(publicSearchProducts.filter(({ fabricMaker, copy, desc, tagline }) => fabricMaker || /sunbrella/i.test([copy, desc, tagline].join())).map(({ id }) => id).sort())
+    expect(ids('sunbrella')).toEqual(expect.arrayContaining(['santorini-lounge', 'berlin-modular-sofa', 'gibraltar', 'antigua-xl-lounge', 'sicily-modular-set']))
+  })
+})
+
+describe('what a search does not say', () => {
+  const found = query => searchProducts(publicSearchProducts, query)
+
+  // Words of the old adverts, and of the codes that keep the catalogue in order. No page shows them.
+  it.each(['sleek', 'entertaining', 'nero', 'luxurious', 'draco', 'local', 'product', 'products', 'curated', 'artie', 'popular', 'preço', 'price'])('finds nothing for "%s"', query => {
+    expect(found(query)).toEqual([])
+  })
+
+  it('keeps the old adverts out of what visitors receive', () => {
+    expect(publicSearchProducts.filter(product => 'description' in product)).toEqual([])
+  })
+
+  it('does not take the start of a word in a long text for a short word', () => {
+    expect(found('capa').filter(({ category }) => category === 'kitchen').map(({ id }) => id)).toEqual(found('cover').filter(({ category }) => category === 'kitchen').map(({ id }) => id))
+    expect(found('capa').some(({ specs, copy, desc }) => /capacit/i.test(JSON.stringify([specs, copy, desc])) )).toBe(false)
+  })
+
+  it('asks for nothing with a space or a sign alone', () => {
+    expect(['', ' ', '!', ' ?! ', '-', null].map(searchText)).toEqual(['', '', '', '', '', ''])
+    expect([' sofá ', '8', 'диван'].map(searchText)).toEqual(['sofá', '8', 'диван'])
+    expect(found('диван')).toEqual([])
+  })
+})
+
+it('promises the number of pieces that the page of a collection opens with', () => {
+  const names = [...new Set(publicSearchProducts.map(product => product.collectionName || product.collection))]
+  const matches = names.map(name => findProductCollectionMatch(publicSearchProducts, name)).filter(Boolean)
+  expect(matches.length).toBeGreaterThan(10)
+  for (const { name, path, count } of matches) {
+    const params = new URLSearchParams(path.split('?')[1])
+    const key = params.get('collection')
+    const listed = key ? refineProductResults(expandProductCollection(publicSearchProducts, params.get('cat') === 'lounge' ? key : ''), { category: params.get('cat'), collection: key })
+      : findResults(publicSearchProducts, params.get('q')).found
+    expect(listed.length, name).toBe(count)
+  }
+  expect(matches.find(({ name }) => name === 'Teak Carbon Line')).toMatchObject({ count: 25, path: '/products?cat=kitchen&collection=carbon-line-teak' })
+  expect(matches.find(({ name }) => name === 'Celia')).toMatchObject({ count: 2, path: '/products?q=Celia' })
+  expect(findResults(publicSearchProducts, 'sicily').found).toHaveLength(findProductCollectionMatch(publicSearchProducts, 'sicily').count)
+  expect(getProductFacets(publicSearchProducts.find(({ name }) => name === 'Celia Living Armchair')).category).toBe('lounge')
+})
+
+it('finds a kitchen by its count, in figures or in words', () => {
+  const ids = query => findResults(publicSearchProducts, query).found.map(({ id }) => id).sort()
+  for (const [figure, words] of [['3 drawer', 'three-drawer'], ['3 gavetas', 'três gavetas'], ['4 burner', 'four burner'], ['6 queimadores', 'seis queimadores'], ['2 door', 'double door']]) {
+    expect(ids(figure).length, figure).toBeGreaterThan(1)
+    expect(ids(words), words).toEqual(ids(figure))
+  }
+  expect(ids('4 burner')).not.toEqual(ids('6 burner'))
+})
+
+it('finds the same pieces for the words of the texts in both languages', () => {
+  const found = query => findResults(publicSearchProducts, query).found.map(product => product.id).sort()
+  for (const [en, pt] of [['glass', 'vidro'], ['stone', 'pedra'], ['crank', 'manivela'], ['canopy', 'cobertura'], ['mast', 'mastro'], ['sink', 'cuba'], ['armrest', 'braço'],
+    ['wall', 'parede'], ['lighting', 'iluminação'], ['reclining', 'reclinável'], ['curved', 'curva'], ['square', 'quadrado'], ['tilt', 'inclinação'], ['wood', 'madeira']]) {
+    expect(found(pt), pt).toEqual(found(en))
+    expect(found(pt).length, pt).toBeGreaterThan(0)
+  }
 })

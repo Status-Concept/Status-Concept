@@ -23,7 +23,7 @@ function PatientSelect({ value, onCommit, children, ...props }) {
   );
 }
 
-export default function CatalogueToolbar({ fields, count, hasSearch, pt, sort, view, onChange }) {
+export default function CatalogueToolbar({ fields, count, hasSearch, hasWidths, pt, sort, view, onChange }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [link, setLink] = useState("");
@@ -98,6 +98,7 @@ export default function CatalogueToolbar({ fields, count, hasSearch, pt, sort, v
             <PatientSelect className="catalogue-sort" aria-label={pt ? "Ordenar produtos" : "Sort products"} value={sort} onCommit={(next) => onChange({ sort: next === "featured" ? null : next })}>
               <option value="featured">{hasSearch ? (pt ? "Relevância" : "Relevance") : (pt ? "Destaques" : "Featured")}</option>
               <option value="name">{pt ? "Nome (A–Z)" : "Name (A–Z)"}</option>
+              {hasWidths && <option value="width">{pt ? "Largura" : "Width"}</option>}
             </PatientSelect>
           )}
           {(open || fields.length === 0) && (
@@ -111,7 +112,7 @@ export default function CatalogueToolbar({ fields, count, hasSearch, pt, sort, v
                   </PatientSelect>
                 </label>
                 <button type="button" className="catalogue-clear" onClick={share}>{pt ? "Copiar ligação atual" : "Copy current link"}</button>
-                {copied && <p role="status">{pt ? "Ligação copiada." : "Link copied."}</p>}
+                <p role="status">{copied && (pt ? "Ligação copiada." : "Link copied.")}</p>
                 {link && <input aria-label={pt ? "Ligação para partilhar" : "Link to share"} readOnly value={link} onFocus={(event) => event.target.select()} />}
               </div>
             </details>

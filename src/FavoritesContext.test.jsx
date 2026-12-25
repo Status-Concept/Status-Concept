@@ -14,6 +14,7 @@ vi.mock('./lib/supabase', () => ({
 }))
 
 import { FavoritesProvider, useFavorites } from './FavoritesContext'
+import { ToastProvider } from './context/ToastContext'
 
 const STORAGE_KEY = 'status_concept_favorites'
 const DETAILS_KEY = 'status_concept_favorite_details'
@@ -118,5 +119,30 @@ describe('FavoritesContext in two tabs', () => {
     otherTab([{ id: 'duna' }, { id: 'manila' }, { id: 'reno' }])
     await act(async () => { await context.removeFavorite('duna') })
     expect(stored()).toEqual(['manila', 'reno'])
+  })
+})
+
+describe('A browser with no room to store the list', () => {
+  it('keeps every piece in the page and says once that it will not last', async () => {
+    mockUser = null
+    const read = vi.fn()
+    function Reader() { read(useFavorites()); return null }
+    const list = () => read.mock.lastCall[0]
+    const { getByRole, queryByRole } = render(<ToastProvider><FavoritesProvider><Reader /></FavoritesProvider></ToastProvider>)
+    const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new DOMException('full', 'QuotaExceededError') })
+    try {
+      for (const id of ['duna', 'manila', 'reno']) await act(async () => { await list().toggleFavorite({ id }) })
+      expect(list().favorites.map(({ id }) => id)).toEqual(['duna', 'manila', 'reno'])
+      await act(async () => { list().setQuantity('duna', 3) })
+      await act(async () => { await list().removeFavorite('manila') })
+      expect(list().favorites.map(({ id, quantity }) => [id, quantity])).toEqual([['duna', 3], ['reno', undefined]])
+      expect(getByRole('alert').textContent).toContain('Your browser has no room to keep your list')
+      act(() => getByRole('button').click())
+      await act(async () => { await list().toggleFavorite({ id: 'bali' }) })
+      expect(queryByRole('alert')).toBeNull()
+    } finally { full.mockRestore() }
+    // There is room again: the whole list is stored.
+    await act(async () => { await list().toggleFavorite({ id: 'oxford' }) })
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)).map(({ id }) => id)).toEqual(['duna', 'reno', 'bali', 'oxford'])
   })
 })

@@ -6,8 +6,8 @@ import LocalizedLink from '../components/LocalizedLink'
 import { getLangFromPath, withLang } from '../utils/language'
 import BrandLogo from '../components/BrandLogo'
 import { accountError } from '../utils/accountError'
-
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+import { emailPattern } from '../utils/emailPattern'
+import '../styles/account.css'
 
 export default function Register() {
   const navigate = useNavigate()
@@ -38,10 +38,11 @@ export default function Register() {
     if (!validate()) return
     setSubmitting(true)
     try {
-      const data = await register(values)
+      const data = await register(values, window.location.origin + withLang('/cliente', lang))
+      // The service answers the same for an address that already has an account, so that nobody can test addresses.
       showToast(data.session
         ? (isPortuguese ? 'Conta criada com sucesso.' : 'Account created successfully.')
-        : (isPortuguese ? 'Conta criada. Confirme o email para entrar.' : 'Account created. Confirm your email to sign in.'))
+        : (isPortuguese ? 'Se este email é novo, vai receber uma mensagem para o confirmar. Se já tem conta, entre ou reponha a palavra-passe.' : 'If this email is new, you will receive a message to confirm it. If you already have an account, sign in or reset your password.'))
       navigate(withLang(data.session ? '/cliente' : '/login', lang))
     } catch (error) {
       showToast(accountError(error, isPortuguese, ['We could not create the account. Try again in a moment.', 'Não foi possível criar a conta. Tente novamente daqui a pouco.']), 'error')
@@ -67,7 +68,7 @@ export default function Register() {
         <form onSubmit={handleSubmit} className="auth-form" noValidate>
           <label className="form-field">
             <span className="fs">{isPortuguese ? 'Nome' : 'Name'}</span>
-            <input className={errors.name ? 'invalid' : ''} value={values.name} onChange={(e) => setValues({ ...values, name: e.target.value })} autoComplete="name" />
+            <input className={errors.name ? 'invalid' : ''} maxLength={200} value={values.name} onChange={(e) => setValues({ ...values, name: e.target.value })} autoComplete="name" />
             {errors.name && <small>{errors.name}</small>}
           </label>
 
@@ -79,7 +80,7 @@ export default function Register() {
 
           <label className="form-field">
             <span className="fs">{isPortuguese ? 'Telefone opcional' : 'Phone (optional)'}</span>
-            <input value={values.phone} onChange={(e) => setValues({ ...values, phone: e.target.value })} autoComplete="tel" />
+            <input maxLength={40} value={values.phone} onChange={(e) => setValues({ ...values, phone: e.target.value })} autoComplete="tel" />
           </label>
 
           <div className="auth-two">
@@ -102,7 +103,7 @@ export default function Register() {
 
         <p className="fs auth-switch">
           {isPortuguese ? 'Usamos estes dados para manter a sua conta. Leia a ' : 'We use these details to keep your account. Read the '}
-          <LocalizedLink to="/privacy">{isPortuguese ? 'Política de privacidade' : 'Privacy Policy'}</LocalizedLink>.
+          <LocalizedLink to="/privacy">{isPortuguese ? 'Política de privacidade' : 'Privacy policy'}</LocalizedLink>.
         </p>
 
         <p className="fs auth-switch">

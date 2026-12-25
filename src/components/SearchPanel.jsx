@@ -7,33 +7,36 @@ import { publicSearchProducts } from '../data/productCatalog'
 import { useLocalizedNavigate } from '../hooks/useLocalizedNavigate'
 import { useBackToClose } from '../hooks/useBackToClose'
 import { useInertPage } from '../hooks/useInertPage'
-import { findProductCollectionMatch, normalizeSearchText, popularSearches, searchProducts } from '../utils/productSearch'
+import { getProductFacets } from '../data/productTaxonomy'
+import { productCollectionLabel } from '../utils/productLabels'
+import { productCount, productRoute } from '../utils/productLinks'
+import { findResults, normalizeSearchText, popularSearches } from '../utils/productSearch'
+import { searchText } from '../utils/searchText'
+import { CATEGORY_TITLES } from '../utils/siteMetadata'
+import { searchedPath } from '../utils/enquiryPath'
 import { getLangFromPath } from '../utils/language'
 import { productSrcSet } from '../utils/imageVariants'
 import { productThumbnail } from '../utils/productThumbnail'
 
-const productCount = (count, pt) => `${count} ${pt ? (count === 1 ? 'produto' : 'produtos') : (count === 1 ? 'product' : 'products')}`
-
 const CATEGORY_LINKS = [
   { key: 'lounge', label: 'Lounge', path: '/products?cat=lounge', keywords: 'sofa sofas lounge chair armchair modular poltrona cadeira' },
   { key: 'dining', label: 'Dining', path: '/products?cat=dining', keywords: 'dining table tables chair chairs mesa mesas refeicao refeicoes jantar cadeira cadeiras' },
-  { key: 'tables', label: 'Coffee & Side Tables', path: '/products?cat=tables', keywords: 'coffee side table tables mesa mesas de centro apoio' },
-  { key: 'sunlounger', label: 'Sun Loungers & Daybeds', path: '/products?cat=sunlounger', keywords: 'sun lounger daybed day bed pool espreguicadeira cama camas de exterior piscina' },
-  { key: 'shade', label: 'Shade Solutions', path: '/products?cat=shade', keywords: 'shade parasol umbrella pergola glatz sombra chapeu sol' },
-  { key: 'kitchen', label: 'Outdoor Kitchens', path: '/products?cat=kitchen', keywords: 'kitchen barbecue bbq grill cozinha cozinhas de exterior churrasqueira grelhador' },
+  { key: 'tables', label: 'Coffee & side tables', path: '/products?cat=tables', keywords: 'coffee side table tables mesa mesas de centro apoio' },
+  { key: 'sunlounger', label: 'Sun loungers & daybeds', path: '/products?cat=sunlounger', keywords: 'sun lounger daybed day bed pool espreguicadeira cama camas de exterior piscina' },
+  { key: 'shade', label: 'Shade solutions', path: '/products?cat=shade', keywords: 'shade parasol umbrella pergola glatz sombra chapeu sol' },
+  { key: 'kitchen', label: 'Outdoor kitchens', path: '/products?cat=kitchen', keywords: 'kitchen barbecue bbq grill cozinha cozinhas de exterior churrasqueira grelhador' },
 ]
 
 const PAGE_LINKS = [
   { key: 'showrooms', label: 'Showrooms', eyebrow: 'Visit', path: '/about', keywords: 'showroom showrooms visit directions almancil quinta do lago loja exposicao morada' },
-  { key: 'contact', label: 'Contact', eyebrow: 'Speak with us', path: '/contact', keywords: 'contact quote proposal appointment whatsapp email telefone contacto orcamento proposta' },
+  { key: 'contact', label: 'Contact', eyebrow: 'Speak with us', path: '/contact', keywords: 'contact quote proposal appointment whatsapp email telefone contacto orcamento proposta preco precos price prices' },
 ]
 
-const slug = (value) => value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
-const productPath = (product) => product.route || `/product/${product.id || slug(product.name)}`
-
+const categoryTitle = (category, pt) => CATEGORY_TITLES[category]?.[pt ? 1 : 0] || (pt ? 'Mobiliário de exterior' : 'Outdoor furniture')
 function matchesQuery(item, query) {
   const document = normalizeSearchText(`${item.label} ${item.keywords}`)
-  return normalizeSearchText(query).split(' ').filter(Boolean).every((token) => document.includes(token))
+  const words = normalizeSearchText(query).split(' ').filter(Boolean)
+  return words.length > 0 && words.every((word) => document.includes(word))
 }
 
 function SearchIcon() {
@@ -51,15 +54,16 @@ export default function SearchPanel({ open, onClose }) {
   const inputRef = useRef(null)
   const panelRef = useRef(null)
   const previousFocusRef = useRef(null)
-  const [query, setQuery] = useState('')
+  const [text, setText] = useState('')
+  const query = searchText(text)
   const [activeIndex, setActiveIndex] = useState(-1)
   const isPortuguese = getLangFromPath(location.pathname) === 'pt'
   useBackToClose(open, onClose)
   useInertPage(open, panelRef)
-  const searchPlaceholder = isPortuguese ? 'Pesquisar produtos, coleções ou materiais' : 'Search products, collections or materials'
+  const searchLabel = isPortuguese ? 'Pesquisar produtos, coleções ou materiais' : 'Search products, collections or materials'
 
-  const collectionMatch = useMemo(() => findProductCollectionMatch(publicSearchProducts, query), [query])
-  const fullProductResults = useMemo(() => searchProducts(publicSearchProducts, query), [query])
+  // The same list as the results page, so the numbers here are the numbers there.
+  const { collection: collectionMatch, found: fullProductResults } = useMemo(() => findResults(publicSearchProducts, query), [query])
   const productResults = useMemo(() => fullProductResults.slice(0, 6), [fullProductResults])
   const categoryResults = useMemo(
     () => (query ? CATEGORY_LINKS.filter((item) => matchesQuery(item, query)).slice(0, 3) : []),
@@ -72,8 +76,8 @@ export default function SearchPanel({ open, onClose }) {
 
   const suggestions = useMemo(() => [
     ...(collectionMatch ? [{ key: `collection-${collectionMatch.key}`, path: collectionMatch.path }] : []),
-    ...productResults.map((product) => ({ key: `product-${product.id || product.name}`, path: productPath(product) })),
-    ...(productResults.length ? [{ key: 'all', path: `/products?q=${encodeURIComponent(query.trim())}` }] : []),
+    ...productResults.map((product) => ({ key: `product-${product.id || product.name}`, path: productRoute(product) })),
+    ...(productResults.length ? [{ key: 'all', path: `/products?q=${encodeURIComponent(query)}` }] : []),
     ...categoryResults.map((item) => ({ key: `category-${item.key}`, path: item.path })),
     ...pageResults.map((item) => ({ key: `page-${item.key}`, path: item.path })),
   ], [categoryResults, collectionMatch, pageResults, productResults, query])
@@ -116,22 +120,21 @@ export default function SearchPanel({ open, onClose }) {
 
   const submitSearch = (event) => {
     event.preventDefault()
-    const cleanQuery = query.trim()
-    if (!cleanQuery) return
+    if (!query) return
     if (activeIndex >= 0 && suggestions[activeIndex]) {
       goTo(suggestions[activeIndex].path)
       return
     }
-    goTo(`/products?q=${encodeURIComponent(cleanQuery)}`)
+    goTo(`/products?q=${encodeURIComponent(query)}`)
   }
 
   const handleInputKeyDown = (event) => {
-    if (event.key === 'Enter' && query.trim()) {
+    if (event.key === 'Enter' && query) {
       event.preventDefault()
       if (activeIndex >= 0 && suggestions[activeIndex]) {
         goTo(suggestions[activeIndex].path)
       } else {
-        goTo(`/products?q=${encodeURIComponent(query.trim())}`)
+        goTo(`/products?q=${encodeURIComponent(query)}`)
       }
       return
     }
@@ -168,7 +171,6 @@ export default function SearchPanel({ open, onClose }) {
       tabIndex: -1,
       'aria-selected': activeIndex === index,
       className: [className, activeIndex === index && 'is-active'].filter(Boolean).join(' ') || undefined,
-      onMouseEnter: () => setActiveIndex(index),
     }
   }
 
@@ -189,25 +191,25 @@ export default function SearchPanel({ open, onClose }) {
 
           <form className="site-search-form" role="search" onSubmit={submitSearch}>
             <SearchIcon />
-            <label className="sr-only" htmlFor="site-search-input">{searchPlaceholder}</label>
+            <label className="sr-only" htmlFor="site-search-input">{searchLabel}</label>
             <input
               ref={inputRef}
               id="site-search-input"
               className="ff"
               type="search"
               autoComplete="off"
-              value={query}
-              placeholder={searchPlaceholder}
+              value={text}
+              placeholder={isPortuguese ? 'O que procura?' : 'Search products'}
               role="combobox"
               aria-autocomplete="list"
               aria-expanded={Boolean(query) && hasAnyResults}
               aria-controls={query && hasAnyResults ? 'site-search-results' : undefined}
               aria-activedescendant={activeIndex >= 0 ? `search-option-${activeIndex}` : undefined}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => setText(event.target.value)}
               onKeyDown={handleInputKeyDown}
             />
-            {query && (
-              <button type="button" className="site-search-clear fs" onClick={() => { setQuery(''); inputRef.current?.focus() }}>Clear</button>
+            {text && (
+              <button type="button" className="site-search-clear fs" onClick={() => { setText(''); inputRef.current?.focus() }}>Clear</button>
             )}
             <button type="button" className="site-search-close" aria-label={isPortuguese ? 'Fechar pesquisa' : 'Close search'} onClick={onClose}>
               <span aria-hidden="true">×</span>
@@ -254,7 +256,7 @@ export default function SearchPanel({ open, onClose }) {
                         {collectionMatch.image ? <StudioImage src={collectionMatch.image} srcSet={productSrcSet(collectionMatch.image)} sizes="148px" alt="" loading="eager" decoding="async" /> : <span aria-hidden="true">S</span>}
                       </span>
                       <span className="site-search-product-copy">
-                        <span className="fs">{collectionMatch.products[0].categoryLabel || 'Outdoor living'}</span>
+                        {collectionMatch.category && <span className="fs" data-no-translate>{categoryTitle(collectionMatch.category, isPortuguese)}</span>}
                         <strong className="ff" data-no-translate>{collectionMatch.name}</strong>
                         <small className="fs" data-no-translate>{productCount(collectionMatch.count, isPortuguese)} · {isPortuguese ? 'Abrir coleção' : 'Open collection'}</small>
                       </span>
@@ -273,22 +275,22 @@ export default function SearchPanel({ open, onClose }) {
                         const key = `product-${product.id || product.name}`
                         const optionState = renderOptionState(key)
                         return (
-                          <LocalizedLink key={key} to={productPath(product)} {...optionState} onClick={onClose}>
+                          <LocalizedLink key={key} to={productRoute(product)} {...optionState} onClick={onClose}>
                             <span className="site-search-thumb">
                               {product.img
                                 ? <StudioImage src={productThumbnail(product)} srcSet={productSrcSet(productThumbnail(product))} sizes="88px" alt="" loading="eager" decoding="async" />
                                 : <span aria-hidden="true">S</span>}
                             </span>
                             <span className="site-search-product-copy">
-                              <span className="fs">{product.categoryLabel || product.category || 'Outdoor living'}</span>
+                              <span className="fs" data-no-translate>{categoryTitle(getProductFacets(product).category, isPortuguese)}</span>
                               <strong className="ff" data-no-translate>{isPortuguese && product.ptName ? product.ptName : product.name}</strong>
-                              {(product.collectionName || product.collection) && <small className="fs" data-no-translate><ProductBrand product={product} pt={isPortuguese} before={product.collectionName || product.collection} /></small>}
+                              {productCollectionLabel(product, isPortuguese) && <small className="fs" data-no-translate><ProductBrand product={product} pt={isPortuguese} before={productCollectionLabel(product, isPortuguese)} /></small>}
                             </span>
                           </LocalizedLink>
                         )
                       })}
                     </div>
-                    <LocalizedLink to={`/products?q=${encodeURIComponent(query.trim())}`} {...renderOptionState('all', 'site-search-all fs')} onClick={onClose}>
+                    <LocalizedLink to={`/products?q=${encodeURIComponent(query)}`} {...renderOptionState('all', 'site-search-all fs')} onClick={onClose}>
                       <span data-no-translate>{fullProductResults.length === 1 ? (isPortuguese ? 'Ver o resultado' : 'View the result')
                         : isPortuguese ? `Ver os ${fullProductResults.length} resultados` : `View all ${fullProductResults.length} results`}</span>
                     </LocalizedLink>
@@ -330,10 +332,10 @@ export default function SearchPanel({ open, onClose }) {
                     <p className="fs">Search for terms such as “modular sofa”, “teak”, “Glatz” or “outdoor kitchen”.</p>
                     <div className="site-search-chips">
                       {popularSearches[isPortuguese ? 'pt' : 'en'].map((item) => (
-                        <button key={item} type="button" onClick={() => setQuery(item)}>{item}</button>
+                        <button key={item} type="button" onClick={() => { setText(item); inputRef.current?.focus() }}>{item}</button>
                       ))}
                     </div>
-                    <LocalizedLink className="site-search-contact fs" to="/contact" onClick={onClose}>Ask the showroom team</LocalizedLink>
+                    <LocalizedLink className="site-search-contact fs" to={searchedPath(query)} onClick={onClose}>Ask the showroom team</LocalizedLink>
                   </div>
                 )}
               </div>

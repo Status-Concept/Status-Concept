@@ -7,20 +7,20 @@ const sets = new Map([
   ['local-product-951bb7c63b93', ['bella', 'Bella', 'Bella', 'Bella', 'Bella']],
   ['local-product-7bd1a805d19d', ['laguna', 'Laguna', 'Laguna', 'Reno', 'Reno']],
   ['local-product-26644af809e8', ['round', 'Round', 'redonda', 'Lisbon · Old Grey', 'Lisbon · Old Grey']],
-  ['local-product-694810e0af53', ['oporto-white', 'Oporto · White', 'Oporto · Branco', 'Oporto · White', 'Oporto · Branco', true]],
-  ['local-product-4a1b5ebc7ca3', ['oporto-charcoal', 'Oporto · Charcoal', 'Oporto · Antracite', 'Oporto · Charcoal', 'Oporto · Antracite', true]],
   ['local-product-c014dbcbcb5b', ['reno', 'Reno', 'Reno', 'Reno', 'Reno', true]],
 ])
 
 // Match the finish in the set. Use the actual photograph wherever possible.
 const originals = {
-  'oporto-white-chair': 'oporto-white-1',
-  'oporto-charcoal-chair': 'oporto-charcoal-permateak',
-  'oporto-charcoal-table': 'oporto-bar-charcoal-teak',
   'round-chair': 'lisbon-old-grey',
   'reno-table': 'reno-bar-table-1',
 }
-const revisedIllustrations = new Set(['oporto-white-table', 'reno-chair', 'round-table', 'laguna-chair'])
+const revisedIllustrations = { 'round-table': '-v2', 'reno-chair': '-v3', 'laguna-chair': '-v3', 'bella-chair': '-v2', 'bella-table': '-v2' }
+
+// Only what the text of the set says of each piece, or the finishes its page offers.
+const materials = {
+  'bella-table': ['ceramic'], 'bella-chair': ['upholstered'], 'round-table': ['ceramic'], 'laguna-table': ['aluminium', 'ceramic'],
+}
 
 export function diningPieces(id) {
   if (!sets.has(id)) return []
@@ -39,8 +39,9 @@ export function diningPieces(id) {
     return {
       id: id + '-' + part, parentId: id, part, category: 'dining', productType: [type], name, ptName,
       img: isTable && preview ? preview : photo ? '/product-images/catalogue-photos/' + photo + '.webp'
-        : '/photography/dining/' + asset + (revisedIllustrations.has(asset) ? '-v2' : '') + '.webp',
+        : '/photography/dining/' + asset + (revisedIllustrations[asset] || '') + '.webp',
       curatedImages: true, originalPhotos: Boolean(photo),
+      ...(materials[asset] && { materialFamilies: materials[asset] }),
       // The table and the chairs of a set can be of different families.
       family: isTable ? undefined : chair.split(' ')[0],
       route: part === 'chair' && key === 'round' ? roundSetChair : '/product/' + id + '?part=' + part,
@@ -64,7 +65,7 @@ export function separateDining(products) {
 }
 
 // Photographs of the set that show nothing of its chair.
-const tableOnly = new Set(['/product-images/catalogue-photos/reno-bar-set-3.webp'])
+const tableOnly = new Set(['/product-images/catalogue-photos/reno-bar-set-3-v2.webp'])
 export const photosOfPiece = (piece, photos) => piece.part === 'chair' ? photos.filter(photo => !tableOnly.has(photo)) : photos
 
 export const isDiningSet = product => sets.has(product.id)

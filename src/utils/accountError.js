@@ -10,4 +10,7 @@ const MESSAGES = {
 MESSAGES.email_exists = MESSAGES.user_already_exists
 MESSAGES.over_email_send_rate_limit = MESSAGES.over_request_rate_limit
 
+// A link that expired or was used before comes back with an error in its address.
+export const brokenLink = address => /[#&?]error(_code)?=/.test(address || '')
+
 export const accountError = (error, pt, [en, ptText]) => (MESSAGES[error?.code] || [en, ptText])[pt ? 1 : 0]

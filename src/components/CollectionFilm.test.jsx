@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import App from '../App'
-import { LoopingFilm } from './CollectionFilm'
+import { FilmPlayer, LoopingFilm } from './CollectionFilm'
 
 // jsdom plays nothing: keep the state and send the events a browser would.
 const prototype = HTMLMediaElement.prototype
@@ -37,8 +37,22 @@ it.each([
   vi.unstubAllGlobals()
 })
 
+it.each([
+  ['a computer', false, false, 1], ['a phone', true, false, 0], ['a visitor saving data', false, true, 0],
+])('plays the film of a page alone, or leaves it to its button, on %s', (_, phone, saveData, plays) => {
+  let seen
+  vi.stubGlobal('matchMedia', query => ({ matches: phone && query.includes('max-width') }))
+  vi.stubGlobal('navigator', Object.create(navigator, { connection: { value: { saveData } } }))
+  vi.stubGlobal('IntersectionObserver', class { constructor(callback) { seen = callback } observe() {} disconnect() {} })
+  const film = render(<FilmPlayer file="film" label="Film" />).container.querySelector('video')
+  seen([{ isIntersecting: true, intersectionRatio: 1 }])
+  expect(prototype.play).toHaveBeenCalledTimes(plays)
+  expect([film.controls, film.getAttribute('preload')]).toEqual([true, 'none'])
+  vi.unstubAllGlobals()
+})
+
 it('gives the collection page its button over the film', async () => {
   render(<MemoryRouter initialEntries={['/en/products?cat=lounge&collection=luanda']}><App /></MemoryRouter>)
-  const button = await screen.findByRole('button', { name: 'Play video' }, { timeout: 15000 })
+  const button = await screen.findByRole('button', { name: 'Play video' })
   expect(button.parentElement.querySelector('video[loop]')).toBeTruthy()
 })

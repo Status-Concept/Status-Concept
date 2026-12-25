@@ -12,6 +12,7 @@ const forbidden = [
   { label: 'private directory', pattern: /\.catalog-private|catalog-private/i },
   { label: 'selection review file', pattern: /selection-decisions|draft-products\.json/i },
   { label: 'import folder field', pattern: /\bsourcePath\b/ },
+  { label: 'address of the former site', pattern: /wp-content/i },
   { label: 'stock field', pattern: /stockQuantity|Qnt_ Existente|Qnt_Existente/i },
   { label: 'private image source', pattern: /selection-photos|reference-images|final-images/i },
 ]

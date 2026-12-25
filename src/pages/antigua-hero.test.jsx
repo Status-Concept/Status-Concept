@@ -10,7 +10,7 @@ afterEach(() => {
 
 it.each([['antigua', 'en'], ['antigua', 'pt'], ['oxford', 'en'], ['oxford', 'pt']])('uses the new %s film on the %s collection page', async (collection, lang) => {
   render(<MemoryRouter initialEntries={[`/${lang}/products?cat=lounge&collection=${collection}`]}><App /></MemoryRouter>)
-  await screen.findAllByRole('article', {}, { timeout: 5000 })
+  await screen.findAllByRole('article')
   const video = document.querySelector('.collection-hero-banner video')
   expect(video?.querySelector('source').getAttribute('src')).toBe(`/videos/${collection}-collection-hero-20261105.mp4`)
   expect(video.getAttribute('poster')).toBe(`/videos/${collection}-collection-hero-20261105-poster.jpg`)
@@ -22,7 +22,7 @@ it.each([['antigua', 'en'], ['antigua', 'pt'], ['oxford', 'en'], ['oxford', 'pt'
 it('uses the Antigua poster for reduced motion', async () => {
   vi.stubGlobal('matchMedia', () => ({ matches: true }))
   render(<MemoryRouter initialEntries={['/en/products?cat=lounge&collection=antigua']}><App /></MemoryRouter>)
-  await screen.findAllByRole('article', {}, { timeout: 5000 })
+  await screen.findAllByRole('article')
   expect(document.querySelector('.collection-hero-banner video')).toBeNull()
   expect(document.querySelector('.collection-hero-banner img').getAttribute('src')).toBe('/videos/antigua-collection-hero-20261105-poster.jpg')
 })

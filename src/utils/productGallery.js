@@ -62,11 +62,13 @@ export function productGallery({ id, product, baseProduct, piece, table, choice,
   // A table's shows the finishes it opens with. A piece of a set has the illustration of the set.
   const ownScene = !part && (table ? table.original : openingFrame) ? terraceScene(id) : undefined
   const scenes = !requestedFinish && !separateFabricPhotos ? [ownScene, setScene(id)].filter(Boolean) : []
-  const originals = [...new Set([...galleryOrder, ...scenes].filter(Boolean))]
+  // A photograph of the piece in a setting: it shows its own fabric, whichever one is chosen for the studio views.
+  const setting = product.settingImage && !part && !table && !settingFailed && !studioPhotos.includes(product.settingImage) ? product.settingImage : undefined
+  const originals = [...new Set([...galleryOrder, setting, ...scenes].filter(Boolean))]
   const studioPosition = index => Math.max(0, studioPhotos.indexOf(originals[index]))
   // Catalogue photographs take priority over older colour studies with different geometry.
   const views = originals.map((image, index) => {
-    if (scenes.includes(image) || image === wholeSet) return {}
+    if (scenes.includes(image) || image === wholeSet || image === setting) return {}
     if (studyView) return image === studyView.model.original ? studyView : {}
     const view = getFabricView(getColourTarget(id, null, studioPosition(index)), requestedFabric, offeredFrame(id, requestedFrame))
     return isApprovedWhitePhoto(image) || view.model?.sampleOnly || product.sampleOnly ? { ...view, referenceOnly: true } : view

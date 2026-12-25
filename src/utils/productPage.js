@@ -1,12 +1,19 @@
 import { wholeBrand } from '../data/furnitureBrands.js'
 import { kitchenTitles } from '../data/kitchenTitles.js'
 import { isInternalCode } from './productLabels.js'
-import { productDescription, productText } from './siteMetadata.js'
+import { shortTexts } from '../data/productTexts.js'
+import { productDescription } from './siteMetadata.js'
 
 export const productName = (product, pt) => (pt && product.ptName) || product.name
 
 /** The name in the browser tab and in search results: short, for the kitchens. */
 export const productTitle = (product, pt) => kitchenTitles[product.id]?.[pt ? 1 : 0] || productName(product, pt)
+
+// The text of a product in one language, or '' when only the other one exists.
+export function productText(product, pt, ptTaglines) {
+  const text = product.copy || shortTexts[product.id]
+  return (text?.[pt ? 1 : 0] || (pt ? ptTaglines[product.id] : product.tagline || product.desc) || '').replace(/\s+/g, ' ').trim()
+}
 
 export const productSummary = (product, pt, ptTaglines) => productDescription(productTitle(product, pt), pt, productText(product, pt, ptTaglines))
 

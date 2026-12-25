@@ -3,39 +3,21 @@
 
 create schema if not exists private;
 
--- Public product catalogue. The frontend still ships local product data, but
--- this table keeps the backend in sync for API/catalogue usage.
-create table if not exists public.products (
-  id text primary key,
-  name text not null,
-  collection text,
-  collection_name text,
-  category text not null,
-  category_label text,
-  img text,
-  tag text,
-  description text,
-  supplier text,
-  source_url text,
-  metadata jsonb not null default '{}'::jsonb,
-  is_active boolean not null default true,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
-
 -- The contact form emails the showroom (workers/enquiry) and nothing on the site signs up for a
 -- newsletter, so neither has a table here. A newsletter would need its own server function: with a
 -- check against robots, an address confirmed by its owner, and a date after which it is deleted.
--- An older database may still have both tables. They are closed, and what they hold stays there.
+-- The catalogue has no table either: the site carries its own, and nothing ever read one from here.
+-- An older database may still have these tables. They are closed, and what they hold stays there.
 do $$
 declare
   old_table text;
 begin
-  foreach old_table in array array['enquiries', 'subscribers'] loop
+  foreach old_table in array array['enquiries', 'subscribers', 'products'] loop
     if to_regclass('public.' || old_table) is not null then
       execute format('alter table public.%I enable row level security', old_table);
       execute format('drop policy if exists "Anyone can subscribe" on public.%I', old_table);
       execute format('drop policy if exists "Anyone can submit an enquiry" on public.%I', old_table);
+      execute format('drop policy if exists "Anyone can view active products" on public.%I', old_table);
       execute format('revoke all on table public.%I from public, anon, authenticated', old_table);
     end if;
   end loop;
@@ -58,6 +40,11 @@ create table if not exists public.profiles (
 alter table public.profiles add column if not exists role text not null default 'client';
 alter table public.profiles drop constraint if exists profiles_role_check;
 alter table public.profiles add constraint profiles_role_check check (role in ('client', 'delivery', 'admin'));
+-- The same lengths as the contact form.
+alter table public.profiles drop constraint if exists profiles_name_length;
+alter table public.profiles add constraint profiles_name_length check (char_length(name) <= 200);
+alter table public.profiles drop constraint if exists profiles_phone_length;
+alter table public.profiles add constraint profiles_phone_length check (char_length(phone) <= 40);
 
 -- Persistent favourites.
 create table if not exists public.favorites (
@@ -72,6 +59,9 @@ create table if not exists public.favorites (
 alter table public.favorites add column if not exists quantity integer not null default 1;
 alter table public.favorites drop constraint if exists favorites_quantity_check;
 alter table public.favorites add constraint favorites_quantity_check check (quantity between 1 and 99);
+-- The address of a piece with every choice in it stays well under this.
+alter table public.favorites drop constraint if exists favorites_product_length;
+alter table public.favorites add constraint favorites_product_length check (char_length(product_id) <= 300);
 
 -- Internal delivery record. There is deliberately no client_id or public
 -- read path in this MVP: the delivery team and administrators are the only
@@ -105,28 +95,19 @@ create table if not exists public.delivery_photos (
   updated_at timestamptz not null default now()
 );
 
-alter table public.products enable row level security;
 alter table public.profiles enable row level security;
 alter table public.favorites enable row level security;
 alter table public.deliveries enable row level security;
 alter table public.delivery_photos enable row level security;
 
 -- Only what the screens use. A new project may start with wider grants, so they are removed first.
-revoke all on public.products, public.profiles, public.favorites, public.deliveries, public.delivery_photos
+revoke all on public.profiles, public.favorites, public.deliveries, public.delivery_photos
   from public, anon, authenticated;
-grant usage on schema public to anon, authenticated;
-grant select on public.products to anon, authenticated;
+grant usage on schema public to authenticated;
 grant select, insert (id, name, phone), update (name, phone, updated_at) on public.profiles to authenticated;
 grant select, insert, update, delete on public.favorites to authenticated;
 grant select, insert, update on public.deliveries to authenticated;
 grant select, insert, update on public.delivery_photos to authenticated;
-
-drop policy if exists "Anyone can view active products" on public.products;
-create policy "Anyone can view active products"
-  on public.products
-  for select
-  to anon, authenticated
-  using (is_active);
 
 drop policy if exists "Users can view own profile" on public.profiles;
 drop policy if exists "Users can insert own profile" on public.profiles;
@@ -175,6 +156,28 @@ drop trigger if exists prevent_profile_role_change on public.profiles;
 create trigger prevent_profile_role_change
   before update of role on public.profiles
   for each row execute function private.prevent_profile_role_change();
+
+-- One person keeps at most 500 pieces: more than the whole collection.
+create or replace function private.limit_saved_pieces()
+returns trigger
+language plpgsql
+set search_path = pg_catalog, pg_temp
+as $$
+begin
+  if (select count(*) from public.favorites where user_id = new.user_id) >= 500
+    and not exists (select 1 from public.favorites where user_id = new.user_id and product_id = new.product_id) then
+    raise exception 'The saved list is full';
+  end if;
+  return new;
+end;
+$$;
+
+revoke all on function private.limit_saved_pieces() from public, anon, authenticated;
+
+drop trigger if exists limit_saved_pieces on public.favorites;
+create trigger limit_saved_pieces
+  before insert on public.favorites
+  for each row execute function private.limit_saved_pieces();
 
 drop policy if exists "Users can view own favorites" on public.favorites;
 drop policy if exists "Users can insert own favorites" on public.favorites;
@@ -430,8 +433,8 @@ begin
   insert into public.profiles (id, name, phone)
   values (
     new.id,
-    coalesce(nullif(new.raw_user_meta_data->>'name', ''), split_part(new.email, '@', 1)),
-    nullif(new.raw_user_meta_data->>'phone', '')
+    left(coalesce(nullif(new.raw_user_meta_data->>'name', ''), split_part(new.email, '@', 1)), 200),
+    left(nullif(new.raw_user_meta_data->>'phone', ''), 40)
   )
   on conflict (id) do update
     set name = excluded.name,

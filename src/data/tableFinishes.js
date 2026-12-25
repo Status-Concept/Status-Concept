@@ -28,6 +28,9 @@ export const tableModels = new Map([
   ['local-product-7bd1a805d19d',{key:'laguna', frame:'P1', bespoke:true, part:'table'}],
 ])
 
+/** What a finished table is, in both languages. */
+export const tableCaption = ({ top }) => ['Ceramic top · ' + top.name, 'Tampo cerâmico · ' + top.pt]
+
 export function tableChoice(id, params) {
   const model = tableModels.get(id)
   if (!model || (model.part && params.get('part') !== model.part)) return null

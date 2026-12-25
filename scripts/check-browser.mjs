@@ -7,6 +7,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { launchChrome } from './browser/chrome.mjs'
 import { serveDist } from './browser/serve-dist.mjs'
+import { unreadableFiles } from './browser/old-phones.mjs'
 import { pages } from './browser/pages.mjs'
 
 const dist = fileURLToPath(new URL('../dist', import.meta.url))
@@ -17,7 +18,9 @@ const queue = pages.filter(page => !only || page.name.includes(only))
 if (!queue.length) throw new Error('No page is called ' + only)
 
 const total = queue.length
-const failures = []
+// A check that never ends would hold the publication. The timer does not keep the program open.
+setTimeout(() => { console.error('Stopped after 12 minutes.'); process.exit(1) }, 12 * 60_000).unref()
+const failures = unreadableFiles(path.join(dist, 'assets'))
 const site = await serveDist(dist)
 const chrome = await launchChrome()
 async function worker() {
@@ -26,6 +29,8 @@ async function worker() {
     const page = await chrome.openPage({ width: item.width })
     try {
       await page.goto(`${site.origin}/${item.lang}/${item.path}`)
+      // The address itself answers 404 on the not-found page.
+      if (item.missing) page.problems.splice(0, page.problems.length, ...page.problems.filter(problem => !problem.endsWith(`/${item.lang}/${item.path}`)))
       await page.scrollThrough()
       const widest = await page.evaluate('document.documentElement.scrollWidth')
       if (widest > item.width) failures.push(`${label}: the page is ${widest}px wide`)
@@ -37,7 +42,8 @@ async function worker() {
     } catch (error) {
       failures.push(`${label}: ${error.message}`)
     } finally {
-      await page.close()
+      // When Chrome is gone there is nothing to close, and what was found is still printed.
+      await page.close().catch(() => {})
     }
   }
 }

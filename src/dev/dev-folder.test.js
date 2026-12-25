@@ -8,6 +8,6 @@ it('holds nothing that the published site needs', () => {
     .map(([file]) => file)
   // The app opens these pages only while developing.
   expect(users).toEqual(['/src/App.jsx'])
-  for (const line of sources['/src/App.jsx'].split('\n').filter(text => text.includes("'./dev/"))) expect(line).toContain('lazy(')
+  for (const line of sources['/src/App.jsx'].split('\n').filter(text => text.includes("'./dev/"))) expect(line).toMatch(/lazy(Page)?\(/)
   expect(sources['/src/App.jsx'].match(/'\.\/dev\//g)).toHaveLength(3)
 })

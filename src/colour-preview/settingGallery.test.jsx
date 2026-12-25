@@ -24,11 +24,11 @@ afterEach(cleanup)
 
 const open = async (id, lang = 'en') => {
   render(<MemoryRouter initialEntries={[`/${lang}/product/${id}`]}><App /></MemoryRouter>)
-  await screen.findByRole('group', { name: lang === 'en' ? 'Fabric colour' : 'Cor do tecido' }, { timeout: 5000 })
+  await screen.findByRole('group', { name: lang === 'en' ? 'Fabric colour' : 'Cor do tecido' })
   return document.querySelector('.rd-desktop-main-image img')
 }
-// A thumbnail also says what it shows: "View image 2, In setting".
-const button = name => /imagem? \d+$/.test(name) ? new RegExp('^' + name + '(,|$)') : name
+// A thumbnail also says what it shows: "View photo 2, In setting".
+const button = name => /(photo|fotografia) \d+$/.test(name) ? new RegExp('^' + name + '(,|$)') : name
 const press = name => fireEvent.click(screen.getByRole('button', { name: button(name), exact: true }))
 const src = node => node.getAttribute('src')
 const pressPhoto = photo => {
@@ -59,11 +59,11 @@ it.each(Object.keys(localColourPages))('keeps the %s setting separate from all s
     expect(photo().style.filter).toBe('')
     expect(src(photo())).toContain('/product-images/studio/')
     expect(src(mobile.children[0].querySelector('img'))).toBe(colour.image)
-    expect(decodeURIComponent(screen.getByRole('link', { name: 'WhatsApp us' }).href)).toContain(colour.name.replace('Lead Chine','Lead Chiné'))
+    expect(decodeURIComponent(screen.getAllByRole('link', { name: /^WhatsApp us/ })[0].href)).toContain(colour.name.replace('Lead Chine','Lead Chiné'))
     pressPhoto(source)
     await waitFor(() => expect(src(photo())).toBe(source))
     expect(screen.getByText(/setting shows the original/)).toBeTruthy()
-    press('Open full-size image')
+    press('Open full-size photo')
     expect(src(within(screen.getByRole('dialog')).getByRole('img'))).toBe(source)
     press('Close')
     press('Original')
@@ -73,7 +73,7 @@ it.each(Object.keys(localColourPages))('keeps the %s setting separate from all s
 
 it('compares supplier samples and applies the choice to the correct photo', async () => {
   const photo = await open('gibraltar')
-  press('View image 2')
+  press('View photo 2')
   press('Compare fabrics')
   const dialog = within(screen.getByRole('dialog', { name: 'Compare fabrics' }))
   const sooty = dialog.getByRole('button', { name: /Sooty.*3758/ })
@@ -86,7 +86,7 @@ it('compares supplier samples and applies the choice to the correct photo', asyn
 
 it('opens the piece when a frame colour is chosen on its setting photograph', async () => {
   const photo = await open('gibraltar', 'en')
-  press('View image 2')
+  press('View photo 2')
   expect(screen.getByText('Indicative colour. The photo keeps the original frame.')).toBeTruthy()
   press('Beige')
   expect(src(photo)).toContain('gibraltar-beige-frame-v1')
@@ -103,22 +103,22 @@ it('preserves the selected fabric and frame if the setting fails in Portuguese',
   fireEvent.click(frame)
   const studio = src(photo)
   expect(studio).toContain('gibraltar-white-frame-sooty-v1')
-  press('Ver imagem 2')
+  press('Ver fotografia 2')
   fireEvent.error(photo)
   expect(src(photo)).toBe(studio)
   expect(frame.getAttribute('aria-pressed')).toBe('true')
   expect(screen.getAllByText(/fotografia de ambiente está indisponível/).length).toBeGreaterThan(0)
-  expect(screen.queryByRole('button', { name: button('Ver imagem 2') })).toBeNull()
-  expect(new URL(document.querySelector('a[href*="enquiry=1"]').href).searchParams.get('product')).toContain('Tecido Sooty 3758 · Estrutura a confirmar · Branco')
+  expect(screen.queryByRole('button', { name: button('Ver fotografia 2') })).toBeNull()
+  expect(new URL(document.querySelector('.statvs-product-actions a').href).searchParams.get('product_pt')).toContain('Tecido Sooty 3758 · Estrutura a confirmar: Branco')
 })
 
 it('ignores a failed hidden variant and keeps the selected module in the lightbox', async () => {
   const photo = await open('sicily-modular-set')
-  press('View image 4')
+  press('View photo 4')
   press('Lead Chiné')
   fireEvent.error(document.querySelector('.rd-mobile-gallery-track img'))
   expect(src(photo)).toContain('sicily-ottoman-lead-chine')
-  press('Open full-size image')
+  press('Open full-size photo')
   const enlarged = within(screen.getByRole('dialog')).getByRole('img')
   expect(src(enlarged)).toBe(src(photo))
   fireEvent.error(enlarged)
@@ -164,7 +164,7 @@ it.each(Object.entries(productColourViews))('switches every prepared fabric on e
   for (const [view, key] of keys.entries()) {
     // The Sicily page opens with the whole set, before its modules.
     const index = id === 'sicily-modular-set' ? view + 1 : view
-    if (track.children.length > 1) press(`View image ${index + 1}`)
+    if (track.children.length > 1) press(`View photo ${index + 1}`)
     else expect(index).toBe(0)
     const model = colourConfigurations.find(item => item.key === key)
     if (model.sampleOnly) {

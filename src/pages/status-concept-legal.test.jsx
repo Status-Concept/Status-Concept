@@ -21,7 +21,7 @@ it.each(['privacy', 'cookies'])('gives the %s page the same sections in both lan
 })
 
 it('lists everything that the site keeps in the browser', () => {
-  const files = readdirSync('src', { recursive: true }).filter(file => /\.jsx?$/.test(file) && !/\.test\./.test(file))
+  const files = readdirSync('src', { recursive: true }).filter(file => /\.jsx?$/.test(file) && !/\.test\.|sitePhase/.test(file))
   const keys = new Set(files.flatMap(file => [...readFileSync(join('src', file), 'utf8')
     .matchAll(/(?:KEY|storageKey) = ['"]([\w-]+)['"]/g)].map(match => match[1])))
   expect(keys.size).toBeGreaterThanOrEqual(6)
@@ -52,6 +52,34 @@ it('shows the company details once they are known, and never a gap before that',
     cleanup()
   }
   expect(open('cookies', 'pt').textContent).not.toContain('Test Company')
+  cleanup()
+  Object.assign(COMPANY, { registeredAddress: 'Test Street 1', register: 'Test Office 2' })
+  for (const [lang, facts] of [['en', ['Test Company', '000000000', 'Test Street 1', 'Test Office 2']], ['pt', ['Test Company', '000000000', 'Test Street 1', 'Test Office 2']]]) {
+    for (const doc of ['privacy', 'terms']) {
+      const { textContent } = open(doc, lang)
+      for (const fact of facts) expect(textContent.split(fact), `${doc} ${lang} ${fact}`).toHaveLength(2)
+      cleanup()
+    }
+  }
+})
+
+it('says that a link opens a new tab, and keeps the postal codes whole', () => {
+  for (const lang of ['en', 'pt']) for (const doc of ['privacy', 'cookies', 'terms']) {
+    const page = open(doc, lang)
+    for (const link of page.querySelectorAll('a[target="_blank"]')) expect(link.textContent, link.href).toMatch(/new tab|noutro separador/)
+    const whole = [...page.querySelectorAll('span')].filter(span => span.style.whiteSpace === 'nowrap').map(span => span.textContent)
+    expect(whole, `${doc} ${lang}`).toEqual(page.textContent.match(/\d{4}-\d{3}(?!\d)/g) || [])
+    cleanup()
+  }
+})
+
+it('calls the choices on the Materials page by one name', () => {
+  for (const lang of ['en', 'pt']) {
+    const { textContent } = open('cookies', lang)
+    expect(textContent).not.toMatch(/bespoke|medida/)
+    expect(textContent.match(/choices on the Materials page|escolhas na página Materiais/g)).toHaveLength(2)
+    cleanup()
+  }
 })
 
 it('links the official complaints book from the terms, in both languages', () => {

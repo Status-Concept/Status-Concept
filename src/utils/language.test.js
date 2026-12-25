@@ -1,5 +1,7 @@
-import { describe, it, expect } from 'vitest'
-import { getLangFromPath, stripLangFromPath, withLang } from './language'
+import { afterEach, describe, it, expect } from 'vitest'
+import { getLangFromPath, rememberedAddress, rememberLanguage, stripLangFromPath, withLang } from './language'
+
+afterEach(() => localStorage.clear())
 
 describe('getLangFromPath', () => {
   it('reads an explicit pt prefix', () => {
@@ -64,4 +66,17 @@ it('ends every address in a slash, before the query and the hash', () => {
   expect(withLang('/products?cat=lounge&type=sofa', 'en')).toBe('/en/products/lounge/?type=sofa')
   expect(withLang('/contact?showroom=almancil#visit', 'en')).toBe('/en/contact/?showroom=almancil#visit')
   expect(withLang('/about#team', 'en')).toBe('/en/about/#team')
+})
+
+it('opens an address without a language in the one that was chosen, and leaves every other as it is', () => {
+  const at = address => rememberedAddress(new URL(address, 'https://statusconcept.site'))
+  expect(at('/contact')).toBeNull()
+  rememberLanguage('pt')
+  expect(at('/')).toBe('/pt/')
+  expect(at('/products?cat=lounge&sort=name#top')).toBe('/pt/products/lounge/?sort=name#top')
+  expect(at('/contact')).toBe('/pt/contact/')
+  expect(at('/contact/')).toBe('/pt/contact/')
+  for (const named of ['/en/', '/en/contact/', '/pt/contact/']) expect(at(named)).toBeNull()
+  rememberLanguage('en')
+  expect(at('/contact')).toBeNull()
 })

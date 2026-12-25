@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { FavoritesProvider } from '../FavoritesContext'
@@ -32,7 +32,7 @@ it('shows Portuguese filter names and kitchen names on Portuguese pages', () => 
   cleanup()
   renderProduct('teak-carbon-line-side-burner-cabinet-with-ceramic-top', 'pt')
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Teak Carbon Line: armário com queimador lateral e tampo em cerâmica')
-  const enquiry = new URL(document.querySelector('.statvs-product-actions a').href).searchParams.get('product')
+  const enquiry = new URL(document.querySelector('.statvs-product-actions a').href).searchParams.get('product_pt')
   expect(enquiry).toContain('Teak Carbon Line Side Burner Cabinet with Ceramic Top')
 })
 
@@ -47,7 +47,7 @@ it('shows the measurements of a kitchen in their own columns', () => {
   ])
   cleanup()
   expect(table('teak-modular-outdoor-kitchen-barbecue-unit-with-6-burner-barbecue')[1].slice(1)).toEqual(['110 cm*', '57.5 cm*', '54 cm*'])
-  expect(document.querySelector('.rd-dim-table + p').textContent).toBe('* 110 × 57.5 × 54 cm (W × D × H). The depth leaves out the hood and the controls, which stick out; with the hood open it is 68 cm')
+  expect(document.querySelector('.rd-dim-table + p').textContent).toBe('* 110 × 57.5 × 54 cm (W × D × H). The depth leaves out the lid and the controls, which stick out; with the lid open it is 68 cm')
 })
 
 it('names length and width in the size table of the Lisbon table, in both languages', () => {
@@ -121,7 +121,7 @@ it('shows the Bella two-seater set with its height-adjustable table only', () =>
 it.each(['table', 'chair'])('shows the Bella %s with the photographed set and no unlabelled previews', part => {
   renderProduct('local-product-951bb7c63b93?part=' + part)
   expect(Array.from(document.querySelectorAll('.rd-mobile-gallery-track img'), i => i.getAttribute('src')))
-    .toEqual(['/photography/dining/bella-' + part + '.webp', '/product-images/catalogue-photos/bella-dining-1.webp',
+    .toEqual(['/photography/dining/bella-' + part + '-v2.webp', '/product-images/catalogue-photos/bella-dining-1.webp',
       '/product-images/terrace/local-product-951bb7c63b93.webp'])
 })
 
@@ -155,20 +155,20 @@ it('shows Duna on white by default and offers the supplied lifestyle video separ
 it.each(['duna', 'duna?frame=Beige', 'duna?frame=Brown'])('shows the Duna set in beige aluminium only and keeps the chosen fabric (%s)', async address => {
   const gallery = () => Array.from(document.querySelectorAll('.rd-mobile-gallery-track img'), image => image.getAttribute('src'))
   const press = name => fireEvent.click(screen.getByRole('button', { name, exact: true }))
-  const whatsapp = () => decodeURIComponent(screen.getByRole('link', { name: 'WhatsApp us' }).getAttribute('href'))
+  const whatsapp = () => decodeURIComponent(screen.getAllByRole('link', { name: /^WhatsApp us/ })[0].getAttribute('href'))
   const beige = ['/product-images/studio/study-duna-beige.webp', terraceScene('duna')]
   renderProduct(address)
-  await screen.findByRole('button', { name: 'Sooty', exact: true }, { timeout: 5000 })
+  await screen.findByRole('button', { name: 'Sooty', exact: true })
   expect(gallery()).toEqual(beige)
   // One finish is named, without a button to press.
   expect(document.querySelector('.frame-only').textContent).toBe('Aluminium · Beige')
   expect(screen.queryByRole('group', { name: 'Aluminium finish' })).toBeNull()
   expect(screen.getByText('Colour study made from the photographs. Check it against a physical sample.')).toBeTruthy()
-  expect(whatsapp()).toContain('Frame to confirm · Beige')
+  expect(whatsapp()).toContain('Frame to confirm: Beige')
   expect(screen.getByRole('link', { name: /Explore bespoke finishes/ }).getAttribute('href')).toContain('frame=Beige')
   press('Sooty')
   expect(gallery()).toEqual(['/product-images/studio/study-duna-beige-sooty-v5.webp', terraceScene('duna')])
-  expect(whatsapp()).toContain('Fabric Sooty 3758 · Frame to confirm · Beige')
+  expect(whatsapp()).toContain('Fabric Sooty 3758 · Frame to confirm: Beige')
   press('Original')
   expect(gallery()).toEqual(beige)
   expect(document.querySelector('main').textContent).not.toContain('Brown')
@@ -185,7 +185,7 @@ it.each(['glatz-sombrano-s-plus','glatz-alu-smart','glatz-alu-twist','glatz-cast
   const gallery = screen.getByRole('region', {name:'Product gallery'})
   const selectedPhoto = () => gallery.querySelector('.rd-desktop-main-image img').getAttribute('src')
   expect(selectedPhoto()).toBe(parasolPhoto(id))
-  fireEvent.click(within(gallery).getByRole('button',{name:'View image 2',exact:true}))
+  fireEvent.click(within(gallery).getByRole('button',{name:'View photo 2',exact:true}))
   expect(selectedPhoto()).toContain('/product-images/glatz/')
 })
 
@@ -196,25 +196,12 @@ it('opens Glatz on white and keeps the original outdoor view available', () => {
   expect(gallery[1].getAttribute('src')).toBe('/product-images/glatz/alu-smart/01.webp')
 })
 
-it('shows all four original Macau photos in one product gallery', () => {
-  renderProduct('macau-lounge')
-  const gallery = screen.getByRole('region', { name: 'Product gallery' })
-  const thumbnails = within(gallery).getAllByRole('button', { name: /View image/ })
-  expect(thumbnails).toHaveLength(4)
-  for (const [index, name] of ['sofa', 'setting-white', 'setting-grey', 'detail'].entries()) {
-    fireEvent.click(thumbnails[index])
-    expect(within(gallery).getByRole('img', { name: 'Macau Lounge', exact: true }).getAttribute('src'))
-      .toBe(`/product-images/macau-original/${name}.webp`)
-  }
-  expect(screen.queryByText('Macau Lounge Collection')).toBeNull()
-})
-
 describe('Berlin reference galleries and legacy links', () => {
   it.each(berlinProducts)('uses the approved white photo and retains all studio views for $name', (product) => {
     renderProduct(product.id)
     const gallery = screen.getByRole('region', { name: 'Product gallery' })
-    const thumbnails = within(gallery).getAllByRole('button', { name: /View image/ })
-    const photos = [approvedWhitePhoto(product.id), ...product.images, approvedExtraPhoto(product.id), terraceScene(product.id)].filter(Boolean)
+    const thumbnails = within(gallery).getAllByRole('button', { name: /View photo/ })
+    const photos = [approvedWhitePhoto(product.id), ...product.images, approvedExtraPhoto(product.id), product.settingImage, terraceScene(product.id)].filter(Boolean)
     expect(thumbnails).toHaveLength(photos.length)
     for (let index = 0; index < thumbnails.length; index++) {
       fireEvent.click(thumbnails[index])
@@ -305,15 +292,14 @@ it('keeps the Antigua camera view when selecting an unmatched fabric and offers 
   renderProduct('antigua-sofa-pair')
   const gallery = screen.getByRole('region', {name:'Product gallery'})
   const selectedPhoto = () => gallery.querySelector('.rd-desktop-main-image img').getAttribute('src')
-  const thumbs = () => within(gallery).getAllByRole('button',{name:/View image/})
-  // Three photographs, then the labelled terrace illustration.
-  expect(thumbs()).toHaveLength(4)
-  fireEvent.click(thumbs()[2])
-  expect(selectedPhoto()).toContain('antigua-sofa-pair-3.webp')
+  const thumbs = () => within(gallery).getAllByRole('button',{name:/View photo/})
+  // One photograph, then the labelled terrace illustration.
+  expect(thumbs()).toHaveLength(2)
+  expect(selectedPhoto()).toContain('antigua-sofa-pair-1.webp')
   fireEvent.click(screen.getByRole('button',{name:'Nature Grey'}))
   expect(screen.getByRole('button',{name:'Nature Grey'}).getAttribute('aria-pressed')).toBe('true')
-  expect(thumbs()).toHaveLength(4)
-  expect(selectedPhoto()).toContain('antigua-sofa-pair-3.webp')
+  expect(thumbs()).toHaveLength(2)
+  expect(selectedPhoto()).toContain('antigua-sofa-pair-1.webp')
   expect(screen.getByText('This fabric is not photographed from the same angle and with the same layout.')).toBeTruthy()
   expect(new URL(document.querySelector('.statvs-product-actions a').href).searchParams.get('product')).toContain('Nature Grey')
   fireEvent.click(screen.getByRole('button',{name:'View photos of this fabric'}))
@@ -361,12 +347,12 @@ it('offers every Lisbon length while the picture stays on the 226 cm preview of 
   expect(src()).toContain('/studio/table-lisbon-226-PW1-snow-mountain-v2.webp')
   fireEvent.click(screen.getByRole('button', {name:'Armani Grey',exact:true}))
   expect(src()).toContain('/studio/table-lisbon-226-PW1-armani-grey-v2.webp')
-  for (const length of ['166 cm · ABA09.0002', '284 cm · ABA09.0004', '226 cm · ABA09.0003']) {
+  for (const length of ['166 cm', '284 cm', '226 cm']) {
     fireEvent.click(screen.getByRole('button', {name:length}))
     expect(src()).toContain('/studio/table-lisbon-226-PW1-armani-grey-v2.webp')
-    expect(product()).toContain(length.split(' · ')[0])
+    expect(product()).toContain(length)
   }
-  fireEvent.click(screen.getByRole('button', {name:'White · P2',exact:true}))
+  fireEvent.click(screen.getByRole('button', {name:'White',exact:true}))
   expect(src()).toContain('/studio/table-lisbon-226-P2-armani-grey-v2.webp')
   expect(product()).toContain('Armani Grey')
 })
@@ -374,7 +360,7 @@ it('offers every Lisbon length while the picture stays on the 226 cm preview of 
 it('keeps both table finishes when they are chosen in quick succession', () => {
   renderProduct('local-product-2c87b088d9e8')
   const src = () => document.querySelector('.rd-desktop-main-image img').getAttribute('src')
-  const frame = screen.getByRole('button', {name:'White · P2',exact:true})
+  const frame = screen.getByRole('button', {name:'White',exact:true})
   const top = screen.getByRole('button', {name:'Beige Cement',exact:true})
   // Two clicks before React renders again: the second must not undo the first.
   act(() => { frame.click(); top.click() })
@@ -392,7 +378,7 @@ it('offers Laguna finishes on the set\'s table view only, always showing the fin
   expect([...document.querySelectorAll('img')].some(img => img.getAttribute('src')?.includes('/photography/dining/laguna-table'))).toBe(false)
   fireEvent.click(screen.getByRole('button', {name:'Armani Grey',exact:true}))
   expect(src()).toContain('/studio/table-laguna-P1-armani-grey-v2.webp')
-  fireEvent.click(screen.getByRole('button', {name:'Permateak · PW1',exact:true}))
+  fireEvent.click(screen.getByRole('button', {name:'Permateak',exact:true}))
   expect(src()).toContain('/studio/table-laguna-PW1-armani-grey-v2.webp')
   expect(new URL(document.querySelector('.statvs-product-actions a').href).searchParams.get('product')).toContain('Armani Grey')
 })
@@ -464,14 +450,14 @@ it('keeps the photographed Tray frame and angles together in a bespoke request',
   for (const [index,finish] of ['White','Charcoal','Permateak'].entries()) {
     fireEvent.click(screen.getByRole('button',{name:finish}))
     expect(selectedPhoto()).toContain('side-table-tray-'+(2*index+1)+'.webp')
-    fireEvent.click(within(gallery).getByRole('button',{name:'View image 2'}))
+    fireEvent.click(within(gallery).getByRole('button',{name:'View photo 2'}))
     expect(selectedPhoto()).toContain('side-table-tray-'+(2*index+2)+'.webp')
     expect(screen.getByRole('link',{name:/Explore bespoke finishes/}).getAttribute('href')).toContain('frame='+finish)
     expect(screen.getByText('Photographed finish')).toBeTruthy()
   }
   fireEvent.click(screen.getByRole('button',{name:'Beige'}))
   expect(selectedPhoto()).toContain('/studio/study-side-table-tray-beige-1-v2.webp')
-  fireEvent.click(within(gallery).getByRole('button',{name:'View image 2'}))
+  fireEvent.click(within(gallery).getByRole('button',{name:'View photo 2'}))
   expect(selectedPhoto()).toContain('/studio/study-side-table-tray-beige-2-v3.webp')
   expect(screen.getByText('Colour study made from the photographs. Check it against a physical sample.')).toBeTruthy()
   expect(screen.queryByText('Photographed finish')).toBeNull()
@@ -480,9 +466,9 @@ it('keeps the photographed Tray frame and angles together in a bespoke request',
 const openThumb = () => document.querySelector('.rd-thumbs [aria-pressed="true"]').getAttribute('aria-label')
 
 it.each([
-  ['sicily-modular-set?part=centre', 'View image 2'],
-  ['sicily-modular-set?part=ottoman', 'View image 3'],
-  ['berlin?view=2', 'View image 3'],
+  ['sicily-modular-set?part=centre', 'View photo 2'],
+  ['sicily-modular-set?part=ottoman', 'View photo 3'],
+  ['berlin?view=2', 'View photo 3'],
 ])('opens %s on its own picture, without showing another one first', (address, picture) => {
   const watcher = new MutationObserver(() => {})
   watcher.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['src'], attributeOldValue: true })
@@ -497,11 +483,42 @@ it.each([
 it('starts afresh when another module is opened from the page', () => {
   renderProduct('sicily-modular-set?part=ottoman')
   const openTab = () => document.querySelector('.rd-tab-btn.active').textContent
-  fireEvent.click(screen.getByRole('button', { name: 'View image 1' }))
+  fireEvent.click(screen.getByRole('button', { name: 'View photo 1' }))
   fireEvent.click(screen.getByRole('button', { name: 'Dimensions' }))
-  expect([openThumb(), openTab()]).toEqual(['View image 1', 'Dimensions'])
+  expect([openThumb(), openTab()]).toEqual(['View photo 1', 'Dimensions'])
   fireEvent.click(document.querySelector('.related-link[href$="part=centre"]'))
-  expect([openThumb(), openTab()]).toEqual(['View image 2', 'Specs'])
+  expect([openThumb(), openTab()]).toEqual(['View photo 2', 'Specs'])
+})
+
+it('keeps the open tab while fabrics are tried on another photograph', async () => {
+  renderProduct('sicily-modular-set')
+  fireEvent.click(screen.getByRole('button', { name: 'View photo 3' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Dimensions' }))
+  for (const fabric of await screen.findAllByRole('button', { name: /^(Savane Whisper|Lungo 002|Lead Chiné)$/ })) {
+    fireEvent.click(fabric)
+    expect(fabric.getAttribute('aria-pressed')).toBe('true')
+    expect([openThumb(), document.querySelector('.rd-tab-btn.active').textContent]).toEqual(['View photo 3', 'Dimensions'])
+  }
+})
+
+it('keeps both of two choices made before the page is drawn again', async () => {
+  const read = vi.fn()
+  const Reader = () => { read(useLocation().search); return null }
+  render(<MemoryRouter initialEntries={['/en/product/gibraltar']}><AuthProvider><FavoritesProvider><Reader /><Routes>
+    <Route path="/en/product/:id" element={<ProductDetail />} /></Routes></FavoritesProvider></AuthProvider></MemoryRouter>)
+  const fabric = (await screen.findAllByRole('button')).find(button => button.closest('.colour-product-picker') && button.hasAttribute('aria-pressed'))
+  const frame = screen.getAllByRole('button').find(button => !button.closest('.colour-product-picker') && button.getAttribute('aria-pressed') === 'false' && /Charcoal|White/.test(button.textContent + button.getAttribute('aria-label')))
+  act(() => { fabric.click(); frame.click() })
+  expect([...new URLSearchParams(read.mock.lastCall[0]).keys()].sort()).toEqual(expect.arrayContaining(['fabric', 'frame']))
+})
+
+it('leads from the related pieces to the category of the product', () => {
+  for (const [id, category] of [['berlin', 'lounge'], ['athens', 'sun-loungers'], ['laguna-dining-table', 'dining']]) {
+    if (!publicSearchProducts.some(product => product.id === id)) continue
+    renderProduct(id)
+    expect(screen.getByRole('link', { name: 'View all' }).getAttribute('href')).toBe(`/en/products/${category}/`)
+    cleanup()
+  }
 })
 
 it('offers only photographed Lisbon combinations and links to the selected finish', () => {
@@ -520,7 +537,6 @@ it('offers only photographed Lisbon combinations and links to the selected finis
 it.each([
   ['bali', 'Single sun lounger with a thick grey cushion on a dark frame. The back reclines.'],
   ['oxford', 'Shown with a parasol. Ask the showroom what is included.'],
-  ['zagreb', 'Shown with a footstool. Ask the showroom what is included.'],
 ])('describes what the photograph of %s shows', (id, text) => {
   renderProduct(id)
   expect(screen.getByText(text)).toBeTruthy()

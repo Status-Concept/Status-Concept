@@ -18,7 +18,7 @@ export const kitchenCopy = {
     'Um só armário em aço inoxidável preto com lava-loiça, frigorífico para bebidas e tampo em granito. Feito para acompanhar as churrasqueiras pretas de quatro e seis queimadores.',
   ],
   'black-stainless-steel-single-fridge-cabinet-with-granite-top': [
-    'Drinks fridge with a glass door next to a closed cupboard, in black stainless steel. One granite top covers both.',
+    'Drinks fridge with a glass door next to a closed cupboard, in black stainless steel. The same granite top runs over both.',
     'Frigorífico para bebidas com porta de vidro ao lado de um armário fechado, em aço inoxidável preto. O mesmo tampo em granito cobre os dois.',
   ],
   'black-stainless-steel-sink-cabinet-with-granite-top': [
@@ -90,8 +90,8 @@ export const kitchenCopy = {
     'Ilha em teca recuperada preta com tampo em cerâmica, para preparar e servir. A frente é aberta, com prateleiras em três colunas.',
   ],
   'teak-carbon-line-cabinet-table-with-kamado-egg': [
-    'Kamado Egg barbecue on a black reclaimed teak table with a ceramic top. It comes in three versions, by the size of the Egg and of the table.',
-    'Churrasqueira Kamado Egg sobre uma mesa em teca recuperada preta com tampo em cerâmica. Há três versões, conforme o tamanho do Egg e da mesa.',
+    'Kamado Egg barbecue on a black reclaimed teak table with a ceramic top. It comes in three versions, by the size of the barbecue and of the table.',
+    'Churrasqueira Kamado Egg sobre uma mesa em teca recuperada preta com tampo em cerâmica. Há três versões, conforme o tamanho da churrasqueira e da mesa.',
   ],
   'teak-carbon-line-black-solid-stainless-single-fridge-cabinet-with-ceramic-top': [
     'Single fridge with a solid door in black stainless steel, in a cabinet of black reclaimed teak. The ceramic top gives you room to prepare drinks.',
@@ -130,8 +130,8 @@ export const kitchenCopy = {
     'Queimador lateral num armário em teca recuperada preta com tampo em cerâmica. Para uma frigideira ou um tacho enquanto a churrasqueira está a ser usada.',
   ],
   'teak-carbon-line-modular-outdoor-kitchen-3-drawer-cabinet-with-ceramic-top': [
-    'Three drawers in a narrow cabinet of black reclaimed teak, with a ceramic top. It is the 59 cm version of the three-drawer unit.',
-    'Três gavetas num armário estreito em teca recuperada preta, com tampo em cerâmica. É a versão de 59 cm do módulo de três gavetas.',
+    'Three drawers in a narrow cabinet of black reclaimed teak, with a ceramic top. It is the 59 cm version of the large three-drawer cabinet.',
+    'Três gavetas num armário estreito em teca recuperada preta, com tampo em cerâmica. É a versão de 59 cm do armário grande de três gavetas.',
   ],
   'teak-carbon-line-modular-outdoor-kitchen-single-door-cabinet-with-ceramic-top': [
     'Narrow cabinet in black reclaimed teak with one door and a ceramic top. It adds closed storage and a little more worktop.',
@@ -142,8 +142,8 @@ export const kitchenCopy = {
     'Armário pouco fundo de duas portas, em teca recuperada preta com tampo em cerâmica. É um módulo adicional que dá mais arrumação às cozinhas da mesma gama.',
   ],
   'teak-carbon-line-kamado-table': [
-    'Black reclaimed teak table with a ceramic top, made to hold a Kamado barbecue. The Egg is sold separately.',
-    'Mesa em teca recuperada preta com tampo em cerâmica, feita para receber uma churrasqueira Kamado. O Egg é vendido em separado.',
+    'Black reclaimed teak table with a ceramic top, made to hold a Kamado Egg. The Kamado Egg barbecue is sold separately.',
+    'Mesa em teca recuperada preta com tampo em cerâmica, feita para receber uma churrasqueira Kamado Egg. A churrasqueira é vendida em separado.',
   ],
   'teak-carbon-line-modular-outdoor-kitchen-add-on-slatted-shelf-with-hook-on-boxes': [
     'Slatted panel in black reclaimed teak with boxes that hook on, to add to a cabinet of the same range. Open storage for what you use most.',

@@ -60,8 +60,15 @@ it('names the product when the message leaves it out', async () => {
   expect(send.mock.calls[0][0].text).toContain('Interest: Outdoor Kitchens\nAbout: Teak module Bcc: someone@example.com\n\nTwo modules.')
 })
 
+it('says who is asking, and which showroom and day they prefer, when they filled that in', async () => {
+  await post({ ...enquiry, visitor: 'design', showroom: 'almancil', day: '2027-01-12', place: ' Vale do Lobo\nterrace ' })
+  expect(send.mock.calls[0][0].text).toContain('I am: An architect or interior designer\nShowroom: Almancil\nPreferred day: Tuesday, 12 January 2027\nTerrace location: Vale do Lobo terrace\n\n')
+  await post({ ...enquiry, visitor: 'constructor', showroom: 'Lisbon\nBcc: x', day: '2027-99-99', place: { toString: 'x' } })
+  expect(send.mock.calls[1][0].text).toMatch(/^Name: .*\nEmail: .*\nPhone: .*\nInterest: Outdoor Kitchens\n\nTwo modules/)
+})
+
 it('keeps a long list of saved pieces whole', async () => {
-  const message = Array.from({ length: 150 }, (_, index) => `1 × Peça ${index} · Tecido Lead Chiné · Estrutura a confirmar · Antracite`).join('\n')
+  const message = Array.from({ length: 150 }, (_, index) => `1 × Peça ${index} · Tecido Lead Chiné · Estrutura a confirmar: Antracite`).join('\n')
   expect(await outcome(await post({ ...enquiry, message }))).toEqual([200, true])
   expect(send.mock.calls[0][0].text).toContain(message)
 })
@@ -127,7 +134,7 @@ it('sends nothing while the check is not set up or does not answer', async () =>
   log.mockRestore()
 })
 
-it('slows down everyone together when too many arrive', async () => {
+it('sends nothing more once too many have arrived in all', async () => {
   total.mockResolvedValue({ success: false })
   expect(await outcome(await post(enquiry))).toEqual([429, false])
   expect(send).not.toHaveBeenCalled()
@@ -147,4 +154,13 @@ it('is deployed for the address that the form uses and can only write to the sho
   expect(config.send_email).toEqual([{ name: 'EMAIL', destination_address: CONTACT.email }])
   expect(config.ratelimits.map(({ name }) => name)).toEqual(['LIMITER', 'TOTAL'])
   expect(config.workers_dev).toBe(false)
+})
+
+it('gives up on a check that hangs, well before the page stops waiting', async () => {
+  const timeout = vi.spyOn(AbortSignal, 'timeout')
+  await post(enquiry)
+  expect(check.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal)
+  const patience = Number(readFileSync('src/utils/sendEnquiry.js', 'utf8').match(/PATIENCE = (\d+)/)[1])
+  expect(timeout.mock.calls[0][0]).toBeLessThanOrEqual(patience / 2)
+  timeout.mockRestore()
 })

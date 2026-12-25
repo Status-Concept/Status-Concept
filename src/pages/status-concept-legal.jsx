@@ -7,13 +7,15 @@ import { useLocation } from "react-router-dom";
 import Layout from "../components/Layout";
 import LocalizedLink from "../components/LocalizedLink";
 import { SITE_FEATURES } from "../config/sitePhase";
+import NewTab from "../components/NewTab";
+import StreetAddress from "../components/StreetAddress";
 import { COMPANY } from "../data/company";
 import { CONTACT, SHOWROOMS } from "../data/showrooms";
 import { getLangFromPath } from "../utils/language";
 
 const mail = <a href={CONTACT.emailHref}>{CONTACT.email}</a>;
-const cnpd = <a href="https://www.cnpd.pt/cidadaos/participacoes/" target="_blank" rel="noopener noreferrer">www.cnpd.pt</a>;
-const showroomAddresses = SHOWROOMS.map(({ address }) => address).join("; ");
+const cnpd = <a href="https://www.cnpd.pt/cidadaos/participacoes/" target="_blank" rel="noopener noreferrer">www.cnpd.pt <NewTab /></a>;
+const showroomAddresses = <StreetAddress>{SHOWROOMS.map(({ address }) => address).join("; ")}</StreetAddress>;
 
 // Only confirmed details are shown, so nothing is made up while one is missing.
 const companyDetails = (company, labels) => [
@@ -29,6 +31,10 @@ const companyLabels = {
 
 // The policy says what the contact form really does, so it changes with the form.
 const byEmail = SITE_FEATURES.enquiryEmail;
+// What keeps a visitor signed in, under the name the account library gives it.
+const SESSION = SITE_FEATURES.accounts
+  ? ["; sb-…-auth-token (keeps you signed in, until you sign out)", "; sb-…-auth-token (mantém a sua sessão iniciada, até sair da conta)"]
+  : ["", ""];
 const form = {
   en: byEmail
     ? "The contact form sends them to our email inbox when you press “Send enquiry”. The WhatsApp link hands the text you wrote, with your contact details, to WhatsApp as soon as you open it. We receive it only if you send it."
@@ -50,8 +56,8 @@ const CONTENT = {
   privacy: {
     en: {
       kicker: "Legal",
-      title: "Privacy Policy",
-      updated: "Last updated: 23 December 2026",
+      title: "Privacy policy",
+      updated: "Last updated: 24 December 2026",
       intro: "This policy explains what personal data we receive when you use this website or contact us, why we use it and what you can ask us to do with it.",
       sections: [
         ["Who we are", [
@@ -59,10 +65,10 @@ const CONTENT = {
           <>For any question about your data, email {mail} or call <a href={CONTACT.phoneHref}>{CONTACT.phone}</a>.</>,
         ]],
         ["What we receive", [
-          `When you contact us: your name, email, phone number if you give it, what you are interested in and your message. ${form.en}`,
+          `When you contact us: your name, email, phone number if you give it, what you are interested in and your message. If you fill them in, also whether you are a homeowner, a designer or a business, the showroom and the day you prefer, and where your terrace is. ${form.en}`,
           "You choose what to tell us. We need your name and a way to reply; without them we cannot answer your request.",
           "When you open a page: the companies that deliver this website receive the technical data of each visit, such as your IP address and browser.",
-          <>The products you save and your material choices stay in your own browser. They reach us only if you include them in an enquiry. See the <LocalizedLink to="/cookies">Cookie Policy</LocalizedLink>.</>,
+          <>The products you save, the notes you write on them and your material choices stay in your own browser. They reach us only if you include them in an enquiry. See the <LocalizedLink to="/cookies">Cookie policy</LocalizedLink>.</>,
           "We do not take payments or collect payment details on this website.",
         ]],
         ...(SITE_FEATURES.accounts ? [["If you create an account", [
@@ -90,7 +96,7 @@ const CONTENT = {
           "The same applies to other messages, including WhatsApp conversations.",
           "If you buy from us, we keep invoices and their supporting documents for the 10 years required by Portuguese tax law. We keep the messages about your order for as long as we need them for delivery, guarantees and our legal obligations.",
           "GitHub and Cloudflare keep the technical details of each visit for the periods in their own policies. We do not keep a copy.",
-          "Saved products and material choices stay in your browser until you delete them.",
+          "Saved products, your notes and material choices stay in your browser until you delete them.",
         ]],
         ["Your rights", [
           "You can ask us for access to your data, a copy of it, its correction or its erasure. You can also ask us to restrict its use, to pass it to another company where the law provides for it, or object to our using it on the basis of legitimate interest.",
@@ -103,7 +109,7 @@ const CONTENT = {
     pt: {
       kicker: "Legal",
       title: "Política de privacidade",
-      updated: "Última atualização: 23 de dezembro de 2026",
+      updated: "Última atualização: 24 de dezembro de 2026",
       intro: "Esta política explica que dados pessoais recebemos quando usa este site ou nos contacta, porque os usamos e o que nos pode pedir em relação a eles.",
       sections: [
         ["Quem somos", [
@@ -111,10 +117,10 @@ const CONTENT = {
           <>Para qualquer questão sobre os seus dados, escreva para {mail} ou ligue para <a href={CONTACT.phoneHref}>{CONTACT.phone}</a>.</>,
         ]],
         ["O que recebemos", [
-          `Quando nos contacta: o seu nome, o email, o telefone se o indicar, a área de interesse e a mensagem. ${form.pt}`,
+          `Quando nos contacta: o seu nome, o email, o telefone se o indicar, a área de interesse e a mensagem. Se os preencher, também se é particular, arquiteto, decorador ou empresa, o showroom e o dia que prefere, e o local do terraço. ${form.pt}`,
           "É livre de escolher o que nos diz. Precisamos do seu nome e de uma forma de responder; sem eles não conseguimos dar resposta ao seu pedido.",
           "Quando abre uma página: as empresas que disponibilizam este site recebem os dados técnicos de cada visita, como o endereço IP e o navegador.",
-          <>Os produtos que guarda e as suas escolhas de materiais ficam no seu navegador. Só nos chegam se os incluir num pedido. Consulte a <LocalizedLink to="/cookies">Política de cookies</LocalizedLink>.</>,
+          <>Os produtos que guarda, as notas que lhes junta e as suas escolhas de materiais ficam no seu navegador. Só nos chegam se os incluir num pedido. Consulte a <LocalizedLink to="/cookies">Política de cookies</LocalizedLink>.</>,
           "Não recebemos pagamentos nem recolhemos dados de pagamento neste site.",
         ]],
         ...(SITE_FEATURES.accounts ? [["Se criar uma conta", [
@@ -142,7 +148,7 @@ const CONTENT = {
           "O mesmo se aplica às outras mensagens, incluindo as conversas por WhatsApp.",
           "Se nos comprar algo, guardamos as faturas e os documentos de suporte durante os 10 anos exigidos pela lei fiscal portuguesa. Guardamos as mensagens sobre a sua encomenda durante o tempo necessário para a entrega, as garantias e as nossas obrigações legais.",
           "A GitHub e a Cloudflare guardam os dados técnicos de cada visita durante os prazos das suas próprias políticas. Nós não guardamos uma cópia.",
-          "Os produtos guardados e as escolhas de materiais ficam no seu navegador até os apagar.",
+          "Os produtos guardados, as suas notas e as escolhas de materiais ficam no seu navegador até os apagar.",
         ]],
         ["Os seus direitos", [
           "Pode pedir-nos o acesso aos seus dados, uma cópia, a retificação ou o apagamento. Pode também pedir a limitação do seu uso, a transmissão a outra empresa nos casos previstos na lei, ou opor-se a que os usemos com base no interesse legítimo.",
@@ -156,24 +162,24 @@ const CONTENT = {
   cookies: {
     en: {
       kicker: "Legal",
-      title: "Cookie Policy",
-      updated: "Last updated: 23 December 2026",
+      title: "Cookie policy",
+      updated: "Last updated: 24 December 2026",
       intro: "This site keeps in your browser only what it needs to work, described below.",
       sections: [
-        ["Essential storage", "cookie_consent (remembers that you read the notice); status_concept_favorites and status_concept_favorite_details (the products you saved and their details); statvs-material-plan-v1 (your choices on the Materials page). Only while the tab is open: statvs-development-access (the temporary access screen) and statvs-chunk-reload (the time of the last automatic reload after an update of the site)."],
+        ["Essential storage", "cookie_consent (remembers that you read the notice); status_concept_favorites and status_concept_favorite_details (the products you saved and their details); statvs-material-plan-v1 (your choices on the Materials page); statvs-language (the language you chose in the menu)" + SESSION[0] + ". Only while the tab is open: statvs-development-access (the temporary access screen) and statvs-chunk-reload (the time of the last automatic reload after an update of the site)."],
         ["No advertising or analytics cookies", "We do not use advertising or analytics cookies, nor tracking across sites."],
-        ["Deleting this data", "You can delete everything at any time by clearing this site's data in your browser settings. Your saved products and bespoke choices are then lost, and the notice appears again."],
+        ["Deleting this data", "You can delete everything at any time by clearing this site's data in your browser settings. Your saved products, your choices on the Materials page and your language are then lost, and the notice appears again."],
       ],
     },
     pt: {
       kicker: "Legal",
       title: "Política de cookies",
-      updated: "Última atualização: 23 de dezembro de 2026",
+      updated: "Última atualização: 24 de dezembro de 2026",
       intro: "Este site guarda no seu navegador apenas o necessário para funcionar, descrito abaixo.",
       sections: [
-        ["Armazenamento essencial", "cookie_consent (memoriza que leu o aviso); status_concept_favorites e status_concept_favorite_details (os produtos que guardou e os seus detalhes); statvs-material-plan-v1 (as suas escolhas na página Materiais). Só enquanto o separador está aberto: statvs-development-access (o ecrã de acesso temporário) e statvs-chunk-reload (a hora do último recarregamento automático depois de uma atualização do site)."],
+        ["Armazenamento essencial", "cookie_consent (memoriza que leu o aviso); status_concept_favorites e status_concept_favorite_details (os produtos que guardou e os seus detalhes); statvs-material-plan-v1 (as suas escolhas na página Materiais); statvs-language (a língua que escolheu no menu)" + SESSION[1] + ". Só enquanto o separador está aberto: statvs-development-access (o ecrã de acesso temporário) e statvs-chunk-reload (a hora do último recarregamento automático depois de uma atualização do site)."],
         ["Sem cookies de publicidade nem de análise", "Não usamos cookies de publicidade nem de análise, nem rastreamento entre sites."],
-        ["Apagar estes dados", "Pode apagar tudo em qualquer altura, limpando os dados deste site nas definições do navegador. Perde os produtos guardados e as escolhas por medida, e o aviso volta a aparecer."],
+        ["Apagar estes dados", "Pode apagar tudo em qualquer altura, limpando os dados deste site nas definições do navegador. Perde os produtos guardados, as escolhas na página Materiais e a língua escolhida, e o aviso volta a aparecer."],
       ],
     },
   },
@@ -186,7 +192,7 @@ const CONTENT = {
       sections: [
         ["Informational catalogue", "This site presents our product range for reference. Product information, availability and specifications are indicative and non-contractual."],
         ["Enquiries are not orders", "Submitting an enquiry or requesting a proposal does not create a purchase contract. Orders are agreed directly with our team."],
-        ["Complaints", <>You can use the official online <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer">Complaints Book</a> (Livro de Reclamações). You can also write to us at {mail}.</>],
+        ["Complaints", <>You can use the official online <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer">Complaints book <NewTab /></a> (Livro de Reclamações). You can also write to us at {mail}.</>],
         ["Governing law", "These terms are governed by Portuguese law."],
       ],
     },
@@ -198,7 +204,7 @@ const CONTENT = {
       sections: [
         ["Catálogo informativo", "Este site apresenta a nossa gama de produtos para referência. As informações, disponibilidade e especificações dos produtos são indicativas e não contratuais."],
         ["Pedidos não são encomendas", "Submeter um pedido ou solicitar uma proposta não cria um contrato de compra. As encomendas são acordadas diretamente com a nossa equipa."],
-        ["Reclamações", <>Pode usar o <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer">Livro de Reclamações</a> eletrónico. Pode também escrever-nos para {mail}.</>],
+        ["Reclamações", <>Pode usar o <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer">Livro de Reclamações <NewTab /></a> eletrónico. Pode também escrever-nos para {mail}.</>],
         ["Lei aplicável", "Estes termos são regidos pela lei portuguesa."],
       ],
     },

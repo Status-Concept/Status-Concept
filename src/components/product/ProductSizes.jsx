@@ -1,21 +1,21 @@
 import { isInternalCode } from '../../utils/productLabels'
 import { sizeText } from '../../utils/sizeText'
-import { dimensionText } from './ProductTabs'
+import { dimensionText } from '../../utils/dimensions'
 
 const highlight = (element, on) => {
-  element.style.borderColor = on ? 'var(--accent)' : 'var(--mid-grey)'
+  element.style.borderColor = on ? 'var(--accent)' : 'var(--field-line)'
   element.style.background = on ? 'var(--accent-light)' : 'transparent'
 }
 
 export default function ProductSizes({ options, selected, pt, onChange }) {
-  return <div data-no-translate style={{ marginBottom: 28 }}>
-    <span className="fs" style={{ display: 'block', fontSize: 14, color: 'var(--sand-d)', marginBottom: 14 }}>{pt ? 'Escolher medida' : 'Select size'}</span>
+  return <div data-no-translate role="group" aria-labelledby="size-choice" style={{ marginBottom: 28 }}>
+    <span id="size-choice" className="fs" style={{ display: 'block', fontSize: 14, color: 'var(--sand-d)', marginBottom: 14 }}><span className="only-on-screen">{pt ? 'Escolher medida' : 'Select size'}</span><span className="only-on-paper">{pt ? 'Medidas' : 'Sizes'}</span></span>
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       {options.map(option => {
         const chosen = selected?.sku === option.sku
         return <button key={option.sku} type="button" className="fs" aria-pressed={chosen} data-size={option.sku} onClick={() => onChange(option.sku)} style={{
-          display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-          padding: '16px 20px', border: chosen ? '2px solid var(--accent)' : '1px solid var(--mid-grey)',
+          display: 'flex', flexWrap: 'wrap', gap: '4px 16px', justifyContent: 'space-between', alignItems: 'center',
+          padding: '16px 20px', border: chosen ? '2px solid var(--accent)' : '1px solid var(--field-line)',
           background: chosen ? 'var(--accent-light)' : 'transparent', borderRadius: 2, cursor: 'pointer',
           transition: 'all .3s', textAlign: 'left',
         }}

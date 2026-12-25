@@ -1,5 +1,8 @@
 # Status Concept photography shortlist
 
+> **A record of 8 October 2026.** The placements below are those of that day. `src/data/homeHero.js` has the
+> photographs that open the homepage now.
+
 Retrieved 8 October 2026 from the original homepage's Revolution Slider `data-lazyload` URLs. Source URLs, actual dimensions and responsive variant sizes are recorded in `src/data/homepagePhotography.json`. Originals are preserved here; uncropped WebP copies live in `public/photography`.
 
 All seven retrieved files are 1440 × 808. These are the largest gallery files retrieved, not proof that larger supplier originals do not exist. No upscaling or invented surroundings were applied. Two of them are shown as corrected copies, kept beside their originals: `berlin-v2.webp` (its cushions in the sofa's own grey fabric) and `florida-orlando-v2.webp` (the frames in our Beige).

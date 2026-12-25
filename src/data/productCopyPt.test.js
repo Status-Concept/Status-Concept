@@ -5,10 +5,11 @@ import { ptKitchenNames } from './kitchenNamesPt'
 import { ptTaglines, ptSpecValue, ptSpecValues } from './productCopyPt'
 import { kitchenDetails } from './kitchenDetails'
 import { specText } from '../utils/specText'
+import { kitchenTitles } from './kitchenTitles'
 
 const details = { ...kitchenDetails, ...glatzDetails }
 const published = publicSearchProducts.filter(product => ['kitchen', 'shade'].includes(product.category))
-const fixed = new Set(['Sku', 'Type', 'Dimensions', 'Heat Output', 'Cooking Area'])
+const fixed = new Set(['SKU', 'Type', 'Dimensions', 'Heat output', 'Cooking area'])
 
 it('has Portuguese copy for every published kitchen and parasol product', () => {
   expect(published.length).toBeGreaterThan(0)
@@ -50,7 +51,20 @@ it('names every published kitchen product in Portuguese', () => {
     expect(ptName, id).toBe(ptKitchenNames[id])
     expect(ptName, id).not.toBe(name)
     expect(ptName.match(/\d+/g), id).toEqual(name.match(/\d+/g))
+    // Both languages write the count in words, and the same count.
+    const count = (text, words) => words.findIndex(word => word.test(text))
+    expect(count(ptName, [/\bduas portas/, /\btrês gavetas/, /\bquatro queimadores/, /\bseis queimadores/]), id)
+      .toBe(count(name, [/\bTwo-Door/, /\bThree-Drawer/, /\bFour-Burner/, /\bSix-Burner/]))
     expect(english[ptName] || name, id).toBe(name)
     english[ptName] = name
+  }
+})
+
+it('writes the short titles of the kitchens in the words of the page', () => {
+  for (const [id, titles] of Object.entries(kitchenTitles)) {
+    for (const title of [titles].flat()) {
+      expect(title, id).not.toMatch(/\bBBQ\b|\binox\b|\b\d [BD]/i)
+      expect(title.length, id).toBeLessThanOrEqual(51)
+    }
   }
 })

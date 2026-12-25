@@ -1,12 +1,11 @@
 import { expect, it } from 'vitest'
 import { glatzDetails } from './glatzDetails'
-import { glatzProductDetails } from './glatzProducts'
 import { isInternalCode } from '../utils/productLabels'
 import { kitchenDetails } from './kitchenDetails'
 
 it('ends the headline of each parasol and leaves the registrations out', () => {
-  for (const [id, { tagline }] of Object.entries(glatzDetails)) {
-    expect(tagline, id).toMatch(new RegExp('^' + glatzProductDetails[id].desc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\. [A-Z]'))
+  for (const [id, { tagline, desc }] of Object.entries(glatzDetails)) {
+    expect(tagline, id).toMatch(new RegExp('^' + desc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\. [A-Z]'))
     expect(tagline, id).toMatch(/\.$/)
     expect(tagline, id).not.toMatch(/Int\. |reg\.|100% solar/)
   }

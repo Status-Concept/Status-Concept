@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom'
 import App from './App'
 import { kitchenProducts } from './data/kitchenProducts'
 import { kitchenRangeName } from './utils/productLabels'
+import { SITE_FEATURES } from './config/sitePhase'
 
 // App renders <Routes> and brings its own providers, but expects an ambient
 // Router (main.jsx supplies BrowserRouter). Tests supply MemoryRouter instead.
@@ -26,7 +27,7 @@ describe('routing', () => {
   it('keeps the kitchen range and Browse by choice together when searching', async () => {
     renderAt('/en/products?cat=kitchen&collection=carbon-line-teak&subcat=storage&q=cabinet')
     // Wait for the lazy product route on cold CI workers.
-    const articles = await screen.findAllByRole('article', {}, { timeout: 4000 })
+    const articles = await screen.findAllByRole('article')
     expect(articles.length).toBeGreaterThan(0)
     expect(articles.every((article) => article.textContent.includes('Teak Carbon Line'))).toBe(true)
     fireEvent.click(screen.getByRole('button', { name: /Remove filter:.*Carbon Line/i }))
@@ -36,7 +37,7 @@ describe('routing', () => {
 
   it('shows the selected settings on Inspiration and keeps the unfinished archive off', async () => {
     renderAt('/en/images')
-    expect(within(await screen.findByRole('region', { name: 'Selected settings' })).getByRole('link', { name: 'Berlin Modular Sofa' }).getAttribute('href')).toBe('/en/product/berlin-modular-sofa/')
+    expect(within(await screen.findByRole('region', { name: 'Selected settings' })).getByRole('link', { name: 'Tahiti Corner Sofa' }).getAttribute('href')).toBe('/en/product/tahiti-corner-sofa/')
     expect(screen.queryByRole('button', { name: /archive/i })).toBeNull()
   })
 
@@ -80,8 +81,8 @@ describe('routing', () => {
     fireEvent.click(within(picker).getByRole('button', { name: 'Almancil' }))
     expect(within(picker).getByRole('button', { name: 'Almancil' }).getAttribute('aria-pressed')).toBe('true')
     const location = document.getElementById('contact-location')
-    expect(within(location).getByText('Avenida 5 de Outubro 298, 8135-103 Almancil')).toBeTruthy()
-    expect(within(location).getByRole('link', { name: 'Get directions' }).getAttribute('href')).toContain('Avenida')
+    expect(location.querySelector('address').textContent).toBe('Avenida 5 de Outubro 298, 8135-103 Almancil')
+    expect(within(location).getByRole('link', { name: /^Get directions/ }).getAttribute('href')).toContain('Avenida')
     expect(within(location).getByRole('link', { name: '+351 289 092 890' }).getAttribute('href')).toBe('tel:+351289092890')
     expect(document.querySelector('.contact-visit-photo img').getAttribute('src')).toContain('showroom-almancil-original-clean')
     expect(screen.getByText('AI-retouched photograph')).toBeTruthy()
@@ -99,7 +100,7 @@ describe('routing', () => {
     expect(await screen.findByRole('heading', { name: 'Furniture care' })).toBeTruthy()
   })
 
-  it('keeps disabled accounts out of the public registration flow', async () => {
+  it.skipIf(SITE_FEATURES.accounts)('keeps disabled accounts out of the public registration flow', async () => {
     for (const path of ['/en/login', '/en/register', '/pt/registar']) {
       renderAt(path)
       expect(await screen.findByText(/This page does not exist|Esta página não existe/)).toBeTruthy()
@@ -150,7 +151,7 @@ describe('routing', () => {
     ['/pt/products/outdoor-kitchens/?collection=teak', 12],
   ])('opens a category from its old and its new address: %s', async (path, count) => {
     renderAt(path)
-    expect(await screen.findAllByRole('article', {}, { timeout: 4000 })).toHaveLength(count)
+    expect(await screen.findAllByRole('article')).toHaveLength(count)
     const all = screen.getAllByRole('link').find(link => link.className === 'kitchen-all')
     expect(all.getAttribute('href')).toBe('/pt/products/outdoor-kitchens/')
   })

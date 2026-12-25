@@ -10,10 +10,12 @@ export const berlinProducts = [
   {
     id: 'berlin-modular-sofa', name: 'Berlin Modular Sofa', key: 'modular',
     productType: ['modular', 'corner'],
-    gallery: ['modular', 'modular-u', 'modular-front', 'modular-side'],
+    gallery: ['modular', 'modular-u', 'modular-front'],
     originalPhotos: true,
-    captions: [['Corner sofa with two armchairs', 'Sofá de canto com duas poltronas'], ...Array(3).fill(['U-shaped sofa', 'Sofá em U'])],
-    photoFabrics: ['Nature Grey', 'Lead Chine', 'Lead Chine', 'Lead Chine'],
+    captions: [['Corner sofa with two armchairs', 'Sofá de canto com duas poltronas'], ...Array(2).fill(['U-shaped sofa', 'Sofá em U'])],
+    photoFabrics: ['Nature Grey', 'Lead Chine', 'Lead Chine'],
+    settingImage: '/product-images/catalog/berlin-modular-sofa/01.webp',
+    settingCaption: ['Corner sofa with one armchair and two coffee tables', 'Sofá de canto com uma poltrona e duas mesas de centro'],
   },
   {
     id: 'berlin', name: 'Berlin Lounge Set · Lead Chiné', ptName: 'Conjunto Berlin · Lead Chiné', key: 'berlin',

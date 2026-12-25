@@ -5,6 +5,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
+import { isWithdrawnPicture } from '../src/data/discontinuedCatalogueProducts.js'
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 const server = await createServer({ root, server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' })
@@ -22,6 +23,10 @@ try {
     await writeFile(file, kept)
     console.log(`${name}: ${text.split('\n').length - kept.split('\n').length} old products removed.`)
   }
+  // The cut-outs are listed by picture.
+  const file = path.join(root, 'src', 'data', 'studioPhotos.generated.js')
+  const lines = (await readFile(file, 'utf8')).split('\n')
+  await writeFile(file, lines.filter(line => !isWithdrawnPicture(line.match(/^\s+"([^"]+)"/)?.[1] || '')).join('\n'))
 } finally {
   await server.close()
 }

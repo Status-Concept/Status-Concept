@@ -1,6 +1,7 @@
+import { useEffect } from 'react'
 import { describe, it, expect, afterEach } from 'vitest'
 import { fireEvent, render, waitFor, cleanup } from '@testing-library/react'
-import { Link, MemoryRouter } from 'react-router-dom'
+import { Link, MemoryRouter, Route, Routes } from 'react-router-dom'
 import TranslationLayer from './TranslationLayer'
 
 // The layer walks document.getElementById('root'), so tests must render into a
@@ -28,6 +29,17 @@ describe('TranslationLayer', () => {
     await waitFor(() => expect(getByTestId('t').textContent).toBe('Produtos'))
   })
 
+  it('translates before the page is painted, so no English title shows first and moves the page', () => {
+    // An effect of a component written before the layer runs after the paint and before the layer's own.
+    let painted
+    function Paint() {
+      useEffect(() => { painted = document.getElementById('root').textContent }, [])
+      return null
+    }
+    renderInRoot(<MemoryRouter initialEntries={['/pt']}><Paint /><span>Products</span><TranslationLayer /></MemoryRouter>)
+    expect(painted).toBe('Produtos')
+  })
+
   it('preserves leading/trailing whitespace around the translation', async () => {
     const { getByTestId } = renderInRoot(
       <MemoryRouter initialEntries={['/pt']}>
@@ -43,10 +55,11 @@ describe('TranslationLayer', () => {
       <MemoryRouter initialEntries={['/pt']}>
         <TranslationLayer />
         <span data-no-translate data-testid="t">Products</span>
+        <span data-testid="beside">Products</span>
       </MemoryRouter>,
     )
-    // give the observer a couple of frames to (not) act
-    await new Promise((r) => setTimeout(r, 60))
+    // Once the text beside it has changed, the layer has been through here.
+    await waitFor(() => expect(getByTestId('beside').textContent).toBe('Produtos'))
     expect(getByTestId('t').textContent).toBe('Products')
   })
 
@@ -64,13 +77,18 @@ describe('TranslationLayer', () => {
 
   it('leaves text untranslated under /en', async () => {
     const { getByTestId } = renderInRoot(
-      <MemoryRouter initialEntries={['/en']}>
+      <MemoryRouter initialEntries={['/pt']}>
         <TranslationLayer />
+        <Link to="/en" data-testid="en">EN</Link>
         <span data-testid="t">Products</span>
+        <Routes><Route path="/en" element={<span data-testid="late">New</span>} /><Route path="*" element={null} /></Routes>
       </MemoryRouter>,
     )
-    await new Promise((r) => setTimeout(r, 60))
-    expect(getByTestId('t').textContent).toBe('Products')
+    await waitFor(() => expect(getByTestId('t').textContent).toBe('Produtos'))
+    fireEvent.click(getByTestId('en'))
+    // Portuguese has gone back to English, so the layer has been through the text that came with /en.
+    await waitFor(() => expect(getByTestId('t').textContent).toBe('Products'))
+    expect(getByTestId('late').textContent).toBe('New')
   })
 
   it('puts the English back when the visitor changes language', async () => {
