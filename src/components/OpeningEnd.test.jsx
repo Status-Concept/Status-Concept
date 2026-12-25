@@ -42,6 +42,48 @@ it('does not wait long for a photograph that does not arrive', async () => {
   expect(document.getElementById('opening')).toBeNull()
 })
 
+it('reloads once when the file that starts the site does not arrive, and then says so', () => {
+  const page = { pathname: '/pt/contact/', search: '', hash: '', reload: vi.fn() }
+  document.body.innerHTML = '<div id="opening"></div><div id="root"></div><script type="module"></script>'
+  // Only this copy of the script, with an address that counts its reloads.
+  const listen = vi.spyOn(window, 'addEventListener').mockImplementation(() => {})
+  new Function('window', script)({ location: page, addEventListener: listen })
+  const failed = listen.mock.calls.find(([name]) => name === 'error')[1]
+  listen.mockRestore()
+  sessionStorage.clear()
+  failed({ target: document.querySelector('script') })
+  expect(page.reload).toHaveBeenCalledTimes(1)
+  expect(document.querySelector('[role="alert"]')).toBeNull()
+  failed({ target: document.querySelector('script') })
+  expect(page.reload).toHaveBeenCalledTimes(1)
+  expect(document.querySelector('[role="alert"]').textContent).toBe('Não foi possível carregar esta página.')
+  expect(document.documentElement.classList.contains('no-opening')).toBe(true)
+  document.querySelector('#root button').click()
+  expect(page.reload).toHaveBeenCalledTimes(2)
+  // An error of the page itself, or a picture that is missing, is another matter.
+  document.getElementById('root').innerHTML = ''
+  failed({ target: window })
+  failed({ target: document.createElement('img') })
+  expect(document.querySelector('[role="alert"]')).toBeNull()
+})
+
+it('opens the row of categories on the one of the page, once all of it is there', () => {
+  let frame
+  vi.stubGlobal('requestAnimationFrame', next => { frame = next })
+  const state = vi.spyOn(document, 'readyState', 'get').mockReturnValue('loading')
+  start('/en/products/outdoor-kitchens/')
+  document.body.innerHTML = '<div id="opening"><nav></nav></div>'
+  frame()
+  document.body.innerHTML = '<div id="opening"><nav><a href="/a">Lounge</a><a href="/b" aria-current="page">Outdoor kitchens</a></nav></div><div id="root"></div>'
+  const row = document.querySelector('nav')
+  Object.defineProperties(row, { scrollWidth: { value: 900 }, clientWidth: { value: 300 }, scrollLeft: { value: 0, writable: true } })
+  row.getBoundingClientRect = () => ({ left: 0, right: 300, width: 300 })
+  row.lastElementChild.getBoundingClientRect = () => ({ left: 500, right: 600, width: 100 })
+  frame()
+  expect(row.scrollLeft).toBe(400)
+  state.mockRestore()
+})
+
 it('shows the drawn screen only where the page opens as its file says', () => {
   expect(start('/pt/contact/')).toEqual([])
   expect(start('/en/product/athens/?utm_source=mail&fbclid=1')).toEqual([])

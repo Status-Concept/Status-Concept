@@ -34,8 +34,8 @@ export function openingOf(markup, inPortuguese) {
   // In a list, the last of those photographs brings the name under it.
   const card = markup.indexOf('</article>', end)
   if (card > 0 && markup.lastIndexOf('<article', end) > markup.lastIndexOf('</article>', end)) end = card
-  // The sentence and the buttons right under the title go with it.
-  else end += markup.slice(end).match(/^(?:\s*<(p|a)[\s>].*?<\/\1>)*/s)[0].length
+  // The sentence and the buttons right under the title go with it, or beside it when the title has a box of its own.
+  else end += markup.slice(end).match(/^(?:\s*<(p|a)[\s>].*?<\/\1>)*(?:\s*<\/div>\s*<a[\s>].*?<\/a>)?/s)[0].length
   const view = JSDOM.fragment('<div id="opening" inert>' + markup.slice(0, end).replace(/<!--.*?-->/gs, '') + '</div>').firstChild
   view.querySelectorAll('link, script, style, noscript, video, iframe').forEach(element => element.remove())
   view.querySelectorAll('[id]').forEach(element => element.removeAttribute('id'))

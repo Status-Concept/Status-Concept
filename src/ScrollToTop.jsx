@@ -56,7 +56,9 @@ export default function ScrollToTop() {
     const sameAddress = previous && pathname === previous.pathname && search === previous.search
     const opened = key !== previous?.key && !state?.keepPlace
       && (navigationType === 'PUSH' || (navigationType === 'REPLACE' && sameAddress))
-    if (!previous || pageOf(pathname) !== pageOf(previous.pathname) || opened) window.scrollTo(0, 0)
+    // Whoever already moved down the drawn first screen stays there when the site takes its place.
+    const drawn = !previous && document.getElementById('opening')?.getClientRects().length > 0
+    if (!drawn && (!previous || pageOf(pathname) !== pageOf(previous.pathname) || opened)) window.scrollTo(0, 0)
 
     previousLocation.current = { pathname, search, key }
   }, [pathname, search, key, state, navigationType])

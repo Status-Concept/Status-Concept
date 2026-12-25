@@ -61,6 +61,8 @@ it('draws the first screen of a page for its file, in its language and without w
   expect(product).toMatch(/<h1[^>]*>[^<]*Berlin/)
   // The title of the home page stands on its two buttons.
   expect(openingOf(await pageMarkup('/pt/'), inPortuguese)).toMatch(/<\/h1>.*Explorar mobiliário.*Visitar um showroom/s)
+  // The link beside the title keeps the height of their line.
+  expect(openingOf(await pageMarkup('/en/about/'))).toMatch(/<\/h1>.*Talk to our team/s)
   // A list brings its first row, each piece with its name.
   const list = openingOf(await pageMarkup('/en/products/lounge/'))
   expect(list.match(/<article/g)).toHaveLength(4)

@@ -50,7 +50,7 @@ const ABOUT_PAGE = () => {
         <div className="statvs-showroom-grid">
           {SHOWROOMS.map((showroom, index) => (
             <article key={showroom.key}>
-              <img {...showroomPhotos[showroom.key]} sizes={showroom.key === "almancil" ? "(max-width: 760px) 150vw, 75vw" : "(max-width: 760px) 100vw, 48vw"} alt={`Showroom ${showroom.name}`} loading={index ? "lazy" : "eager"} decoding="async"
+              <img {...showroomPhotos[showroom.key]} sizes={showroom.key === "almancil" ? "(max-width: 760px) 150vw, 75vw" : "(max-width: 760px) calc(100vw - 40px), 48vw"} alt={`Showroom ${showroom.name}`} loading={index ? "lazy" : "eager"} decoding="async"
                 style={index ? { objectPosition: "82% 50%" } : undefined} />
               <h2>{showroom.name}</h2>
               <address><StreetAddress>{showroom.address}</StreetAddress></address>
@@ -73,7 +73,7 @@ const ABOUT_PAGE = () => {
           <li>{pt ? "Hotéis e restaurantes: digam-nos como é o espaço e quantas pessoas recebe, e ajudamos a escolher o mobiliário e a sombra." : "Hotels and restaurants: tell us about the space and how many people it seats, and we help you choose the furniture and the shade."} <LocalizedLink className="statvs-text-link" to={projectPath("hospitality")}>{pt ? "Falar do seu espaço" : "Talk about your space"}</LocalizedLink></li>
           </ul>
         </div>
-        <img {...quintaFromAbove} sizes="(max-width: 760px) 100vw, 48vw" loading="lazy" decoding="async" width="1440" height="808" alt={pt ? "O showroom da Quinta do Lago visto de cima" : "The Quinta do Lago showroom from above"} />
+        <img {...quintaFromAbove} sizes="(max-width: 760px) calc(100vw - 40px), 48vw" loading="lazy" decoding="async" width="1440" height="808" alt={pt ? "O showroom da Quinta do Lago visto de cima" : "The Quinta do Lago showroom from above"} />
       </section>
 
       <DeliveryAndCare delivery={SHOWROOM_FACTS.delivery} pt={pt} />

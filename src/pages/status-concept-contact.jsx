@@ -313,7 +313,7 @@ const CONTACT_PAGE = () => {
             <dl className="contact-hours fs">{HOURS.map((hour) => <div key={hour.label}><dt>{hour.label}</dt><dd>{hour.value}</dd></div>)}</dl>
           </div>
           <figure className={`contact-visit-photo${activeShowroom === 1 ? " contact-visit-photo--almancil" : ""}`}>
-            <img {...active.photo} sizes="(max-width: 760px) 100vw, 70vw" alt="" loading="lazy" width="1440" height={activeShowroom === 1 ? "481" : "808"} />
+            <img {...active.photo} sizes="(max-width: 760px) calc(100vw - 40px), 70vw" alt="" loading="lazy" width="1440" height={activeShowroom === 1 ? "481" : "808"} />
             <figcaption className="fs"><span>{active.name}</span>{activeShowroom === 1 && <span>AI-retouched photograph</span>}</figcaption>
           </figure>
         </section>

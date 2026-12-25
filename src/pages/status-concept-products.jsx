@@ -46,13 +46,16 @@ const COLLECTION_VIDEOS = {
 const VALID_CATEGORIES = PRODUCT_CATEGORIES.map(category => category.key)
 const LEGACY_CATEGORY_TYPES = { daybed: 'daybed', coffee: 'coffee', side: 'side', bar: 'bar', puffs: 'pouf' }
 
+// These two photographs lose less at the sides in the square, so a phone needs a smaller copy than for the others.
+const LESS_CROPPED = '(max-width: 760px) 60vw, 38vw'
+
 const CATEGORIES = [
   { key: 'lounge', label: 'Lounge', chip: '/photography/berlin-800.webp', chipSrcSet: photographySrcSet('berlin'), title: 'Lounge' },
   { key: 'dining', label: 'Dining', chip: '/photography/florida-orlando-800.webp', chipSrcSet: photographySrcSet('florida-orlando'), title: 'Dining' },
   { key: 'tables', label: 'Coffee & side tables', chip: '/photography/bella-800.webp', chipSrcSet: photographySrcSet('bella'), chipPosition: '62% center', title: 'Coffee & side tables' },
   { key: 'sunlounger', label: 'Sun loungers', chip: '/product-images/catalog/gibraltar/01.webp', chipPosition: '42% center', title: 'Sun loungers & daybeds' },
-  { key: 'shade', label: 'Shade solutions', chip: '/product-images/glatz/sombrano-s-plus/08.webp', title: 'Shade solutions' },
-  { key: 'kitchen', label: 'Outdoor kitchens', chip: kitchenHero.src, chipSrcSet: kitchenHero.srcSet, banner: kitchenHero.src, title: 'Outdoor kitchens' },
+  { key: 'shade', label: 'Shade solutions', chip: '/product-images/glatz/sombrano-s-plus/08.webp', chipSizes: LESS_CROPPED, title: 'Shade solutions' },
+  { key: 'kitchen', label: 'Outdoor kitchens', chip: kitchenHero.src, chipSrcSet: kitchenHero.srcSet, chipSizes: LESS_CROPPED, banner: kitchenHero.src, title: 'Outdoor kitchens' },
   { key: 'decor', label: 'Accessories', ptLabel: 'Acessórios', chip: decorCategoryImg, title: 'Accessories' },
   { key: 'statues', label: 'Statues', chip: statuesCategoryImg, banner: statuesCategoryImg, title: 'Statues' },
 ]
@@ -242,7 +245,7 @@ export default function Products() {
           {showsBanner && (
             <section className={`prod-banner ${isCollectionPage ? 'collection-hero-banner' : 'catalogue-category-banner'} ${compactIntro ? 'collection-hero-compact' : ''} ${['bali', 'florida', 'berlin'].map(key => (collection === key ? key + '-collection-hero' : '')).join(' ')}`}>
               {film && !stillFilm ? <LoopingFilm key={film} file={film} poster={poster} pt={pt} />
-                : <StudioImage src={poster} srcSet={productSrcSet(poster)} sizes="100vw" alt="" decoding="async" fetchPriority="high" style={{ objectFit: !film && banner === collectionCovers.get(collection) ? 'contain' : undefined, objectPosition: 'center' }} />}
+                : <StudioImage src={poster} srcSet={productSrcSet(poster)} sizes="(max-width: 760px) calc(100vw - 40px), 100vw" alt="" decoding="async" fetchPriority="high" style={{ objectFit: !film && banner === collectionCovers.get(collection) ? 'contain' : undefined, objectPosition: 'center' }} />}
             </section>
           )}
           <div className={`rd-page-head catalogue-results-heading ${hasBrowseViews ? 'catalogue-category-head' : ''} ${hasSearch ? 'search-head' : ''} ${isCollectionPage ? 'collection-page-head' : ''}`}>
@@ -291,7 +294,7 @@ export default function Products() {
             {hasSearch && offersCollection && (
               <section className="rd-collection-choice" aria-label={pt ? 'Coleção encontrada' : 'Matching collection'}>
                 <LocalizedLink className="rd-collection-choice-card" to={foundCollection.path}>
-                  {foundCollection.image && <StudioImage src={foundCollection.image} srcSet={productSrcSet(foundCollection.image)} sizes="(max-width: 640px) 100vw, 40vw" alt="" loading="lazy" decoding="async" />}
+                  {foundCollection.image && <StudioImage src={foundCollection.image} srcSet={productSrcSet(foundCollection.image)} sizes="(max-width: 640px) calc(100vw - 40px), 40vw" alt="" loading="lazy" decoding="async" />}
                   <div>
                     <span className="rd-kicker fs">Collection</span>
                     <h2 className="ff" data-no-translate>{foundCollection.name}</h2>

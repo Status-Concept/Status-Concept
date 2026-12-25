@@ -33,7 +33,7 @@ export default function TerraceGuide({ titles, photo: { position, ...photo }, st
           {care ? (pt ? 'Pedir aconselhamento' : 'Ask about care') : (pt ? 'O meu terraço' : 'My Terrace')}
         </LocalizedLink>
       </section>
-      <img {...photo} style={{ objectPosition: position }} sizes="(max-width: 1100px) 100vw, max(1300px, 48vw)" alt="" />
+      <img {...photo} style={{ objectPosition: position }} sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 1100px) 100vw, max(1300px, 48vw)" alt="" />
     </main>
   </Layout>
 }

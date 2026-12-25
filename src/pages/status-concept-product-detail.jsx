@@ -22,7 +22,6 @@ import { diningPieces, photosOfPiece } from '../data/diningPieces'
 import { finishLibrary } from '../data/fabrics'
 import { fixedFrames } from '../data/fixedFrames'
 import { kitchenCollectionPhotos } from '../data/kitchenHero'
-import { ptKitchenNames } from '../data/kitchenNamesPt'
 import { SICILY_PARTS, sicilyPartNames } from '../data/sicilyModules'
 import { movedProduct, pageProduct } from '../data/productPages'
 import { finishName } from '../data/finishNames'
@@ -235,7 +234,7 @@ function ProductPage({ id, baseProduct }) {
   const caption = originals[active] === product.settingImage ? product.settingCaption
     : inSetting || studioPhotos.includes(originals[active]) ? configuration : undefined
   // The showroom and the supplier know the kitchens by their English name.
-  const kitchenReference = ptKitchenNames[id] ? product.name : undefined
+  const kitchenReference = product.category === 'kitchen' && product.ptName ? product.name : undefined
   const selection = terraceItem({
     product, name: displayName, image: (table?.model.part && table.image) || piece?.img || finish?.images[0] || images[askedPhoto], top: table?.top.code, configuration, finish: finish?.key, part: selectedPart,
     view: onModule ? partIndex : productColourViews[id] ? savedView(id, studioIndex) : 0,

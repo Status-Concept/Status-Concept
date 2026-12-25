@@ -140,7 +140,7 @@ describe('static route pages', () => {
     for (const page of ['', 'contact', 'product/berlin-armchair']) {
       const open = renderPage(page, 'pt', { ...context, opening, preloads })
       expect(open).toContain(opening(page, 'pt') + '<div id="root"></div>')
-      expect(open).toContain('<script src="/opening.js"></script><noscript><style>#opening{display:none}</style></noscript>')
+      expect(open).toContain('<script src="/opening.js"></script><noscript><style>#opening{display:none}#root{min-height:0}</style></noscript>')
       expect(open).toContain('rel="stylesheet" href="/page.css"')
       const behind = renderPage(page, 'pt', { ...context, opening, preloads, closed: true })
       expect(behind).not.toMatch(/id="opening"|opening\.js|rel="stylesheet" href="\/page/)

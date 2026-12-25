@@ -194,7 +194,7 @@ export function renderPage(page, locale, { html, publicProducts, withdrawn, move
     ...preloads(page, { drawn: Boolean(drawn), pt }),
     // Behind the development screen it would be downloaded for nothing, and an old address opens another page.
     closed || old ? '' : photograph(page, lang),
-    drawn ? '<script src="/opening.js"></script><noscript><style>#opening{display:none}</style></noscript>' : '',
+    drawn ? '<script src="/opening.js"></script><noscript><style>#opening{display:none}#root{min-height:0}</style></noscript>' : '',
     closed || (isHidden(page, publicProducts) && !old?.product) ? '<meta name="robots" content="noindex,follow" />' : '',
     jsonScript(siteSchema(pt)),
     steps ? jsonScript(steps, 'breadcrumbs-json') : '',
