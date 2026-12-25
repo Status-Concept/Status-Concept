@@ -7,7 +7,7 @@ const plainButton = cursor => ({ padding: 0, border: 'none', background: 'none',
 // The strip to swipe on (up to 760 px) and the large photograph are both on the page, one of them hidden.
 // With one description of their width the browser fetches a single file for the two.
 // The strip shows the whole photograph, so a tall one takes less of the width.
-const mainSizes = image => `(max-width: 760px) ${isTall(image) ? '62vw' : '88vw'}, (max-width: 1100px) 94vw, 52vw`
+const mainSizes = image => `(max-width: 760px) ${isTall(image) ? '60vw' : '88vw'}, (max-width: 1100px) 94vw, 52vw`
 
 /**
  * The photographs of a product: small ones to choose from, the open one, and a strip to swipe on
