@@ -45,6 +45,7 @@
 .fabric-choices button:disabled {opacity:.45;cursor:not-allowed}
 .frame-options {margin:2px 0 4px}
 .frame-choices {gap:8px}
+.frame-choices:has(> :nth-child(4):last-child) {grid-template-columns:repeat(2,minmax(0,1fr))}
 .frame-choices button {
   display:flex;align-items:center;justify-content:center;gap:8px;
   border:1px solid var(--field-line);border-radius:4px;min-height:46px;padding:8px 3px;
