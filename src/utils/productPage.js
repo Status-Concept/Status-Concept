@@ -1,3 +1,4 @@
+import { wholeBrand } from '../data/furnitureBrands.js'
 import { kitchenTitles } from '../data/kitchenTitles.js'
 import { isInternalCode } from './productLabels.js'
 import { productDescription, productText } from './siteMetadata.js'
@@ -9,8 +10,8 @@ export const productTitle = (product, pt) => kitchenTitles[product.id]?.[pt ? 1 
 
 export const productSummary = (product, pt, ptTaglines) => productDescription(productTitle(product, pt), pt, productText(product, pt, ptTaglines))
 
-// Both ranges come from one maker: the parasol addresses and the kitchen category say which.
-const brandOf = product => product.id.startsWith('glatz-') ? 'Glatz' : product.category === 'kitchen' ? 'Draco Grills' : undefined
+// Parasols and kitchens come from one maker each: the parasol addresses and the kitchen category say which.
+const brandOf = product => product.id.startsWith('glatz-') ? 'Glatz' : product.category === 'kitchen' ? 'Draco Grills' : wholeBrand(product)
 
 /** What search engines read about a product. Only facts we have, and never a price. */
 export function productSchema(product, pt, { url, image, ptTaglines }) {

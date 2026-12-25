@@ -108,6 +108,15 @@
 .dining-types {border-bottom:1px solid var(--mid-grey)}
 .dining-types+.catalogue-controls {margin-bottom:0;border-bottom:1px solid var(--mid-grey)}
 .catalogue-results-layout .dining-types~.rd-product-grid {margin-top:18px}
+/* The tabs and the toolbar stand on one line; the filters in use come below both. */
+@media(min-width:1101px){
+  .dining-types {align-items:flex-end;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .dining-types a:focus-visible {outline-offset:-2px}
+  .dining-types+.catalogue-controls {display:contents}
+  .catalogue-results-layout .dining-types+.catalogue-controls .catalogue-bar {align-self:stretch;padding-inline-start:20px;border-bottom:1px solid var(--mid-grey)}
+  .dining-types+.catalogue-controls .catalogue-sort {max-width:none}
+  .dining-types+.catalogue-controls .catalogue-applied {grid-column:1/-1}
+}
 @media(max-width:1100px){
   .catalogue-results-layout .dining-types+.catalogue-controls .catalogue-bar {border-top:none}
   .dining-types,.terrace-categories {flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;scroll-padding-inline:6px;scroll-snap-type:x proximity}

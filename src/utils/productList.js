@@ -3,6 +3,7 @@ import sicilyCentreImg from '../assets/images/sicily-centre.jpg'
 import sicilyOttomanImg from '../assets/images/sicily-ottoman.jpg'
 import { collectionCovers } from '../data/collectionCovers'
 import { isDiningSet, separateDining } from '../data/diningPieces'
+import { brandsOf } from '../data/furnitureBrands'
 import { sicilyPartNames } from '../data/productCopyPt'
 import { noImageProducts } from '../data/productImageStatus'
 import { PRODUCT_CATEGORIES, getProductFacets } from '../data/productTaxonomy'
@@ -55,6 +56,7 @@ export const SICILY_MODULES = [
   { id: 'sicily-ottoman', part: 'ottoman', img: sicilyOttomanImg, productType: ['ottoman', 'pouf'] },
 ].map(piece => ({
   ...piece,
+  setId: 'sicily-modular-set',
   name: sicilyPartNames[piece.part][0],
   ptName: sicilyPartNames[piece.part][1],
   collection: 'Sicily',
@@ -72,7 +74,7 @@ export const expandProductCollection = (products, collection) => (collection !==
     materialFamilies: getProductFacets(product).materialFamilies,
   })))))
 
-export const refineProductResults = (products, { category, collection, subcategory, type, builtIn = false }) => {
+export const refineProductResults = (products, { category, collection, subcategory, type, brand, builtIn = false }) => {
   if (category === 'kitchen' && builtIn) return []
   const canonicalType = TYPE_ALIASES[type] || type
   const inCategory = product => !category || getProductFacets(product).category === category
@@ -86,7 +88,8 @@ export const refineProductResults = (products, { category, collection, subcatego
     ? expandProductCollection(products, 'sicily')
     : products
   return candidates.filter(product => inCategory(product) && inCollection(product)
-    && (!subcategory || matchesSubcategory(product, subcategory)) && ofType(product))
+    && (!subcategory || matchesSubcategory(product, subcategory)) && ofType(product)
+    && (!brand || brandsOf(product).some(name => name.toLowerCase() === brand)))
 }
 
 // Kitchen and shade products keep their supplied catalogue imagery. Their main

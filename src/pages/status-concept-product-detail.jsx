@@ -6,6 +6,7 @@ import { baseFrames, offeredFrame } from '../colour-preview/variants'
 import Layout from '../components/Layout'
 import LocalizedLink from '../components/LocalizedLink'
 import PhotoViewer from '../components/PhotoViewer'
+import ProductBrand from '../components/ProductBrand'
 import FrameOptions from '../components/product/FrameOptions'
 import KitchenBanner from '../components/product/KitchenBanner'
 import ProductActions from '../components/product/ProductActions'
@@ -18,6 +19,7 @@ import TableFinishes from '../components/TableFinishes'
 import { diningPieces, photosOfPiece } from '../data/diningPieces'
 import { finishLibrary } from '../data/fabrics'
 import { fixedFrames } from '../data/fixedFrames'
+import { brandsOf } from '../data/furnitureBrands'
 import { kitchenCollectionPhotos } from '../data/kitchenHero'
 import { ptKitchenNames } from '../data/kitchenNamesPt'
 import { ptTaglines, sicilyPartNames } from '../data/productCopyPt'
@@ -207,6 +209,7 @@ function ProductPage({ id, baseProduct }) {
     : image === product.settingImage ? (pt ? 'Ambiente' : 'In setting')
     : scenes.includes(image) ? (pt ? 'Ilustração IA' : 'AI illustration') : (pt ? 'Estúdio' : 'Studio'))
   const photos = images.map((image, index) => ({ image, original: originals[index], view: views[index], alt: altOf(index), label: viewName(image) }))
+  const branded = { id, part: piece?.part, category: product.category, supplier: product.supplier }
   const mainAlt = piece && active ? altOf(active) : displayName
 
   // Carry the product (and a sensible interest) into the enquiry form.
@@ -270,6 +273,7 @@ function ProductPage({ id, baseProduct }) {
           {product.tag && <span className={`tag ${product.tag === 'New' ? 'tag-new' : 'tag-popular'}`}>{product.tag}</span>}
           {!product.standalone && !pieces.length && <span className="rd-kicker fs" data-no-translate>{kicker}</span>}
           <h1 className="rd-title ff" data-no-translate style={{ color: 'var(--text-dark)', fontSize: 'clamp(32px, 4vw, 48px)', fontWeight: 400 }}>{displayName}</h1>
+          {brandsOf(branded).length > 0 && <p className="product-brand fs"><span className="sr-only" data-no-translate>{pt ? 'Marca: ' : 'Brand: '}</span><ProductBrand product={branded} pt={pt} /></p>}
           {table && <TableFinishes choice={table} pt={pt} onChange={switchFinish} />}
           {pieces.length > 0 && <nav className="piece-picker" data-no-translate aria-label={pt ? 'Peças do conjunto' : 'Set components'}>
             {pieces.map(item => <LocalizedLink key={item.part} to={item.route} aria-current={piece === item ? 'page' : undefined}>
