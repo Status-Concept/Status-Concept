@@ -14,9 +14,15 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 const READ_FROM_NOTES = ['productType', 'materialFamilies']
 
 // Whoever makes the fabrics that the page of a product shows. Visitors search for that name.
+// The materials of a piece come first: one listed in another fabric does not answer to it.
 const makerOf = new Map(fabrics.map(({ name, manufacturer }) => [name, manufacturer]))
-const fabricMaker = ({ id, photosByFabric, photographedFabric, photoFabrics }) => (productColourViews[id] || fabricStudies[id] ? makerOf.get('Lead Chine')
+const listedWithout = (maker, materials = []) => materials.some(text => /fabric|textilene/i.test(text)) && !materials.some(text => text.includes(maker))
+const pictured = ({ id, photosByFabric, photographedFabric, photoFabrics }) => (productColourViews[id] || fabricStudies[id] ? makerOf.get('Lead Chine')
   : [...Object.keys(photosByFabric || {}), photographedFabric, ...(photoFabrics || [])].map(name => makerOf.get(name)).find(Boolean))
+const fabricMaker = product => {
+  const maker = pictured(product)
+  return maker && !listedWithout(maker, product.materials) ? maker : undefined
+}
 
 // How wide a kitchen module is, in centimetres. For some the supplier only measured the worktop.
 function widthOf({ id, category, specs }) {

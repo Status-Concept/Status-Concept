@@ -36,7 +36,7 @@ export function relatedProducts(product, selectedPart) {
   const kind = kindOf(product, current)
   const score = (item, facets) => (sameFamily(facets) ? 20 : 0)
     + (sameType(facets) !== isKitchen ? 6 : 0)
-    + (isKitchen ? 0 : kindOf(item, facets) === kind ? 6 : isArmchair(kindOf(item, facets)) && isArmchair(kind) ? 3 : 0)
+    + (isKitchen ? 0 : kindOf(item, facets) === kind ? 8 : isArmchair(kindOf(item, facets)) && isArmchair(kind) ? 3 : 0)
     + (isDiningTable && sameFamily(facets) && facets.productType.some(type => ['chair', 'armchair'].includes(type)) ? 8 : 0)
     + facets.materialFamilies.filter(material => current.materialFamilies.includes(material)).length
   // Pieces as close as each other follow the catalogue from this one on, so that the first ones are not on every page.
