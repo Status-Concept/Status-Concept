@@ -163,6 +163,13 @@ export function AuthProvider({ children }) {
     return data
   }, [user])
 
+  const sendConfirmation = useCallback(async (email, returnTo) => {
+    const supabase = await getSupabase()
+    if (!supabase) throw new Error('Accounts are not set up')
+    const { error } = await supabase.auth.resend({ type: 'signup', email: sanitizeText(email).toLowerCase(), options: { emailRedirectTo: returnTo } })
+    if (error) throw error
+  }, [])
+
   const requestPasswordReset = useCallback(async (email, returnTo) => {
     const supabase = await getSupabase()
     if (!supabase) throw new Error('Accounts are not set up')
@@ -204,10 +211,11 @@ export function AuthProvider({ children }) {
     register,
     logout,
     updateProfile,
+    sendConfirmation,
     requestPasswordReset,
     changePassword,
     refreshProfile: () => fetchProfile(user?.id),
-  }), [session, user, profile, loading, recovering, login, register, logout, updateProfile, requestPasswordReset, changePassword, fetchProfile, hasRole])
+  }), [session, user, profile, loading, recovering, login, register, logout, updateProfile, sendConfirmation, requestPasswordReset, changePassword, fetchProfile, hasRole])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

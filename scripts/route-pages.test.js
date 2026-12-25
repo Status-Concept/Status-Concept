@@ -252,5 +252,8 @@ describe('static route pages', () => {
     expect(new Set(categories).size).toBe(6)
     for (const address of categories) expect(address).toMatch(/\/social\/page-products-[a-z-]+\.jpg$/)
     expect(picture('contact')).toBe('https://statusconcept.site/social/default.jpg')
+    // An old address says "see the ones we have": it shows the category it leads to, or the list of products.
+    for (const id of Object.keys(retiredPaths)) expect(picture('product/' + id), id).not.toContain('default.jpg')
+    expect(picture('product/local-product-72fcff5f1b7f')).toMatch(/\/social\/page-products\.jpg$/)
   })
 })

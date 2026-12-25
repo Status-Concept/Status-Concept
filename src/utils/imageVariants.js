@@ -40,7 +40,7 @@ export function productSrcSet(src) {
 export function fabricSrcSet(src) {
   if (src.startsWith('/materials/table/')) return undefined
   const sample = src.endsWith('-rope-sample.webp') || src.endsWith('-rope-6mm.webp')
-  const full = sample ? 1360 : src.includes('/divano/') ? 720 : 680
+  const full = sample ? 1360 : 680
   return [...(sample ? [64, 224, 400, 680] : [64, 224, 400]).map(width => src.replace('.webp','-w'+width+'.webp')+' '+width+'w'), src+' '+full+'w'].join(', ')
 }
 

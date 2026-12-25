@@ -167,14 +167,15 @@ export function renderPage(page, locale, { html, publicProducts, withdrawn, move
   const path = old?.product ? '/product/' + productSlug(product.id) : '/' + page
   const links = alternatePaths(path)
   const list = old && !old.piece ? new URL(old.target, origin) : null
-  const listTitle = list && listMetadata(categoryFromPath(list.pathname) || list.searchParams.get('cat'), list.searchParams, pt).title
+  const listCategory = list && (categoryFromPath(list.pathname) || list.searchParams.get('cat'))
+  const listTitle = list && listMetadata(listCategory, list.searchParams, pt).title
   const label = product || old?.piece ? productName(product || old.piece, pt) : listTitle || (PAGE_TITLES[path] || PAGE_TITLES['/'])[language]
   const text = product ? productText(product, pt, ptTaglines) : ''
   const description = product ? productSummary(product, pt, ptTaglines)
     : old ? (pt ? 'Esta peça já não faz parte da coleção. Veja as que temos hoje.' : 'This piece is no longer in the collection. See the ones we have today.')
       : PAGE_DESCRIPTIONS[path]?.[language] || DESCRIPTIONS[lang]
   const title = escapeHtml(product || old?.piece ? productTitle(product || old.piece, pt) : label) + ' | STATVS'
-  const picture = escapeHtml(socialImages.get(product?.id) || pagePicture(old ? '/products/' + CATEGORY_SLUGS[old.piece?.category] : path))
+  const picture = escapeHtml(socialImages.get(product?.id) || pagePicture(old ? ['/products', CATEGORY_SLUGS[old.piece?.category || listCategory]].filter(Boolean).join('/') : path))
   const steps = breadcrumbs(path, pt, product && { category: product.category, name: label })
   const tags = [
     '<link rel="canonical" href="' + escapeHtml(links[lang]) + '" />',

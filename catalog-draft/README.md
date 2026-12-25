@@ -16,7 +16,6 @@ Git and must not be copied into public/, src/assets/ or a production bundle.
    needs_review; unseen rows remain unreviewed.
 5. Validate the selection, grouping and draft records.
 6. Use the DEV-only preview at /__dev/catalog-draft.
-7. Run the approval workbook builder and review the private workbook.
 
 The initial review matrix is intentionally conservative. It does not infer
 candidate or excluded products from stock, OCR, circles or unclear handwriting.

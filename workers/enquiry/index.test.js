@@ -134,7 +134,7 @@ it('sends nothing while the check is not set up or does not answer', async () =>
   log.mockRestore()
 })
 
-it('slows down everyone together when too many arrive', async () => {
+it('sends nothing more once too many have arrived in all', async () => {
   total.mockResolvedValue({ success: false })
   expect(await outcome(await post(enquiry))).toEqual([429, false])
   expect(send).not.toHaveBeenCalled()

@@ -6,8 +6,8 @@ export function catalogueName(value) {
   return value?.replace(/(?:^|\s+)[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}(?:-m)?$/i, '')
     .replace(/^(?:dsc|img|_?mg)[\s_-]*\d+[a-z]?$/i, '')
     .replace(/\(R\)/g, '®')
-    // "JAMAICA SLIM (Able)": the brackets are the maker's line, not part of the name.
-    .replace(/^(.+?)\s*\((?:able|deka|divano)\)$/i, (_, name) => name.toLowerCase().replace(/(^|[\s-])\S/g, letter => letter.toUpperCase()))
+    // "JAMAICA SLIM (Xxxx)": after a name in capitals, the brackets are the maker's line, not part of the name.
+    .replace(/^([^a-z(]+?)\s*\(\p{L}+\)$/u, (_, name) => name.toLowerCase().replace(/(^|[\s-])\S/g, letter => letter.toUpperCase()))
     .replace(/\s+img-\d{8}-wa\d+$/i, '')
     .replace(/\bArmchiar\b/gi, 'Armchair')
     .replace(/\bBarchair\b/gi, 'Bar chair')
