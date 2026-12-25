@@ -34,3 +34,6 @@ if (globalThis.window) globalThis.window.scrollTo = globalThis.scrollTo
 
 // The site brings these with the first Portuguese page (src/utils/portuguese.test.jsx reads that moment).
 await loadPortuguese()
+
+// jsdom has no layout to scroll.
+if (globalThis.Element) Element.prototype.scrollIntoView ||= () => {}
