@@ -29,10 +29,15 @@ body {
   position: absolute;
   inset: 0 0 auto;
   z-index: 10001;
-  /* Taller than the window, as every page is: a scrollbar that takes room is there from the start. */
-  min-height: calc(100vh + 1px);
+  min-height: 100vh;
   overflow: clip;
   background: var(--white);
+}
+/* The room of a scrollbar is kept from the start, so nothing moves when the page brings one. A dialog that holds
+   the page still takes the whole window. */
+.with-opening:not(:has(> body[style*="overflow: hidden"])) { scrollbar-gutter: stable; }
+@supports not (scrollbar-gutter: stable) {
+  #opening { min-height: calc(100vh + 1px); }
 }
 .no-opening #opening,
 .notice-read #opening .cookie-banner { display: none; }
