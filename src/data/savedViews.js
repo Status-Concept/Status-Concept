@@ -1,3 +1,5 @@
+import { currentFrame } from './replacedFrames'
+
 // Photographs that show the same piece from another angle, with the view that
 // stands for the piece. A view that is not here is a piece of its own.
 const angles = {
@@ -9,13 +11,17 @@ const angles = {
 
 export const savedView = (id, index) => angles[id]?.[index] ?? index
 
-// Pieces saved before angles were joined still carry the angle in their id.
+// Pieces saved before angles were joined still carry the angle in their id, and some a frame finish
+// that was replaced since.
 export function canonicalSavedId(id) {
   if (!id?.startsWith?.('/product/')) return id
   const [path, search = ''] = id.split('?')
   const params = new URLSearchParams(search)
-  if (!params.has('view')) return id
   const product = path.slice('/product/'.length)
+  const saved = params.get('frame')
+  const frame = currentFrame(product, saved)
+  if (!params.has('view') && frame === saved) return id
+  if (frame) params.set('frame', frame)
   const view = savedView(product, Number(params.get('view')))
   if (view) params.set('view', String(view))
   else params.delete('view')

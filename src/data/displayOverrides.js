@@ -36,7 +36,7 @@ const overrides = new Map([
   ['cairo-sofa-set', type('sofa', 'pouf')],
   ['antigua-sofa-pair', { ...type('sofa', 'pouf'), ...madeOf('upholstered') }],
   ['sicily-chaise', { ...type('pouf'), ...madeOf('upholstered') }],
-  ['local-product-d4a5fba0f1ba', madeOf('rope', 'upholstered')],
+  ['local-product-d4a5fba0f1ba', madeOf('aluminium', 'rope', 'upholstered')],
   ['local-product-curated-celia-living-armchair-artie-ivory-white-dune', madeOf('rope', 'upholstered')],
   ['local-product-curated-celia-dining-armchair-artie-ivory-white-dune', madeOf('rope')],
   // The maker's photograph, with the marks on its paper backdrop taken out.
@@ -59,10 +59,10 @@ const overrides = new Map([
   ['glatz-sunwing-casa', { img: glatz('sunwing-casa', '02')[0] }],
   ['glatz-fortano', { img: glatz('fortano', '04')[0] }],
   // Portuguese names, for products that only had the English one.
-  // Its third file repeats the first photograph.
+  // Its third file repeats the first photograph. Both photographs show the bed in Lead Chiné.
   ['antalya-daybed', {
     ...pt('Cama de exterior Antalya'),
-    images: ['/product-images/catalog/antalya-daybed/01.webp', '/product-images/catalog/antalya-daybed/02-v2.webp'],
+    images: ['/product-images/catalog/antalya-daybed/01-v2.webp', '/product-images/catalog/antalya-daybed/02-v3.webp'],
   }],
   ['antigua-xl-lounge', { ...madeOf('upholstered'), ...pt('Sofá de canto Antigua') }],
   ['athens', pt('Espreguiçadeira Athens')],
@@ -86,6 +86,8 @@ const overrides = new Map([
     images: ['/product-images/catalogue-white/B07-v2.webp', '/product-images/catalog/seville/01-v2.webp', '/product-images/catalog/seville/02.webp'],
   }],
   ['sicily-modular-set', pt('Conjunto modular Sicily')],
+  // The maker's photograph, with the loungers shown in Lead Chiné.
+  ['tahiti', { images: ['/product-images/catalog/tahiti/01-v2.webp'] }],
 ])
 
 const registered = text => text?.replace(/\(R\)/g, '®')

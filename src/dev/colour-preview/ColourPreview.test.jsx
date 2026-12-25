@@ -83,14 +83,14 @@ const openPreview = async (query = '') => {
 }
 
 it('uses only the requested models, excludes Cannes, Fiji and Ibiza, and includes universal Lead Chine', () => {
-  expect(colourModels).toHaveLength(8)
+  expect(colourModels).toHaveLength(9)
   expect(colourModels.some(model => /cannes|fiji|ibiza/i.test(model.name))).toBe(false)
   for (const model of colourModels) {
     expect(model.colours.some(colour => colour.name === 'Lead Chine')).toBe(true)
     expect(model.colours.every(colour => colour.image)).toBe(true)
   }
-  expect(colourConfigurations).toHaveLength(26)
-  expect(colourConfigurations.flatMap(target => target.colours)).toHaveLength(69)
+  expect(colourConfigurations).toHaveLength(27)
+  expect(colourConfigurations.flatMap(target => target.colours)).toHaveLength(72)
   expect(colourConfigurations.every(target => target.colours.every(colour => colour.image))).toBe(true)
   for (const colour of colourConfigurations.flatMap(target => target.colours)) {
     expect(colour.swatch).toBe(fabrics.find(fabric => fabric.name === colour.name).image)

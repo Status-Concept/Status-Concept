@@ -1122,6 +1122,7 @@
     [796.99, 151.43, 779.32, 149.62, 0.10174, -0.99481, [0.713, 0.149, -0.656, -0.08], 2.2],
     [779.32, 149.62, 749.5, 159.2, -0.30582, -0.95209, [-4.048, -5.734, 4.018, 5.821], 2.2]
   ]}},
+  "miami": {"photograph": "../../docs/photography/originals/miami-ceramic.webp", "opening": "lead-chine", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"inner": 1, "outer": 1, "sigma": 1.5, "along": 2, "need": [150, 280], "push": 0.1}}},
   "oxford": {"photograph": "studio/base-oxford-v2.webp", "fabrics": ["lead-chine", "savane-whisper"], "settings": {"edge": {"need": [60, 110]}}},
   "oxford-daybed": {"photograph": "studio/base-oxford-daybed-v2.webp", "fabrics": ["lead-chine", "savane-whisper"], "settings": {"edge": {"need": [60, 110], "along": 2}}},
   "oxford-modular": {"photograph": "studio/base-oxford-modular-v2.webp", "fabrics": ["lead-chine", "savane-whisper"], "settings": {"edge": {"need": [60, 110], "along": 2}}},
@@ -1564,8 +1565,7 @@
     [1012, 569, 1012, 595.5, -1, 0, [0], 1]
   ]}},
   "study-dijon": {"photograph": "catalogue-white/L11-v2.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"inner": 1, "outer": 1, "sigma": 1.5, "along": 2, "need": [150, 280], "push": 0.1}}},
-  "study-duna": {"photograph": "catalogue-white/duna.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"inner": 1, "outer": 1, "sigma": 1.5, "along": 2, "need": [150, 280], "push": 0.1}}},
-  "study-duna-beige": {"photograph": "studio/study-duna-beige.webp", "mask": "study-duna", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"inner": 1, "outer": 1, "sigma": 1.5, "along": 2, "need": [150, 280], "push": 0.1}}},
+  "study-duna-beige": {"photograph": "studio/study-duna-beige.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"inner": 1, "outer": 1, "sigma": 1.5, "along": 2, "need": [150, 280], "push": 0.1}}},
   "study-dunbar-lounge": {"photograph": "catalogue-white/L12-v2.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"inner": 1, "outer": 1, "sigma": 1.5, "along": 2, "need": [150, 280], "push": 0.1}}},
   "study-laguna-dining-set": {"photograph": "catalogue-white/D07.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"along": 1.0, "outer": 1, "sigma": 0.55, "inner": 2, "need": [30, 65]}}},
   "study-lisbon-dining-table-lisbon-armchair": {"photograph": "catalogue-white/D10-v2.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"along": 1.0, "outer": 1, "sigma": 1.2, "inner": 2, "need": [45, 110]}}},
@@ -1574,7 +1574,6 @@
   "study-local-product-c014dbcbcb5b": {"photograph": "studio/photo-local-product-c014dbcbcb5b-1.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"along": 1.0, "outer": 1, "sigma": 1.2, "inner": 2, "need": [45, 110]}}},
   "study-local-product-curated-celia-dining-armchair-artie-ivory-white-dune": {"photograph": "studio/photo-local-product-curated-celia-dining-armchair-artie-ivory-white-dune-1.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"along": 1.0, "outer": 0, "sigma": 0.7, "inner": 2, "need": [60, 120]}}},
   "study-local-product-curated-celia-living-armchair-artie-ivory-white-dune": {"photograph": "studio/photo-local-product-curated-celia-living-armchair-artie-ivory-white-dune-1.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"along": 1.0, "outer": 1, "sigma": 2.0, "inner": 2, "need": [180, 220], "push": 0}}},
-  "study-local-product-d4a5fba0f1ba": {"photograph": "studio/photo-local-product-d4a5fba0f1ba-1.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"inner": 1, "outer": 1, "sigma": 1.5, "along": 2, "need": [150, 280], "push": 0.1}}},
   "study-manila": {"photograph": "catalogue-white/L17-v2.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"]},
   "study-orland-dining-set": {"photograph": "catalogue-white/D06-v2.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"along": 1.0, "outer": 1, "sigma": 1.2, "inner": 2, "need": [80, 180]}}},
   "study-santorini-lounge": {"photograph": "catalogue-white/L24.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"inner": 1, "outer": 1, "sigma": 1.5, "along": 2, "need": [150, 280], "push": 0.1}}},

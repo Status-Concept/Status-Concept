@@ -1,7 +1,7 @@
 import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import FabricImage from '../colour-preview/FabricImage'
-import { framePreviews, productColourViews } from '../colour-preview/targets'
+import { framePreviews, productColourViews, settingFabrics } from '../colour-preview/targets'
 import { baseFrames, offeredFrame } from '../colour-preview/variants'
 import Layout from '../components/Layout'
 import LocalizedLink from '../components/LocalizedLink'
@@ -294,7 +294,7 @@ function ProductPage({ id, baseProduct }) {
             : 'AI illustration. Please confirm the model and finishes with our team.'}</p>}
 
           {hasColourPreview ? <Suspense fallback={null}>
-            <ProductColourPicker photoFabric={product.photoFabrics?.[studioIndex]} sampleOnly={!studyView && Boolean(product.sampleOnly || previewTarget.sampleOnly)} otherView={Boolean(studyView) && !onStudyPhoto} model={previewTarget} selected={previewColour} pt={pt} inSetting={inSetting} onChange={chooseFabric} />
+            <ProductColourPicker settingFabric={settingFabrics[id]} photoFabric={product.photoFabrics?.[studioIndex]} sampleOnly={!studyView && Boolean(product.sampleOnly || previewTarget.sampleOnly)} otherView={Boolean(studyView) && !onStudyPhoto} model={previewTarget} selected={previewColour} pt={pt} inSetting={inSetting} onChange={chooseFabric} />
           </Suspense> : fabricClasses ? <p className="rd-fabric-classes fs" data-no-translate><span>{pt ? 'Classe do tecido' : 'Fabric class'}</span>
             {fabricClasses.map(number => (pt ? 'Classe ' : 'Class ') + number).join(' · ')}</p>
           : Boolean(product.colors?.length) && <div className="rd-swatch-row" role="group" aria-label={pt ? 'Cores e acabamentos' : product.colorLabel || 'Colours'}>

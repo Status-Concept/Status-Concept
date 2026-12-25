@@ -9,7 +9,7 @@ docs/photography/frame-masks holds what is painted, at the size of the photograp
   <view>-<frame>.webp  the metal in that finish, with its own light and shade. The colours are the ones
                        measured on the Tray side table, which the site shows in every finish.
 The metal was drawn from the product photograph with an image model, lined up with it to the pixel, and
-brought to those colours. It is a colour study, not a photograph.
+brought to those colours. It is a colour study, not a photograph. The Miami set's comes from scripts/miami-set.py.
 
   python scripts/frame-previews.py bali-single gibraltar   makes these views
   python scripts/frame-previews.py --all                   makes all of them
@@ -43,7 +43,7 @@ PHOTOGRAPHED = {
     'berlin-set': 'white', 'berlin-three-seat': 'white', 'berlin-armchair': 'white',
     'berlin-three-front': 'white', 'berlin-three-side': 'white',
     'luanda-armchair': 'charcoal', 'bali-single': 'charcoal', 'bali-double': 'white',
-    'antigua-xl': 'white', 'gibraltar': 'charcoal',
+    'antigua-xl': 'white', 'gibraltar': 'charcoal', 'miami': 'permateak',
 }
 
 
@@ -74,7 +74,8 @@ def repaint(img, mask, metal):
 def make(job):
     view, details, folder = job
     mask = np.asarray(Image.open(os.path.join(MASKS, view + '.png')).convert('RGB')).astype(np.float32)
-    sources = {'': os.path.join(PICTURES, details['photograph'])}
+    # A view with an opening fabric is first shown in it, not as photographed.
+    sources = {} if 'opening' in details else {'': os.path.join(PICTURES, details['photograph'])}
     for fabric in details['fabrics']:
         name = f'{view}-{fabric}'
         version = '-v6' if fabric_previews.REMADE.search(name) else fabric_previews.VERSION

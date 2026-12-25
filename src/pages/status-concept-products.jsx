@@ -43,8 +43,8 @@ const VALID_CATEGORIES = PRODUCT_CATEGORIES.map(category => category.key)
 const LEGACY_CATEGORY_TYPES = { daybed: 'daybed', coffee: 'coffee', side: 'side', bar: 'bar', puffs: 'pouf' }
 
 const CATEGORIES = [
-  { key: 'lounge', label: 'Lounge', chip: '/photography/berlin-800.webp', chipSrcSet: photographySrcSet('berlin'), title: 'Lounge' },
-  { key: 'dining', label: 'Dining', chip: '/photography/florida-orlando-800.webp', chipSrcSet: photographySrcSet('florida-orlando'), title: 'Dining' },
+  { key: 'lounge', label: 'Lounge', chip: '/photography/berlin-v2-800.webp', chipSrcSet: photographySrcSet('berlin-v2'), title: 'Lounge' },
+  { key: 'dining', label: 'Dining', chip: '/photography/florida-orlando-v2-800.webp', chipSrcSet: photographySrcSet('florida-orlando-v2'), title: 'Dining' },
   { key: 'tables', label: 'Coffee & Side Tables', chip: '/photography/bella-800.webp', chipSrcSet: photographySrcSet('bella'), chipPosition: '62% center', title: 'Coffee & Side Tables' },
   { key: 'sunlounger', label: 'Sun Loungers', chip: '/product-images/catalog/gibraltar/01.webp', chipPosition: '42% center', title: 'Sun Loungers & Daybeds' },
   { key: 'shade', label: 'Shade Solutions', chip: '/product-images/glatz/sombrano-s-plus/08.webp', title: 'Shade Solutions' },

@@ -1,6 +1,6 @@
 // Original STATVS galleries. Numbers are the source image slots, in display
 // order. Skip diagrams, unrelated accessories and unverified colour studies.
-// A '-v2' photograph is the maker's own, with the marks on its paper backdrop taken out.
+// A '-v2' photograph is the maker's own, with the marks on its paper backdrop taken out or its fabric changed.
 function lounge(id, name, ptName, views, en, pt, extra = {}) {
   const images = views.map(view => {
     if (String(view).startsWith('/')) return view
@@ -77,7 +77,8 @@ export const loungeSets = [
   lounge('tokyo-lounge', 'Tokyo Lounge Set', 'Conjunto Tokyo', [1, 2, 3, 4, 5],
     'A slim frame follows the arms and back of the sofa. Compare the two-seat and three-seat layouts with matching armchairs and a low table.',
     'Uma estrutura fina acompanha os braços e as costas do sofá. Compare as versões de dois e três lugares com poltronas a condizer e uma mesa baixa.'),
-  lounge('tahiti-2', 'Tahiti Corner Sofa', 'Sofá de canto Tahiti', [1],
+  // The maker's photograph, with its sofa and sun loungers shown in Lead Chiné.
+  lounge('tahiti-2', 'Tahiti Corner Sofa', 'Sofá de canto Tahiti', ['01-v2'],
     'A slatted platform extends past the upholstered arms to form a shelf at each end. The low square table repeats the line of the slats.',
     'A plataforma de ripas prolonga-se para além dos braços estofados e forma uma superfície de apoio em cada ponta. A mesa baixa quadrada repete o desenho das ripas.'),
   lounge('versailles-lounge', 'Versailles Lounge Set', 'Conjunto Versailles', [1, 2, 3, 4],

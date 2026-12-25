@@ -130,6 +130,7 @@ const ids = [
 const versions = {
   2: [
     '4-burner-black-stainless-steel-gas-barbecue',
+    'antalya-daybed',
     'antigua-open-frame',
     'bali',
     'bali-double-sun-lounger',
@@ -140,17 +141,17 @@ const versions = {
     'cairo-sofa-set',
     'dakkar',
     'dijon',
-    'duna',
     'florida-dining',
+    'laguna-dining-set',
     'local-product-0b480251a4ef',
     'local-product-26644af809e8',
     'local-product-2c87b088d9e8',
     'local-product-3bc4a92b4f03',
-    'local-product-d4a5fba0f1ba',
+    'local-product-7bd1a805d19d',
     'manila',
     'maui',
     'sicily-chaise',
-    'tahiti-2',
+    'tahiti',
     'teak-carbon-line-outdoor-kitchen-2-door-add-on-cabinet-with-ceramic-top',
     'teak-carbon-line-outdoor-kitchen-island-unit-with-ceramic-top',
     'teak-modular-outdoor-kitchen-barbecue-unit-with-4-burner-barbecue',
@@ -163,12 +164,15 @@ const versions = {
     'black-stainless-steel-single-fridge-cabinet-with-granite-top',
     'black-stainless-steel-triple-drawer-cabinet-with-granite-top',
     'black-stainless-steel-waste-bin-cabinet',
+    'duna',
     'local-product-curated-celia-dining-armchair-artie-ivory-white-dune',
     'local-product-curated-celia-living-armchair-artie-ivory-white-dune',
+    'local-product-d4a5fba0f1ba',
     'local-product-e1b6a6b0bc6b',
     'seville',
     'sicily-modular-set',
     'side-table-tray',
+    'tahiti-2',
     'teak-carbon-line-4-burner-black-stainless-steel-bbq-cabinet-with-ceramic-top',
     'teak-carbon-line-4-burner-stainless-steel-bbq-cabinet-with-ceramic-top',
     'teak-carbon-line-6-burner-black-stainless-steel-bbq-cabinet-with-ceramic-top',
@@ -199,8 +203,6 @@ const versions = {
 const revisions = new Map(Object.entries(versions).flatMap(([version, names]) => names.map(id => [id, '-v' + version])))
 const revision = id => revisions.get(id) ?? ''
 export const terraceScenes = Object.fromEntries(ids.map(id => [id, `/product-images/terrace/${id}${revision(id)}.webp`]))
-// A set sold with two frame finishes: the same illustration with the other frame.
-export const frameScenes = { duna: { Beige: '/product-images/terrace/duna-beige.webp' } }
 // The illustration of a whole set, shown with each of its pieces too. The round Laguna set stays out:
 // the top in its picture is not one of those offered.
 const setScenes = {
@@ -209,5 +211,5 @@ const setScenes = {
   'local-product-951bb7c63b93': terraceScenes['local-product-951bb7c63b93'],
 }
 const own = (list, key) => (Object.hasOwn(list, key) ? list[key] : undefined)
-export const terraceScene = (id, frame) => (frame ? own(own(frameScenes, id) || {}, frame) : own(terraceScenes, id))
+export const terraceScene = id => own(terraceScenes, id)
 export const setScene = id => own(setScenes, id)

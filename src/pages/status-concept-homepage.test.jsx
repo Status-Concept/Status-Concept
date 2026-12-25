@@ -41,7 +41,7 @@ describe('homepage carousel', () => {
     const { container } = mount()
     fireEvent.click(screen.getByRole('button', { name: 'Go to slide 3' }))
     expect(container.querySelectorAll('.home-hero-slide')).toHaveLength(3)
-    expect(container.querySelector('.home-hero-slide.is-active').alt).toBe('Round Laguna table with Reno rope armchairs beside a pool')
+    expect(container.querySelector('.home-hero-slide.is-active').alt).toBe('Round Laguna table with Reno rope armchairs on a terrace by the sea')
   })
 
   it('shows only current products, with every photograph size on file', () => {

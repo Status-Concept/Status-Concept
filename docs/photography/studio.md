@@ -26,11 +26,23 @@ Every fabric on the site is the product's own photograph with only the upholster
 
 - `fabric-masks/<view>.png` marks the fabric in white, at the photograph's size. To let a cushion follow the fabric, paint it white; to keep it as photographed, paint it black.
 - `fabric-masks/<view>-parts.png` numbers pieces that are toned separately, because the photograph shows them in different colours or in different light.
-- `fabric-masks/views.json` names each view's photograph, fabrics and settings, and the mask of another view if it shares one.
+- `fabric-masks/views.json` names each view's photograph, fabrics and settings.
 - The tones are the ones the owner confirmed (`upholsteryRGB` in `src/colour-preview/fabricDisplay.js`). Use only the catalogue's own fabrics.
-- Frames, wood, rope, tables and loose cushions of another colour stay as photographed. So do the light stripes of the Crete sun lounger.
+- Frames, wood, rope, tables and loose cushions of another colour stay as photographed. So do the light stripes of the Crete sun lounger. The loose cushions of the Antalya daybed follow the fabric.
 
-The beige frames of the Tray side table and the Duna set are colour studies as well: `scripts/tray-beige-study.py` and `scripts/duna-beige-study.py` repaint the metal in the photograph and nothing else. After a new run of the second one, make the `study-duna-beige` previews again. The Duna terrace illustration with beige frames (`terrace/duna-beige.webp`) is the brown one with only the metal changed; its beige was checked against that study.
+The beige frames of the Tray side table and the Duna set are colour studies as well: `scripts/tray-beige-study.py` and `scripts/duna-beige-study.py` repaint the metal in the photograph and nothing else. After a new run of the second one, make the `study-duna-beige` previews again. Duna is sold in beige only. The photograph of the brown set it was made from is `originals/duna-brown.webp`, and it stays off the site. The Duna terrace illustration (`terrace/duna-v3.webp`) had only its metal changed to the same beige.
+
+The Miami set opens in Lead Chiné, one of its three fabrics, because the maker's photograph shows cushions and table tops that are not on the Materials page. `scripts/miami-set.py` draws the two tops from the samples of Armani Grey and Snow Mountain; the fabrics and the frames are made from that picture. `opening` in `src/colour-preview/targets.js` names the fabric a page opens in.
+
+## Settings
+
+The settings on the front page, the terrace illustrations and the lifestyle photographs show only materials from the Materials page:
+
+- Miami: Lead Chiné, with tops in Armani Grey and Snow Mountain. Tahiti sofa, Tahiti sun lounger and Antalya daybed: Lead Chiné.
+- Sicily: one fabric on the whole sofa. A corner module has two large cushions and a small square one, a centre module one large and one rectangular, the ottoman none.
+- Berlin: plain cushions in the grey of the sofa. Florida and Orlando: frames in Beige.
+
+Only the materials were changed, on the existing pictures. The three Laguna settings were made again from the product photographs. The originals of the category pictures and their corrected copies are in `originals/`.
 
 ## Frame previews
 

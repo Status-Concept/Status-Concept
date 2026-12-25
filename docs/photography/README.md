@@ -2,7 +2,7 @@
 
 Retrieved 8 October 2026 from the original homepage's Revolution Slider `data-lazyload` URLs. Source URLs, actual dimensions and responsive variant sizes are recorded in `src/data/homepagePhotography.json`. Originals are preserved here; uncropped WebP copies live in `public/photography`.
 
-All seven retrieved files are 1440 × 808. These are the largest gallery files retrieved, not proof that larger supplier originals do not exist. No upscaling, invented surroundings or furniture edits were applied.
+All seven retrieved files are 1440 × 808. These are the largest gallery files retrieved, not proof that larger supplier originals do not exist. No upscaling or invented surroundings were applied. Two of them are shown as corrected copies, kept beside their originals: `berlin-v2.webp` (its cushions in the sofa's own grey fabric) and `florida-orlando-v2.webp` (the frames in our Beige).
 
 | Subject | Placement |
 | --- | --- |
@@ -18,4 +18,4 @@ These are catalogue gallery scenes, not verified Status Concept client installat
 
 The broader structure/UX brief is separate from this photography pass. Featured-product sections, scene hotspots, new navigation, project enquiries, filters and other roadmap features are not implemented by this change. Existing catalogue specifications and isolated product images remain intact. Additional Conrad/Corsica, Antalya, accessories, real Almancil showroom and authorised client-project imagery still need individual selection and verification.
 
-Reimport with `node scripts/import-homepage-photography.mjs`.
+Make the web copies again with `node scripts/import-homepage-photography.mjs`. It fetches a photograph only when its original is missing here.

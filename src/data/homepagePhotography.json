@@ -4,7 +4,7 @@
     "source": "https://statusconcept.com/wp-content/uploads/2025/07/SC_0033_5.Sicily-Modular-Set.jpg",
     "width": 1440,
     "height": 808,
-    "originalBytes": 157621,
+    "originalBytes": 134149,
     "variants": [
       {
         "src": "/photography/sicily-480.webp",
@@ -28,22 +28,22 @@
     "source": "https://statusconcept.com/wp-content/uploads/2025/07/SC_0008_30.Berlin-Modular-sofa.jpg",
     "width": 1440,
     "height": 808,
-    "originalBytes": 132159,
+    "originalBytes": 109695,
     "variants": [
       {
-        "src": "/photography/berlin-480.webp",
+        "src": "/photography/berlin-v2-480.webp",
         "width": 480,
-        "bytes": 18962
+        "bytes": 18682
       },
       {
-        "src": "/photography/berlin-800.webp",
+        "src": "/photography/berlin-v2-800.webp",
         "width": 800,
-        "bytes": 49348
+        "bytes": 44676
       },
       {
-        "src": "/photography/berlin-1440.webp",
+        "src": "/photography/berlin-v2-1440.webp",
         "width": 1440,
-        "bytes": 122578
+        "bytes": 122142
       }
     ]
   },
@@ -52,22 +52,22 @@
     "source": "https://statusconcept.com/wp-content/uploads/2025/07/SC_0013_25.Florida-dining-table-with-Orlando-Dining-Armchairs.jpg",
     "width": 1440,
     "height": 808,
-    "originalBytes": 216494,
+    "originalBytes": 191362,
     "variants": [
       {
-        "src": "/photography/florida-orlando-480.webp",
+        "src": "/photography/florida-orlando-v2-480.webp",
         "width": 480,
-        "bytes": 34410
+        "bytes": 34546
       },
       {
-        "src": "/photography/florida-orlando-800.webp",
+        "src": "/photography/florida-orlando-v2-800.webp",
         "width": 800,
-        "bytes": 95756
+        "bytes": 86138
       },
       {
-        "src": "/photography/florida-orlando-1440.webp",
+        "src": "/photography/florida-orlando-v2-1440.webp",
         "width": 1440,
-        "bytes": 235714
+        "bytes": 225088
       }
     ]
   },
@@ -76,7 +76,7 @@
     "source": "https://statusconcept.com/wp-content/uploads/2025/09/SC_0002_Bellasofaset.jpg",
     "width": 1440,
     "height": 808,
-    "originalBytes": 216991,
+    "originalBytes": 192416,
     "variants": [
       {
         "src": "/photography/bella-480.webp",
@@ -100,7 +100,7 @@
     "source": "https://statusconcept.com/wp-content/uploads/2025/07/SC_0014_24.Reno-Sofa-set.jpg",
     "width": 1440,
     "height": 808,
-    "originalBytes": 254235,
+    "originalBytes": 229986,
     "variants": [
       {
         "src": "/photography/reno-480.webp",
@@ -124,7 +124,7 @@
     "source": "https://statusconcept.com/wp-content/uploads/2025/09/SC_0003_SHOWRROMQDL1.jpg",
     "width": 1440,
     "height": 808,
-    "originalBytes": 298912,
+    "originalBytes": 271310,
     "variants": [
       {
         "src": "/photography/showroom-quinta-480.webp",
@@ -148,7 +148,7 @@
     "source": "https://statusconcept.com/wp-content/uploads/2025/09/SC_0004_ShowroomQDL.jpg",
     "width": 1440,
     "height": 808,
-    "originalBytes": 346789,
+    "originalBytes": 319527,
     "variants": [
       {
         "src": "/photography/showroom-quinta-2-480.webp",

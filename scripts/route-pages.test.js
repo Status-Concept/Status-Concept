@@ -106,7 +106,7 @@ describe('static route pages', () => {
   })
 
   it('names the first photograph of the homepage once the site is open, and nowhere else', () => {
-    expect(renderPage('', 'en', context)).toContain('<link rel="preload" as="image" fetchpriority="high" href="/photography/hero-terrace-lisbon-miami-1920.webp"')
+    expect(renderPage('', 'en', context)).toContain('<link rel="preload" as="image" fetchpriority="high" href="/photography/hero-terrace-lisbon-miami-v2-1920.webp"')
     expect(renderPage('', 'en', { ...context, closed: true })).not.toContain('as="image"')
     expect(renderPage('products', 'en', context)).not.toContain('as="image"')
   })
