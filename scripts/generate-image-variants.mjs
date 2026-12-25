@@ -1,6 +1,6 @@
-// Generate downscaled -w400 and -w800 webp variants for every catalogue image
-// under public/product-images, so grids and thumbnails fetch small files while
-// the lightbox keeps the full-res original. Pictures wider than 1900 px also get a -w1600 copy.
+// Generate the smaller -w copies of every catalogue image under public/product-images, so grids,
+// thumbnails and phones fetch small files while the lightbox keeps the full-res original.
+// Which widths a picture gets is written once, in copyWidths (src/utils/imageVariants.js).
 // Only makes the variants that are missing:
 // Git does not keep file dates, so a date says nothing about which picture changed.
 //
@@ -9,15 +9,14 @@
 
 import { existsSync } from 'node:fs'
 import { readdir } from 'node:fs/promises'
-import { join, dirname, basename } from 'node:path'
+import { join, dirname, basename, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
+import { isWithdrawnPicture } from '../src/data/discontinuedCatalogueProducts.js'
+import { copyWidths } from '../src/utils/imageVariants.js'
 import { writeImageWidths } from './generate-image-widths.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'product-images')
-const WIDTHS = [400, 800]
-// src/utils/imageVariants.js uses the same limit.
-const WIDE = 1900
 const QUALITY = 78
 
 async function* walk(dir) {
@@ -39,11 +38,11 @@ let skipped = 0
 const failed = []
 
 for await (const file of walk(ROOT)) {
-  if (!file.endsWith('.webp') || isVariant(basename(file))) continue
+  if (!file.endsWith('.webp') || isVariant(basename(file)) || isWithdrawnPicture('/product-images/' + relative(ROOT, file).replaceAll(sep, '/'))) continue
   sources += 1
   const base = file.slice(0, -'.webp'.length)
   const { width } = await sharp(file).metadata()
-  for (const w of width > WIDE ? [...WIDTHS, 1600] : WIDTHS) {
+  for (const w of copyWidths(relative(ROOT, file).split(sep)[0], width)) {
     const out = `${base}-w${w}.webp`
     if (existsSync(out) && !wanted(file)) { skipped += 1; continue }
     try {

@@ -24,7 +24,7 @@ for (const [name, path] of selections) {
   const buffer = Buffer.from(await response.arrayBuffer())
   const metadata = await sharp(buffer).metadata()
   await writeFile(new URL(`${name}.jpg`, originals), buffer)
-  const widths = [...new Set([480, 800, metadata.width].filter(w => w <= metadata.width))]
+  const widths = [...new Set([480, 800, 1200, metadata.width].filter(w => w <= metadata.width))]
   const variants = []
   for (const width of widths) {
     const file = `${name}-${width}.webp`

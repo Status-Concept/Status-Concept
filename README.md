@@ -52,7 +52,7 @@ email, customer accounts, the photo archive. Each switch explains what changes w
   (`tokens`, `base`, `layout` and `components`, then one file per area; a later file
   wins over an earlier one, in the order of the imports).
 - **Images:** catalogue images live in `public/product-images/**` with generated
-  `-w400`/`-w800`/`-w1600` variants (`node scripts/generate-image-variants.mjs`, which
+  `-w400`/`-w800`/`-w1200`/`-w1600` variants (`node scripts/generate-image-variants.mjs`, which
   also records their widths); pages use `productSrcSet()`. Full-res is kept for the lightbox.
 
 ## Database

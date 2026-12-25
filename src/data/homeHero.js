@@ -3,7 +3,7 @@
 // Each scene was made from the product's own photograph and checked against it.
 const heroPhoto = (name) => ({
   src: `/photography/hero-${name}-1920.webp`,
-  srcSet: [480, 800, 1440, 1920, 2560].map((width) => `/photography/hero-${name}-${width}.webp ${width}w`).join(", "),
+  srcSet: [480, 800, 1200, 1440, 1920, 2560].map((width) => `/photography/hero-${name}-${width}.webp ${width}w`).join(", "),
   // A tall phone screen crops the sides, so the photograph is drawn wider than the screen.
   sizes: "(max-width: 760px) and (max-resolution: 2.5dppx) 150vw, 100vw",
   width: 1920,

@@ -156,7 +156,7 @@ describe("product catalogue helpers", () => {
     expect(kitchenCollectionPhotos.teak.src).toContain("kitchen-hero");
     // Small copies first, and the browser knows the shape before the photograph arrives.
     for (const { srcSet, width, height } of Object.values(kitchenCollectionPhotos)) {
-      expect(srcSet.split(", ").map(entry => entry.split(" ")[1])).toEqual(["480w", "800w", "1440w", width + "w"]);
+      expect(srcSet.split(", ").map(entry => entry.split(" ")[1])).toEqual(["480w", "800w", "1200w", "1440w", width + "w"]);
       expect(height).toBeGreaterThan(0);
     }
   });

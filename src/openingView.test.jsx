@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { existsSync } from 'node:fs'
 import { expect, it } from 'vitest'
 import { firstPhotograph } from '../scripts/opening-pages.mjs'
 import { listPages } from '../scripts/route-pages.mjs'
@@ -34,3 +35,14 @@ it('draws every page that has a file of its own', async () => {
     expect(await pageMarkup(withLang('/' + page, lang)), page).toMatch(/<h1[\s>]/)
   }
 })
+
+it('names only copies that exist, in every picture of every page', async () => {
+  const named = new Set()
+  for (const page of listPages(publicSearchProducts.map(({ id }) => id))) {
+    for (const [, set] of (await pageMarkup(withLang('/' + page, 'en'))).matchAll(/ srcSet="([^"]*)"/g)) set.split(', ').forEach(entry => named.add(entry.split(' ')[0]))
+  }
+  expect([...named].filter(file => file.includes('-w1200') || file.includes('-1200')).length).toBeGreaterThan(100)
+  // The copies on white are made in the build, one for each width of `copyWidths`.
+  const missing = [...named].filter(file => /^\/(product-images|photography|materials)\//.test(file) && !file.includes('/catalogue-opaque/') && !existsSync('public' + file))
+  expect(missing).toEqual([])
+}, 120000)

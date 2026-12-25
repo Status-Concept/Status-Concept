@@ -7,9 +7,9 @@ import { productThumbnail } from './productThumbnail'
 import { terraceScenes } from '../data/terraceScenes'
 
 describe('productSrcSet', () => {
-  it('builds a 3-entry srcset for a catalogue image', () => {
+  it('offers a phone, a tablet and a computer a copy each, and the whole picture last', () => {
     expect(productSrcSet('/product-images/new-folder/01.webp')).toBe(
-      '/product-images/new-folder/01-w400.webp 400w, /product-images/new-folder/01-w800.webp 800w, /product-images/new-folder/01.webp 1600w',
+      '/product-images/new-folder/01-w400.webp 400w, /product-images/new-folder/01-w800.webp 800w, /product-images/new-folder/01-w1200.webp 1200w, /product-images/new-folder/01.webp 1600w',
     )
   })
   it('declares the real width of every picture in the catalogue, and only copies that exist', async () => {

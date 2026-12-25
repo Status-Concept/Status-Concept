@@ -16,8 +16,15 @@ function realWidth(src) {
   return named.get(key).get(rest.join('/')) || entry[0]
 }
 
-// Build a srcset for catalogue images that have generated -w400/-w800 variants, and -w1600 when
-// they are wider than 1900 px (see scripts/generate-image-variants.mjs). Only /product-images/*.webp
+/**
+ * The widths of the smaller copies kept of a picture. The scripts that make them read this same list.
+ * A phone with a dense screen needs about 1100 px across the page: 1200 spares it the whole file.
+ * `studio` only feeds the copies on white made in the build, and those have all of them.
+ */
+export const copyWidths = (folder, width) => [400, 800, ...(width > 1300 && folder !== 'studio' ? [1200] : []), ...(width > 1900 ? [1600] : [])]
+
+// Build a srcset for catalogue images that have generated -w copies
+// (see scripts/generate-image-variants.mjs). Only /product-images/*.webp
 // paths have variants; module-imported assets (hashed by Vite) and anything else
 // return undefined so the caller renders the plain src unchanged.
 export function productSrcSet(src) {
@@ -26,7 +33,7 @@ export function productSrcSet(src) {
   if (/-w\d+\.webp$/.test(src)) return undefined
   const base = src.slice(0, -'.webp'.length)
   const width = realWidth(src)
-  return [...(width > 1900 ? [400, 800, 1600] : [400, 800]).filter(size => size < width).map(size => `${base}-w${size}.webp ${size}w`), `${src} ${width}w`].join(', ')
+  return [...copyWidths(src.split('/')[2], width).filter(size => size < width).map(size => `${base}-w${size}.webp ${size}w`), `${src} ${width}w`].join(', ')
 }
 
 // Supply smaller raster sizes for fine weaves to avoid aliasing on small screens.
@@ -42,5 +49,5 @@ export function fabricSrcSet(src) {
 export const fabricChip = src => src.replace('.webp', '-chip.webp')
 export const tableSample = src => src.replace('.webp', '-w96.webp')
 
-// public/photography keeps each lifestyle photograph in three widths.
-export const photographySrcSet = name => [480, 800, 1440].map(width => `/photography/${name}-${width}.webp ${width}w`).join(', ')
+// public/photography keeps each lifestyle photograph in four widths.
+export const photographySrcSet = name => [480, 800, 1200, 1440].map(width => `/photography/${name}-${width}.webp ${width}w`).join(', ')
