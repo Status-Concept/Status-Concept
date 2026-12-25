@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { existsSync } from 'node:fs'
 import sharp from 'sharp'
-import { productSrcSet } from './imageVariants'
+import { isTall, productSrcSet } from './imageVariants'
 import { publicSearchProducts } from '../data/productCatalog'
 import { productThumbnail } from './productThumbnail'
 import { terraceScenes } from '../data/terraceScenes'
@@ -12,17 +12,27 @@ describe('productSrcSet', () => {
       '/product-images/new-folder/01-w400.webp 400w, /product-images/new-folder/01-w800.webp 800w, /product-images/new-folder/01-w1200.webp 1200w, /product-images/new-folder/01.webp 1600w',
     )
   })
-  it('declares the real width of every picture in the catalogue, and only copies that exist', async () => {
+  it('declares the real width and shape of every picture in the catalogue, and only copies that exist', async () => {
     const pictures = new Set([...publicSearchProducts.flatMap(product => [product.img, productThumbnail(product), ...(product.images || [])]), ...Object.values(terraceScenes)]
       .filter(src => productSrcSet(src)))
     expect(pictures.size).toBeGreaterThan(300)
     const wrong = []
     await Promise.all([...pictures].map(async src => {
-      const { width } = await sharp('public' + src).metadata()
+      const { width, height } = await sharp('public' + src).metadata()
       const entries = productSrcSet(src).split(', ').map(entry => entry.split(' '))
-      if (entries.at(-1).join(' ') !== `${src} ${width}w` || entries.some(([file]) => !existsSync('public' + file))) wrong.push(src)
+      if (entries.at(-1).join(' ') !== `${src} ${width}w` || entries.some(([file]) => !existsSync('public' + file))
+        || isTall(src) !== (src.startsWith('/product-images/') && width > 800 && height >= width * 1.1)) wrong.push(src)
     }))
     expect(wrong).toEqual([])
+  })
+  it('gives the two wide illustrations of the dining list a copy for phones', async () => {
+    for (const [name, width] of [['reno-chair-v3', 1254], ['round-table-v2', 2160]]) {
+      const src = `/photography/dining/${name}.webp`
+      expect(productSrcSet(src)).toBe(`/photography/dining/${name}-w800.webp 800w, ${src} ${width}w`)
+      expect((await sharp('public' + src).metadata()).width).toBe(width)
+      expect(existsSync(`public/photography/dining/${name}-w800.webp`)).toBe(true)
+    }
+    expect(productSrcSet('/photography/dining/bella-chair-v2.webp')).toBeUndefined()
   })
   it('adds a 1600 px copy to the very wide pictures, for the copies laid on white too', () => {
     // This one comes from another folder than the rest of the pictures on white.

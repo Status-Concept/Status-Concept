@@ -16,7 +16,7 @@
     // The browser goes back to where the visitor was on the page.
     || (arrival && (arrival.type === 'reload' || arrival.type === 'back_forward'))
     || (remembered === 'pt' && !/^\/(en|pt)(\/|$)/.test(page.pathname))
-  if (differs) root.classList.add('no-opening')
+  root.classList.add(differs ? 'no-opening' : 'with-opening')
   if (noticeRead) root.classList.add('notice-read')
 
   // The drawn screen looks like the site and nothing in it answers. If the file that starts the site does not
@@ -33,6 +33,12 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', explain)
     else explain()
   }, true)
+  // A line that stopped gives no error. If the site still comes after this, it takes the place of the message.
+  if (!differs) setTimeout(function () {
+    if (!document.getElementById('opening')) return
+    if (document.getElementById('root').hasChildNodes()) root.classList.add('no-opening')
+    else explain()
+  }, 30000)
 
   function explain() {
     var pt = !/^\/en(\/|$)/.test(page.pathname) && (/^\/pt(\/|$)/.test(page.pathname) || remembered === 'pt')

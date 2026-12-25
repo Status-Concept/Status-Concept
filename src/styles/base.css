@@ -29,12 +29,15 @@ body {
   position: absolute;
   inset: 0 0 auto;
   z-index: 10001;
-  min-height: 100vh;
+  /* Taller than the window, as every page is: a scrollbar that takes room is there from the start. */
+  min-height: calc(100vh + 1px);
   overflow: clip;
   background: var(--white);
 }
 .no-opening #opening,
 .notice-read #opening .cookie-banner { display: none; }
+/* The notice is already in sight when the site takes the place of the drawn screen. */
+.with-opening .cookie-banner { animation: none; }
 
 img {
   max-width: 100%;

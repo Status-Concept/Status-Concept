@@ -13,7 +13,7 @@ import { join, dirname, basename, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 import { isWithdrawnPicture } from '../src/data/discontinuedCatalogueProducts.js'
-import { copyWidths } from '../src/utils/imageVariants.js'
+import { copyWidths, diningWidths } from '../src/utils/imageVariants.js'
 import { writeImageWidths } from './generate-image-widths.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'product-images')
@@ -55,6 +55,12 @@ for await (const file of walk(ROOT)) {
       failed.push(`${file}: ${err.message}`)
     }
   }
+}
+
+for (const name of Object.keys(diningWidths)) {
+  const file = join(ROOT, '..', 'photography', 'dining', name + '.webp')
+  const out = file.replace('.webp', '-w800.webp')
+  if (!existsSync(out) || wanted(file)) { await sharp(file).resize({ width: 800 }).webp({ quality: QUALITY }).toFile(out); generated += 1 }
 }
 
 console.log(`sources: ${sources}, generated: ${generated}, skipped: ${skipped}, failed: ${failed.length}`)

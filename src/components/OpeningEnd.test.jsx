@@ -67,6 +67,25 @@ it('reloads once when the file that starts the site does not arrive, and then sa
   expect(document.querySelector('[role="alert"]')).toBeNull()
 })
 
+it('says so when the file that starts the site never answers, and leaves alone a site that did start', () => {
+  vi.useFakeTimers()
+  vi.stubGlobal('requestAnimationFrame', () => {})
+  const open = site => {
+    document.documentElement.className = ''
+    start('/en/contact/')
+    document.body.innerHTML = `<div id="opening"></div><div id="root">${site}</div>`
+    vi.advanceTimersByTime(29000)
+    expect(document.documentElement.className).toBe('with-opening')
+    vi.advanceTimersByTime(2000)
+  }
+  open('')
+  expect(document.querySelector('[role="alert"]').textContent).toBe('This page could not be loaded.')
+  open('<header>Menu</header>')
+  expect(document.getElementById('root').textContent).toBe('Menu')
+  expect(document.documentElement.classList.contains('no-opening')).toBe(true)
+  vi.useRealTimers()
+})
+
 it('opens the row of categories on the one of the page, once all of it is there', () => {
   let frame
   vi.stubGlobal('requestAnimationFrame', next => { frame = next })
@@ -85,8 +104,9 @@ it('opens the row of categories on the one of the page, once all of it is there'
 })
 
 it('shows the drawn screen only where the page opens as its file says', () => {
-  expect(start('/pt/contact/')).toEqual([])
-  expect(start('/en/product/athens/?utm_source=mail&fbclid=1')).toEqual([])
+  expect(start('/pt/contact/')).toEqual(['with-opening'])
+  expect(start('/en/product/athens/?utm_source=mail&fbclid=1')).toEqual(['with-opening'])
+  document.documentElement.className = ''
   expect(start('/en/product/athens/?finish=sooty')).toEqual(['no-opening'])
   document.documentElement.className = ''
   expect(start('/en/fabric-library/#palette')).toEqual(['no-opening'])
@@ -104,5 +124,5 @@ it('follows the language and the notice this browser remembers', () => {
   localStorage.setItem('cookie_consent', 'acknowledged')
   expect(start('/products/')).toEqual(['no-opening', 'notice-read'])
   document.documentElement.className = ''
-  expect(start('/en/products/')).toEqual(['notice-read'])
+  expect(start('/en/products/')).toEqual(['with-opening', 'notice-read'])
 })

@@ -15,7 +15,7 @@ function RelatedCard({ item, pt }) {
     data-no-translate
   >
     <div className="rd-product-media">
-      <StudioImage src={photo} srcSet={productSrcSet(photo)} sizes="(max-width: 640px) 60vw, 280px" alt="" loading="lazy" decoding="async" />
+      <StudioImage src={photo} srcSet={productSrcSet(photo)} sizes={isKitchen ? '(max-width: 1240px) 132px, calc(15vw - 48px)' : '(max-width: 1240px) 180px, 15vw'} alt="" loading="lazy" decoding="async" />
     </div>
     <div className="rd-product-info">
       <span className="sr-only">{pt ? 'Ver ' : 'View '}</span><h3 className="ff" data-no-translate>{productTitle(item, pt)}</h3>
