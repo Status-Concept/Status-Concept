@@ -30,3 +30,6 @@ if (!globalThis.matchMedia) {
 // jsdom ships a scrollTo that logs "Not implemented" — replace it outright.
 globalThis.scrollTo = vi.fn()
 if (globalThis.window) globalThis.window.scrollTo = globalThis.scrollTo
+
+// jsdom has no layout to scroll.
+if (globalThis.Element) Element.prototype.scrollIntoView ||= () => {}
