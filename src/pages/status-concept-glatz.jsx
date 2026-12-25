@@ -147,7 +147,8 @@ const STATUS_CONCEPT_GLATZ = () => {
                     <CanopySizes largest={p.largest} pt={pt} />
                     <span className="fs" style={{ fontSize: 14, color: "var(--gold)", display: "inline-flex", alignItems: "center", gap: 8 }}>
                       {publishedIds.has(id) ? "Discover" : (
-                        <LocalizedLink className="rd-card-link" data-no-translate to={enquiryPath({ name: [name], category: "shade" })}>
+                        // The link closes the card: with the keyboard, the page also makes room for the photograph above it.
+                        <LocalizedLink className="rd-card-link" style={{ scrollMarginTop: 420 }} data-no-translate to={enquiryPath({ name: [name], category: "shade" })}>
                           {pt ? "Perguntar ao showroom" : "Ask the showroom"}<span className="sr-only">: {name}</span>
                         </LocalizedLink>
                       )} <span style={{ display: "inline-block", width: 18, height: 1, background: "var(--gold)" }} />
