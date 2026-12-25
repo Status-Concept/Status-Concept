@@ -589,6 +589,8 @@
   scroll-snap-type: x mandatory;
 }
 .rd-horizontal-scroll > * { scroll-snap-align: start; }
+/* With the keyboard, the piece reached stays whole (src/utils/showWhole.js): no row slides back to the start of a card. */
+:is(.rd-horizontal-scroll, .terrace-categories, .dining-types, .glatz-category-rail):has(:focus-visible) { scroll-snap-type: none; }
 .rd-detail-layout {
   display: grid;
   grid-template-columns: minmax(0, 60fr) minmax(360px, 40fr);
