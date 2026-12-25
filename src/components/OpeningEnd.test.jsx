@@ -22,8 +22,16 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
+// The drawn screen, with its photograph already there or still on its way.
+const drawScreen = complete => {
+  document.body.innerHTML = '<div id="opening"><header><img alt="" fetchpriority="high"></header><main><img alt="" fetchpriority="high"></main></div><div id="root"></div>'
+  const [logo, photo] = document.querySelectorAll('#opening img')
+  Object.defineProperty(logo, 'complete', { value: true })
+  Object.defineProperty(photo, 'complete', { value: complete })
+}
+
 it('takes the drawn screen away once the page is there with its photograph', async () => {
-  document.body.innerHTML = '<div id="opening"></div><div id="root"></div>'
+  drawScreen(true)
   let show
   const root = document.getElementById('root')
   await act(async () => { render(<><main><img alt="" fetchPriority="high" ref={photo => { if (photo) photo.decode = () => new Promise(resolve => { show = resolve }) }} /></main><OpeningEnd /></>, { container: root }) })
@@ -34,11 +42,22 @@ it('takes the drawn screen away once the page is there with its photograph', asy
 
 it('does not wait long for a photograph that does not arrive', async () => {
   vi.useFakeTimers()
-  document.body.innerHTML = '<div id="opening"></div><div id="root"></div>'
+  drawScreen(true)
   render(<><main><img alt="" fetchPriority="high" ref={photo => { if (photo) photo.decode = () => new Promise(() => {}) }} /></main><OpeningEnd /></>, { container: document.getElementById('root') })
   await vi.advanceTimersByTimeAsync(399)
   expect(document.getElementById('opening')).toBeTruthy()
   await vi.advanceTimersByTimeAsync(2)
+  expect(document.getElementById('opening')).toBeNull()
+})
+
+it('hands over at once when the drawn photograph has not arrived, or there is none', () => {
+  const page = () => render(<><main><img alt="" fetchPriority="high" ref={photo => { if (photo) photo.decode = () => new Promise(() => {}) }} /></main><OpeningEnd /></>, { container: document.getElementById('root') })
+  drawScreen(false)
+  page()
+  expect(document.getElementById('opening')).toBeNull()
+  drawScreen(false)
+  document.querySelector('#opening main').remove()
+  page()
   expect(document.getElementById('opening')).toBeNull()
 })
 

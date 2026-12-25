@@ -192,19 +192,21 @@ export function renderPage(page, locale, { html, publicProducts, withdrawn, move
     '<meta property="og:image:alt" content="' + escapeHtml(label) + '" />',
     '<meta name="twitter:card" content="summary_large_image" />',
     ...preloads(page, { drawn: Boolean(drawn), pt }),
-    // Behind the development screen it would be downloaded for nothing, and an old address opens another page.
-    closed || old ? '' : photograph(page, lang),
-    drawn ? '<script src="/opening.js"></script><noscript><style>#opening{display:none}#root{min-height:0}</style></noscript>' : '',
+    drawn ? '<noscript><style>#opening{display:none}#root{min-height:0}</style></noscript>' : '',
     closed || (isHidden(page, publicProducts) && !old?.product) ? '<meta name="robots" content="noindex,follow" />' : '',
     jsonScript(siteSchema(pt)),
     steps ? jsonScript(steps, 'breadcrumbs-json') : '',
     product ? jsonScript(structuredProduct(product, pt, links[lang]), 'product-json') : '',
   ]
+  // Asked for ahead of all the code of the site: the page shows nothing before the small file runs, and the
+  // photograph is what a visitor waits for next. Behind the development screen it would be downloaded for
+  // nothing, and an old address opens another page.
+  const first = (drawn ? '<script src="/opening.js"></script>\n    ' : '') + (closed || old ? '' : photograph(page, lang))
   const content = product
     ? plainProduct(product, pt, { name: label, text, picture, facts: plainFacts({ ...product, ...sheetOf(product.id) }, pt), moved: old && old.target })
     : plainContent(page, lang, { heading: label, description, publicProducts, piecesOf, target: old?.target })
   return html.replace('<html lang="en">', pt ? '<html lang="pt-PT">' : '<html lang="en">')
-    .replace(/<title>.*?<\/title>/, () => '<title>' + title + '</title>')
+    .replace(/<title>.*?<\/title>/, () => first + '<title>' + title + '</title>')
     .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*/g, (_, prefix) => prefix + escapeHtml(description))
     .replace(/(<meta property="og:title" content=")[^"]*/, (_, prefix) => prefix + title)
     .replace(/(<meta property="og:locale" content=")[^"]*/, (_, prefix) => prefix + (pt ? 'pt_PT' : 'en_GB'))

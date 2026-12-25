@@ -140,7 +140,12 @@ describe('static route pages', () => {
     for (const page of ['', 'contact', 'product/berlin-armchair']) {
       const open = renderPage(page, 'pt', { ...context, opening, preloads })
       expect(open).toContain(opening(page, 'pt') + '<div id="root"></div>')
-      expect(open).toContain('<script src="/opening.js"></script><noscript><style>#opening{display:none}#root{min-height:0}</style></noscript>')
+      expect(open).toContain('<noscript><style>#opening{display:none}#root{min-height:0}</style></noscript>')
+      // Nothing shows before it runs: it comes ahead of the code and the styles, and after the rules of the page.
+      const head = open.split('</head>')[0]
+      const first = head.indexOf('<script src="/opening.js"></script>')
+      expect(first).toBeGreaterThan(head.indexOf('Content-Security-Policy'))
+      expect(first).toBeLessThan(Math.min(...['<script type="module"', 'modulepreload', 'rel="stylesheet"', 'as="image"'].map(part => head.indexOf(part)).filter(at => at >= 0)))
       expect(open).toContain('rel="stylesheet" href="/page.css"')
       const behind = renderPage(page, 'pt', { ...context, opening, preloads, closed: true })
       expect(behind).not.toMatch(/id="opening"|opening\.js|rel="stylesheet" href="\/page/)
