@@ -16,7 +16,8 @@ it.each(Object.entries(furnitureSizes))('shows the sizes of %s on its page, with
     expect(ptSpecValues[piece], piece).toBeTruthy()
     // One kind of table for each page: width and depth, or length and width.
     expect(['piece', ...Object.keys(sizes)]).toEqual(sides)
-    for (const size of Object.values(sizes)) expect(size, piece).toMatch(/^[1-9]\d{1,2} cm$/)
+    // Only an ottoman has no seat height of its own.
+    for (const [side, size] of Object.entries(sizes)) expect(size, piece).toMatch(side === 'sh' && piece === 'Ottoman' ? /^-$/ : /^[1-9]\d{1,2} cm$/)
   }
 })
 
@@ -25,8 +26,8 @@ it('gives the Lisbon table the lengths it can be ordered in', () => {
   for (const id of ['local-product-2c87b088d9e8', 'lisbon-dining-table-lisbon-armchair']) expect(furnitureSizes[id].map(row => row.l)).toEqual(lengths)
 })
 
-it('keeps the sizes of the measured Sicily drawings', () => {
-  expect(pageProduct('sicily-modular-set').dims.map(({ w, d, h, sh }) => [w, d, h, sh])).toEqual([
+it.each(['sicily-modular-set', 'sicily-chaise'])('keeps the sizes of the measured Sicily drawings on %s', id => {
+  expect(pageProduct(id).dims.map(({ w, d, h, sh }) => [w, d, h, sh])).toEqual([
     ['110 cm', '110 cm', '62 cm', '41 cm'], ['105 cm', '110 cm', '62 cm', '41 cm'], ['110 cm', '110 cm', '41 cm', '-'],
   ])
 })

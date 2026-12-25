@@ -1,6 +1,5 @@
 ﻿id;nome;categoria;pagina;falta;peca;largura_cm;profundidade_cm;altura_cm;altura_assento_cm;lugares;materiais;descricao_pt;descricao_en;fonte
 oxford-modular-sofa;Sofá modular Oxford;lounge;https://statusconcept.site/pt/product/oxford-modular-sofa/;medidas, materiais;;;;;;;;;;
-sicily-chaise;Sofá modular Sicily com pufe;lounge;https://statusconcept.site/pt/product/sicily-chaise/;medidas, materiais;;;;;;;;;;
 tahiti-2;Sofá de canto Tahiti;lounge;https://statusconcept.site/pt/product/tahiti-corner-sofa/;medidas, materiais;;;;;;;;;;
 antalya-daybed;Cama de exterior Antalya;sunlounger;https://statusconcept.site/pt/product/antalya-daybed/;medidas, materiais;;;;;;;;;;
 laguna-dining-set;Conjunto de jantar Laguna;dining;https://statusconcept.site/pt/product/laguna-dining-set/;medidas, materiais;;;;;;;;;;
@@ -50,6 +49,7 @@ panama-sun-lounger;Espreguiçadeira Panama;sunlounger;https://statusconcept.site
 berlin-coffee-table;Mesa de centro Berlin;tables;https://statusconcept.site/pt/product/berlin-coffee-table/;medidas, materiais;;;;;;;;;;
 berlin-side-table;Mesa de apoio Berlin;tables;https://statusconcept.site/pt/product/berlin-side-table/;medidas, materiais;;;;;;;;;;
 side-table-tray;Mesa de apoio Tray;tables;https://statusconcept.site/pt/product/side-table-tray/;medidas, materiais;;;;;;;;;;
+sicily-chaise;Sofá modular Sicily com pufe;lounge;https://statusconcept.site/pt/product/sicily-chaise/;materiais;;;;;;;;;;
 lisbon-dining-table-lisbon-armchair;Mesa de jantar e cadeiras com braços Lisbon;dining;https://statusconcept.site/pt/product/lisbon-dining-table-lisbon-armchair/;materiais;;;;;;;;;;
 berlin-modular-sofa;Sofá modular Berlin;lounge;https://statusconcept.site/pt/product/berlin-modular-sofa/;materiais;;;;;;;;;;
 tokyo-lounge;Conjunto Tokyo;lounge;https://statusconcept.site/pt/product/tokyo-lounge/;materiais;;;;;;;;;;
