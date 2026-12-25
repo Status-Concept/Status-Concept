@@ -9,6 +9,7 @@ import Homepage from './pages/status-concept-homepage'
 import ScrollToTop from './ScrollToTop'
 import RouteMetadata from './components/RouteMetadata'
 import PageErrorBoundary from './components/PageErrorBoundary'
+import OpeningEnd from './components/OpeningEnd'
 import PageLoading from './components/PageLoading'
 import ProtectedRoute from './components/ProtectedRoute'
 import { SITE_FEATURES } from './config/sitePhase'
@@ -100,6 +101,7 @@ function App() {
           <ConsentNotice />
           <PageErrorBoundary resetKey={pathname}>
             <Suspense fallback={<PageLoading />}>
+              <OpeningEnd />
               <Routes>
                 {routesFor()}
                 {routesFor('/en')}

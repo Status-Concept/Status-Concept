@@ -24,6 +24,18 @@ body {
   min-height: 100vh;
 }
 
+/* The first screen of a page, drawn in its file, over the place where the site is about to appear. */
+#opening {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 10001;
+  min-height: 100vh;
+  overflow: clip;
+  background: var(--white);
+}
+.no-opening #opening,
+.notice-read #opening .cookie-banner { display: none; }
+
 img {
   max-width: 100%;
   display: block;

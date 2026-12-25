@@ -45,6 +45,8 @@ import { earlierSavedId, fabricCode, fabricFor, selectionLine, terraceItem } fro
 import { siteAddress } from '../utils/siteAddress'
 import { whatsappUrl } from '../utils/whatsapp'
 import NotFound from './NotFound'
+// The words under the small photographs are written here, before the picker that has the rest of these styles arrives.
+import '../colour-preview/colour-preview.css'
 
 const ProductColourPicker = lazy(() => import('../colour-preview/ProductColourPicker'))
 

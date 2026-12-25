@@ -2,13 +2,14 @@ import { useLayoutEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { getLangFromPath } from '../utils/language'
 import { translations } from '../data/translations'
+import { UNTRANSLATED, translatedText } from '../utils/translatedText'
 
 const originalText = new WeakMap()
 const lastApplied = new WeakMap()
 
 function translateTextNode(node, lang) {
   if (!node.parentElement) return
-  if (node.parentElement.closest('script, style, noscript, svg, textarea, [data-no-translate]')) return
+  if (node.parentElement.closest(UNTRANSLATED)) return
 
   // Re-capture the original whenever the node changed outside this layer
   // (e.g. React re-rendered dynamic text); otherwise the first cached value
@@ -18,13 +19,9 @@ function translateTextNode(node, lang) {
   }
 
   const original = originalText.get(node)
-  const trimmed = original.trim()
-  if (!trimmed) return
+  if (!original.trim()) return
 
-  const replacement = (lang === 'pt' && translations[trimmed]) || trimmed
-  const leading = original.match(/^\s*/)?.[0] || ''
-  const trailing = original.match(/\s*$/)?.[0] || ''
-  const nextValue = `${leading}${replacement}${trailing}`
+  const nextValue = lang === 'pt' ? translatedText(original, translations) : original
 
   if (node.nodeValue !== nextValue) node.nodeValue = nextValue
   lastApplied.set(node, nextValue)

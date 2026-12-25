@@ -7,7 +7,8 @@ const read = list => list.map(file => readFileSync(file, 'utf8')).join('\n')
 const isDevelopment = file => file.startsWith('src/dev/')
 const components = files.filter(file => /\.jsx?$/.test(file) && !/\.test\.|\.generated\./.test(file) && !isDevelopment(file))
 const sheets = files.filter(file => file.endsWith('.css') && !isDevelopment(file))
-const code = read(components)
+// The first screen in the file of a page is drawn and hidden by these two.
+const code = read([...components, 'scripts/opening-pages.mjs', 'public/opening.js'])
 
 // Everything between quotes is a candidate: a class can come from a variable or from a part of a longer name.
 const quoted = [...code.matchAll(/'([^'\n]*)'|"([^"\n]*)"|`([^`]*)`/g)].map(match => match[1] ?? match[2] ?? match[3]).join(' ')

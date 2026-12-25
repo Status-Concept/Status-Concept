@@ -1,10 +1,10 @@
 // @vitest-environment node
 import { existsSync } from 'node:fs'
 import { expect, it } from 'vitest'
-import { firstPhotograph } from '../scripts/opening-pages.mjs'
+import { firstPhotograph, openingOf } from '../scripts/opening-pages.mjs'
 import { listPages } from '../scripts/route-pages.mjs'
 import { publicSearchProducts } from './data/productCatalog'
-import { pageMarkup } from './openingView'
+import { inPortuguese, pageMarkup } from './openingView'
 import { CATEGORY_SLUGS } from './utils/categoryPaths'
 import { withLang } from './utils/language'
 
@@ -46,3 +46,28 @@ it('names only copies that exist, in every picture of every page', async () => {
   const missing = [...named].filter(file => /^\/(product-images|photography|materials)\//.test(file) && !file.includes('/catalogue-opaque/') && !existsSync('public' + file))
   expect(missing).toEqual([])
 }, 120000)
+
+it('draws the first screen of a page for its file, in its language and without what can be used', async () => {
+  const contact = openingOf(await pageMarkup('/pt/contact/'), inPortuguese)
+  expect(contact).toMatch(/^<div id="opening" inert="">/)
+  expect(contact.match(/<h1/g)).toHaveLength(1)
+  expect(contact).toContain('Fale connosco')
+  expect(contact).not.toMatch(/ id="(?!opening)|<(script|style|link|video|iframe|form)[\s>]|<!--/)
+  // What comes after the title and its sentence waits for the site.
+  const whole = await pageMarkup('/en/product/berlin-modular-sofa/')
+  const product = openingOf(whole)
+  expect(product.length).toBeLessThan(whole.length / 2)
+  expect(product).toContain(firstPhotograph(whole).match(/href="([^"]*)/)[1])
+  expect(product).toMatch(/<h1[^>]*>[^<]*Berlin/)
+  // The title of the home page stands on its two buttons.
+  expect(openingOf(await pageMarkup('/pt/'), inPortuguese)).toMatch(/<\/h1>.*Explorar mobiliário.*Visitar um showroom/s)
+  // A list brings its first row, each piece with its name.
+  const list = openingOf(await pageMarkup('/en/products/lounge/'))
+  expect(list.match(/<article/g)).toHaveLength(4)
+  expect(list.match(/<h[23][\s>]/g)).toHaveLength(4)
+})
+
+it('draws nothing for a page without a title', () => {
+  expect(openingOf('<main><p>Nothing</p></main>')).toBe('')
+  expect(openingOf('')).toBe('')
+})

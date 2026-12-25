@@ -156,8 +156,9 @@ function plainContent(page, lang, { heading, description, publicProducts, pieces
 
 // `closed`: the site is still behind the development screen, so no page asks to be listed.
 // `photograph` gives the request for the largest picture of the first screen, so that it does not wait for the code.
+// `opening` gives the first screen drawn, to show while the code arrives (scripts/opening-pages.mjs).
 // `withdrawn`, `movedTo`, `piecesOf` and `sheetOf` come from the catalogue: see build-route-pages.mjs.
-export function renderPage(page, locale, { html, publicProducts, withdrawn, movedTo, piecesOf = () => [], sheetOf = () => null, socialImages, preloads = () => [], photograph = () => '', closed = false }) {
+export function renderPage(page, locale, { html, publicProducts, withdrawn, movedTo, piecesOf = () => [], sheetOf = () => null, socialImages, preloads = () => [], photograph = () => '', opening = () => '', closed = false }) {
   const pt = locale === 'pt'
   const lang = pt ? 'pt' : 'en'
   const language = pt ? 1 : 0
@@ -177,6 +178,8 @@ export function renderPage(page, locale, { html, publicProducts, withdrawn, move
   const title = escapeHtml(product || old?.piece ? productTitle(product || old.piece, pt) : label) + ' | STATVS'
   const picture = escapeHtml(socialImages.get(product?.id) || pagePicture(old ? ['/products', CATEGORY_SLUGS[old.piece?.category || listCategory]].filter(Boolean).join('/') : path))
   const steps = breadcrumbs(path, pt, product && { category: product.category, name: label })
+  // Behind the development screen, nothing of the site may show before it.
+  const drawn = closed || old ? '' : opening(page, lang)
   const tags = [
     '<link rel="canonical" href="' + escapeHtml(links[lang]) + '" />',
     '<link rel="alternate" hreflang="en" href="' + escapeHtml(links.en) + '" />',
@@ -188,9 +191,10 @@ export function renderPage(page, locale, { html, publicProducts, withdrawn, move
     '<meta property="og:image:height" content="630" />',
     '<meta property="og:image:alt" content="' + escapeHtml(label) + '" />',
     '<meta name="twitter:card" content="summary_large_image" />',
-    ...preloads(page),
+    ...preloads(page, Boolean(drawn)),
     // Behind the development screen it would be downloaded for nothing, and an old address opens another page.
     closed || old ? '' : photograph(page, lang),
+    drawn ? '<script src="/opening.js"></script><noscript><style>#opening{display:none}</style></noscript>' : '',
     closed || (isHidden(page, publicProducts) && !old?.product) ? '<meta name="robots" content="noindex,follow" />' : '',
     jsonScript(siteSchema(pt)),
     steps ? jsonScript(steps, 'breadcrumbs-json') : '',
@@ -205,6 +209,6 @@ export function renderPage(page, locale, { html, publicProducts, withdrawn, move
     .replace(/(<meta property="og:title" content=")[^"]*/, (_, prefix) => prefix + title)
     .replace(/(<meta property="og:locale" content=")[^"]*/, (_, prefix) => prefix + (pt ? 'pt_PT' : 'en_GB'))
     .replace(/(<meta property="og:locale:alternate" content=")[^"]*/, (_, prefix) => prefix + (pt ? 'en_GB' : 'pt_PT'))
-    .replace('<div id="root"></div>', () => '<div id="root"></div>' + content)
+    .replace('<div id="root"></div>', () => drawn + '<div id="root"></div>' + content)
     .replace('</head>', () => tags.join('\n') + '</head>')
 }

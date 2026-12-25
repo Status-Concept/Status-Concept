@@ -258,9 +258,9 @@
   .rd-mobile-cta { display: flex; align-items: center; gap: 12px; }
   .rd-mobile-cta .cb { flex: 1; min-width: 0; min-height: 48px; justify-content: center; padding: 0 6px; font-size: 14px; letter-spacing: 0; white-space: nowrap; }
   .statvs-content .statvs-product-actions .cb:first-child { display: none; }
-  :root:has(.rd-mobile-cta) { --bottom-bar: calc(70px + max(12px, env(safe-area-inset-bottom))); }
+  :root:has(.rd-mobile-cta, .rd-mobile-cta-room) { --bottom-bar: calc(70px + max(12px, env(safe-area-inset-bottom))); }
   body:has(.rd-mobile-cta) .statvs-footer { padding-bottom: calc(28px + var(--bottom-bar)); }
-  body:has(.rd-mobile-cta) .cookie-banner { bottom: var(--bottom-bar); }
+  body:has(.rd-mobile-cta, .rd-mobile-cta-room) .cookie-banner { bottom: var(--bottom-bar); }
 }
 /* The notice waits while the menu or the search is open. */
 body:has([aria-modal="true"]) .cookie-banner { display: none; }

@@ -12,7 +12,10 @@ is `React.lazy` except the homepage; the Supabase SDK is dynamic-imported too,
 so the entry chunk stays small.
 
 `scripts/build-route-pages.mjs` generates static route entry pages for GitHub
-Pages. Keep its route list aligned with App.jsx. Legacy hash links migrate
+Pages. Keep its route list aligned with App.jsx. It draws each page with the site's own
+components (`src/openingView.jsx`), so the file asks early for the first photograph and brings the
+first screen drawn (`scripts/opening-pages.mjs`) until the code arrives. That only happens with the
+development screen off, and a component that reads `window` while rendering breaks the build. Legacy hash links migrate
 before mounting via `src/utils/legacyUrl.js`; preserve query strings.
 
 Category pages have their own addresses (`/products/lounge`, from

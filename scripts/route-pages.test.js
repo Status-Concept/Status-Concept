@@ -133,6 +133,22 @@ describe('static route pages', () => {
     expect(renderPage('product/' + old, 'pt', { ...context, photograph })).not.toContain('as="image"')
   })
 
+  it('brings the first screen of a page in its file, and nothing of the site behind the development screen', () => {
+    const opening = (page, lang) => `<div id="opening" inert>${lang} ${page}</div>`
+    const preloads = (page, drawn) => [drawn ? '<link rel="stylesheet" href="/page.css" />' : '<link rel="preload" as="style" href="/page.css" />']
+    const old = Object.keys(retiredPaths)[0]
+    for (const page of ['', 'contact', 'product/berlin-armchair']) {
+      const open = renderPage(page, 'pt', { ...context, opening, preloads })
+      expect(open).toContain(opening(page, 'pt') + '<div id="root"></div>')
+      expect(open).toContain('<script src="/opening.js"></script><noscript><style>#opening{display:none}</style></noscript>')
+      expect(open).toContain('rel="stylesheet" href="/page.css"')
+      const behind = renderPage(page, 'pt', { ...context, opening, preloads, closed: true })
+      expect(behind).not.toMatch(/id="opening"|opening\.js|rel="stylesheet" href="\/page/)
+      expect(behind.replace(/<noscript>.*<\/noscript>/s, '').split('<body>')[1]).toMatch(/^\s*<div id="root"><\/div>\s*<script type="module"/)
+    }
+    expect(renderPage('product/' + old, 'pt', { ...context, opening, preloads })).not.toMatch(/id="opening"|opening\.js/)
+  })
+
   it('reads the first photograph in the page itself, and leaves the logo and the later ones out', () => {
     const markup = '<header><img src="/logo.png" fetchPriority="high"/></header><main><img src="/a.webp" loading="lazy"/><img src="/b.webp" srcSet="/b-w400.webp 400w, /b.webp 800w" sizes="50vw" fetchPriority="high"/></main>'
     expect(firstPhotograph(markup)).toBe('<link rel="preload" as="image" fetchpriority="high" href="/b.webp" imagesrcset="/b-w400.webp 400w, /b.webp 800w" imagesizes="50vw" />')

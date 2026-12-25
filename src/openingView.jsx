@@ -2,6 +2,11 @@ import { text } from 'node:stream/consumers'
 import { prerenderToNodeStream } from 'react-dom/static'
 import { StaticRouter } from 'react-router-dom'
 import App from './App'
+import { translations } from './data/translations'
+import { translatedText } from './utils/translatedText'
+
+/** The words TranslationLayer puts in the place of the English ones. */
+export const inPortuguese = text => translatedText(text, translations)
 
 /**
  * A page of the site as text, for the build: the same components, so what the page file asks for early is
