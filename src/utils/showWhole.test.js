@@ -26,8 +26,8 @@ it('shows the start of a card wider than the row', () => {
   expect(reach(50, 400)).toBe(100 + 44)
 })
 
-it('brings the whole card when the link in it has the keyboard', () => {
-  document.body.innerHTML = '<article class="rd-product-card"><img alt=""><a class="rd-card-link" href="/x">Card</a><button>Save</button></article>'
+it('brings the whole card, or the whole text box, when the keyboard is in it', () => {
+  document.body.innerHTML = '<article class="rd-product-card"><img alt=""><a class="rd-card-link" href="/x">Card</a><button>Save</button></article><textarea></textarea>'
   const card = document.querySelector('article')
   const [link, save] = document.querySelectorAll('a, button')
   card.scrollIntoView = vi.fn()
@@ -37,6 +37,10 @@ it('brings the whole card when the link in it has the keyboard', () => {
   expect(card.scrollIntoView).not.toHaveBeenCalled()
   showWhole({ target: link })
   expect(card.scrollIntoView).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest', behavior: 'instant' })
+  const box = document.querySelector('textarea')
+  box.scrollIntoView = vi.fn()
+  showWhole({ target: box })
+  expect(box.scrollIntoView).toHaveBeenCalled()
 })
 
 it('leaves the row where it is for a card in sight, for a click and outside a row that slides', () => {
