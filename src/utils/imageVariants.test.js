@@ -25,6 +25,8 @@ describe('productSrcSet', () => {
     expect(wrong).toEqual([])
   })
   it('adds a 1600 px copy to the very wide pictures, for the copies laid on white too', () => {
+    // This one comes from another folder than the rest of the pictures on white.
+    expect(productSrcSet('/product-images/catalogue-opaque/berlin-nature-grey-set-1.webp')).toMatch(/-w1200\.webp 1200w, \S+ 1448w$/)
     const table = 'table-florida-240-P1-snow-mountain-v2'
     expect(productSrcSet(`/product-images/studio/${table}.webp`)).toContain(`${table}-w1600.webp 1600w, /product-images/studio/${table}.webp 2496w`)
     expect(productSrcSet(`/product-images/catalogue-opaque/${table}.webp`)).toContain(`/product-images/catalogue-opaque/${table}.webp 2496w`)

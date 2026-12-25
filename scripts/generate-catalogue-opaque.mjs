@@ -9,7 +9,7 @@ import { isWithdrawnPicture } from '../src/data/discontinuedCatalogueProducts.js
 
 // Only exact, high-neutral pixels connected to the outside of these opaque
 // Berlin photos can be normalized. Keep the furniture, seams and shadows.
-const berlinOriginals = [1, '2-v2', 3].map(n => 'berlin-nature-grey-set-' + n + '.webp')
+export const berlinOriginals = [1, '2-v2', 3].map(n => 'berlin-nature-grey-set-' + n + '.webp')
 function whitenBorder(data, width, height, channels, floor = false) {
   const count = width * height
   const tested = new Uint8Array(count)

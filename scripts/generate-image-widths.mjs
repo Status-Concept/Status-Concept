@@ -8,6 +8,7 @@ import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import sharp from 'sharp'
 import { createServer } from 'vite'
+import { berlinOriginals } from './generate-catalogue-opaque.mjs'
 import { isWithdrawnPicture } from '../src/data/discontinuedCatalogueProducts.js'
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -39,9 +40,13 @@ export async function writeImageWidths() {
     const name = rest.join('/').slice(0, -'.webp'.length)
     if (partial.has(top) && !used.has(`/product-images/${top}/${name}.webp`) || isWithdrawnPicture(name)) continue
     const { width } = await sharp(file).metadata()
-    if (!byFolder.has(top)) byFolder.set(top, new Map())
-    const widths = byFolder.get(top)
-    widths.set(width, [...(widths.get(width) || []), name])
+    // The build also puts these on white, in one folder with the studio photographs, whose widths it reads.
+    const folders = top === 'collection-originals' && berlinOriginals.includes(name + '.webp') ? [top, 'studio'] : [top]
+    for (const key of folders) {
+      if (!byFolder.has(key)) byFolder.set(key, new Map())
+      const widths = byFolder.get(key)
+      widths.set(width, [...(widths.get(width) || []), name])
+    }
   }
   // The most common width of a folder covers the pictures that are not named.
   const lines = [...byFolder].sort(([a], [b]) => a.localeCompare(b)).map(([top, widths]) => {
