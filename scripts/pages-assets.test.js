@@ -2,6 +2,14 @@
 import { expect, it } from 'vitest'
 import { withdrawnPictures } from './pages-assets.mjs'
 
+it('publishes only the corrected photographs the site names, with their smaller copies', () => {
+  const unused = withdrawnPictures('"/product-images/corrections/12-bella.webp"')
+  expect(unused('/site/public/product-images/corrections')).toBe(false)
+  expect(unused('/site/public/product-images/corrections/12-bella.webp')).toBe(false)
+  expect(unused('C:\\site\\public\\product-images\\corrections\\12-bella-w800.webp')).toBe(false)
+  expect(unused('/site/public/product-images/corrections/13-bella-two-w800.webp')).toBe(true)
+})
+
 it('publishes only the catalogue folders the site names', () => {
   const unused = withdrawnPictures('"/product-images/catalog/athens/01.webp"')
   expect(unused('C:\\site\\public\\product-images\\catalog')).toBe(false)
