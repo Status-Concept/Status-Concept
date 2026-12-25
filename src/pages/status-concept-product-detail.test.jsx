@@ -143,7 +143,7 @@ it('shows Duna on white by default and offers the supplied lifestyle video separ
   expect(publicSearchProducts.find(product => product.id === 'duna')?.category).toBe('lounge')
   renderProduct('duna')
   expect(screen.getByRole('heading', { name: 'Duna Lounge Set', level: 1 })).toBeTruthy()
-  expect(document.querySelector('.rd-desktop-main-image img').getAttribute('src')).toBe('/product-images/catalogue-white/duna.webp')
+  expect(document.querySelector('.rd-desktop-main-image img').getAttribute('src')).toBe('/product-images/studio/study-duna-beige.webp')
   const film = document.querySelector('.catalogue-product-film')
   expect(film.open).toBe(false)
   const video = film.querySelector('video')
@@ -152,49 +152,31 @@ it('shows Duna on white by default and offers the supplied lifestyle video separ
   expect(video.controls && !video.autoplay).toBe(true)
 })
 
-it('shows the Duna set with brown or beige aluminium and keeps the chosen fabric', async () => {
-  const photo = '/product-images/catalogue-white/duna.webp'
-  const beige = '/product-images/studio/study-duna-beige.webp'
+it.each(['duna', 'duna?frame=Beige', 'duna?frame=Brown'])('shows the Duna set in beige aluminium only and keeps the chosen fabric (%s)', async address => {
   const gallery = () => Array.from(document.querySelectorAll('.rd-mobile-gallery-track img'), image => image.getAttribute('src'))
   const press = name => fireEvent.click(screen.getByRole('button', { name, exact: true }))
-  const pressed = () => within(screen.getByRole('group', { name: 'Aluminium finish' })).getAllByRole('button')
-    .map(button => button.textContent + (button.getAttribute('aria-pressed') === 'true' ? ' *' : ''))
   const whatsapp = () => decodeURIComponent(screen.getAllByRole('link', { name: /^WhatsApp us/ })[0].getAttribute('href'))
-  const library = () => screen.getByRole('link', { name: /Explore bespoke finishes/ }).getAttribute('href')
-  renderProduct('duna')
+  const beige = ['/product-images/studio/study-duna-beige.webp', terraceScene('duna')]
+  renderProduct(address)
   await screen.findByRole('button', { name: 'Sooty', exact: true })
-  expect(pressed()).toEqual(['Brown *', 'Beige'])
-  expect(screen.getByText('Photographed finish')).toBeTruthy()
-  expect(gallery()).toEqual([photo, terraceScene('duna')])
-  // The library has no sample of the brown frame.
-  expect(library()).not.toContain('frame=')
-
-  press('Beige')
-  expect(pressed()).toEqual(['Brown', 'Beige *'])
-  // Each frame has its own terrace illustration.
-  expect(gallery()).toEqual([beige, terraceScene('duna', 'Beige')])
+  expect(gallery()).toEqual(beige)
+  // One finish is named, without a button to press.
+  expect(document.querySelector('.frame-only').textContent).toBe('Aluminium · Beige')
+  expect(screen.queryByRole('group', { name: 'Aluminium finish' })).toBeNull()
   expect(screen.getByText('Colour study made from the photographs. Check it against a physical sample.')).toBeTruthy()
   expect(whatsapp()).toContain('Frame to confirm: Beige')
-  expect(library()).toContain('frame=Beige')
-
+  expect(screen.getByRole('link', { name: /Explore bespoke finishes/ }).getAttribute('href')).toContain('frame=Beige')
   press('Sooty')
-  expect(gallery()).toEqual(['/product-images/studio/study-duna-beige-sooty-v5.webp', terraceScene('duna', 'Beige')])
+  expect(gallery()).toEqual(['/product-images/studio/study-duna-beige-sooty-v5.webp', terraceScene('duna')])
   expect(whatsapp()).toContain('Fabric Sooty 3758 · Frame to confirm: Beige')
-  press('Brown')
-  expect(gallery()).toEqual(['/product-images/studio/study-duna-sooty-v5.webp', terraceScene('duna')])
-  expect(whatsapp()).toContain('Fabric Sooty 3758 · Frame to confirm: Brown')
-  press('Beige')
   press('Original')
-  expect(gallery()).toEqual([beige, terraceScene('duna', 'Beige')])
-  press('Brown')
-  expect(gallery()).toEqual([photo, terraceScene('duna')])
+  expect(gallery()).toEqual(beige)
+  expect(document.querySelector('main').textContent).not.toContain('Brown')
 }, 15000)
 
-it('names the Duna frames in Portuguese', () => {
-  renderProduct('duna?frame=Beige', 'pt')
-  const frames = within(screen.getByRole('group', { name: 'Acabamento de alumínio' }))
-  expect(frames.getAllByRole('button').map(button => button.textContent)).toEqual(['Castanho', 'Bege'])
-  expect(frames.getByRole('button', { name: 'Bege' }).getAttribute('aria-pressed')).toBe('true')
+it('names the Duna frame in Portuguese', () => {
+  renderProduct('duna', 'pt')
+  expect(document.querySelector('.frame-only').textContent).toBe('Alumínio · Bege')
   expect(screen.getByText('Estudo de cor feito a partir das fotografias. Confirme com uma amostra física.')).toBeTruthy()
 })
 

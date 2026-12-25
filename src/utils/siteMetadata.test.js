@@ -70,7 +70,9 @@ it('tells search engines only what the catalogue says about a product', () => {
   expect(kitchen).toMatchObject({ brand: { '@type': 'Brand', name: 'Draco Grills' } })
   expect(kitchen.description).toContain('Kamado Egg barbecue is sold separately')
   expect(schema('glatz-sombrano-s-plus')).toMatchObject({ brand: { name: 'Glatz' }, sku: undefined })
-  expect(schema('bali').brand).toBeUndefined()
+  expect(schema('bali')).toMatchObject({ brand: { name: 'DIVANO' } })
+  // Two brands in one set, or a piece whose brand is not known: neither is the brand of the product.
+  for (const id of ['berlin', 'bern', 'corsica']) expect(schema(id).brand, id).toBeUndefined()
   for (const { id } of publicSearchProducts) expect(schema(id)).not.toHaveProperty('offers')
 })
 

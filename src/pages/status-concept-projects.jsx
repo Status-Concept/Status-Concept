@@ -19,5 +19,5 @@ const checklist = [
 ]
 
 export default function Projects() {
-  return <TerraceGuide titles={['Plan your terrace','Planear o terraço']} photo={{ src: '/photography/florida-orlando-1440.webp', srcSet: photographySrcSet('florida-orlando') }} steps={steps} checklist={checklist} />
+  return <TerraceGuide titles={['Plan your terrace','Planear o terraço']} photo={{ src: '/photography/florida-orlando-v2-1440.webp', srcSet: photographySrcSet('florida-orlando-v2') }} steps={steps} checklist={checklist} />
 }

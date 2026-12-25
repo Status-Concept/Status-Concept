@@ -24,15 +24,15 @@
     "height": 808,
     "variants": [
       {
-        "src": "/photography/berlin-480.webp",
+        "src": "/photography/berlin-v2-480.webp",
         "width": 480
       },
       {
-        "src": "/photography/berlin-800.webp",
+        "src": "/photography/berlin-v2-800.webp",
         "width": 800
       },
       {
-        "src": "/photography/berlin-1440.webp",
+        "src": "/photography/berlin-v2-1440.webp",
         "width": 1440
       }
     ]
@@ -43,15 +43,15 @@
     "height": 808,
     "variants": [
       {
-        "src": "/photography/florida-orlando-480.webp",
+        "src": "/photography/florida-orlando-v2-480.webp",
         "width": 480
       },
       {
-        "src": "/photography/florida-orlando-800.webp",
+        "src": "/photography/florida-orlando-v2-800.webp",
         "width": 800
       },
       {
-        "src": "/photography/florida-orlando-1440.webp",
+        "src": "/photography/florida-orlando-v2-1440.webp",
         "width": 1440
       }
     ]

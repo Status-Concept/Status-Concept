@@ -6,24 +6,24 @@ import sharp from 'sharp'
 import App from '../App'
 import { publicSearchProducts } from '../data/productCatalog'
 import { approvedWhitePhoto } from '../data/approvedWhitePhotos'
-import { fabricStudies, frameStudies, productColourViews } from './targets'
+import { fabricStudies, productColourViews } from './targets'
 import { getStudyView } from './variants'
 
 afterEach(cleanup)
 const mainImage = () => screen.getByRole('button', { name: 'Open full-size photo' }).querySelector('img')
 
 const PALE_FABRIC = {
+  // The three loose cushions of the bed take its fabric too.
+  'antalya-daybed': [[600, 545], [770, 545], [860, 545]],
   manila: [[587, 412], [515, 411], [678, 412]],
-  'local-product-d4a5fba0f1ba': [[1117, 656], [1309, 455]],
   'laguna-dining-set': [[898, 488], [312, 502], [392, 516]],
   'cairo-sofa-set': [[560, 560], [300, 860], [1200, 800], [1370, 240]],
 }
 const FRAMES = [
   ['manila', 'catalogue-white/L17-v2.webp', 688, 516],
-  ['local-product-d4a5fba0f1ba', 'catalogue-photos/miami-1.webp', 914, 562],
   ['laguna-dining-set', 'catalogue-white/D07.webp', 710, 432],
   ['cairo-sofa-set', 'catalogue-white/L09-v2.webp', 260, 570],
-  ['duna', 'catalogue-white/duna.webp', 708, 308],
+  ['duna', 'studio/study-duna-beige.webp', 708, 308],
   ['zanzibar-2', 'catalogue-white/D15-v2.webp', 853, 530],
 ]
 
@@ -39,7 +39,7 @@ it('ties every fabric study to one public product and to the exact photograph it
     expect(model.colours.map(colour => colour.name)).toEqual(study.colours)
     for (const colour of model.colours) {
       expect(colour.swatch, colour.name).toMatch(/^\/materials\/(sunbrella|fabric)\//)
-      expect(colour.image).toMatch(new RegExp(`^/product-images/studio/study-${id}-${colour.name.toLowerCase().replaceAll(' ', '-')}-v[56]\\.webp$`))
+      expect(colour.image).toMatch(new RegExp(`^/product-images/studio/${study.key}-${colour.name.toLowerCase().replaceAll(' ', '-')}-v[56]\\.webp$`))
       for (const width of [400, 800]) expect(existsSync('public' + colour.image.replace('.webp', `-w${width}.webp`)), colour.image).toBe(true)
       const preview = await sharp('public' + colour.image).metadata()
       expect([preview.width, preview.height], colour.image).toEqual([original.width, original.height])
@@ -52,38 +52,28 @@ it('ties every fabric study to one public product and to the exact photograph it
   for (const study of Object.values(fabricStudies)) for (const name of study.colours) expect(base).toContain(name)
 }, 30000)
 
-it('repaints only the aluminium for another frame finish, in the same fabrics', async () => {
+it('shows the Duna set in beige aluminium and leaves everything else as photographed', async () => {
   const pixels = async file => {
-    const { data, info } = await sharp('public' + file).raw().toBuffer({ resolveWithObject: true })
+    const { data, info } = await sharp(file).raw().toBuffer({ resolveWithObject: true })
     return { size: [info.width, info.height], at: ([x, y]) => [0, 1, 2].map(c => data[(y * info.width + x) * info.channels + c]) }
   }
   const apart = (a, b) => Math.max(...a.map((value, c) => Math.abs(value - b[c])))
   const metal = [[708, 308], [800, 398], [481, 320], [620, 300], [1215, 300]]
   const fabric = [[620, 130], [620, 270], [400, 300]]
   const other = { wood: [400, 242], rope: [208, 190], top: [800, 203], foot: [232, 458], background: [60, 60] }
-  expect(Object.entries(frameStudies).map(([id, frames]) => [id, Object.keys(frames)])).toEqual([['duna', ['Beige']]])
 
   const product = publicSearchProducts.find(({ id }) => id === 'duna')
-  const { original } = frameStudies.duna.Beige
-  expect(product.photosByFrame).toEqual({ Brown: [fabricStudies.duna.original], Beige: [original] })
-  expect([product.photographedFrame, product.studyFrames]).toEqual(['Brown', ['Beige']])
-  const photo = await pixels(fabricStudies.duna.original)
-  const beige = await pixels(original)
+  const { original } = fabricStudies.duna
+  expect([product.img, product.photographedFrame, product.photosByFrame, product.studyFrames]).toEqual([original, 'Beige', { Beige: [original] }, ['Beige']])
+  // The photograph of the brown set, no longer offered, is only the source of this picture.
+  const photo = await pixels('docs/photography/originals/duna-brown.webp')
+  const beige = await pixels('public' + original)
+  expect(beige.size).toEqual(photo.size)
   for (const point of metal) expect(apart(beige.at(point), [173, 162, 147]), `${point}: ${beige.at(point)}`).toBeLessThan(14)
   for (const point of [...fabric, ...Object.values(other)]) expect(apart(beige.at(point), photo.at(point)), String(point)).toBeLessThan(4)
-
-  const { model } = getStudyView('duna', undefined, 'Beige')
-  const brown = getStudyView('duna', undefined, 'Brown').model
-  expect(brown).toBe(getStudyView('duna').model)
-  expect(model.colours.map(colour => colour.name)).toEqual(brown.colours.map(colour => colour.name))
-  for (const file of [original, ...model.colours.map(colour => colour.image)]) {
-    for (const width of [400, 800]) expect(existsSync('public' + file.replace('.webp', `-w${width}.webp`)), file).toBe(true)
-  }
-  for (const [index, colour] of model.colours.entries()) {
-    const [preview, same] = [await pixels(colour.image), await pixels(brown.colours[index].image)]
-    expect(preview.size, colour.image).toEqual(photo.size)
+  for (const colour of getStudyView('duna').model.colours) {
+    const preview = await pixels('public' + colour.image)
     for (const point of metal) expect(apart(preview.at(point), beige.at(point)), `${colour.name} frame ${point}`).toBeLessThan(10)
-    for (const point of fabric) expect(apart(preview.at(point), same.at(point)), `${colour.name} fabric ${point}`).toBeLessThan(10)
     for (const [name, point] of Object.entries(other)) expect(apart(preview.at(point), photo.at(point)), `${colour.name} ${name}`).toBeLessThan(10)
   }
 })
@@ -129,13 +119,13 @@ it('covers the palest cushions completely and leaves the frames as photographed'
   // Near-white in the photographs, so a loose mask leaves white patches here.
   for (const [id, points] of Object.entries(PALE_FABRIC)) {
     for (const [x, y] of points) {
-      const sooty = await sample(`studio/study-${id}-sooty-v5.webp`, x, y)
+      const sooty = await sample(getStudyView(id, 'Sooty').colour.image.replace('/product-images/', ''), x, y)
       expect(Math.max(...sooty), `${id} ${x},${y}: ${sooty}`).toBeLessThan(120)
     }
   }
   for (const [id, photo, x, y] of FRAMES) {
     const before = await sample(photo, x, y)
-    const after = await sample(`studio/study-${id}-sooty-v5.webp`, x, y)
+    const after = await sample(`studio/${fabricStudies[id].key}-sooty-v5.webp`, x, y)
     expect(Math.max(...before.map((v, c) => Math.abs(v - after[c]))), `${id}: ${before} -> ${after}`).toBeLessThan(40)
   }
 })

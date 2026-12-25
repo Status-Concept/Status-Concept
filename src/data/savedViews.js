@@ -2,6 +2,7 @@ import { catalogueRedirect } from './catalogueAliases'
 import { SICILY_PARTS } from './sicilyModules'
 import { productIdFromSlug } from '../utils/productSlugs'
 import { withQuery } from '../utils/withQuery'
+import { currentFrame } from './replacedFrames'
 
 // Photographs that show the same piece from another angle, with the view that
 // stands for the piece. A view that is not here is a piece of its own.
@@ -22,7 +23,8 @@ export const productOfSaved = id => (id?.startsWith?.('/product/') ? productIdFr
 
 /**
  * The id a saved piece has today. Pieces saved before angles were joined still carry the angle, a module of the
- * Sicily could carry the view of another module, and a product may have joined another one since.
+ * Sicily could carry the view of another module, a frame finish may have been replaced, and a product may have joined
+ * another one since.
  */
 export function canonicalSavedId(id) {
   if (typeof id !== 'string') return id
@@ -32,7 +34,10 @@ export function canonicalSavedId(id) {
   if (moved?.startsWith('/product/')) return moved.includes('?') ? moved : moved.slice('/product/'.length)
   const params = new URLSearchParams(search)
   const module = product === 'sicily-modular-set' ? SICILY_PARTS.indexOf(params.get('part')) : -1
-  if (!params.has('view') && module < 1) return id
+  const saved = params.get('frame')
+  const frame = currentFrame(product, saved)
+  if (!params.has('view') && module < 1 && frame === saved) return id
+  if (frame) params.set('frame', frame)
   const view = module < 0 ? savedView(product, Number(params.get('view'))) : module
   if (view) params.set('view', String(view))
   else params.delete('view')

@@ -44,7 +44,7 @@ export function productGallery({ id, product, baseProduct, piece, table, choice,
   // A fabric study is made from one exact photograph, usually the approved white cover,
   // so that photograph stays in the gallery while a study fabric is selected.
   // A table alone has no fabric to choose: its study would swap the table for the whole set.
-  const studyView = productColourViews[id] || piece?.part === 'table' ? null : getStudyView(id, requestedFabric, photographedFrame)
+  const studyView = productColourViews[id] || piece?.part === 'table' ? null : getStudyView(id, requestedFabric)
   const usesDefaultPhotos = !part && !table && params.get('view') === null
     && !requestedFinish && !requestedFrame && (!requestedFabric || Boolean(studyView))
   const approvedMain = usesDefaultPhotos ? approvedWhitePhoto(id) || (params.get('size') ? undefined : parasolPhoto(id)) : undefined
@@ -57,10 +57,10 @@ export function productGallery({ id, product, baseProduct, piece, table, choice,
     : [approvedMain, ...studioPhotos, approvedExtra]
   // A labelled digital terrace illustration closes the standard gallery. It shows the
   // catalogue fabric, so it is left out while another fabric's own photographs are open.
-  // It shows the frame the page opens with too: another finish has its own illustration or none.
+  // It shows the frame the page opens with too, so it is left out while another finish is open.
   const openingFrame = !requestedFrame || (product.photosByFrame && photographedFrame === product.photographedFrame)
   // A table's shows the finishes it opens with. A piece of a set has the illustration of the set.
-  const ownScene = !part && (!table || table.original) ? terraceScene(id, table || openingFrame ? undefined : requestedFrame) : undefined
+  const ownScene = !part && (table ? table.original : openingFrame) ? terraceScene(id) : undefined
   const scenes = !requestedFinish && !separateFabricPhotos ? [ownScene, setScene(id)].filter(Boolean) : []
   // A photograph of the piece in a setting: it shows its own fabric, whichever one is chosen for the studio views.
   const setting = product.settingImage && !part && !table && !settingFailed && !studioPhotos.includes(product.settingImage) ? product.settingImage : undefined

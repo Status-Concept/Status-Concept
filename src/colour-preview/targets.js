@@ -2,6 +2,8 @@ import { approvedWhitePhoto } from '../data/approvedWhitePhotos'
 
 const studioOriginals = import.meta.glob('./images/*-original-*.webp', { eager: true, query: '?url', import: 'default' })
 const catalogueOriginals = import.meta.glob('/src/assets/images/sicily-*.jpg', { eager: true, query: '?url', import: 'default' })
+// `opening` is for a view whose own photograph shows no fabric of ours: the page opens on the view in that
+// fabric, which is then a choice like the others.
 export const colourTargets = [
   { key: 'berlin', model: 'berlin', label: 'Modular sofa', ptLabel: 'Sofá modular', original: '/product-images/berlin-catalogue/modular-studio.webp' },
   { key: 'berlin-set', model: 'berlin', label: 'Sofa set', ptLabel: 'Conjunto de sofás', original: '/product-images/berlin-catalogue/berlin-studio.webp' },
@@ -29,6 +31,7 @@ export const colourTargets = [
   { key: 'bali-double', model: 'bali', label: 'Double sun lounger', ptLabel: 'Espreguiçadeira dupla', original: '/product-images/bali-reference-v2/double-v2-studio.webp' },
   { key: 'gibraltar', model: 'gibraltar', label: 'Double sun lounger', ptLabel: 'Espreguiçadeira dupla', original: '/src/colour-preview/images/gibraltar-original-v5.webp' },
   { key: 'crete', model: 'crete', label: 'Daybed', ptLabel: 'Cama de exterior', original: '/src/colour-preview/images/crete-original-v3.webp' },
+  { key: 'miami', model: 'miami', label: 'Lounge set', ptLabel: 'Conjunto lounge', original: '/product-images/studio/miami-lead-chine-v5.webp', opening: 'Lead Chine' },
 ].map(target => ({ ...target, original: studioOriginals[`./images/${target.original.split('/').at(-1)}`] || catalogueOriginals[target.original] || target.original }))
 
 // Fixed-colour catalogue records stay unchanged; prepared views are matched explicitly.
@@ -44,6 +47,7 @@ export const productColourViews = {
   'antigua-xl-lounge': ['antigua-xl'],
   'oxford-2': ['oxford'], 'oxford-modular-sofa': ['oxford-modular'], oxford: ['oxford-daybed'],
   gibraltar: ['gibraltar'], 'crete-lounger': ['crete'],
+  'local-product-d4a5fba0f1ba': ['miami'],
 }
 
 // Views that are also shown with their frame in the other base finishes (scripts/frame-previews.py),
@@ -53,7 +57,7 @@ export const framePreviews = {
   'berlin-set': 'White', 'berlin-three-seat': 'White', 'berlin-armchair': 'White',
   'berlin-three-front': 'White', 'berlin-three-side': 'White',
   'luanda-armchair': 'Charcoal', 'bali-single': 'Charcoal', 'bali-double': 'White',
-  'antigua-xl': 'White', gibraltar: 'Charcoal',
+  'antigua-xl': 'White', gibraltar: 'Charcoal', miami: 'Permateak',
 }
 
 // Fabric studies made from one exact catalogue photograph of the product (digital estimates).
@@ -68,13 +72,13 @@ export const fabricStudies = Object.fromEntries(Object.entries({
     'zanzibar-dinning', 'manila', 'cairo-sofa-set', 'zanzibar-2', 'laguna-dining-set',
   ].map(id => [id, approvedWhitePhoto(id)])),
   // Made from another photograph of the product.
-  duna: '/product-images/catalogue-white/duna.webp',
+  // The set in its beige aluminium, itself a colour study (scripts/duna-beige-study.py).
+  duna: ['/product-images/studio/study-duna-beige.webp', studyFabrics, 'study-duna-beige'],
   seville: '/product-images/catalogue-white/B07-v2.webp',
   'local-product-26644af809e8': '/product-images/catalogue-photos/lisbon-round-1.webp',
   'local-product-curated-celia-dining-armchair-artie-ivory-white-dune': '/product-images/catalogue-photos/celia-dining-1.webp',
   'local-product-curated-celia-living-armchair-artie-ivory-white-dune': '/product-images/catalogue-photos/celia-living-1.webp',
   'local-product-c014dbcbcb5b': '/product-images/catalogue-photos/reno-bar-set-1.webp',
-  'local-product-d4a5fba0f1ba': '/product-images/catalogue-photos/miami-1.webp',
   // Two fabrics on one lounger: Lead Chiné changes both the body and the stripe, as on the maker's photograph.
   'crete-sun-lounger': [approvedWhitePhoto('crete-sun-lounger'), ['Lead Chine', 'Sooty']],
   // Only fabrics without a real photograph: the photographed fabric keeps its own photos.
@@ -83,12 +87,13 @@ export const fabricStudies = Object.fromEntries(Object.entries({
   'berlin-sun-lounger': originalPhoto('berlin-sun-lounger-1'),
   'sicily-chaise': ['/product-images/catalogue-white/sicily-chaise-v2.webp', ['Savane Whisper', 'Lungo 002', 'Lead Chine']],
 }).map(([id, value]) => {
-  const [original, colours = studyFabrics] = [].concat(value)
-  return [id, { key: 'study-' + id, original, colours }]
+  const [original, colours = studyFabrics, key = 'study-' + id] = [].concat(value)
+  return [id, { key, original, colours }]
 }))
-// The same photograph with its frame in another finish (scripts/duna-beige-study.py), in the same fabrics.
-export const frameStudies = {
-  duna: { Beige: { ...fabricStudies.duna, key: 'study-duna-beige', original: '/product-images/studio/study-duna-beige.webp' } },
+
+// The settings of these products show the piece in one of its fabrics, not in the one of the maker's photograph.
+export const settingFabrics = {
+  'antalya-daybed': 'Lead Chine', tahiti: 'Lead Chine', 'tahiti-2': 'Lead Chine', 'local-product-d4a5fba0f1ba': 'Lead Chine',
 }
 
 // Configurations approved for publication; no dimensions or specifications inferred from photographs.

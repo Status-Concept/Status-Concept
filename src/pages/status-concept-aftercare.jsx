@@ -2,7 +2,7 @@ import TerraceGuide from '../components/TerraceGuide'
 import { productSrcSet } from '../utils/imageVariants'
 
 // The Tahiti sun loungers.
-const photograph = '/product-images/catalog/tahiti/01.webp'
+const photograph = '/product-images/catalog/tahiti/01-v2.webp'
 import { CARE_PATH } from '../utils/enquiryPath'
 
 const steps = [

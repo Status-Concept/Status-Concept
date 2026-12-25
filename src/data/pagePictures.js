@@ -5,17 +5,17 @@ import { showroomPhotos } from './showroomPhotos.js'
  * scripts/build-route-pages.mjs makes a JPEG of each. A page that is not here shows the showroom.
  */
 export const pagePictures = {
-  '/products': '/product-images/catalog/tahiti-2/01.webp',
-  '/products/lounge': '/photography/berlin-1440.webp',
-  '/products/dining': '/photography/florida-orlando-1440.webp',
+  '/products': '/product-images/catalog/tahiti-2/01-v2.webp',
+  '/products/lounge': '/photography/berlin-v2-1440.webp',
+  '/products/dining': '/photography/florida-orlando-v2-1440.webp',
   '/products/coffee-side-tables': '/photography/bella-1440.webp',
   '/products/sun-loungers': '/product-images/catalog/gibraltar/01.webp',
   '/products/shade': '/product-images/glatz/sombrano-s-plus/08.webp',
   '/products/outdoor-kitchens': 'src/assets/images/kitchen/kitchen-hero.webp',
-  '/images': '/product-images/catalog/antalya-daybed/01.webp',
+  '/images': '/product-images/catalog/antalya-daybed/01-v2.webp',
   '/glatz-parasols': '/product-images/glatz/vita-sfera/02.webp',
-  '/projects': '/photography/florida-orlando-1440.webp',
-  '/after-care': '/product-images/catalog/tahiti/01.webp',
+  '/projects': '/photography/florida-orlando-v2-1440.webp',
+  '/after-care': '/product-images/catalog/tahiti/01-v2.webp',
 }
 export const showroomPicture = showroomPhotos['quinta-do-lago'].src
 

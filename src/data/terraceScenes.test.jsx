@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { existsSync } from 'node:fs'
 import App from '../App'
 import { publicSearchProducts } from './productCatalog'
-import { frameScenes, terraceScene, terraceScenes } from './terraceScenes'
+import { terraceScene, terraceScenes } from './terraceScenes'
 
 afterEach(cleanup)
 
@@ -18,35 +18,16 @@ it('keeps every terrace illustration on a public product with responsive files',
   expect(terraceScene('constructor')).toBeUndefined()
 })
 
-it('keeps an illustration for another frame only where the product is sold with that frame', () => {
-  for (const [id, frames] of Object.entries(frameScenes)) {
-    const product = publicSearchProducts.find(item => item.id === id)
-    for (const [frame, image] of Object.entries(frames)) {
-      expect(Object.keys(product.photosByFrame), id).toContain(frame)
-      expect(frame).not.toBe(product.photographedFrame)
-      expect(terraceScene(id, frame)).toBe(image)
-      expect(image).not.toBe(terraceScene(id))
-      for (const file of [image, image.replace('.webp', '-w800.webp'), image.replace('.webp', '-w400.webp')]) expect(existsSync('public' + file), file).toBe(true)
-    }
-  }
-  // Any other finish has none, so the page never shows the wrong frame.
-  expect(terraceScene('duna', 'Brown')).toBeUndefined()
-  expect(terraceScene('athens', 'Beige')).toBeUndefined()
-  expect(terraceScene('constructor', 'name')).toBeUndefined()
-})
-
-it('shows the Duna set on the terrace with the frame that is chosen', async () => {
-  render(<MemoryRouter initialEntries={['/en/product/duna?frame=Beige']}><App /></MemoryRouter>)
+it('shows the Duna set on the terrace in beige, from an old link to the brown one too', async () => {
+  render(<MemoryRouter initialEntries={['/en/product/duna?frame=Brown']}><App /></MemoryRouter>)
   await screen.findByRole('button', { name: 'Sooty', exact: true })
   const thumbs = () => screen.getAllByRole('button', { name: /^View photo \d+$/ })
   const main = () => screen.getByRole('button', { name: 'Open full-size photo' }).querySelector('img').getAttribute('src')
   expect(main()).toBe('/product-images/studio/study-duna-beige.webp')
+  expect(thumbs()).toHaveLength(2)
   fireEvent.click(thumbs().at(-1))
-  expect(main()).toBe('/product-images/terrace/duna-beige.webp')
+  expect(main()).toBe('/product-images/terrace/duna-v3.webp')
   expect(screen.getByText(/AI illustration of a setting, made from the product photograph/)).toBeTruthy()
-  fireEvent.click(screen.getByRole('button', { name: 'Brown', exact: true }))
-  fireEvent.click(thumbs().at(-1))
-  expect(main()).toBe('/product-images/terrace/duna-v2.webp')
 })
 
 it('shows the illustration last, labels it and keeps fabric previews on the studio photo', async () => {

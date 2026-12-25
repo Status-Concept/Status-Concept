@@ -1,6 +1,7 @@
 """Beige (P4) aluminium colour study of the Duna set.
 
-Duna is sold in beige aluminium too (owner, 23 December 2026); its photograph shows the brown one.
+Duna is sold in beige aluminium only (owner, 25 December 2026). Its photograph shows a brown one that
+is no longer offered, so it is kept in docs/photography/originals and never shown on the site.
 Only the metal of that photograph is repainted, in the light warm beige of the Lisbon, Florida and
 Laguna tables. Every surface keeps its own light and shade. The wooden armrests, the rope, the
 cushions, the table top, the rubber feet and the white background stay as photographed.
@@ -19,7 +20,9 @@ import numpy as np
 from PIL import Image
 from scipy.interpolate import PchipInterpolator
 
-IMAGES = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'product-images')
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+IMAGES = os.path.join(ROOT, 'public', 'product-images')
+PHOTOGRAPH = os.path.join(ROOT, 'docs', 'photography', 'originals', 'duna-brown.webp')
 NAME = 'study-duna-beige'
 # Lightness (0 to 100) of the brown metal and of the beige it turns into. The lit parts come out at
 # (173, 162, 147) like the tables; the shade is deeper but still beige, and contact shadows stay dark.
@@ -255,7 +258,7 @@ def study(photo):
 
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(IMAGES, 'studio')
-    photo = np.asarray(Image.open(os.path.join(IMAGES, 'catalogue-white', 'duna.webp')).convert('RGB'))
+    photo = np.asarray(Image.open(PHOTOGRAPH).convert('RGB'))
     image = Image.fromarray(study(photo))
     path = os.path.join(out, NAME)
     # Lossless: the fabric previews are made from this picture, and what is not metal stays exact.

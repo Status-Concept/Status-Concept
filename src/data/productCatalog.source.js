@@ -23,7 +23,7 @@ import sicilyModularSetFullImg from '../assets/images/sicily-modular-set-full.we
 import sicilyCornerImg from '../assets/images/sicily-corner.jpg'
 import sicilyCentreImg from '../assets/images/sicily-centre.jpg'
 import sicilyOttomanImg from '../assets/images/sicily-ottoman.jpg'
-import { frameStudies, localColourPages, getLocalColourProduct } from '../colour-preview/targets'
+import { fabricStudies, localColourPages, getLocalColourProduct } from '../colour-preview/targets'
 
 const sicilyModularSet = {
   id: 'sicily-modular-set',
@@ -96,11 +96,11 @@ export const allProducts = [...collectionOriginals, ...catalogueProducts.map(wit
 const correctedIds = new Set(publishedCorrectionProducts.map((product) => product.id))
 export const dunaProduct = {
   id: 'duna', name: 'Duna', category: 'lounge', collection: 'Duna', standalone: true,
-  img: '/product-images/catalogue-white/duna.webp',
-  images: ['/product-images/catalogue-white/duna.webp'],
-  // The aluminium comes in brown, as photographed, and in beige (owner, 23-12-2026).
-  photographedFrame: 'Brown',
-  photosByFrame: { Brown: ['/product-images/catalogue-white/duna.webp'], Beige: [frameStudies.duna.Beige.original] },
+  img: fabricStudies.duna.original,
+  images: [fabricStudies.duna.original],
+  // The aluminium is beige only (owner, 25-12-2026).
+  photographedFrame: 'Beige',
+  photosByFrame: { Beige: [fabricStudies.duna.original] },
   studyFrames: ['Beige'],
   heroVideoPoster: '/videos/duna-collection-hero-20261105-poster.jpg',
   curatedImages: true, fit: 'contain',

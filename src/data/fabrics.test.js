@@ -68,5 +68,6 @@ it('preserves every specified fabric combination plus universal Lead Chine witho
     bali: ['Lead Chine', 'Nature Grey', 'Sooty'],
     gibraltar: ['Lead Chine', 'Nature Grey', 'Sooty'],
     crete: ['Lead Chine'],
+    miami: ['Lead Chine', 'Nature Grey', 'Sooty'],
   })
 })

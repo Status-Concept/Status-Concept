@@ -8,6 +8,7 @@ import { finishName } from '../data/finishNames'
 import { productOfSaved } from '../data/savedViews'
 import { SICILY_PARTS, sicilyIds, sicilyPartNames } from '../data/sicilyModules'
 import { diningPieces } from '../data/diningPieces'
+import { currentFrame } from '../data/replacedFrames'
 import { getColourTarget, productColourViews } from '../colour-preview/targets'
 import { getFabricView, getStudyView, offeredFrame } from '../colour-preview/variants'
 import { productThumbnail } from './productThumbnail'
@@ -41,6 +42,7 @@ export function earlierSavedId({ product, part }, id) {
   const view = product.id === 'sicily-modular-set' ? SICILY_PARTS.indexOf(part) : -1
   const opensWith = terraceItem({
     product, part, view: Math.max(view, 0), top: table?.top.code, frame: table?.frame.name || product.photographedFrame, size: table?.size || product.sizeOptions?.[0],
+    colour: product.photographedFabric && { name: product.photographedFabric },
   })
   if (id !== opensWith.id) return undefined
   return sicilyIds[part] || terraceItem({ product, part }).id
@@ -67,9 +69,8 @@ function choicePhoto(product, params) {
     if (part || colour || framed || params.has('view')) return colour?.image || framed || model?.original
   }
   const finish = product.finishes?.find(item => item.key === params.get('finish'))
-  const frame = params.get('frame')
-  return finish?.images[0] || getStudyView(id, fabric, frame)?.colour?.image
-    || product.photosByFabric?.[fabric]?.[0] || product.photosByFrame?.[frame]?.[0]
+  return finish?.images[0] || getStudyView(id, fabric)?.colour?.image
+    || product.photosByFabric?.[fabric]?.[0] || product.photosByFrame?.[params.get('frame')]?.[0]
 }
 
 // The picture lists show for a saved piece today. Its own may have been repaired and renamed since.
@@ -117,6 +118,9 @@ export function inLanguage(stored, pt) {
   const saved = fromAddress(stored)
   // A product that joined another one may stand for one of its fabrics.
   const item = { ...saved, configuration: currentConfiguration(saved), fabric: saved.fabric || fabricFor(savedChoice(saved).get('fabric'))?.name }
+  const frame = currentFrame(saved.productId, saved.frame)
+  // Its picture shows the finish it was saved in, so the list takes today's.
+  if (frame !== saved.frame) Object.assign(item, { frame, img: undefined })
   const part = savedChoice(item).get('part')
   // The name of a Sicily module says which one it is. Earlier lists could name another one beside it.
   if (sicilyPartNames[part] && savedProduct(item)?.id === 'sicily-modular-set') {
