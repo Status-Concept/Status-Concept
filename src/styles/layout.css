@@ -582,7 +582,10 @@
   grid-auto-columns: minmax(180px, 20vw);
   gap: 16px;
   overflow-x: auto;
-  padding-bottom: 16px;
+  /* Room for the whole keyboard ring around a card, without moving the cards. */
+  margin: -6px -6px 0;
+  padding: 6px 6px 16px;
+  scroll-padding-inline: 6px;
   scroll-snap-type: x mandatory;
 }
 .rd-horizontal-scroll > * { scroll-snap-align: start; }
