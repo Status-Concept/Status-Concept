@@ -6,6 +6,7 @@ import MobileMenu from './MobileMenu'
 import Footer from './Footer'
 import { isListingPath } from '../utils/categoryPaths'
 import { getLangFromPath, stripLangFromPath, withLang } from '../utils/language'
+import { showWhole } from '../utils/showWhole'
 
 export default function Layout({ children }) {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -43,7 +44,7 @@ export default function Layout({ children }) {
   }
 
   return (
-    <div style={{ fontFamily: "var(--font-body)", color: "var(--text-dark)", background: "var(--white)", minHeight: "100vh", overflowX: "clip", paddingTop: isHome ? 0 : "var(--header-h)" }}>
+    <div onFocus={showWhole} style={{ fontFamily: "var(--font-body)", color: "var(--text-dark)", background: "var(--white)", minHeight: "100vh", overflowX: "clip", paddingTop: isHome ? 0 : "var(--header-h)" }}>
       <a href="#main" className="skip-link" onClick={(event) => {
         event.preventDefault()
         const content = document.getElementById('main')
