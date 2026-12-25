@@ -688,6 +688,11 @@
 }
 .rd-tab-btn:hover { color: var(--text-dark); }
 .rd-tab-btn.active { color: var(--text-dark); border-bottom-color: var(--accent); }
+/* Three Portuguese tabs side by side on the narrowest phones. */
+@media (max-width: 359px) {
+  .rd-tabs { gap: 0; }
+  .rd-tab-btn { padding-inline: 7px; }
+}
 .rd-tab-panel { padding: 24px 0; }
 .rd-spec-list { display: grid; gap: 10px; }
 .rd-spec-list div {
