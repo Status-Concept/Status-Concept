@@ -179,3 +179,13 @@ it('leaves the brand behind when the category changes, in the lists and among th
   await waitFor(() => expect(results.state.location.search).not.toContain('brand'))
   expect(await screen.findAllByRole('article')).toHaveLength(count)
 })
+
+it.each([
+  ['dining', 'laguna', true, 'laguna-dining-set/01'], ['coffee-side-tables', 'conrad', false, 'conrad-side-table'], ['lounge', 'sicily', true, 'collection-covers/sicily'],
+])('fills the frame with a setting and shows a cut-out whole: %s, %s', async (category, collection, fills, file) => {
+  open(`/en/products/${category}/?collection=${collection}`)
+  await screen.findByRole('list', { name: / pieces$/ })
+  const picture = document.querySelector('.collection-photo img')
+  expect(picture.getAttribute('src')).toContain(file)
+  expect(Boolean(picture.closest('.whole-collection'))).toBe(fills)
+})
