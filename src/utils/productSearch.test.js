@@ -254,7 +254,7 @@ it('leads every set of Inspiration to its pieces and to that page, by its name i
     expect(asksForDiningSets('set ' + title), title).toBe(true)
     // The whole title finds the pieces of that set.
     const ids = findResults(publicSearchProducts, title).found.map(product => product.id)
-    for (const { id } of pieces) expect(ids, title).toContain(id)
+    if (pieces.length) expect(ids.toSorted(), title).toEqual(pieces.map(({ id }) => id).toSorted())
   }
   for (const query of ['sofa set', 'lounge set', 'conjunto', 'laguna', 'teak set', 'Laguna Dining Table', 'Reno Dining Chair', 'mesa de jantar', '']) expect(asksForDiningSets(query), query).toBe(false)
 })
@@ -273,6 +273,7 @@ it('takes a size with and without the space, wherever it is in the text', () => 
     ['300 × 300 cm', 'SOMBRANO® S+'], ['400 x 300 cm', 'CASTELLO® Pro'], ['300 cm sombrano', 'SOMBRANO® S+']]) expect(names(query), query).toContain(piece)
   expect(names('300 × 300 cm')).toEqual(names('300x300cm'))
   expect(names('300 x 400 cm')).toEqual(names('400 x 300 cm'))
+  expect(names('300 cm x 300 cm')).toEqual(names('300x300cm'))
 })
 
 it('knows other words for the fire table, the side-mast parasol, the armchairs and what reclines', () => {

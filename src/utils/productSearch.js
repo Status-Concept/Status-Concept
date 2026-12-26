@@ -141,7 +141,7 @@ const COUNTED = new RegExp(`\\b(\\d|double|triple|${Object.keys(NUMBERS).join('|
 const joinCounts = (text) => ` ${text} `.replace(COUNTED, (_, count, part) => `${{ double: 2, triple: 3 }[count] || NUMBERS[count] || count}${PARTS[part]} ${part}`).trim()
 
 // A size reads the same however it is written: "350 cm" is "350cm", and "300 x 350 cm" is "300x350cm".
-const joinSizes = (text) => text.replace(/(\d)(?:cm)? ?x ?(?=\d)/g, '$1x').replace(/ (\d[\dpx]*) cm(?= )/g, ' $1cm')
+const joinSizes = (text) => text.replace(/(\d)(?: ?cm)? ?x ?(?=\d)/g, '$1x').replace(/ (\d[\dpx]*) cm(?= )/g, ' $1cm')
 
 // In the text of a product each side is also a size, and so is each number of "166, 226 or 284 cm".
 const withSides = (text) => text
@@ -324,7 +324,10 @@ const titlesOfSets = inspirationSets.flatMap(({ name, ptName, pieces }) => [name
 const setsNamed = query => {
   const typed = wordsToFind(query)
   const saysSet = normalizeSearchText(query).search(SET) >= 0
-  return titlesOfSets.filter(title => (saysSet || !title.saysSet) && title.words.every(word => typed.includes(word)))
+  const named = titlesOfSets.filter(title => (saysSet || !title.saysSet) && title.words.every(word => typed.includes(word)))
+  // A shorter title can be inside a longer one: only the one that says the most was typed.
+  const most = Math.max(...named.map(({ words }) => words.length))
+  return named.filter(({ words }) => words.length === most)
 }
 
 /** Whether a search is for sets of a table and its chairs, by name or not. They are on Inspiration, not among the products. */
