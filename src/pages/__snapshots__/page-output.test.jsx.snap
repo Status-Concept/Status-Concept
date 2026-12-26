@@ -6,7 +6,7 @@ exports[`keeps the en lists as they are 1`] = `
   "/en/products/?cat=decor": "73b709152fa5",
   "/en/products/?cat=statues": "bcb919e17b13",
   "/en/products/?q=berlin": "8a2bfe17178e",
-  "/en/products/?q=teak": "4c4438c0b055",
+  "/en/products/?q=teak": "c5e1aad0f4f4",
   "/en/products/coffee-side-tables/": "cd4fdcd56240",
   "/en/products/dining/": "27f16078b4f5",
   "/en/products/dining/?collection=laguna": "6f90af82503d",
@@ -24,7 +24,7 @@ exports[`keeps the en lists as they are 1`] = `
   "/en/products/lounge/?view=list&sort=name": "4f45dee4c294",
   "/en/products/outdoor-kitchens/": "5a7b18a07960",
   "/en/products/outdoor-kitchens/?collection=teak": "61373e508825",
-  "/en/products/shade/": "3776d38097dd",
+  "/en/products/shade/": "119952c4ab4d",
   "/en/products/sun-loungers/": "9b8d0769bb7a",
 }
 `;
@@ -191,7 +191,7 @@ exports[`keeps the pt lists as they are 1`] = `
   "/pt/products/?cat=decor": "e542c255768b",
   "/pt/products/?cat=statues": "e749589846b4",
   "/pt/products/?q=berlin": "52d06ff9298a",
-  "/pt/products/?q=teak": "566e37537137",
+  "/pt/products/?q=teak": "1960e341263c",
   "/pt/products/coffee-side-tables/": "c4220ba9bdc1",
   "/pt/products/dining/": "1a19df53fe98",
   "/pt/products/dining/?collection=laguna": "bef06d5a733b",
@@ -209,7 +209,7 @@ exports[`keeps the pt lists as they are 1`] = `
   "/pt/products/lounge/?view=list&sort=name": "691618055a52",
   "/pt/products/outdoor-kitchens/": "3594aff49153",
   "/pt/products/outdoor-kitchens/?collection=teak": "bbde61ee3142",
-  "/pt/products/shade/": "2f17361a611c",
+  "/pt/products/shade/": "3e929b52b4b5",
   "/pt/products/sun-loungers/": "7bf8e35c8c5d",
 }
 `;
