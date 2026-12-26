@@ -29,7 +29,7 @@ const coverCodes = {
   "crete-lounger": "P03-v2",
   "maui": "P05-v2",
   "panama-sun-lounger": "P07-v2",
-  "athens": "S01",
+  "athens": "S01-v2",
   "bali": "S02-v2",
   "crete-sun-lounger": "S05",
   "tahiti": "S08-v2"

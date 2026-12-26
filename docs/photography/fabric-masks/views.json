@@ -1134,7 +1134,7 @@
   "study-antigua-two-seater": {"photograph": "studio/photo-antigua-two-seater-1.webp", "fabrics": ["nature-grey"]},
   "study-armona-lounge": {"photograph": "catalogue-white/L03.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"]},
   "study-aruba-s-lounge": {"photograph": "catalogue-white/L04-v2.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"]},
-  "study-athens": {"photograph": "catalogue-white/S01.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"along": 3, "need": [250, 300], "push": 0.35}}},
+  "study-athens": {"photograph": "catalogue-white/S01-v2.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"along": 3, "need": [250, 300], "push": 0.35}}},
   "study-berlin-sun-lounger": {"photograph": "studio/photo-berlin-sun-lounger-1.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"]},
   "study-bora-bora-slim": {"photograph": "catalogue-white/B03-v2.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"]},
   "study-cairo-sofa-set": {"photograph": "catalogue-white/L09-v2.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"inner": 1, "outer": 1, "sigma": 1.5, "along": 0.6, "need": [175, 225], "push": 0.1}, "lit": {"3": 0.5}, "lines": [
