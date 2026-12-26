@@ -61,7 +61,7 @@ export function productGallery({ id, product, table, choice, params, settingFail
   const openingFrame = !requestedFrame || (product.photosByFrame && photographedFrame === product.photographedFrame)
   // A table's shows the finishes it opens with.
   const ownScene = !part && (table ? table.original : openingFrame) ? terraceScene(id) : undefined
-  const scenes = !requestedFinish && !separateFabricPhotos ? [ownScene, setScene(id)].filter(Boolean) : []
+  const scenes = (!requestedFinish || requestedFinish === product.finishes?.[0]?.key) && !separateFabricPhotos ? [ownScene, setScene(id)].filter(Boolean) : []
   // A photograph of the piece in a setting: it shows its own fabric, whichever one is chosen for the studio views.
   const setting = product.settingImage && !part && !table && !settingFailed && !studioPhotos.includes(product.settingImage) ? product.settingImage : undefined
   const originals = [...new Set([...galleryOrder, setting, ...scenes].filter(Boolean))]
