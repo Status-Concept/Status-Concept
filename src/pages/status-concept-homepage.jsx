@@ -47,14 +47,8 @@ export default function Homepage() {
   // The neighbouring photographs wait until the first one is on screen, or the visitor moves on.
   const [neighboursReady, setNeighboursReady] = useState(false);
   const showsNeighbours = neighboursReady || heroSlide !== 0;
-  const [playing, setPlaying] = useState(() => !globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
-
-  useEffect(() => {
-    const preference = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-    const stopForReducedMotion = (event) => { if (event.matches) setPlaying(false); };
-    preference?.addEventListener?.("change", stopForReducedMotion);
-    return () => preference?.removeEventListener?.("change", stopForReducedMotion);
-  }, []);
+  // It plays for everyone. With less motion asked for, the photographs change without the fade (base.css), and the pause button stays.
+  const [playing, setPlaying] = useState(true);
 
   useEffect(() => {
     if (!playing) return;
