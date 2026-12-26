@@ -20,6 +20,7 @@ import PhoneBar from '../components/product/PhoneBar'
 import RelatedProducts from '../components/product/RelatedProducts'
 import TableFinishes from '../components/TableFinishes'
 
+import { isIllustratedPhoto } from '../data/illustratedPhotos'
 import { finishLibrary } from '../data/fabrics'
 import { fixedFrames } from '../data/fixedFrames'
 import { brandsOf } from '../data/furnitureBrands'
@@ -304,7 +305,7 @@ function ProductPage({ id, product }) {
           {onScene && <p className="rd-lede fs" data-no-translate>{pt
             ? 'Ilustração IA de ambiente, criada a partir da fotografia do produto. Confirme a peça e os acabamentos no showroom.'
             : 'AI illustration of a setting, made from the product photograph. Check the piece and finishes in the showroom.'}</p>}
-          {(product.illustrated ? originals[active]?.startsWith('/photography/') : product.publishedCorrection && originals[active] !== product.settingImage) && <p className="rd-lede fs">{pt
+          {(isIllustratedPhoto(originals[active]) || (product.publishedCorrection && originals[active] !== product.settingImage)) && <p className="rd-lede fs">{pt
             ? 'Ilustração IA. Confirme o modelo e os acabamentos com a nossa equipa.'
             : 'AI illustration. Please confirm the model and finishes with our team.'}</p>}
 
