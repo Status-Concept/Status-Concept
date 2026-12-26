@@ -1,5 +1,7 @@
 /** The names of the modules of the Sicily, in the order of their photographs: English, Portuguese. */
+// The part comes from the address: a plain object would also answer to names such as "constructor".
 export const sicilyPartNames = {
+  __proto__: null,
   corner: ['Sicily Corner Module', 'Módulo de canto Sicily'],
   centre: ['Sicily Centre Module', 'Módulo central Sicily'],
   ottoman: ['Sicily Ottoman', 'Pufe Sicily'],
