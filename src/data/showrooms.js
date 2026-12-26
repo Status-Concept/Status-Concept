@@ -46,9 +46,10 @@ export const SHOWROOMS = [
 const OPENS = "09:30";
 const CLOSES = "18:00";
 
+// The days and the hours, in English and Portuguese, for every page that shows them.
 export const HOURS = [
-  { label: "Mon – Sat", value: `${OPENS} – ${CLOSES}` },
-  { label: "Sunday", value: "Closed" },
+  { days: ["Mon – Sat", "Segunda a sábado"], hours: [`${OPENS} – ${CLOSES}`, `${OPENS} – ${CLOSES}`] },
+  { days: ["Sunday", "Domingo"], hours: ["Closed", "Encerrado"] },
 ];
 
 // The same hours as a sentence and as search engines read them. If the days change, change them here too.

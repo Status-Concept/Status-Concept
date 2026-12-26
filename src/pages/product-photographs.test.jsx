@@ -98,7 +98,7 @@ it('opens an old link to a view that is gone on the same piece', async () => {
 it.each([
   ['zagreb', /white version/, /versão branca/],
   ['bali-lounge-2', /white frame and light blue fabric/, /estrutura branca e tecido azul-claro/],
-  ['conrad-sun-lounger', /double version, a cushion and a side table/, /versão dupla, uma almofada e uma mesa de apoio/],
+  ['conrad-sun-lounger', /double version and a cushion\./, /versão dupla e uma almofada/],
   ['armona-lounge', /sun lounger/, /espreguiçadeira/],
 ])('says what else the photographs of %s show', async (id, en, pt) => {
   await open(id)

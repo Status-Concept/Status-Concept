@@ -170,9 +170,6 @@ export const translations = {
   'Natural reclaimed teak outdoor kitchen modules with ceramic tops, stainless steel BBQs and practical storage units.': 'Módulos de cozinha de exterior em teca natural recuperada, tampos cerâmicos, churrasqueiras em aço inoxidável e arrumação prática.',
   // Homepage gaps
   'Premium aluminium': 'Alumínio premium',
-  'Mon – Sat': 'Segunda a sábado',
-  Sunday: 'Domingo',
-  Closed: 'Encerrado',
   // About page
   Timeline: 'Percurso',
   'From one idea to two showrooms': 'De uma ideia a dois showrooms',

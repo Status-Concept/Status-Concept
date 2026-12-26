@@ -41,7 +41,7 @@ export const inspirationSets = [
     ],
   },
   {
-    id: 'local-product-7bd1a805d19d', name: 'Laguna Dining Table & Reno Armchairs', ptName: 'Mesa de jantar Laguna e cadeiras com braços Reno',
+    id: 'local-product-7bd1a805d19d', name: 'Laguna Dining Table & Reno Chairs', ptName: 'Mesa de jantar Laguna e cadeiras Reno',
     image: 'catalogue-photos/laguna-reno-1',
     pieces: [lagunaTable, { id: 'reno-dining-chair', name: 'Reno Dining Chair', ptName: 'Cadeira de jantar Reno' }],
   },

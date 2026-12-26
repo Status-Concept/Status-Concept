@@ -20,12 +20,12 @@ it('gives search engines the same showroom details as the site', () => {
     expect(store.email).toBe(CONTACT.email)
   }
   const [weekdays, sunday] = HOURS
-  expect(weekdays.label).toBe('Mon – Sat')
-  expect(sunday.value).toBe('Closed')
-  for (const store of stores) expect(store.openingHours).toBe('Mo-Sa ' + weekdays.value.replace(' – ', '-'))
+  expect(weekdays.days).toEqual(['Mon – Sat', 'Segunda a sábado'])
+  expect(sunday).toEqual({ days: ['Sunday', 'Domingo'], hours: ['Closed', 'Encerrado'] })
+  for (const store of stores) expect(store.openingHours).toBe('Mo-Sa ' + weekdays.hours[0].replace(' – ', '-'))
   // Written once: nothing else may keep a copy of the hours.
   for (const [language, sentence] of OPENING.sentence.entries()) {
-    expect(sentence).toContain(weekdays.value.replace(' – ', '–'))
+    expect(sentence).toContain(weekdays.hours[0].replace(' – ', '–'))
     expect(PAGE_DESCRIPTIONS['/contact'][language]).toContain(sentence)
   }
   expect(readFileSync('index.html', 'utf8')).not.toMatch(/\d\d:\d\d|\+351/)
