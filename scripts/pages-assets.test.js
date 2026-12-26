@@ -20,3 +20,10 @@ it('publishes only the catalogue folders the site names', () => {
   // The other folders keep what they have.
   expect(unused('/site/public/product-images/terrace/anything.webp')).toBe(false)
 })
+
+it('leaves out the photographs the pages no longer show, also when their folder is still used', () => {
+  const unused = withdrawnPictures('"/product-images/catalog/bora-bora-slim/02.webp"')
+  expect(unused('C:\\site\\public\\product-images\\catalog\\bora-bora-slim\\01.webp')).toBe(true)
+  expect(unused('/site/public/product-images/catalog/bora-bora-slim/01-w400.webp')).toBe(true)
+  expect(unused('/site/public/product-images/catalog/bora-bora-slim/02-w400.webp')).toBe(false)
+})

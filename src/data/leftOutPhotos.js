@@ -6,8 +6,11 @@ const banded = ['corsica/01', 'corsica/02', 'corsica/03', 'corsica/04', 'corsica
 const details = ['corsica/06', 'corsica/07'] // a leg, without the piece
 const left = new Set([...showroom, ...banded, ...details].map(name => `/product-images/catalog/${name}.webp`))
 
+/** The build does not publish these either (scripts/pages-assets.mjs). */
+export const isLeftOut = image => left.has(image)
+
 /** The photographs to show, or the white one when none is left. */
 export function withoutLeftOut(images, white) {
-  const kept = images.filter(image => !left.has(image))
+  const kept = images.filter(image => !isLeftOut(image))
   return kept.length || !white ? kept : [white]
 }
