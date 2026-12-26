@@ -31,7 +31,7 @@ const { 'quinta-do-lago': showroom, almancil } = showroomPhotos;
 const categories = [
   { key: "lounge", title: "Lounge", image: berlin.src, photo: berlin },
   { key: "dining", title: "Dining", image: dining.src, photo: dining },
-  { key: "sunlounger", title: "Sun loungers", image: "/product-images/catalog/gibraltar/01.webp", position: "42% center" },
+  { key: "sunlounger", title: "Sun loungers", image: "/product-images/terrace/gibraltar.webp" },
   { key: "tables", title: "Coffee & side tables", image: bella.src, photo: bella, position: "62% center" },
   { key: "shade", title: "Shade solutions", image: "/product-images/glatz/sombrano-s-plus/08.webp" },
   { key: "kitchen", title: "Outdoor kitchens", image: kitchenHero.src, photo: kitchenHero },
@@ -155,7 +155,7 @@ export default function Homepage() {
           </div>
         </section>
 
-        <section className="home-categories home-film" aria-labelledby="film-title" data-no-translate>
+        <section className="home-categories" aria-labelledby="film-title" data-no-translate>
           <div className="home-section-heading">
             <h2 id="film-title" className="ff">{pt ? "Oxford em vídeo" : "Oxford Video Showcase"}</h2>
           </div>
