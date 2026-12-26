@@ -54,10 +54,10 @@ const CATEGORY_PAGES = {
 }
 export const PAGE_DESCRIPTIONS = {
   '/favorites': ['Your saved pieces, sizes and finishes, ready to send to the showroom.', 'As suas peças, medidas e acabamentos guardados, prontos para enviar ao showroom.'],
-  '/products': ['Outdoor sofas, dining tables, sun loungers, parasols and outdoor kitchens for the Algarve. Browse by category or by collection.',
-    'Sofás, mesas de jantar, espreguiçadeiras, chapéus de sol e cozinhas de exterior para o Algarve. Veja por categoria ou por coleção.'],
-  '/images': ['Photographs and a short film of our outdoor furniture collections, each with a link to its pieces.',
-    'Fotografias e um pequeno filme das nossas coleções de mobiliário de exterior, com ligação para as peças de cada uma.'],
+  '/products': ['Outdoor sofas, dining tables, sun loungers, parasols and outdoor kitchens for the Algarve. Browse by category.',
+    'Sofás, mesas de jantar, espreguiçadeiras, chapéus de sol e cozinhas de exterior para o Algarve. Veja por categoria.'],
+  '/images': ['Photographs and a short film of our outdoor furniture, each with a link to its pieces.',
+    'Fotografias e um pequeno filme do nosso mobiliário de exterior, com ligação para as peças de cada uma.'],
   '/fabric-library': ['Compare the fabrics, ropes, aluminium colours and table tops available for our outdoor furniture.',
     'Compare os tecidos, cordas, cores de alumínio e tampos disponíveis para o nosso mobiliário de exterior.'],
   '/glatz-parasols': ['Glatz parasols in the Algarve: side-mast, centre-pole and giant models. See sizes and fabrics with our showroom team.',
@@ -118,10 +118,10 @@ export const collectionDescription = (name, category, pt) => category === 'kitch
 /** The collections with a page of their own, and their names. siteMetadata.test.js compares them with the catalogue. */
 const sameName = (...names) => Object.fromEntries(names.map(name => [name.toLowerCase(), [name, name]]))
 export const COLLECTIONS = {
-  lounge: sameName('Antigua', 'Bali', 'Bella', 'Berlin', 'Luanda', 'Oxford', 'Sicily'),
-  dining: sameName('Bella', 'Florida', 'Laguna', 'Lisbon', 'Reno', 'Zanzibar'),
+  lounge: sameName('Antigua', 'Bali', 'Bella', 'Berlin', 'Celia', 'Luanda', 'Oxford', 'Sicily', 'Tahiti'),
+  dining: sameName('Bella', 'Celia', 'Florida', 'Laguna', 'Lisbon', 'Reno', 'Zanzibar'),
   tables: sameName('Berlin'),
-  sunlounger: sameName('Bali', 'Berlin', 'Crete', 'Oxford'),
+  sunlounger: sameName('Bali', 'Berlin', 'Crete', 'Oxford', 'Tahiti'),
   shade: {
     'aluminium-centre-pole-parasols': ['Aluminium centre-pole parasols', 'Mastro central em alumínio'],
     'giant-parasols': ['Giant parasols', 'Chapéus gigantes'],
@@ -147,7 +147,6 @@ export function listMetadata(category, params, pt) {
     const name = COLLECTIONS[home][collection][language]
     return { title: collectionTitle(name, home, pt), description: collectionDescription(name, home, pt) }
   }
-  if (!collection && ['lounge', 'sunlounger'].includes(category) && params.get('browse') === 'collections') return { title: pt ? 'Coleções' : 'Collections' }
   return { title: PAGE_TITLES['/products/' + CATEGORY_SLUGS[category]][language] }
 }
 

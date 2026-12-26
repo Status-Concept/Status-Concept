@@ -5,7 +5,7 @@ import { productSchema, productSummary, productTitle } from './productPage'
 import { CATEGORY_SLUGS } from './categoryPaths'
 import { publicSearchProducts } from '../data/productCatalog'
 import { kitchenRanges } from '../data/kitchenRanges'
-import { EDITORIAL_COLLECTION_KEYS, collectionGroups, diningPool, refineProductResults } from './productList'
+import { EDITORIAL_COLLECTION_KEYS, collectionGroups, diningPool } from './productList'
 import { ptTaglines } from '../data/productCopyPt'
 
 const describeProduct = (product, pt) => productDescription('Name', pt, productText(product, pt, { grill: 'Texto em português.' }))
@@ -93,7 +93,7 @@ it('knows by name every collection that has a page of its own', () => {
     const pool = category === 'dining' ? diningPool(publicSearchProducts, '') : publicSearchProducts
     // A family with one piece opens that piece, unless it is one of the seven collections.
     const listed = category === 'kitchen' ? kitchenRanges.map(({ key }) => key) : collectionGroups(pool, category)
-      .filter(({ key }) => EDITORIAL_COLLECTION_KEYS.has(key) || refineProductResults(publicSearchProducts, { category, collection: key }).length > 1).map(({ key }) => key)
+      .filter(({ key, pieces }) => EDITORIAL_COLLECTION_KEYS.has(key) || pieces.length > 1).map(({ key }) => key)
     expect(Object.keys(COLLECTIONS[category]).sort(), category).toEqual(listed.sort())
   }
 })
@@ -102,7 +102,6 @@ it('gives a list the title of what it shows', () => {
   const title = (category, query, pt = false) => listMetadata(category, new URLSearchParams(query), pt).title
   expect(title('shade', 'browse=collections')).toBe('Parasols & shade solutions')
   expect(title('tables', 'browse=collections')).toBe('Outdoor coffee & side tables')
-  expect(title('lounge', 'browse=collections', true)).toBe('Coleções')
   expect(title('kitchen', 'mode=built-in')).toBe('Built-in kitchens')
   expect(title('kitchen', 'mode=built-in', true)).toBe('Cozinhas de encastrar')
   expect(title('lounge', 'collection=foo-bar')).toBe('Outdoor lounge furniture')
