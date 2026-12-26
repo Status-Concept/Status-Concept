@@ -61,9 +61,8 @@ for (const lang of ['en', 'pt']) {
     const lists = pagesOf([
       '/products',
       ...PRODUCT_CATEGORIES.map(({ key }) => `/products?cat=${key}`),
-      '/products?cat=lounge&browse=collections',
       ...['sicily', 'berlin', 'bali', 'luanda', 'antigua', 'oxford', 'bermuda'].map(name => `/products?cat=lounge&collection=${name}`),
-      '/products?cat=dining&collection=florida', '/products?cat=dining&type=table', '/products?cat=lounge&subcat=rope',
+      '/products?cat=dining&collection=florida', '/products?cat=lounge&collection=antigua&piece=antigua-canvas', '/products?cat=dining&type=table', '/products?cat=lounge&subcat=rope',
       '/products?cat=kitchen&collection=teak', '/products?cat=lounge&view=list&sort=name', '/products?q=berlin', '/products?q=teak',
     ].map(address => withLang(address, lang)))
     // An address that only leads back to another list would record nothing of its own.
