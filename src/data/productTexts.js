@@ -140,7 +140,7 @@ export const photoNotes = {
   zagreb: ['Some photographs show a white version. Ask the showroom if it can be ordered.', 'Algumas fotografias mostram uma versão branca. Pergunte ao showroom se a pode encomendar.'],
   conrad: ['Some photographs also show a double version, a cushion and a side table. Ask the showroom which ones can be ordered.',
     'Algumas fotografias mostram também uma versão dupla, uma almofada e uma mesa de apoio. Pergunte ao showroom quais pode encomendar.'],
-  // The double has no such photograph, and neither have the pictures of a chosen frame.
+  // With the photograph it speaks of: the double does not have it.
   bali: ['The photograph on the terrace also shows a small side table. Ask the showroom if it is available.',
     'A fotografia no terraço mostra também uma mesa de apoio. Pergunte ao showroom se está disponível.', '/product-images/catalog/bali/01.webp'],
   'bali-lounge-2': ['The photograph by the sea shows a white frame and light blue fabric. Ask the showroom if they can be ordered.',

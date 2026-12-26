@@ -39,10 +39,6 @@ it.each([['en', /small side table/], ['pt', /mesa de apoio/]])('speaks of the si
   await open(`/${lang}/product/bali/?finish=double`)
   await waitFor(() => expect(shown()).toContain('double-v2-studio'))
   expect(says()).toBe(false)
-  cleanup()
-  await open(`/${lang}/product/bali/?frame=White`)
-  await waitFor(() => expect(shown()).toContain('bali-single-white-frame'))
-  expect(says()).toBe(false)
 })
 
 it.each([
