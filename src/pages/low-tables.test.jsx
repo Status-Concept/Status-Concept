@@ -1,0 +1,83 @@
+import { existsSync } from 'node:fs'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter, useLocation } from 'react-router-dom'
+import { afterEach, describe, expect, it } from 'vitest'
+import App from '../App'
+import { brandText } from '../data/furnitureBrands'
+import { isIllustratedPhoto } from '../data/illustratedPhotos'
+import { lowTables } from '../data/lowTables'
+import { publicSearchProducts } from '../data/productCatalog'
+import { pageProduct } from '../data/productPages'
+
+// The coffee and side tables that came from the photograph archive: a page each, in both languages and in the right filter.
+const Address = () => { const { pathname, search } = useLocation(); return <output data-testid="address">{pathname + search}</output> }
+const open = async path => {
+  render(<MemoryRouter initialEntries={[path]}><App /><Address /></MemoryRouter>)
+  await screen.findByRole('heading', { level: 1 }, { timeout: 10000 })
+}
+const shown = () => document.querySelector('.rd-desktop-main-image img').getAttribute('src')
+
+const TYPES = {
+  'tokyo-coffee-table': 'coffee-table', 'bora-bora-coffee-table': 'coffee-table', 'bari-firepit-coffee-table': 'coffee-table',
+  'cuba-side-table': 'side-table', 'conrad-side-table': 'side-table', 'u-shaped-side-table': 'side-table',
+}
+
+afterEach(() => { cleanup(); localStorage.clear() })
+
+describe('tables from the archive', () => {
+  it('are on the site once each, with real photographs and no measurement of our own', () => {
+    expect(Object.fromEntries(lowTables.map(({ id, productType }) => [id, productType[0]]))).toEqual(TYPES)
+    for (const { id, copy } of lowTables) {
+      const offered = publicSearchProducts.filter(product => product.id === id)
+      expect(offered, id).toHaveLength(1)
+      expect([offered[0].category, brandText(offered[0], false)], id).toEqual(['tables', ['ABLE']])
+      const page = pageProduct(id)
+      expect(page.dimensions || page.specs?.dimensions || page.sizeOptions, id).toBeUndefined()
+      // Digits would be a size the photographs cannot tell.
+      expect(copy.join(' '), id).not.toMatch(/\d/)
+      for (const image of page.images) {
+        expect(existsSync('public' + image), image).toBe(true)
+        expect(isIllustratedPhoto(image), image).toBe(false)
+      }
+    }
+  })
+
+  it.each(['coffee-table', 'side-table'])('are in the %s filter they belong to, and not in the other', async type => {
+    await open('/en/products/coffee-side-tables?type=' + type)
+    const cards = (await screen.findAllByRole('article')).map(card => card.textContent)
+    for (const { id, name } of lowTables) expect(cards.filter(text => text.includes(name)), name).toHaveLength(TYPES[id] === type ? 1 : 0)
+  })
+
+  it.each(lowTables.flatMap(({ id, name, ptName, copy }) => [['en', id, name, copy[0]], ['pt', id, ptName, copy[1]]]))('open in %s: %s', async (lang, id, name, text) => {
+    await open(`/${lang}/product/${id}/`)
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(name)
+    expect(document.querySelector('main').textContent).toContain(text)
+    expect(document.querySelector('main').textContent).toContain(lang === 'pt' ? 'Pedir medidas' : 'Ask for dimensions')
+  })
+})
+
+describe('the finish of a table', () => {
+  it.each([
+    ['en', 'Frame', 'Charcoal', 'Top', 'Light Grey'], ['pt', 'Estrutura', 'Antracite', 'Tampo', 'Cinzento-claro'],
+  ])('shows the one Tokyo we have photographed (%s)', async (lang, frame, frameName, top, topName) => {
+    await open(`/${lang}/product/tokyo-coffee-table/`)
+    expect(shown()).toContain('tokyo-coffee-table-1')
+    expect(screen.getByRole('combobox', { name: frame }).selectedOptions[0].textContent).toBe(frameName)
+    expect(screen.getByRole('combobox', { name: top }).selectedOptions[0].textContent).toBe(topName)
+    expect(document.querySelector('main').textContent).toContain(`${frame} · ${frameName} / ${top} · ${topName}`)
+  })
+
+  it('changes the photograph and the address of the Conrad', async () => {
+    await open('/pt/product/conrad-side-table/')
+    expect(shown()).toContain('conrad-side-table-charcoal')
+    fireEvent.change(screen.getByRole('combobox', { name: 'Cor' }), { target: { value: 'White' } })
+    await waitFor(() => expect(shown()).toContain('conrad-side-table-white'))
+    expect(screen.getByTestId('address').textContent).toBe('/pt/product/conrad-side-table/?finish=white')
+    expect(document.querySelector('main').textContent).toContain('Cor · Branco')
+  })
+
+  it.each([['black-grey', 'black'], ['white-light-grey', 'white'], ['charcoal-grey', 'charcoal']])('opens the U-shaped table in %s from its address', async (key, file) => {
+    await open('/en/product/u-shaped-side-table/?finish=' + key)
+    await waitFor(() => expect(shown()).toContain('u-shaped-side-table-' + file))
+  })
+})
