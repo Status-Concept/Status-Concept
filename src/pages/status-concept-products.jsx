@@ -2,20 +2,17 @@ import { useMemo, useState } from 'react'
 import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import CatalogueLanding from '../components/catalogue/CatalogueLanding'
 import CategoryRail from '../components/catalogue/CategoryRail'
-import CollectionIndex from '../components/catalogue/CollectionIndex'
+import CollectionPage from '../components/catalogue/CollectionPage'
 import { EmptyList, EmptySearch } from '../components/catalogue/EmptyResults'
 import { ProductGrid, ProductRows, QuickView } from '../components/catalogue/ProductCards'
 import ResultsSearch from '../components/catalogue/ResultsSearch'
 import CatalogueToolbar from '../components/CatalogueToolbar'
-import { LoopingFilm } from '../components/CollectionFilm'
 import Layout from '../components/Layout'
 import LocalizedLink from '../components/LocalizedLink'
 import SetTables from '../components/SetTables'
 import StudioImage from '../components/StudioImage'
 import decorCategoryImg from '../assets/images/enhanced/category-decor-studio.webp'
 import statuesCategoryImg from '../assets/images/enhanced/category-statues-studio.webp'
-import { baliCollectionHero } from '../data/baliCollection'
-import { collectionCovers } from '../data/collectionCovers'
 import { familySlug } from '../data/collectionNames'
 import { portuguese } from '../utils/portuguese'
 import { productCollectionLabel } from '../utils/productLabels'
@@ -29,21 +26,15 @@ import { categoryFromPath } from '../utils/categoryPaths'
 import { photographySrcSet, productSrcSet } from '../utils/imageVariants'
 import { getLangFromPath, withLang } from '../utils/language'
 import {
-  EDITORIAL_COLLECTION_KEYS, SUBCATEGORIES, ambientPhoto, collectionGroups, diningPool,
-  expandProductCollection, refineProductResults, sortProducts, titleOf, typeNamed,
+  EDITORIAL_COLLECTION_KEYS, JOINED_CATEGORIES, SUBCATEGORIES, collectionGroups, collectionPieces, diningPool,
+  expandProductCollection, joinCollections, refineProductResults, sortProducts, titleOf, typeNamed,
 } from '../utils/productList'
-import { productCount, slug } from '../utils/productLinks'
+import { productCount, productRoute, slug } from '../utils/productLinks'
 import { findResults } from '../utils/productSearch'
 import { searchText } from '../utils/searchText'
 import { CATEGORY_TITLES } from '../utils/siteMetadata'
 import { withQuery } from '../utils/withQuery'
 
-const COLLECTION_VIDEOS = {
-  luanda: 'luanda-collection-hero',
-  florida: 'florida-collection-hero',
-  antigua: 'antigua-collection-hero-20261105',
-  oxford: 'oxford-collection-hero-20261105',
-}
 const VALID_CATEGORIES = PRODUCT_CATEGORIES.map(category => category.key)
 const LEGACY_CATEGORY_TYPES = { daybed: 'daybed', coffee: 'coffee', side: 'side', bar: 'bar', puffs: 'pouf' }
 
@@ -100,7 +91,6 @@ function readRequest(pageCategory, params) {
     builtIn: isKitchen && read('mode') === 'built-in',
     view: params.get('view') === 'list' ? 'list' : 'grid',
     sort: params.get('sort') === 'name' || (isKitchen && params.get('sort') === 'width') ? params.get('sort') : 'featured',
-    collectionView: params.get('browse') === 'collections',
   }
 }
 
@@ -144,8 +134,8 @@ export default function Products() {
   // A range also answers by its name, as links from the search had it.
   const kitchenRange = isKitchen && !builtIn ? kitchenCollections.find(({ key, label }) => [key, slug(label)].includes(collection))?.key : null
   const unknownRange = isKitchen && !builtIn && Boolean(collection) && !kitchenRange
-  const isCollectionPage = Boolean(collection) && !hasSearch && !isKitchen
-  const hasBrowseViews = ['lounge', 'dining', 'sunlounger'].includes(category) && !hasSearch && !collection
+  const inCollection = Boolean(collection) && !hasSearch && !isKitchen
+  const pieces = inCollection ? collectionPieces(allProducts, collection, category) : []
   const selectedCategory = CATEGORIES.find(({ key }) => key === category)
   const labelOf = item => (pt && item.ptLabel) || item.label
 
@@ -153,14 +143,15 @@ export default function Products() {
   const offersCollection = foundCollection && EDITORIAL_COLLECTION_KEYS.has(foundCollection.key)
     && !(category || collection || family || subcategory || type)
 
+  const hasBrowseViews = ['lounge', 'dining', 'sunlounger'].includes(category) && !hasSearch && !collection
   const { products, offersBrands } = (() => {
     if ((!category && !hasSearch) || unknownRange) return { products: [] }
-    const candidates = expandProductCollection(hasSearch ? found : listedProducts, category === 'lounge' ? collection || family : '')
-    const inCollection = { category, collection: isKitchen ? kitchenRange : collection || family, builtIn }
+    const candidates = inCollection ? pieces : expandProductCollection(hasSearch ? found : listedProducts, category === 'lounge' ? collection || family : '')
+    const within = inCollection ? {} : { category, collection: isKitchen ? kitchenRange : collection || family, builtIn }
     const ofType = dining && type === 'sets' ? '' : type
-    const listed = refineProductResults(candidates, { ...inCollection, subcategory, type: ofType, brand })
+    const listed = refineProductResults(candidates, { ...within, subcategory, type: ofType, brand })
     // Of one brand only, the list has nothing to choose. The types of the dining page are its tabs, not a filter.
-    const brandsHere = new Set(refineProductResults(candidates, { ...inCollection, type: dining ? ofType : '' }).flatMap(brandsOf))
+    const brandsHere = new Set(refineProductResults(candidates, { ...within, type: dining ? ofType : '' }).flatMap(brandsOf))
     return {
       products: sortProducts(listed, { by: sort, hasSearch, dining, pt }),
       offersBrands: BRANDS.every(name => brandsHere.has(name)),
@@ -168,7 +159,9 @@ export default function Products() {
   })()
 
   const groups = collectionGroups(listedProducts, category)
-  const editorialCollections = groups.filter(({ key, productId }) => !productId && EDITORIAL_COLLECTION_KEYS.has(key))
+  // A filter, a search or a tab asks for pieces. Without any, a collection is one card.
+  const refined = hasSearch || Boolean(collection || family || type || subcategory || brand)
+  const entries = joinCollections(products, refined ? null : category, groups, { by: sort, pt })
   const goTo = (path, state) => navigate(withLang(path, lang), { state })
   // This address with something changed. Everything else the visitor chose stays, the order and the view too.
   const addressWith = changes => {
@@ -182,7 +175,7 @@ export default function Products() {
   }
   // The filters belong to one category; the order and the view chosen stay. Only the kitchens have widths.
   const categoryAddress = key => addressWith({
-    cat: key, collection: null, family: null, subcat: null, type: null, mode: null, browse: null, ...(sort === 'width' && key !== 'kitchen' && { sort: null }),
+    cat: key, collection: null, piece: null, family: null, subcat: null, type: null, mode: null, browse: null, ...(sort === 'width' && key !== 'kitchen' && { sort: null }),
   })
   // A filter keeps the visitor at the same place of the list. Another search starts at the top.
   const updateQuery = changes => goTo(addressWith(changes), { keepPlace: !('q' in changes) })
@@ -190,21 +183,27 @@ export default function Products() {
   // Old links with ?cat= move to the address of the category.
   const address = withLang(shownAddress, lang)
   if (!pageCategory && categoryFromPath(address.split('?')[0])) return <Navigate to={address} replace />
-  const standalone = allProducts.find(product => product.standalone && product.collection === collection)
+  const standalone = pieces.length < 2 && allProducts.find(product => product.standalone && product.collection === collection)
   if (standalone) return <Navigate to={withLang(`/product/${standalone.id}`, lang)} replace />
-  const onlyPiece = collection && !hasSearch && !type && !subcategory && !EDITORIAL_COLLECTION_KEYS.has(collection)
-    ? refineProductResults(allProducts, { category, collection }) : []
-  if (onlyPiece.length === 1) return <Navigate to={withLang(`/product/${onlyPiece[0].id}`, lang)} replace />
-  if (dining && request.collectionView) return <Navigate to={withLang('/products?cat=dining&type=sets', lang)} replace />
-
-  if (hasBrowseViews && request.collectionView) {
-    return <Layout><CollectionIndex collections={editorialCollections} addressWith={addressWith} pt={pt} /></Layout>
-  }
+  // A collection named without its category opens in the one of its first piece.
+  if (!category && pieces.length > 1) return <Navigate to={withLang(addressWith({ cat: getProductFacets(pieces[0]).category }), lang)} replace />
+  if (pieces.length === 1 && !EDITORIAL_COLLECTION_KEYS.has(collection)) return <Navigate to={withLang(productRoute(pieces[0]), lang)} replace />
+  // The page of all the collections is gone: each one is a card in its category.
+  if (searchParams.has('browse')) return <Navigate to={withLang(addressWith({ browse: null }), lang)} replace />
   const offered = CATEGORIES.filter(({ key }) => key === category || stockedCategories.has(key)).map(item => ({ ...item, label: labelOf(item) }))
   if (!category && !hasSearch) return <Layout><CatalogueLanding categories={offered} pt={pt} /></Layout>
+  const categoryRail = !hasSearch && <CategoryRail className="terrace-categories" aria-label={pt ? 'Mudar de categoria' : 'Switch category'}>
+    {offered.map(({ key, label }) => <LocalizedLink key={key} aria-current={category === key ? 'page' : undefined} to={categoryAddress(key)}>{label}</LocalizedLink>)}
+  </CategoryRail>
+  const collectionName = inCollection && groups.find(({ key }) => key === collection)?.name
+  if (pieces.length && !type && !subcategory && !brand) return <Layout>
+    {categoryRail}
+    <CollectionPage id={collection} name={collectionName} pieces={pieces} chosenId={searchParams.get('piece')} addressWith={addressWith}
+      back={{ to: categoryAddress(category), label: labelOf(selectedCategory) }} pt={pt} />
+  </Layout>
 
   const familyOptions = groups
-    .filter(group => !group.productId && (category === 'lounge' ? EDITORIAL_COLLECTION_KEYS.has(group.key) : category === 'shade' || group.count > 1))
+    .filter(group => !group.productId && (category === 'lounge' ? EDITORIAL_COLLECTION_KEYS.has(group.key) : category === 'shade' || group.here > 1))
     .map(({ key, name }) => ({ value: key, label: (pt && portuguese().filterLabelsPt[key]) || productCollectionLabel({ collection: name }) }))
   const rangeOptions = kitchenCollections.map(({ key, label }) => ({ value: key, label }))
   const inPortuguese = ({ value, label }) => ({ value, label: (pt && portuguese().filterLabelsPt[value]) || label })
@@ -217,7 +216,8 @@ export default function Products() {
       key: 'subcat', label: ['lounge', 'dining'].includes(category) ? 'Material' : productType, value: subcategory,
       options: subcategories.map(({ key, label }) => inPortuguese({ value: key, label })),
     },
-    !isKitchen && !isCollectionPage && (familyOptions.length > 1 || family || collection) && {
+    // Where the collections are cards of the list, they are not a filter too. One already in the address still shows.
+    !isKitchen && !inCollection && (family || collection || (familyOptions.length > 1 && !JOINED_CATEGORIES.has(category))) && {
       key: collection ? 'collection' : 'family', label: category === 'shade' ? (pt ? 'Tipo de chapéu de sol' : 'Parasol type') : pt ? 'Coleção' : 'Collection',
       value: collection || family, options: familyOptions,
     },
@@ -227,18 +227,9 @@ export default function Products() {
     (offersBrands || brand) && { key: 'brand', label: pt ? 'Marca' : 'Brand', value: brand, options: BRAND_OPTIONS },
   ].filter(Boolean)
 
-  // Without a cover of its own, a collection opens with one of its own pieces in a setting, never with another collection.
-  const banner = collection === 'bali' ? baliCollectionHero
-    : isCollectionPage ? collectionCovers.get(collection) || products.map(ambientPhoto).find(Boolean) : selectedCategory?.banner
-  const film = (category === 'lounge' || collection === 'florida') && !hasSearch ? COLLECTION_VIDEOS[collection] : null
-  const poster = film ? `/videos/${film}-poster.jpg` : banner
-  const showsBanner = !hasSearch && banner && (isCollectionPage || category === 'statues' || builtIn)
-  const stillFilm = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-  const compact = isCollectionPage && products.length <= 4 && !type && !subcategory && !family && !brand
-  // A collection opens with its name beside the picture. Only a film above a longer list fills the page.
-  const compactIntro = compact || (isCollectionPage && !film)
+  const banner = !hasSearch && !inCollection && (category === 'statues' || builtIn) && selectedCategory?.banner
   const title = hasSearch ? 'Search results' : builtIn ? 'Built-in kitchens'
-    : (isCollectionPage && groups.find(({ key }) => key === collection)?.name) || (pt && selectedCategory.ptLabel) || selectedCategory.title
+    : collectionName || (pt && selectedCategory.ptLabel) || selectedCategory.title
   // The ready-made message to the showroom names the category in the language of the page.
   const categoryName = builtIn ? (pt ? 'Cozinhas de encastrar' : 'Built-in kitchens')
     : CATEGORY_TITLES[category]?.[pt ? 1 : 0] || (pt ? 'Mobiliário de exterior' : 'Outdoor furniture')
@@ -246,30 +237,20 @@ export default function Products() {
 
   return (
     <Layout>
-      {!hasSearch && <CategoryRail className="terrace-categories" aria-label={pt ? 'Mudar de categoria' : 'Switch category'}>
-        {offered.map(({ key, label }) => <LocalizedLink key={key} aria-current={category === key ? 'page' : undefined} to={categoryAddress(key)}>{label}</LocalizedLink>)}
-      </CategoryRail>}
+      {categoryRail}
       <main>
-        <div className={compactIntro ? 'collection-compact-intro statvs-frame' : undefined}>
-          {showsBanner && (
-            <section className={`prod-banner ${isCollectionPage ? 'collection-hero-banner' : 'catalogue-category-banner'} ${compactIntro ? 'collection-hero-compact' : ''} ${['bali', 'florida', 'berlin'].map(key => (collection === key ? key + '-collection-hero' : '')).join(' ')}`}>
-              {film && !stillFilm ? <LoopingFilm key={film} file={film} poster={poster} pt={pt} />
-                : <StudioImage src={poster} srcSet={productSrcSet(poster)} sizes="(max-width: 760px) calc(100vw - 40px), 100vw" alt="" decoding="async" fetchPriority="high" style={{ objectFit: !film && banner === collectionCovers.get(collection) ? 'contain' : undefined, objectPosition: 'center' }} />}
-            </section>
-          )}
-          <div className={`rd-page-head catalogue-results-heading ${hasBrowseViews ? 'catalogue-category-head' : ''} ${hasSearch ? 'search-head' : ''} ${isCollectionPage ? 'collection-page-head' : ''}`}>
-            {isCollectionPage && EDITORIAL_COLLECTION_KEYS.has(collection) ? (
-              <LocalizedLink className="statvs-text-link" to={addressWith({ collection: null, type: null, subcat: null, browse: 'collections' })}>{pt ? 'Voltar às coleções' : 'Back to collections'}</LocalizedLink>
-            ) : <LocalizedLink className="rd-back-to-cats" to={collection && category ? categoryAddress(category) : '/products'}>
-              <span aria-hidden="true">←</span> Products
-            </LocalizedLink>}
-            {hasBrowseViews && !dining && editorialCollections.length > 0 && <LocalizedLink className="statvs-text-link catalogue-collections-link" to={addressWith({ browse: 'collections' })}>{pt ? 'Explorar coleções' : 'Explore collections'}</LocalizedLink>}
-            <h1 className="rd-title ff">{title}</h1>
-            {builtIn && !hasSearch && <p className="rd-lede fs">Built-in outdoor kitchen solutions for seamless, permanent installations.</p>}
-          </div>
+        {banner && <section className="prod-banner catalogue-category-banner">
+          <StudioImage src={banner} srcSet={productSrcSet(banner)} sizes="(max-width: 760px) calc(100vw - 40px), 100vw" alt="" decoding="async" fetchPriority="high" />
+        </section>}
+        <div className={`rd-page-head catalogue-results-heading ${hasBrowseViews ? 'catalogue-category-head' : ''} ${hasSearch ? 'search-head' : ''} ${inCollection ? 'collection-page-head' : ''}`}>
+          <LocalizedLink className="rd-back-to-cats" to={collection && category ? categoryAddress(category) : '/products'}>
+            <span aria-hidden="true">←</span> Products
+          </LocalizedLink>
+          <h1 className="rd-title ff">{title}</h1>
+          {builtIn && !hasSearch && <p className="rd-lede fs">Built-in outdoor kitchen solutions for seamless, permanent installations.</p>}
         </div>
 
-        <div className={`rd-products-layout ${isKitchen && !hasSearch ? 'kitchen-products-layout' : ''} ${isCollectionPage ? 'collection-products-layout' : ''} catalogue-results-layout`}>
+        <div className={`rd-products-layout ${isKitchen && !hasSearch ? 'kitchen-products-layout' : ''} ${inCollection ? 'collection-products-layout' : ''} catalogue-results-layout`}>
           <section>
             {hasSearch && <ResultsSearch query={search} address={shownAddress} total={found.length} category={category} pt={pt}
               scopes={CATEGORIES.map(item => ({ key: item.key, label: labelOf(item), count: found.filter(product => getProductFacets(product).category === item.key).length })).filter(({ count }) => count > 0)}
@@ -291,14 +272,13 @@ export default function Products() {
                 <span aria-hidden="true">←</span> {pt ? 'Ver todas as gamas' : 'All ranges'}
               </LocalizedLink>
             )}
-            {/* Above the tabs: the toolbar has to follow them directly to share their line. */}
-            <p className="sr-only" aria-live="polite" data-no-translate>{compact ? productCount(products.length, pt) : ''}</p>
+            {/* The toolbar has to follow the tabs directly to share their line. */}
             {dining && <CategoryRail data-no-translate className="dining-types" aria-label={pt ? 'Tipo de peça' : 'Piece type'}>
               {DINING_TYPES.map(([value, en, label]) => <LocalizedLink key={value}
                 aria-current={value === type ? 'page' : undefined} to={addressWith({ type: value })}>{pt ? label : en}</LocalizedLink>)}
             </CategoryRail>}
-            {!compact && <CatalogueToolbar fields={fields} count={products.length} hasSearch={hasSearch} hasWidths={isKitchen} pt={pt} sort={sort} view={view}
-              onChange={changes => updateQuery({ ...(category && Object.hasOwn(changes, 'type') ? { cat: category } : {}), ...changes })} />}
+            <CatalogueToolbar fields={fields} count={products.length} hasSearch={hasSearch} hasWidths={isKitchen} pt={pt} sort={sort} view={view}
+              onChange={changes => updateQuery({ ...(category && Object.hasOwn(changes, 'type') ? { cat: category } : {}), ...changes })} />
 
             {hasSearch && offersCollection && (
               <section className="rd-collection-choice" aria-label={pt ? 'Coleção encontrada' : 'Matching collection'}>
@@ -313,17 +293,17 @@ export default function Products() {
               </section>
             )}
             {products.length ? (view === 'grid'
-              ? <ProductGrid products={products} compact={compact} showBrand={showBrand} pt={pt} onPreview={setPreviewId} />
-              : <ProductRows products={products} pt={pt} />)
+              ? <ProductGrid products={entries} showBrand={showBrand} addressWith={addressWith} pt={pt} onPreview={setPreviewId} />
+              : <ProductRows products={entries} addressWith={addressWith} pt={pt} />)
               : hasSearch ? <EmptySearch query={search} pt={pt} />
               : <EmptyList category={category} categoryName={categoryName} collections={isKitchen ? rangeOptions : familyOptions} builtIn={builtIn} pt={pt}
-                  unknownCollection={unknownRange || (isCollectionPage && !refineProductResults(allProducts, { category, collection }).length)}
+                  unknownCollection={unknownRange || (inCollection && !pieces.length)}
                   filtered={fields.some(field => field.value && field.key !== 'collection')} />}
-            {category === 'tables' && !hasSearch && !isCollectionPage && type !== 'side-table'
+            {category === 'tables' && !hasSearch && !inCollection && type !== 'side-table'
               && <SetTables sets={allProducts.filter(product => setsWithTable.has(product.id))} titleOf={item => titleOf(item, pt)} pt={pt} />}
           </section>
         </div>
-        <QuickView products={products} openId={previewId} pt={pt} onOpen={setPreviewId} />
+        <QuickView products={entries.filter(entry => !entry.pieces)} openId={previewId} pt={pt} onOpen={setPreviewId} />
       </main>
     </Layout>
   )

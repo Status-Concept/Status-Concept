@@ -13,6 +13,8 @@ describe('the brand on cards', () => {
   it('writes one brand, or the brand of each piece of a set', async () => {
     open('/en/products/lounge')
     expect(within(await card('Duna Lounge Set')).getByText('ABLE')).toBeTruthy()
+    cleanup()
+    open('/en/products/lounge?subcat=upholstered')
     expect(within(await card('Sicily Modular Set')).getByText('DIVANO')).toBeTruthy()
     expect((await card('Berlin Lounge Set · Lead Chiné')).querySelector('.rd-product-cat').textContent).toBe('Set · Seating: DIVANO · Table: ABLE')
   })
@@ -64,8 +66,11 @@ describe('the brand filter', () => {
   })
 
   it('ignores a brand that does not exist', async () => {
-    open('/en/products/lounge?brand=other')
-    expect((await screen.findAllByRole('article')).length).toBeGreaterThan(30)
+    open('/en/products/lounge?type=sofa&brand=other')
+    const all = (await screen.findAllByRole('article')).length
+    cleanup()
+    open('/en/products/lounge?type=sofa')
+    expect(await screen.findAllByRole('article')).toHaveLength(all)
   })
 })
 

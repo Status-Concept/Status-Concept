@@ -1,7 +1,6 @@
 import { afterEach, expect, it } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { productIdFromSlug } from '../utils/productSlugs'
 import App from '../App'
 
 afterEach(cleanup)
@@ -9,8 +8,8 @@ afterEach(cleanup)
 const open = async (address, title) => {
   render(<MemoryRouter initialEntries={[`/en/products/${address}`]}><App /></MemoryRouter>)
   expect(await screen.findByRole('heading', { level: 1, name: title })).toBeTruthy()
-  const image = document.querySelector('.collection-hero-banner img')
-  const pieces = [...document.querySelectorAll('article.rd-product-card .rd-card-link')].map(link => productIdFromSlug(link.getAttribute('href').split('/product/')[1].replace('/', '')))
+  const image = document.querySelector('.collection-photo img')
+  const pieces = [...document.querySelectorAll('.collection-pieces a')].map(link => new URL(link.href).searchParams.get('piece'))
   return { banner: image?.getAttribute('src'), pieces }
 }
 

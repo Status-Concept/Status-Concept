@@ -11,7 +11,9 @@ afterEach(() => {
 })
 
 const titles = () => screen.getAllByRole('article').map(card => within(card).getByRole('heading').textContent).sort()
-// Every piece of a collection, from the catalogue. Lounge shows the whole Berlin and Bali collections.
+// The pieces listed on the page of a collection.
+const pieces = async name => within(await screen.findByRole('list', { name: `${name} pieces` })).getAllByRole('link').map(link => link.textContent).sort()
+// Every piece of a collection, from the catalogue.
 const collectionOf = name => publicSearchProducts.filter(({ collectionName }) => collectionName === name).map(product => product.name).sort()
 
 function renderProductsAt(path) {
@@ -60,35 +62,21 @@ describe('responsive collection presentation', () => {
     expect(await screen.findByRole('heading', { name: 'Sicily Ottoman', exact: true })).toBeTruthy()
     expect(screen.queryByRole('heading', { name: 'Sicily Centre Module', exact: true })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Clear filters', exact: true }))
-    expect(await screen.findByRole('heading', { name: 'Sicily Centre Module', exact: true })).toBeTruthy()
-    for (const [name] of Object.values(sicilyPartNames)) expect(screen.getByRole('heading', { name, exact: true })).toBeTruthy()
+    expect(await pieces('Sicily')).toEqual(expect.arrayContaining(Object.values(sicilyPartNames).map(([name]) => name)))
   })
   it('keeps Duna visible in Lounge and delists Macau', async () => {
     renderProductsAt('/en/products?cat=lounge')
     const product = await screen.findByRole('heading', { name: 'Duna Lounge Set', exact: true })
     expect(screen.queryByRole('heading', { name: 'Macau Lounge', exact: true })).toBeNull()
-    expect(screen.queryByRole('region', { name: 'Collections' })).toBeNull()
     fireEvent.click(within(product).getByRole('link'))
     expect(await screen.findByRole('heading', { name: 'Duna Lounge Set', level: 1, exact: true })).toBeTruthy()
   })
 
-  it('separates editorial collections from single products and product filters', async () => {
+  it('opens all the pieces of a collection from its card', async () => {
     renderProductsAt('/en/products?cat=lounge')
-    fireEvent.click(await screen.findByRole('link', { name: 'Collections', exact: true }))
-    const collections = await screen.findByRole('region', { name: 'Collections' })
-    expect(within(collections).getByRole('heading', { name: 'Sicily', exact: true })).toBeTruthy()
-    expect(within(collections).queryByText('Macau Lounge')).toBeNull()
-    expect(within(collections).queryByText('BARCELONA')).toBeNull()
-    expect(within(collections).queryByRole('heading', { name: /maya|bermuda/i })).toBeNull()
-    expect(within(collections).queryByText(/\d+ products/)).toBeNull()
-    expect(within(collections).queryByText('Explore collection')).toBeNull()
-    expect(screen.queryByText('Explore families and coordinated spaces.')).toBeNull()
-    expect(screen.queryByRole('combobox', { name: 'Collection' })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Share selection' })).toBeNull()
-    expect(screen.queryByRole('group', { name: 'Filter by product type or material' })).toBeNull()
-    fireEvent.click(within(collections).getByRole('link', { name: /Sicily/ }))
-    expect(await screen.findByRole('heading', { name: 'Sicily Centre Module', exact: true })).toBeTruthy()
-    for (const [name] of Object.values(sicilyPartNames)) expect(screen.getByRole('heading', { name, exact: true })).toBeTruthy()
+    fireEvent.click(await screen.findByRole('link', { name: 'Sicily', exact: true }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Sicily' })).toBeTruthy()
+    expect(await pieces('Sicily')).toEqual(['Sicily Modular Sofa with Ottoman', ...Object.values(sicilyPartNames).map(([name]) => name)].sort())
   })
 
   it('shows applied filters separately and clears only the chosen filter', async () => {
@@ -128,7 +116,9 @@ describe('responsive collection presentation', () => {
   it('filters a collection on the category grid without navigating to its editorial page', async () => {
     renderProductsAt('/en/products?cat=lounge&family=berlin')
     expect(await screen.findByRole('button', { name: /^Remove filter: .*Berlin$/ })).toBeTruthy()
-    expect(titles()).toEqual(collectionOf('Berlin'))
+    // The filter of a category keeps to that category. The page of the collection has the other pieces too.
+    expect(titles().length).toBeGreaterThan(3)
+    expect(collectionOf('Berlin')).toEqual(expect.arrayContaining(titles()))
     expect(screen.getByRole('heading', { name: 'Lounge', level: 1 })).toBeTruthy()
   })
 
@@ -143,20 +133,11 @@ describe('responsive collection presentation', () => {
     expect(await screen.findByRole('heading', { name: 'Duna Lounge Set', exact: true })).toBeTruthy()
     expect(screen.queryByRole('region', { name: 'Matching collection' })).toBeNull()
   })
-  it.each(['berlin', 'berlin-modular'])('opens %s with its white Lead Chiné picture beside the name, without a film', async (collection) => {
+  it.each(['berlin', 'berlin-modular'])('opens %s with its white Lead Chiné picture, without a film', async (collection) => {
     renderProductsAt(`/en/products?cat=lounge&collection=${collection}`)
-    await screen.findByRole('heading', { name: 'Berlin Modular Sofa', exact: true })
-    expect(document.querySelector('.berlin-collection-hero video')).toBeNull()
-    expect(document.querySelector('.collection-compact-intro .berlin-collection-hero img').getAttribute('src')).toBe('/product-images/collection-covers/berlin-v2.webp')
-    expect(titles()).toEqual(collectionOf('Berlin'))
-  })
-
-  it('keeps the corrected Berlin still for reduced-motion visitors', async () => {
-    vi.stubGlobal('matchMedia', () => ({ matches: true }))
-    renderProductsAt('/en/products?cat=lounge&collection=berlin')
-    await screen.findByRole('heading', { name: 'Berlin Modular Sofa', exact: true })
-    expect(document.querySelector('.berlin-collection-hero video')).toBeNull()
-    expect(document.querySelector('.berlin-collection-hero img').getAttribute('src')).toBe('/product-images/collection-covers/berlin-v2.webp')
+    expect(await pieces('Berlin')).toEqual(collectionOf('Berlin'))
+    expect(document.querySelector('.collection-photo video')).toBeNull()
+    expect(document.querySelector('.collection-photo img').getAttribute('src')).toBe('/product-images/collection-covers/berlin-v2.webp')
   })
 
   it.each([
@@ -166,8 +147,7 @@ describe('responsive collection presentation', () => {
     '/en/product/local-product-76d9292a9635',
   ])('redirects legacy Florida catalogue links to active Dining products from %s', async (path) => {
     renderProductsAt(path)
-    expect(await screen.findByRole('heading', { name: /^Florida Dining Table$/i })).toBeTruthy()
-    expect(screen.queryByRole('heading', { name: /Florida Dining Armchair/ })).toBeNull()
+    expect(await pieces('Florida')).toEqual(['Florida Dining Table'])
   })
 
   it.each([
@@ -180,11 +160,10 @@ describe('responsive collection presentation', () => {
     expect(gallery.querySelector('img[src$="-minimal.webp"]')).toBeNull()
   })
 
-  it.each(['lounge', 'sunlounger'])('uses the white Bali cover in the %s collection grid', async (category) => {
-    renderProductsAt(`/en/products?cat=${category}&browse=collections`)
-    const collections = await screen.findByRole('region', { name: 'Collections' })
-    const cover = within(collections).getByRole('link', { name: 'Bali', exact: true })
-    expect(cover.querySelector('img').getAttribute('src')).toBe('/product-images/collection-covers/bali.webp')
+  it('uses the white Bali cover on the card of the collection', async () => {
+    renderProductsAt('/en/products?cat=lounge&browse=collections')
+    const card = (await screen.findByRole('link', { name: 'Bali', exact: true })).closest('article')
+    expect(card.querySelector('img').getAttribute('src')).toBe('/product-images/collection-covers/bali.webp')
   })
   it('keeps individual product cards on white without old lifestyle swaps or shrinking transforms', async () => {
     renderProductsAt('/en/products?q=Miami%20Sofa&cat=lounge')
@@ -215,7 +194,7 @@ describe('responsive collection presentation', () => {
   })
 
   it('shows the product in its setting only after the pointer reaches a white card', async () => {
-    renderProductsAt('/en/products?cat=lounge')
+    renderProductsAt('/en/products?cat=lounge&type=armchair')
     const title = await screen.findByRole('heading', { name: 'Berlin Armchair · White Frame' })
     const card = title.closest('article')
     expect(card.querySelector('.rd-product-media img').getAttribute('src')).not.toContain('/terrace/')
@@ -243,7 +222,7 @@ describe('responsive collection presentation', () => {
   })
 
   it('shows the whole Sicily set on its card and first on its page, and one module under the pointer', async () => {
-    renderProductsAt('/en/products?cat=lounge')
+    renderProductsAt('/en/products?cat=lounge&subcat=upholstered')
     const title = await screen.findByRole('heading', { name: 'Sicily Modular Set' })
     const card = title.closest('article')
     expect(card.querySelector('.rd-product-media img').getAttribute('src')).toBe('/product-images/collection-covers/sicily-v3.webp')
@@ -276,7 +255,7 @@ describe('responsive collection presentation', () => {
   })
 
   it('keeps Bali product cards on white until the pointer reaches them', async () => {
-    renderProductsAt('/en/products?cat=lounge&collection=bali')
+    renderProductsAt('/en/products?cat=sunlounger')
     await screen.findByRole('heading', { name: 'Bali Sun Lounger' })
     for (const card of screen.getAllByRole('article')) {
       expect(card.classList.contains('product-white-card')).toBe(true)
@@ -287,9 +266,7 @@ describe('responsive collection presentation', () => {
 
   it('keeps retired Bali links useful by opening the corrected collection', async () => {
     renderProductsAt('/en/product/local-product-curated-bali-modular-sofa-taupe')
-    expect(await screen.findByRole('heading', { name: 'Bali Lounge Armchair & Footstool' })).toBeTruthy()
-    expect(titles()).toEqual(collectionOf('Bali'))
-    expect(screen.queryByRole('heading', { name: 'Bali Modular Sofa Taupe' })).toBeNull()
+    expect(await pieces('Bali')).toEqual(collectionOf('Bali'))
   })
 
   it('counts the whole Bali family when searching the collection', async () => {
@@ -299,7 +276,7 @@ describe('responsive collection presentation', () => {
   })
 
   it('normalizes the ottoman image scale against the other Sicily pieces', async () => {
-    renderProductsAt('/en/products?cat=lounge&collection=sicily')
+    renderProductsAt('/en/products?cat=lounge&type=pouf')
     const heading = await screen.findByRole('heading', { name: 'Sicily Ottoman' })
     const card = heading.closest('article')
 
