@@ -179,7 +179,7 @@ export default function Products() {
   }
   // The filters belong to one category; the order and the view chosen stay. Only the kitchens have widths.
   const categoryAddress = key => addressWith({
-    cat: key, collection: null, piece: null, family: null, subcat: null, type: null, mode: null, browse: null, ...(sort === 'width' && key !== 'kitchen' && { sort: null }),
+    cat: key, collection: null, piece: null, family: null, subcat: null, type: null, brand: null, mode: null, browse: null, ...(sort === 'width' && key !== 'kitchen' && { sort: null }),
   })
   // A filter keeps the visitor at the same place of the list. Another search starts at the top.
   const updateQuery = changes => goTo(addressWith(changes), { keepPlace: !('q' in changes) })
