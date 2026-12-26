@@ -59,6 +59,9 @@ it.each(['en', 'pt'])('shows each dining set with links to its pieces, at the pl
     // A set whose pieces are not all on the site can be asked for whole.
     if (pieces.length < 2) {
       const [text, address] = links.pop()
+      // Heard on its own, each of these links says which set it is for.
+      const ask = `${lang === 'pt' ? 'Pedir proposta' : 'Request a proposal'}: ${lang === 'pt' ? ptName : name}`
+      expect(within(card).getByRole('link', { name: ask }).getAttribute('href')).toBe(address)
       expect(text).toBe(lang === 'pt' ? 'Pedir proposta' : 'Request a proposal')
       expect(address).toMatch(new RegExp(`^/${lang}/contact/?\\?`))
       expect(new URL(address, 'https://statusconcept.site').searchParams.get('product')).toBe(name)

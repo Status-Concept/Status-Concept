@@ -39,7 +39,7 @@ function DiningSets({ pt }) {
         {/* A set with a piece that is not known to be sold on its own is asked for whole. */}
         <p className="fs" data-no-translate>
           {pieces.map(piece => <LocalizedLink key={piece.id} className="statvs-text-link" to={'/product/' + piece.id + (piece.query || '')}>{pt ? piece.ptName : piece.name}</LocalizedLink>)}
-          {pieces.length < 2 && <LocalizedLink className="statvs-text-link" to={enquiryPath({ name: [name, ptName], category: 'dining' })}>{pt ? 'Pedir proposta' : 'Request a proposal'}</LocalizedLink>}
+          {pieces.length < 2 && <LocalizedLink className="statvs-text-link" aria-label={pt ? `Pedir proposta: ${ptName}` : `Request a proposal: ${name}`} to={enquiryPath({ name: [name, ptName], category: 'dining' })}>{pt ? 'Pedir proposta' : 'Request a proposal'}</LocalizedLink>}
         </p>
       </li>)}
     </ul>
