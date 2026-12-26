@@ -125,7 +125,7 @@ function ProductPage({ id, product }) {
   const { finish, photographedFinish, photographedFabric, photographedFrame, requestedFrame, selectedFabric } = choice
   const table = tableChoice(id, params)
   // A size may have measurements of its own, or none that are known.
-  const measured = finish?.dims ? { ...product, dims: finish.dims } : product
+  const measured = finish?.dims ? { ...product, dims: finish.dims, seats: finish.seats } : product
   const gallery = productGallery({ id, product, table, choice, params, settingFailed, setFirst, activeImg })
   const { active, images, originals, views, scenes, studioPhotos, studioPosition, studyView, onScene, inSetting, onWholeSet, onStudyPhoto, previewTarget, previewColour } = gallery
   const hasColourPreview = Boolean(previewTarget)

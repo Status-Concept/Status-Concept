@@ -52,4 +52,8 @@ it('gives a size of a product the measurements that were asked for it alone', ()
   const measured = withShowroomMeasures(bali, { 'bali-double': { dims: [{ w: '160cm' }] } })
   expect(measured.dims).toBe(bali.dims)
   expect(measured.finishes.map(({ dims }) => dims)).toEqual([undefined, [{ w: '160cm', piece: 'Double' }]])
+  // How many people it is for is of that size alone too.
+  const seated = withShowroomMeasures(bali, { 'bali-double': { seats: 2 } })
+  expect(seated.seats).toBeUndefined()
+  expect(seated.finishes.map(({ dims, seats }) => [dims, seats])).toEqual([[undefined, undefined], [[], 2]])
 })

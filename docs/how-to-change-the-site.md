@@ -22,6 +22,7 @@ Before each one: a new branch from `main`. After each one: `npm run check`, then
    there needs its Portuguese in `src/data/productCopyPt.js`. Without a size, the page offers to ask for it. For many products at
    once, fill in `docs/product-facts.csv` and run `node scripts/apply-product-facts.mjs`. After adding or removing products, run
    `node scripts/export-missing-product-facts.mjs` first: it lists what is missing today and keeps the answers already written.
+   The line of a product that left the site stops the second command, which says its number: take that line out of the sheet.
 5. **Address.** It is `/product/<id>/`. To show another one, add a line to `src/utils/productSlugs.js`.
 6. **Tests.** Some of them know the catalogue as it is, and fail until it is written there:
    - the number of pieces, in `src/data/catalogueFacts.js`;
