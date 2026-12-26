@@ -42,10 +42,11 @@ To take a product off the site, add its id to `src/data/discontinuedCataloguePro
   fewer than two pieces on the site offers "Request a proposal" too. The old address of a set leads to its place on that page.
 - **The settings at the top of Inspiration** are the list `featured`, in `src/pages/status-concept-images.jsx`. Photographs come first
   and illustrations last.
-- **A picture made with AI says so** on the page of the piece, on its card, on the card and the page of its collection, and on
-  Inspiration. Settings (`public/product-images/terrace/`) say it by themselves; only on Inspiration they need `illustration: true`.
-  Any other picture made with AI goes in `src/data/illustratedPhotos.js`, in the same commit that brings the file. The photographs of
-  the categories, on the home page and at the top of Products, do not say it.
+- **A picture made with AI says so** wherever it is shown with the name of a piece, a set or a collection. Settings
+  (`public/product-images/terrace/`) say it by themselves; only on Inspiration they need `illustration: true`. Any other picture made
+  with AI goes in `src/data/illustratedPhotos.js`, in the same commit that brings the file. A new place that shows pieces needs
+  `src/components/PictureLabel.jsx`. Two places do not say it: the setting that covers a card while the pointer is on it, and the
+  photographs of the categories, on the home page and at the top of Products.
 - **A photograph that leaves the site** can stay in the repository. Its name goes in `src/data/leftOutPhotos.js`, or out of the list of the piece that shows it.
 
 ## Change a text
