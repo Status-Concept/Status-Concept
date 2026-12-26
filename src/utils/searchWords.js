@@ -1,4 +1,4 @@
-import { isDiningSet } from '../data/diningPieces'
+
 import { getProductFacets } from '../data/productTaxonomy'
 import { aluminium, tableModels } from '../data/tableFinishes'
 import { CATEGORY_TITLES } from './siteMetadata'
@@ -7,7 +7,7 @@ import { CATEGORY_TITLES } from './siteMetadata'
 const TYPES = {
   sofa: 'sofa', modular: 'modular', armchair: 'armchair', chair: 'chair', pouf: 'ottoman',
   table: 'table', 'coffee-table': 'coffeetable', 'side-table': 'sidetable', 'bar-table': 'bar table', 'bar-stool': 'bar chair stool',
-  'dining-set': 'diningset set table chair', 'sun-lounger': 'sun lounger chaise', 'day-bed': 'daybed chaise', parasol: 'parasol',
+  'sun-lounger': 'sun lounger chaise', 'day-bed': 'daybed chaise', parasol: 'parasol',
   bbq: 'barbecue', fridge: 'fridge', sink: 'sink', storage: 'storage worktop', corner: 'corner module', accessories: 'accessory',
 }
 const MATERIALS = {
@@ -24,7 +24,7 @@ export function searchWords(product) {
   const { category, productType, materialFamilies } = getProductFacets(product)
   const table = tableModels.get(product.id)
   return [
-    CATEGORIES[category], ...productType.map(type => TYPES[type]), isDiningSet(product) && TYPES['dining-set'],
+    CATEGORIES[category], ...productType.map(type => TYPES[type]),
     /\bbar\b.*\bchairs\b/i.test(product.name) && TYPES['bar-stool'],
     ...materialFamilies.map(material => MATERIALS[material]), product.fabricMaker,
     ...(table ? [...aluminium.flatMap(({ code, name, pt }) => [code, name, pt]), ...(table.sizes || []).map(({ sku }) => sku)] : []),

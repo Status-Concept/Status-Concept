@@ -29,6 +29,7 @@ const CATEGORY_LINKS = [
 
 const PAGE_LINKS = [
   { key: 'showrooms', label: 'Showrooms', eyebrow: 'Visit', path: '/about', keywords: 'showroom showrooms visit directions almancil quinta do lago loja exposicao morada' },
+  { key: 'inspiration', label: 'Inspiration', eyebrow: 'Photographs', path: '/images#dining', keywords: 'inspiration inspiracao dining set sets conjunto conjuntos de jantar ambiente ambientes' },
   { key: 'contact', label: 'Contact', eyebrow: 'Speak with us', path: '/contact', keywords: 'contact quote proposal appointment whatsapp email telefone contacto orcamento proposta preco precos price prices' },
 ]
 

@@ -111,9 +111,9 @@ const phrases = [
   ['cadeira alta', 'bar chair'], ['cadeiras altas', 'bar chair'], ['banco alto', 'bar chair'], ['bancos altos', 'bar chair'], ['mesa alta', 'bar table'], ['mesas altas', 'bar table'],
   ['coffee table', 'coffeetable'], ['coffee tables', 'coffeetable'], ['mesa de centro', 'coffeetable'], ['mesas de centro', 'coffeetable'],
   ['side table', 'sidetable'], ['side tables', 'sidetable'], ['mesa de apoio', 'sidetable'], ['mesas de apoio', 'sidetable'],
-  ['dining set', 'diningset'], ['dining sets', 'diningset'], ['conjunto de jantar', 'diningset'], ['conjuntos de jantar', 'diningset'],
-  ['conjunto de refeicao', 'diningset'], ['conjuntos de refeicao', 'diningset'],
-  ['conjunto de refeicoes', 'diningset'], ['conjuntos de refeicoes', 'diningset'],
+  // The sets themselves are on Inspiration (asksForDiningSets). Among the products, their tables and chairs.
+  ['dining set', 'dining'], ['dining sets', 'dining'], ['conjunto de jantar', 'dining'], ['conjuntos de jantar', 'dining'],
+  ['conjunto de refeicao', 'dining'], ['conjuntos de refeicao', 'dining'], ['conjunto de refeicoes', 'dining'], ['conjuntos de refeicoes', 'dining'],
   // The collections that carry the name of a place, as a Portuguese visitor writes it.
   ['sicilia', 'sicily'], ['berlim', 'berlin'], ['lisboa', 'lisbon'], ['atenas', 'athens'], ['corsega', 'corsica'], ['creta', 'crete'],
   ['sevilha', 'seville'], ['toquio', 'tokyo'], ['berna', 'bern'], ['versalhes', 'versailles'], ['taiti', 'tahiti'], ['dacar', 'dakkar'], ['dakar', 'dakkar'],
@@ -316,6 +316,9 @@ export function findProductCollectionMatch(products, query) {
     path: `/products?cat=${category}&collection=${encodeURIComponent(key)}`,
   }
 }
+
+/** Whether a search is for sets of a table and its chairs. They are on Inspiration, not among the products. */
+export const asksForDiningSets = query => /\b(?:dining sets?|conjuntos? de (?:jantar|refeicao|refeicoes))\b/.test(normalizeSearchText(query))
 
 /** What a search finds, as the results page lists it, and the collection it names. */
 export function findResults(products, query) {
