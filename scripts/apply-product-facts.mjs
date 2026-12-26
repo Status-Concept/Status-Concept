@@ -1,7 +1,8 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { factsFromSheet, readSheet } from './product-facts.mjs'
+import { createServer } from 'vite'
+import { factsFromSheet, readSheet, sheetIds } from './product-facts.mjs'
 
 // Puts the measurements and the seats that the showroom wrote in docs/product-facts.csv on the pages.
 // With a mistake in the sheet it says which line, and writes nothing.
@@ -11,7 +12,13 @@ const sheet = path.resolve(process.argv[2] || path.join(root, 'docs', 'product-f
 const target = path.resolve(process.argv[3] || path.join(root, 'src', 'data', 'productFacts.generated.js'))
 
 const rows = readSheet(await readFile(sheet, 'utf8'))
-const { facts, problems } = factsFromSheet(rows)
+const server = await createServer({
+  root, configFile: false, appType: 'custom', logLevel: 'error',
+  optimizeDeps: { noDiscovery: true, entries: [] }, server: { middlewareMode: true, hmr: false, watch: null },
+})
+const known = await server.ssrLoadModule('/src/data/productCatalog.js').then(
+  ({ publicSearchProducts }) => sheetIds(publicSearchProducts)).finally(() => server.close())
+const { facts, problems } = factsFromSheet(rows, known)
 if (problems.length) {
   console.error(problems.join('\n') + '\nNada foi escrito.')
   process.exit(1)

@@ -27,6 +27,7 @@ const missing = { medidas: 0, materiais: 0, descricao: 0 }
 const rows = []
 try {
   const { publicSearchProducts } = await server.ssrLoadModule('/src/data/productCatalog.js')
+  const { pageProduct } = await server.ssrLoadModule('/src/data/productPages.js')
   const { default: ProductDetail } = await server.ssrLoadModule('/src/pages/status-concept-product-detail.jsx')
   const { AuthProvider } = await server.ssrLoadModule('/src/context/AuthContext.jsx')
   const { FavoritesProvider } = await server.ssrLoadModule('/src/FavoritesContext.jsx')
@@ -45,6 +46,12 @@ try {
     for (const name of lacks) missing[name]++
     if (lacks.length) rows.push({ id: product.id, nome: product.ptName || product.name, categoria: product.category,
       pagina: `${origin}/pt/product/${encodeURIComponent(productSlug(product.id))}/`, falta: lacks.join(', ') })
+    // A size that is measured on its own has a line of its own.
+    for (const { key, measuredAs, captions } of (pageProduct(product.id).finishes || []).filter(finish => finish.measuredAs && !finish.dims.length)) {
+      missing.medidas++
+      rows.push({ id: measuredAs, nome: `${captions[1]} ${product.collectionName || ''}`.trim(), categoria: product.category,
+        pagina: `${origin}/pt/product/${encodeURIComponent(productSlug(product.id))}/?finish=${key}`, falta: 'medidas' })
+    }
   }
   console.log(`${publicSearchProducts.length} products. Missing: ${missing.medidas} measurements, ${missing.materiais} materials, ${missing.descricao} descriptions.`)
 } finally {

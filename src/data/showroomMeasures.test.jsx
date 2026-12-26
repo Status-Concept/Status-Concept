@@ -44,3 +44,12 @@ it('says the seats on the card only when they are known', () => {
   render(<AuthProvider><FavoritesProvider><MemoryRouter><ProductGrid products={[{ ...first, seats: 6 }, { ...second, seats: undefined }]} pt /></MemoryRouter></FavoritesProvider></AuthProvider>)
   expect(screen.getAllByText(/lugares$/).map(line => line.textContent)).toEqual(['6 lugares'])
 })
+
+it('gives a size of a product the measurements that were asked for it alone', () => {
+  const bali = { id: 'bali', name: 'Bali Sun Lounger', dims: [{ piece: 'Single', w: '90 cm' }],
+    finishes: [{ key: 'single', captions: ['Single', 'Individual'] }, { key: 'double', captions: ['Double', 'Dupla'], dims: [], measuredAs: 'bali-double' }] }
+  expect(withShowroomMeasures(bali, {}).finishes).toEqual(bali.finishes)
+  const measured = withShowroomMeasures(bali, { 'bali-double': { dims: [{ w: '160cm' }] } })
+  expect(measured.dims).toBe(bali.dims)
+  expect(measured.finishes.map(({ dims }) => dims)).toEqual([undefined, [{ w: '160cm', piece: 'Double' }]])
+})

@@ -20,7 +20,8 @@ Before each one: a new branch from `main`. After each one: `npm run check`, then
    - Parasols go in `glatzDetails.js` and kitchens in `kitchenDetails.js`, which correct the imported lists.
 4. **Facts.** Only what the showroom or the maker gives in writing. Sizes go in `src/data/furnitureSizes.js`; a new name of a piece
    there needs its Portuguese in `src/data/productCopyPt.js`. Without a size, the page offers to ask for it. For many products at
-   once, fill in `docs/product-facts.csv` and run `node scripts/apply-product-facts.mjs`.
+   once, fill in `docs/product-facts.csv` and run `node scripts/apply-product-facts.mjs`. After adding or removing products, run
+   `node scripts/export-missing-product-facts.mjs` first: it lists what is missing today and keeps the answers already written.
 5. **Address.** It is `/product/<id>/`. To show another one, add a line to `src/utils/productSlugs.js`.
 6. **Tests.** Some of them know the catalogue as it is, and fail until it is written there:
    - the number of pieces, in `src/data/catalogueFacts.js`;

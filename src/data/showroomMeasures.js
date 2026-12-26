@@ -8,12 +8,16 @@ const hasMeasures = product => (product.dims || product.dimensions || []).some(r
  */
 export function withShowroomMeasures(product, facts = productFacts) {
   const fact = product && facts[product.id]
-  if (!fact) return product
-  const { dims, seats } = fact
+  const measuredSize = product?.finishes?.some(({ measuredAs }) => facts[measuredAs]?.dims)
+  if (!fact && !measuredSize) return product
+  const { dims, seats } = fact || {}
+  // A line without a piece is about the product itself, and the page writes the name of the product for it.
+  const named = (rows, name) => rows.map(row => ({ ...row, piece: row.piece || name }))
+  const measured = finish => (facts[finish.measuredAs]?.dims ? { ...finish, dims: named(facts[finish.measuredAs].dims, finish.captions[0]) } : finish)
   return {
     ...product,
-    // A line without a piece is about the product itself, and the page writes the name of the product for it.
-    ...(dims && !hasMeasures(product) && { dims: dims.map(row => ({ ...row, piece: row.piece || product.name })) }),
+    ...(dims && !hasMeasures(product) && { dims: named(dims, product.name) }),
     ...(seats && { seats }),
+    ...(measuredSize && { finishes: product.finishes.map(measured) }),
   }
 }

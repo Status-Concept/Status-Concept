@@ -74,13 +74,17 @@ export const PIECES = {
 }
 const pieceName = text => Object.keys(PIECES).find(name => name.toLowerCase() === text.toLowerCase())
 
+/** The ids the sheet may have: those of the products, and of a size of one that is measured on its own. */
+export const sheetIds = products => new Set(products.flatMap(({ id, finishes = [] }) => [id, ...finishes.map(({ measuredAs }) => measuredAs).filter(Boolean)]))
+
 const SIDES = { w: 'largura_cm', d: 'profundidade_cm', h: 'altura_cm', sh: 'altura_assento_cm' }
 
 /**
  * What the pages take from the sheet: { id: { dims: [{ piece, ptPiece, w, d, h, sh }], seats } }.
- * Nothing is guessed. `problems` says, in Portuguese, what cannot be used as it is written.
+ * Nothing is guessed. `problems` says, in Portuguese, what cannot be used as it is written. An answer whose id is not
+ * in `known` would never reach a page, so it is a problem too.
  */
-export function factsFromSheet(rows) {
+export function factsFromSheet(rows, known) {
   const facts = {}
   const problems = []
   rows.forEach((row, index) => {
@@ -94,6 +98,7 @@ export function factsFromSheet(rows) {
     if (row.peca && !piece) problem(`não conheço a peça "${row.peca}". Nomes possíveis: ${Object.keys(PIECES).join(', ')}.`)
     if (!sides.length && !row.lugares) return
     if (!row.id) { problem('falta o id.'); return }
+    if (known && !known.has(row.id)) { problem(`não há nenhuma peça com o id "${row.id}".`); return }
     const fact = facts[row.id] ||= {}
     if (sides.length) {
       fact.dims ||= []
