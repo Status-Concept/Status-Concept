@@ -259,7 +259,7 @@ export default function SearchPanel({ open, onClose }) {
                       </span>
                       <span className="site-search-product-copy">
                         {collectionMatch.category && <span className="fs" data-no-translate>{categoryTitle(collectionMatch.category, isPortuguese)}</span>}
-                        <strong className="ff" data-no-translate>{collectionMatch.name}</strong>
+                        <strong className="ff" data-no-translate>{productCollectionLabel({ collection: collectionMatch.name }, isPortuguese)}</strong>
                         <small className="fs" data-no-translate>{productCount(collectionMatch.count, isPortuguese)} · {isPortuguese ? 'Abrir coleção' : 'Open collection'}</small>
                         <PictureLabel as="small" className="fs" image={collectionMatch.image} pt={isPortuguese} />
                       </span>
