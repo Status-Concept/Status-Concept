@@ -1,0 +1,27 @@
+// What the visitor wrote in the enquiry, for as long as the site is open: leaving the page for a moment does not empty it.
+// Only in memory. Nothing is stored on the device, and closing or reloading the site forgets it.
+const NOTHING = { fields: {}, proposal: { request: '', draft: '' } }
+let typed = NOTHING
+
+export const typedFields = () => typed.fields
+
+/** The request the visitor was writing about, and the message the site had proposed for it. */
+export const typedProposal = () => typed.proposal
+
+/** Keeps a field the visitor changed. */
+export const keepTyped = (name, value, proposal) => {
+  typed = { fields: { ...typed.fields, [name]: value }, proposal: name === 'message' ? proposal : typed.proposal }
+}
+
+export const forgetTyped = () => { typed = NOTHING }
+
+/**
+ * The message, now that the site proposes `next.draft` where it had proposed `previous.draft`.
+ * What the visitor wrote always stays: only the lines of the site change. Those of another request go on top.
+ */
+export function withProposal(message, previous, next) {
+  if (!message || message === previous.draft) return next.draft
+  if (!next.draft || message.startsWith(next.draft)) return message
+  if (previous.draft && message.startsWith(previous.draft)) return next.draft + message.slice(previous.draft.length)
+  return next.request === previous.request ? message : next.draft + '\n\n' + message
+}
