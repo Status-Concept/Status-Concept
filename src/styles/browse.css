@@ -157,6 +157,7 @@
 .collection-pieces a {display:block;min-height:44px;color:inherit;text-decoration:none;font-size:.95rem;line-height:1.35}
 .collection-pieces img {display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:var(--white);border:1px solid var(--light-grey)}
 .collection-pieces span {display:block;padding-top:8px}
+.collection-pieces .rd-product-cat {padding-top:2px;color:var(--text-grey)}
 .collection-pieces a[aria-current] img {border-color:var(--text-dark);box-shadow:0 0 0 1px var(--text-dark)}
 .collection-pieces a:is(:hover,[aria-current]) span {text-decoration:underline;text-underline-offset:4px}
 .collection-pieces a:focus-visible {outline:2px solid var(--accent);outline-offset:4px}

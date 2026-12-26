@@ -6,6 +6,7 @@ import ProductBrand from '../ProductBrand'
 import StudioImage from '../StudioImage'
 import FavoriteButton from '../../FavoriteButton'
 import { brandsOf } from '../../data/furnitureBrands'
+import { isIllustration } from '../../data/illustratedPhotos'
 import { listTexts } from '../../data/listTexts'
 import { shortTexts } from '../../data/productTexts'
 import { cardSelection } from '../../utils/cardSelection'
@@ -25,6 +26,9 @@ function kindLabel(product, pt) {
   if (isSet(product)) return setLabel(pt)
   return product.publishedCorrection ? illustrationLabel(pt) : ''
 }
+
+/** Under a picture that is not of one piece only: says when it was made with AI. */
+export const PictureLabel = ({ image, pt }) => (isIllustration(image) ? <span className="rd-product-cat fs" data-no-translate>{illustrationLabel(pt)}</span> : null)
 
 // The line under the name: what kind of card it is and the brand. Without either, a search says the category.
 export function CardLabel({ product, showBrand, pt, className }) {
@@ -96,6 +100,7 @@ function CollectionCard({ collection, index, sizes, addressWith, pt }) {
         <StudioImage src={collection.image} srcSet={productSrcSet(collection.image)} sizes={sizes} alt="" loading={index < 4 ? 'eager' : 'lazy'} fetchPriority={index < 4 ? 'high' : 'auto'} decoding="async" />
       </div>
       <div className="rd-product-info">
+        <PictureLabel image={collection.image} pt={pt} />
         <CollectionLink collection={collection} addressWith={addressWith} />
         <p className="rd-product-width fs" data-no-translate>{pieceCount(collection, pt)}</p>
       </div>
@@ -119,6 +124,7 @@ const CollectionRow = ({ collection, addressWith, pt }) => (
   <article className="rd-product-row studio-product product-white-card">
     <StudioImage src={collection.image} srcSet={productSrcSet(collection.image)} sizes="(max-width: 760px) calc(100vw - 48px), 220px" alt="" loading="lazy" decoding="async" />
     <div>
+      <PictureLabel image={collection.image} pt={pt} />
       <CollectionLink collection={collection} addressWith={addressWith} />
       <p className="rd-product-width fs" data-no-translate>{pieceCount(collection, pt)}</p>
       <p className="rd-lede fs" data-no-translate>{collection.pieces.map(piece => titleOf(piece, pt)).join(', ')}</p>

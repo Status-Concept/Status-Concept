@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, expect, it } from 'vitest'
 import App from '../App'
-import { illustratedPhotos } from './illustratedPhotos'
+import { illustratedPhotos, isIllustration } from './illustratedPhotos'
 import { publicSearchProducts } from './productCatalog'
 import { pageProduct } from './productPages'
 import { isIllustrated } from '../utils/productList'
@@ -55,4 +55,27 @@ it.each(['en', 'pt'])('says so on the card of a piece with an AI picture, and on
     if (card) expect(card.says, product.id).toBe(drawn.includes(product))
   }
   expect(cards.filter(({ says }) => says).length).toBeGreaterThan(0)
+})
+
+const picture = box => new URL(box.querySelector('img').getAttribute('src'), 'https://statusconcept.site').pathname
+
+it.each([
+  ['en', 'dining', 'bella', true], ['pt', 'dining', 'bella', true], ['en', 'lounge', 'tokyo', true],
+  ['pt', 'sun-loungers', 'bali', true], ['en', 'lounge', 'berlin', false],
+])('says so on the page of a collection, under the large picture and in its strip (%s %s %s)', async (lang, category, collection, large) => {
+  open(`/${lang}/products/${category}?collection=${collection}`)
+  await screen.findByRole('heading', { level: 1 }, slow)
+  const says = box => box.textContent.includes(words[lang])
+  const figure = document.querySelector('.collection-photo')
+  expect(isIllustration(picture(figure))).toBe(large)
+  expect(says(figure.querySelector('figcaption'))).toBe(large)
+  for (const item of document.querySelectorAll('.collection-pieces li')) expect(says(item), item.textContent).toBe(isIllustration(picture(item)))
+})
+
+it.each(['', '&view=list'])('says so on the card of a collection whose picture was made with AI%s', async view => {
+  open('/en/products/dining?type=all' + view)
+  await screen.findByRole('heading', { level: 1 }, slow)
+  const card = name => [...document.querySelectorAll('main .rd-card-link')].find(link => link.textContent === name).closest('article')
+  for (const name of ['Bella', 'Reno']) expect(card(name).textContent.includes(words.en), name).toBe(isIllustration(picture(card(name))))
+  expect(card('Bella').textContent).toContain(words.en)
 })
