@@ -13,7 +13,6 @@ import { productThumbnail } from '../../utils/productThumbnail'
 
 const COLLECTION_VIDEOS = {
   luanda: 'luanda-collection-hero',
-  florida: 'florida-collection-hero',
   antigua: 'antigua-collection-hero-20261105',
   oxford: 'oxford-collection-hero-20261105',
 }
