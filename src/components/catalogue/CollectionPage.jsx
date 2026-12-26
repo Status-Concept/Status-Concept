@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { CardLabel, Heart } from './ProductCards'
 import { LoopingFilm } from '../CollectionFilm'
 import LocalizedLink from '../LocalizedLink'
+import PictureLabel from '../PictureLabel'
 import StudioImage from '../StudioImage'
 import { baliCollectionHero } from '../../data/baliCollection'
 import { collectionCovers } from '../../data/collectionCovers'
@@ -18,12 +19,13 @@ const COLLECTION_VIDEOS = {
 }
 
 /** The whole collection, before a piece is chosen: its film, its cover, or one of its own pieces in a setting. */
-function WholeCollection({ id, pieces, pt }) {
+const wholePhoto = (id, pieces) => (COLLECTION_VIDEOS[id] ? `/videos/${COLLECTION_VIDEOS[id]}-poster.jpg`
+  : id === 'bali' ? baliCollectionHero : collectionCovers.get(id) || pieces.map(ambientPhoto).find(Boolean) || productThumbnail(pieces[0]))
+
+function WholeCollection({ id, photo, pt }) {
   const still = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   const film = COLLECTION_VIDEOS[id]
-  if (film && !still) return <LoopingFilm file={film} poster={`/videos/${film}-poster.jpg`} pt={pt} />
-  const photo = film ? `/videos/${film}-poster.jpg` : id === 'bali' ? baliCollectionHero : collectionCovers.get(id) || pieces.map(ambientPhoto).find(Boolean) || productThumbnail(pieces[0])
-  return <LargePhoto src={photo} />
+  return film && !still ? <LoopingFilm file={film} poster={photo} pt={pt} /> : <LargePhoto src={photo} />
 }
 
 const LargePhoto = ({ src }) => <StudioImage src={src} srcSet={productSrcSet(src)} sizes="(max-width: 1080px) calc(100vw - 40px), 58vw" alt="" decoding="async" fetchPriority="high" />
@@ -51,11 +53,11 @@ export default function CollectionPage({ id, name, pieces, chosenId, addressWith
         <h1 className="rd-title ff" data-no-translate>{name}</h1>
       </header>
       <figure ref={photo} className="collection-photo" data-no-translate>
-        <div className={chosen ? undefined : 'whole-collection'}>{chosen ? <LargePhoto key={chosen.id} src={productThumbnail(chosen)} /> : <WholeCollection id={id} pieces={pieces} pt={pt} />}</div>
+        <div className={chosen ? undefined : 'whole-collection'}>{chosen ? <LargePhoto key={chosen.id} src={productThumbnail(chosen)} /> : <WholeCollection id={id} photo={wholePhoto(id, pieces)} pt={pt} />}</div>
         <figcaption>
           <div>
             <p aria-live="polite">{chosen ? titleOf(chosen, pt) : pt ? 'Escolha uma peça para a ver aqui.' : 'Choose a piece to see it here.'}</p>
-            {chosen && <CardLabel product={chosen} pt={pt} className="rd-product-cat fs" />}
+            {chosen ? <CardLabel product={chosen} pt={pt} className="rd-product-cat fs" /> : <PictureLabel image={wholePhoto(id, pieces)} pt={pt} />}
           </div>
           {chosen && <>
             <Heart product={chosen} pt={pt} size={18} />
@@ -70,6 +72,7 @@ export default function CollectionPage({ id, name, pieces, chosenId, addressWith
               <StudioImage src={productThumbnail(piece)} srcSet={productSrcSet(productThumbnail(piece))} sizes="(max-width: 760px) 44vw, (max-width: 1080px) 33vw, 18vw" alt="" loading={index < 4 ? 'eager' : 'lazy'} decoding="async" />
               <span>{titleOf(piece, pt)}</span>
             </LocalizedLink>
+            <PictureLabel image={productThumbnail(piece)} pt={pt} />
           </li>
         ))}
       </ul>

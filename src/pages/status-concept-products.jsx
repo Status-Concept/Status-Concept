@@ -10,6 +10,7 @@ import CatalogueToolbar from '../components/CatalogueToolbar'
 import Layout from '../components/Layout'
 import LocalizedLink from '../components/LocalizedLink'
 import SetTables from '../components/SetTables'
+import PictureLabel from '../components/PictureLabel'
 import StudioImage from '../components/StudioImage'
 import decorCategoryImg from '../assets/images/enhanced/category-decor-studio.webp'
 import statuesCategoryImg from '../assets/images/enhanced/category-statues-studio.webp'
@@ -297,6 +298,7 @@ export default function Products() {
                     <span className="rd-kicker fs">Collection</span>
                     <h2 className="ff" data-no-translate>{foundCollection.name}</h2>
                     <p className="fs" data-no-translate>{productCount(foundCollection.count, pt)} · {pt ? 'Abrir coleção' : 'Open collection'}</p>
+                    <PictureLabel image={foundCollection.image} pt={pt} />
                   </div>
                 </LocalizedLink>
               </section>

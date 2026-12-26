@@ -22,7 +22,7 @@ const featured = [
   { id: 'antalya-daybed', name: 'Antalya Daybed', ptName: 'Cama de exterior Antalya', image: 'catalog/antalya-daybed/01-v2' },
 
   { id: 'tokyo-lounge', name: 'Tokyo Lounge Set', ptName: 'Conjunto Tokyo', image: 'catalog/tokyo-lounge/03' },
-  { id: 'luanda-2', name: 'Luanda Lounge with Daybed', ptName: 'Conjunto Luanda com cama de exterior', image: 'catalog/luanda-2/01' },
+  { id: 'luanda-2', name: 'Luanda Lounge with Daybed', ptName: 'Conjunto Luanda com cama de exterior', image: 'terrace/luanda-2', illustration: true },
   { id: 'gibraltar', name: 'Gibraltar Double Sun Lounger', ptName: 'Espreguiçadeira dupla Gibraltar', image: 'terrace/gibraltar', illustration: true },
   { id: 'sicily-modular-set', name: 'Sicily Modular Set', ptName: 'Conjunto modular Sicily', image: 'terrace/sicily-modular-set-v3', illustration: true },
 ].map(piece => ({ ...piece, image: `/product-images/${piece.image}.webp` }))
@@ -32,9 +32,10 @@ function DiningSets({ pt }) {
   return <section className="inspiration-sets" id="dining" aria-labelledby="dining-sets-title">
     <h2 id="dining-sets-title" className="ff">{pt ? 'Conjuntos de jantar' : 'Dining sets'}</h2>
     <ul>
-      {inspirationSets.map(({ id, name, ptName, image, pieces }) => <li key={id} id={productSlug(id)}>
+      {inspirationSets.map(({ id, name, ptName, image, illustration, pieces }) => <li key={id} id={productSlug(id)}>
         <img src={image} srcSet={productSrcSet(image)} sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 1080px) 50vw, 33vw" alt="" loading="lazy" decoding="async" />
-        <h3 className="ff" data-no-translate>{pt ? ptName : name}</h3>
+        <div className="collection-index-caption"><h3 className="ff" data-no-translate>{pt ? ptName : name}</h3>
+          {illustration && <small data-no-translate>{pt ? 'Ilustração IA' : 'AI illustration'}</small>}</div>
         {/* A set with a piece that is not known to be sold on its own is asked for whole. */}
         <p className="fs" data-no-translate>
           {pieces.map(piece => <LocalizedLink key={piece.id} className="statvs-text-link" to={'/product/' + piece.id + (piece.query || '')}>{pt ? piece.ptName : piece.name}</LocalizedLink>)}

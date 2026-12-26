@@ -67,7 +67,7 @@ export const loungeSets = [
     'Long seat cushions meet at a right angle above a slim raised base. A narrow border frames the dark slats of the coffee table.',
     'Os assentos compridos formam um ângulo reto sobre uma base fina e elevada. Uma moldura estreita contorna as ripas escuras da mesa de centro.',
     { standalone: false, sampleOnly: false, collection: 'luanda', collectionName: 'Luanda' }),
-  lounge('luanda-2', 'Luanda Lounge with Daybed', 'Conjunto Luanda com cama de exterior', ['/product-images/corrections/264-luanda-2.webp', 1],
+  lounge('luanda-2', 'Luanda Lounge with Daybed', 'Conjunto Luanda com cama de exterior', ['/product-images/corrections/264-luanda-2.webp'],
     'A corner sofa, an open-frame armchair and a low daybed stand around a slatted table.',
     'Um sofá de canto, uma poltrona de estrutura aberta e uma cama baixa de exterior, em torno de uma mesa de ripas.',
     { standalone: false, sampleOnly: false }),

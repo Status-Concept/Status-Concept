@@ -1,5 +1,6 @@
 import NewTab from '../components/NewTab'
 import { PrintButton } from '../components/PageTools'
+import PictureLabel from '../components/PictureLabel'
 import StudioImage from '../components/StudioImage'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
@@ -99,6 +100,7 @@ export default function Terrace() {
               <div>
                 <h2><LocalizedLink to={page}>{item.name || item.id}</LocalizedLink></h2>
                 <p>{selectionDetails(item, pt, false)}</p>
+                <PictureLabel as="p" image={item.img || currentPhoto(item)} pt={pt} />
                 {swatch && <img width="42" height="32" src={swatch.image} alt={swatch.name} />}
                 <div className="terrace-tools">
                   <button disabled={quantity <= 1} aria-label={(pt ? 'Diminuir quantidade: ' : 'Decrease quantity: ') + (item.name || item.id)} onClick={event => { if (quantity === 2) passFocus(event, '.terrace-tools', 'button:nth-of-type(2)'); setQuantity(item.id, quantity - 1) }}>−</button>

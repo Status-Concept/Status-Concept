@@ -6,6 +6,7 @@ import { baseFrames, offeredFrame } from '../colour-preview/variants'
 import Layout from '../components/Layout'
 import LocalizedLink from '../components/LocalizedLink'
 import PhotoViewer from '../components/PhotoViewer'
+import PictureLabel from '../components/PictureLabel'
 import ProductBrand from '../components/ProductBrand'
 import FrameOptions from '../components/product/FrameOptions'
 import KitchenBanner from '../components/product/KitchenBanner'
@@ -364,7 +365,7 @@ function ProductPage({ id, product }) {
         <PhotoViewer pt={pt} label={displayName} count={images.length} index={active}
           onSelect={showPhoto}
           onClose={() => setLightboxOpen(false)}
-          caption={<div className="viewer-name">{displayName}</div>}>
+          caption={<div className="viewer-name"><PictureLabel as="small" className="" image={originals[active]} pt={pt} />{displayName}</div>}>
           <FabricImage key={active} view={views[active]} src={images[active]} alt={displayName} onError={() => photoError(active)} />
         </PhotoViewer>
       )}
