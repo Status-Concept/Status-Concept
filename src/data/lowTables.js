@@ -23,10 +23,14 @@ const finish = (parts, ...photos) => ({
 export const lowTables = [
   lowTable({
     id: 'tokyo-coffee-table', name: 'Tokyo Coffee Table', ptName: 'Mesa de centro Tokyo', collectionName: 'Tokyo', type: 'coffee-table',
-    sampleMaterial: 'base', finishFields: ['frame', 'top'], finishes: [finish({ frame: 'Charcoal', top: 'Light Grey' }, 'tokyo-coffee-table-1')],
+    sampleMaterial: 'base', finishFields: ['frame', 'top'], finishes: [
+      finish({ frame: 'Charcoal', top: 'Light Grey' }, 'tokyo-coffee-table-1'),
+      // Drawn from its photograph in the archive, at the angle of the charcoal one.
+      finish({ frame: 'Matte Black', top: 'Matte Black' }, 'tokyo-coffee-table-black-black'),
+    ],
     copy: [
-      'Low rectangular coffee table with a slim top and four slanted legs. The top is light grey with fine veins.',
-      'Mesa de centro baixa e retangular, com um tampo fino e quatro pés inclinados. O tampo é cinzento-claro, com veios finos.',
+      'Low rectangular coffee table with a slim top and four slanted legs. The light grey top has fine veins, and the black one is plain.',
+      'Mesa de centro baixa e retangular, com um tampo fino e quatro pés inclinados. O tampo cinzento-claro tem veios finos e o preto é liso.',
     ],
   }),
   lowTable({

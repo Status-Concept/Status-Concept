@@ -10,6 +10,11 @@ export const illustratedPhotos = [
   '/product-images/bali-reference-v2/armchair-v2-studio.webp',
   // The three Bali pieces on a terrace, on the page of the collection.
   '/product-images/bali-reference-v2/collection-hero-coastal-v3.webp',
+  '/product-images/catalogue-photos/reno-bar-set-4.webp',
+  '/product-images/collection-originals/tokyo-coffee-table-black-black.webp',
+  '/product-images/studio/base-corsica-white-v1.webp',
+  // The Lounge category, on the homepage and on Products.
+  '/photography/category-lounge-v1-1440.webp',
   // The crops the lists show of the pictures above.
   '/product-images/list-covers/bali-v3.webp',
   '/product-images/list-covers/bali-lounge-2-v2.webp',

@@ -7,7 +7,7 @@ import { useLocation } from "react-router-dom";
 import Layout from "../components/Layout";
 import LocalizedLink from "../components/LocalizedLink";
 import { getLangFromPath } from "../utils/language";
-import { productSrcSet } from "../utils/imageVariants";
+import { photographySrcSet, productSrcSet } from "../utils/imageVariants";
 import { SHOWROOMS } from "../data/showrooms";
 import { visitPath } from "../utils/enquiryPath";
 import photography from "../data/homepagePhotography.json";
@@ -23,13 +23,12 @@ function photograph(name) {
     height: photo.height,
   };
 }
-const berlin = photograph("berlin");
 const dining = photograph("florida-orlando");
 const bella = photograph("bella");
 const { 'quinta-do-lago': showroom, almancil } = showroomPhotos;
 
 const categories = [
-  { key: "lounge", title: "Lounge", image: berlin.src, photo: berlin },
+  { key: "lounge", title: "Lounge", image: "/photography/category-lounge-v1-1440.webp", photo: { srcSet: photographySrcSet("category-lounge-v1") } },
   { key: "dining", title: "Dining", image: dining.src, photo: dining },
   { key: "sunlounger", title: "Sun loungers", image: "/product-images/terrace/gibraltar.webp" },
   { key: "tables", title: "Coffee & side tables", image: bella.src, photo: bella, position: "62% center" },

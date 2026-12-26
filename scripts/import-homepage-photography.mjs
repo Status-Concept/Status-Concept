@@ -4,11 +4,10 @@ import sharp from 'sharp'
 // Gallery URLs discovered in statusconcept.com's homepage data-lazyload attributes.
 // Preserve downloaded originals separately from responsive, uncropped web copies.
 // A photograph is fetched once: later runs read the copy in docs/photography/originals.
-// A third name is a corrected copy kept beside its original: Berlin with cushions in its own grey
-// fabric, Florida and Orlando with the frames in our Beige. The website shows that copy.
+// A third name is a corrected copy kept beside its original: Florida and Orlando with the frames in our Beige.
+// The website shows that copy.
 const selections = [
   ['sicily', '2025/07/SC_0033_5.Sicily-Modular-Set.jpg'],
-  ['berlin', '2025/07/SC_0008_30.Berlin-Modular-sofa.jpg', 'berlin-v2'],
   ['florida-orlando', '2025/07/SC_0013_25.Florida-dining-table-with-Orlando-Dining-Armchairs.jpg', 'florida-orlando-v2'],
   ['bella', '2025/09/SC_0002_Bellasofaset.jpg'],
   ['reno', '2025/07/SC_0014_24.Reno-Sofa-set.jpg'],

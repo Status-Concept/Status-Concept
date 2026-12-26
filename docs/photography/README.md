@@ -21,4 +21,6 @@ These are catalogue gallery scenes, not verified Status Concept client installat
 
 The broader structure/UX brief is separate from this photography pass. Featured-product sections, scene hotspots, new navigation, project enquiries, filters and other roadmap features are not implemented by this change. Existing catalogue specifications and isolated product images remain intact. Additional Conrad/Corsica, Antalya, accessories, real Almancil showroom and authorised client-project imagery still need individual selection and verification.
 
-Make the web copies again with `node scripts/import-homepage-photography.mjs`. It fetches a photograph only when its original is missing here.
+Since 26 December 2026 the Lounge category shows `category-lounge-v1.webp`, an AI illustration made from the photograph of the Sicily sofa. `node scripts/import-category-photography.mjs` makes its web copies. The Berlin originals stay here.
+
+Make the other web copies again with `node scripts/import-homepage-photography.mjs`. It fetches a photograph only when its original is missing here.

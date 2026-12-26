@@ -37,7 +37,8 @@ describe('tables from the archive', () => {
       expect(copy.join(' '), id).not.toMatch(/\d/)
       for (const image of page.images) {
         expect(existsSync('public' + image), image).toBe(true)
-        expect(isIllustration(image), image).toBe(false)
+        // Only the black Tokyo was drawn, from its photograph.
+        expect(isIllustration(image), image).toBe(image.includes('tokyo-coffee-table-black'))
       }
     }
   })
@@ -59,12 +60,21 @@ describe('tables from the archive', () => {
 describe('the finish of a table', () => {
   it.each([
     ['en', 'Frame', 'Charcoal', 'Top', 'Light Grey'], ['pt', 'Estrutura', 'Antracite', 'Tampo', 'Cinzento-claro'],
-  ])('shows the one Tokyo we have photographed (%s)', async (lang, frame, frameName, top, topName) => {
+  ])('opens the Tokyo on the one we have photographed (%s)', async (lang, frame, frameName, top, topName) => {
     await open(`/${lang}/product/tokyo-coffee-table/`)
     expect(shown()).toContain('tokyo-coffee-table-1')
     expect(screen.getByRole('combobox', { name: frame }).selectedOptions[0].textContent).toBe(frameName)
     expect(screen.getByRole('combobox', { name: top }).selectedOptions[0].textContent).toBe(topName)
     expect(document.querySelector('main').textContent).toContain(`${frame} · ${frameName} / ${top} · ${topName}`)
+  })
+
+  it.each([['en', 'Frame', 'AI illustration'], ['pt', 'Estrutura', 'Ilustração IA']])('shows the black Tokyo and says that it was drawn (%s)', async (lang, frame, label) => {
+    await open(`/${lang}/product/tokyo-coffee-table/`)
+    expect(document.querySelector('main').textContent).not.toContain(label)
+    fireEvent.change(screen.getByRole('combobox', { name: frame }), { target: { value: 'Matte Black' } })
+    await waitFor(() => expect(shown()).toContain('tokyo-coffee-table-black-black'))
+    expect(screen.getByTestId('address').textContent).toBe(`/${lang}/product/tokyo-coffee-table/?finish=matte-black-matte-black`)
+    expect(document.querySelector('main').textContent).toContain(label)
   })
 
   it('changes the photograph and the address of the Conrad', async () => {

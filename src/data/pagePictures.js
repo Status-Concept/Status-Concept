@@ -6,7 +6,7 @@ import { showroomPhotos } from './showroomPhotos.js'
  */
 export const pagePictures = {
   '/products': '/product-images/catalog/tahiti-2/01-v2.webp',
-  '/products/lounge': '/photography/berlin-v2-1440.webp',
+  '/products/lounge': '/photography/category-lounge-v1-1440.webp',
   '/products/dining': '/photography/florida-orlando-v2-1440.webp',
   '/products/coffee-side-tables': '/photography/bella-1440.webp',
   '/products/sun-loungers': '/product-images/terrace/gibraltar.webp',

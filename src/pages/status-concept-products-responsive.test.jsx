@@ -234,7 +234,7 @@ describe('responsive collection presentation', () => {
     expect(thumbs).toHaveLength(5)
     expect(thumbs[0].getAttribute('aria-pressed')).toBe('true')
     expect(thumbs[0].querySelector('img').getAttribute('src')).toBe('/product-images/collection-covers/sicily-v3.webp')
-    expect(thumbs[4].querySelector('img').getAttribute('src')).toBe('/product-images/terrace/sicily-modular-set-v3.webp')
+    expect(thumbs[4].querySelector('img').getAttribute('src')).toBe('/product-images/terrace/sicily-modular-set-v4.webp')
   })
 
   it('opens the Sicily modules once a fabric is chosen, and at the top from the list of modules', async () => {
