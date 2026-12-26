@@ -15,6 +15,7 @@ tone. That leaves no rim of the old colour and no halo. Everything else stays as
 
 To move or add a cushion, repaint the mask at the photograph's size. A changed picture needs a new
 version, here and in src/colour-preview/variants.js: browsers keep pictures for hours.
+In the views of savane-weave.json, Savane Whisper also gets its own weave: scripts/fabric_weave.py.
 The Crete sun lounger in Lead Chine is not made here: that fabric changes the stripe as well as the body.
 Needs what scripts/requirements.txt lists.
 """
@@ -29,14 +30,17 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
 
+from fabric_weave import WOVEN, weave
+
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 PICTURES = os.path.join(ROOT, 'public', 'product-images')
 MASKS = os.path.join(ROOT, 'docs', 'photography', 'fabric-masks')
 VERSION = '-v5'
-# These were made once more, after the others.
+# These were made once more, after the others. The views with the weave of Savane Whisper have '-v7'.
 REMADE = re.compile(r'-savane-whisper$|^study-crete-sun-lounger-lead-chine$|^study-antalya-daybed-|^study-local-product-26644af809e8-|^study-athens-|^bali-single-')
 
 # The upholstery tones the owner confirmed: upholsteryRGB in src/colour-preview/fabricDisplay.js.
+# Savane Whisper takes its final tone in fabric_weave.py; this one is what the Oxford daybed, without the weave, still has.
 TONE = {
     'lead-chine': (167, 166, 169), 'nature-grey': (153, 146, 142), 'sooty': (51, 51, 53),
     'savane-whisper': (180, 183, 181), 'lungo-002': (192, 188, 179),
@@ -44,6 +48,13 @@ TONE = {
 # How much brighter the lit folds are than the typical tone in the confirmed photographs.
 HIGHLIGHT = {'lead-chine': 1.20, 'nature-grey': 1.32, 'sooty': 1.93, 'savane-whisper': 1.16, 'lungo-002': 1.13}
 LUMA = np.array([.2126, .7152, .0722])
+
+
+def saved(key, fabric):
+    """Where the preview is, by its latest version."""
+    name = f'{key}-{fabric}'
+    version = '-v7' if fabric == 'savane-whisper' and key in WOVEN else '-v6' if REMADE.search(name) else VERSION
+    return os.path.join(PICTURES, 'studio', name + version + '.webp')
 
 
 def load(path):
@@ -247,8 +258,9 @@ def make(job):
     for fabric, new in recolour(img, m, view['fabrics'], parts, **options).items():
         if calm:
             new = neutral(new, m)
-        name = f'{key}-{fabric}'
-        path = os.path.join(PICTURES, 'studio', name + ('-v6' if REMADE.search(name) else VERSION) + '.webp')
+        if fabric == 'savane-whisper' and key in WOVEN:
+            new = weave(new, alpha, m, **WOVEN[key])
+        path = saved(key, fabric)
         if write:
             save(new, path, None if key.startswith('study-') else alpha)
             report.append(fabric)
