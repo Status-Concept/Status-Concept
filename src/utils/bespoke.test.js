@@ -1,8 +1,10 @@
 import { expect, it } from 'vitest'
 import { bespokeMessage, changePiece, pieceOf, pieceRoute, pieces, selectionFromProduct, tableOf, validateSelection } from './bespoke'
 import { finishLibrary, finishValue } from '../data/fabrics'
-import { publicSearchProducts } from '../data/productCatalog'
+import { catalogueAliases } from '../data/catalogueAliases'
+import { publicSearchProducts, routableProducts } from '../data/productCatalog'
 import { aluminium } from '../data/tableFinishes'
+import { fabricCode } from './terrace'
 
 it('uses the photographed fabric for a product and validates the finish families', () => {
   expect(selectionFromProduct(new URLSearchParams('piece=berlin-armchair'), {fabric:'Sooty',base:'White'}))
@@ -123,4 +125,21 @@ it('asks about every finish by the name the page shows', () => {
 it('asks to see samples without naming a showroom', () => {
   expect(messageOf({ intent: 'samples', piece: 'berlin', fabric: 'Sooty' })).toMatch(/samples at one of the showrooms[^]*Berlin[^]*Fabric · Sooty/)
   expect(messageOf({ intent: 'samples', piece: 'berlin', fabric: 'Sooty' }, true)).toMatch(/amostras num dos showrooms[^]*Berlin[^]*Tecido · Sooty/)
+})
+
+it('keeps the size, the fabric and the frame of a sun lounger up to the request', () => {
+  const chosen = selectionFromProduct(new URLSearchParams('piece=bali&sample=Sooty&frame=Beige&finish=double'), {})
+  expect(chosen).toEqual({ piece: 'bali', finish: 'double', fabric: 'Sooty', base: 'Beige' })
+  expect(messageOf(chosen)).toMatch(/Double sun lounger[^]*\nFabric · Sooty[^]*\nAluminium · Beige/)
+  expect(messageOf(chosen, true)).toMatch(/Espreguiçadeira dupla[^]*\nTecido · Sooty[^]*\nAlumínio · Bege/)
+  expect(pieceRoute(chosen)).toBe('/product/bali?finish=double&frame=Beige&fabric=' + fabricCode('Sooty'))
+})
+
+it('knows every older name of a piece, with what the name said', () => {
+  const pieceIds = new Set(routableProducts.map(({ id }) => id))
+  const older = [...catalogueAliases].filter(([, { id }]) => pieceIds.has(id))
+  expect(older.length).toBeGreaterThan(5)
+  for (const [old, { id }] of older) expect(validateSelection({ piece: old }).piece, old).toBe(id)
+  expect(validateSelection({ piece: 'bali-double-sun-lounger', base: 'White' })).toEqual({ piece: 'bali', finish: 'double', base: 'White' })
+  expect(selectionFromProduct(new URLSearchParams('piece=bali-double-sun-lounger'), {})).toEqual({ piece: 'bali', finish: 'double' })
 })

@@ -21,7 +21,7 @@ import PhoneBar from '../components/product/PhoneBar'
 import RelatedProducts from '../components/product/RelatedProducts'
 import TableFinishes from '../components/TableFinishes'
 
-import { isIllustratedPhoto } from '../data/illustratedPhotos'
+import { isIllustration } from '../data/illustratedPhotos'
 import { finishLibrary } from '../data/fabrics'
 import { fixedFrames } from '../data/fixedFrames'
 import { brandsOf } from '../data/furnitureBrands'
@@ -66,7 +66,7 @@ function bespokePath(id, { product, selection, table, finish, part }) {
   return '/fabric-library?piece=' + encode(id) + (sicilyPartNames[part] ? '&part=' + part : '') + (selection.fabric ? '&sample=' + encode(selection.fabric) : '')
     + (table ? '&top=' + table.top.code + (table.size ? '&size=' + encode(table.size.sku) : '') + '&material=base' : '')
     + (selection.frame && (table || finishLibrary.base.some(item => item.name === selection.frame)) ? '&frame=' + encode(selection.frame) : '')
-    + (finish ? '&finish=' + finish.key + '&material=' + (product.sampleMaterial || 'rope') : '')
+    + (finish ? '&finish=' + finish.key + (product.sampleMaterial ? '&material=' + product.sampleMaterial : '') : '')
 }
 
 function ProductPage({ id, product }) {
@@ -124,6 +124,8 @@ function ProductPage({ id, product }) {
   const choice = chosenFinishes(id, product, params)
   const { finish, photographedFinish, photographedFabric, photographedFrame, requestedFrame, selectedFabric } = choice
   const table = tableChoice(id, params)
+  // A size may have measurements of its own, or none that are known.
+  const measured = finish?.dims ? { ...product, dims: finish.dims } : product
   const gallery = productGallery({ id, product, table, choice, params, settingFailed, setFirst, activeImg })
   const { active, images, originals, views, scenes, studioPhotos, studioPosition, studyView, onScene, inSetting, onWholeSet, onStudyPhoto, previewTarget, previewColour } = gallery
   const hasColourPreview = Boolean(previewTarget)
@@ -308,7 +310,7 @@ function ProductPage({ id, product }) {
           {onScene && <p className="rd-lede fs" data-no-translate>{pt
             ? 'Ilustração IA de ambiente, criada a partir da fotografia do produto. Confirme a peça e os acabamentos no showroom.'
             : 'AI illustration of a setting, made from the product photograph. Check the piece and finishes in the showroom.'}</p>}
-          {(isIllustratedPhoto(originals[active]) || (product.publishedCorrection && originals[active] !== product.settingImage)) && <p className="rd-lede fs">{pt
+          {((isIllustration(originals[active]) && !onScene) || (product.publishedCorrection && originals[active] !== product.settingImage)) && <p className="rd-lede fs">{pt
             ? 'Ilustração IA. Confirme o modelo e os acabamentos com a nossa equipa.'
             : 'AI illustration. Please confirm the model and finishes with our team.'}</p>}
 
@@ -336,8 +338,8 @@ function ProductPage({ id, product }) {
               {pt ? 'Explorar acabamentos por medida' : 'Explore bespoke finishes'}
             </LocalizedLink>}
           <ProductActions saved={isFavorite(entry.id)} onSave={() => toggleFavorite(entry)} proposalPath={proposalPath} piece={asked} enquiryName={enquiryName} page={page} whatsapp={whatsapp} pt={pt} />
-          {!dimensionColumns(product).length && !product.sizeOptions?.length && <LocalizedLink data-no-translate className="dimension-request" to={proposalPath + '&dimensions=1'}>{pt ? 'Pedir medidas' : 'Ask for dimensions'}</LocalizedLink>}
-          <ProductTabs product={product} displayName={displayName} pt={pt} active={activeTab} onChange={setActiveTab} />
+          {!dimensionColumns(measured).length && !product.sizeOptions?.length && <LocalizedLink data-no-translate className="dimension-request" to={proposalPath + '&dimensions=1'}>{pt ? 'Pedir medidas' : 'Ask for dimensions'}</LocalizedLink>}
+          <ProductTabs product={measured} displayName={displayName} pt={pt} active={activeTab} onChange={setActiveTab} />
         </aside>
       </div>
 
