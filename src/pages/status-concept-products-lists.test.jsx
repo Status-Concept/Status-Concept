@@ -7,7 +7,7 @@ import { publicSearchProducts } from '../data/productCatalog'
 import { getProductFacets } from '../data/productTaxonomy'
 import { setsWithTable } from '../data/setTables'
 import { kitchenWidth } from '../utils/kitchenWidth'
-import { diningPool, isSet, refineProductResults, sortProducts } from '../utils/productList'
+import { isSet, refineProductResults, sortProducts } from '../utils/productList'
 
 afterEach(cleanup)
 
@@ -27,15 +27,16 @@ describe('the filters of Dining', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Filters/ }))
     const material = screen.getByRole('combobox', { name: 'Material' })
     const options = within(material).getAllByRole('option').slice(1).map(option => option.value)
-    expect(options).toEqual(['upholstered', 'rope', 'aluminium', 'teak', 'ceramic'])
+    expect(options).toEqual(['upholstered', 'rope', 'aluminium', 'ceramic'])
     for (const subcategory of options)
-      expect(refineProductResults(diningPool(publicSearchProducts, ''), { category: 'dining', subcategory }).length, subcategory).toBeGreaterThan(0)
+      expect(refineProductResults(publicSearchProducts, { category: 'dining', subcategory }).length, subcategory).toBeGreaterThan(0)
     expect(screen.queryByRole('combobox', { name: 'Collection' })).toBeNull()
     expect(screen.getByRole('link', { name: 'Reno', exact: true })).toBeTruthy()
     fireEvent.pointerDown(material)
     fireEvent.change(material, { target: { value: 'rope' } })
     expect(await screen.findByRole('button', { name: 'Remove filter: Material: Rope' })).toBeTruthy()
-    expect(screen.getAllByRole('article').map(card => within(card).getByRole('heading').textContent)).toEqual(['Celia Dining Armchair', 'Lisbon Dining Armchair'])
+    expect(screen.getAllByRole('article').map(card => within(card).getByRole('heading').textContent))
+      .toEqual(['Celia Dining Armchair', 'Lisbon Dining Armchair', 'Laguna Dining Chair', 'Miami Dining Chair', 'Orlando Dining Armchair', 'Reno Dining Chair'])
   }, 40000)
 
   it.each(['zzz', 'lounger'])('shows every piece when the address asks for a type it does not have: %s', async type => {
@@ -45,7 +46,7 @@ describe('the filters of Dining', () => {
     expect(screen.getByRole('link', { name: 'All pieces' }).getAttribute('aria-current')).toBe('page')
   }, 40000)
 
-  it.each([['armchair', 'Chairs'], ['bar-stool', 'Bar chairs'], ['dining-set', 'Dining sets']])('marks the tab of an older name of a type: %s', async (type, name) => {
+  it.each([['armchair', 'Chairs'], ['bar-stool', 'Bar chairs']])('marks the tab of an older name of a type: %s', async (type, name) => {
     await open(`/en/products/dining/?type=${type}`)
     expect(within(document.querySelector('.dining-types')).getByRole('link', { name }).getAttribute('aria-current')).toBe('page')
   }, 40000)

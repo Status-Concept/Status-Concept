@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../App'
+import { inspirationSets } from '../data/inspirationSets'
 import { sicilyPartNames } from '../data/sicilyModules'
 import { refineProductResults } from '../utils/productList'
 import { searchProducts } from '../utils/productSearch'
@@ -25,14 +26,23 @@ describe('combined catalogue search filters', () => {
     expect(screen.queryByRole('region', { name: 'Matching collection' })).toBeNull()
   })
 
-  it('shows each dining set once under Dining sets', async () => {
-    open('/en/products?cat=dining&type=sets')
-    expect(await screen.findByText('Laguna Dining Set')).toBeTruthy()
-    const names = [...document.querySelectorAll('article h3, article h2')].map(heading => heading.textContent)
-    expect(names.filter(name => name === 'Laguna Dining Set')).toHaveLength(1)
-    expect(new Set(names).size).toBe(names.length)
-    expect(names).toContain('Bora Bora Slim Bar Table & Chairs')
-  })
+  it('lists no dining set, and keeps the bar table sold with its chairs among the bar tables', async () => {
+    open('/en/products?cat=dining&type=bar-table')
+    expect(await screen.findByText('Bora Bora Slim Bar Table & Chairs')).toBeTruthy()
+    cleanup()
+    open('/en/products?q=dining+sets')
+    expect((await screen.findByRole('link', { name: 'See the dining sets on Inspiration' })).getAttribute('href')).toBe('/en/images/#dining')
+    const names = screen.getAllByRole('article').map(card => within(card).getByRole('heading').textContent)
+    expect(names.length).toBeGreaterThan(10)
+    for (const { name } of inspirationSets) expect(names).not.toContain(name)
+    cleanup()
+    open('/pt/products?q=conjuntos+de+jantar')
+    expect(await screen.findByRole('link', { name: 'Ver os conjuntos de jantar na Inspiração' })).toBeTruthy()
+    cleanup()
+    open('/en/products?q=Reno')
+    await screen.findAllByRole('article')
+    expect(screen.queryByRole('link', { name: 'See the dining sets on Inspiration' })).toBeNull()
+  }, 30000)
 
   it('finds the Sicily ottoman by type without requiring a separate collection parameter', async () => {
     open('/en/products?q=Sicily&cat=lounge&type=pouf')
