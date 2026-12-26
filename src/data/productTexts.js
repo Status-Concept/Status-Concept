@@ -54,34 +54,6 @@ export const shortTexts = {
     'Round upholstered daybed with a low, curved back. Loose cushions of several sizes line the back.',
     'Cama de exterior redonda e estofada, com um encosto baixo e curvo. Almofadas soltas de vários tamanhos acompanham o encosto.',
   ],
-  'bella-reclining-dining-set': [
-    'Dining table and high-backed chairs with legs the colour of wood. The table top, the seats and the backs are dark.',
-    'Mesa de jantar e cadeiras de encosto alto, com pés da cor da madeira. O tampo, os assentos e os encostos são escuros.',
-  ],
-  bern: [
-    'Long rectangular dining table with a light grey top on a dark frame. The chairs have straight arms and are upholstered in a dark fabric.',
-    'Mesa de jantar retangular e comprida, com tampo cinzento-claro sobre estrutura escura. As cadeiras têm braços direitos e são estofadas num tecido escuro.',
-  ],
-  'laguna-dining-set': [
-    'Round dining table with a grey top on crossed legs. The open woven backs of the chairs curve round to the arms.',
-    'Mesa de jantar redonda, com tampo cinzento sobre pés cruzados. O encosto entrançado e aberto das cadeiras curva até aos braços.',
-  ],
-  'lisbon-dining-table-lisbon-armchair': [
-    'Long rectangular dining table with a dark top and legs. The chairs have a rounded woven back, with cushions on the seat and the back.',
-    'Mesa de jantar retangular e comprida, com tampo e pés escuros. As cadeiras têm um encosto entrançado e redondo, com almofadas no assento e nas costas.',
-  ],
-  'orland-dining-set': [
-    'Rectangular dining table with a grey top and dark, round legs. The chairs have wide woven bands around the back and a loose back cushion.',
-    'Mesa de jantar retangular, com tampo cinzento e pés escuros e redondos. As cadeiras têm faixas largas entrançadas à volta e uma almofada solta nas costas.',
-  ],
-  'zanzibar-2': [
-    'Dining table in teak, with wide planks along the top. The chairs are fully upholstered in a patterned fabric, on light legs.',
-    'Mesa de jantar em teca, com tábuas largas ao longo do tampo. As cadeiras são todas estofadas num tecido com padrão, sobre pés claros.',
-  ],
-  'zanzibar-dinning': [
-    'Long, dark dining table with plain lines and legs at the corners. The chairs are fully upholstered in a dark fabric, on slim legs.',
-    'Mesa de jantar comprida e escura, de linhas simples e com os pés nos cantos. As cadeiras são todas estofadas num tecido escuro, sobre pés finos.',
-  ],
   'orlando-dining-armchair': [
     'Rope wraps around the back and the arms, with loose cushions on the seat and the back. The photographs show it with dark legs, light legs and legs the colour of wood.',
     'A corda envolve as costas e os braços, com almofadas soltas no assento e no encosto. As fotografias mostram-na com pés escuros, claros e da cor da madeira.',
@@ -169,7 +141,6 @@ export const shownWith = {
 
 // Photographs with another piece, or in a colour that the page does not offer.
 export const photoNotes = {
-  'zanzibar-dinning': ['One of the photographs also shows a lounge set, which is another piece.', 'Uma das fotografias mostra também um conjunto de sofás, que é outra peça.'],
   zagreb: ['Some photographs show a white version. Ask the showroom if it can be ordered.', 'Algumas fotografias mostram uma versão branca. Pergunte ao showroom se a pode encomendar.'],
   bali: ['The photograph on the terrace also shows a small side table. Ask the showroom if it is available.',
     'A fotografia no terraço mostra também uma mesa de apoio. Pergunte ao showroom se está disponível.'],

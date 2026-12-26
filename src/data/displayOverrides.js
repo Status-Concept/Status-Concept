@@ -1,3 +1,4 @@
+import { approvedWhitePhoto, chairSets } from './approvedWhitePhotos'
 import { familyName } from './collectionNames'
 import { furnitureMaterials } from './furnitureMaterials'
 
@@ -16,14 +17,13 @@ const santorini = 'A modular corner sofa upholstered in Sunbrella fabric, with m
 const overrides = new Map([
   // Types read from the photographs, for products whose name does not say what they are.
   ['snooze-emu', { name: 'Snooze Deck Chair', ...describe(snooze), ...type('sun-lounger'), ...pt('Cadeira de repouso Snooze') }],
-  ['bora-bora-slim', { name: 'Bora Bora Slim Bar Table & Chairs', category: 'dining', categoryLabel: 'Dining', ...type('dining-set'), ...pt('Mesa alta e cadeiras Bora Bora Slim') }],
+  ['bora-bora-slim', { name: 'Bora Bora Slim Bar Table & Chairs', category: 'dining', categoryLabel: 'Dining', ...type('bar-table'), ...pt('Mesa alta e cadeiras Bora Bora Slim') }],
   ['bella-reclining-dining-set', { ...type('dining-set'), ...pt('Conjunto de jantar Bella com cadeiras reclináveis') }],
   ['bern', { name: 'Bern Dining Set', ...type('dining-set'), ...pt('Conjunto de jantar Bern') }],
   ['laguna-dining-set', { ...type('dining-set'), ...pt('Conjunto de jantar Laguna') }],
-  ['orland-dining-set', { ...type('dining-set'), ...pt('Conjunto de jantar Orland') }],
-  // Two sets with the same name: the table tells them apart.
+  ['orland-dining-set', { name: 'Florida Dining Table & Orlando Armchairs', ...type('dining-set'), ...pt('Mesa de jantar Florida e cadeiras com braços Orlando') }],
   ['zanzibar-2', { name: 'Zanzibar Dining Set · Teak Table', ...type('dining-set'), ...pt('Conjunto de jantar Zanzibar · Mesa em teca') }],
-  ['zanzibar-dinning', { name: 'Zanzibar Dining Set · Dark Table', ...type('dining-set'), ...pt('Conjunto de jantar Zanzibar · Mesa escura') }],
+  ['zanzibar-dinning', { name: 'Lisbon Dining Table & Zanzibar Armchairs', ...type('dining-set'), ...pt('Mesa de jantar Lisbon e cadeiras com braços Zanzibar') }],
   // Dining chairs on their own. Rope and fabric as the text of their page says.
   ['orlando-dining-armchair', { ...type('chair', 'armchair'), ...madeOf('rope'), ...pt('Cadeira de jantar Orlando com braços') }],
   ['zanzibar-dining-armchair', { ...type('chair', 'armchair'), ...madeOf('upholstered'), ...pt('Cadeira de jantar Zanzibar com braços') }],
@@ -114,9 +114,14 @@ const withFamily = product => {
 // The lists, the filters and the search read the materials too, not only the page.
 const withMaterials = product => (Object.hasOwn(furnitureMaterials, product.id) ? { ...product, materials: furnitureMaterials[product.id] } : product)
 
+const withSetPhoto = product => {
+  const photo = Object.hasOwn(chairSets, product.id) && approvedWhitePhoto(chairSets[product.id])
+  return photo && !product.images.includes(photo) ? { ...product, images: [...product.images, photo] } : product
+}
+
 export const withDisplayOverride = record => {
   if (!record) return record
-  const product = withMaterials(record)
+  const product = withSetPhoto(withMaterials(record))
   if (!overrides.has(product.id)) return withFamily(product)
   const { desc, tagline, ...shown } = { ...product, ...overrides.get(product.id) }
   return withFamily({ ...shown, ...(desc && { desc: registered(desc) }), ...(tagline && { tagline: registered(tagline) }) })

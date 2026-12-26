@@ -189,7 +189,8 @@ function typeFor(product, category, text) {
   if (category === 'kitchen') return KITCHEN_TYPES.filter(([, words]) => words.test(name)).map(([type]) => type)
   if (category === 'dining') {
     if (/\bdetail\b/.test(name)) return ['detail']
-    if (/\btable\b/.test(name) && /\b(chairs?|armchairs?|armchiars?|barchair)\b/.test(name)) return ['dining-set']
+    // A bar table sold with its chairs goes with the bar tables.
+    if (/\btable\b/.test(name) && /\b(chairs?|armchairs?|armchiars?|barchair)\b/.test(name)) return [/\bbar\b/.test(name) ? 'bar-table' : 'dining-set']
     if (/\bbar\b/.test(name) && /\btable\b/.test(name)) return ['bar-table']
     if (/\bbar\b/.test(name) && /\b(stool|chair|armchair)\b/.test(name)) return ['bar-stool']
   }

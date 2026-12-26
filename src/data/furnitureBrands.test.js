@@ -3,7 +3,7 @@ import { BRANDS, brandPieces, brandText, brandToConfirm, brandsOf, wholeBrand } 
 import { publicSearchProducts } from './productCatalog'
 import { pageProduct } from './productPages'
 import { getProductFacets } from './productTaxonomy'
-import { separateDining } from './diningPieces'
+import { diningPieces } from './diningPieces'
 import { expandProductCollection } from '../utils/productList'
 import { searchProducts } from '../utils/productSearch'
 
@@ -26,7 +26,7 @@ describe('the brand of each piece of furniture', () => {
     const withRope = furniture.filter(product => facets(product).materialFamilies.includes('rope'))
     expect(withRope.length).toBeGreaterThan(3)
     for (const { id } of withRope) expect(text(id), id).toEqual(['ABLE'])
-    for (const id of ['duna', 'laguna-dining-set', 'orland-dining-set', 'lisbon-dining-armchair']) expect(text(id), id).toEqual(['ABLE'])
+    for (const id of ['duna', 'laguna-dining-chair', 'orlando-dining-armchair', 'lisbon-dining-armchair', 'reno-bar-chair']) expect(text(id), id).toEqual(['ABLE'])
   })
 
   it('calls every table ABLE, also the ones of Berlin', () => {
@@ -44,22 +44,18 @@ describe('the brand of each piece of furniture', () => {
   it('names the brand of each piece of a mixed set, in both languages', () => {
     expect(text('berlin')).toEqual(['Seating: DIVANO', 'Table: ABLE'])
     expect(text('berlin', true)).toEqual(['Assentos: DIVANO', 'Mesa: ABLE'])
-    expect(text('local-product-951bb7c63b93')).toEqual(['Table: ABLE', 'Chairs: DIVANO'])
-    expect(text('local-product-951bb7c63b93', true)).toEqual(['Mesa: ABLE', 'Cadeiras: DIVANO'])
+    expect(text('bora-bora-slim')).toEqual(['Table: ABLE', 'Chairs: DIVANO'])
+    expect(text('bora-bora-slim', true)).toEqual(['Mesa: ABLE', 'Cadeiras: DIVANO'])
     expect(wholeBrand(published.get('berlin'))).toBeUndefined()
   })
 
-  it('gives a dining piece shown on its own only its own brand', () => {
-    const pieces = separateDining(publicSearchProducts).filter(({ parentId }) => parentId)
-    expect(pieces.length).toBeGreaterThan(4)
-    for (const piece of pieces) {
-      expect(brandText(piece), piece.id).toEqual([piece.parentId === 'local-product-951bb7c63b93' && piece.part === 'chair' ? 'DIVANO' : 'ABLE'])
-    }
+  it('gives a dining piece that was part of a set only its own brand', () => {
+    for (const { id } of diningPieces) expect(text(id), id).toEqual([id === 'bella-dining-armchair' ? 'DIVANO' : 'ABLE'])
+    expect(text('zanzibar-dining-armchair')).toEqual(['DIVANO'])
   })
 
   it('does not guess the brand of the mesh pieces', () => {
-    for (const id of ['corsica', 'maui', 'panama-sun-lounger']) expect(text(id), id).toEqual([])
-    for (const id of ['bern', 'bella-reclining-dining-set']) expect(text(id), id).toEqual(['Table: ABLE'])
+    for (const id of ['corsica', 'maui', 'panama-sun-lounger', 'bern-dining-armchair']) expect(text(id), id).toEqual([])
   })
 
   it('leaves parasols, kitchens and other makers under their own names', () => {

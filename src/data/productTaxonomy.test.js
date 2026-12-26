@@ -36,6 +36,7 @@ describe('canonical product taxonomy', () => {
     expect(getProductFacets({ name: 'Laguna Dining Table + Reno Dining Armchiar', category: 'dining' }).productType).toEqual(['dining-set'])
     expect(getProductFacets({ name: 'Laguna Dining Table Wood Detail', category: 'dining' }).productType).toEqual(['detail'])
     expect(getProductFacets({ name: 'Bar Table Reno', category: 'dining' }).productType).toEqual(['bar-table'])
+    expect(getProductFacets({ name: 'Reno Bar Table and Chairs', category: 'dining' }).productType).toEqual(['bar-table'])
     expect(getProductFacets({ name: 'Celia Living Armchair', category: 'dining' }).category).toBe('lounge')
   })
 

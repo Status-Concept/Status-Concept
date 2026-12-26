@@ -2,7 +2,7 @@ import sicilyCornerImg from '../assets/images/sicily-corner.jpg'
 import sicilyCentreImg from '../assets/images/sicily-centre.jpg'
 import sicilyOttomanImg from '../assets/images/sicily-ottoman.jpg'
 import { collectionCovers } from '../data/collectionCovers'
-import { isDiningSet, separateDining } from '../data/diningPieces'
+
 import { brandsOf } from '../data/furnitureBrands'
 import { noImageProducts } from '../data/productImageStatus'
 import { PRODUCT_CATEGORIES, getProductFacets } from '../data/productTaxonomy'
@@ -57,14 +57,11 @@ export const matchesSubcategory = (product, key) => {
   return facets.materialFamilies.includes(key)
 }
 
-// Sets shown in one photograph, whether or not their pieces also have their own cards.
-export const isSoldAsSet = product => isDiningSet(product)
-  || (getProductFacets(product).category === 'dining' && getProductFacets(product).productType.includes('dining-set'))
 
 // What a card calls a set: several pieces of furniture that share one photograph, as the name of the product says.
 // Kitchen names say "with" of the worktop, and those are single modules.
-export const isSet = product => !product.part && (isSoldAsSet(product)
-  || (!['kitchen', 'shade'].includes(getProductFacets(product).category) && /\b(?:set|with)\b|&/i.test(product.name)))
+export const isSet = product => !product.part
+  && !['kitchen', 'shade'].includes(getProductFacets(product).category) && /\b(?:set|with)\b|&/i.test(product.name)
 
 // The set shows all its modules on the card, then each module by itself.
 export const SICILY_MODULES = [
@@ -137,7 +134,7 @@ export const productBrandLabel = product => product.supplier?.trim()
   || (product.category === 'kitchen' ? productCollectionLabel(product) || CATEGORY_LABELS[product.category] : CATEGORY_LABELS[product.category] || product.categoryLabel || 'Outdoor living')
 
 export const titleOf = (product, pt) => (pt && product.ptName) || product.name
-export const isIllustrated = product => Boolean(product.parentId && !product.originalPhotos)
+export const isIllustrated = product => Boolean(product.illustrated)
 
 /** The order of the list: by name, from the narrowest kitchen module, or as the catalogue features them. */
 export function sortProducts(products, { by, hasSearch, dining, pt }) {
@@ -156,15 +153,13 @@ export function sortProducts(products, { by, hasSearch, dining, pt }) {
   })
 }
 
-/** The dining list shows sets as the pieces they are sold in, except where sets were asked for. */
-export const diningPool = (products, type) => (type === 'sets' ? products.filter(isSoldAsSet) : separateDining(products))
 
 /**
  * All the pieces of a collection, whatever their category. With one given, its pieces come first, and a
  * collection without any there has none to show.
  */
 export function collectionPieces(products, key, category) {
-  const pieces = expandProductCollection(diningPool(products, ''), key).filter(product => product.category !== 'kitchen' && inFamily(product, key))
+  const pieces = expandProductCollection(products, key).filter(product => product.category !== 'kitchen' && inFamily(product, key))
   if (!category) return pieces
   const here = pieces.filter(product => getProductFacets(product).category === category)
   return here.length ? [...here, ...pieces.filter(product => !here.includes(product))] : []

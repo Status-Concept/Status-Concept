@@ -21,5 +21,5 @@ it('shows the closer crop in lists only, on products that exist', async () => {
 }, 30000)
 
 it('gives search engines a public address for products whose main photograph is a bundled file', () => {
-  for (const product of publicSearchProducts) expect(publicPhoto(product), product.id).toMatch(/^\/product-images\//)
+  for (const product of publicSearchProducts) expect(publicPhoto(product), product.id).toMatch(/^\/(?:product-images|photography)\//)
 })

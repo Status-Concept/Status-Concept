@@ -7,7 +7,7 @@ import { tableCaption, tableChoice } from '../data/tableFinishes'
 import { finishName } from '../data/finishNames'
 import { productOfSaved } from '../data/savedViews'
 import { SICILY_PARTS, sicilyIds, sicilyPartNames } from '../data/sicilyModules'
-import { diningPieces } from '../data/diningPieces'
+
 import { currentFrame } from '../data/replacedFrames'
 import { getColourTarget, productColourViews } from '../colour-preview/targets'
 import { getFabricView, getStudyView, offeredFrame } from '../colour-preview/variants'
@@ -60,8 +60,7 @@ function choicePhoto(product, params) {
   const table = tableChoice(id, params)
   if (table) return table.image
   const part = params.get('part')
-  const piece = diningPieces(id).find(item => item.part === part)
-  if (piece) return piece.img
+
   const fabric = fabricFor(params.get('fabric'))?.name
   if (part || productColourViews[id]) {
     const target = getColourTarget(id, part, Number(params.get('view')) || 0)
@@ -126,9 +125,8 @@ export function inLanguage(stored, pt) {
   if (sicilyPartNames[part] && savedProduct(item)?.id === 'sicily-modular-set') {
     return { ...item, name: sicilyPartNames[part][pt ? 1 : 0], configuration: undefined }
   }
-  // A table or a chair of a dining set has no product of its own, but it has a name in both languages.
-  const product = part ? diningPieces(savedProduct(item)?.id).find(piece => piece.part === part) : savedProduct(item)
-  if (!product) return item
+  const product = savedProduct(item)
+  if (!product || part) return item
   // A piece that now comes in one fabric only was perhaps saved in another.
   if (product.studyFabric) item.fabric = product.photographedFabric
   const name = (pt && product.ptName) || product.name

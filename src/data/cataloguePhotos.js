@@ -20,7 +20,7 @@ const records = [
   ...loungeSets,
   // The close-up of the top of the same table, from the bar set.
   ['local-product-3bc4a92b4f03', 'Reno Bar Table', 'Mesa alta Reno',
-    [photos('reno-bar-table', 2)[0], renoTop],
+    [photos('reno-bar-table', 2)[0], renoSet, renoTop],
     'A slim dark top with fine white and copper veins rests on two uprights joined by a flat base.',
     'Duas colunas unidas por uma base plana sustentam um tampo escuro e fino, com veios brancos e acobreados.'],
   ['local-product-951bb7c63b93', 'Bella Dining Table & Armchairs', 'Mesa de jantar e cadeiras com braços Bella', bellaDining.finishes.flatMap(f => f.images),

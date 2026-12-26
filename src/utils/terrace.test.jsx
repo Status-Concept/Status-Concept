@@ -174,14 +174,14 @@ it('still offers every way to send a list that is too long for a link', async ()
   expect(side.textContent).toContain('This is a long list')
 }, 15000)
 
-// A table with lengths, a parasol with sizes, a kitchen with sizes, a set's own table and a module.
+// A table with lengths, a parasol with sizes, a kitchen with sizes, a chair that was part of a set and a module.
 it.each([
   ['dining&type=table', '/en/product/lisbon-dining-table/'],
-  ['dining&type=table', '/en/product/laguna-dining-table-reno-armchairs/?part=table'],
+  ['dining&type=table', '/en/product/laguna-dining-table/'],
   ['shade', '/en/product/glatz-alu-smart/'],
   ['kitchen', '/en/product/teak-carbon-line-kamado-table/'],
   ['lounge&collection=sicily&subcat=upholstered', '/en/product/sicily-modular-set/?part=centre'],
-  ['dining&type=bar-stool', '/en/product/reno-bar-table-chairs/?part=chair'],
+  ['dining&type=bar-stool', '/en/product/reno-bar-chair/'],
 ])('knows a %s piece saved in the catalogue on its page: %s', async (category, path) => {
   openPage('/en/products?cat=' + category)
   await waitFor(() => expect(document.querySelector(`.rd-product-card a[href="${path}"]`)).toBeTruthy())
@@ -209,13 +209,15 @@ it.each([
 
 it('asks for the one fabric of a piece that was saved in another', () => {
   for (const id of ['/product/local-product-c014dbcbcb5b?part=chair&fabric=3758', '/product/local-product-c014dbcbcb5b?fabric=10040'])
-    expect(selectionLine(inLanguage({ id }, false), false)).toMatch(/Lead Chiné/)
+    expect(selectionLine(inLanguage({ id: canonicalSavedId(id) }, false), false)).toMatch(/Lead Chiné/)
 })
 
 const SICILY = '/en/product/sicily-modular-set?part='
 it.each([
   ['local-product-2c87b088d9e8'], ['florida-dining'],
-  ['/product/local-product-7bd1a805d19d?part=table', '/en/product/local-product-7bd1a805d19d?part=table'],
+  // The part of a set that was saved is the piece with a page of its own now.
+  ['/product/local-product-7bd1a805d19d?part=table', '/en/product/laguna-dining-table/'],
+  ['/product/local-product-c014dbcbcb5b?part=chair&fabric=3758', '/en/product/reno-bar-chair/'],
   ['glatz-sombrano-s-plus'], ['glatz-alu-smart'], ['glatz-alu-twist'], ['glatz-castello-pro'], ['glatz-palazzo-noblesse'],
   ['teak-carbon-line-cabinet-table-with-kamado-egg'], ['teak-carbon-line-kamado-table'],
   ['sicily-corner-module', SICILY + 'corner'], ['sicily-centre-module', SICILY + 'centre'], ['sicily-ottoman', SICILY + 'ottoman'],

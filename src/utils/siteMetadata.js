@@ -118,8 +118,8 @@ export const collectionDescription = (name, category, pt) => category === 'kitch
 /** The collections with a page of their own, and their names. siteMetadata.test.js compares them with the catalogue. */
 const sameName = (...names) => Object.fromEntries(names.map(name => [name.toLowerCase(), [name, name]]))
 export const COLLECTIONS = {
-  lounge: sameName('Antigua', 'Bali', 'Bella', 'Berlin', 'Celia', 'Luanda', 'Oxford', 'Sicily', 'Tahiti'),
-  dining: sameName('Bella', 'Celia', 'Florida', 'Laguna', 'Lisbon', 'Reno', 'Zanzibar'),
+  lounge: sameName('Antigua', 'Bali', 'Bella', 'Berlin', 'Celia', 'Luanda', 'Miami', 'Oxford', 'Sicily', 'Tahiti'),
+  dining: sameName('Bella', 'Celia', 'Florida', 'Laguna', 'Lisbon', 'Miami', 'Reno'),
   tables: sameName('Berlin'),
   sunlounger: sameName('Bali', 'Berlin', 'Crete', 'Oxford', 'Tahiti'),
   shade: {

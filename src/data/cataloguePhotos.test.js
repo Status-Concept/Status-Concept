@@ -3,12 +3,14 @@ import { catalogueAliases, catalogueRedirect } from './catalogueAliases'
 import { approvedWhitePhoto } from './approvedWhitePhotos'
 import { listCover } from './listCovers'
 import { cataloguePhotos } from './cataloguePhotos'
-import { publicSearchProducts } from './productCatalog'
+import { renoBarSet } from './inspirationSets'
+import { publicSearchProducts, routableProducts } from './productCatalog'
 import { fabricFor } from '../utils/terrace'
 import { productThumbnail } from '../utils/productThumbnail'
 
 it('keeps one public product per listing and resolves old links to photographed options', () => {
   const active = new Map(publicSearchProducts.map(p => [p.id, p]))
+  const known = new Map(routableProducts.map(p => [p.id, p]))
   expect(catalogueAliases.size).toBeGreaterThan(0)
   for (const [old, target] of catalogueAliases) {
     expect(active.has(old)).toBe(false)
@@ -17,8 +19,10 @@ it('keeps one public product per listing and resolves old links to photographed 
       expect(catalogueRedirect(old, '?ref=old')).toBe(target.path)
       continue
     }
-    const product = active.get(target.id)
-    expect(product).toBeDefined()
+    // One is an older listing of a set that is on Inspiration now.
+    const product = known.get(target.id)
+    expect(product?.withdrawn, old).toBeUndefined()
+    expect(product, old).toBeDefined()
     const url = new URL(catalogueRedirect(old, '?ref=old'), 'https://statusconcept.site')
     expect(url.pathname).toBe('/product/' + target.id)
     expect(url.searchParams.get('ref')).toBe('old')
@@ -33,14 +37,14 @@ it('keeps one public product per listing and resolves old links to photographed 
 it('keeps the original galleries behind the approved catalogue covers', () => {
   const photos = []
   for (const [id, record] of cataloguePhotos) {
-    const product = publicSearchProducts.find(p => p.id === id)
+    const product = routableProducts.find(p => p.id === id)
     expect(productThumbnail(product)).toBe(listCover(id) || approvedWhitePhoto(id) || record.images[0])
     expect(product.images).toEqual(record.images)
     expect(product.originalPhotos).toBe(true)
     if (record.finishes) expect(record.finishes.flatMap(f => f.images)).toEqual(record.images)
     photos.push(...product.images)
   }
-  // A photograph belongs to one product. Only the close-up of the Reno top is in the bar set and in its table.
+  // A photograph belongs to one product. The bar table shows the ones of the set with its chairs too.
   const repeated = photos.filter((photo, index) => photos.indexOf(photo) !== index)
-  expect(repeated.every(photo => photo.includes('reno-bar')), repeated.join()).toBe(true)
+  expect(repeated).toEqual(cataloguePhotos.get(renoBarSet).images)
 })
