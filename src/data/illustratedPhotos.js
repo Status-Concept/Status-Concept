@@ -18,4 +18,4 @@ export const illustratedPhotos = [
 const illustrated = new Set(illustratedPhotos)
 export const isIllustratedPhoto = image => illustrated.has(image)
 /** The same, counting the settings too: for the cards and pages that may show either. */
-export const isIllustration = image => isIllustratedPhoto(image) || image.startsWith('/product-images/terrace/')
+export const isIllustration = image => isIllustratedPhoto(image) || Boolean(image?.startsWith('/product-images/terrace/'))

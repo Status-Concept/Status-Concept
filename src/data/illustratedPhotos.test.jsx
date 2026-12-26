@@ -1,8 +1,11 @@
 import { existsSync } from 'node:fs'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, expect, it } from 'vitest'
 import App from '../App'
+import SearchPanel from '../components/SearchPanel'
+import { AuthProvider } from '../context/AuthContext'
+import { FavoritesProvider } from '../FavoritesContext'
 import { illustratedPhotos, isIllustration } from './illustratedPhotos'
 import { publicSearchProducts } from './productCatalog'
 import { pageProduct } from './productPages'
@@ -78,4 +81,31 @@ it.each(['', '&view=list'])('says so on the card of a collection whose picture w
   const card = name => [...document.querySelectorAll('main .rd-card-link')].find(link => link.textContent === name).closest('article')
   for (const name of ['Bella', 'Reno']) expect(card(name).textContent.includes(words.en), name).toBe(isIllustration(picture(card(name))))
   expect(card('Bella').textContent).toContain(words.en)
+})
+
+const says = (box, lang) => box.textContent.includes(words[lang])
+const expectLabels = (boxes, lang) => {
+  for (const box of boxes) expect(says(box, lang), box.textContent).toBe(isIllustration(picture(box)))
+  expect(boxes.some(box => says(box, lang))).toBe(true)
+}
+
+it.each(['en', 'pt'])('says so in the suggestions of a product (%s)', async lang => {
+  open(`/${lang}/product/bella-dining-table`)
+  await screen.findByRole('heading', { level: 1 }, slow)
+  expectLabels([...document.querySelectorAll('.related-link')], lang)
+})
+
+it.each(['en', 'pt'])('says so in the results of the search (%s)', async lang => {
+  render(<MemoryRouter initialEntries={[`/${lang}/`]}><SearchPanel open onClose={() => {}} /></MemoryRouter>)
+  fireEvent.change(screen.getByRole('combobox'), { target: { value: 'bella' } })
+  await waitFor(() => expect(document.querySelectorAll('.site-search-product-copy').length).toBeGreaterThan(1), slow)
+  expectLabels([...document.querySelectorAll('.site-search-product-copy')].map(copy => copy.parentElement).filter(card => card.querySelector('img')), lang)
+})
+
+it.each(['en', 'pt'])('says so in the saved pieces (%s)', async lang => {
+  localStorage.setItem('status_concept_favorites', JSON.stringify(['round-dining-table', 'berlin'].map(id => publicSearchProducts.find(product => product.id === id)).map(({ id, name, img }) => ({ id, name, img }))))
+  render(<MemoryRouter initialEntries={[`/${lang}/favorites`]}><AuthProvider><FavoritesProvider><App /></FavoritesProvider></AuthProvider></MemoryRouter>)
+  await waitFor(() => expect(document.querySelectorAll('.terrace-line')).toHaveLength(2), slow)
+  expectLabels([...document.querySelectorAll('.terrace-line')], lang)
+  localStorage.clear()
 })

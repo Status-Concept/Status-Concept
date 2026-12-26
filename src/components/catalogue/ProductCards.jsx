@@ -2,11 +2,11 @@ import AmbientPhoto from '../AmbientPhoto'
 import LocalizedLink from '../LocalizedLink'
 import NoImagePlaceholder from '../NoImagePlaceholder'
 import PhotoViewer from '../PhotoViewer'
+import PictureLabel from '../PictureLabel'
 import ProductBrand from '../ProductBrand'
 import StudioImage from '../StudioImage'
 import FavoriteButton from '../../FavoriteButton'
 import { brandsOf } from '../../data/furnitureBrands'
-import { isIllustration } from '../../data/illustratedPhotos'
 import { listTexts } from '../../data/listTexts'
 import { shortTexts } from '../../data/productTexts'
 import { cardSelection } from '../../utils/cardSelection'
@@ -26,9 +26,6 @@ function kindLabel(product, pt) {
   if (isSet(product)) return setLabel(pt)
   return product.publishedCorrection ? illustrationLabel(pt) : ''
 }
-
-/** Under a picture that is not of one piece only: says when it was made with AI. */
-export const PictureLabel = ({ image, pt }) => (isIllustration(image) ? <span className="rd-product-cat fs" data-no-translate>{illustrationLabel(pt)}</span> : null)
 
 // The line under the name: what kind of card it is and the brand. Without either, a search says the category.
 export function CardLabel({ product, showBrand, pt, className }) {

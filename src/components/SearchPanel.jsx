@@ -1,3 +1,4 @@
+import PictureLabel from './PictureLabel'
 import StudioImage from './StudioImage'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
@@ -260,6 +261,7 @@ export default function SearchPanel({ open, onClose }) {
                         {collectionMatch.category && <span className="fs" data-no-translate>{categoryTitle(collectionMatch.category, isPortuguese)}</span>}
                         <strong className="ff" data-no-translate>{collectionMatch.name}</strong>
                         <small className="fs" data-no-translate>{productCount(collectionMatch.count, isPortuguese)} · {isPortuguese ? 'Abrir coleção' : 'Open collection'}</small>
+                        <PictureLabel as="small" className="fs" image={collectionMatch.image} pt={isPortuguese} />
                       </span>
                     </LocalizedLink>
                   </div>
@@ -286,6 +288,7 @@ export default function SearchPanel({ open, onClose }) {
                               <span className="fs" data-no-translate>{categoryTitle(getProductFacets(product).category, isPortuguese)}</span>
                               <strong className="ff" data-no-translate>{isPortuguese && product.ptName ? product.ptName : product.name}</strong>
                               {productCollectionLabel(product, isPortuguese) && <small className="fs" data-no-translate><ProductBrand product={product} pt={isPortuguese} before={productCollectionLabel(product, isPortuguese)} /></small>}
+                              <PictureLabel as="small" className="fs" image={productThumbnail(product)} pt={isPortuguese} />
                             </span>
                           </LocalizedLink>
                         )

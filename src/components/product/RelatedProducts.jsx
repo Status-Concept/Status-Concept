@@ -1,5 +1,6 @@
 import { passFocus } from '../../utils/passFocus'
 import LocalizedLink from '../LocalizedLink'
+import PictureLabel from '../PictureLabel'
 import ProductBrand from '../ProductBrand'
 import StudioImage from '../StudioImage'
 import { productSrcSet } from '../../utils/imageVariants'
@@ -23,6 +24,7 @@ function RelatedCard({ item, pt }) {
       <div aria-hidden="true" className={`rd-product-meta fs ${isKitchen ? 'kitchen-product-meta' : ''}`}>
         <span data-no-translate><ProductBrand product={item} pt={pt} before={kitchenWidth(item, pt) || productCollectionLabel(item, pt)} /></span>
       </div>
+      <PictureLabel image={photo} pt={pt} />
     </div>
   </LocalizedLink>
 }
