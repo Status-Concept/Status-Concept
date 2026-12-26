@@ -2,7 +2,7 @@
 
 exports[`keeps the en lists as they are 1`] = `
 {
-  "/en/products/": "5b931441ba5a",
+  "/en/products/": "f3a0f09e053f",
   "/en/products/?cat=decor": "f2288e6488bc",
   "/en/products/?cat=statues": "acffe3249901",
   "/en/products/?q=berlin": "0612bddef175",
@@ -82,7 +82,7 @@ exports[`keeps the en product pages as they are 1`] = `
   "/en/product/duna/": "bda3d77c2f15",
   "/en/product/dunbar-lounge/": "ca51880f0096",
   "/en/product/florida-dining/": "0076eb3af8d3",
-  "/en/product/gibraltar/": "9aadc1f2df8c",
+  "/en/product/gibraltar/": "6600b9cca344",
   "/en/product/glatz-alu-smart/": "38fe5d0e5b2d",
   "/en/product/glatz-alu-twist/": "7dbe832a9a57",
   "/en/product/glatz-castello-pro/": "0617c834bfe3",
@@ -163,7 +163,7 @@ exports[`keeps the en product pages as they are 1`] = `
 
 exports[`keeps the pt lists as they are 1`] = `
 {
-  "/pt/products/": "ca86d699ffed",
+  "/pt/products/": "58b4f63db24f",
   "/pt/products/?cat=decor": "37ac9f90b18c",
   "/pt/products/?cat=statues": "9d1c93653aef",
   "/pt/products/?q=berlin": "99d46a77e264",
@@ -243,7 +243,7 @@ exports[`keeps the pt product pages as they are 1`] = `
   "/pt/product/duna/": "d1606de777e0",
   "/pt/product/dunbar-lounge/": "76c5ce9dbf87",
   "/pt/product/florida-dining/": "60a06f5af4bc",
-  "/pt/product/gibraltar/": "1e844b437dd6",
+  "/pt/product/gibraltar/": "8f56a56762d2",
   "/pt/product/glatz-alu-smart/": "c0fa7e731147",
   "/pt/product/glatz-alu-twist/": "5d895047b915",
   "/pt/product/glatz-castello-pro/": "5988abb927a3",
