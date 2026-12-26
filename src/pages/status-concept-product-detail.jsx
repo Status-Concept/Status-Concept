@@ -224,6 +224,8 @@ function ProductPage({ id, product }) {
   const configuration = table ? tableCaption(table)
     : finish?.captions || product.captions?.[studioIndex] || (previewTarget?.label && !onWholeSet && !onModule ? [previewTarget.label, previewTarget.ptLabel] : null)
   // What is written under the title is about the open photograph. One without a caption has none.
+  const [noteEn, notePt, notedPhoto] = photoNotes[id] || []
+  const photoNote = (!notedPhoto || originals.includes(notedPhoto)) && (pt ? notePt : noteEn)
   const caption = originals[active] === product.settingImage ? product.settingCaption
     : inSetting || studioPhotos.includes(originals[active]) ? configuration : undefined
   // The showroom and the supplier know the kitchens by their English name.
@@ -301,7 +303,7 @@ function ProductPage({ id, product }) {
           {shownWith[id] && <p className="rd-lede fs" data-no-translate>{pt
             ? `Na fotografia há também ${shownWith[id][1]}. Pergunte ao showroom o que está incluído.`
             : `Shown with ${shownWith[id][0]}. Ask the showroom what is included.`}</p>}
-          {photoNotes[id] && <p className="rd-lede fs" data-no-translate>{photoNotes[id][pt ? 1 : 0]}</p>}
+          {photoNote && <p className="rd-lede fs" data-no-translate>{photoNote}</p>}
           {onScene && <p className="rd-lede fs" data-no-translate>{pt
             ? 'Ilustração IA de ambiente, criada a partir da fotografia do produto. Confirme a peça e os acabamentos no showroom.'
             : 'AI illustration of a setting, made from the product photograph. Check the piece and finishes in the showroom.'}</p>}

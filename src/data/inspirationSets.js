@@ -1,7 +1,7 @@
 // Tables photographed with their chairs. They are not products: each piece has a page of its own and the
 // whole table is shown on Inspiration, at #<address of the set>. The page draws from this file alone, so it does
-// not load the catalogue; inspirationSets.test.js compares the names with it. A set whose pieces have no page
-// yet leads nowhere.
+// not load the catalogue; inspirationSets.test.js compares the names with it. A set whose pieces do not
+// all have a page yet offers a proposal instead.
 const lisbonTable = { id: 'local-product-2c87b088d9e8', name: 'Lisbon Dining Table', ptName: 'Mesa de jantar Lisbon' }
 const lisbonChair = { id: 'lisbon-dining-armchair', name: 'Lisbon Dining Armchair', ptName: 'Cadeira de jantar Lisbon com braços' }
 const lagunaTable = { id: 'laguna-dining-table', name: 'Laguna Dining Table', ptName: 'Mesa de jantar Laguna' }
