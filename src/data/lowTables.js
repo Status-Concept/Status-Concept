@@ -61,6 +61,14 @@ export const lowTables = [
     ],
   }),
   lowTable({
+    id: 'tahiti-coffee-table', name: 'Tahiti Coffee Table', ptName: 'Mesa de centro Tahiti', collectionName: 'Tahiti', type: 'coffee-table',
+    images: [photo('tahiti-coffee-table-1')],
+    copy: [
+      'Low rectangular coffee table with a slatted teak top on short dark legs.',
+      'Mesa de centro baixa e retangular, com um tampo de ripas de teca sobre pés curtos e escuros.',
+    ],
+  }),
+  lowTable({
     id: 'cuba-side-table', name: 'Cuba Side Table', ptName: 'Mesa de apoio Cuba', collectionName: 'Cuba', type: 'side-table',
     images: [photo('cuba-side-table-1')],
     copy: [

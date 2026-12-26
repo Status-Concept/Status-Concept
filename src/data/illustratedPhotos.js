@@ -22,6 +22,7 @@ export const illustratedPhotos = [
   '/product-images/collection-originals/tokyo-coffee-table-black-white.webp',
   '/product-images/collection-originals/tokyo-coffee-table-white-white.webp',
   '/product-images/collection-originals/santorini-coffee-table-1.webp',
+  '/product-images/collection-originals/tahiti-coffee-table-1.webp',
   '/product-images/studio/base-corsica-white-v1.webp',
   '/product-images/studio/base-oxford-daybed-v3.webp',
   '/product-images/studio/base-crete-sun-lounger-v1.webp',

@@ -18,7 +18,7 @@ const open = async path => {
 const shown = () => document.querySelector('.rd-desktop-main-image img').getAttribute('src')
 
 const TYPES = {
-  'tokyo-coffee-table': 'coffee-table', 'bora-bora-coffee-table': 'coffee-table', 'bari-firepit-coffee-table': 'coffee-table', 'santorini-coffee-table': 'coffee-table',
+  'tokyo-coffee-table': 'coffee-table', 'bora-bora-coffee-table': 'coffee-table', 'bari-firepit-coffee-table': 'coffee-table', 'santorini-coffee-table': 'coffee-table', 'tahiti-coffee-table': 'coffee-table',
   'cuba-side-table': 'side-table', 'conrad-side-table': 'side-table', 'u-shaped-side-table': 'side-table',
 }
 
@@ -37,8 +37,8 @@ describe('tables from the archive', () => {
       expect(copy.join(' '), id).not.toMatch(/\d/)
       for (const image of page.images) {
         expect(existsSync('public' + image), image).toBe(true)
-        // Drawn from their photographs: every Tokyo but the charcoal one, and the Santorini.
-        expect(isIllustration(image), image).toBe(/tokyo-coffee-table-(black|white)|santorini-coffee-table/.test(image))
+        // Drawn from their photographs: every Tokyo but the charcoal one, the Santorini and the Tahiti.
+        expect(isIllustration(image), image).toBe(/tokyo-coffee-table-(black|white)|(santorini|tahiti)-coffee-table/.test(image))
       }
     }
   })

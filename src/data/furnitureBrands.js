@@ -13,7 +13,7 @@ const rope = new Set([
 const tables = new Set([
   'florida-dining', 'local-product-2c87b088d9e8', 'local-product-3bc4a92b4f03', 'bella-dining-table', 'laguna-dining-table', 'round-dining-table',
   'berlin-coffee-table', 'berlin-side-table', 'side-table-tray',
-  'tokyo-coffee-table', 'bora-bora-coffee-table', 'bari-firepit-coffee-table', 'santorini-coffee-table', 'cuba-side-table', 'conrad-side-table', 'u-shaped-side-table',
+  'tokyo-coffee-table', 'bora-bora-coffee-table', 'bari-firepit-coffee-table', 'santorini-coffee-table', 'tahiti-coffee-table', 'cuba-side-table', 'conrad-side-table', 'u-shaped-side-table',
 ])
 
 const upholstered = new Set([
