@@ -21,7 +21,7 @@ it.each(['en', 'pt'])('names the selected pieces as the catalogue does in %s', a
   render(<MemoryRouter initialEntries={[`/${lang}/images`]}><App /></MemoryRouter>)
   const region = await screen.findByRole('region', { name: /Selected settings|Ambientes selecionados/ })
   const links = within(region).getAllByRole('link')
-  expect(links).toHaveLength(8)
+  expect(links).toHaveLength(7)
   for (const link of links) {
     const product = publicSearchProducts.find(({ id }) => link.getAttribute('href').endsWith(`/product/${productSlug(id)}/`))
     expect(within(link).getByRole('heading').textContent).toBe((lang === 'pt' && product.ptName) || product.name)

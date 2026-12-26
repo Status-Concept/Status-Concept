@@ -21,7 +21,7 @@ const featured = [
   { id: 'tokyo-lounge', name: 'Tokyo Lounge Set', ptName: 'Conjunto Tokyo', image: 'catalog/tokyo-lounge/03' },
 
   { id: 'luanda-2', name: 'Luanda Lounge with Daybed', ptName: 'Conjunto Luanda com cama de exterior', image: 'catalog/luanda-2/01' },
-  { id: 'lisbon-dining-table-lisbon-armchair', name: 'Lisbon Dining Table & Armchairs', ptName: 'Mesa de jantar e cadeiras com braços Lisbon', image: 'catalog/lisbon-dining-table-lisbon-armchair/01' },
+
   { id: 'gibraltar', name: 'Gibraltar Double Sun Lounger', ptName: 'Espreguiçadeira dupla Gibraltar', image: 'terrace/gibraltar', illustration: true },
   { id: 'sicily-modular-set', name: 'Sicily Modular Set', ptName: 'Conjunto modular Sicily', image: 'terrace/sicily-modular-set-v3', illustration: true },
 ].map(piece => ({ ...piece, image: `/product-images/${piece.image}.webp` }))
