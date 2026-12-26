@@ -169,6 +169,12 @@
 .catalogue-applied button:hover { color: var(--accent-hover); }
 .catalogue-clear { background: none; padding: 0; text-decoration: underline; text-underline-offset: 4px; }
 .catalogue-more { position: relative; }
+/* On the narrowest phones the names of the order still end with the page. */
+@media (max-width: 360px) {
+  .catalogue-meta { gap: 6px; }
+  .catalogue-filter-trigger ~ .catalogue-meta .catalogue-result-count { padding-left: 6px; }
+  .catalogue-sort { max-width: 62%; }
+}
 /* With one result or none there is no order to choose, and the panel opens towards the left. */
 .catalogue-result-count + .catalogue-more { margin-left: auto; }
 .catalogue-more summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--text-body); }

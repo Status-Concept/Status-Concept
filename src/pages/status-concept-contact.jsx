@@ -55,7 +55,8 @@ const CONTACT_PAGE = () => {
   // A product enquiry can arrive via ?product= or router state (from a product page).
   const enquiryProduct = askedProduct(searchParams, pt) || location.state?.product || "";
   const productPage = askedPage(searchParams);
-  const request = enquiryProduct + '?' + searchParams;
+  // The same in both languages: the name of the piece as it is shown changes with the language.
+  const request = (location.state?.product || '') + '?' + searchParams;
   const dimensions = searchParams.has('dimensions');
   const enquiryInterest = searchParams.get("interest") || location.state?.interest || "";
   // From the latest values: typing at once must not undo what the page has just filled in.

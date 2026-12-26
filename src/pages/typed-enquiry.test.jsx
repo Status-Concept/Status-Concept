@@ -2,6 +2,7 @@ import { afterEach, expect, it } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { RouterProvider, createMemoryRouter } from 'react-router-dom'
 import App from '../App'
+import { enquiryPath } from '../utils/enquiryPath'
 
 // What was written in the form is still there after a look at another page, and is gone with the visit.
 const start = path => {
@@ -84,4 +85,19 @@ it('goes to the showroom of the link again, and stays where it is with the other
   await go('/pt/contact/?showroom=almancil')
   await waitFor(() => expect(seen).toEqual(['visit-heading', 'visit-heading']))
   delete Element.prototype.scrollIntoView
+})
+
+const translated = enquiryPath({ name: ['Bali Sun Lounger', 'Espreguiçadeira Bali'], category: 'sunlounger' }).replace(/^\/contact\/?/, '/en/contact/')
+
+it('keeps a proposal that was edited as it is when the language changes', async () => {
+  const go = start(translated)
+  await waitFor(async () => expect((await field('message')).value).toContain('Bali'))
+  const edited = (await field('message')).value.replace("I'd like", 'We would like')
+  expect(edited).toContain('We would like')
+  await type('message', edited)
+  for (const language of ['pt', 'en']) {
+    await go(translated.replace('/en/', `/${language}/`))
+    await waitFor(() => expect(document.documentElement.lang.slice(0, 2)).toBe(language))
+    expect((await field('message')).value).toBe(edited)
+  }
 })

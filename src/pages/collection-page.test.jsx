@@ -175,21 +175,31 @@ it.each(['reno', 'laguna', 'bella', 'lisbon', 'berlin', 'conrad'])('offers the c
   expect(new URL(link.href).searchParams.get('collection')).toBe(name)
 })
 
-it('leaves the brand behind when the category changes, in the lists and among the results', async () => {
+it('leaves the brand behind when the category of a list changes', async () => {
   const router = open('/en/products/lounge/?brand=able&sort=name')
   await screen.findAllByRole('article')
   fireEvent.click(within(screen.getByRole('navigation', { name: 'Switch category' })).getByRole('link', { name: 'Shade solutions' }))
   await waitFor(() => expect(router.state.location.pathname).toContain('/products/shade'))
   expect(router.state.location.search).toBe('?sort=name')
   expect((await screen.findAllByRole('article')).length).toBeGreaterThan(0)
-  cleanup()
-  const results = open('/en/products/?q=white&brand=divano')
-  const scopes = await screen.findByRole('group', { name: /^Filter sea/ })
-  const dining = within(scopes).getByRole('button', { name: /^Dining/ })
-  const count = Number(dining.textContent.match(/\d+/)[0])
-  fireEvent.click(dining)
-  await waitFor(() => expect(results.state.location.search).not.toContain('brand'))
-  expect(await screen.findAllByRole('article')).toHaveLength(count)
+})
+
+it('counts among the results only the pieces of the chosen brand, and keeps it from one category to the next', async () => {
+  const results = open('/en/products/?q=set&brand=able')
+  const tabs = async () => within(await screen.findByRole('group', { name: /^Filter sea/ }))
+  const numberOf = button => Number(button.textContent.match(/\d+$/)[0])
+  const names = (await tabs()).getAllByRole('button').map(button => button.textContent.replace(/\d+$/, ''))
+  expect(names.length).toBeGreaterThan(2)
+  let sum = 0
+  for (const name of [...names.slice(1), names[0]]) {
+    fireEvent.click((await tabs()).getByRole('button', { name: text => text.startsWith(name) }))
+    await waitFor(async () => expect((await tabs()).getByRole('button', { pressed: true }).textContent).toContain(name))
+    expect(results.state.location.search).toContain('brand=able')
+    const shown = numberOf((await tabs()).getByRole('button', { pressed: true }))
+    expect(await screen.findAllByRole('article')).toHaveLength(shown)
+    if (name === names[0]) expect(shown).toBe(sum)
+    sum += shown
+  }
 })
 
 it.each([
