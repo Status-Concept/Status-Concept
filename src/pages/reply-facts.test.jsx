@@ -38,7 +38,7 @@ it('leads from a product to what the showroom says of delivery', async () => {
   Element.prototype.scrollIntoView = scroll
   fireEvent.click(screen.getByRole('link', { name: /Delivery and care/ }))
   await waitFor(() => expect(document.querySelector('#delivery')?.textContent).toContain('We deliver to Z.'))
-  expect(scroll.mock.contexts.some(element => element.id === 'delivery')).toBe(true)
+  await waitFor(() => expect(scroll.mock.contexts.some(element => element.id === 'delivery')).toBe(true))
 })
 
 it.each(['/pt/fabric-library', '/pt/after-care'])('gives the advice of each material on %s', async path => {
