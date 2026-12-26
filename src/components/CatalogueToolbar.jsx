@@ -92,7 +92,7 @@ export default function CatalogueToolbar({ fields, count, withCollections, hasSe
         )}
         <div className="catalogue-meta">
           <p ref={total} tabIndex={-1} className="catalogue-result-count" role="status">
-            {count} {withCollections ? (pt ? "produtos e coleções" : "products and collections shown") : pt ? (hasSearch ? (count === 1 ? "resultado" : "resultados") : (count === 1 ? "produto" : "produtos")) : (hasSearch ? (count === 1 ? "result" : "results") : (count === 1 ? "product shown" : "products shown"))}
+            {count} {withCollections ? (pt ? "produtos e coleções" : "products and collections") : pt ? (hasSearch ? (count === 1 ? "resultado" : "resultados") : (count === 1 ? "produto" : "produtos")) : (hasSearch ? (count === 1 ? "result" : "results") : (count === 1 ? "product shown" : "products shown"))}
           </p>
           {count > 1 && (
             <PatientSelect className="catalogue-sort" aria-label={pt ? "Ordenar produtos" : "Sort products"} value={sort} onCommit={(next) => onChange({ sort: next === "featured" ? null : next })}>

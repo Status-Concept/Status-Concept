@@ -28,7 +28,7 @@ it('shows each collection of the lounge as one card, and every other piece on it
   const joined = new Set(collections.flatMap(({ collection }) => collectionPieces(publicSearchProducts, collection).map(({ name }) => name)))
   expect(all.filter(({ name, collection }) => !collection && joined.has(name))).toEqual([])
   expect(all).toHaveLength(23)
-  expect(screen.getByRole('status').textContent.trim()).toBe('23 products and collections shown')
+  expect(screen.getByRole('status').textContent.trim()).toBe('23 products and collections')
   cleanup()
   open('/pt/products/lounge/')
   expect(await cards()).toHaveLength(23)
