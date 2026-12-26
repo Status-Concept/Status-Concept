@@ -4,10 +4,9 @@ import { withQuery } from '../utils/withQuery'
 export const catalogueAliases = new Map([
   ['local-product-c2e35caa3462', { id: 'local-product-3bc4a92b4f03' }],
   ['local-product-762049aaaf37', { id: 'local-product-7bd1a805d19d' }],
-  ['antigua-white-frame-sofa', { id: 'antigua-sofa-pair', query: 'fabric=10040' }],
+  ['antigua-white-frame-sofa', { id: 'antigua-three-seater', query: 'fabric=10040' }],
   // Withdrawn Antigua listings: the Antigua Sofa Set (antigua-sofa-pair) replaces them.
   ['antigua-lounge', { id: 'antigua-sofa-pair' }],
-  ['antigua-three-seater', { id: 'antigua-sofa-pair' }],
   ['antigua-lisbon', { id: 'antigua-sofa-pair' }],
   ['local-product-5ddee67aa08e', { id: 'local-product-e1b6a6b0bc6b', query: 'finish=right' }],
   ['local-product-7794651d9fa7', { id: 'local-product-0b480251a4ef' }],

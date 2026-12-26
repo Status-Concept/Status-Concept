@@ -8,6 +8,7 @@ const long = (piece, l, w, h) => ({ piece, l: cm(l), w: cm(w), h: cm(h) })
 const berlinArmchair = wide('Armchair', 122, 97, 58)
 const berlinSofa = wide('Three-seater sofa', 273, 97, 58)
 const antiguaTwoSeater = wide('Two-seater sofa', 184, 96, 70)
+const antiguaThreeSeater = wide('Three-seater sofa', 253, 96, 70)
 // From the measured drawings of the three modules, which both Sicily sofas are made of (owner, 24-12-2026).
 // The height is the one of the back, without the cushions.
 const sicilyModules = [
@@ -32,7 +33,8 @@ export const furnitureSizes = {
     wide('Middle unit', 76, 97, 58),
   ],
   // The long ottoman of the photograph is not the square one the previous website measured.
-  'antigua-sofa-pair': [antiguaTwoSeater, wide('Three-seater sofa', 253, 96, 70)],
+  'antigua-sofa-pair': [antiguaTwoSeater, antiguaThreeSeater],
+  'antigua-three-seater': [antiguaThreeSeater],
   'antigua-two-seater': [antiguaTwoSeater],
   'antigua-xl-lounge': [
     wide('3-seater, left arm', 230, 96, 70),

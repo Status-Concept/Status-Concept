@@ -20,6 +20,7 @@ export const furnitureMaterials = {
   'berlin-armchair': sofa,
   'antigua-sofa-pair': antigua,
   'antigua-two-seater': antigua,
+  'antigua-three-seater': antigua,
   'antigua-xl-lounge': antigua,
   'armona-lounge': [...sofa, coffeeTable],
   'aruba-s-lounge': sofa,
