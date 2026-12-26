@@ -33,6 +33,7 @@ export const illustratedPhotos = [
   '/photography/category-tables-v1-1440.webp',
   '/photography/category-sunloungers-v1-1440.webp',
   '/photography/category-shade-v1-1440.webp',
+  '/photography/category-kitchens-v1-1440.webp',
   // The crops the lists show of the pictures above.
   '/product-images/list-covers/bali-v3.webp',
   '/product-images/list-covers/bali-lounge-2-v2.webp',

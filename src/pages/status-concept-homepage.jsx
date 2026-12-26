@@ -10,7 +10,6 @@ import { getLangFromPath } from "../utils/language";
 import { photographySrcSet, productSrcSet } from "../utils/imageVariants";
 import { SHOWROOMS } from "../data/showrooms";
 import { visitPath } from "../utils/enquiryPath";
-import { kitchenHero } from "../data/kitchenHero";
 
 // The pictures made for the categories: scripts/import-category-photography.mjs.
 const picture = name => ({ image: `/photography/category-${name}-v1-1440.webp`, photo: { srcSet: photographySrcSet(`category-${name}-v1`) } });
@@ -22,7 +21,7 @@ const categories = [
   { key: "sunlounger", title: "Sun loungers", ...picture("sunloungers") },
   { key: "tables", title: "Coffee & side tables", ...picture("tables") },
   { key: "shade", title: "Shade solutions", ...picture("shade") },
-  { key: "kitchen", title: "Outdoor kitchens", image: kitchenHero.src, photo: kitchenHero },
+  { key: "kitchen", title: "Outdoor kitchens", ...picture("kitchens") },
 ];
 
 export default function Homepage() {

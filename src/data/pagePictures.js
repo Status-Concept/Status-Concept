@@ -11,7 +11,7 @@ export const pagePictures = {
   '/products/coffee-side-tables': '/photography/category-tables-v1-1440.webp',
   '/products/sun-loungers': '/photography/category-sunloungers-v1-1440.webp',
   '/products/shade': '/photography/category-shade-v1-1440.webp',
-  '/products/outdoor-kitchens': 'src/assets/images/kitchen/kitchen-hero.webp',
+  '/products/outdoor-kitchens': '/photography/category-kitchens-v1-1440.webp',
   '/images': '/product-images/catalog/antalya-daybed/01-v2.webp',
   '/glatz-parasols': '/product-images/glatz/vita-sfera/02.webp',
   '/projects': '/photography/florida-orlando-v2-1440.webp',
