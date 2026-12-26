@@ -51,7 +51,15 @@ it.each(['en', 'pt'])('shows each dining set with links to its pieces, at the pl
     expect(within(card).getByRole('heading').textContent).toBe(lang === 'pt' ? ptName : name)
     expect(card.querySelector('img').getAttribute('src')).toBe(image)
     expect(card.querySelector('img').srcset).toMatch(/ (400|480)w/)
-    expect(within(card).queryAllByRole('link').map(link => [link.textContent, link.getAttribute('href')]))
+    const links = within(card).getAllByRole('link').map(link => [link.textContent, link.getAttribute('href')])
+    // A set whose pieces are not all on the site can be asked for whole.
+    if (pieces.length < 2) {
+      const [text, address] = links.pop()
+      expect(text).toBe(lang === 'pt' ? 'Pedir proposta' : 'Request a proposal')
+      expect(address).toMatch(new RegExp(`^/${lang}/contact/?\\?`))
+      expect(new URL(address, 'https://statusconcept.site').searchParams.get('product')).toBe(name)
+    }
+    expect(links)
       .toEqual(pieces.map(piece => [lang === 'pt' ? piece.ptName : piece.name, `/${lang}/product/${productSlug(piece.id)}/${piece.query || ''}`]))
   })
 })
