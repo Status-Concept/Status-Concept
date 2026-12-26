@@ -127,7 +127,7 @@ export const COLLECTIONS = {
     'giant-parasols': ['Giant parasols', 'Chapéus gigantes'],
     'side-mast-parasols': ['Side-mast parasols', 'Mastro lateral'],
     'windproof-parasols': ['Windproof parasols', 'Chapéus antivento'],
-    'wooden-centre-pole-parasols': ['Wooden centre-pole parasols', 'Mastro central em madeira'],
+    'wooden-centre-pole-parasols': ['Wood and wood-look parasols', 'Madeira e efeito madeira'],
     'vita-collection': ['VITA® Line', 'Linha VITA®'],
   },
   kitchen: {
