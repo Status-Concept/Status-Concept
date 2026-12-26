@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, expect, it } from 'vitest'
 import App from '../App'
+import AmbientPhoto from '../components/AmbientPhoto'
 import SearchPanel from '../components/SearchPanel'
 import { AuthProvider } from '../context/AuthContext'
 import { FavoritesProvider } from '../FavoritesContext'
@@ -108,4 +109,19 @@ it.each(['en', 'pt'])('says so in the saved pieces (%s)', async lang => {
   await waitFor(() => expect(document.querySelectorAll('.terrace-line')).toHaveLength(2), slow)
   expectLabels([...document.querySelectorAll('.terrace-line')], lang)
   localStorage.clear()
+})
+
+it.each(['en', 'pt'])('says so on the setting that covers a card under the pointer (%s)', async lang => {
+  open(`/${lang}/products/lounge`)
+  await screen.findByRole('heading', { level: 1 }, slow)
+  const settings = [...document.querySelectorAll('.rd-product-ambient')]
+  for (const setting of settings) fireEvent.pointerEnter(setting.closest('article'))
+  expectLabels(settings, lang)
+})
+
+it('says nothing on a photograph that covers a card', () => {
+  const { container } = render(<article><AmbientPhoto src="/product-images/studio/base-sicily.webp" /></article>)
+  fireEvent.pointerEnter(container.firstChild)
+  expect(picture(container)).toBe('/product-images/studio/base-sicily.webp')
+  expect(container.textContent).toBe('')
 })

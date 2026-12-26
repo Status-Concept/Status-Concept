@@ -66,7 +66,7 @@ function Card({ product, index, sizes, showBrand, pt, onPreview }) {
         {hasImage
           ? <StudioImage src={thumbnail} srcSet={productSrcSet(thumbnail)} whiteCanvas={isSicilySetCard(product)} sizes={sizes} alt="" loading={first ? 'eager' : 'lazy'} fetchPriority={first ? 'high' : 'auto'} decoding="async" />
           : <NoImagePlaceholder />}
-        {showsAmbient && <AmbientPhoto src={ambient} sizes={sizes} />}
+        {showsAmbient && <AmbientPhoto src={ambient} sizes={sizes} pt={pt} />}
         {hasImage && <button className="quick-look" type="button" aria-haspopup="dialog"
           aria-label={(pt ? 'Vista rápida: ' : 'Quick view: ') + titleOf(product, pt)}
           onClick={() => onPreview(product.id)}>
