@@ -108,12 +108,12 @@ it('opens the piece when a frame colour is chosen on its setting photograph', as
 })
 
 it('preserves the selected fabric and frame if the setting fails in Portuguese', async () => {
-  const photo = await open('antigua-xl-lounge', 'pt')
+  const photo = await open('bali', 'pt')
   press('Nature Grey')
   const frame = screen.getByRole('button', { name: 'Bege' })
   fireEvent.click(frame)
   const studio = src(photo)
-  expect(studio).toContain('antigua-xl-beige-frame-nature-grey-v1')
+  expect(studio).toContain('bali-single-beige-frame-nature-grey-v2')
   press('Ver fotografia 2')
   fireEvent.error(photo)
   expect(src(photo)).toBe(studio)

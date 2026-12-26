@@ -26,9 +26,9 @@ export const baseFrames = finishLibrary.base.map(item => item.name)
 export const offeredFrame = (productId, frame) =>
   (productColourViews[productId] && !fixedFrames.has(productId) && baseFrames.includes(frame) ? frame : '')
 
-// The version is also in scripts/frame-previews.py.
+// The versions are also in scripts/frame-previews.py.
 const framedImage = (key, frame, fabric) =>
-  `/product-images/studio/${key}-${fileName(frame)}-frame${fabric ? '-' + fileName(fabric) : ''}-v1.webp`
+  `/product-images/studio/${key}-${fileName(frame)}-frame${fabric ? '-' + fileName(fabric) : ''}-${key === 'bali-single' ? 'v2' : 'v1'}.webp`
 
 // Fabric photographs belong to a specific view. Never reuse the first
 // configuration's photo on another module or on an editorial setting.
