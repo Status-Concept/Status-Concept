@@ -92,6 +92,9 @@ export function normalizeSearchText(value) {
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/&/g, ' and ')
+    // "300 × 350" and "75,5": the sign between two sides, and one decimal, stay with their numbers.
+    .replace(/(\d) ?× ?(?=\d)/g, '$1x')
+    .replace(/(\d)[.,](\d)(?!\d)/g, '$1p$2')
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
 }
@@ -137,9 +140,15 @@ const PARTS = { burner: 'burner', queimador: 'burner', drawer: 'drawer', gaveta:
 const COUNTED = new RegExp(`\\b(\\d|double|triple|${Object.keys(NUMBERS).join('|')}) (${Object.keys(PARTS).join('|')})(?=e?s? )`, 'g')
 const joinCounts = (text) => ` ${text} `.replace(COUNTED, (_, count, part) => `${{ double: 2, triple: 3 }[count] || NUMBERS[count] || count}${PARTS[part]} ${part}`).trim()
 
-// "350 cm" and "350cm" are one size, also in "300 x 350 cm".
-const joinPhrases = (query) => phrases.reduce((text, [phrase, word]) => text.replaceAll(` ${phrase} `, ` ${word} `), ` ${query} `)
-  .replace(/ (\d+)(?= x \d+(?: x \d+)? ?cm )/g, ' $1cm').replace(/ (\d+) cm(?= )/g, ' $1cm')
+// A size reads the same however it is written: "350 cm" is "350cm", and "300 x 350 cm" is "300x350cm".
+const joinSizes = (text) => text.replace(/(\d)(?:cm)? ?x ?(?=\d)/g, '$1x').replace(/ (\d[\dpx]*) cm(?= )/g, ' $1cm')
+
+// In the text of a product each side is also a size, and so is each number of "166, 226 or 284 cm".
+const withSides = (text) => text
+  .replace(/(?: \d{2,3})+ (?:or|and|to|ou|e|a) \d{2,3}cm(?= )/g, (list) => list.replace(/\d(?= )/g, '$&cm'))
+  .replace(/ (\d[\dp]*(?:x[\dp]+)+)cm(?= )/g, (size, sides) => `${size}${sides.split('x').map((side) => ` ${side}cm`).join('')}`)
+
+const joinPhrases = (query) => joinSizes(phrases.reduce((text, [phrase, word]) => text.replaceAll(` ${phrase} `, ` ${word} `), ` ${query} `))
   .replace(SEATS, (_, number) => `${NUMBERS[number] || number}seats`).trim().replace(FOR_SEATS, (_, number) => ` ${NUMBERS[number] || number}seats`)
 
 const synonymIndex = new Map()
@@ -203,8 +212,8 @@ function readDocument(product) {
   return {
     primary, secondary, details: `${details} ${words}`,
     // A space before each word, so that "round" does not find "around".
-    said: ` ${joinCounts(joinPhrases(`${primary} ${secondary} ${words}`))} `,
-    texts: ` ${joinPhrases(details)} `,
+    said: withSides(` ${joinCounts(joinPhrases(`${primary} ${secondary} ${words}`))} `),
+    texts: withSides(` ${joinPhrases(details)} `),
     names: categoryNames(product).map(normalizeSearchText),
   }
 }
@@ -218,7 +227,10 @@ const forms = (token) => (token.length < 4 ? [token] : [...new Set([
   token, token.replace(/s$/, ''), token.replace(/es$/, ''), token.replace(/oes$/, 'ao'), token.replace(/([ae])is$/, '$1l'),
 ])])
 
-const tokenOptions = (token) => [...new Set(forms(token).flatMap((form) => synonymIndex.get(form) || [form]))]
+// "350 x 300" is the parasol of 300 x 350 too.
+const turned = (token) => token.replace(/^(\d+)x(\d+)(cm)?$/, '$2x$1$3')
+
+const tokenOptions = (token) => [...new Set([...forms(token), turned(token)].flatMap((form) => synonymIndex.get(form) || [form]))]
 
 function scoreProduct(product, normalizedQuery, queryTokens) {
   const document = productDocument(product)
@@ -304,20 +316,37 @@ const withoutSet = query => normalizeSearchText(query).replace(SET, ' ').replace
 // The words the sets of Inspiration are named by.
 const wordsOfSets = new Set(inspirationSets.flatMap(({ name, ptName }) => normalizeSearchText(`${name} ${ptName}`).split(' ')))
 
+const wordsToFind = text => joinPhrases(withoutSet(text)).split(' ').filter(word => word && !fillers.has(word))
+// Most sets are called by their pieces: "Florida Dining Table & Orlando Armchairs". Those titles name a set without the word.
+const titlesOfSets = inspirationSets.flatMap(({ name, ptName, pieces }) => [name, ptName].map(title => ({
+  words: wordsToFind(title), saysSet: normalizeSearchText(title).search(SET) >= 0, ids: pieces.map(({ id }) => id),
+})))
+const setsNamed = query => {
+  const typed = wordsToFind(query)
+  const saysSet = normalizeSearchText(query).search(SET) >= 0
+  return titlesOfSets.filter(title => (saysSet || !title.saysSet) && title.words.every(word => typed.includes(word)))
+}
+
 /** Whether a search is for sets of a table and its chairs, by name or not. They are on Inspiration, not among the products. */
 export function asksForDiningSets(query) {
   const text = normalizeSearchText(query)
   if (/\b(?:dining sets?|conjuntos? (?:de )?(?:jantar|refeicao|refeicoes))\b/.test(text)) return true
-  const named = joinPhrases(withoutSet(text)).split(' ').filter(word => word && !fillers.has(word))
-  return text.search(SET) >= 0 && named.length > 0 && named.every(word => wordsOfSets.has(word))
+  const named = wordsToFind(text)
+  if (!named.length || !named.every(word => wordsOfSets.has(word))) return false
+  return text.search(SET) >= 0 || setsNamed(text).length > 0
 }
 
 export function searchProducts(products, query, { limit = Number.POSITIVE_INFINITY } = {}) {
   const exact = exactSearch(products, query, limit)
   if (exact.length) return exact
   // "Laguna set": the set is on Inspiration, and its table and chairs are here.
-  const pieces = asksForDiningSets(query) ? exactSearch(products, withoutSet(query), limit) : []
-  return pieces.length ? pieces : exactSearch(products, correctQuery(products, query), limit)
+  if (asksForDiningSets(query)) {
+    const pieces = exactSearch(products, withoutSet(query), limit)
+    if (pieces.length) return pieces
+    const ids = new Set(setsNamed(query).flatMap(set => set.ids))
+    if (ids.size) return products.filter(({ id }) => ids.has(id)).slice(0, limit)
+  }
+  return exactSearch(products, correctQuery(products, query), limit)
 }
 
 const collectionOf = (product) => product.collectionName || product.collection

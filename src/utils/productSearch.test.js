@@ -249,8 +249,14 @@ it('leads every set of Inspiration to its pieces and to that page, by its name i
     expect(asksForDiningSets(query), query).toBe(true)
     expect(names(query), query).toContain(piece)
   }
-  for (const { name, ptName } of inspirationSets) for (const title of [name, ptName]) expect(asksForDiningSets('set ' + title), title).toBe(true)
-  for (const query of ['sofa set', 'lounge set', 'conjunto', 'laguna', 'teak set', '']) expect(asksForDiningSets(query), query).toBe(false)
+  for (const { name, ptName, pieces } of inspirationSets) for (const title of [name, ptName, ptName.replaceAll(' e ', ' & ')]) {
+    expect(asksForDiningSets(title), title).toBe(true)
+    expect(asksForDiningSets('set ' + title), title).toBe(true)
+    // The whole title finds the pieces of that set.
+    const ids = findResults(publicSearchProducts, title).found.map(product => product.id)
+    for (const { id } of pieces) expect(ids, title).toContain(id)
+  }
+  for (const query of ['sofa set', 'lounge set', 'conjunto', 'laguna', 'teak set', 'Laguna Dining Table', 'Reno Dining Chair', 'mesa de jantar', '']) expect(asksForDiningSets(query), query).toBe(false)
 })
 
 it('takes a size with and without the space, wherever it is in the text', () => {
@@ -262,6 +268,11 @@ it('takes a size with and without the space, wherever it is in the text', () => 
   const product = { id: 'x', name: 'X', specs: ['300 x 350 cm', '2 x 45 x 70 cm'] }
   for (const size of ['300cm', '300 cm', '350 cm', '45 cm', '70cm', '300 x 350 cm', '300 x 350']) expect(searchProducts([product], size), size).toEqual([product])
   expect(searchProducts([product], '30 cm')).toEqual([])
+  expect(searchProducts([{ id: 'y', name: 'Y', copy: 'In 166, 226 or 284 cm, 75.5 cm high.' }], '226 cm')).toHaveLength(1)
+  for (const [query, piece] of [['226 cm', 'Lisbon Dining Table'], ['mesa 166 cm', 'Lisbon Dining Table'], ['80 cm kamado', 'Teak Carbon Line Cabinet Table with Kamado Egg'], ['94,7 cm kamado', 'Teak Carbon Line Cabinet Table with Kamado Egg'],
+    ['300 × 300 cm', 'SOMBRANO® S+'], ['400 x 300 cm', 'CASTELLO® Pro'], ['300 cm sombrano', 'SOMBRANO® S+']]) expect(names(query), query).toContain(piece)
+  expect(names('300 × 300 cm')).toEqual(names('300x300cm'))
+  expect(names('300 x 400 cm')).toEqual(names('400 x 300 cm'))
 })
 
 it('knows other words for the fire table, the side-mast parasol, the armchairs and what reclines', () => {
