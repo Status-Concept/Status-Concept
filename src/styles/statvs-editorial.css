@@ -114,6 +114,7 @@
 .inspiration-sets li { scroll-margin-top: calc(var(--header-h) + 24px); }
 /* The whole set, with no chair cut off. */
 .inspiration-sets img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: var(--white); }
+.inspiration-sets img[src*="/catalog/"] { object-fit: cover; }
 .inspiration-sets h3 { margin: 12px 0 0; font-size: clamp(20px, 1.8vw, 26px); font-weight: 400; line-height: 1.25; }
 .inspiration-sets li p { display: flex; flex-wrap: wrap; column-gap: 24px; margin: 0; }
 .inspiration-sets li a { display: inline-flex; align-items: center; min-height: 44px; }
