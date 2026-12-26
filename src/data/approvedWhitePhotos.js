@@ -31,7 +31,6 @@ const coverCodes = {
   "panama-sun-lounger": "P07-v3",
   "athens": "S01-v2",
   "bali": "S02-v2",
-  "crete-sun-lounger": "S05",
   "tahiti": "S08-v2"
 }
 const alternateCodes = {

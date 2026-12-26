@@ -14,6 +14,15 @@ const snooze = 'A low outdoor chair with a reclined back, an open-weave seat, sl
 // The parts of the set as the previous website listed them. The pictures show its ottoman in place of a coffee table.
 const santorini = 'A modular corner sofa upholstered in Sunbrella fabric, with medium-firm seats and backrests. The set has a left arm, a right arm, a corner and three single seats. The ottoman, which also serves as a coffee table, and the scatter cushions are available separately.'
 
+// Slots 3 to 5 of the maker's folder are colour samples.
+const creteFabrics = {
+  images: ['/product-images/studio/base-crete-sun-lounger-v1.webp', '/product-images/catalog/crete-sun-lounger/01.webp', '/product-images/catalog/crete-sun-lounger/02.webp'],
+  photosByFabric: {
+    Sooty: ['/product-images/studio/base-crete-sun-lounger-v1.webp', '/product-images/catalog/crete-sun-lounger/01.webp', '/product-images/catalog/crete-sun-lounger/02.webp'],
+    'Lead Chine': ['/product-images/catalogue-white/crete-lead-chine.webp'],
+  },
+}
+
 // One entry for each product: a second one with the same id would replace the first.
 const overrides = new Map([
   // Types read from the photographs, for products whose name does not say what they are.
@@ -86,10 +95,13 @@ const overrides = new Map([
   ['berlin-modular-sofa', { ...type('sofa', 'modular', 'armchair'), ...madeOf('upholstered'), ...pt('Sofá modular Berlin') }],
   ['corsica', { ...pt('Espreguiçadeira Corsica'), img: '/product-images/catalog/corsica/08-v2.webp', images: ['/product-images/catalog/corsica/08-v2.webp', '/product-images/studio/base-corsica-white-v1.webp'] }],
   ['crete-lounger', { name: 'Crete Daybed', ...pt('Cama de exterior Crete') }],
-  // The lighter photograph shows Lead Chiné: a light body with a grey stripe. Slots 3 to 5 are colour samples.
+  // The page opens on one lounger alone, in Sooty. The lighter photograph shows Lead Chiné: a light body with a grey stripe.
   ['crete-sun-lounger', {
-    ...pt('Espreguiçadeira Crete'),
-    images: ['/product-images/catalogue-white/crete-lead-chine.webp', '/product-images/catalog/crete-sun-lounger/01.webp', '/product-images/catalog/crete-sun-lounger/02.webp'],
+    ...pt('Espreguiçadeira Crete'), img: '/product-images/studio/base-crete-sun-lounger-v1.webp', ...creteFabrics, photographedFabric: 'Sooty', studyFabric: true,
+    copy: [
+      'Thick upholstered sun lounger with a lighter stripe along its length. The back reclines, and there is a small round bolster.',
+      'Espreguiçadeira grossa e estofada, com uma faixa mais clara ao comprido. O encosto é reclinável e há uma pequena almofada em rolo.',
+    ],
   }],
   ['gibraltar', { ...type('sun-lounger', 'double'), ...pt('Espreguiçadeira dupla Gibraltar') }],
   ['lisbon-dining-table-lisbon-armchair', { name: 'Lisbon Dining Table & Armchairs', ...pt('Mesa de jantar e cadeiras com braços Lisbon') }],

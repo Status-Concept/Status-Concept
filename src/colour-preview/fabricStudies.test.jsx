@@ -52,7 +52,8 @@ it('ties every fabric study to one public product and to the exact photograph it
       expect([preview.width, preview.height], colour.image).toEqual([original.width, original.height])
     }
   }
-  expect(fabricStudies['crete-sun-lounger'].colours).toEqual(['Lead Chine', 'Sooty'])
+  // Both of its fabrics have a picture of their own.
+  expect(fabricStudies['crete-sun-lounger']).toBeUndefined()
   expect(getStudyView('berlin', 'Sooty')).toBeNull()
   // Every study is in a base colour: nothing outside the confirmed fabrics.
   const base = ['Lead Chine', 'Sooty', 'Nature Grey', 'Savane Whisper', 'Lungo 002']

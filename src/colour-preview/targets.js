@@ -78,8 +78,6 @@ export const fabricStudies = Object.fromEntries(Object.entries({
   seville: '/product-images/catalogue-white/B07-v2.webp',
   'local-product-curated-celia-dining-armchair-artie-ivory-white-dune': '/product-images/catalogue-photos/celia-dining-1.webp',
   'local-product-curated-celia-living-armchair-artie-ivory-white-dune': '/product-images/catalogue-photos/celia-living-1.webp',
-  // Two fabrics on one lounger: Lead Chiné changes both the body and the stripe, as on the maker's photograph.
-  'crete-sun-lounger': [approvedWhitePhoto('crete-sun-lounger'), ['Lead Chine', 'Sooty']],
   // Only fabrics without a real photograph: the photographed fabric keeps its own photos.
   'antigua-two-seater': [originalPhoto('antigua-two-seater-1'), ['Nature Grey']],
   'antigua-open-frame': [originalPhoto('antigua-open-frame-1'), ['Lead Chine']],
@@ -92,16 +90,17 @@ export const fabricStudies = Object.fromEntries(Object.entries({
 
 // The settings of these products show the piece in one of its fabrics, not in the one of the maker's photograph.
 export const settingFabrics = {
-  'antalya-daybed': 'Lead Chine', tahiti: 'Lead Chine', 'tahiti-2': 'Lead Chine', 'local-product-d4a5fba0f1ba': 'Lead Chine',
+  'antalya-daybed': 'Lead Chine', oxford: 'Lead Chine', tahiti: 'Lead Chine', 'tahiti-2': 'Lead Chine', 'local-product-d4a5fba0f1ba': 'Lead Chine',
 }
 
 // Configurations approved for publication; no dimensions or specifications inferred from photographs.
 // `setting` names a repaired copy of the photograph in its setting; false leaves that photograph out.
+// `more` has the other studio pictures of the piece, which take no other fabric.
 export const localColourPages = {
   'antigua-xl-lounge': { key: 'antigua-xl', name: 'Antigua Corner Sofa', category: 'lounge', setting: false },
   'oxford-2': { key: 'oxford', name: 'Oxford Lounge Set', ptName: 'Conjunto Oxford', category: 'lounge', setting: '01-v2' },
   'oxford-modular-sofa': { key: 'oxford-modular', name: 'Oxford Modular Sofa', category: 'lounge', setting: '01-v2' },
-  oxford: { key: 'oxford-daybed', name: 'Oxford Daybed', ptName: 'Cama de exterior Oxford', category: 'sunlounger', setting: '01-v2' },
+  oxford: { key: 'oxford-daybed', name: 'Oxford Daybed', ptName: 'Cama de exterior Oxford', category: 'sunlounger', setting: '01-v2', more: ['/product-images/studio/base-oxford-daybed-v3.webp'] },
   gibraltar: { key: 'gibraltar', name: 'Gibraltar Double Sun Lounger', category: 'sunlounger', setting: false },
   'crete-lounger': { key: 'crete', name: 'Crete Daybed', category: 'sunlounger' },
 }
@@ -116,7 +115,7 @@ export function getLocalColourProduct(id) {
     collection: target.model, collectionSlug: target.model,
     collectionName: target.model[0].toUpperCase() + target.model.slice(1),
     categoryLabel: page.category === 'lounge' ? 'Lounge' : 'Sun loungers',
-    img: target.original, images: [target.original, settingImage].filter(Boolean), settingImage,
+    img: target.original, images: [target.original, ...(page.more || []), settingImage].filter(Boolean), settingImage,
     curatedImages: true, fit: 'contain',
   }
 }
