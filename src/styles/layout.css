@@ -269,6 +269,7 @@
 .collection-index-card img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .collection-index-caption { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding-top: 8px; }
 .collection-index-caption h2 { margin: 0; font: 400 clamp(22px, 2.4vw, 34px)/1.2 var(--editorial-display); letter-spacing: -.02em; }
+.collection-index-caption small { flex: none; }
 .collection-index-caption > svg { flex: none; color: var(--text-body); margin-inline-end: 4px; }
 .collection-index-card:is(:hover, :focus-visible) h2 { text-decoration: underline; text-underline-offset: 4px; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
