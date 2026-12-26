@@ -1,6 +1,7 @@
 import { generateCatalogueOpaque } from './generate-catalogue-opaque.mjs'
 import { isWithdrawnSet } from '../src/data/productExclusions.js'
 import { isWithdrawnPicture } from '../src/data/discontinuedCatalogueProducts.js'
+import { isLeftOut } from '../src/data/leftOutPhotos.js'
 import { cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import sharp from 'sharp'
@@ -15,6 +16,7 @@ export function withdrawnPictures(site) {
     const picture = file.replaceAll('\\', '/').split('/public')[1] || ''
     const folder = picture.match(/^\/product-images\/catalog\/[^/]+/)?.[0]
     if (folder && !site.includes(folder + '/')) return true
+    if (isLeftOut(picture.replace(/-w\d+(?=\.\w+$)/, ''))) return true
     if (!picture.startsWith('/product-images/corrections/') && !(picture.startsWith('/product-images/') && isWithdrawnPicture(picture))) return false
     return !site.includes(picture.replace(/(-w\d+)?\.\w+$/, ''))
   }

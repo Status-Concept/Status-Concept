@@ -14,7 +14,7 @@ export const baliCollectionHero = `${imageRoot}/collection-hero-coastal-v3.webp`
 const sizes = {
   finishFields: ['size'],
   finishes: [
-    { key: 'single', size: 'Single', captions: ['Single sun lounger', 'Espreguiçadeira individual'], images: [`${imageRoot}/single-v2-studio.webp`] },
+    { key: 'single', size: 'Single', captions: ['Single sun lounger', 'Espreguiçadeira individual'], images: [`${imageRoot}/single-v3-studio.webp`] },
     { key: 'double', size: 'Double', captions: ['Double sun lounger', 'Espreguiçadeira dupla'], images: [`${imageRoot}/double-v2-studio.webp`],
       view: 'bali-double', scene: 'bali-double-sun-lounger',
       // Not known: the sheet of the showroom asks for them under this id.
@@ -28,14 +28,14 @@ const sizes = {
 
 export const baliProducts = [
   { id: 'bali-lounge-2', name: 'Bali Lounge Armchair & Footstool', category: 'lounge', categoryLabel: 'Lounge', imageKey: 'armchair', productType: ['armchair', 'footstool'], settingImage: '/product-images/catalog/bali-lounge-2/01.webp' },
-  { id: 'bali', name: 'Bali Sun Lounger', category: 'sunlounger', categoryLabel: 'Sun loungers', imageKey: 'single', productType: ['sun-lounger'], settingImage: '/product-images/catalog/bali/01.webp', ...sizes },
-].map(({ imageKey, ...product }) => ({
+  { id: 'bali', name: 'Bali Sun Lounger', category: 'sunlounger', categoryLabel: 'Sun loungers', imageKey: 'single', photograph: `${imageRoot}/single-v3-studio.webp`, productType: ['sun-lounger'], settingImage: '/product-images/catalog/bali/01.webp', ...sizes },
+].map(({ imageKey, photograph = `${imageRoot}/${imageKey}-v2-studio.webp`, ...product }) => ({
   ...product,
   collection: 'bali',
   collectionName: 'Bali',
-  img: `${imageRoot}/${imageKey}-v2-studio.webp`,
+  img: photograph,
   heroImage: `${imageRoot}/${imageKey}-minimal.webp`,
-  images: [`${imageRoot}/${imageKey}-v2-studio.webp`],
+  images: [photograph],
   hoverOnly: true,
   fit: 'contain',
   curatedImages: true,

@@ -4,7 +4,7 @@ import { colourTargets, fabricStudies, framePreviews, productColourViews } from 
 
 // All previews were remade in December 2026, and these once more. The new name keeps cached copies of earlier ones
 // from showing. The same list is in scripts/fabric-previews.py.
-const remade = /-savane-whisper$|^study-crete-sun-lounger-lead-chine$|^study-antalya-daybed-/
+const remade = /-savane-whisper$|^study-crete-sun-lounger-lead-chine$|^study-antalya-daybed-|^study-local-product-26644af809e8-|^study-athens-|^bali-single-/
 const fileName = text => text.toLowerCase().replaceAll(' ', '-')
 const previewImage = (key, fabric) => {
   const name = `${key}-${fileName(fabric)}`
@@ -26,9 +26,9 @@ export const baseFrames = finishLibrary.base.map(item => item.name)
 export const offeredFrame = (productId, frame) =>
   (productColourViews[productId] && !fixedFrames.has(productId) && baseFrames.includes(frame) ? frame : '')
 
-// The version is also in scripts/frame-previews.py.
+// The versions are also in scripts/frame-previews.py.
 const framedImage = (key, frame, fabric) =>
-  `/product-images/studio/${key}-${fileName(frame)}-frame${fabric ? '-' + fileName(fabric) : ''}-v1.webp`
+  `/product-images/studio/${key}-${fileName(frame)}-frame${fabric ? '-' + fileName(fabric) : ''}-${key === 'bali-single' ? 'v2' : 'v1'}.webp`
 
 // Fabric photographs belong to a specific view. Never reuse the first
 // configuration's photo on another module or on an editorial setting.

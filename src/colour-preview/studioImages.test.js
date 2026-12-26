@@ -36,8 +36,9 @@ it('keeps white headroom above the Gibraltar parasol in the original and all thr
 
 it('uses the corrected Luanda Lounge fabric previews with the dark accent cushion recoloured', async () => {
   const luanda = colourConfigurations.find(item => item.key === 'luanda-lounge')
-  expect(luanda.colours.map(colour => colour.name)).toEqual(['Lead Chine', 'Nature Grey'])
-  for (const colour of luanda.colours) {
+  expect(luanda.colours.map(colour => colour.name)).toEqual(['Lead Chine', 'Nature Grey', 'Sooty'])
+  // Sooty is as dark as the cushion was.
+  for (const colour of luanda.colours.filter(({ name }) => name !== 'Sooty')) {
     const { data, info } = await sharp('public' + colour.image).raw().toBuffer({ resolveWithObject: true })
     const cushionPixels = []
     for (let y = 215; y < 255; y += 1) {

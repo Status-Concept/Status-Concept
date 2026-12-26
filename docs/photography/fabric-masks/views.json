@@ -2,7 +2,7 @@
   "antigua-xl": {"photograph": "studio/base-antigua-xl-v3.webp", "fabrics": ["lead-chine", "nature-grey"]},
   "bali": {"photograph": "studio/base-bali-v2.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"]},
   "bali-double": {"photograph": "studio/base-bali-double-v2.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"]},
-  "bali-single": {"photograph": "studio/base-bali-single-v2.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"]},
+  "bali-single": {"photograph": "studio/base-bali-single-v3.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"]},
   "berlin": {"photograph": "studio/photo-berlin-modular-sofa-1-v2.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"lines": [
     [473.82, 501.89, 513.48, 491.49, 0.25353, 0.96733, [-0.077, -0.001, 0.076], 2.6],
     [513.48, 491.49, 553.0, 480.62, 0.26528, 0.96417, [-0.046, -0.003, 0.045], 2.6],
@@ -913,7 +913,7 @@
     [1135.39, 796.0, 1135.39, 865.0, 1.0, -5e-05, [0.008, -0.003, -0.009], 2.6],
     [1135.39, 865.0, 1135.65, 934.0, 0.99999, -0.00369, [0.042, 0.007, -0.04], 2.6]
   ]}},
-  "luanda": {"photograph": "studio/base-luanda-v2.webp", "fabrics": ["lead-chine", "nature-grey"], "settings": {"edge": {"along": 0.7, "need": [100, 150], "outer": 1, "sigma": 1.2}, "lines": [
+  "luanda": {"photograph": "studio/base-luanda-v2.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"along": 0.7, "need": [100, 150], "outer": 1, "sigma": 1.2}, "lines": [
     [1212.5, 508.31, 1235.81, 522.62, -0.52329, 0.85215, [-0.319, 0.095, 0.286, -0.125], 2.2],
     [1443.9, 539.24, 1468.02, 524.72, 0.51575, 0.85674, [-0.023, 0.033, 0.023, -0.041], 2.2],
     [1483.26, 515.67, 1487.86, 512.45, 0.57425, 0.81868, [-0.059, 0.093, 0.056, -0.087], 2.2],
@@ -1039,7 +1039,7 @@
     [1401.31, 468.58, 1458.8, 484.02, -0.25929, 0.9658, [0.046, -0.064, -0.045, 0.051], 1.8],
     [1458.8, 484.02, 1497.91, 494.45, -0.25775, 0.96621, [0.173, 0.215, -0.107, -0.184], 1.8]
   ]}},
-  "luanda-armchair": {"photograph": "studio/photo-local-product-79d24eb70f26-1.webp", "fabrics": ["lead-chine", "nature-grey"], "settings": {"edge": {"along": 1.5, "need": [170, 230], "outer": 1, "sigma": 1.2, "push": 0.3}, "lines": [
+  "luanda-armchair": {"photograph": "studio/photo-local-product-79d24eb70f26-1.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"along": 1.5, "need": [170, 230], "outer": 1, "sigma": 1.2, "push": 0.3}, "lines": [
     [621.5, 425.12, 789.5, 414.38, 0.06382, 0.99796, [0.031, -0.0, -0.031], 1.2],
     [789.5, 414.38, 863.5, 409.72, 0.06277, 0.99803, [0.006, 0.0, -0.006], 2.0],
     [863.5, 409.72, 1111.5, 394.48, 0.06136, 0.99812, [0.068, -0.0, -0.068], 2.6],
@@ -1049,7 +1049,7 @@
     [598.55, 614.5, 598.84, 685.5, -0.99999, 0.00414, [0.006, 0.0, -0.006], 2.2],
     [572.57, 476.5, 573.64, 675.5, 0.99999, -0.00538, [0.0, -0.0], 2.2]
   ]}},
-  "luanda-lounge": {"photograph": "studio/base-luanda-lounge-v2.webp", "fabrics": ["lead-chine", "nature-grey"], "settings": {"edge": {"along": 0.7, "need": [100, 150], "outer": 1, "sigma": 1.2}, "lines": [
+  "luanda-lounge": {"photograph": "studio/base-luanda-lounge-v2.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"along": 0.7, "need": [100, 150], "outer": 1, "sigma": 1.2}, "lines": [
     [746.14, 159.68, 740.02, 145.13, 0.92189, -0.38746, [0.01, -0.934, 0.043, 0.976], 2.2],
     [740.02, 145.13, 726.0, 142.71, 0.16999, -0.98545, [0.937, -1.33, -0.929, 1.388], 2.2],
     [726.0, 142.71, 711.37, 144.51, -0.12212, -0.99252, [-0.277, -0.086, 0.225, 0.008], 2.2],
@@ -1134,7 +1134,7 @@
   "study-antigua-two-seater": {"photograph": "studio/photo-antigua-two-seater-1.webp", "fabrics": ["nature-grey"]},
   "study-armona-lounge": {"photograph": "catalogue-white/L03.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"]},
   "study-aruba-s-lounge": {"photograph": "catalogue-white/L04-v2.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"]},
-  "study-athens": {"photograph": "catalogue-white/S01.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"along": 3, "need": [250, 300], "push": 0.35}}},
+  "study-athens": {"photograph": "catalogue-white/S01-v2.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"along": 3, "need": [250, 300], "push": 0.35}}},
   "study-berlin-sun-lounger": {"photograph": "studio/photo-berlin-sun-lounger-1.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"]},
   "study-bora-bora-slim": {"photograph": "catalogue-white/B03-v2.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"]},
   "study-cairo-sofa-set": {"photograph": "catalogue-white/L09-v2.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"inner": 1, "outer": 1, "sigma": 1.5, "along": 0.6, "need": [175, 225], "push": 0.1}, "lit": {"3": 0.5}, "lines": [

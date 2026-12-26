@@ -11,10 +11,12 @@ const cropped = new Set([
   'side-table-tray', 'snooze-emu', 'tahiti', 'tahiti-2', 'zagreb', 'zanzibar-dinning',
   'local-product-2c87b088d9e8', 'local-product-3bc4a92b4f03', 'local-product-79d24eb70f26',
   'local-product-curated-celia-dining-armchair-artie-ivory-white-dune', 'local-product-curated-celia-living-armchair-artie-ivory-white-dune',
+  // The dining chairs, all at one size and turned the same way.
+  'bella-dining-armchair', 'bern-dining-armchair', 'laguna-dining-chair', 'miami-dining-chair', 'orlando-dining-armchair', 'reno-dining-chair', 'zanzibar-dining-armchair',
 ])
 // Corrected crops take a new name so cached copies are not shown.
-const revised = new Set(['antigua-xl-lounge', 'bali', 'bali-lounge-2', 'crete-lounger', 'maui'])
-const redone = { corsica: '-v3' }
+const revised = new Set(['antigua-xl-lounge', 'bali-lounge-2', 'crete-lounger', 'maui', 'panama-sun-lounger', 'snooze-emu'])
+const redone = { bali: '-v3', corsica: '-v4' }
 // These pages open on the photograph used for the fabrics. Its colours and number of pieces are the ones to show in lists.
 const opensOnFabricPhoto = new Set(['bali', 'bali-lounge-2', 'crete-lounger'])
 

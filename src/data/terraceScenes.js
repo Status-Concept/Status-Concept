@@ -8,6 +8,7 @@ const ids = [
   'antigua-canvas',
   'antigua-open-frame',
   'antigua-sofa-pair',
+  'antigua-three-seater',
   'antigua-two-seater',
   'antigua-xl-lounge',
   'armona-lounge',

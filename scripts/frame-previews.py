@@ -36,6 +36,8 @@ load, save, PICTURES = fabric_previews.load, fabric_previews.save, fabric_previe
 
 MASKS = os.path.join(HERE, '..', 'docs', 'photography', 'frame-masks')
 VERSION = '-v1'
+# These were made once more, after the others.
+REMADE = {'bali-single': '-v2'}
 FRAMES = ('white', 'charcoal', 'permateak', 'beige')
 # The finish each photograph shows: framePreviews in src/colour-preview/targets.js.
 PHOTOGRAPHED = {
@@ -90,7 +92,7 @@ def make(job):
                 continue
             metal = np.asarray(Image.open(os.path.join(MASKS, f'{view}-{frame}.webp')).convert('RGB'))
             new = np.clip(repaint(img, mask, metal), 0, 255)
-            save(new, os.path.join(folder, f'{view}-{frame}-frame{fabric}{VERSION}.webp'),
+            save(new, os.path.join(folder, f'{view}-{frame}-frame{fabric}{REMADE.get(view, VERSION)}.webp'),
                  None if alpha is None else np.maximum(alpha, mask[..., 0] / 255))
             count += 1
     return f'{view}: {count} pictures'

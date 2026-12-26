@@ -23,12 +23,12 @@ afterEach(() => { cleanup(); localStorage.clear() })
 it('changes between the single and the double on one page', async () => {
   await open('/en/product/bali/')
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Bali Sun Lounger')
-  expect(shown()).toContain('single-v2-studio')
+  expect(shown()).toContain('single-v3-studio')
   size('Size', 'double')
   await waitFor(() => expect(shown()).toContain('double-v2-studio'))
   expect(address()).toBe('/en/product/bali/?finish=double')
   size('Size', 'single')
-  await waitFor(() => expect(shown()).toContain('single-v2-studio'))
+  await waitFor(() => expect(shown()).toContain('single-v3-studio'))
 })
 
 it.each([['en', /small side table/], ['pt', /mesa de apoio/]])('speaks of the side table only beside the photograph that shows it (%s)', async (lang, note) => {
@@ -42,14 +42,14 @@ it.each([['en', /small side table/], ['pt', /mesa de apoio/]])('speaks of the si
 })
 
 it.each([
-  ['', 'White', 'bali-single-white-frame'], ['', 'Permateak', 'bali-single-permateak-frame'],
-  ['?finish=double', 'Charcoal', 'bali-double-charcoal-frame'], ['?finish=double', 'Permateak', 'bali-double-permateak-frame'],
-])('shows each frame and fabric in its own size (%s %s)', async (search, frame, file) => {
+  ['', 'White', 'bali-single-white-frame', 'v2'], ['', 'Permateak', 'bali-single-permateak-frame', 'v2'],
+  ['?finish=double', 'Charcoal', 'bali-double-charcoal-frame', 'v1'], ['?finish=double', 'Permateak', 'bali-double-permateak-frame', 'v1'],
+])('shows each frame and fabric in its own size (%s %s)', async (search, frame, file, version) => {
   await open('/en/product/bali/' + search)
   press(new RegExp(`^${frame}`))
-  await waitFor(() => expect(shown()).toContain(file + '-v1'))
+  await waitFor(() => expect(shown()).toContain(`${file}-${version}`))
   press('Sooty')
-  await waitFor(() => expect(shown()).toContain(file + '-sooty-v1'))
+  await waitFor(() => expect(shown()).toContain(`${file}-sooty-${version}`))
 })
 
 it.each([
@@ -67,8 +67,8 @@ it.each([
 it.each([
   ['bali-double-sun-lounger', '/product/bali?finish=double', 'double-v2-studio'],
   ['/product/bali-double-sun-lounger?fabric=3758&frame=Charcoal', '/product/bali?finish=double&fabric=3758&frame=Charcoal', 'bali-double-charcoal-frame-sooty-v1'],
-  ['bali', '/product/bali?finish=single', 'single-v2-studio'],
-  ['/product/bali?frame=White', '/product/bali?finish=single&frame=White', 'bali-single-white-frame-v1'],
+  ['bali', '/product/bali?finish=single', 'single-v3-studio'],
+  ['/product/bali?frame=White', '/product/bali?finish=single&frame=White', 'bali-single-white-frame-v2'],
 ])('keeps the lounger that was saved as %s', async (old, today, file) => {
   expect(canonicalSavedId(old)).toBe(today)
   const saved = { id: today, route: today }

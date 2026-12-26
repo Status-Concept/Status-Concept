@@ -5,14 +5,15 @@ export const illustratedPhotos = [
   '/photography/dining/bella-table-v2.webp',
   '/photography/dining/bella-chair-v2.webp',
   '/photography/dining/round-table-v2.webp',
-  '/product-images/bali-reference-v2/single-v2-studio.webp',
+  '/product-images/bali-reference-v2/single-v3-studio.webp',
   '/product-images/bali-reference-v2/double-v2-studio.webp',
   '/product-images/bali-reference-v2/armchair-v2-studio.webp',
   // The three Bali pieces on a terrace, on the page of the collection.
   '/product-images/bali-reference-v2/collection-hero-coastal-v3.webp',
   // The crops the lists show of the pictures above.
-  '/product-images/list-covers/bali-v2.webp',
+  '/product-images/list-covers/bali-v3.webp',
   '/product-images/list-covers/bali-lounge-2-v2.webp',
+  '/product-images/list-covers/bella-dining-armchair.webp',
 ]
 
 const illustrated = new Set(illustratedPhotos)

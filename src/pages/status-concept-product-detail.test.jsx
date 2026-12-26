@@ -7,6 +7,7 @@ import { publicSearchProducts } from '../data/productCatalog'
 import { getProductFacets } from '../data/productTaxonomy'
 import { berlinProducts, retiredBerlinProductIds } from '../data/berlinCollection'
 import { approvedExtraPhoto, approvedWhitePhoto, parasolPhoto } from '../data/approvedWhitePhotos'
+import { withoutLeftOut } from '../data/leftOutPhotos'
 import { loungeSets } from '../data/loungeSets'
 import { terraceScene } from '../data/terraceScenes'
 import ProductDetail from './status-concept-product-detail'
@@ -87,7 +88,7 @@ it.each(loungeSets)('opens %s with its own cover, gallery, copy and proposal', (
   const photos = document.querySelectorAll('.rd-mobile-gallery-track img')
   // A set with options opens on its first option, the photographed one.
   const gallery = extra.finishes ? extra.finishes[0].images
-    : [approvedWhitePhoto(id), ...images].filter(Boolean)
+    : [...new Set([approvedWhitePhoto(id), ...withoutLeftOut(images, approvedWhitePhoto(id))])].filter(Boolean)
   expect(Array.from(photos, photo => photo.getAttribute('src'))).toEqual(gallery.concat(terraceScene(id) || []))
   const link = document.querySelector('.statvs-product-actions a')
   expect(new URL(link.href).searchParams.get('product')).toContain(name)

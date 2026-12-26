@@ -22,7 +22,7 @@ it('shows every view of a product with a frame choice in all four base finishes'
   // The double Bali is a size of the same product.
   expect(getColourTarget('bali', null, 0, { view: 'bali-double' }).key).toBe('bali-double')
   // The library shows the first view of a piece.
-  for (const id of offered) expect(getFabricView(getColourTarget(id), undefined, 'Beige').framed, id).toMatch(/-beige-frame(-lead-chine)?-v1\.webp$/)
+  for (const id of offered) expect(getFabricView(getColourTarget(id), undefined, 'Beige').framed, id).toMatch(/-beige-frame(-lead-chine)?-v[12]\.webp$/)
   for (const finish of Object.values(framePreviews)) expect(baseFrames).toContain(finish)
   // The script that makes the pictures starts from the same finishes.
   const script = readFileSync('scripts/frame-previews.py', 'utf8')
@@ -43,9 +43,9 @@ it('keeps the photograph for its own finish, and for an unknown one', () => {
 
 it('gives a saved piece the picture of its fabric and frame', () => {
   const saved = query => currentPhoto({ id: '/product/bali?' + query, productId: 'bali', route: '/product/bali?' + query })
-  expect(saved('frame=Beige')).toBe('/product-images/studio/bali-single-beige-frame-v1.webp')
-  expect(saved('fabric=10040&frame=White')).toBe('/product-images/studio/bali-single-white-frame-nature-grey-v1.webp')
-  expect(saved('fabric=10040&frame=Charcoal')).toBe('/product-images/studio/bali-single-nature-grey-v5.webp')
+  expect(saved('frame=Beige')).toBe('/product-images/studio/bali-single-beige-frame-v2.webp')
+  expect(saved('fabric=10040&frame=White')).toBe('/product-images/studio/bali-single-white-frame-nature-grey-v2.webp')
+  expect(saved('fabric=10040&frame=Charcoal')).toBe('/product-images/studio/bali-single-nature-grey-v6.webp')
 })
 
 it.each(Object.keys(framePreviews))('has every picture of %s, in the size of its photograph', async key => {

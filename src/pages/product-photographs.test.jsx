@@ -35,7 +35,7 @@ it.each([
 
 it.each(['en', 'pt'])('shows the Corsica plain, without the photographs of the one with bands (%s)', async lang => {
   await open('corsica', lang)
-  expect(new Set([...document.querySelectorAll('.rd-page-shell img, main img')].map(img => img.getAttribute('src')).filter(src => src.includes('/corsica')))).toEqual(new Set(['/product-images/catalog/corsica/08.webp']))
+  expect(new Set([...document.querySelectorAll('.rd-page-shell img, main img')].map(img => img.getAttribute('src')).filter(src => src.includes('/corsica')))).toEqual(new Set(['/product-images/catalog/corsica/08-v2.webp']))
   expect(text()).not.toMatch(/padded|acolchoad|quilted/i)
 })
 

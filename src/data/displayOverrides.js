@@ -1,6 +1,7 @@
 import { approvedWhitePhoto, chairSets } from './approvedWhitePhotos'
 import { familyName } from './collectionNames'
 import { furnitureMaterials } from './furnitureMaterials'
+import { withoutLeftOut } from './leftOutPhotos'
 
 // Hand-written display data. Generated sources stay as imported.
 const type = (...productType) => ({ productType })
@@ -16,7 +17,8 @@ const santorini = 'A modular corner sofa upholstered in Sunbrella fabric, with m
 // One entry for each product: a second one with the same id would replace the first.
 const overrides = new Map([
   // Types read from the photographs, for products whose name does not say what they are.
-  ['snooze-emu', { name: 'Snooze Deck Chair', ...describe(snooze), ...type('sun-lounger'), ...pt('Cadeira de repouso Snooze') }],
+  ['snooze-emu', { name: 'Snooze Deck Chair', ...describe(snooze), ...type('sun-lounger'), ...pt('Cadeira de repouso Snooze'), img: '/product-images/catalog/snooze-emu/01-v2.webp',
+    images: ['01', '02', '03', '04', '05', '06', '07', '08'].map(n => `/product-images/catalog/snooze-emu/${n}-v2.webp`) }],
   ['bora-bora-slim', { name: 'Bora Bora Slim Bar Table & Chairs', category: 'dining', categoryLabel: 'Dining', ...type('bar-table'), ...pt('Mesa alta e cadeiras Bora Bora Slim') }],
   ['bella-reclining-dining-set', { ...type('dining-set'), ...pt('Conjunto de jantar Bella com cadeiras reclináveis') }],
   ['bern', { name: 'Bern Dining Set', ...type('dining-set'), ...pt('Conjunto de jantar Bern') }],
@@ -82,7 +84,7 @@ const overrides = new Map([
   // "Reinforced 2 mm aluminium frame", in the catalogue.
   ['bali-lounge-2', { ...type('armchair', 'pouf'), ...madeOf('aluminium', 'upholstered'), ...pt('Poltrona lounge e repousa-pés Bali') }],
   ['berlin-modular-sofa', { ...type('sofa', 'modular', 'armchair'), ...madeOf('upholstered'), ...pt('Sofá modular Berlin') }],
-  ['corsica', pt('Espreguiçadeira Corsica')],
+  ['corsica', { ...pt('Espreguiçadeira Corsica'), img: '/product-images/catalog/corsica/08-v2.webp', images: ['/product-images/catalog/corsica/08-v2.webp'] }],
   ['crete-lounger', { name: 'Crete Daybed', ...pt('Cama de exterior Crete') }],
   // The lighter photograph shows Lead Chiné: a light body with a grey stripe. Slots 3 to 5 are colour samples.
   ['crete-sun-lounger', {
@@ -120,9 +122,16 @@ const withSetPhoto = product => {
   return photo && !product.images.includes(photo) ? { ...product, images: [...product.images, photo] } : product
 }
 
+// The first photograph moves too when the one it was is no longer shown.
+const withoutLeftOutPhotos = product => {
+  if (!product.images) return product
+  const images = withoutLeftOut(product.images, approvedWhitePhoto(product.id))
+  return { ...product, images, img: product.img && withoutLeftOut([product.img], images[0])[0] }
+}
+
 export const withDisplayOverride = record => {
   if (!record) return record
-  const product = withSetPhoto(withMaterials(record))
+  const product = withoutLeftOutPhotos(withSetPhoto(withMaterials(record)))
   if (!overrides.has(product.id)) return withFamily(product)
   const { desc, tagline, ...shown } = { ...product, ...overrides.get(product.id) }
   return withFamily({ ...shown, ...(desc && { desc: registered(desc) }), ...(tagline && { tagline: registered(tagline) }) })
