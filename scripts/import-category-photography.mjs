@@ -7,7 +7,7 @@ import sharp from 'sharp'
 // keep the old one for hours.
 //
 // Run after adding one:  node scripts/import-category-photography.mjs
-const pictures = ['category-lounge-v2']
+const pictures = ['category-lounge-v1']
 const originals = new URL('../docs/photography/originals/', import.meta.url)
 const web = new URL('../public/photography/', import.meta.url)
 

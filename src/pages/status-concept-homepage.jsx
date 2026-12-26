@@ -28,7 +28,7 @@ const bella = photograph("bella");
 const { 'quinta-do-lago': showroom, almancil } = showroomPhotos;
 
 const categories = [
-  { key: "lounge", title: "Lounge", image: "/photography/category-lounge-v2-1440.webp", photo: { srcSet: photographySrcSet("category-lounge-v2") } },
+  { key: "lounge", title: "Lounge", image: "/photography/category-lounge-v1-1440.webp", photo: { srcSet: photographySrcSet("category-lounge-v1") } },
   { key: "dining", title: "Dining", image: dining.src, photo: dining },
   { key: "sunlounger", title: "Sun loungers", image: "/product-images/terrace/gibraltar.webp" },
   { key: "tables", title: "Coffee & side tables", image: bella.src, photo: bella, position: "62% center" },
