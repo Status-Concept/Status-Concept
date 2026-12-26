@@ -290,6 +290,17 @@ it('goes on from the next piece when one is removed', async () => {
   await waitFor(() => expect(document.activeElement.textContent).toBe('My Terrace'))
 }, 30000)
 
+it('keeps the fabric a piece was saved in, when it comes in more than one', () => {
+  const several = routableProducts.filter(({ photosByFabric }) => Object.keys(photosByFabric || {}).length > 1)
+  expect(several.map(({ id }) => id)).toContain('crete-sun-lounger')
+  for (const product of several) {
+    for (const name of Object.keys(product.photosByFabric)) {
+      const saved = terraceItem({ product, name: product.name, colour: fabrics.find(fabric => fabric.name === name) })
+      expect(inLanguage(saved, false).fabric, product.id).toBe(saved.fabric)
+    }
+  }
+})
+
 // An account keeps only the address and the quantity, so another device has nothing else to show the piece with.
 it('knows a piece again from its address alone, in both languages', () => {
   const berlin = routableProducts.find(product => product.id === 'berlin-modular-sofa')

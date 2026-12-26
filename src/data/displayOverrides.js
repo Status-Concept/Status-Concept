@@ -112,7 +112,7 @@ const overrides = new Map([
   ['crete-lounger', { name: 'Crete Daybed', ...pt('Cama de exterior Crete') }],
   // The page opens on one lounger alone, in Sooty. The lighter photograph shows Lead Chiné: a light body with a grey stripe.
   ['crete-sun-lounger', {
-    ...pt('Espreguiçadeira Crete'), img: '/product-images/studio/base-crete-sun-lounger-v1.webp', ...creteFabrics, photographedFabric: 'Sooty', studyFabric: true,
+    ...pt('Espreguiçadeira Crete'), img: '/product-images/studio/base-crete-sun-lounger-v1.webp', ...creteFabrics, photographedFabric: 'Sooty',
     copy: [
       'Thick upholstered sun lounger with a lighter stripe along its length. The back reclines, and there is a small round bolster.',
       'Espreguiçadeira grossa e estofada, com uma faixa mais clara ao comprido. O encosto é reclinável e há uma pequena almofada em rolo.',
