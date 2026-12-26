@@ -25,7 +25,7 @@ exports[`keeps the en lists as they are 1`] = `
   "/en/products/outdoor-kitchens/": "5a7b18a07960",
   "/en/products/outdoor-kitchens/?collection=teak": "61373e508825",
   "/en/products/shade/": "9d0a8e64690d",
-  "/en/products/sun-loungers/": "39934b854b2c",
+  "/en/products/sun-loungers/": "e47511878517",
 }
 `;
 
@@ -187,7 +187,7 @@ exports[`keeps the pt lists as they are 1`] = `
   "/pt/products/outdoor-kitchens/": "3594aff49153",
   "/pt/products/outdoor-kitchens/?collection=teak": "bbde61ee3142",
   "/pt/products/shade/": "233a28fc2102",
-  "/pt/products/sun-loungers/": "a5ee3f7f8571",
+  "/pt/products/sun-loungers/": "b704347de1dc",
 }
 `;
 
