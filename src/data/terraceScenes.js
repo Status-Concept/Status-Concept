@@ -73,7 +73,6 @@ const ids = [
   'oxford',
   'oxford-2',
   'oxford-modular-sofa',
-  'panama-sun-lounger',
   'santorini-lounge',
   'seville',
   'sicily-chaise',

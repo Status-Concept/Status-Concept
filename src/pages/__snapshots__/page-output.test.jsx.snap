@@ -25,7 +25,7 @@ exports[`keeps the en lists as they are 1`] = `
   "/en/products/outdoor-kitchens/": "5a7b18a07960",
   "/en/products/outdoor-kitchens/?collection=teak": "61373e508825",
   "/en/products/shade/": "9d0a8e64690d",
-  "/en/products/sun-loungers/": "38d726c87fe2",
+  "/en/products/sun-loungers/": "22a21ae209c6",
 }
 `;
 
@@ -109,7 +109,7 @@ exports[`keeps the en product pages as they are 1`] = `
   "/en/product/oxford-lounge-set/": "75f1fec0edb9",
   "/en/product/oxford-modular-sofa/": "73dae771e9f3",
   "/en/product/oxford/": "6caf2fbb4b08",
-  "/en/product/panama-sun-lounger/": "a8b00a4f75d2",
+  "/en/product/panama-sun-lounger/": "8e9ec220e700",
   "/en/product/reno-bar-chair/": "9c817fc63c6b",
   "/en/product/reno-bar-table/": "00af52f3e29e",
   "/en/product/reno-dining-chair/": "ea9ef743bcaf",
@@ -193,7 +193,7 @@ exports[`keeps the pt lists as they are 1`] = `
   "/pt/products/outdoor-kitchens/": "3594aff49153",
   "/pt/products/outdoor-kitchens/?collection=teak": "bbde61ee3142",
   "/pt/products/shade/": "233a28fc2102",
-  "/pt/products/sun-loungers/": "8fe043f17d4a",
+  "/pt/products/sun-loungers/": "f8e276bd5342",
 }
 `;
 
@@ -277,7 +277,7 @@ exports[`keeps the pt product pages as they are 1`] = `
   "/pt/product/oxford-lounge-set/": "e85146171176",
   "/pt/product/oxford-modular-sofa/": "07d6aa76dc77",
   "/pt/product/oxford/": "9ea9a0f84541",
-  "/pt/product/panama-sun-lounger/": "74146a874f61",
+  "/pt/product/panama-sun-lounger/": "90672a3d6d32",
   "/pt/product/reno-bar-chair/": "3a9f68906ae8",
   "/pt/product/reno-bar-table/": "29df77ac5dea",
   "/pt/product/reno-dining-chair/": "2baaf827adcd",
