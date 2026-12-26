@@ -28,6 +28,18 @@ describe('homepage carousel', () => {
     expect(active(3)).toBe('true')
   })
 
+  it('also advances for visitors who ask for less motion', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }))
+    try {
+      mount()
+      expect(screen.getByRole('button', { name: 'Pause slideshow' })).toBeTruthy()
+      act(() => vi.advanceTimersByTime(6500))
+      expect(active(2)).toBe('true')
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('asks for the neighbouring photographs only after the first one', () => {
     const { container } = mount()
     const slides = () => container.querySelectorAll('.home-hero-slide')
@@ -91,6 +103,14 @@ describe('homepage carousel', () => {
     expect(document.activeElement).toBe(categories)
     expect(categories.scrollIntoView).toHaveBeenCalledOnce()
   })
+})
+
+it('shows the Oxford film alone, without fabrics to choose', () => {
+  const { container } = mount()
+  const section = screen.getByRole('heading', { name: 'Oxford Video Showcase' }).closest('section')
+  expect(section.querySelector('video')).toBeTruthy()
+  expect([...section.querySelectorAll('a')].map(link => link.getAttribute('href'))).toEqual(['/en/product/oxford-modular-sofa/'])
+  expect(container.querySelector('a[href*="fabric"]')).toBeNull()
 })
 
 it('serves every category and showroom tile in sizes that fit the tile', () => {

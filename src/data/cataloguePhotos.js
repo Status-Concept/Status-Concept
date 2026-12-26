@@ -12,6 +12,8 @@ const bali = [
 
 // Only the surface: the whole photograph cut the table off at the edge.
 const renoTop = '/product-images/catalogue-photos/reno-bar-set-3-v2.webp'
+// The four chairs around it in Lead Chiné, the only fabric they are sold in (scripts/fabric-previews.py).
+const renoSet = '/product-images/studio/study-local-product-c014dbcbcb5b-lead-chine-v5.webp'
 const bellaDining = bella('local-product-951bb7c63b93', photos('bella-dining'), 'beige')
 
 const records = [
@@ -34,9 +36,10 @@ const records = [
   ['local-product-2c87b088d9e8', 'Lisbon Dining Table', 'Mesa de jantar Lisbon', photos('lisbon-table'),
     'Choose the aluminium finish and ceramic top for the Lisbon table, in 166, 226 or 284 cm.',
     'Escolha o acabamento do alumínio e o tampo da mesa Lisbon, com 166, 226 ou 284 cm.'],
-  ['local-product-c014dbcbcb5b', 'Reno Bar Table & Chairs', 'Mesa alta e cadeiras Reno', [...photos('reno-bar-set', 2), renoTop],
+  ['local-product-c014dbcbcb5b', 'Reno Bar Table & Chairs', 'Mesa alta e cadeiras Reno', [renoSet, renoTop],
     'Bar table in charcoal with four woven bar chairs. The dark top has fine veins.',
-    'Mesa alta em antracite com quatro cadeiras altas entrançadas. O tampo escuro tem veios finos.'],
+    'Mesa alta em antracite com quatro cadeiras altas entrançadas. O tampo escuro tem veios finos.',
+    { photographedFabric: 'Lead Chine', studyFabric: true, fixedFinishes: true }],
   ['local-product-26644af809e8', 'Round Dining Table & Lisbon Armchairs', 'Mesa de jantar redonda e cadeiras com braços Lisbon', photos('lisbon-round'),
     'Lisbon armchairs in Old Grey surround a round, light grey ceramic top.',
     'Cadeiras Lisbon em Old Grey em redor de um tampo redondo em cerâmica cinzento-clara.'],

@@ -129,6 +129,8 @@ export function inLanguage(stored, pt) {
   // A table or a chair of a dining set has no product of its own, but it has a name in both languages.
   const product = part ? diningPieces(savedProduct(item)?.id).find(piece => piece.part === part) : savedProduct(item)
   if (!product) return item
+  // A piece that now comes in one fabric only was perhaps saved in another.
+  if (product.studyFabric) item.fabric = product.photographedFabric
   const name = (pt && product.ptName) || product.name
   // The showroom and the supplier know the kitchens by their English name.
   return { ...item, name, reference: product.category === 'kitchen' && name !== product.name ? product.name : undefined }

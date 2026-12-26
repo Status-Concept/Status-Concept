@@ -9,7 +9,7 @@ export const pagePictures = {
   '/products/lounge': '/photography/berlin-v2-1440.webp',
   '/products/dining': '/photography/florida-orlando-v2-1440.webp',
   '/products/coffee-side-tables': '/photography/bella-1440.webp',
-  '/products/sun-loungers': '/product-images/catalog/gibraltar/01.webp',
+  '/products/sun-loungers': '/product-images/terrace/gibraltar.webp',
   '/products/shade': '/product-images/glatz/sombrano-s-plus/08.webp',
   '/products/outdoor-kitchens': 'src/assets/images/kitchen/kitchen-hero.webp',
   '/images': '/product-images/catalog/antalya-daybed/01-v2.webp',

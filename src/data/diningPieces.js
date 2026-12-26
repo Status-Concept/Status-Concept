@@ -15,7 +15,9 @@ const originals = {
   'round-chair': 'lisbon-old-grey',
   'reno-table': 'reno-bar-table-1',
 }
-const revisedIllustrations = { 'round-table': '-v2', 'reno-chair': '-v3', 'laguna-chair': '-v3', 'bella-chair': '-v2', 'bella-table': '-v2' }
+// The bar chairs are sold in Lead Chiné only, and their own photograph is green: they show around their table.
+const pictured = { 'reno-chair': { img: '/product-images/studio/study-local-product-c014dbcbcb5b-lead-chine-v5.webp', originalPhotos: true, photographedFabric: 'Lead Chine', studyFabric: true } }
+const revisedIllustrations = { 'round-table': '-v2', 'laguna-chair': '-v3', 'bella-chair': '-v2', 'bella-table': '-v2' }
 
 // Only what the text of the set says of each piece, or the finishes its page offers.
 const materials = {
@@ -40,7 +42,7 @@ export function diningPieces(id) {
       id: id + '-' + part, parentId: id, part, category: 'dining', productType: [type], name, ptName,
       img: isTable && preview ? preview : photo ? '/product-images/catalogue-photos/' + photo + '.webp'
         : '/photography/dining/' + asset + (revisedIllustrations[asset] || '') + '.webp',
-      curatedImages: true, originalPhotos: Boolean(photo),
+      curatedImages: true, originalPhotos: Boolean(photo), ...pictured[asset],
       ...(materials[asset] && { materialFamilies: materials[asset] }),
       // The table and the chairs of a set can be of different families.
       family: isTable ? undefined : chair.split(' ')[0],

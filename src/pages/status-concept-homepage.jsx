@@ -7,10 +7,9 @@ import { useLocation } from "react-router-dom";
 import Layout from "../components/Layout";
 import LocalizedLink from "../components/LocalizedLink";
 import { getLangFromPath } from "../utils/language";
-import { fabricSrcSet, productSrcSet } from "../utils/imageVariants";
+import { productSrcSet } from "../utils/imageVariants";
 import { SHOWROOMS } from "../data/showrooms";
 import { visitPath } from "../utils/enquiryPath";
-import { fabricOptionsByModel, fabrics } from "../data/fabrics";
 import photography from "../data/homepagePhotography.json";
 import { kitchenHero } from "../data/kitchenHero";
 
@@ -32,7 +31,7 @@ const { 'quinta-do-lago': showroom, almancil } = showroomPhotos;
 const categories = [
   { key: "lounge", title: "Lounge", image: berlin.src, photo: berlin },
   { key: "dining", title: "Dining", image: dining.src, photo: dining },
-  { key: "sunlounger", title: "Sun loungers", image: "/product-images/catalog/gibraltar/01.webp", position: "42% center" },
+  { key: "sunlounger", title: "Sun loungers", image: "/product-images/terrace/gibraltar.webp" },
   { key: "tables", title: "Coffee & side tables", image: bella.src, photo: bella, position: "62% center" },
   { key: "shade", title: "Shade solutions", image: "/product-images/glatz/sombrano-s-plus/08.webp" },
   { key: "kitchen", title: "Outdoor kitchens", image: kitchenHero.src, photo: kitchenHero },
@@ -47,14 +46,8 @@ export default function Homepage() {
   // The neighbouring photographs wait until the first one is on screen, or the visitor moves on.
   const [neighboursReady, setNeighboursReady] = useState(false);
   const showsNeighbours = neighboursReady || heroSlide !== 0;
-  const [playing, setPlaying] = useState(() => !globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
-
-  useEffect(() => {
-    const preference = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-    const stopForReducedMotion = (event) => { if (event.matches) setPlaying(false); };
-    preference?.addEventListener?.("change", stopForReducedMotion);
-    return () => preference?.removeEventListener?.("change", stopForReducedMotion);
-  }, []);
+  // It plays for everyone. With less motion asked for, the photographs change without the fade (base.css), and the pause button stays.
+  const [playing, setPlaying] = useState(true);
 
   useEffect(() => {
     if (!playing) return;
@@ -162,13 +155,11 @@ export default function Homepage() {
           </div>
         </section>
 
-        <section className="terrace-feature" aria-labelledby="materials-title" data-no-translate>
-          <CollectionFilm pt={pt} />
-          <div>
-            <h2 id="materials-title">{pt ? "Tecidos para o Oxford" : "Fabrics for Oxford"}</h2>
-            <div className="terrace-samples">{fabrics.filter(f => fabricOptionsByModel.oxford.includes(f.name)).map(f => <LocalizedLink key={f.code} to={'/product/oxford-modular-sofa?fabric='+f.code}><img loading="lazy" width="70" height="48" src={f.image} srcSet={fabricSrcSet(f.image)} sizes="70px" alt="" />{f.name.replace('Lead Chine','Lead Chiné')}</LocalizedLink>)}</div>
-            <LocalizedLink className="home-text-link" to="/fabric-library">{pt ? "Explorar materiais" : "Explore materials"}</LocalizedLink>
+        <section className="home-categories" aria-labelledby="film-title" data-no-translate>
+          <div className="home-section-heading">
+            <h2 id="film-title" className="ff">{pt ? "Oxford em vídeo" : "Oxford Video Showcase"}</h2>
           </div>
+          <CollectionFilm pt={pt} />
         </section>
 
         <section className="home-categories showroom-pair" aria-labelledby="visit-title">
