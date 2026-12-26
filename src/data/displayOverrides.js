@@ -17,7 +17,8 @@ const santorini = 'A modular corner sofa upholstered in Sunbrella fabric, with m
 // One entry for each product: a second one with the same id would replace the first.
 const overrides = new Map([
   // Types read from the photographs, for products whose name does not say what they are.
-  ['snooze-emu', { name: 'Snooze Deck Chair', ...describe(snooze), ...type('sun-lounger'), ...pt('Cadeira de repouso Snooze') }],
+  ['snooze-emu', { name: 'Snooze Deck Chair', ...describe(snooze), ...type('sun-lounger'), ...pt('Cadeira de repouso Snooze'), img: '/product-images/catalog/snooze-emu/01-v2.webp',
+    images: ['01', '02', '03', '04', '05', '06', '07', '08'].map(n => `/product-images/catalog/snooze-emu/${n}-v2.webp`) }],
   ['bora-bora-slim', { name: 'Bora Bora Slim Bar Table & Chairs', category: 'dining', categoryLabel: 'Dining', ...type('bar-table'), ...pt('Mesa alta e cadeiras Bora Bora Slim') }],
   ['bella-reclining-dining-set', { ...type('dining-set'), ...pt('Conjunto de jantar Bella com cadeiras reclináveis') }],
   ['bern', { name: 'Bern Dining Set', ...type('dining-set'), ...pt('Conjunto de jantar Bern') }],

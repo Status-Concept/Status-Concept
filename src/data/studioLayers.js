@@ -44,12 +44,15 @@ const repaired = {
   '/product-images/catalogue-photos/reno-bar-set-2.webp': 'photo-local-product-c014dbcbcb5b-2-v2',
   '/product-images/collection-originals/side-table-tray-2.webp': 'photo-side-table-tray-2-v2',
   '/product-images/collection-originals/side-table-tray-6.webp': 'photo-side-table-tray-6-v2',
-  '/product-images/catalog/snooze-emu/01.webp': 'photo-snooze-emu-1-v2',
-  '/product-images/cards-white-v1/snooze-emu.webp': 'photo-snooze-emu-1-v2',
-  '/product-images/catalog/snooze-emu/02.webp': 'photo-snooze-emu-2-v2',
-  '/product-images/catalog/snooze-emu/03.webp': 'photo-snooze-emu-3-v2',
-  '/product-images/catalog/snooze-emu/04.webp': 'photo-snooze-emu-4-v2',
-  '/product-images/catalog/snooze-emu/05.webp': 'photo-snooze-emu-5-v2',
+  '/product-images/catalog/snooze-emu/01-v2.webp': 'photo-snooze-emu-1-v3',
+  '/product-images/cards-white-v1/snooze-emu.webp': 'photo-snooze-emu-1-v3',
+  '/product-images/catalog/snooze-emu/02-v2.webp': 'photo-snooze-emu-2-v3',
+  '/product-images/catalog/snooze-emu/03-v2.webp': 'photo-snooze-emu-3-v3',
+  '/product-images/catalog/snooze-emu/04-v2.webp': 'photo-snooze-emu-4-v3',
+  '/product-images/catalog/snooze-emu/05-v2.webp': 'photo-snooze-emu-5-v3',
+  '/product-images/catalog/snooze-emu/06-v2.webp': 'photo-snooze-emu-6-v3',
+  '/product-images/catalog/snooze-emu/07-v2.webp': 'photo-snooze-emu-7-v3',
+  '/product-images/catalog/snooze-emu/08-v2.webp': 'photo-snooze-emu-8-v3',
 }
 
 // Outdoor kitchens, by product id. Each has one photograph on white, saved under two paths.
