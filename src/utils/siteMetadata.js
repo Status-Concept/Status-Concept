@@ -116,12 +116,12 @@ export const collectionDescription = (name, category, pt) => category === 'kitch
     : `The ${name} outdoor furniture collection: see the pieces, fabrics and finishes in our Quinta do Lago and Almancil showrooms.`)
 
 /** The collections with a page of their own, and their names. siteMetadata.test.js compares them with the catalogue. */
-const sameName = (...names) => Object.fromEntries(names.map(name => [name.toLowerCase(), [name, name]]))
+const sameName = (...names) => Object.fromEntries(names.map(name => [name.toLowerCase().replaceAll(' ', '-'), [name, name]]))
 export const COLLECTIONS = {
-  lounge: sameName('Antigua', 'Bali', 'Bella', 'Berlin', 'Celia', 'Luanda', 'Miami', 'Oxford', 'Sicily', 'Tahiti'),
-  dining: sameName('Bella', 'Celia', 'Florida', 'Laguna', 'Lisbon', 'Miami', 'Reno'),
-  tables: sameName('Berlin'),
-  sunlounger: sameName('Bali', 'Berlin', 'Crete', 'Oxford', 'Tahiti'),
+  lounge: sameName('Antigua', 'Bali', 'Bella', 'Berlin', 'Celia', 'Luanda', 'Miami', 'Oxford', 'Sicily', 'Tahiti', 'Tokyo'),
+  dining: sameName('Bella', 'Bora Bora', 'Celia', 'Florida', 'Laguna', 'Lisbon', 'Miami', 'Reno'),
+  tables: sameName('Berlin', 'Bora Bora', 'Conrad', 'Tokyo'),
+  sunlounger: sameName('Bali', 'Berlin', 'Conrad', 'Crete', 'Oxford', 'Tahiti'),
   shade: {
     'aluminium-centre-pole-parasols': ['Aluminium centre-pole parasols', 'Mastro central em alumínio'],
     'giant-parasols': ['Giant parasols', 'Chapéus gigantes'],

@@ -1,5 +1,6 @@
 import { diningPieces } from './diningPieces'
 import { lisbonDining } from './lisbonDining'
+import { lowTables } from './lowTables'
 import { traySideTable } from './traySideTable'
 
 // The photo counts and finish names come from STATVS-Furniture-Assets/inventory.csv.
@@ -64,5 +65,5 @@ const studioPieces = records.map(([id, name, ptName, type, fabric, count, en, pt
   }
 })
 
-export const collectionOriginals = [...studioPieces, traySideTable, lisbonDining, ...diningPieces]
+export const collectionOriginals = [...studioPieces, traySideTable, lisbonDining, ...diningPieces, ...lowTables]
 export const originalById = new Map(collectionOriginals.map(item => [item.id, item]))

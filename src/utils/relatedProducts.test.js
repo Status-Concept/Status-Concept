@@ -11,7 +11,8 @@ it('suggests the most similar pieces first', () => {
   expect(namesFor('zagreb').slice(0, 2)).toEqual(['Bali Lounge Armchair & Footstool', 'Seville Lounge Armchair & Footstool'])
   // Then the other armchairs, before the sets that happen to have one.
   for (const id of ['seville', 'zagreb']) expect(namesFor(id).filter(name => /Set\b/.test(name)).length).toBeLessThan(3)
-  expect(namesFor('bora-bora-slim').slice(0, 2)).toEqual(['Reno Bar Table', 'Reno Bar Chair'])
+  // A piece of the same collection comes before the other bar furniture.
+  expect(namesFor('bora-bora-slim').slice(0, 3)).toEqual(['Bora Bora Coffee Table', 'Reno Bar Table', 'Reno Bar Chair'])
   expect(namesFor('local-product-3bc4a92b4f03').slice(0, 2)).toEqual(['Reno Bar Chair', 'Reno Dining Chair'])
 })
 
