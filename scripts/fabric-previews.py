@@ -37,10 +37,10 @@ PICTURES = os.path.join(ROOT, 'public', 'product-images')
 MASKS = os.path.join(ROOT, 'docs', 'photography', 'fabric-masks')
 VERSION = '-v5'
 # These were made once more, after the others. The views with the weave of Savane Whisper have '-v7'.
-REMADE = re.compile(r'-savane-whisper$|^study-crete-sun-lounger-lead-chine$|^study-antalya-daybed-|^study-local-product-26644af809e8-|^study-athens-|^bali-single-')
+REMADE = re.compile(r'^study-crete-sun-lounger-lead-chine$|^study-antalya-daybed-|^study-local-product-26644af809e8-|^study-athens-|^bali-single-')
 
 # The upholstery tones the owner confirmed: upholsteryRGB in src/colour-preview/fabricDisplay.js.
-# Savane Whisper takes its final tone in fabric_weave.py; this one is what the Oxford daybed, without the weave, still has.
+# Savane Whisper takes its final tone in fabric_weave.py.
 TONE = {
     'lead-chine': (167, 166, 169), 'nature-grey': (153, 146, 142), 'sooty': (51, 51, 53),
     'savane-whisper': (180, 183, 181), 'lungo-002': (192, 188, 179),

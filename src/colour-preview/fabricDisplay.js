@@ -15,6 +15,6 @@ export const upholsteryRGB = {
   'Lead Chine': [167, 166, 169],
   'Nature Grey': [153, 146, 142], // owner's daylight photo, 21-12-2026
   Sooty: [51, 51, 53],
-  'Savane Whisper': [181, 181, 181], // owner's photo, 26-12-2026; the Oxford daybed still has the earlier [180, 183, 181]
+  'Savane Whisper': [181, 181, 181], // owner's photo, 26-12-2026
   'Lungo 002': [192, 188, 179],
 }
