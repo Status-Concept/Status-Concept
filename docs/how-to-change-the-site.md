@@ -45,7 +45,8 @@ To take a product off the site, add its id to `src/data/discontinuedCataloguePro
 - **A picture made with AI says so** wherever it is shown with the name of a piece, a set or a collection. Settings
   (`public/product-images/terrace/`) say it by themselves; only on Inspiration they need `illustration: true`. Any other picture made
   with AI goes in `src/data/illustratedPhotos.js`, in the same commit that brings the file. A new place that shows pieces needs
-  `src/components/PictureLabel.jsx`. The photographs of the categories, on the home page and at the top of Products, do not say it.
+  `src/components/PictureLabel.jsx`. The photographs of the categories, on the home page and at the top of Products, do not say it, and
+  the kitchens say it only on their page and on their card in the list.
 - **A photograph that leaves the site** can stay in the repository. Its name goes in `src/data/leftOutPhotos.js`, or out of the list of the piece that shows it.
 
 ## Change a text
