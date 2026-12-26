@@ -1,8 +1,11 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
-import { ANSWERS, PIECES, WRITTEN, byImportance, factsFromSheet, keepAnswers, readSheet, writeSheet } from './product-facts.mjs'
+import { ANSWERS, PIECES, WRITTEN, byImportance, factsFromSheet, keepAnswers, readSheet, sheetIds, writeSheet } from './product-facts.mjs'
 import { productFacts } from '../src/data/productFacts.generated.js'
+import { publicSearchProducts } from '../src/data/productCatalog'
+import { pageProduct } from '../src/data/productPages'
+import { dimensionColumns } from '../src/utils/dimensions'
 
 const line = (id, falta, answers = {}) => ({ id, nome: 'Peça ' + id, categoria: 'lounge', pagina: `/pt/product/${id}/`, falta, ...answers })
 
@@ -75,7 +78,26 @@ it('asks first for the measurements, and first of all for the pieces on the home
 
 it('keeps the sheet and the site together', () => {
   const rows = readSheet(readFileSync('docs/product-facts.csv', 'utf8'))
-  expect(factsFromSheet(rows)).toEqual({ problems: [], facts: productFacts })
+  const known = sheetIds(publicSearchProducts)
+  expect(factsFromSheet(rows, known)).toEqual({ problems: [], facts: productFacts })
+  // An id that no product has would take an answer nowhere.
+  expect(rows.map(row => row.id).filter(id => !known.has(id))).toEqual([])
+  // A product that is new or lost its size is asked for: run scripts/export-missing-product-facts.mjs.
+  const asked = new Set(rows.map(row => row.id))
+  const unmeasured = [...known].filter(id => {
+    const product = publicSearchProducts.some(item => item.id === id) ? pageProduct(id) : { dims: [] }
+    return !dimensionColumns(product).length && !product.sizeOptions?.length
+  })
+  expect(unmeasured.length).toBeGreaterThan(0)
+  expect(unmeasured.filter(id => !asked.has(id))).toEqual([])
   expect(rows.map(row => row.id)).toEqual(byImportance(rows).map(row => row.id))
   expect(new Set(Object.values(PIECES)).size).toBe(Object.keys(PIECES).length)
+})
+
+it('refuses an answer for a piece the site does not have', () => {
+  const rows = [line('duna', '', { largura_cm: '220' }), line('dunna', '', { largura_cm: '220' })]
+  const { facts, problems } = factsFromSheet(rows, sheetIds([{ id: 'duna' }]))
+  expect(Object.keys(facts)).toEqual(['duna'])
+  expect(problems).toEqual(['Linha 3, Peça dunna: não há nenhuma peça com o id "dunna".'])
+  expect([...sheetIds([{ id: 'bali', finishes: [{ key: 'single' }, { key: 'double', measuredAs: 'bali-double' }] }])]).toEqual(['bali', 'bali-double'])
 })

@@ -5,6 +5,9 @@ import App from '../App'
 import { publicSearchProducts } from '../data/productCatalog'
 import { collectionPieces } from '../utils/productList'
 import { findResults } from '../utils/productSearch'
+import { slug } from '../utils/productLinks'
+import { familySlug } from '../data/collectionNames'
+import { getProductFacets } from '../data/productTaxonomy'
 
 afterEach(cleanup)
 
@@ -19,6 +22,10 @@ const cards = async () => (await screen.findAllByRole('article')).map(card => {
 })
 const chosen = () => document.querySelector('.collection-pieces [aria-current="true"]')?.textContent
 
+// Read from the catalogue, so a new piece changes no test: every product named after the collection, of whatever category.
+const familyOf = key => publicSearchProducts.filter(product => product.category !== 'kitchen'
+  && [product.collectionName, product.collection].some(name => name && familySlug(slug(name.split(' ')[0])) === key))
+
 it('shows each collection of the lounge as one card, and every other piece on its own', async () => {
   open('/en/products/lounge/')
   const all = await cards()
@@ -28,12 +35,17 @@ it('shows each collection of the lounge as one card, and every other piece on it
   // No piece of a joined collection has a card too.
   const joined = new Set(collections.flatMap(({ collection }) => collectionPieces(publicSearchProducts, collection).map(({ name }) => name)))
   expect(all.filter(({ name, collection }) => !collection && joined.has(name))).toEqual([])
-  expect(all).toHaveLength(23)
-  expect(screen.getByRole('status').textContent.trim()).toBe('23 products and collections')
+  // One card for each joined collection and one for each piece of the category in none of them.
+  const lounge = publicSearchProducts.filter(product => getProductFacets(product).category === 'lounge')
+  const inCollections = new Set(collections.flatMap(({ collection }) => familyOf(collection)))
+  const expected = collections.length + lounge.filter(product => !inCollections.has(product)).length
+  expect(expected).toBeLessThan(lounge.length)
+  expect(all).toHaveLength(expected)
+  expect(screen.getByRole('status').textContent.trim()).toBe(`${expected} products and collections`)
   cleanup()
   open('/pt/products/lounge/')
-  expect(await cards()).toHaveLength(23)
-  expect(screen.getByRole('status').textContent.trim()).toBe('23 produtos e coleções')
+  expect(await cards()).toHaveLength(expected)
+  expect(screen.getByRole('status').textContent.trim()).toBe(`${expected} produtos e coleções`)
 })
 
 it('counts products alone where the list joins none', async () => {
@@ -46,10 +58,10 @@ it('counts products alone where the list joins none', async () => {
   expect(screen.getByRole('status').textContent.trim()).toBe(count + (count === 1 ? ' product shown' : ' products shown'))
 })
 
-it.each([
-  ['luanda', 4], ['oxford', 3], ['bella', 4], ['reno', 3], ['lisbon', 2], ['laguna', 2], ['zanzibar', 1], ['crete', 2], ['tahiti', 2], ['celia', 2],
-])('has all the pieces of %s, of every category: %i', (collection, count) => {
-  expect(collectionPieces(publicSearchProducts, collection).map(({ name }) => name)).toHaveLength(count)
+it.each(['luanda', 'oxford', 'bella', 'reno', 'lisbon', 'laguna', 'zanzibar', 'crete', 'tahiti', 'celia'])('has all the pieces of %s, of every category', collection => {
+  const names = products => products.map(({ name }) => name).sort()
+  expect(names(collectionPieces(publicSearchProducts, collection))).toEqual(names(familyOf(collection)))
+  expect(familyOf(collection).length).toBeGreaterThan(0)
 })
 
 it.each(['dining', 'coffee-side-tables'])('has no collection of a single piece among the cards of %s', async category => {
@@ -71,15 +83,15 @@ it('never joins the sun loungers and the daybeds', async () => {
 })
 
 it.each([
-  ['berlin', 8, ['Berlin Sun Lounger', 'Berlin Coffee Table', 'Berlin Side Table']],
-  ['bali', 3, ['Bali Sun Lounger']],
-  ['sicily', 4, ['Sicily Ottoman']],
-  ['antigua', 6, ['Antigua Three-Seater Sofa']],
-])('lists all the pieces of %s, of whatever category', async (collection, count, others) => {
+  ['berlin', ['Berlin Sun Lounger', 'Berlin Coffee Table', 'Berlin Side Table']],
+  ['bali', ['Bali Sun Lounger']],
+  ['sicily', ['Sicily Ottoman']],
+  ['antigua', ['Antigua Three-Seater Sofa']],
+])('lists all the pieces of %s, of whatever category', async (collection, others) => {
   open(`/en/products/lounge/?collection=${collection}`)
   const list = await screen.findByRole('list', { name: / pieces$/ })
   const names = within(list).getAllByRole('link').map(link => link.textContent)
-  expect(names).toHaveLength(count)
+  expect(names.toSorted()).toEqual(collectionPieces(publicSearchProducts, collection).map(({ name }) => name).toSorted())
   expect(names).toEqual(expect.arrayContaining(others))
 })
 
@@ -102,7 +114,7 @@ it.each([['en', 'View this piece'], ['pt', 'Ver a peça']])('changes the large p
   expect(picture()).toBe(first.querySelector('img').getAttribute('src'))
 })
 
-it('moves through the pieces with the keyboard, in the order they are shown', async () => {
+it('has a link for each piece, which the keyboard reaches in the order they are shown', async () => {
   open('/en/products/lounge/?collection=berlin')
   const links = within(await screen.findByRole('list', { name: 'Berlin pieces' })).getAllByRole('link')
   // Real links with an address: the Tab key reaches each and Enter opens it.
@@ -114,10 +126,10 @@ it('moves through the pieces with the keyboard, in the order they are shown', as
 
 it('opens a collection named without its category, and the two pieces of one that no list joins', async () => {
   open('/en/products/?collection=berlin')
-  expect(within(await screen.findByRole('list', { name: 'Berlin pieces' })).getAllByRole('link')).toHaveLength(8)
+  expect(within(await screen.findByRole('list', { name: 'Berlin pieces' })).getAllByRole('link')).toHaveLength(familyOf('berlin').length)
   cleanup()
   open('/en/products/lounge/?collection=celia')
-  expect(within(await screen.findByRole('list', { name: 'Celia pieces' })).getAllByRole('link')).toHaveLength(2)
+  expect(within(await screen.findByRole('list', { name: 'Celia pieces' })).getAllByRole('link')).toHaveLength(familyOf('celia').length)
 })
 
 it('opens the collection when the piece in the address does not exist', async () => {

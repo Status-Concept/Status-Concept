@@ -16,7 +16,9 @@ const sizes = {
   finishes: [
     { key: 'single', size: 'Single', captions: ['Single sun lounger', 'Espreguiçadeira individual'], images: [`${imageRoot}/single-v2-studio.webp`] },
     { key: 'double', size: 'Double', captions: ['Double sun lounger', 'Espreguiçadeira dupla'], images: [`${imageRoot}/double-v2-studio.webp`],
-      view: 'bali-double', scene: 'bali-double-sun-lounger', dims: [] },
+      view: 'bali-double', scene: 'bali-double-sun-lounger',
+      // Not known: the sheet of the showroom asks for them under this id.
+      dims: [], measuredAs: 'bali-double-sun-lounger' },
   ],
   copy: [
     'Sun lounger with a thick cushion and a reclining back. Choose the single or the double, which has one wide cushion.',

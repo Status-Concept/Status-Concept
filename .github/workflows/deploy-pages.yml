@@ -42,7 +42,10 @@ jobs:
       - run: npm run check:browser
       # The name of this file changes with the code: the last job looks for it on the published site.
       - id: entry
-        run: echo "file=$(grep -oE 'index-[A-Za-z0-9_-]+\.js' dist/index.html | head -1)" >> "$GITHUB_OUTPUT"
+        run: |
+          file=$(grep -oE 'index-[A-Za-z0-9_-]+\.js' dist/index.html | head -1)
+          test -n "$file"
+          echo "file=$file" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

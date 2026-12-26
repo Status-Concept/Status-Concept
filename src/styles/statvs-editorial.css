@@ -87,7 +87,6 @@
   padding-top: clamp(22px, 3vw, 44px);
 }
 .statvs-catalogue-hero .rd-page-head { padding: 0; margin: 0; }
-.statvs-catalogue-hero img { width: 100%; aspect-ratio: 2.9; object-fit: cover; object-position: center 46%; background: var(--editorial-paper); }
 .statvs-content .statvs-catalogue > .rd-products-layout { max-width: 1568px; padding-inline: var(--editorial-gutter); padding-top: 28px; }
 .statvs-content .statvs-catalogue .cat-strip.landing { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; overflow: visible; }
 .statvs-content .statvs-catalogue .cat-chip { min-width: 0; width: auto; }

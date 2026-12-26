@@ -6,11 +6,12 @@ import ScrollToTop from '../ScrollToTop'
 import { useBackToClose } from './useBackToClose'
 
 const touch = matches => vi.stubGlobal('matchMedia', () => ({ matches }))
-const back = () => act(async () => {
+const step = go => act(async () => {
   const moved = new Promise(resolve => window.addEventListener('popstate', resolve, { once: true }))
-  window.history.back()
+  go()
   await moved
 })
+const back = () => step(() => window.history.back())
 
 function Menu() {
   const [open, setOpen] = useState(false)
@@ -116,7 +117,7 @@ it('leaves the history of a computer alone', () => {
 
 // The step taken away is on its way for a moment.
 const settled = () => act(() => new Promise(resolve => setTimeout(resolve, 60)))
-const forward = () => act(async () => { window.history.forward(); await new Promise(resolve => setTimeout(resolve, 60)) })
+const forward = () => step(() => window.history.forward())
 
 it('goes forward again to a page opened in the menu', async () => {
   touch(true)
@@ -127,7 +128,7 @@ it('goes forward again to a page opened in the menu', async () => {
   await back()
   expect(screen.getByText('Piece')).toBeTruthy()
   await forward()
-  expect(screen.getByText('Contact page')).toBeTruthy()
+  expect(await screen.findByText('Contact page')).toBeTruthy()
 })
 
 it('closes only the photograph when it was opened from another window', async () => {
@@ -138,8 +139,8 @@ it('closes only the photograph when it was opened from another window', async ()
     if (!screen.queryByText('Sheet')) fireEvent.click(screen.getByText('Open sheet'))
     fireEvent.click(screen.getByText('Enlarge'))
     await close()
+    await waitFor(() => expect(screen.queryByText('Photo')).toBeNull())
     await settled()
-    expect(screen.queryByText('Photo')).toBeNull()
     expect(screen.getByText('Sheet')).toBeTruthy()
   }
   await back()
