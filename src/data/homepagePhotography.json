@@ -23,29 +23,6 @@
     ]
   },
   {
-    "name": "berlin",
-    "width": 1440,
-    "height": 808,
-    "variants": [
-      {
-        "src": "/photography/berlin-v2-480.webp",
-        "width": 480
-      },
-      {
-        "src": "/photography/berlin-v2-800.webp",
-        "width": 800
-      },
-      {
-        "src": "/photography/berlin-v2-1200.webp",
-        "width": 1200
-      },
-      {
-        "src": "/photography/berlin-v2-1440.webp",
-        "width": 1440
-      }
-    ]
-  },
-  {
     "name": "florida-orlando",
     "width": 1440,
     "height": 808,

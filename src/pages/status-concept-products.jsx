@@ -43,7 +43,7 @@ const LEGACY_CATEGORY_TYPES = { daybed: 'daybed', coffee: 'coffee', side: 'side'
 const LESS_CROPPED = '(max-width: 760px) 60vw, 38vw'
 
 const CATEGORIES = [
-  { key: 'lounge', label: 'Lounge', chip: '/photography/berlin-v2-800.webp', chipSrcSet: photographySrcSet('berlin-v2'), title: 'Lounge' },
+  { key: 'lounge', label: 'Lounge', chip: '/photography/category-lounge-v1-800.webp', chipSrcSet: photographySrcSet('category-lounge-v1'), chipPosition: '55% center', title: 'Lounge' },
   { key: 'dining', label: 'Dining', chip: '/photography/florida-orlando-v2-800.webp', chipSrcSet: photographySrcSet('florida-orlando-v2'), title: 'Dining' },
   { key: 'tables', label: 'Coffee & side tables', chip: '/photography/bella-800.webp', chipSrcSet: photographySrcSet('bella'), chipPosition: '62% center', title: 'Coffee & side tables' },
   { key: 'sunlounger', label: 'Sun loungers', chip: '/product-images/terrace/gibraltar.webp', title: 'Sun loungers & daybeds' },
