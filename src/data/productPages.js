@@ -18,9 +18,14 @@ function withCurrentFrame(id, search) {
 /** Where an older address of a product goes now, or null when the address is the one in use. */
 export function movedProduct(slug, search = '') {
   const id = productIdFromSlug(slug)
+  const moved = catalogueRedirect(id, search)
+  if (moved) {
+    // What it moved to may have moved again.
+    const [, next, rest] = moved.match(/^\/product\/([^?]+)(.*)$/) || []
+    return (next && movedProduct(next, rest)) || moved
+  }
   const query = withCurrentFrame(id, search)
-  return catalogueRedirect(id, search)
-    || (Object.hasOwn(retiredPaths, id) ? retiredPaths[id] : null)
+  return (Object.hasOwn(retiredPaths, id) ? retiredPaths[id] : null)
     || (productSlug(id) !== slug || query !== search ? '/product/' + id + query : null)
 }
 

@@ -1,6 +1,5 @@
 import { expect, it } from 'vitest'
 import { bespokeMessage, changePiece, pieceOf, pieceRoute, pieces, selectionFromProduct, tableOf, validateSelection } from './bespoke'
-import { separateDining } from '../data/diningPieces'
 import { finishLibrary, finishValue } from '../data/fabrics'
 import { publicSearchProducts } from '../data/productCatalog'
 import { aluminium } from '../data/tableFinishes'
@@ -88,9 +87,9 @@ it('keeps the fabric when another sofa is chosen, and the materials picked befor
 })
 
 it('offers the pieces of the lists, and still knows the whole sets and the Sicily modules', () => {
-  const listed = separateDining(publicSearchProducts).filter(({ category }) => ['lounge', 'sunlounger', 'tables', 'dining'].includes(category))
+  const listed = publicSearchProducts.filter(({ category }) => ['lounge', 'sunlounger', 'tables', 'dining'].includes(category))
   expect(pieces.map(({ id }) => id).sort()).toEqual(listed.map(({ id }) => id).sort())
-  expect(pieces.map(({ name }) => name)).toEqual(expect.arrayContaining(['Bella Dining Armchair', 'Bella Dining Table', 'Reno Dining Armchair', 'Laguna Dining Table']))
+  expect(pieces.map(({ name }) => name)).toEqual(expect.arrayContaining(['Bella Dining Armchair', 'Bella Dining Table', 'Reno Dining Chair', 'Laguna Dining Table']))
   const set = 'local-product-951bb7c63b93'
   expect(pieces.some(({ id }) => id === set)).toBe(false)
   expect(messageOf({ piece: set })).toContain(pieceOf(set).name)
@@ -98,7 +97,7 @@ it('offers the pieces of the lists, and still knows the whole sets and the Sicil
   expect(messageOf({ piece: 'sicily-ottoman' }, true)).toContain('proposta para Pufe Sicily.')
   // A choice kept before the table of a set had a name of its own.
   expect(validateSelection({ piece: 'local-product-7bd1a805d19d', part: 'table', base: 'White', top: 'armani-grey' }))
-    .toEqual({ piece: 'local-product-7bd1a805d19d-table', base: 'White', top: 'armani-grey' })
+    .toEqual({ piece: 'laguna-dining-table', base: 'White', top: 'armani-grey' })
 })
 
 it('names one finish in the singular and gives the page of the piece', () => {

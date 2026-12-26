@@ -25,7 +25,8 @@ it('gives no two products the same address, now or in an older link', () => {
 })
 
 it.each(['en', 'pt'])('opens every older address at the new one, in one step and with its choice (%s)', lang => {
-  for (const id of [...renamed, ...[...catalogueAliases].filter(([, { path }]) => !path).map(([old]) => old)]) {
+  const toProduct = id => !Object.hasOwn(retiredPaths, id)
+  for (const id of [...renamed.filter(toProduct), ...[...catalogueAliases].filter(([, target]) => target.id && toProduct(target.id)).map(([old]) => old)]) {
     const address = withLang(movedProduct(id, '?part=corner'), lang)
     const slug = slugIn(address)
     expect(address.startsWith(`/${lang}/product/`), id).toBe(true)
@@ -36,7 +37,7 @@ it.each(['en', 'pt'])('opens every older address at the new one, in one step and
 })
 
 it('leaves the address in use where it is', () => {
-  for (const id of ids) if (!catalogueAliases.has(id)) expect(movedProduct(productSlug(id)), id).toBeNull()
+  for (const id of ids) if (!catalogueAliases.has(id) && !Object.hasOwn(retiredPaths, id)) expect(movedProduct(productSlug(id)), id).toBeNull()
 })
 
 it('writes the address of a saved piece that still carries the id', () => {

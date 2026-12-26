@@ -1,28 +1,30 @@
-import { separateDining } from '../data/diningPieces'
+import { catalogueRedirect } from '../data/catalogueAliases'
 import { finishName } from '../data/finishNames'
 import { sicilyIds, sicilyPartNames, SICILY_PARTS } from '../data/sicilyModules'
 import { aluminium, tableChoice } from '../data/tableFinishes'
 import { currentFrame } from '../data/replacedFrames'
 import { SHOWROOMS } from '../data/showrooms'
 import { finishLibrary, finishValue } from '../data/fabrics'
-import { publicSearchProducts } from '../data/productCatalog'
+import { publicSearchProducts, routableProducts } from '../data/productCatalog'
 import { siteAddress } from './siteAddress'
 import { withQuery } from './withQuery'
 
-const furniture = publicSearchProducts.filter(product => ['lounge', 'sunlounger', 'tables', 'dining'].includes(product.category))
+/** The pieces the form offers: the ones on the lists. */
+export const pieces = publicSearchProducts.filter(product => ['lounge', 'sunlounger', 'tables', 'dining'].includes(product.category))
 
-/** The pieces the form offers: the ones on the lists, where a dining set is a table and its chairs. */
-export const pieces = separateDining(furniture)
-
-// The page of a whole set and the page of a Sicily module lead here as well.
+// The page of a Sicily module leads here as well.
 const modules = SICILY_PARTS.map(part => ({
   id: sicilyIds[part], parentId: 'sicily-modular-set', part, category: 'lounge', name: sicilyPartNames[part][0], ptName: sicilyPartNames[part][1],
   route: '/product/sicily-modular-set?part=' + part,
 }))
-const known = new Map([...furniture, ...modules, ...pieces].map(piece => [piece.id, piece]))
+// A set of Inspiration may be in a choice kept from before.
+const sets = routableProducts.filter(({ onInspiration }) => onInspiration)
+const known = new Map([...modules, ...sets, ...pieces].map(piece => [piece.id, piece]))
+// An older address may name the set and the part of it that has a page of its own now.
+const today = (id, part) => (part && catalogueRedirect(id, 'part=' + part)?.split(/[/?]/)[2]) || id
 
-/** The piece an address or a stored choice names. A part of a set may come as the set and the part. */
-export const pieceOf = (id, part) => (part && [...known.values()].find(piece => piece.parentId === id && piece.part === part)) || known.get(id)
+/** The piece an address or a stored choice names. A Sicily module may come as the set and the part. */
+export const pieceOf = (id, part) => (part && modules.find(piece => piece.parentId === id && piece.part === part)) || known.get(today(id, part))
 
 export const labelsFor = pt => pt
   ? { fabric: 'Tecidos', base: 'Alumínio', top: 'Tampos cerâmicos', rope: 'Cordas' }
@@ -40,9 +42,9 @@ export { finishName }
 export function tableOf(choices) {
   const piece = pieceOf(choices.piece, choices.part)
   if (!piece) return null
-  const params = new URLSearchParams(piece.part && { part: piece.part })
+  const params = new URLSearchParams()
   for (const [key, value] of [['frame', choices.base], ['top', choices.top], ['size', choices.size]]) if (value) params.set(key, value)
-  return tableChoice(piece.parentId || piece.id, params)
+  return tableChoice(piece.id, params)
 }
 
 // A table comes in one frame more than the samples of the other pieces.
