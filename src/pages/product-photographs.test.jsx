@@ -33,6 +33,18 @@ it.each([
   expect(seen).toEqual([...captions, captions[0]])
 })
 
+it.each(['en', 'pt'])('shows the Corsica plain, without the photographs of the one with bands (%s)', async lang => {
+  await open('corsica', lang)
+  expect(new Set([...document.querySelectorAll('.rd-page-shell img, main img')].map(img => img.getAttribute('src')).filter(src => src.includes('/corsica')))).toEqual(new Set(['/product-images/catalog/corsica/08.webp']))
+  expect(text()).not.toMatch(/padded|acolchoad|quilted/i)
+})
+
+it.each([['en', 'Conrad Sun Lounger'], ['pt', 'Espreguiçadeira Conrad']])('opens the Conrad on the piece alone, with its eight photographs (%s)', async (lang, name) => {
+  const photos = files(await open('conrad-sun-lounger', lang))
+  expect(photos).toEqual(['05', '06', '01', '02', '03', '04', '07', '08'].map(n => `/product-images/catalog/conrad/${n}.webp`))
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(name)
+})
+
 it('shows the real photographs before the illustration', async () => {
   const berlin = files(await open('berlin-modular-sofa'))
   expect(berlin.slice(-2)).toEqual(['/product-images/catalog/berlin-modular-sofa/01.webp', expect.stringContaining('/terrace/')])
@@ -86,7 +98,7 @@ it('opens an old link to a view that is gone on the same piece', async () => {
 it.each([
   ['zagreb', /white version/, /versão branca/],
   ['bali-lounge-2', /white frame and light blue fabric/, /estrutura branca e tecido azul-claro/],
-  ['corsica', /several frame and fabric colours/, /várias cores de estrutura e de tecido/],
+  ['conrad-sun-lounger', /double version, a cushion and a side table/, /versão dupla, uma almofada e uma mesa de apoio/],
   ['armona-lounge', /sun lounger/, /espreguiçadeira/],
 ])('says what else the photographs of %s show', async (id, en, pt) => {
   await open(id)

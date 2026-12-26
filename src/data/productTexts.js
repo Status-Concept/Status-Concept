@@ -98,6 +98,10 @@ export const shortTexts = {
     'Sun lounger with one quilted cushion that follows the curve of the body, and a small cushion for the head. The dark, open frame has straight arms.',
     'Espreguiçadeira com uma só almofada acolchoada, que acompanha a curva do corpo, e uma almofada pequena para a cabeça. A estrutura, escura e aberta, tem braços direitos.',
   ],
+  conrad: [
+    'Sun lounger with armrests, on a light frame with slanted legs. The surface and the reclining back are in grey mesh.',
+    'Espreguiçadeira com braços, numa estrutura clara de pés inclinados. A superfície e o encosto reclinável são em rede cinzenta.',
+  ],
   corsica: [
     'Straight-lined sun lounger with a smooth, plain surface. The back reclines.',
     'Espreguiçadeira de linhas direitas, com uma superfície lisa e esticada. O encosto é reclinável.',
@@ -134,6 +138,8 @@ export const shownWith = {
 // Photographs with another piece, or in a colour that the page does not offer.
 export const photoNotes = {
   zagreb: ['Some photographs show a white version. Ask the showroom if it can be ordered.', 'Algumas fotografias mostram uma versão branca. Pergunte ao showroom se a pode encomendar.'],
+  conrad: ['Some photographs also show a double version, a cushion and a side table. Ask the showroom which ones can be ordered.',
+    'Algumas fotografias mostram também uma versão dupla, uma almofada e uma mesa de apoio. Pergunte ao showroom quais pode encomendar.'],
   bali: ['The photograph on the terrace also shows a small side table. Ask the showroom if it is available.',
     'A fotografia no terraço mostra também uma mesa de apoio. Pergunte ao showroom se está disponível.'],
   'bali-lounge-2': ['The photograph by the sea shows a white frame and light blue fabric. Ask the showroom if they can be ordered.',

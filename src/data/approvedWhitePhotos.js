@@ -65,6 +65,7 @@ export const selectedCatalogueIds = new Set([
   "antalya-daybed",
   "maui",
   "athens",
+  "conrad",
   "corsica",
   "crete-sun-lounger",
   "tahiti",

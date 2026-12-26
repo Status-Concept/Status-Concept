@@ -30,7 +30,7 @@ const upholsteredWithCoffeeTable = new Set([
 const upholsteredChairsWithTable = new Set(['bora-bora-slim'])
 
 // Mesh seats: no rule covers them. They show no brand until the owner names it. Never guess one.
-export const brandToConfirm = new Set(['corsica', 'maui', 'panama-sun-lounger', 'bern-dining-armchair'])
+export const brandToConfirm = new Set(['conrad', 'corsica', 'maui', 'panama-sun-lounger', 'bern-dining-armchair'])
 
 const able = piece => ({ piece, brand: 'ABLE' })
 const divano = piece => ({ piece, brand: 'DIVANO' })
