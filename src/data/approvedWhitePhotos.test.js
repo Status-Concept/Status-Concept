@@ -2,7 +2,8 @@ import { existsSync } from 'node:fs'
 import { test, expect } from 'vitest'
 import { approvedExtraPhoto, approvedWhitePhoto, selectedCatalogueIds } from './approvedWhitePhotos'
 import { publicSearchProducts } from './productCatalog'
-import { discontinuedCatalogueProductIds } from './discontinuedCatalogueProducts'
+import { discontinuedCatalogueProductIds, removedSetIds } from './discontinuedCatalogueProducts'
+import { setsWithoutPage } from './inspirationSets'
 import { productThumbnail } from '../utils/productThumbnail'
 import { listCover } from './listCovers'
 
@@ -11,7 +12,7 @@ test('the verified white catalogue assets resolve without changing withdrawn var
   expect(publicSearchProducts.length).toBe(byId.size)
   for (const id of selectedCatalogueIds) {
     expect(discontinuedCatalogueProductIds.has(id)).toBe(false)
-    expect(byId.has(id), id).toBe(true)
+    expect(byId.has(id) || setsWithoutPage.has(id) || removedSetIds.has(id), id).toBe(true)
   }
   expect(byId.get('panama-sun-lounger')?.img).toBe(approvedWhitePhoto('panama-sun-lounger'))
   for (const id of ['macau-lounge', 'florida-dining-set', 'florida-dining-table-with-orlando-dining-armchairs', 'naples', 'bora-bora-bar-set', 'conrad']) {

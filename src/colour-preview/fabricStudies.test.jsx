@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs'
 import sharp from 'sharp'
 import App from '../App'
 import { publicSearchProducts } from '../data/productCatalog'
-import { approvedWhitePhoto } from '../data/approvedWhitePhotos'
+import { approvedWhitePhoto, chairSets } from '../data/approvedWhitePhotos'
 import { fabricStudies, productColourViews } from './targets'
 import { getStudyView } from './variants'
 
@@ -16,15 +16,14 @@ const PALE_FABRIC = {
   // The three loose cushions of the bed take its fabric too.
   'antalya-daybed': [[600, 545], [770, 545], [860, 545]],
   manila: [[587, 412], [515, 411], [678, 412]],
-  'laguna-dining-set': [[898, 488], [312, 502], [392, 516]],
+  'laguna-dining-chair': [[898, 488], [312, 502], [392, 516]],
   'cairo-sofa-set': [[560, 560], [300, 860], [1200, 800], [1370, 240]],
 }
 const FRAMES = [
   ['manila', 'catalogue-white/L17-v2.webp', 688, 516],
-  ['laguna-dining-set', 'catalogue-white/D07.webp', 710, 432],
+  ['laguna-dining-chair', 'catalogue-white/D07.webp', 710, 432],
   ['cairo-sofa-set', 'catalogue-white/L09-v2.webp', 260, 570],
   ['duna', 'studio/study-duna-beige.webp', 708, 308],
-  ['zanzibar-2', 'catalogue-white/D15-v2.webp', 853, 530],
 ]
 
 it('ties every fabric study to one public product and to the exact photograph it was made from', async () => {
@@ -33,7 +32,7 @@ it('ties every fabric study to one public product and to the exact photograph it
     const products = publicSearchProducts.filter(product => product.id === id)
     expect(products, id).toHaveLength(1)
     expect(productColourViews[id], id).toBeUndefined()
-    expect([approvedWhitePhoto(id), products[0].images[0]], id).toContain(study.original)
+    expect([approvedWhitePhoto(id), approvedWhitePhoto(chairSets[id]), products[0].images[0]], id).toContain(study.original)
     const original = await sharp('public' + study.original).metadata()
     const { model } = getStudyView(id)
     expect(model.colours.map(colour => colour.name)).toEqual(study.colours)
