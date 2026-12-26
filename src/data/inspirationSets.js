@@ -47,7 +47,7 @@ export const inspirationSets = [
   },
   {
     id: 'lisbon-dining-table-lisbon-armchair', name: 'Lisbon Dining Table & Armchairs', ptName: 'Mesa de jantar e cadeiras com braços Lisbon',
-    image: 'catalogue-white/D10-v2', pieces: [lisbonTable, lisbonChair],
+    image: 'terrace/lisbon-dining-table-lisbon-armchair', illustration: true, pieces: [lisbonTable, lisbonChair],
   },
   {
     id: 'local-product-26644af809e8', name: 'Round Dining Table & Lisbon Armchairs', ptName: 'Mesa de jantar redonda e cadeiras com braços Lisbon',
