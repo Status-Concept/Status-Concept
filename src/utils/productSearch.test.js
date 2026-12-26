@@ -133,6 +133,13 @@ describe('search on the published catalogue', () => {
     expect(ids('cadeira')).not.toContain('bali')
   })
 
+  it('brings a parasol for "round" only when its sheet says so, and none for the tables of its advert', () => {
+    const parasols = query => ids(query).filter(id => id.startsWith('glatz-'))
+    // The mast of this one is round.
+    expect(parasols('round')).toEqual(['glatz-sunwing-casa'])
+    expect(parasols('laid tables')).toEqual([])
+  })
+
   it.each(['wicker', 'xyzxyz', 'sofa xyzxyz', 'tekk'])('finds nothing for "%s"', (query) => {
     expect(ids(query)).toEqual([])
   })

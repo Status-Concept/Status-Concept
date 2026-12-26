@@ -182,7 +182,7 @@ function productDocument(product) {
 }
 
 // The maker's texts about a parasol also say these, which are the names of other things to search for.
-const advertWords = /\bpopular\b|\bbenchmark\b|\ball-round\b|\bedge of the table\b/gi
+const advertWords = /\bpopular\b|\bbenchmark\b|\ball-round(?:er)?\b|\bedge of the table\b|\blaid tables\b/gi
 
 function readDocument(product) {
   // Not its id: nobody reads it, and it keeps the names the product had before.
