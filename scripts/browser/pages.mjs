@@ -1,5 +1,5 @@
 // The pages check-browser.mjs opens, in both languages, on a phone and on a computer.
-// `check` can add what has to be true on that page: expect(condition, 'what is wrong').
+// `check` can add what has to be true on that page: expect(condition, 'what is wrong'). `widths` asks for other screens.
 export const pages = [
   { name: 'home', path: '' },
   {
@@ -13,6 +13,47 @@ export const pages = [
       expect(await page.waitFor(`${photo}?.includes('sicily-v3')`), 'the Sicily collection does not open on the whole set')
       await page.evaluate(`document.querySelector('.collection-pieces a')?.click()`)
       expect(await page.waitFor(`location.search.includes('piece=') && ${photo} && !${photo}.includes('sicily-v3')`), 'choosing a piece of the Sicily collection does not show it')
+    },
+  },
+  {
+    name: 'narrow list', path: 'products/lounge/', widths: [320, 360],
+    // The bar of a list hides what does not fit, so the page is not wider: each control has to be inside the screen.
+    async check(page, { expect, width }) {
+      const outside = selector => page.evaluate(`[...document.querySelectorAll('${selector}')].map(item => [item, item.getBoundingClientRect()])
+        .filter(([, box]) => box.width && (box.left < 0 || box.right > ${width})).map(([item]) => item.className || item.tagName).join(', ')`)
+      expect(await page.evaluate(`document.querySelectorAll('.catalogue-bar select, .catalogue-bar button').length > 1`), 'the bar of the list has no controls')
+      const cut = await outside('.catalogue-bar select, .catalogue-bar button')
+      expect(!cut, `the bar of the list is cut: ${cut}`)
+      await page.evaluate(`document.querySelector('.catalogue-more summary, .catalogue-more > button')?.click()`)
+      const panel = await outside('.catalogue-more *')
+      expect(!panel, `the panel of the bar is cut: ${panel}`)
+    },
+  },
+  {
+    name: 'collection', path: 'products/dining/?collection=laguna',
+    async check(page, { expect }) {
+      expect(await page.evaluate(`document.querySelector('h1').textContent`) === 'Laguna', 'the collection does not say its name')
+      expect(await page.waitFor(`document.querySelector('.collection-photo img')?.currentSrc.includes('laguna-dining-set')`), 'the collection does not open on its pieces together')
+    },
+  },
+  {
+    name: 'collection with a piece', path: 'products/lounge/?collection=antigua&piece=antigua-canvas',
+    async check(page, { expect }) {
+      const inSight = `(() => {
+        const item = document.querySelector('.collection-pieces [aria-current="true"]')?.getBoundingClientRect()
+        return Boolean(item) && item.left >= 0 && item.right <= innerWidth
+      })()`
+      expect(await page.waitFor(inSight), 'the chosen piece is not in sight among the others')
+      expect(await page.evaluate(`document.querySelector('.collection-photo img')?.currentSrc.includes('antigua-canvas')`), 'the large picture is not the one of the chosen piece')
+    },
+  },
+  {
+    name: 'old set', path: 'product/bern/',
+    // The sets are on Inspiration now: an old address has to end there, with its set on the screen.
+    async check(page, { expect, lang, path }) {
+      await page.evaluate(`location.replace(location.origin + '/${lang}/${path}')`)
+      expect(await page.waitFor(`location.pathname === '/${lang}/images/' && location.hash === '#bern'`), 'the old address of a set does not end on Inspiration')
+      expect(await page.waitFor(`(() => { const box = document.getElementById('bern')?.getBoundingClientRect(); return Boolean(box) && box.top >= -5 && box.top < innerHeight })()`), 'the set is not on the screen')
     },
   },
   {

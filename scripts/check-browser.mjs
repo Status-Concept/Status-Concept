@@ -14,7 +14,7 @@ const dist = fileURLToPath(new URL('../dist', import.meta.url))
 if (!existsSync(path.join(dist, '404.html'))) throw new Error('Build the site first: npm run build')
 const only = process.argv[2]
 const queue = pages.filter(page => !only || page.name.includes(only))
-  .flatMap(page => ['en', 'pt'].flatMap(lang => [390, 1440].map(width => ({ ...page, lang, width }))))
+  .flatMap(page => ['en', 'pt'].flatMap(lang => (page.widths || [390, 1440]).map(width => ({ ...page, lang, width }))))
 if (!queue.length) throw new Error('No page is called ' + only)
 
 const total = queue.length
