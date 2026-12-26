@@ -71,3 +71,17 @@ it('leaves alone a message rewritten for the same request, and an untouched one 
   await go('/en/contact/')
   expect((await field('message')).value).toBe('')
 })
+
+it('goes to the showroom of the link again, and stays where it is with the other language', async () => {
+  const seen = []
+  Element.prototype.scrollIntoView = function () { seen.push(this.id) }
+  const go = start('/en/contact/?showroom=almancil')
+  await field('name')
+  await waitFor(() => expect(seen).toEqual(['visit-heading']))
+  await go('/pt/contact/?showroom=almancil')
+  await screen.findAllByText(/Showrooms|Visit/)
+  expect(seen).toEqual(['visit-heading'])
+  await go('/pt/contact/?showroom=almancil')
+  await waitFor(() => expect(seen).toEqual(['visit-heading', 'visit-heading']))
+  delete Element.prototype.scrollIntoView
+})

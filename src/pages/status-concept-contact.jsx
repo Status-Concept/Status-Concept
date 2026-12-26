@@ -44,9 +44,13 @@ const CONTACT_PAGE = () => {
   const visit = searchParams.get("visit") === "1";
   const chosenShowroom = visit && SHOWROOMS.find(({ key }) => key === formData.showroom);
   const selection = useSelectionDraft(searchParams, favorites, pt, visit ? visitLine({ showroom: chosenShowroom, list: true }, pt) : undefined);
+  const address = useRef(location.pathname);
   useEffect(() => {
-    if (showroomKey && !visit) document.getElementById("visit-heading")?.scrollIntoView?.({ block: "start" });
-  }, [showroomKey, visit, location.key]); // the same link again as well
+    // The other language keeps the place the visitor is at.
+    const sameLanguage = address.current === location.pathname;
+    address.current = location.pathname;
+    if (sameLanguage && showroomKey && !visit) document.getElementById("visit-heading")?.scrollIntoView?.({ block: "start" });
+  }, [showroomKey, visit, location.pathname, location.key]); // the same link again as well
   const directEnquiry = visit || searchParams.get("enquiry") === "1";
   // A product enquiry can arrive via ?product= or router state (from a product page).
   const enquiryProduct = askedProduct(searchParams, pt) || location.state?.product || "";
