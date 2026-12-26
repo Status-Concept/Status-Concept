@@ -53,10 +53,11 @@ describe('dining pieces that were part of a set', () => {
 
   it('shows the Reno bar chair in Lead Chiné only, without the close-up of the table', () => {
     const { images, photographedFabric, fixedFinishes } = pageProduct('reno-bar-chair')
-    expect(images).toEqual([expect.stringContaining('lead-chine')])
+    // The chair alone comes first, then the four around the table.
+    expect(images).toEqual([expect.stringContaining('reno-bar-chair-lead-chine'), expect.stringContaining('study-local-product-c014dbcbcb5b-lead-chine')])
     expect([photographedFabric, fixedFinishes]).toEqual(['Lead Chine', true])
     // The page of its table shows the two together.
-    expect(pageProduct('local-product-3bc4a92b4f03').images).toEqual(expect.arrayContaining(images))
+    expect(pageProduct('local-product-3bc4a92b4f03').images).toContain(images[1])
   })
 
   it('separates tables, chairs, high tables and bar chairs', () => {
