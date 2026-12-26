@@ -1,6 +1,6 @@
 /* SHARED CLASSES */
 
-/* Nav links with underline grow */
+/* Navigation links */
 .nl {
   position: relative;
   text-decoration: none;
@@ -8,18 +8,8 @@
   transition: color .3s;
   padding-bottom: 2px;
 }
-.nl::after {
-  content: '';
-  position: absolute;
-  bottom: -2px;
-  left: 0;
-  width: 0;
-  height: 1.5px;
-  background: var(--accent);
-  transition: width .3s ease;
-}
-.nl:hover::after { width: 100%; }
 .nl:hover { color: var(--accent); }
+.header-over-hero .nav-desktop .nl:hover { color: #e9dcc6; }
 
 /* Section label */
 .sl {
@@ -156,7 +146,7 @@
 .cookie-banner a {
   color: var(--accent);
   text-decoration: none;
-  border-bottom: 1px solid currentColor;
+  font-weight: 500;
 }
 
 .loader {
@@ -228,7 +218,6 @@
   padding: 0;
 }
 
-.nav-desktop .nl::after { bottom: 8px; }
 .header-main [aria-expanded="true"] > svg[width="10"] { transform: rotate(180deg); }
 
 .header-actions {
@@ -262,7 +251,6 @@
 .header-actions :is(.header-search-trigger, .header-language-trigger):hover { color: var(--accent); }
 .header-main :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .header-over-hero :is(.nav-desktop .nl, .header-actions .header-search-trigger, .header-actions .header-language-trigger) { color: var(--white); }
-.header-over-hero .nav-desktop .nl::after { background: currentColor; }
 .header-over-hero :is(.brand-logo-link--header, .nav-desktop .nl, .header-search-trigger, .header-language-trigger, .nav-burger):focus-visible { outline-color: var(--white); }
 
 .site-search-loading {
@@ -377,8 +365,7 @@
   background: none;
   color: var(--text-grey);
   font-size: 14px;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  font-weight: 500;
   cursor: pointer;
 }
 .site-search-clear:hover { color: var(--text-dark); }

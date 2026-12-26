@@ -11,7 +11,7 @@ export default function NotFound() {
     <Layout>
       <main className="not-found-page">
         <span className="terrace-eyebrow">STATVS · 404</span>
-        <h1 className="ff">{isPortuguese ? 'Esta página não existe.' : 'This page does not exist.'}</h1>
+        <h1 className="ff">{isPortuguese ? 'Esta página não existe' : 'This page does not exist'}</h1>
         <p className="fs">
           {isPortuguese
             ? 'Pode continuar a explorar a coleção ou falar diretamente com a nossa equipa.'

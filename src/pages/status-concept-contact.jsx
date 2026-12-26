@@ -206,7 +206,7 @@ const CONTACT_PAGE = () => {
           <p className="sr-only" aria-live="polite" data-no-translate>{[status === "prepared" && (pt ? "O pedido está pronto. Veja os passos por baixo do formulário." : "Your enquiry is ready. See the steps below the form."), copyStatus].filter(Boolean).join(" ")}</p>
           {status === "sent" ? (
             <div style={{ padding: "32px 0" }}>
-              <h2 ref={sentTitle} tabIndex={-1} className="ff" style={{ fontSize: 26, fontWeight: 400, lineHeight: 1.25, marginBottom: 12, outline: "none" }}>Thank you. Your enquiry has been sent.</h2>
+              <h2 ref={sentTitle} tabIndex={-1} className="ff" style={{ fontSize: 26, fontWeight: 400, lineHeight: 1.25, marginBottom: 12, outline: "none" }}>Your enquiry has been sent</h2>
               <p className="fs rd-lede" style={{ marginBottom: 24 }}>The showroom team will be in touch. For anything urgent, call <a href={CONTACT.phoneHref} data-no-translate style={{ color: "var(--accent)", whiteSpace: "nowrap" }}>{CONTACT.phone}</a> or message us on <a href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener noreferrer" data-no-translate style={{ color: "var(--accent)" }}>WhatsApp <NewTab /></a>.</p>
               {replies.length > 0 && <p className="fs rd-lede" style={{ marginBottom: 24 }} data-no-translate>{replies.join(" ")}</p>}
               <button type="button" className="cb cd" style={{ alignSelf: "start" }} onClick={() => setStatus("idle")}>Send another enquiry</button>
@@ -286,7 +286,7 @@ const CONTACT_PAGE = () => {
               )}
               <p className="fs" style={{ fontSize: 12, color: "var(--text-grey)", marginTop: 4, lineHeight: 1.6 }}>
                 {SITE_FEATURES.enquiryEmail ? "Your details are only used for this enquiry." : "Review the prepared email and press Send."}
-                {" "}<LocalizedLink to="/privacy" style={{ color: "inherit", textDecoration: "underline" }}>Privacy policy</LocalizedLink>
+                {" "}<LocalizedLink to="/privacy" className="contact-policy">Privacy policy</LocalizedLink>
               </p>
               {status === "prepared" && (
                 <div data-no-translate className="fs contact-prepared">

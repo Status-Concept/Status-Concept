@@ -43,8 +43,8 @@ export default function ConsentNotice() {
         <span className="fs">{pt ? 'Privacidade e cookies' : 'Privacy and cookies'}</span>
         <p className="fs">
           {pt
-            ? 'Este site guarda no seu navegador apenas o necessário para funcionar, como os produtos que escolhe guardar. Não usamos cookies de publicidade nem de análise.'
-            : "This site only stores in your browser what it needs to work, such as the products you choose to save. We do not use advertising or analytics cookies."}
+            ? 'Este site guarda no seu navegador apenas o necessário para funcionar, como os produtos que escolhe guardar, sem usar cookies de publicidade ou de análise'
+            : "This site only stores in your browser what it needs to work, such as the products you choose to save, without using advertising or analytics cookies"}
           {' '}
           <LocalizedLink to="/privacidade">{pt ? 'Política de privacidade' : 'Privacy policy'}</LocalizedLink>
         </p>

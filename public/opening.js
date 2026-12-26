@@ -45,7 +45,7 @@
     root.classList.add('no-opening')
     // The words of src/components/PageErrorBoundary.jsx.
     document.getElementById('root').innerHTML = '<main class="not-found-page"><span class="terrace-eyebrow">STATVS</span><h1 class="ff" role="alert">'
-      + (pt ? 'Não foi possível carregar esta página.' : 'This page could not be loaded.') + '</h1><div class="not-found-actions"><button type="button" class="cb cg">'
+      + (pt ? 'Não foi possível carregar esta página' : 'This page could not be loaded') + '</h1><div class="not-found-actions"><button type="button" class="cb cg">'
       + (pt ? 'Recarregar a página' : 'Reload the page') + '</button></div></main>'
     document.querySelector('#root button').addEventListener('click', function () { page.reload() })
   }

@@ -5,6 +5,7 @@ import { existsSync } from 'node:fs'
 import { publicSearchProducts } from '../data/productCatalog'
 import { inspirationSets } from '../data/inspirationSets'
 import { productIdFromSlug, productSlug } from '../utils/productSlugs'
+import { heroImages } from '../data/homeHero'
 import Homepage from './status-concept-homepage'
 
 vi.mock('../components/Layout', () => ({ default: ({ children }) => children }))
@@ -13,20 +14,21 @@ beforeEach(() => vi.useFakeTimers())
 afterEach(() => { cleanup(); vi.useRealTimers() })
 
 const mount = () => render(<MemoryRouter><Homepage /></MemoryRouter>)
-const active = (index) => screen.getByRole('button', { name: `View photo ${index}` }).getAttribute('aria-pressed')
+const activePhoto = () => document.querySelector('.home-hero-slide.is-active').getAttribute('src')
+const step = (key = 'ArrowRight') => fireEvent.keyDown(document.querySelector('.home-hero-play'), { key })
 
 describe('homepage carousel', () => {
   it('advances automatically and lets visitors pause and resume', () => {
     mount()
-    expect(active(1)).toBe('true')
+    expect(activePhoto()).toBe(heroImages[0].src)
     act(() => vi.advanceTimersByTime(6500))
-    expect(active(2)).toBe('true')
+    expect(activePhoto()).toBe(heroImages[1].src)
     fireEvent.click(screen.getByRole('button', { name: 'Pause slideshow' }))
     act(() => vi.advanceTimersByTime(13000))
-    expect(active(2)).toBe('true')
+    expect(activePhoto()).toBe(heroImages[1].src)
     fireEvent.click(screen.getByRole('button', { name: 'Resume slideshow' }))
     act(() => vi.advanceTimersByTime(6500))
-    expect(active(3)).toBe('true')
+    expect(activePhoto()).toBe(heroImages[2].src)
   })
 
   it('also advances for visitors who ask for less motion', () => {
@@ -35,7 +37,7 @@ describe('homepage carousel', () => {
       mount()
       expect(screen.getByRole('button', { name: 'Pause slideshow' })).toBeTruthy()
       act(() => vi.advanceTimersByTime(6500))
-      expect(active(2)).toBe('true')
+      expect(activePhoto()).toBe(heroImages[1].src)
     } finally {
       vi.unstubAllGlobals()
     }
@@ -52,7 +54,8 @@ describe('homepage carousel', () => {
 
   it('does not wait for the first photograph when the visitor changes slide', () => {
     const { container } = mount()
-    fireEvent.click(screen.getByRole('button', { name: 'View photo 3' }))
+    step()
+    step()
     expect(container.querySelectorAll('.home-hero-slide')).toHaveLength(3)
     expect(container.querySelector('.home-hero-slide.is-active').alt).toBe('Round Laguna table with Reno rope armchairs on a terrace by the sea')
   })
@@ -60,7 +63,7 @@ describe('homepage carousel', () => {
   it('shows only current products, with every photograph size on file', () => {
     const { container } = mount()
     for (let slide = 1; slide <= 5; slide++) {
-      fireEvent.click(screen.getByRole('button', { name: `View photo ${slide}` }))
+      if (slide > 1) step()
       const sources = container.querySelector('.home-hero-slide.is-active').srcset.split(', ').map((entry) => entry.split(' ')[0])
       expect(sources).toHaveLength(6)
       for (const source of sources) expect(existsSync(`public${source}`), source).toBe(true)
@@ -74,12 +77,13 @@ describe('homepage carousel', () => {
     }
   })
 
-  it('supports direct slide selection without arrows', () => {
+  it('lets the keyboard move between photos and pauses automatic changes', () => {
     mount()
-    expect(screen.queryByRole('button', { name: /previous slide|next slide/i })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'View photo 4' }))
+    step('ArrowLeft')
     act(() => vi.advanceTimersByTime(6500))
-    expect(active(4)).toBe('true')
+    expect(activePhoto()).toBe(heroImages[4].src)
+    step()
+    expect(activePhoto()).toBe(heroImages[0].src)
   })
 
   it('ignores vertical scrolling and pauses when swiping horizontally', () => {
@@ -90,30 +94,44 @@ describe('homepage carousel', () => {
       fireEvent.touchEnd(hero, { changedTouches: [{ clientX, clientY }] })
     }
     swipe(190, 65)
-    expect(active(1)).toBe('true')
+    expect(activePhoto()).toBe(heroImages[0].src)
     swipe(220, 198)
     act(() => vi.advanceTimersByTime(6500))
-    expect(active(5)).toBe('true')
+    expect(activePhoto()).toBe(heroImages[4].src)
     swipe(40, 200)
-    expect(active(1)).toBe('true')
+    expect(activePhoto()).toBe(heroImages[0].src)
   })
 
-  it('takes the visitor from the hero to the category links', () => {
-    mount()
-    const cue = screen.getByRole('link', { name: 'Scroll to see more' })
-    const categories = screen.getByRole('region', { name: 'Explore the catalogue' })
-    categories.scrollIntoView = vi.fn()
-    expect(cue.getAttribute('href')).toBe(`#${categories.id}`)
-    fireEvent.click(cue)
-    expect(document.activeElement).toBe(categories)
-    expect(categories.scrollIntoView).toHaveBeenCalledOnce()
+  it('keeps only product links in the corner, without a scroll cue', () => {
+    const { container } = mount()
+    const gallery = screen.getByRole('group', { name: 'Furniture in this photo' })
+    expect([...gallery.children].map(node => node.textContent)).toEqual(['See more of Miami', 'See more of Lisbon'])
+    expect(gallery.querySelectorAll('a[href]')).toHaveLength(2)
+    expect(container.querySelector('.home-scroll-cue, .scene-count, .home-hero-thumbnail')).toBeNull()
+    step()
+    expect(gallery.textContent).toBe('See more of Sicily')
   })
 })
 
-it('shows the Oxford film alone, without fabrics to choose', () => {
+it('pairs each Portuguese product action with the photo and retains both showrooms', () => {
+  render(<MemoryRouter initialEntries={['/pt/']}><Homepage /></MemoryRouter>)
+  const gallery = screen.getByRole('group', { name: 'Mobiliário na fotografia' })
+  for (const image of heroImages) {
+    const links = [...gallery.querySelectorAll('a')]
+    expect(links.map(link => link.textContent)).toEqual(image.pieces.map(([name]) => 'Ver mais de ' + name))
+    expect(links.every(link => link.getAttribute('href').startsWith('/pt/'))).toBe(true)
+    step()
+  }
+  expect(screen.getByText('No Algarve desde 2013, com dois showrooms')).toBeTruthy()
+})
+
+it('groups the Oxford film, title and sofa link without a duration label', () => {
   const { container } = mount()
   const section = screen.getByRole('heading', { name: 'Oxford Video Showcase' }).closest('section')
   expect(section.querySelector('video')).toBeTruthy()
+  expect(section.querySelector('figcaption h2').id).toBe('film-title')
+  expect(section.textContent).not.toContain('10 s')
+  expect(section.querySelector('figcaption a').textContent.trim()).toBe('View the Oxford modular sofa')
   expect([...section.querySelectorAll('a')].map(link => link.getAttribute('href'))).toEqual(['/en/product/oxford-modular-sofa/'])
   expect(container.querySelector('a[href*="fabric"]')).toBeNull()
 })

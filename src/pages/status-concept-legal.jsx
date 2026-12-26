@@ -192,7 +192,7 @@ const CONTENT = {
       sections: [
         ["Informational catalogue", "This site presents our product range for reference. Product information, availability and specifications are indicative and non-contractual."],
         ["Enquiries are not orders", "Submitting an enquiry or requesting a proposal does not create a purchase contract. Orders are agreed directly with our team."],
-        ["Complaints", <>You can use the official online <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer">Complaints book <NewTab /></a> (Livro de Reclamações). You can also write to us at {mail}.</>],
+        ["Complaints", <>You can use the official online <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer">Complaints book <NewTab showArrow={false} /></a> (Livro de Reclamações). You can also write to us at {mail}.</>],
         ["Governing law", "These terms are governed by Portuguese law."],
       ],
     },
@@ -204,7 +204,7 @@ const CONTENT = {
       sections: [
         ["Catálogo informativo", "Este site apresenta a nossa gama de produtos para referência. As informações, disponibilidade e especificações dos produtos são indicativas e não contratuais."],
         ["Pedidos não são encomendas", "Submeter um pedido ou solicitar uma proposta não cria um contrato de compra. As encomendas são acordadas diretamente com a nossa equipa."],
-        ["Reclamações", <>Pode usar o <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer">Livro de Reclamações <NewTab /></a> eletrónico. Pode também escrever-nos para {mail}.</>],
+        ["Reclamações", <>Pode usar o <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer">Livro de Reclamações <NewTab showArrow={false} /></a> eletrónico. Pode também escrever-nos para {mail}.</>],
         ["Lei aplicável", "Estes termos são regidos pela lei portuguesa."],
       ],
     },

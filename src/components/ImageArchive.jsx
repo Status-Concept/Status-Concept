@@ -150,7 +150,7 @@ export default function ImageArchive({ pt: isPortuguese }) {
         ) : (
           <section className="images-empty">
             <span className="rd-kicker fs">No matches yet</span>
-            <h2 className="ff">Try a broader selection.</h2>
+            <h2 className="ff">Try a broader selection</h2>
             <p className="fs">Search by product name, choose another source, or clear the filters.</p>
             {hasFilters && <button type="button" className="cb cd fs" onClick={clearFilters}>Clear filters</button>}
           </section>

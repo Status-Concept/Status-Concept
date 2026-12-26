@@ -27,25 +27,30 @@ const categories = [
 export default function Homepage() {
   const heroRef = useRef(null);
   const touch = useRef(null);
-  const categoriesRef = useRef(null);
   const pt = getLangFromPath(useLocation().pathname) === "pt";
   const [heroSlide, setHeroSlide] = useState(0);
   // The neighbouring photographs wait until the first one is on screen, or the visitor moves on.
   const [neighboursReady, setNeighboursReady] = useState(false);
   const showsNeighbours = neighboursReady || heroSlide !== 0;
-  // It plays for everyone. With less motion asked for, the photographs change without the fade (base.css), and the pause button stays.
+  // The photograph itself pauses the slideshow. Reduced motion removes the fade.
   const [playing, setPlaying] = useState(true);
 
   useEffect(() => {
     if (!playing) return;
     const timer = window.setInterval(() => {
-      // Nor behind the menu or the search.
-      if (!document.hidden && !document.querySelector('[aria-modal="true"], dialog[open]') && heroRef.current?.getBoundingClientRect().bottom >= 0) {
-        setHeroSlide((current) => (current + 1) % heroImages.length);
-      }
+      const hero = heroRef.current;
+      if (!hero || document.hidden || hero.getBoundingClientRect().bottom < 0) return;
+      // Keep the link under the pointer stable while the visitor chooses a piece.
+      if (hero.querySelector(".scene-title:hover") || document.querySelector('[aria-modal="true"], dialog[open]')) return;
+      setHeroSlide((current) => (current + 1) % heroImages.length);
     }, 6500);
     return () => window.clearInterval(timer);
   }, [playing]);
+
+  function step(direction) {
+    setPlaying(false);
+    setHeroSlide(current => (current + direction + heroImages.length) % heroImages.length);
+  }
 
   function swipe(event) {
     const start = touch.current;
@@ -54,8 +59,7 @@ export default function Homepage() {
     const end = event.changedTouches[0];
     const distance = end.clientX - start.clientX;
     if (Math.abs(distance) < 52 || Math.abs(distance) < 1.5 * Math.abs(end.clientY - start.clientY)) return;
-    setPlaying(false);
-    setHeroSlide(current => (current + (distance < 0 ? 1 : -1) + heroImages.length) % heroImages.length);
+    step(distance < 0 ? 1 : -1);
   }
 
   return (
@@ -88,46 +92,35 @@ export default function Homepage() {
               />
             ))}
           </div>
-          <div className="home-hero-overlay" />
+          <button type="button" className="home-hero-overlay home-hero-play"
+            aria-keyshortcuts="ArrowLeft ArrowRight"
+            onKeyDown={event => {
+              if (event.altKey || event.metaKey || event.ctrlKey) return;
+              if (event.key === "ArrowLeft") step(-1);
+              if (event.key === "ArrowRight") step(1);
+            }}
+            onClick={() => setPlaying(current => !current)}
+            aria-label={playing ? (pt ? "Pausar apresentação" : "Pause slideshow") : (pt ? "Retomar apresentação" : "Resume slideshow")}>
+            <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <path d={playing ? "M5.5 3.5v9m5-9v9" : "m6 3.5 6 4.5-6 4.5z"} />
+            </svg>
+          </button>
           <div className="home-hero-copy">
-            <h1 id="home-title" data-no-translate>{pt ? "Viver ao ar livre." : "Life outdoors."}</h1>
+            <h1 id="home-title" data-no-translate>{pt ? "Viver ao ar livre" : "Life outdoors"}</h1>
             <p className="home-hero-line" data-no-translate>{pt ? "Mobiliário de exterior no Algarve" : "Outdoor furniture in the Algarve"}</p>
             <LocalizedLink className="terrace-cta" to="/products">{pt ? "Explorar mobiliário" : "Explore furniture"}</LocalizedLink>
             <LocalizedLink className="terrace-visit" to={visitPath()}>{pt ? "Visitar um showroom" : "Visit a showroom"}</LocalizedLink>
           </div>
-          <div className="home-hero-gallery" data-playing={playing} role="group" aria-label={pt ? "Controlos da galeria" : "Slideshow controls"}>
-            {heroImages[heroSlide].pieces.map(([name, address]) => <LocalizedLink key={address} className="scene-title" data-no-translate to={address}>{name}</LocalizedLink>)}
-            <span className="scene-count" aria-hidden="true">0{heroSlide + 1}</span>
-            <button type="button" className="home-hero-play" onClick={() => setPlaying(!playing)} aria-label={playing ? (pt ? "Pausar apresentação" : "Pause slideshow") : (pt ? "Retomar apresentação" : "Resume slideshow")}>
-              <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5">
-                <path d={playing ? "M5.5 3.5v9m5-9v9" : "m6 3.5 6 4.5-6 4.5z"} />
-              </svg>
-            </button>
-            {heroImages.map((image, index) => (
-              <button
-                key={image.src}
-                type="button"
-                className={`home-hero-thumbnail${heroSlide === index ? " is-active" : ""}`}
-                aria-label={pt ? `Ver fotografia ${index + 1}` : `View photo ${index + 1}`}
-                aria-pressed={heroSlide === index}
-                onClick={() => { setPlaying(false); setHeroSlide(index); }}
-              >
-                <span aria-hidden="true" />
-              </button>
+          <div className="home-hero-gallery" role="group" aria-label={pt ? "Mobiliário na fotografia" : "Furniture in this photo"}>
+            {heroImages[heroSlide].pieces.map(([name, address]) => (
+              <LocalizedLink key={address} className="scene-title home-text-link" data-no-translate to={address}>
+                {pt ? "Ver mais de " : "See more of "}{name}
+              </LocalizedLink>
             ))}
-            <span className="scene-count" aria-hidden="true">0{heroImages.length}</span>
           </div>
-          <a className="home-scroll-cue" href="#home-categories" aria-label={pt ? "Desça para ver mais" : "Scroll to see more"} onClick={(event) => {
-            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-            event.preventDefault();
-            categoriesRef.current?.focus({ preventScroll: true });
-            categoriesRef.current?.scrollIntoView({ behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
-          }}>
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M12 3v17m-7-7 7 7 7-7" /></svg>
-          </a>
         </section>
 
-        <section ref={categoriesRef} id="home-categories" className="home-categories" aria-labelledby="category-title" tabIndex={-1}>
+        <section id="home-categories" className="home-categories" aria-labelledby="category-title">
           <div className="home-section-heading">
             <h2 id="category-title" className="ff">{pt ? "Explore o catálogo" : "Explore the catalogue"}</h2>
             <LocalizedLink className="home-text-link fs" to="/products">View all products</LocalizedLink>
@@ -142,19 +135,20 @@ export default function Homepage() {
           </div>
         </section>
 
-        <section className="home-categories" aria-labelledby="film-title" data-no-translate>
-          <div className="home-section-heading">
+        <section className="home-film" aria-labelledby="film-title" data-no-translate>
+          <CollectionFilm pt={pt}>
             <h2 id="film-title" className="ff">{pt ? "Oxford em vídeo" : "Oxford Video Showcase"}</h2>
-          </div>
-          <CollectionFilm pt={pt} />
+          </CollectionFilm>
         </section>
 
         <section className="home-categories showroom-pair" aria-labelledby="visit-title">
           <div className="home-section-heading">
-            <h2 id="visit-title" className="ff">Showrooms</h2>
+            <div>
+              <h2 id="visit-title" className="ff">Showrooms</h2>
+              <p className="home-since fs" data-no-translate>{pt ? "No Algarve desde 2013, com dois showrooms" : "In Algarve since 2013 with two showrooms"}</p>
+            </div>
             <LocalizedLink className="home-text-link fs" to="/about">{pt ? "Moradas e horários" : "Locations and hours"}</LocalizedLink>
           </div>
-          <p className="home-since fs" data-no-translate>{pt ? "No Algarve desde 2013, com dois showrooms." : "In the Algarve since 2013, with two showrooms."}</p>
           <div className="home-category-grid">
             {SHOWROOMS.map(room => {
               const quinta = room.key === "quinta-do-lago";
