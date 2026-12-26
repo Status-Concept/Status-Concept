@@ -16,14 +16,16 @@ export const pages = [
     },
   },
   {
-    name: 'narrow list', path: 'products/lounge/', widths: [320, 360],
-    // The bar of a list hides what does not fit, so the page is not wider: each control has to be inside the screen.
+    name: 'narrow list', path: 'products/dining/?brand=able&sort=name', widths: [320, 360],
+    // The bar of a list hides what does not fit, so the page is not wider: each control has to be inside the bar. A filter
+    // and the longest name of the order leave it the least room.
     async check(page, { expect, width }) {
       const outside = selector => page.evaluate(`[...document.querySelectorAll('${selector}')].map(item => [item, item.getBoundingClientRect()])
         .filter(([, box]) => box.width && (box.left < 0 || box.right > ${width})).map(([item]) => item.className || item.tagName).join(', ')`)
       expect(await page.evaluate(`document.querySelectorAll('.catalogue-bar select, .catalogue-bar button').length > 1`), 'the bar of the list has no controls')
       const cut = await outside('.catalogue-bar select, .catalogue-bar button')
       expect(!cut, `the bar of the list is cut: ${cut}`)
+      expect(await page.evaluate(`(bar => Math.round(bar.querySelector('select').getBoundingClientRect().right - bar.getBoundingClientRect().right))(document.querySelector('.catalogue-bar'))`) <= 0, 'the order of the list ends after its bar')
       await page.evaluate(`document.querySelector('.catalogue-more summary, .catalogue-more > button')?.click()`)
       const panel = await outside('.catalogue-more *')
       expect(!panel, `the panel of the bar is cut: ${panel}`)
