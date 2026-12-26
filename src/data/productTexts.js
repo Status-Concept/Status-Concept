@@ -119,8 +119,8 @@ export const shortTexts = {
     'Espreguiçadeira com uma almofada grossa e acolchoada sobre uma base baixa de ripas, da cor da madeira. O encosto é reclinável.',
   ],
   'panama-sun-lounger': [
-    'White sun lounger with arms and a flat, stretched surface. The back reclines.',
-    'Espreguiçadeira branca com braços e uma superfície lisa e esticada. O encosto é reclinável.',
+    'Sun lounger with arms and a flat, stretched grey surface. The back reclines.',
+    'Espreguiçadeira com braços e uma superfície cinzenta, lisa e esticada. O encosto é reclinável.',
   ],
 }
 
