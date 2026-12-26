@@ -41,8 +41,10 @@ export default function ProductFinishes({ product, choice, frames, showFabricNam
         {pt ? 'Ver fotografias deste tecido' : 'View photos of this fabric'}
       </button>
     </div>}
+    {/* `studyFabric`: the only fabric of the piece, shown by a digital colour study and not by a photograph. */}
     {showFabricName && <span className="photographed-finish">
-      {pt ? 'Tecido na fotografia' : 'Photographed fabric'} · {fabricName(photographedFabric)} · {fabricCode(photographedFabric)}
+      {product.studyFabric ? (pt ? 'Tecido' : 'Fabric') : pt ? 'Tecido na fotografia' : 'Photographed fabric'} · {fabricName(photographedFabric)} · {fabricCode(photographedFabric)}
+      {product.studyFabric && (pt ? ' · Cor aproximada' : ' · Colour is approximate')}
     </span>}
     {(finish || product.photosByFabric || choice.photographedFabric) && <SamplesLink to={samplesPath} pt={pt} />}
   </div>

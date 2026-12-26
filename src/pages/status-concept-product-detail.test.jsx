@@ -391,11 +391,18 @@ it('offers Laguna finishes on the set\'s table view only, always showing the fin
   expect(new URL(document.querySelector('.statvs-product-actions a').href).searchParams.get('product')).toContain('Armani Grey')
 })
 
-it('offers fabrics on a chair, not on the table of the same set', async () => {
+it('offers no fabric on the Reno bar chairs, sold in Lead Chiné, nor on a table', async () => {
   const src = () => document.querySelector('.rd-desktop-main-image img').getAttribute('src')
-  renderProduct('local-product-c014dbcbcb5b?part=chair')
-  expect(await screen.findByRole('button', {name:/Lead Chiné/})).toBeTruthy()
-  cleanup()
+  for (const address of ['local-product-c014dbcbcb5b?part=chair&fabric=3758', 'local-product-c014dbcbcb5b?fabric=10040', 'local-product-3bc4a92b4f03']) {
+    renderProduct(address)
+    await act(async () => {})
+    expect(screen.queryByRole('button', {name:/Lead Chiné|Sooty|Nature Grey/})).toBeNull()
+    // Neither the green photographs nor the black and brown previews.
+    expect(document.body.textContent).not.toContain('Photographed fabric')
+    expect(document.body.textContent.includes('Fabric · Lead Chiné · 3756 · Colour is approximate')).toBe(!address.includes('3bc4a92b4f03'))
+    expect(document.body.innerHTML).not.toMatch(/reno-bar-set-[12]|reno-chair|terrace\/local-product-c014|c014dbcbcb5b-(sooty|nature)/)
+    cleanup()
+  }
   for (const [set, table] of [['26644af809e8', 'round-table'], ['c014dbcbcb5b', 'reno-bar-table-1']]) {
     renderProduct('local-product-' + set + '?part=table&fabric=3756')
     expect(src()).toContain(table)

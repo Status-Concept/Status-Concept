@@ -56,6 +56,7 @@ const pieceProduct = (id, piece, set) => ({
   id, category: 'dining', name: piece.name, ptName: piece.ptName, standalone: true,
   // Only the photographed finish; the others are previews of the whole set.
   images: [piece.img, ...photosOfPiece(piece, set.finishes?.[0].images || set.images)], image: piece.img, productType: piece.productType,
+  photographedFabric: piece.photographedFabric, studyFabric: piece.studyFabric,
   copy: piece.originalPhotos ? [
     'Check finishes and individual availability.',
     'Confirme acabamentos e venda em separado.',
@@ -277,7 +278,7 @@ function ProductPage({ id, baseProduct }) {
     || (hasColourPreview && (studyView ? onStudyPhoto && Boolean(previewColour) : !previewTarget.sampleOnly && !product.sampleOnly && !inSetting))
   // Always on the page: a screen reader only speaks a change in a region it already knows.
   const news = [
-    photographedFabric && !previewColour && `${pt ? 'Tecido na fotografia' : 'Photographed fabric'}: ${photographedFabric.replace('Lead Chine', 'Lead Chiné')}`,
+    photographedFabric && !previewColour && `${product.studyFabric ? (pt ? 'Tecido' : 'Fabric') : pt ? 'Tecido na fotografia' : 'Photographed fabric'}: ${photographedFabric.replace('Lead Chine', 'Lead Chiné')}`,
     onScene && (pt ? 'Ilustração IA de ambiente' : 'AI illustration of a setting'),
     settingFailed && (pt ? 'A fotografia de ambiente está indisponível.' : 'The setting photo is unavailable.'),
     relatedFeature && (related.length === 1 ? (pt ? '1 recomendação' : '1 recommendation')
