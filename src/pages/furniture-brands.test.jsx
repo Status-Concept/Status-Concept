@@ -19,11 +19,10 @@ describe('the brand on cards', () => {
     expect((await card('Berlin Lounge Set · Lead Chiné')).querySelector('.rd-product-cat').textContent).toBe('Set · Seating: DIVANO · Table: ABLE')
   })
 
-  it('keeps saying that dining sets are sets, also in Portuguese', async () => {
-    open('/pt/products/dining?type=sets')
+  it('keeps saying that a bar table with its chairs is a set, also in Portuguese', async () => {
+    open('/pt/products/dining?type=bar-table')
     await screen.findAllByRole('article')
     const lines = [...document.querySelectorAll('.rd-product-cat')].map(line => line.textContent)
-    expect(lines).toContain('Conjunto · ABLE')
     expect(lines).toContain('Conjunto · Mesa: ABLE · Cadeiras: DIVANO')
   })
 
@@ -49,7 +48,7 @@ describe('the brand filter', () => {
 
   it('works beside the dining tabs and in search results', async () => {
     open('/en/products/dining?brand=divano')
-    expect((await screen.findAllByRole('article')).length).toBe(4)
+    expect((await screen.findAllByRole('article')).length).toBe(3)
     fireEvent.click(within(screen.getByRole('navigation', { name: 'Piece type' })).getByRole('link', { name: 'Chairs' }))
     await waitFor(() => expect(screen.getByTestId('address').textContent).toBe('/en/products/dining/?brand=divano&type=chair'))
     expect([...document.querySelectorAll('.rd-product-cat')].map(line => line.textContent).join()).not.toContain('ABLE')

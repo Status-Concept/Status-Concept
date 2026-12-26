@@ -84,7 +84,6 @@ it('opens an old link to a view that is gone on the same piece', async () => {
 })
 
 it.each([
-  ['zanzibar-dinning', /lounge set/, /conjunto de sofás/],
   ['zagreb', /white version/, /versão branca/],
   ['bali-lounge-2', /white frame and light blue fabric/, /estrutura branca e tecido azul-claro/],
   ['corsica', /several frame and fabric colours/, /várias cores de estrutura e de tecido/],

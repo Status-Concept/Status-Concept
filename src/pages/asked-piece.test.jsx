@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import App from '../App'
+import { removedSetIds } from '../data/discontinuedCatalogueProducts'
 import { pageProduct } from '../data/productPages'
 import { publicSearchProducts, routableProducts } from '../data/productCatalog'
 import { sicilyPartNames } from '../data/sicilyModules'
@@ -68,7 +69,8 @@ it('corrects a module that was saved from the photograph of another one', async 
   expect(await screen.findByRole('button', { name: /Retirar do meu terraço/ }, slow)).toBeTruthy()
 }, 20000)
 
-const withdrawn = routableProducts.filter(product => product.withdrawn)
+// The set that left leads to Inspiration, so it has no page of its own.
+const withdrawn = routableProducts.filter(product => product.withdrawn && !removedSetIds.has(product.id))
 
 it.each(['en', 'pt'])('offers no way to order a withdrawn product, nor asks to confirm its finishes (%s)', async lang => {
   expect(withdrawn.length).toBeGreaterThan(0)
@@ -136,7 +138,7 @@ it('follows a saved piece to the product it joined, once', async () => {
   expect(whatsapp()).toContain('1 × ' + today('antigua-three-seater'))
   expect(whatsapp()).not.toMatch(/Old Reno|OLD|Antigua white/)
   cleanup()
-  open('/en/product/laguna-dining-table-reno-armchairs/')
+  open('/en/product/antigua-three-seater/?fabric=10040')
   expect(await screen.findByRole('button', { name: /Remove from My Terrace/ }, slow)).toBeTruthy()
 }, 20000)
 
