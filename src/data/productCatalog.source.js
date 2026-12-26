@@ -2,7 +2,7 @@ import { withDisplayOverride } from './displayOverrides'
 import { ptKitchenNames } from './kitchenNamesPt'
 import { kitchenCopy } from './kitchenCopy'
 import { kitchenRangeName } from '../utils/productLabels'
-import { approvedWhitePhoto, selectedCatalogueIds } from './approvedWhitePhotos'
+import { approvedWhitePhoto, drawnParasols, selectedCatalogueIds } from './approvedWhitePhotos'
 import { catalogueAliases } from './catalogueAliases'
 import { cataloguePhotos, distinctNames } from './cataloguePhotos'
 import { collectionOriginals, originalById } from './collectionOriginals'
@@ -145,6 +145,8 @@ const withPrimaryPhoto = product => {
 export const routableProducts = [
   dunaProduct,
   ...demoProducts.filter((product) => !isRattanProduct(product) && !retiredBaliProductIds.has(product.id) && !baliProductById.has(product.id) && !retiredFloridaProductIds.has(product.id) && !floridaProductById.has(product.id) && !retiredBerlinProductIds.has(product.id) && !berlinProductById.has(product.id)).map(withCorrectionImage),
+  // The parasols with a page besides the ones of the prepared list.
+  ...glatzList.filter(({ id }) => drawnParasols.has(id)).map(withCorrectionImage),
   ...publishedCorrectionProducts.filter((product) => !demoProducts.some((demo) => demo.id === product.id)),
   ...baliProducts,
   ...floridaProducts,

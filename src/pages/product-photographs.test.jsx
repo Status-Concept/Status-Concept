@@ -35,8 +35,15 @@ it.each([
 
 it.each(['en', 'pt'])('shows the Corsica plain, without the photographs of the one with bands (%s)', async lang => {
   await open('corsica', lang)
-  expect(new Set([...document.querySelectorAll('.rd-page-shell img, main img')].map(img => img.getAttribute('src')).filter(src => src.includes('/corsica')))).toEqual(new Set(['/product-images/catalog/corsica/08-v2.webp']))
+  expect(new Set([...document.querySelectorAll('.rd-page-shell img, main img')].map(img => img.getAttribute('src')).filter(src => src.includes('/corsica')))).toEqual(new Set(['/product-images/catalog/corsica/08-v2.webp', '/product-images/terrace/corsica-v2.webp']))
   expect(text()).not.toMatch(/padded|acolchoad|quilted/i)
+})
+
+it.each(['en', 'pt'])('shows one Crete lounger alone in each of its two fabrics (%s)', async lang => {
+  const sooty = ['/product-images/studio/base-crete-sun-lounger-v1.webp', ...['01', '02'].map(n => `/product-images/catalog/crete-sun-lounger/${n}.webp`)]
+  expect(files(await open('crete-sun-lounger', lang)).slice(0, 3)).toEqual(sooty)
+  fireEvent.click(screen.getByRole('button', { name: /^Lead Chiné/ }))
+  expect(shown()).toBe('/product-images/catalogue-white/crete-lead-chine.webp')
 })
 
 it.each([['en', 'Conrad Sun Lounger'], ['pt', 'Espreguiçadeira Conrad']])('opens the Conrad on the piece alone, with its eight photographs (%s)', async (lang, name) => {

@@ -9,6 +9,7 @@ import { demoProducts } from './demoProducts'
 import { withDisplayOverride } from './displayOverrides'
 import { floridaProductById, retiredFloridaProductIds } from './floridaCollection'
 import { furnitureSizes } from './furnitureSizes'
+import { drawnParasols } from './approvedWhitePhotos'
 import { glatzDetails } from './glatzDetails'
 import { shortTexts } from './productTexts'
 import { kitchenDetails } from './kitchenDetails'
@@ -76,7 +77,7 @@ function productSheet(id) {
   if (id === sicilySet.id) return sicilySet
   const record = selectedCatalogueProduct(id) || demoProducts.find(product => product.id === id)
   if (record?.category === 'kitchen') return kitchenDetails[id] && { ...kitchenDetails[id], ptName: ptKitchenNames[id] }
-  if (record?.category === 'shade') return glatzDetails[id]
+  if (record?.category === 'shade' || drawnParasols.has(id)) return glatzDetails[id]
   return record && catalogueSheet(record, isWithdrawn(id))
 }
 

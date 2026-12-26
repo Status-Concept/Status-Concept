@@ -32,7 +32,7 @@ export function CardLabel({ product, showBrand, pt, className }) {
   const kind = kindLabel(product, pt)
   const branded = brandsOf(product).length > 0
   if (!kind && !branded && !showBrand && !product.supplier) return null
-  return <span className={className}>{kind || branded ? <ProductBrand product={product} pt={pt} before={kind} /> : productBrandLabel(product)}</span>
+  return <span className={className}>{kind || branded ? <ProductBrand product={product} pt={pt} before={branded ? kind : [kind, product.supplier].filter(Boolean).join(' · ')} /> : productBrandLabel(product)}</span>
 }
 
 export const Heart = ({ product, pt, ...props }) => <FavoriteButton product={cardSelection(product, pt)} earlierId={product.id} {...props} />

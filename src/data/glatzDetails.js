@@ -34,6 +34,7 @@ const inOurWords = [
   ['Natural anodised aluminium, powder-coated', 'Natural anodised aluminium or powder-coated'],
   ['Typical Palazzo Noblesse. Premium materials, high-quality manufacturing and elegant design.', 'Premium materials, high-quality manufacturing and elegant design are typical of Palazzo Noblesse.'],
   ['\u2205', 'Ø'],
+  ['(R)', '®'],
   [/(\d)-(\d)/g, '$1–$2'],
   [/ - /g, ' – '],
   [/(\d)(mm|km\/h)/g, '$1 $2'],

@@ -42,8 +42,11 @@ it('never links a card to a product without a page', async () => {
 
 it('shows the published models first and asks in Portuguese', async () => {
   await open('pt')
-  expect(productId(cards()[0])).toBe('glatz-sombrano-s-plus')
-  expect(cards()[1].querySelector('a').textContent).toMatch(/^Perguntar ao showroom: ./)
+  expect(cards().every(productId)).toBe(true)
+  fireEvent.click(screen.getByRole('button', { name: /Windproof|antivento/ }))
+  const asks = cards().map(card => !productId(card))
+  expect(asks).toEqual([false, false, false, false, true])
+  expect(cards().at(-1).querySelector('a').textContent).toBe('Perguntar ao showroom: FORTELLO® Pro')
 })
 
 it('writes the registered sign on the cards and on the product page', async () => {

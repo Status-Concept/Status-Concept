@@ -410,6 +410,20 @@ it.each([
   await act(async () => {})
 })
 
+it('shows the round table with each of its four ceramic tops', async () => {
+  renderProduct('round-dining-table')
+  const main = () => document.querySelector('.rd-desktop-main-image img').getAttribute('src')
+  const tops = screen.getByRole('combobox', { name: 'Top' })
+  expect([...tops.options].map(({ value }) => value)).toEqual(['Snow Mountain', 'Armani Grey', 'Australia Sandstone', 'Beige Cement'])
+  for (const name of [...tops.options].map(({ value }) => value)) {
+    fireEvent.change(screen.getByRole('combobox', { name: 'Top' }), { target: { value: name } })
+    expect(main()).toContain(`/table-round-P1-${name.toLowerCase().replaceAll(' ', '-')}-v2`)
+    expect(screen.getByRole('status').textContent).toBe('Ceramic top · ' + name)
+    expect(screen.getByText(/^AI illustration\./)).toBeTruthy()
+  }
+  await act(async () => {})
+})
+
 it('offers no fabric on the Reno bar chairs, sold in Lead Chiné, nor on a table', async () => {
   const src = () => document.querySelector('.rd-desktop-main-image img').getAttribute('src')
   for (const address of ['reno-bar-chair?fabric=3758', 'local-product-3bc4a92b4f03']) {
@@ -421,10 +435,10 @@ it('offers no fabric on the Reno bar chairs, sold in Lead Chiné, nor on a table
     // Neither the green photographs nor the black and brown previews.
     expect(document.body.textContent).not.toContain('Photographed fabric')
     expect(document.body.textContent.includes('Fabric · Lead Chiné · 3756 · Colour is approximate')).toBe(!address.includes('3bc4a92b4f03'))
-    expect(document.body.innerHTML).not.toMatch(/reno-bar-set-[12]|reno-chair|terrace\/local-product-c014|c014dbcbcb5b-(sooty|nature)/)
+    expect(document.body.innerHTML).not.toMatch(/reno-bar-set-[12]|reno-chair|terrace\/local-product-c014dbcbcb5b(-w\d+)?\.webp|c014dbcbcb5b-(sooty|nature)/)
     cleanup()
   }
-  for (const [id, table] of [['round-dining-table', 'round-table'], ['local-product-3bc4a92b4f03', 'reno-bar-table-1']]) {
+  for (const [id, table] of [['round-dining-table', 'table-round-P1-snow-mountain'], ['local-product-3bc4a92b4f03', 'reno-bar-table-1']]) {
     renderProduct(id + '?fabric=3756')
     expect(src()).toContain(table)
     await act(async () => {})

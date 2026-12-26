@@ -4,7 +4,7 @@ import { colourTargets, fabricStudies, framePreviews, productColourViews } from 
 
 // All previews were remade in December 2026, and these once more. The new name keeps cached copies of earlier ones
 // from showing. The same list is in scripts/fabric-previews.py.
-const remade = /^study-crete-sun-lounger-lead-chine$|^study-antalya-daybed-|^study-local-product-26644af809e8-|^study-athens-|^bali-single-/
+const remade = /^study-antalya-daybed-|^study-local-product-26644af809e8-|^study-athens-|^bali-single-/
 // Savane Whisper shows its own weave in every view: docs/photography/fabric-masks/savane-weave.json.
 const woven = /-savane-whisper$/
 const fileName = text => text.toLowerCase().replaceAll(' ', '-')

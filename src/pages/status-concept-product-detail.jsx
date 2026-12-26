@@ -315,7 +315,7 @@ function ProductPage({ id, product }) {
             : 'AI illustration. Please confirm the model and finishes with our team.'}</p>}
 
           {hasColourPreview
-            ? <ProductColourPicker settingFabric={settingFabrics[id]} photoFabric={product.photoFabrics?.[studioIndex]} sampleOnly={!studyView && Boolean(product.sampleOnly || previewTarget.sampleOnly)} otherView={Boolean(studyView) && !onStudyPhoto} model={previewTarget} selected={previewColour} pt={pt} inSetting={inSetting} samplesPath={samples} onChange={chooseFabric} />
+            ? <ProductColourPicker settingFabric={originals[active] === product.settingImage ? undefined : settingFabrics[id]} photoFabric={product.photoFabrics?.[studioIndex]} sampleOnly={!studyView && Boolean(product.sampleOnly || previewTarget.sampleOnly)} otherView={Boolean(studyView) && !onStudyPhoto} model={previewTarget} selected={previewColour} pt={pt} inSetting={inSetting} samplesPath={samples} onChange={chooseFabric} />
           : fabricClasses ? <p className="rd-fabric-classes fs" data-no-translate><span>{pt ? 'Classe do tecido' : 'Fabric class'}</span>
             {fabricClasses.map(number => (pt ? 'Classe ' : 'Class ') + number).join(' · ')}</p>
           : Boolean(product.colors?.length) && <div className="rd-swatch-row" role="group" aria-label={pt ? 'Cores e acabamentos' : product.colorLabel || 'Colours'}>

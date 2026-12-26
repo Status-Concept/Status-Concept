@@ -53,6 +53,15 @@ it.each(['en', 'pt'])('says so on the page while the AI picture is shown, and no
   expect(label()).toBe(false)
 })
 
+it('keeps the maker on the card of a parasol with an AI picture', async () => {
+  open('/en/products/shade')
+  await screen.findByRole('heading', { level: 1 }, slow)
+  const labels = [...document.querySelectorAll('main .rd-product-cat')].map(label => label.textContent)
+  expect(labels.length).toBeGreaterThan(0)
+  for (const label of labels) expect(['Glatz', words.en + ' · Glatz']).toContain(label)
+  expect(labels).toContain(words.en + ' · Glatz')
+})
+
 it.each(['en', 'pt'])('says so on the card of a piece with an AI picture, and on no card with a photograph (%s)', async lang => {
   open(`/${lang}/products/dining`)
   await screen.findByRole('heading', { level: 1 }, slow)

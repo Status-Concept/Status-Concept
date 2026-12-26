@@ -32,6 +32,17 @@ export const ptTaglines = {
 }
 
 export const ptSpecValues = {
+  "8 ribs. Aluminium. Profiled mast profile 85 x 145 mm, wall thickness: 2–5 mm. Roof ribs: 33 x 20 mm": "8 varetas. Alumínio. Mastro perfilado 85 × 145 mm, espessura de parede 2–5 mm. Varetas da cobertura 33 × 20 mm",
+  "8 ribs. Aluminium. Mast profile oval 66 x 95 x 3 mm": "8 varetas. Alumínio. Perfil de mastro oval 66 × 95 × 3 mm",
+  "8 ribs. Aluminium. Two-part profiled mast 67 x 3 mm. Crank housing, support arm guide and head made from robust die-cast aluminium. Screws and rivets made from stainless steel": "8 varetas. Alumínio. Mastro perfilado em duas partes 67 × 3 mm. Caixa da manivela, guia do braço de suporte e cabeça em alumínio robusto, fundido sob pressão. Parafusos e rebites em aço inoxidável",
+  "8 ribs. Aluminium. Two-part profiled mast 55 x 2.5 mm. Runner and crown made from corrosion resistant, fibreglass reinforced plastic. Screws and rivets made from stainless steel": "8 varetas. Alumínio. Mastro perfilado em duas partes 55 × 2,5 mm. Corrediça e coroa em plástico reforçado com fibra de vidro, resistente à corrosão. Parafusos e rebites em aço inoxidável",
+  "8 ribs. Aluminium. Two-part profiled pole 38.4 x 2 mm. Runner and crown made from corrosion resistant, fibreglass reinforced plastic. Screws and rivets made from stainless steel": "8 varetas. Alumínio. Mastro perfilado em duas partes 38,4 × 2 mm. Corrediça e coroa em plástico reforçado com fibra de vidro, resistente à corrosão. Parafusos e rebites em aço inoxidável",
+  "10, 12 or 14 ribs. Aluminium. Profiled, non-rotatable mast, Ø 120 mm, with reinforcing ribs, wall thickness 5.5 mm. Roof ribs: 55 x 30 mm, with piping grooves for canopy segments": "10, 12 ou 14 varetas. Alumínio. Mastro perfilado, não rotativo, Ø 120 mm, com nervuras de reforço, espessura de parede 5,5 mm. Varetas da cobertura 55 × 30 mm, com calhas para os segmentos da cobertura",
+  "8 ribs. Aluminium. Profiled, non-rotatable mast, Ø 105 mm, with reinforcing ribs, wall thickness 4.5 mm. Roof ribs 40 x 23 mm": "8 varetas. Alumínio. Mastro perfilado, não rotativo, Ø 105 mm, com nervuras de reforço, espessura de parede 4,5 mm. Varetas da cobertura 40 × 23 mm",
+  "8 ribs. Aluminium. Mast profile round 55 x 2.5 mm. Crank housing, support arm guide and head made from robust die-cast aluminium. Screws and rivets made from stainless steel": "8 varetas. Alumínio. Perfil de mastro redondo 55 × 2,5 mm. Caixa da manivela, guia do braço de suporte e cabeça em alumínio robusto, fundido sob pressão. Parafusos e rebites em aço inoxidável",
+  "6 or 8 ribs. Aluminium. Profiled upper pole 40 x 1.4 mm. Profiled lower pole 36 x 1.9 mm": "6 ou 8 varetas. Alumínio. Mastro superior perfilado 40 × 1,4 mm. Mastro inferior perfilado 36 × 1,9 mm",
+  "8 ribs. Aluminium. Mast profile oval 63 x 96 x 2.6 mm. Crank housing, trolley, support arm guide and head made from die-cast aluminium. Screws and rivets made from stainless steel": "8 varetas. Alumínio. Perfil de mastro oval 63 × 96 × 2,6 mm. Caixa da manivela, carro, guia do braço de suporte e cabeça em alumínio fundido sob pressão. Parafusos e rebites em aço inoxidável",
+  "6 or 8 ribs. Aluminium. Profiled upper pole 40 x 1.4 mm. Profiled lower pole 45 x 1.5 mm": "6 ou 8 varetas. Alumínio. Mastro superior perfilado 40 × 1,4 mm. Mastro inferior perfilado 45 × 1,5 mm",
   "1 Fabric quality": "1 qualidade de tecido",
   "3 different fabric qualities": "3 qualidades de tecido diferentes",
   "304-grade black stainless steel": "Aço inoxidável preto de grau 304",
