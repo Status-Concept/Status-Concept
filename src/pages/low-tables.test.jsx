@@ -76,7 +76,7 @@ describe('the finish of a table', () => {
     expect(document.querySelector('main').textContent).toContain('Cor · Branco')
   })
 
-  it.each([['black-grey', 'black'], ['white-light-grey', 'white'], ['charcoal-grey', 'charcoal']])('opens the U-shaped table in %s from its address', async (key, file) => {
+  it.each([['matte-black-grey', 'black'], ['white-light-grey', 'white'], ['charcoal-grey', 'charcoal']])('opens the U-shaped table in %s from its address', async (key, file) => {
     await open('/en/product/u-shaped-side-table/?finish=' + key)
     await waitFor(() => expect(shown()).toContain('u-shaped-side-table-' + file))
   })

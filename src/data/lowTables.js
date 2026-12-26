@@ -69,7 +69,7 @@ export const lowTables = [
     id: 'u-shaped-side-table', name: 'U-Shaped Side Table', ptName: 'Mesa de apoio em U', type: 'side-table', subcategories: ['aluminium'],
     materialFamilies: ['aluminium', 'ceramic'], finishFields: ['frame', 'top'], finishes: [
       finish({ frame: 'Charcoal', top: 'Grey' }, 'u-shaped-side-table-charcoal'),
-      finish({ frame: 'Black', top: 'Grey' }, 'u-shaped-side-table-black'),
+      finish({ frame: 'Matte Black', top: 'Grey' }, 'u-shaped-side-table-black'),
       finish({ frame: 'White', top: 'Light Grey' }, 'u-shaped-side-table-white'),
     ],
     copy: [
