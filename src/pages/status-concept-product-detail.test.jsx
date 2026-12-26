@@ -397,6 +397,8 @@ it('offers no fabric on the Reno bar chairs, sold in Lead Chiné, nor on a table
     renderProduct(address)
     await act(async () => {})
     expect(screen.queryByRole('button', {name:/Lead Chiné|Sooty|Nature Grey/})).toBeNull()
+    // The materials page would offer every fabric.
+    if (address.includes('c014dbcbcb5b')) expect(screen.queryByRole('link', {name:'Explore bespoke finishes'})).toBeNull()
     // Neither the green photographs nor the black and brown previews.
     expect(document.body.textContent).not.toContain('Photographed fabric')
     expect(document.body.textContent.includes('Fabric · Lead Chiné · 3756 · Colour is approximate')).toBe(!address.includes('3bc4a92b4f03'))
