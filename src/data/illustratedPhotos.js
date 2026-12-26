@@ -13,6 +13,7 @@ export const illustratedPhotos = [
   // The crops the lists show of the pictures above.
   '/product-images/list-covers/bali-v2.webp',
   '/product-images/list-covers/bali-lounge-2-v2.webp',
+  '/product-images/list-covers/bella-dining-armchair.webp',
 ]
 
 const illustrated = new Set(illustratedPhotos)
