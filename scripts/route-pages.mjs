@@ -147,7 +147,7 @@ function plainContent(page, lang, { heading, description, publicProducts, pieces
   const category = categoryFromPath('/' + page)
   const pieces = category ? piecesOf(category).map(id => publicProducts.get(id)) : []
   return '<noscript><h1>' + escapeHtml(heading) + '</h1><p>' + escapeHtml(description) + '</p>'
-    + (target ? '<p>' + anchor(withLang(target, lang), pt ? 'Ver as peças atuais' : 'See the current pieces') + '</p>' : '')
+    + (target ? '<p>' + anchor(withLang(target, lang), target.startsWith('/images#') ? (pt ? 'Ver os conjuntos de jantar' : 'See the dining sets') : pt ? 'Ver as peças atuais' : 'See the current pieces') + '</p>' : '')
     + (page === 'contact' || page === 'about' ? plainShowrooms(pt) : '')
     + (pieces.length ? list(pieces.map(product => link('product/' + encodeURIComponent(productSlug(product.id)), productName(product, pt)))) : '')
     + '<nav>' + list([...Object.entries(CATEGORY_SLUGS).map(([key, slug]) => link('products/' + slug, CATEGORY_TITLES[key][pt ? 1 : 0])),
@@ -172,9 +172,11 @@ export function renderPage(page, locale, { html, publicProducts, withdrawn, move
   const listTitle = list && listMetadata(listCategory, list.searchParams, pt).title
   const label = product || old?.piece ? productName(product || old.piece, pt) : listTitle || (PAGE_TITLES[path] || PAGE_TITLES['/'])[language]
   const text = product ? productText(product, pt, ptTaglines) : ''
+  const toSets = old?.target.startsWith('/images#')
   const description = product ? productSummary(product, pt, ptTaglines)
-    : old ? (pt ? 'Esta peça já não faz parte da coleção. Veja as que temos hoje.' : 'This piece is no longer in the collection. See the ones we have today.')
-      : PAGE_DESCRIPTIONS[path]?.[language] || DESCRIPTIONS[lang]
+    : toSets ? (pt ? 'Veja os nossos conjuntos de jantar na página Inspiração.' : 'See our dining sets on the Inspiration page.')
+      : old ? (pt ? 'Esta peça já não faz parte da coleção. Veja as que temos hoje.' : 'This piece is no longer in the collection. See the ones we have today.')
+        : PAGE_DESCRIPTIONS[path]?.[language] || DESCRIPTIONS[lang]
   const title = escapeHtml(product || old?.piece ? productTitle(product || old.piece, pt) : label) + ' | STATVS'
   const picture = escapeHtml(socialImages.get(product?.id) || pagePicture(old ? ['/products', CATEGORY_SLUGS[old.piece?.category || listCategory]].filter(Boolean).join('/') : path))
   const steps = breadcrumbs(path, pt, product && { category: product.category, name: label })

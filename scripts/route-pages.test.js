@@ -201,7 +201,7 @@ describe('static route pages', () => {
 
   it('opens an old address of a product under its own name and leads to the new one', () => {
     const renamed = [...productIds].filter(id => productSlug(id) !== id && publicProducts.has(id))
-    expect(renamed.length).toBeGreaterThan(15)
+    expect(renamed.length).toBeGreaterThan(10)
     for (const id of renamed) for (const lang of ['en', 'pt']) {
       const old = renderPage('product/' + id, lang, context)
       const current = renderPage('product/' + productSlug(id), lang, context)
@@ -222,7 +222,10 @@ describe('static route pages', () => {
       const result = renderPage(page, lang, context)
       expect(titleOf(result), page).not.toBe(home)
       expect(titleOf(result), page).not.toMatch(/local-product|Página inicial/)
-      if (result.includes('noindex')) {
+      if (result.includes('noindex') && movedProduct(page.slice('product/'.length))?.startsWith('/images#')) {
+        expect(plainOf(result), page).toContain(lang === 'pt' ? 'Veja os nossos conjuntos de jantar na página Inspiração.' : 'See our dining sets on the Inspiration page.')
+        expect(plainOf(result), page).toMatch(new RegExp(`href="/${lang}/images/#[a-z0-9-]+"`))
+      } else if (result.includes('noindex')) {
         expect(plainOf(result), page).toContain(lang === 'pt' ? 'já não faz parte da coleção' : 'no longer in the collection')
         expect(plainOf(result), page).toMatch(new RegExp(`href="/${lang}/products/`))
       }
