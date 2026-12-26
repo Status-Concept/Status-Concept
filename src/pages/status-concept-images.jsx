@@ -6,6 +6,7 @@ import LocalizedLink from '../components/LocalizedLink'
 import PageErrorBoundary from '../components/PageErrorBoundary'
 import { SITE_FEATURES } from '../config/sitePhase'
 import { inspirationSets } from '../data/inspirationSets'
+import { enquiryPath } from '../utils/enquiryPath'
 import { getLangFromPath } from '../utils/language'
 import { productSrcSet } from '../utils/imageVariants'
 import { productSlug } from '../utils/productSlugs'
@@ -34,9 +35,11 @@ function DiningSets({ pt }) {
       {inspirationSets.map(({ id, name, ptName, image, pieces }) => <li key={id} id={productSlug(id)}>
         <img src={image} srcSet={productSrcSet(image)} sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 1080px) 50vw, 33vw" alt="" loading="lazy" decoding="async" />
         <h3 className="ff" data-no-translate>{pt ? ptName : name}</h3>
-        {pieces.length > 0 && <p className="fs" data-no-translate>
+        {/* A set with a piece that is not known to be sold on its own is asked for whole. */}
+        <p className="fs" data-no-translate>
           {pieces.map(piece => <LocalizedLink key={piece.id} className="statvs-text-link" to={'/product/' + piece.id + (piece.query || '')}>{pt ? piece.ptName : piece.name}</LocalizedLink>)}
-        </p>}
+          {pieces.length < 2 && <LocalizedLink className="statvs-text-link" to={enquiryPath({ name: [name, ptName], category: 'dining' })}>{pt ? 'Pedir proposta' : 'Request a proposal'}</LocalizedLink>}
+        </p>
       </li>)}
     </ul>
   </section>

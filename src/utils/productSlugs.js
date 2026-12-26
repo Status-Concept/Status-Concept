@@ -2,6 +2,7 @@
 // of another kind of piece. Everything else keeps using the id, saved pieces and links included: withLang writes the
 // address, and the old one still opens the product.
 const SLUGS = {
+  conrad: 'conrad-sun-lounger',
   'local-product-3bc4a92b4f03': 'reno-bar-table',
   'local-product-951bb7c63b93': 'bella-dining-table-armchairs',
   'local-product-7bd1a805d19d': 'laguna-dining-table-reno-armchairs',

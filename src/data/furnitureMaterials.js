@@ -38,5 +38,5 @@ export const furnitureMaterials = {
   athens: sunLounger,
   gibraltar: sunLounger,
   'crete-sun-lounger': sunLounger,
-  corsica: [frame, 'Textilene seat and back, padded with quick-dry foam'],
+  corsica: [frame, 'Textilene seat and back'],
 }

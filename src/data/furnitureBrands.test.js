@@ -55,7 +55,7 @@ describe('the brand of each piece of furniture', () => {
   })
 
   it('does not guess the brand of the mesh pieces', () => {
-    for (const id of ['corsica', 'maui', 'panama-sun-lounger', 'bern-dining-armchair']) expect(text(id), id).toEqual([])
+    for (const id of ['conrad', 'corsica', 'maui', 'panama-sun-lounger', 'bern-dining-armchair']) expect(text(id), id).toEqual([])
   })
 
   it('leaves parasols, kitchens and other makers under their own names', () => {

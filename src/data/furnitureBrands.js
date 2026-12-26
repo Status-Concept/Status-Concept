@@ -17,7 +17,7 @@ const tables = new Set([
 
 const upholstered = new Set([
   'antigua-xl-lounge', 'antigua-canvas', 'antigua-open-frame', 'antigua-sofa-pair', 'antigua-two-seater', 'antigua-three-seater', 'bali-lounge-2', 'local-product-e1b6a6b0bc6b',
-  'bali', 'bali-double-sun-lounger', 'berlin-armchair', 'berlin-modular-sofa', 'berlin-three-seater', 'berlin-sun-lounger', 'cairo-sofa-set', 'dijon',
+  'bali', 'berlin-armchair', 'berlin-modular-sofa', 'berlin-three-seater', 'berlin-sun-lounger', 'cairo-sofa-set', 'dijon',
   'dunbar-lounge', 'local-product-79d24eb70f26', 'local-product-0b480251a4ef', 'manila', 'oxford-modular-sofa', 'oxford', 'santorini-lounge', 'seville',
   'sicily-modular-set', 'sicily-chaise', 'versailles-lounge', 'zagreb', 'athens', 'crete-lounger', 'crete-sun-lounger', 'gibraltar', 'tahiti', 'antalya-daybed',
   'zanzibar-dining-armchair', 'bella-dining-armchair',
@@ -30,7 +30,7 @@ const upholsteredWithCoffeeTable = new Set([
 const upholsteredChairsWithTable = new Set(['bora-bora-slim'])
 
 // Mesh seats: no rule covers them. They show no brand until the owner names it. Never guess one.
-export const brandToConfirm = new Set(['corsica', 'maui', 'panama-sun-lounger', 'bern-dining-armchair'])
+export const brandToConfirm = new Set(['conrad', 'corsica', 'maui', 'panama-sun-lounger', 'bern-dining-armchair'])
 
 const able = piece => ({ piece, brand: 'ABLE' })
 const divano = piece => ({ piece, brand: 'DIVANO' })

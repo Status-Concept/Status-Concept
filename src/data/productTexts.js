@@ -6,14 +6,6 @@ export const shortTexts = {
     'High-backed armchair with a matching footstool. The frame has the colour of wood and the cushions are upholstered in grey.',
     'Poltrona de encosto alto com repousa-pés a condizer. A estrutura tem a cor da madeira e as almofadas são estofadas em cinzento.',
   ],
-  bali: [
-    'Single sun lounger with a thick grey cushion on a dark frame. The back reclines.',
-    'Espreguiçadeira individual com uma almofada grossa cinzenta sobre estrutura escura. O encosto é reclinável.',
-  ],
-  'bali-double-sun-lounger': [
-    'Double sun lounger with one wide grey cushion on a white frame. The back reclines.',
-    'Espreguiçadeira dupla com uma só almofada larga cinzenta sobre estrutura branca. O encosto é reclinável.',
-  ],
   berlin: [
     'Upholstered three-seater with two armchairs in the same fabric, on slim legs.',
     'Sofá estofado de três lugares com duas poltronas no mesmo tecido, sobre pés finos.',
@@ -106,9 +98,13 @@ export const shortTexts = {
     'Sun lounger with one quilted cushion that follows the curve of the body, and a small cushion for the head. The dark, open frame has straight arms.',
     'Espreguiçadeira com uma só almofada acolchoada, que acompanha a curva do corpo, e uma almofada pequena para a cabeça. A estrutura, escura e aberta, tem braços direitos.',
   ],
+  conrad: [
+    'Sun lounger with armrests, on a light frame with slanted legs. The surface and the reclining back are in grey mesh.',
+    'Espreguiçadeira com braços, numa estrutura clara de pés inclinados. A superfície e o encosto reclinável são em rede cinzenta.',
+  ],
   corsica: [
-    'Straight-lined sun lounger with a surface padded in wide bands. The back reclines.',
-    'Espreguiçadeira de linhas direitas, com a superfície acolchoada em faixas largas. O encosto é reclinável.',
+    'Straight-lined sun lounger with a smooth, plain surface. The back reclines.',
+    'Espreguiçadeira de linhas direitas, com uma superfície lisa e esticada. O encosto é reclinável.',
   ],
   'crete-sun-lounger': [
     'Thick upholstered sun lounger with a lighter stripe along its length. The back reclines, and there is a small round bolster.',
@@ -142,11 +138,12 @@ export const shownWith = {
 // Photographs with another piece, or in a colour that the page does not offer.
 export const photoNotes = {
   zagreb: ['Some photographs show a white version. Ask the showroom if it can be ordered.', 'Algumas fotografias mostram uma versão branca. Pergunte ao showroom se a pode encomendar.'],
+  conrad: ['Some photographs also show a double version, a cushion and a side table. Ask the showroom which ones can be ordered.',
+    'Algumas fotografias mostram também uma versão dupla, uma almofada e uma mesa de apoio. Pergunte ao showroom quais pode encomendar.'],
+  // With the photograph it speaks of: the double does not have it.
   bali: ['The photograph on the terrace also shows a small side table. Ask the showroom if it is available.',
-    'A fotografia no terraço mostra também uma mesa de apoio. Pergunte ao showroom se está disponível.'],
+    'A fotografia no terraço mostra também uma mesa de apoio. Pergunte ao showroom se está disponível.', '/product-images/catalog/bali/01.webp'],
   'bali-lounge-2': ['The photograph by the sea shows a white frame and light blue fabric. Ask the showroom if they can be ordered.',
     'A fotografia junto ao mar mostra uma estrutura branca e tecido azul-claro. Pergunte ao showroom se os pode encomendar.'],
-  corsica: ['The photographs show several frame and fabric colours. Ask the showroom which ones can be ordered.',
-    'As fotografias mostram várias cores de estrutura e de tecido. Pergunte ao showroom quais pode encomendar.'],
   'armona-lounge': ['Two of the photographs also show a sun lounger, which is another piece.', 'Duas das fotografias mostram também uma espreguiçadeira, que é outra peça.'],
 }

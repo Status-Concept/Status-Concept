@@ -31,7 +31,6 @@ const coverCodes = {
   "panama-sun-lounger": "P07-v2",
   "athens": "S01",
   "bali": "S02-v2",
-  "corsica": "S04-v2",
   "crete-sun-lounger": "S05",
   "tahiti": "S08-v2"
 }
@@ -66,6 +65,7 @@ export const selectedCatalogueIds = new Set([
   "antalya-daybed",
   "maui",
   "athens",
+  "conrad",
   "corsica",
   "crete-sun-lounger",
   "tahiti",

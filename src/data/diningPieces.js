@@ -8,20 +8,19 @@ const photo = name => '/product-images/catalogue-photos/' + name + '.webp'
 
 const dining = ({ id, name, ptName, collectionName, productType, images, copy, ...rest }) => ({
   id, name, ptName, collectionName, collection: collectionName?.toLowerCase(), category: 'dining', categoryLabel: 'Dining',
-  productType, images, img: images[0], copy, curatedImages: true, standalone: true, fit: 'contain', ...rest,
+  productType, images, img: images[0], copy, curatedImages: true, originalPhotos: true, standalone: true, fit: 'contain', ...rest,
 })
 
 // The set is photographed in beige; the dark one is the colour preview of the whole set.
 const bellaPiece = (drawing, beige, dark) => {
   const set = bella('local-product-951bb7c63b93', [drawn(drawing), photo('bella-dining-1')], 'beige')
   const finishes = set.finishes.map(finish => ({ ...finish, captions: finish.key.startsWith('beige') ? beige : dark.map((text, pt) => text + (pt ? ' · pré-visualização de cor' : ' · colour preview')) }))
-  return { ...set, finishes, images: finishes.flatMap(({ images }) => images), illustrated: true }
+  return { ...set, finishes, images: finishes.flatMap(({ images }) => images) }
 }
 
 export const diningPieces = [
   dining({
     id: 'bella-dining-table', name: 'Bella Dining Table', ptName: 'Mesa de jantar Bella', collectionName: 'Bella', productType: ['table'],
-    // `illustrated`: the first picture was drawn from the photograph of the set.
     ...bellaPiece('bella-table-v2', ['Beige ceramic top', 'Tampo cerâmico bege'], ['Dark ceramic top', 'Tampo cerâmico escuro']), materialFamilies: ['ceramic'],
     copy: [
       'Dining table with a ceramic top, in beige or dark. Each end stands on a closed frame in a warm tone.',
@@ -46,7 +45,7 @@ export const diningPieces = [
   }),
   dining({
     id: 'round-dining-table', name: 'Round Dining Table', ptName: 'Mesa de jantar redonda', productType: ['table'],
-    images: [drawn('round-table-v2'), photo('lisbon-round-1')], illustrated: true, materialFamilies: ['ceramic'],
+    images: [drawn('round-table-v2'), photo('lisbon-round-1')], materialFamilies: ['ceramic'],
     copy: [
       'Round dining table with a light grey ceramic top, on a single foot that widens towards the floor.',
       'Mesa de jantar redonda com tampo em cerâmica cinzento-clara, sobre um só pé que alarga até ao chão.',
@@ -55,7 +54,7 @@ export const diningPieces = [
   // Sold in one fabric only. Its own photograph is green, so it shows around its table.
   dining({
     id: 'reno-bar-chair', name: 'Reno Bar Chair', ptName: 'Cadeira alta Reno', collectionName: 'Reno', productType: ['bar-stool'],
-    images: ['/product-images/studio/study-local-product-c014dbcbcb5b-lead-chine-v5.webp'], originalPhotos: true,
+    images: ['/product-images/studio/study-local-product-c014dbcbcb5b-lead-chine-v5.webp'],
     photographedFabric: 'Lead Chine', studyFabric: true, fixedFinishes: true,
     copy: [
       'Woven bar chair that goes with the Reno bar table. It comes in one fabric.',

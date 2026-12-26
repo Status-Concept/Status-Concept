@@ -15,7 +15,7 @@ test('the verified white catalogue assets resolve without changing withdrawn var
     expect(byId.has(id) || setsWithoutPage.has(id) || removedSetIds.has(id), id).toBe(true)
   }
   expect(byId.get('panama-sun-lounger')?.img).toBe(approvedWhitePhoto('panama-sun-lounger'))
-  for (const id of ['macau-lounge', 'florida-dining-set', 'florida-dining-table-with-orlando-dining-armchairs', 'naples', 'bora-bora-bar-set', 'conrad']) {
+  for (const id of ['macau-lounge', 'florida-dining-set', 'florida-dining-table-with-orlando-dining-armchairs', 'naples', 'bora-bora-bar-set']) {
     expect(byId.has(id)).toBe(false)
     expect(approvedWhitePhoto(id)).toBeUndefined()
   }

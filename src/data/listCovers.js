@@ -4,8 +4,8 @@ import { studioLayers } from './studioLayers.js'
 // piece looks much smaller than its neighbours, so lists and share pictures use a closer crop of it:
 // public/product-images/list-covers/<product id>.webp. Product pages keep the whole photograph.
 const cropped = new Set([
-  'antalya-daybed', 'antigua-xl-lounge', 'bali', 'bali-double-sun-lounger', 'bali-lounge-2', 'bella-reclining-dining-set',
-  'berlin-armchair', 'berlin-coffee-table', 'berlin-side-table', 'berlin-sun-lounger', 'bern', 'bora-bora-slim', 'corsica', 'crete-lounger', 'gibraltar',
+  'antalya-daybed', 'antigua-xl-lounge', 'bali', 'bali-lounge-2', 'bella-reclining-dining-set',
+  'berlin-armchair', 'berlin-coffee-table', 'berlin-side-table', 'berlin-sun-lounger', 'bern', 'bora-bora-slim', 'conrad', 'corsica', 'crete-lounger', 'gibraltar',
   'glatz-alu-smart', 'glatz-alu-twist', 'glatz-castello-pro', 'glatz-palazzo-noblesse', 'glatz-sombrano-s-plus',
   'laguna-dining-set', 'lisbon-dining-armchair', 'lisbon-dining-table-lisbon-armchair', 'luanda', 'luanda-2', 'manila', 'maui', 'oxford', 'oxford-2', 'oxford-modular-sofa', 'panama-sun-lounger',
   'side-table-tray', 'snooze-emu', 'tahiti', 'tahiti-2', 'zagreb', 'zanzibar-dinning',
@@ -13,14 +13,15 @@ const cropped = new Set([
   'local-product-curated-celia-dining-armchair-artie-ivory-white-dune', 'local-product-curated-celia-living-armchair-artie-ivory-white-dune',
 ])
 // Corrected crops take a new name so cached copies are not shown.
-const revised = new Set(['antigua-xl-lounge', 'bali', 'bali-double-sun-lounger', 'bali-lounge-2', 'corsica', 'crete-lounger', 'maui'])
+const revised = new Set(['antigua-xl-lounge', 'bali', 'bali-lounge-2', 'crete-lounger', 'maui'])
+const redone = { corsica: '-v3' }
 // These pages open on the photograph used for the fabrics. Its colours and number of pieces are the ones to show in lists.
 const opensOnFabricPhoto = new Set(['bali', 'bali-lounge-2', 'crete-lounger'])
 
 // The Sicily set's own first photograph is a single module: lists show the whole set, as its collection card does.
 const sicilySet = '/product-images/collection-covers/sicily-v3.webp'
 
-export const listCover = id => cropped.has(id) ? '/product-images/list-covers/' + id + (revised.has(id) ? '-v2' : '') + '.webp'
+export const listCover = id => cropped.has(id) ? '/product-images/list-covers/' + id + (redone[id] || (revised.has(id) ? '-v2' : '')) + '.webp'
   : id === 'sicily-modular-set' ? sicilySet : undefined
 
 // The picture for search engines, which need a public address: some main photographs are bundled assets.

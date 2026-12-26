@@ -9,6 +9,7 @@ export const catalogueAliases = new Map([
   ['antigua-lounge', { id: 'antigua-sofa-pair' }],
   ['antigua-lisbon', { id: 'antigua-sofa-pair' }],
   ['local-product-5ddee67aa08e', { id: 'local-product-e1b6a6b0bc6b', query: 'finish=right' }],
+  ['bali-double-sun-lounger', { id: 'bali', query: 'finish=double' }],
   ['local-product-7794651d9fa7', { id: 'local-product-0b480251a4ef' }],
   ['local-product-cca8c97d28dc', { id: 'local-product-0b480251a4ef' }],
   ['local-product-2b4c98b554df', { id: 'local-product-0b480251a4ef' }],

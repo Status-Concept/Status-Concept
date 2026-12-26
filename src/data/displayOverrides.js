@@ -76,8 +76,9 @@ const overrides = new Map([
   ['athens', pt('Espreguiçadeira Athens')],
   // Its page offers aluminium frames and ceramic tops.
   ['florida-dining', madeOf('aluminium', 'ceramic')],
-  ['bali', pt('Espreguiçadeira Bali')],
-  ['bali-double-sun-lounger', { ...type('sun-lounger', 'double'), ...pt('Espreguiçadeira dupla Bali') }],
+  ['bali', { ...type('sun-lounger', 'double'), ...pt('Espreguiçadeira Bali') }],
+  // The catalogue starts with the hotel. The page starts with the piece alone.
+  ['conrad', { ...pt('Espreguiçadeira Conrad'), allPhotos: true, images: ['05', '06', '01', '02', '03', '04', '07', '08'].map(n => `/product-images/catalog/conrad/${n}.webp`) }],
   // "Reinforced 2 mm aluminium frame", in the catalogue.
   ['bali-lounge-2', { ...type('armchair', 'pouf'), ...madeOf('aluminium', 'upholstered'), ...pt('Poltrona lounge e repousa-pés Bali') }],
   ['berlin-modular-sofa', { ...type('sofa', 'modular', 'armchair'), ...madeOf('upholstered'), ...pt('Sofá modular Berlin') }],

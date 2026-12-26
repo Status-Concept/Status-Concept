@@ -62,12 +62,12 @@ function choicePhoto(product, params) {
   const part = params.get('part')
 
   const fabric = fabricFor(params.get('fabric'))?.name
+  const finish = product.finishes?.find(item => item.key === params.get('finish'))
   if (part || productColourViews[id]) {
-    const target = getColourTarget(id, part, Number(params.get('view')) || 0)
+    const target = getColourTarget(id, part, Number(params.get('view')) || 0, finish)
     const { model, colour, framed } = getFabricView(target, fabric, offeredFrame(id, params.get('frame')))
     if (part || colour || framed || params.has('view')) return colour?.image || framed || model?.original
   }
-  const finish = product.finishes?.find(item => item.key === params.get('finish'))
   return finish?.images[0] || getStudyView(id, fabric)?.colour?.image
     || product.photosByFabric?.[fabric]?.[0] || product.photosByFrame?.[params.get('frame')]?.[0]
 }

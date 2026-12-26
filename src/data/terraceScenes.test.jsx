@@ -12,7 +12,8 @@ afterEach(cleanup)
 it('keeps every terrace illustration on a public product or a set of Inspiration, with responsive files', () => {
   expect(Object.keys(terraceScenes).length).toBeGreaterThan(0)
   for (const [id, image] of Object.entries(terraceScenes)) {
-    expect(routableProducts.filter(product => product.id === id && !product.withdrawn), id).toHaveLength(1)
+    // The double Bali is a choice of the page of the Bali, with a terrace of its own.
+    expect(routableProducts.filter(product => !product.withdrawn && (product.id === id || product.finishes?.some(({ scene }) => scene === id))), id).toHaveLength(1)
     expect(image).toMatch(new RegExp(`^/product-images/terrace/${id}(-v[2-4])?\\.webp$`))
     for (const file of [image, image.replace('.webp', '-w800.webp'), image.replace('.webp', '-w400.webp')]) expect(existsSync('public' + file), file).toBe(true)
   }

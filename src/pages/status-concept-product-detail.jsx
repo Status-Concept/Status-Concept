@@ -20,6 +20,7 @@ import PhoneBar from '../components/product/PhoneBar'
 import RelatedProducts from '../components/product/RelatedProducts'
 import TableFinishes from '../components/TableFinishes'
 
+import { isIllustratedPhoto } from '../data/illustratedPhotos'
 import { finishLibrary } from '../data/fabrics'
 import { fixedFrames } from '../data/fixedFrames'
 import { brandsOf } from '../data/furnitureBrands'
@@ -223,12 +224,14 @@ function ProductPage({ id, product }) {
   const configuration = table ? tableCaption(table)
     : finish?.captions || product.captions?.[studioIndex] || (previewTarget?.label && !onWholeSet && !onModule ? [previewTarget.label, previewTarget.ptLabel] : null)
   // What is written under the title is about the open photograph. One without a caption has none.
+  const [noteEn, notePt, notedPhoto] = photoNotes[id] || []
+  const photoNote = (!notedPhoto || originals.includes(notedPhoto)) && (pt ? notePt : noteEn)
   const caption = originals[active] === product.settingImage ? product.settingCaption
     : inSetting || studioPhotos.includes(originals[active]) ? configuration : undefined
   // The showroom and the supplier know the kitchens by their English name.
   const kitchenReference = product.category === 'kitchen' && product.ptName ? product.name : undefined
   const selection = terraceItem({
-    product, name: displayName, image: table?.image || finish?.images[0] || images[askedPhoto], top: table?.top.code, configuration, finish: finish?.key, part: selectedPart,
+    product, name: displayName, image: table?.image || (!views[0].colour && !views[0].framed && finish?.images[0]) || images[askedPhoto], top: table?.top.code, configuration, finish: finish?.key, part: selectedPart,
     view: onModule ? partIndex : productColourViews[id] ? savedView(id, studioIndex) : 0,
     colour: (onModule ? views[partIndex].colour : previewColour) || views[0].colour || (selectedFabric ? { name: selectedFabric } : undefined), frame: table?.frame.name || photographedFrame || (offersFrame && frameFinish), size: table?.size || selectedSize,
     reference: pt ? kitchenReference : undefined,
@@ -300,11 +303,11 @@ function ProductPage({ id, product }) {
           {shownWith[id] && <p className="rd-lede fs" data-no-translate>{pt
             ? `Na fotografia há também ${shownWith[id][1]}. Pergunte ao showroom o que está incluído.`
             : `Shown with ${shownWith[id][0]}. Ask the showroom what is included.`}</p>}
-          {photoNotes[id] && <p className="rd-lede fs" data-no-translate>{photoNotes[id][pt ? 1 : 0]}</p>}
+          {photoNote && <p className="rd-lede fs" data-no-translate>{photoNote}</p>}
           {onScene && <p className="rd-lede fs" data-no-translate>{pt
             ? 'Ilustração IA de ambiente, criada a partir da fotografia do produto. Confirme a peça e os acabamentos no showroom.'
             : 'AI illustration of a setting, made from the product photograph. Check the piece and finishes in the showroom.'}</p>}
-          {(product.illustrated ? originals[active]?.startsWith('/photography/') : product.publishedCorrection && originals[active] !== product.settingImage) && <p className="rd-lede fs">{pt
+          {(isIllustratedPhoto(originals[active]) || (product.publishedCorrection && originals[active] !== product.settingImage)) && <p className="rd-lede fs">{pt
             ? 'Ilustração IA. Confirme o modelo e os acabamentos com a nossa equipa.'
             : 'AI illustration. Please confirm the model and finishes with our team.'}</p>}
 

@@ -1,3 +1,4 @@
+import { isIllustratedPhoto } from '../data/illustratedPhotos'
 import sicilyCornerImg from '../assets/images/sicily-corner.jpg'
 import sicilyCentreImg from '../assets/images/sicily-centre.jpg'
 import sicilyOttomanImg from '../assets/images/sicily-ottoman.jpg'
@@ -134,7 +135,8 @@ export const productBrandLabel = product => product.supplier?.trim()
   || (product.category === 'kitchen' ? productCollectionLabel(product) || CATEGORY_LABELS[product.category] : CATEGORY_LABELS[product.category] || product.categoryLabel || 'Outdoor living')
 
 export const titleOf = (product, pt) => (pt && product.ptName) || product.name
-export const isIllustrated = product => Boolean(product.illustrated)
+/** The card shows a picture made with AI, not a photograph. */
+export const isIllustrated = product => isIllustratedPhoto(productThumbnail(product))
 
 /** The order of the list: by name, from the narrowest kitchen module, or as the catalogue features them. */
 export function sortProducts(products, { by, hasSearch, dining, pt }) {

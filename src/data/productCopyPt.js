@@ -85,7 +85,7 @@ export const ptSpecValues = {
   "Olefin fabric": "Tecido em olefina",
   "Olefin or Sunbrella fabric, depending on the colour": "Tecido em olefina ou Sunbrella, conforme a cor",
   "Removable cushions with quick-dry foam": "Almofadas removíveis em espuma de secagem rápida",
-  "Textilene seat and back, padded with quick-dry foam": "Assento e encosto em Textilene, acolchoados com espuma de secagem rápida",
+  "Textilene seat and back": "Assento e encosto em Textilene",
   "8 mm ceramic top on tempered glass": "Tampo em cerâmica de 8 mm sobre vidro temperado",
   "Table: powder-coated aluminium frame, 2 mm": "Mesa: estrutura em alumínio lacado a pó, 2 mm",
   "Table: 8 mm ceramic top on tempered glass": "Mesa: tampo em cerâmica de 8 mm sobre vidro temperado",

@@ -15,6 +15,9 @@ const angles = {
 
 export const savedView = (id, index) => angles[id]?.[index] ?? index
 
+// A product that gained a choice of finish. What was saved before is the first one.
+const firstFinish = { bali: 'single' }
+
 // How terraceItem writes the choice.
 const ORDER = ['finish', 'part', 'view', 'fabric', 'top', 'frame', 'size']
 
@@ -36,7 +39,9 @@ export function canonicalSavedId(id) {
   const module = product === 'sicily-modular-set' ? SICILY_PARTS.indexOf(params.get('part')) : -1
   const saved = params.get('frame')
   const frame = currentFrame(product, saved)
-  if (!params.has('view') && module < 1 && frame === saved) return id
+  const finish = !params.has('finish') && Object.hasOwn(firstFinish, product) && firstFinish[product]
+  if (!params.has('view') && module < 1 && frame === saved && !finish) return id
+  if (finish) params.set('finish', finish)
   if (frame) params.set('frame', frame)
   const view = module < 0 ? savedView(product, Number(params.get('view'))) : module
   if (view) params.set('view', String(view))

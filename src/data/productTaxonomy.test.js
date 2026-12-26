@@ -95,9 +95,8 @@ describe('published products in their filters', () => {
   const listed = (category, type) => refineProductResults(publicSearchProducts, { category, type, collection: '', subcategory: '' }).map(product => product.id)
 
   it('knows what the Bali loungers and the Bora Bora set are', () => {
-    expect(facets('bali').productType).toContain('sun-lounger')
-    // Two double loungers of the same kind are in the same filter.
-    for (const id of ['bali-double-sun-lounger', 'gibraltar']) expect(facets(id).productType).toEqual(['sun-lounger', 'double'])
+    // The Bali comes in both sizes on one page, so both filters find it.
+    for (const id of ['bali', 'gibraltar']) expect(facets(id).productType).toEqual(['sun-lounger', 'double'])
     expect(facets('bora-bora-slim').category).toBe('dining')
   })
 
