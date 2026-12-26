@@ -27,8 +27,12 @@ export const illustratedPhotos = [
   '/product-images/studio/base-crete-sun-lounger-v1.webp',
   // The parasols that had no picture on white.
   ...[...drawnParasols].map(parasolPhoto),
-  // The Lounge category, on the homepage and on Products.
+  // The categories, on the homepage and on Products.
   '/photography/category-lounge-v1-1440.webp',
+  '/photography/category-dining-v1-1440.webp',
+  '/photography/category-tables-v1-1440.webp',
+  '/photography/category-sunloungers-v1-1440.webp',
+  '/photography/category-shade-v1-1440.webp',
   // The crops the lists show of the pictures above.
   '/product-images/list-covers/bali-v3.webp',
   '/product-images/list-covers/bali-lounge-2-v2.webp',
