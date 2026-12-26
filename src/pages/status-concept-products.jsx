@@ -277,7 +277,7 @@ export default function Products() {
               {DINING_TYPES.map(([value, en, label]) => <LocalizedLink key={value}
                 aria-current={value === type ? 'page' : undefined} to={addressWith({ type: value })}>{pt ? label : en}</LocalizedLink>)}
             </CategoryRail>}
-            <CatalogueToolbar fields={fields} count={products.length} hasSearch={hasSearch} hasWidths={isKitchen} pt={pt} sort={sort} view={view}
+            <CatalogueToolbar fields={fields} count={entries.length} withCollections={entries.some(entry => entry.pieces)} hasSearch={hasSearch} hasWidths={isKitchen} pt={pt} sort={sort} view={view}
               onChange={changes => updateQuery({ ...(category && Object.hasOwn(changes, 'type') ? { cat: category } : {}), ...changes })} />
 
             {hasSearch && offersCollection && (

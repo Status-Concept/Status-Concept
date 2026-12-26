@@ -23,7 +23,7 @@ function PatientSelect({ value, onCommit, children, ...props }) {
   );
 }
 
-export default function CatalogueToolbar({ fields, count, hasSearch, hasWidths, pt, sort, view, onChange }) {
+export default function CatalogueToolbar({ fields, count, withCollections, hasSearch, hasWidths, pt, sort, view, onChange }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [link, setLink] = useState("");
@@ -92,7 +92,7 @@ export default function CatalogueToolbar({ fields, count, hasSearch, hasWidths, 
         )}
         <div className="catalogue-meta">
           <p ref={total} tabIndex={-1} className="catalogue-result-count" role="status">
-            {count} {pt ? (hasSearch ? (count === 1 ? "resultado" : "resultados") : (count === 1 ? "produto" : "produtos")) : (hasSearch ? (count === 1 ? "result" : "results") : (count === 1 ? "product shown" : "products shown"))}
+            {count} {withCollections ? (pt ? "produtos e coleções" : "products and collections shown") : pt ? (hasSearch ? (count === 1 ? "resultado" : "resultados") : (count === 1 ? "produto" : "produtos")) : (hasSearch ? (count === 1 ? "result" : "results") : (count === 1 ? "product shown" : "products shown"))}
           </p>
           {count > 1 && (
             <PatientSelect className="catalogue-sort" aria-label={pt ? "Ordenar produtos" : "Sort products"} value={sort} onCommit={(next) => onChange({ sort: next === "featured" ? null : next })}>
