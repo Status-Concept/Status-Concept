@@ -26,13 +26,13 @@ describe('productSrcSet', () => {
     expect(wrong).toEqual([])
   })
   it('gives the two wide illustrations of the dining list a copy for phones', async () => {
-    for (const [name, width] of [['reno-chair-v3', 1254], ['round-table-v2', 2160]]) {
+    for (const [name, width] of [['bella-table-v2', 864], ['bella-chair-v2', 864], ['reno-chair-v3', 1254], ['round-table-v2', 2160]]) {
       const src = `/photography/dining/${name}.webp`
       expect(productSrcSet(src)).toBe(`/photography/dining/${name}-w800.webp 800w, ${src} ${width}w`)
       expect((await sharp('public' + src).metadata()).width).toBe(width)
       expect(existsSync(`public/photography/dining/${name}-w800.webp`)).toBe(true)
     }
-    expect(productSrcSet('/photography/dining/bella-chair-v2.webp')).toBeUndefined()
+    expect(productSrcSet('/photography/dining/bella-chair.webp')).toBeUndefined()
   })
   it('adds a 1600 px copy to the very wide pictures, for the copies laid on white too', () => {
     // This one comes from another folder than the rest of the pictures on white.
