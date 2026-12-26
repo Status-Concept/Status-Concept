@@ -26,7 +26,8 @@ describe('dining catalogue', () => {
   })
 
   it('distinguishes real catalogue views from illustrations by finish', () => {
-    const [table, woven] = diningPieces('local-product-c014dbcbcb5b')
+    const [table] = diningPieces('local-product-c014dbcbcb5b')
+    const [, woven] = diningPieces('local-product-7bd1a805d19d')
     const [, lisbon] = diningPieces('local-product-26644af809e8')
     for (const photo of [table, lisbon]) {
       expect(photo.originalPhotos).toBe(true)
@@ -52,11 +53,12 @@ describe('dining catalogue', () => {
     expect(lisbonDining.finishes.map(finish => finish.key)).toContain('old-grey-grey-grey')
   })
 
-  it('leaves the close-up of the table out of the photographs of the Reno bar chair', () => {
+  it('shows the Reno bar chair in Lead Chiné only, without the close-up of the table', () => {
     const [table, chair] = diningPieces('local-product-c014dbcbcb5b')
     const photos = cataloguePhotos.get('local-product-c014dbcbcb5b').images
-    expect(photosOfPiece(table, photos)).toHaveLength(3)
-    expect(photosOfPiece(chair, photos)).toHaveLength(2)
+    expect(photosOfPiece(table, photos)).toHaveLength(2)
+    expect(photosOfPiece(chair, photos)).toEqual([chair.img])
+    expect([chair.img, chair.photographedFabric]).toEqual([expect.stringContaining('lead-chine'), 'Lead Chine'])
   })
 
   it('separates high tables and bar chairs even if the collection mentions both', () => {
