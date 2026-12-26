@@ -31,6 +31,16 @@ it('changes between the single and the double on one page', async () => {
   await waitFor(() => expect(shown()).toContain('single-v2-studio'))
 })
 
+it.each([['en', /small side table/], ['pt', /mesa de apoio/]])('speaks of the side table only beside the photograph that shows it (%s)', async (lang, note) => {
+  const says = () => [...document.querySelectorAll('main .rd-lede')].some(line => note.test(line.textContent))
+  await open(`/${lang}/product/bali/`)
+  expect(says()).toBe(true)
+  cleanup()
+  await open(`/${lang}/product/bali/?finish=double`)
+  await waitFor(() => expect(shown()).toContain('double-v2-studio'))
+  expect(says()).toBe(false)
+})
+
 it.each([
   ['', 'White', 'bali-single-white-frame'], ['', 'Permateak', 'bali-single-permateak-frame'],
   ['?finish=double', 'Charcoal', 'bali-double-charcoal-frame'], ['?finish=double', 'Permateak', 'bali-double-permateak-frame'],
