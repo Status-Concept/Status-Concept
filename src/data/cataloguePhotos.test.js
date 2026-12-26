@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
 import { catalogueAliases, catalogueRedirect } from './catalogueAliases'
 import { approvedWhitePhoto } from './approvedWhitePhotos'
+import { withoutLeftOut } from './leftOutPhotos'
 import { listCover } from './listCovers'
 import { cataloguePhotos } from './cataloguePhotos'
 import { renoBarSet } from './inspirationSets'
@@ -39,7 +40,7 @@ it('keeps the original galleries behind the approved catalogue covers', () => {
   for (const [id, record] of cataloguePhotos) {
     const product = routableProducts.find(p => p.id === id)
     expect(productThumbnail(product)).toBe(listCover(id) || approvedWhitePhoto(id) || record.images[0])
-    expect(product.images).toEqual(record.images)
+    expect(product.images).toEqual(withoutLeftOut(record.images, approvedWhitePhoto(id)))
     expect(product.originalPhotos).toBe(true)
     if (record.finishes) expect(record.finishes.flatMap(f => f.images)).toEqual(record.images)
     photos.push(...product.images)

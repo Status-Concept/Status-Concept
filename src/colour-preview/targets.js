@@ -98,7 +98,7 @@ export const settingFabrics = {
 // Configurations approved for publication; no dimensions or specifications inferred from photographs.
 // `setting` names a repaired copy of the photograph in its setting; false leaves that photograph out.
 export const localColourPages = {
-  'antigua-xl-lounge': { key: 'antigua-xl', name: 'Antigua Corner Sofa', category: 'lounge', setting: '01-v2' },
+  'antigua-xl-lounge': { key: 'antigua-xl', name: 'Antigua Corner Sofa', category: 'lounge', setting: false },
   'oxford-2': { key: 'oxford', name: 'Oxford Lounge Set', ptName: 'Conjunto Oxford', category: 'lounge', setting: '01-v2' },
   'oxford-modular-sofa': { key: 'oxford-modular', name: 'Oxford Modular Sofa', category: 'lounge', setting: '01-v2' },
   oxford: { key: 'oxford-daybed', name: 'Oxford Daybed', ptName: 'Cama de exterior Oxford', category: 'sunlounger', setting: '01-v2' },

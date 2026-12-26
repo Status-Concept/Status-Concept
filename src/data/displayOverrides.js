@@ -1,6 +1,7 @@
 import { approvedWhitePhoto, chairSets } from './approvedWhitePhotos'
 import { familyName } from './collectionNames'
 import { furnitureMaterials } from './furnitureMaterials'
+import { withoutLeftOut } from './leftOutPhotos'
 
 // Hand-written display data. Generated sources stay as imported.
 const type = (...productType) => ({ productType })
@@ -120,9 +121,16 @@ const withSetPhoto = product => {
   return photo && !product.images.includes(photo) ? { ...product, images: [...product.images, photo] } : product
 }
 
+// The first photograph moves too when the one it was is no longer shown.
+const withoutLeftOutPhotos = product => {
+  if (!product.images) return product
+  const images = withoutLeftOut(product.images, approvedWhitePhoto(product.id))
+  return { ...product, images, img: product.img && withoutLeftOut([product.img], images[0])[0] }
+}
+
 export const withDisplayOverride = record => {
   if (!record) return record
-  const product = withSetPhoto(withMaterials(record))
+  const product = withoutLeftOutPhotos(withSetPhoto(withMaterials(record)))
   if (!overrides.has(product.id)) return withFamily(product)
   const { desc, tagline, ...shown } = { ...product, ...overrides.get(product.id) }
   return withFamily({ ...shown, ...(desc && { desc: registered(desc) }), ...(tagline && { tagline: registered(tagline) }) })
