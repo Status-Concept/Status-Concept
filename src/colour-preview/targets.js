@@ -97,13 +97,13 @@ export const settingFabrics = {
 }
 
 // Configurations approved for publication; no dimensions or specifications inferred from photographs.
-// `setting` names a repaired copy of the photograph in its setting.
+// `setting` names a repaired copy of the photograph in its setting; false leaves that photograph out.
 export const localColourPages = {
   'antigua-xl-lounge': { key: 'antigua-xl', name: 'Antigua Corner Sofa', category: 'lounge', setting: '01-v2' },
   'oxford-2': { key: 'oxford', name: 'Oxford Lounge Set', ptName: 'Conjunto Oxford', category: 'lounge', setting: '01-v2' },
   'oxford-modular-sofa': { key: 'oxford-modular', name: 'Oxford Modular Sofa', category: 'lounge', setting: '01-v2' },
   oxford: { key: 'oxford-daybed', name: 'Oxford Daybed', ptName: 'Cama de exterior Oxford', category: 'sunlounger', setting: '01-v2' },
-  gibraltar: { key: 'gibraltar', name: 'Gibraltar Double Sun Lounger', category: 'sunlounger' },
+  gibraltar: { key: 'gibraltar', name: 'Gibraltar Double Sun Lounger', category: 'sunlounger', setting: false },
   'crete-lounger': { key: 'crete', name: 'Crete Daybed', category: 'sunlounger' },
 }
 
@@ -111,13 +111,13 @@ export function getLocalColourProduct(id) {
   if (!Object.hasOwn(localColourPages, id)) return null
   const page = localColourPages[id]
   const target = colourTargets.find(item => item.key === page.key)
-  const settingImage = `/product-images/catalog/${id}/${page.setting || '01'}.webp`
+  const settingImage = page.setting === false ? undefined : `/product-images/catalog/${id}/${page.setting || '01'}.webp`
   return {
     id, name: page.name, ptName: page.ptName, category: page.category,
     collection: target.model, collectionSlug: target.model,
     collectionName: target.model[0].toUpperCase() + target.model.slice(1),
     categoryLabel: page.category === 'lounge' ? 'Lounge' : 'Sun loungers',
-    img: target.original, images: [target.original, settingImage], settingImage,
+    img: target.original, images: [target.original, settingImage].filter(Boolean), settingImage,
     curatedImages: true, fit: 'contain',
   }
 }

@@ -37,7 +37,18 @@ const pressPhoto = photo => {
   fireEvent.click(button)
 }
 
-it.each(Object.keys(localColourPages))('keeps the %s setting separate from all studio finishes', async id => {
+// Gibraltar shows no photograph in a setting, only its illustration.
+const withSetting = Object.keys(localColourPages).filter(id => localColourPages[id].setting !== false)
+
+it('leaves the photograph by the lake out of the Gibraltar page', async () => {
+  const product = getLocalColourProduct('gibraltar')
+  expect([product.settingImage, product.images]).toEqual([undefined, [product.img]])
+  await open('gibraltar')
+  expect(document.body.innerHTML).not.toContain('catalog/gibraltar/')
+  expect(document.body.innerHTML).toContain('/product-images/terrace/gibraltar.webp')
+})
+
+it.each(withSetting)('keeps the %s setting separate from all studio finishes', async id => {
   const product = getLocalColourProduct(id)
   const source = `/product-images/catalog/${id}/${localColourPages[id].setting || '01'}.webp`
   expect(product.settingImage).toBe(source)
@@ -97,19 +108,19 @@ it('opens the piece when a frame colour is chosen on its setting photograph', as
 })
 
 it('preserves the selected fabric and frame if the setting fails in Portuguese', async () => {
-  const photo = await open('gibraltar', 'pt')
-  press('Sooty')
-  const frame = screen.getByRole('button', { name: 'Branco' })
+  const photo = await open('antigua-xl-lounge', 'pt')
+  press('Nature Grey')
+  const frame = screen.getByRole('button', { name: 'Bege' })
   fireEvent.click(frame)
   const studio = src(photo)
-  expect(studio).toContain('gibraltar-white-frame-sooty-v1')
+  expect(studio).toContain('antigua-xl-beige-frame-nature-grey-v1')
   press('Ver fotografia 2')
   fireEvent.error(photo)
   expect(src(photo)).toBe(studio)
   expect(frame.getAttribute('aria-pressed')).toBe('true')
   expect(screen.getAllByText(/fotografia de ambiente está indisponível/).length).toBeGreaterThan(0)
   expect(screen.queryByRole('button', { name: button('Ver fotografia 2') })).toBeNull()
-  expect(new URL(document.querySelector('.statvs-product-actions a').href).searchParams.get('product_pt')).toContain('Tecido Sooty 3758 · Estrutura a confirmar: Branco')
+  expect(new URL(document.querySelector('.statvs-product-actions a').href).searchParams.get('product_pt')).toContain('Tecido Nature Grey 10040 · Estrutura a confirmar: Bege')
 })
 
 it('ignores a failed hidden variant and keeps the selected module in the lightbox', async () => {
@@ -126,8 +137,8 @@ it('ignores a failed hidden variant and keeps the selected module in the lightbo
   expect(screen.getByRole('alert')).toBeTruthy()
 })
 
-it('decodes all seven responsive settings and all prepared fabrics on disk', async () => {
-  for (const id of Object.keys(localColourPages)) {
+it('decodes every responsive setting and all prepared fabrics on disk', async () => {
+  for (const id of withSetting) {
     const { settingImage } = getLocalColourProduct(id)
     for (const width of [400, 800, null]) {
       const file = 'public' + (width ? settingImage.replace('.webp', `-w${width}.webp`) : settingImage)
