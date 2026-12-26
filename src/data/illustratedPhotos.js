@@ -17,5 +17,7 @@ export const illustratedPhotos = [
 
 const illustrated = new Set(illustratedPhotos)
 export const isIllustratedPhoto = image => illustrated.has(image)
-/** The same, counting the settings too: for the cards and pages that may show either. */
-export const isIllustration = image => isIllustratedPhoto(image) || Boolean(image?.startsWith('/product-images/terrace/'))
+// How the names begin of the settings, and of the colours tried on a picture of the list.
+const madeFromThem = ['/product-images/terrace/', '/product-images/studio/bali-', '/product-images/studio/local-product-951bb7c63b93-']
+/** The same, counting those too: for every place that may show any of them. */
+export const isIllustration = image => isIllustratedPhoto(image) || madeFromThem.some(name => image?.startsWith(name))
