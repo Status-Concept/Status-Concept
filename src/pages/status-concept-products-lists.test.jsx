@@ -22,7 +22,7 @@ const query = link => Object.fromEntries(new URL(link.href).searchParams)
 const kitchens = publicSearchProducts.filter(({ category }) => category === 'kitchen')
 
 describe('the filters of Dining', () => {
-  it('narrows by material and by collection, as in the other categories', async () => {
+  it('narrows by material, and shows the collections as cards instead of a filter', async () => {
     await open('/en/products/dining')
     fireEvent.click(screen.getByRole('button', { name: /^Filters/ }))
     const material = screen.getByRole('combobox', { name: 'Material' })
@@ -30,7 +30,8 @@ describe('the filters of Dining', () => {
     expect(options).toEqual(['upholstered', 'rope', 'aluminium', 'teak', 'ceramic'])
     for (const subcategory of options)
       expect(refineProductResults(diningPool(publicSearchProducts, ''), { category: 'dining', subcategory }).length, subcategory).toBeGreaterThan(0)
-    expect(within(screen.getByRole('combobox', { name: 'Collection' })).getByRole('option', { name: 'Reno' })).toBeTruthy()
+    expect(screen.queryByRole('combobox', { name: 'Collection' })).toBeNull()
+    expect(screen.getByRole('link', { name: 'Reno', exact: true })).toBeTruthy()
     fireEvent.pointerDown(material)
     fireEvent.change(material, { target: { value: 'rope' } })
     expect(await screen.findByRole('button', { name: 'Remove filter: Material: Rope' })).toBeTruthy()
@@ -38,8 +39,9 @@ describe('the filters of Dining', () => {
   }, 40000)
 
   it.each(['zzz', 'lounger'])('shows every piece when the address asks for a type it does not have: %s', async type => {
-    const all = refineProductResults(diningPool(publicSearchProducts, ''), { category: 'dining' })
-    expect(await open(`/en/products/dining/?type=${type}`)).toHaveLength(all.length)
+    const all = (await open('/en/products/dining/')).length
+    cleanup()
+    expect(await open(`/en/products/dining/?type=${type}`)).toHaveLength(all)
     expect(screen.getByRole('link', { name: 'All pieces' }).getAttribute('aria-current')).toBe('page')
   }, 40000)
 
@@ -62,10 +64,10 @@ it('keeps the order, the view and the filters in the tabs, the ranges and the ca
 it('calls a set by the same rule in every list', async () => {
   expect(publicSearchProducts.filter(product => /\bset\b/i.test(product.name) && !isSet(product))).toEqual([])
   expect(kitchens.filter(isSet)).toEqual([])
-  const cards = await open('/en/products/lounge')
+  const cards = [...await open('/en/products/lounge?type=sofa')]
   const label = name => within(cards.find(card => within(card).queryByRole('heading', { name, exact: true }))).queryByText(/^Set\b/)
   for (const name of ['Duna Lounge Set', 'Luanda Corner Sofa & Table', 'Tokyo Lounge Set']) expect(label(name), name).toBeTruthy()
-  for (const name of ['Berlin Three-Seater Sofa', 'Luanda Aluminium Armchair']) expect(label(name), name).toBeNull()
+  for (const name of ['Berlin Three-Seater Sofa', 'Luanda Corner Sofa · Nature Grey']) expect(label(name), name).toBeNull()
 }, 40000)
 
 it('shows on the card how wide each kitchen module is, and orders them by it', async () => {

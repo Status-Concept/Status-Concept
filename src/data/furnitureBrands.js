@@ -13,7 +13,7 @@ const rope = new Set([
 const tables = new Set(['florida-dining', 'local-product-2c87b088d9e8', 'local-product-3bc4a92b4f03', 'berlin-coffee-table', 'berlin-side-table', 'side-table-tray'])
 
 const upholstered = new Set([
-  'antigua-xl-lounge', 'antigua-canvas', 'antigua-open-frame', 'antigua-sofa-pair', 'antigua-two-seater', 'bali-lounge-2', 'local-product-e1b6a6b0bc6b',
+  'antigua-xl-lounge', 'antigua-canvas', 'antigua-open-frame', 'antigua-sofa-pair', 'antigua-two-seater', 'antigua-three-seater', 'bali-lounge-2', 'local-product-e1b6a6b0bc6b',
   'bali', 'bali-double-sun-lounger', 'berlin-armchair', 'berlin-modular-sofa', 'berlin-three-seater', 'berlin-sun-lounger', 'cairo-sofa-set', 'dijon',
   'dunbar-lounge', 'local-product-79d24eb70f26', 'local-product-0b480251a4ef', 'manila', 'oxford-modular-sofa', 'oxford', 'santorini-lounge', 'seville',
   'sicily-modular-set', 'sicily-chaise', 'versailles-lounge', 'zagreb', 'athens', 'crete-lounger', 'crete-sun-lounger', 'gibraltar', 'tahiti', 'antalya-daybed',

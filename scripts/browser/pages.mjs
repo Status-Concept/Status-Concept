@@ -4,13 +4,15 @@ export const pages = [
   { name: 'home', path: '' },
   {
     name: 'lounge', path: 'products/lounge/',
-    async check(page, { expect, width }) {
-      const card = `[...document.querySelectorAll('article')].find(card => card.querySelector('a[href*="/product/sicily-modular-set"]'))`
+    // A collection is one card. It opens on the whole set, then shows the piece the visitor chooses.
+    async check(page, { expect }) {
+      const card = `[...document.querySelectorAll('article')].find(card => card.querySelector('a[href*="collection=sicily"]'))`
       expect((await page.evaluate(`${card}?.querySelector('.rd-product-media img')?.currentSrc`))?.includes('sicily-v3'), 'the Sicily card does not show the whole set')
-      if (width < 1000) return
-      await page.evaluate(`${card}.scrollIntoView({ block: 'center', behavior: 'instant' })`)
-      await page.hover(`${card}.querySelector('.rd-product-media')`)
-      expect(await page.waitFor(`${card}.querySelector('.rd-product-ambient img')?.currentSrc.includes('base-sicily')`), 'the Sicily card does not show one module under the pointer')
+      await page.evaluate(`${card}?.querySelector('a').click()`)
+      const photo = `document.querySelector('.collection-photo img')?.currentSrc`
+      expect(await page.waitFor(`${photo}?.includes('sicily-v3')`), 'the Sicily collection does not open on the whole set')
+      await page.evaluate(`document.querySelector('.collection-pieces a')?.click()`)
+      expect(await page.waitFor(`location.search.includes('piece=') && ${photo} && !${photo}.includes('sicily-v3')`), 'choosing a piece of the Sicily collection does not show it')
     },
   },
   {
@@ -26,7 +28,14 @@ export const pages = [
       expect(await page.evaluate(`document.querySelectorAll('article').length > 5`), 'the ordered list is empty')
     },
   },
-  { name: 'loungers', path: 'products/sun-loungers/' },
+  {
+    name: 'loungers', path: 'products/sun-loungers/',
+    async check(page, { expect, width }) {
+      if (width < 1000) return
+      await page.hover(`document.querySelector('article .rd-product-media')`)
+      expect(await page.waitFor(`document.querySelector('article .rd-product-ambient img')?.currentSrc`), 'the first card does not show its setting under the pointer')
+    },
+  },
   {
     name: 'coffee tables', path: 'products/coffee-side-tables/',
     // A product opened from the middle of a list shows its top at once, not after a glide through the page.

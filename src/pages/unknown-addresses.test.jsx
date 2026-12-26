@@ -24,5 +24,5 @@ it.each([
 
 it.each(['/en/products/dining?type=zzz', '/en/products/dining?type=constructor'])('shows every dining piece for a type that does not exist: %s', async path => {
   open(path)
-  await waitFor(() => expect(document.querySelectorAll('article').length).toBeGreaterThan(10), slow)
+  await waitFor(() => expect(document.querySelectorAll('article').length).toBeGreaterThan(5), slow)
 }, 30000)

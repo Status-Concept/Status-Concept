@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs'
 import { baliCollectionHero, baliProducts, retiredBaliProductIds } from './baliCollection'
 import { allProducts } from './productCatalog.source'
 import { publicSearchProducts } from './productCatalog'
-import { refineProductResults, productHasImage } from '../utils/productList'
+import { collectionPieces, refineProductResults, productHasImage } from '../utils/productList'
 import { findProductCollectionMatch } from '../utils/productSearch'
 
 describe('reference-based Bali collection', () => {
@@ -26,7 +26,7 @@ describe('reference-based Bali collection', () => {
   })
 
   it('shows the whole family from the existing Bali collection link without misclassifying loungers', () => {
-    const results = refineProductResults(publicSearchProducts, { category: 'lounge', collection: 'bali' })
+    const results = collectionPieces(publicSearchProducts, 'bali', 'lounge')
     expect(results.map((product) => product.id).sort()).toEqual([...family].sort())
     expect(baliProducts.filter((product) => product.category === 'sunlounger')).toHaveLength(2)
     expect(refineProductResults(baliProducts, { category: 'lounge' })).toHaveLength(1)

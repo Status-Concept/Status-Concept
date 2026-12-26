@@ -7,36 +7,34 @@ import LocalizedLink from './LocalizedLink'
 import { getLangFromPath, stripLangFromPath } from '../utils/language'
 import { useBackToClose } from '../hooks/useBackToClose'
 import { useInertPage } from '../hooks/useInertPage'
-import { categoryFromPath, isListingPath } from '../utils/categoryPaths'
+import { categoryFromPath } from '../utils/categoryPaths'
 import { SITE_FEATURES } from '../config/sitePhase'
 import { PRODUCT_MENU } from '../data/productMenu'
 
 function MenuLinks({ close, pt }) {
   const [expanded, setExpanded] = useState(false)
-  const { pathname, search } = useLocation()
+  const { pathname } = useLocation()
   const page = stripLangFromPath(pathname).replace(/(.)\/$/, '$1')
-  const inSets = isListingPath(page) && new URLSearchParams(search).get('browse') === 'collections'
   const here = open => open ? 'page' : undefined
   return <nav className="compact-menu" aria-label={pt ? 'Principal' : 'Main'}>
     <div>
-      <LocalizedLink to="/products" aria-current={here(page === '/products' && !inSets)} onClick={close}>Products</LocalizedLink>
+      <LocalizedLink to="/products" aria-current={here(page === '/products')} onClick={close}>Products</LocalizedLink>
       <button type="button" aria-expanded={expanded} aria-controls="mobile-categories"
         aria-label={pt ? 'Categorias de produtos' : 'Product categories'} onClick={() => setExpanded(!expanded)}>
         {expanded ? '−' : '+'}
       </button>
     </div>
     <section id="mobile-categories" hidden={!expanded}>
-      {PRODUCT_MENU.map(category => <LocalizedLink key={category.key} to={category.to} aria-current={here(!inSets && categoryFromPath(page) === category.key)} onClick={close}>{category.label}</LocalizedLink>)}
+      {PRODUCT_MENU.map(category => <LocalizedLink key={category.key} to={category.to} aria-current={here(categoryFromPath(page) === category.key)} onClick={close}>{category.label}</LocalizedLink>)}
     </section>
     {[
-      ["Collections", "/products?cat=lounge&browse=collections"],
       ["Materials", "/fabric-library"],
       [pt ? "Inspiração" : "Inspiration", "/images"],
       ["Showrooms", "/about"], ["Contact", "/contact"],
       [pt ? "O meu terraço" : "My Terrace", "/favorites"],
       ...(SITE_FEATURES.projects ? [["Plan your terrace", "/projects"]] : []),
       ...(SITE_FEATURES.afterCare ? [["Furniture care", "/after-care"]] : []),
-    ].map(([label, path]) => <LocalizedLink key={path} to={path} aria-current={here(label === 'Collections' ? inSets : page === path)} onClick={close}>{label}</LocalizedLink>)}
+    ].map(([label, path]) => <LocalizedLink key={path} to={path} aria-current={here(page === path)} onClick={close}>{label}</LocalizedLink>)}
     {SITE_FEATURES.accounts && <LocalizedLink data-no-translate to="/cliente" onClick={close}>{pt ? 'A minha conta' : 'My account'}</LocalizedLink>}
     <p className="menu-contact" data-no-translate>
       <a href={CONTACT.phoneHref}>{pt ? 'Telefone' : 'Phone'} <span>{CONTACT.phone}</span></a>

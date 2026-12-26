@@ -133,7 +133,7 @@ it('follows a saved piece to the product it joined, once', async () => {
   expect(await screen.findAllByRole('article', {}, slow)).toHaveLength(2)
   const today = id => routableProducts.find(product => product.id === id).name
   expect(whatsapp()).toContain('3 × ' + today('local-product-7bd1a805d19d'))
-  expect(whatsapp()).toContain('1 × ' + today('antigua-sofa-pair'))
+  expect(whatsapp()).toContain('1 × ' + today('antigua-three-seater'))
   expect(whatsapp()).not.toMatch(/Old Reno|OLD|Antigua white/)
   cleanup()
   open('/en/product/laguna-dining-table-reno-armchairs/')

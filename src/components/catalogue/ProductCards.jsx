@@ -27,14 +27,14 @@ function kindLabel(product, pt) {
 }
 
 // The line under the name: what kind of card it is and the brand. Without either, a search says the category.
-function CardLabel({ product, showBrand, pt, className }) {
+export function CardLabel({ product, showBrand, pt, className }) {
   const kind = kindLabel(product, pt)
   const branded = brandsOf(product).length > 0
   if (!kind && !branded && !showBrand && !product.supplier) return null
   return <span className={className}>{kind || branded ? <ProductBrand product={product} pt={pt} before={kind} /> : productBrandLabel(product)}</span>
 }
 
-const Heart = ({ product, pt, ...props }) => <FavoriteButton product={cardSelection(product, pt)} earlierId={earlierCardId(product)} {...props} />
+export const Heart = ({ product, pt, ...props }) => <FavoriteButton product={cardSelection(product, pt)} earlierId={earlierCardId(product)} {...props} />
 
 const Name = ({ product, pt }) => <h2 className="ff"><LocalizedLink className="rd-card-link" data-no-translate to={productRoute(product)} state={{ product }}>{titleOf(product, pt)}</LocalizedLink></h2>
 
@@ -84,19 +84,51 @@ function Card({ product, index, sizes, showBrand, pt, onPreview }) {
   )
 }
 
-/** `compact` is a collection of a few pieces; two of them share the row, on phones too. */
-export function ProductGrid({ products, compact, showBrand, pt, onPreview }) {
-  const pair = compact && products.length === 2
-  // Phones show two columns, except for a collection of two pieces.
-  const sizes = `(max-width: 760px) ${pair ? '90vw' : 'calc(50vw - 24px)'}, ` + (compact ? '50vw' : '(max-width: 1100px) 50vw, 33vw')
-  return <div className={`rd-product-grid editorial${pair ? ' collection-pair' : ''}`}>
-    {products.map((product, index) => <Card key={product.id || product.name} product={product} index={index} sizes={sizes} showBrand={showBrand} pt={pt} onPreview={onPreview} />)}
+const pieceCount = ({ pieces }, pt) => (pt ? `${pieces.length} peças` : `${pieces.length} pieces`)
+
+// A collection has one card, with its picture, its name and how many pieces are inside.
+const CollectionLink = ({ collection, addressWith }) => <h2 className="ff"><LocalizedLink className="rd-card-link" data-no-translate to={addressWith({ collection: collection.key })}>{collection.name}</LocalizedLink></h2>
+
+function CollectionCard({ collection, index, sizes, addressWith, pt }) {
+  return (
+    <article className="rd-product-card studio-product product-white-card">
+      <div className="rd-product-media">
+        <StudioImage src={collection.image} srcSet={productSrcSet(collection.image)} sizes={sizes} alt="" loading={index < 4 ? 'eager' : 'lazy'} fetchPriority={index < 4 ? 'high' : 'auto'} decoding="async" />
+      </div>
+      <div className="rd-product-info">
+        <CollectionLink collection={collection} addressWith={addressWith} />
+        <p className="rd-product-width fs" data-no-translate>{pieceCount(collection, pt)}</p>
+      </div>
+    </article>
+  )
+}
+
+/** The cards of a list. An entry with `pieces` is a collection joined in one card (see joinCollections). */
+export function ProductGrid({ products, showBrand, addressWith, pt, onPreview }) {
+  // Phones show two columns.
+  const sizes = '(max-width: 760px) calc(50vw - 24px), (max-width: 1100px) 50vw, 33vw'
+  return <div className="rd-product-grid editorial">
+    {products.map((entry, index) => (entry.pieces
+      ? <CollectionCard key={entry.key} collection={entry} index={index} sizes={sizes} addressWith={addressWith} pt={pt} />
+      : <Card key={entry.id || entry.name} product={entry} index={index} sizes={sizes} showBrand={showBrand} pt={pt} onPreview={onPreview} />))}
   </div>
 }
 
-export function ProductRows({ products, pt }) {
+/** A collection in the list view. */
+const CollectionRow = ({ collection, addressWith, pt }) => (
+  <article className="rd-product-row studio-product product-white-card">
+    <StudioImage src={collection.image} srcSet={productSrcSet(collection.image)} sizes="(max-width: 760px) calc(100vw - 48px), 220px" alt="" loading="lazy" decoding="async" />
+    <div>
+      <CollectionLink collection={collection} addressWith={addressWith} />
+      <p className="rd-product-width fs" data-no-translate>{pieceCount(collection, pt)}</p>
+      <p className="rd-lede fs" data-no-translate>{collection.pieces.map(piece => titleOf(piece, pt)).join(', ')}</p>
+    </div>
+  </article>
+)
+
+export function ProductRows({ products, addressWith, pt }) {
   return <div className="rd-product-list">
-    {products.map(product => (
+    {products.map(product => (product.pieces ? <CollectionRow key={product.key} collection={product} addressWith={addressWith} pt={pt} /> : (
       <article key={product.id || product.name} className="rd-product-row studio-product product-white-card">
         {productHasImage(product)
           ? <StudioImage src={productThumbnail(product)} srcSet={productSrcSet(productThumbnail(product))} whiteCanvas={isSicilySetCard(product)} sizes="(max-width: 760px) calc(100vw - 48px), 220px" alt="" loading="lazy" decoding="async" />
@@ -110,7 +142,7 @@ export function ProductRows({ products, pt }) {
         </div>
         <Heart product={product} pt={pt} size={16} style={{ position: 'relative' }} />
       </article>
-    ))}
+    )))}
   </div>
 }
 

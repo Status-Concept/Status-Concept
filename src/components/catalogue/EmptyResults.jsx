@@ -35,7 +35,7 @@ export function EmptyList({ category, categoryName, collections, unknownCollecti
   const nearest = category === 'tables' ? '/products?cat=lounge' : builtIn ? '/products?cat=kitchen' : unknownCollection ? `/products?cat=${category}` : '/products'
   return <div className="fs" role="status" style={{ textAlign: 'center', padding: '64px 24px', color: 'var(--text-grey)' }}>
     {reason({ category, categoryName, unknownCollection, filtered, builtIn, pt })}
-    {unknownCollection && <nav className="catalogue-recovery" data-no-translate aria-label={pt ? 'Coleções' : 'Collections'}>
+    {unknownCollection && <nav className="catalogue-recovery" data-no-translate aria-label={pt ? 'Peças que existem' : 'Pieces we have'}>
       {collections.map(({ value, label }) => <LocalizedLink key={value} className="statvs-text-link" to={`/products?cat=${category}&collection=${value}`}>{label}</LocalizedLink>)}
     </nav>}
     <div className="catalogue-recovery">

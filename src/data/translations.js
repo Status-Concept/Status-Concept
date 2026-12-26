@@ -63,10 +63,8 @@ export const translations = {
   'Bar chairs': 'Cadeiras altas',
   'Bar tables': 'Mesas altas',
   'Dining sets': 'Conjuntos de jantar',
-  'Search products, collections or materials': 'Pesquisar produtos, coleções ou materiais',
   'Filter search results by category': 'Filtrar resultados por categoria',
   Collection: 'Coleção',
-  Collections: 'Coleções',
   About: 'Sobre',
   Contact: 'Contacto',
   Shade: 'Sombra',
@@ -103,7 +101,6 @@ export const translations = {
   'Try a product type, collection or material, or ask our showroom team for help.': 'Experimente um tipo de produto, coleção ou material, ou peça ajuda à nossa equipa de showroom.',
   'No image': 'Sem imagem',
   'See it in the showroom': 'Ver no showroom',
-  'Explore collections': 'Explorar coleções',
   // Homepage intro (rewritten)
   'View all products': 'Ver todos os produtos',
   // Why STATVS (rewritten)
@@ -136,7 +133,6 @@ export const translations = {
   'Shade solutions': 'Soluções de sombra',
   'products shown': 'produtos apresentados',
   View: 'Ver',
-  'Back to collections': 'Voltar às coleções',
   'Request a proposal': 'Pedir proposta',
   'WhatsApp us': 'Fale connosco no WhatsApp',
   Specs: 'Especificações',

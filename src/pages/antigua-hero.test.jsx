@@ -10,8 +10,8 @@ afterEach(() => {
 
 it.each([['antigua', 'en'], ['antigua', 'pt'], ['oxford', 'en'], ['oxford', 'pt']])('uses the new %s film on the %s collection page', async (collection, lang) => {
   render(<MemoryRouter initialEntries={[`/${lang}/products?cat=lounge&collection=${collection}`]}><App /></MemoryRouter>)
-  await screen.findAllByRole('article')
-  const video = document.querySelector('.collection-hero-banner video')
+  await screen.findByRole('list', { name: /Antigua|Oxford/ })
+  const video = document.querySelector('.collection-photo video')
   expect(video?.querySelector('source').getAttribute('src')).toBe(`/videos/${collection}-collection-hero-20261105.mp4`)
   expect(video.getAttribute('poster')).toBe(`/videos/${collection}-collection-hero-20261105-poster.jpg`)
   // Every collection film plays the same way: silent, on repeat, with its own small button.
@@ -22,9 +22,9 @@ it.each([['antigua', 'en'], ['antigua', 'pt'], ['oxford', 'en'], ['oxford', 'pt'
 it('uses the Antigua poster for reduced motion', async () => {
   vi.stubGlobal('matchMedia', () => ({ matches: true }))
   render(<MemoryRouter initialEntries={['/en/products?cat=lounge&collection=antigua']}><App /></MemoryRouter>)
-  await screen.findAllByRole('article')
-  expect(document.querySelector('.collection-hero-banner video')).toBeNull()
-  expect(document.querySelector('.collection-hero-banner img').getAttribute('src')).toBe('/videos/antigua-collection-hero-20261105-poster.jpg')
+  await screen.findByRole('list', { name: /Antigua/ })
+  expect(document.querySelector('.collection-photo video')).toBeNull()
+  expect(document.querySelector('.collection-photo img').getAttribute('src')).toBe('/videos/antigua-collection-hero-20261105-poster.jpg')
 })
 
 it.each([
@@ -34,7 +34,7 @@ it.each([
   ['Antigua', 'collection-covers/antigua-v2'],
   ['Oxford', 'collection-covers/oxford'],
 ])('uses the white cover for the %s collection card', async (name, path) => {
-  render(<MemoryRouter initialEntries={['/en/products?cat=lounge&browse=collections']}><App /></MemoryRouter>)
-  const card = await screen.findByRole('link', { name: new RegExp(name) })
+  render(<MemoryRouter initialEntries={['/en/products/lounge/']}><App /></MemoryRouter>)
+  const card = (await screen.findByRole('link', { name, exact: true })).closest('article')
   expect(card.querySelector('img').getAttribute('src')).toBe('/product-images/' + path + '.webp')
 })

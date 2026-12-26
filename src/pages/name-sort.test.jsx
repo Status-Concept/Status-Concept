@@ -17,7 +17,8 @@ const titles = () => [...document.querySelectorAll(':is(h2, h3) .rd-card-link')]
   .filter(title => !withoutPhoto.has(title))
 
 it.each([['en', 'Name (A–Z)'], ['pt', 'Nome (A–Z)']])('sorts the %s catalogue by the name on the card', async (lang, option) => {
-  open(`/${lang}/products?cat=dining`)
+  // The collections joined in one card stand among the pieces.
+  open(`/${lang}/products?cat=lounge`)
   const sort = (await screen.findByRole('option', { name: option }, slow)).closest('select')
   const before = titles()
   fireEvent.change(sort, { target: { value: 'name' } })

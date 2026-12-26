@@ -25,8 +25,6 @@ it('names each category listing page instead of sharing one title', () => {
   expect(titleAt('/pt/products/sun-loungers')).toBe('Espreguiçadeiras e camas de exterior | STATVS')
   expect(titleAt('/en/products?cat=constructor')).toBe('Products | STATVS')
   expect(titleAt('/en/products/constructor')).toBe('Page not found | STATVS')
-  expect(titleAt('/en/products/lounge?browse=collections')).toBe('Collections | STATVS')
-  expect(titleAt('/pt/products/lounge?browse=collections')).toBe('Coleções | STATVS')
   expect(titleAt('/en/products?cat=lounge&q=sofa')).toBe('Search: sofa | STATVS')
 })
 

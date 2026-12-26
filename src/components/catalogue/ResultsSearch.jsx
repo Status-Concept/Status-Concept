@@ -9,7 +9,7 @@ export default function ResultsSearch({ query, address, total, scopes, category,
     setShownAddress(address)
     setText(query)
   }
-  const label = pt ? 'Pesquisar produtos, coleções ou materiais' : 'Search products, collections or materials'
+  const label = pt ? 'Pesquisar produtos ou materiais' : 'Search products or materials'
   const submit = event => {
     event.preventDefault()
     onSearch(text.trim())

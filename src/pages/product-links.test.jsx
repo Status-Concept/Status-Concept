@@ -56,11 +56,10 @@ it.each(['lounge', 'dining', 'sun-loungers', 'coffee-side-tables', 'shade'])('sa
 })
 
 it('keeps the order and the view when a collection is opened', async () => {
-  await open('/pt/products/lounge/?sort=name&view=list&browse=collections', '.collection-index-card')
-  for (const link of document.querySelectorAll('.collection-index a')) {
-    const { searchParams } = new URL(link.href)
-    expect([searchParams.get('sort'), searchParams.get('view')]).toEqual(['name', 'list'])
-  }
+  await open('/pt/products/lounge/?sort=name&view=list', 'article')
+  const opened = [...document.querySelectorAll('a.rd-card-link')].map(link => new URL(link.href).searchParams).filter(search => search.has('collection'))
+  expect(opened.length).toBeGreaterThan(3)
+  for (const search of opened) expect([search.get('sort'), search.get('view')]).toEqual(['name', 'list'])
 })
 
 it('never leads from a product to a list without products', async () => {

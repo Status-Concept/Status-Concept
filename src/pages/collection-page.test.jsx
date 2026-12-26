@@ -1,0 +1,143 @@
+import { afterEach, expect, it } from 'vitest'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { RouterProvider, createMemoryRouter } from 'react-router-dom'
+import App from '../App'
+import { publicSearchProducts } from '../data/productCatalog'
+import { collectionPieces } from '../utils/productList'
+
+afterEach(cleanup)
+
+const open = path => {
+  const router = createMemoryRouter([{ path: '*', element: <App /> }], { initialEntries: [path] })
+  render(<RouterProvider router={router} />)
+  return router
+}
+const cards = async () => (await screen.findAllByRole('article')).map(card => {
+  const link = card.querySelector('.rd-card-link')
+  return { name: link.textContent, collection: new URL(link.href).searchParams.get('collection') }
+})
+const chosen = () => document.querySelector('.collection-pieces [aria-current="true"]')?.textContent
+
+it('shows each collection of the lounge as one card, and every other piece on its own', async () => {
+  open('/en/products/lounge/')
+  const all = await cards()
+  const collections = all.filter(({ collection }) => collection)
+  expect(new Set(collections.map(({ collection }) => collection)).size).toBe(collections.length)
+  expect(collections.map(({ name }) => name)).toEqual(expect.arrayContaining(['Sicily', 'Luanda', 'Bali', 'Berlin', 'Antigua']))
+  // No piece of a joined collection has a card too.
+  const joined = new Set(collections.flatMap(({ collection }) => collectionPieces(publicSearchProducts, collection).map(({ name }) => name)))
+  expect(all.filter(({ name, collection }) => !collection && joined.has(name))).toEqual([])
+  expect(all).toHaveLength(23)
+  expect(screen.getByRole('status').textContent.trim()).toBe('23 products and collections shown')
+  cleanup()
+  open('/pt/products/lounge/')
+  expect(await cards()).toHaveLength(23)
+  expect(screen.getByRole('status').textContent.trim()).toBe('23 produtos e coleções')
+})
+
+it('counts products alone where the list joins none', async () => {
+  open('/en/products/sun-loungers/')
+  const { length } = await cards()
+  expect(screen.getByRole('status').textContent.trim()).toBe(length + ' products shown')
+  cleanup()
+  open('/en/products/lounge/?type=pouf')
+  const count = (await cards()).length
+  expect(screen.getByRole('status').textContent.trim()).toBe(count + (count === 1 ? ' product shown' : ' products shown'))
+})
+
+it.each([
+  ['luanda', 4], ['oxford', 3], ['bella', 5], ['reno', 3], ['lisbon', 4], ['laguna', 2], ['zanzibar', 2], ['crete', 2], ['tahiti', 2], ['celia', 2],
+])('has all the pieces of %s, of every category: %i', (collection, count) => {
+  expect(collectionPieces(publicSearchProducts, collection).map(({ name }) => name)).toHaveLength(count)
+})
+
+it.each(['dining', 'coffee-side-tables'])('has no collection of a single piece among the cards of %s', async category => {
+  open(`/en/products/${category}/`)
+  for (const { collection } of (await cards()).filter(card => card.collection)) expect(collectionPieces(publicSearchProducts, collection).length, collection).toBeGreaterThan(1)
+})
+
+it('shows a table on the card of a collection among the tables', async () => {
+  open('/en/products/coffee-side-tables/')
+  const card = (await screen.findByRole('link', { name: 'Berlin', exact: true })).closest('article')
+  expect(card.querySelector('img').getAttribute('src')).toContain('berlin-coffee-table')
+})
+
+it('never joins the sun loungers and the daybeds', async () => {
+  open('/en/products/sun-loungers/')
+  const all = await cards()
+  expect(all.filter(({ collection }) => collection)).toEqual([])
+  expect(all).toHaveLength(publicSearchProducts.filter(({ category }) => category === 'sunlounger').length)
+})
+
+it.each([
+  ['berlin', 8, ['Berlin Sun Lounger', 'Berlin Coffee Table', 'Berlin Side Table']],
+  ['bali', 4, ['Bali Sun Lounger']],
+  ['sicily', 4, ['Sicily Ottoman']],
+  ['antigua', 6, ['Antigua Three-Seater Sofa']],
+])('lists all the pieces of %s, of whatever category', async (collection, count, others) => {
+  open(`/en/products/lounge/?collection=${collection}`)
+  const list = await screen.findByRole('list', { name: / pieces$/ })
+  const names = within(list).getAllByRole('link').map(link => link.textContent)
+  expect(names).toHaveLength(count)
+  expect(names).toEqual(expect.arrayContaining(others))
+})
+
+it.each([['en', 'View this piece'], ['pt', 'Ver a peça']])('changes the large picture with the piece, says its name and goes back to the one before in %s', async (lang, label) => {
+  const router = open(`/${lang}/products/lounge/?collection=antigua`)
+  const [first, second] = within(await screen.findByRole('list', { name: /Antigua/ })).getAllByRole('link')
+  const said = document.querySelector('.collection-photo [aria-live="polite"]')
+  expect(screen.queryByRole('link', { name: label })).toBeNull()
+  fireEvent.click(first)
+  await waitFor(() => expect(chosen()).toBe(first.textContent))
+  expect(said.textContent).toBe(first.textContent)
+  const picture = () => document.querySelector('.collection-photo img').getAttribute('src')
+  expect(picture()).toBe(first.querySelector('img').getAttribute('src'))
+  expect(screen.getByRole('link', { name: label }).getAttribute('href')).toMatch(new RegExp(`^/${lang}/product/`))
+  fireEvent.click(second)
+  await waitFor(() => expect(chosen()).toBe(second.textContent))
+  expect(picture()).toBe(second.querySelector('img').getAttribute('src'))
+  router.navigate(-1)
+  await waitFor(() => expect(chosen()).toBe(first.textContent))
+  expect(picture()).toBe(first.querySelector('img').getAttribute('src'))
+})
+
+it('moves through the pieces with the keyboard, in the order they are shown', async () => {
+  open('/en/products/lounge/?collection=berlin')
+  const links = within(await screen.findByRole('list', { name: 'Berlin pieces' })).getAllByRole('link')
+  // Real links with an address: the Tab key reaches each and Enter opens it.
+  for (const link of links) {
+    expect(link.tabIndex).toBe(0)
+    expect(new URL(link.href).searchParams.get('piece')).toBeTruthy()
+  }
+})
+
+it('opens a collection named without its category, and the two pieces of one that no list joins', async () => {
+  open('/en/products/?collection=berlin')
+  expect(within(await screen.findByRole('list', { name: 'Berlin pieces' })).getAllByRole('link')).toHaveLength(8)
+  cleanup()
+  open('/en/products/lounge/?collection=celia')
+  expect(within(await screen.findByRole('list', { name: 'Celia pieces' })).getAllByRole('link')).toHaveLength(2)
+})
+
+it('opens the collection when the piece in the address does not exist', async () => {
+  open('/en/products/lounge/?collection=berlin&piece=constructor')
+  expect(await screen.findByText('Choose a piece to see it here.')).toBeTruthy()
+  expect(chosen()).toBeUndefined()
+})
+
+it.each([
+  ['/en/products/lounge/?browse=collections', 'Lounge'],
+  ['/en/products/sun-loungers/?browse=collections', 'Sun loungers & daybeds'],
+])('leads from the old page of the collections to the category: %s', async (path, title) => {
+  open(path)
+  expect(await screen.findByRole('heading', { level: 1, name: title })).toBeTruthy()
+  expect((await screen.findAllByRole('article')).length).toBeGreaterThan(5)
+})
+
+it.each(['black-stainless-steel', 'carbon-line-teak', 'teak'])('still opens the kitchen range %s as a list of kitchens', async range => {
+  open(`/en/products/outdoor-kitchens/?collection=${range}`)
+  const kitchens = publicSearchProducts.filter(({ category, collection }) => category === 'kitchen' && collection === range)
+  expect(kitchens.length).toBeGreaterThan(2)
+  expect(await screen.findAllByRole('article')).toHaveLength(kitchens.length)
+  expect(document.querySelector('.collection-pieces')).toBeNull()
+})

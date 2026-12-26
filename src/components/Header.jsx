@@ -38,7 +38,6 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
     setActiveCategory(null)
   }
   const inProducts = isListingPath(stripLangFromPath(location.pathname))
-  const inSets = inProducts && new URLSearchParams(location.search).get('browse') === 'collections'
   const currentLang = getLangFromPath(location.pathname)
 
   useLayoutEffect(() => {
@@ -113,7 +112,7 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
           >
             <LocalizedLink
               className="nl"
-              aria-current={inProducts && !inSets ? "page" : undefined}
+              aria-current={inProducts ? "page" : undefined}
               aria-expanded={productsOpen}
               to="/products"
               onClick={closeProducts}
@@ -149,8 +148,8 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
               </div>
             )}
           </div>
-          {[["Collections", "/products?cat=lounge&browse=collections"], ["Materials", "/fabric-library"], [currentLang === "pt" ? "Inspiração" : "Inspiration", "/images"], ["Showrooms", "/about"], ["Contact", "/contact"]].map(([label, path]) => (
-            <LocalizedLink key={label} className="nl" aria-current={(label === "Collections" ? inSets : stripLangFromPath(location.pathname) === path) ? "page" : undefined} to={path}>{label}</LocalizedLink>
+          {[["Materials", "/fabric-library"], [currentLang === "pt" ? "Inspiração" : "Inspiration", "/images"], ["Showrooms", "/about"], ["Contact", "/contact"]].map(([label, path]) => (
+            <LocalizedLink key={label} className="nl" aria-current={stripLangFromPath(location.pathname) === path ? "page" : undefined} to={path}>{label}</LocalizedLink>
           ))}
         </nav>
         <div className="header-actions">

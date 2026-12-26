@@ -1,8 +1,8 @@
 import { collectionCovers } from '../data/collectionCovers'
 import { brandsOf } from '../data/furnitureBrands'
-import { getProductFacets } from '../data/productTaxonomy'
+import { PRODUCT_CATEGORIES, getProductFacets } from '../data/productTaxonomy'
 import { slug } from './productLinks'
-import { expandProductCollection, refineProductResults } from './productList'
+import { collectionPieces, expandProductCollection, refineProductResults } from './productList'
 import { productThumbnail } from './productThumbnail'
 import { categoryNames, searchWords } from './searchWords'
 
@@ -292,8 +292,6 @@ export function searchProducts(products, query, { limit = Number.POSITIVE_INFINI
   return exact.length ? exact : exactSearch(products, correctQuery(products, query), limit)
 }
 
-// These two show all their pieces together, whatever their category.
-const WHOLE_COLLECTIONS = new Set(['bali', 'berlin'])
 const collectionOf = (product) => product.collectionName || product.collection
 
 /** The collection whose name was typed, with the pieces its page shows and the address of that page. */
@@ -304,11 +302,10 @@ export function findProductCollectionMatch(products, query) {
 
   const name = collectionOf(pieces[0])
   const key = pieces[0].category === 'kitchen' ? pieces[0].collection : slug(name)
+  const own = new Set(pieces.map((product) => getProductFacets(product).category))
+  const category = PRODUCT_CATEGORIES.map((one) => one.key).find((one) => own.has(one))
   // The same list as the page that opens, so the number here is the number there.
-  const listed = (category) => refineProductResults(expandProductCollection(products, key), { category, collection: key })
-  const categories = WHOLE_COLLECTIONS.has(key) ? ['lounge'] : [...new Set(pieces.map((product) => getProductFacets(product).category))]
-  const category = categories.find((one) => listed(one).length > 1)
-  const found = category ? listed(category) : pieces
+  const found = category === 'kitchen' ? refineProductResults(products, { category, collection: key }) : collectionPieces(products, key, category)
   // One piece is a product, not a collection.
   if (found.length < 2) return null
 
@@ -316,13 +313,12 @@ export function findProductCollectionMatch(products, query) {
     key, name, category, products: found, count: found.length,
     // The whole collection, not its first piece.
     image: collectionCovers.get(key) || productThumbnail(found[0]),
-    // Pieces of different categories only meet in the search.
-    path: category ? `/products?cat=${category}&collection=${encodeURIComponent(key)}` : `/products?q=${encodeURIComponent(name)}`,
+    path: `/products?cat=${category}&collection=${encodeURIComponent(key)}`,
   }
 }
 
 /** What a search finds, as the results page lists it, and the collection it names. */
 export function findResults(products, query) {
   const collection = findProductCollectionMatch(products, query)
-  return { collection, found: WHOLE_COLLECTIONS.has(collection?.key) ? collection.products : expandProductCollection(searchProducts(products, query), collection?.key) }
+  return { collection, found: expandProductCollection(searchProducts(products, query), collection?.key) }
 }

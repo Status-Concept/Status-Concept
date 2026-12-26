@@ -176,12 +176,12 @@ it('still offers every way to send a list that is too long for a link', async ()
 
 // A table with lengths, a parasol with sizes, a kitchen with sizes, a set's own table and a module.
 it.each([
-  ['dining', '/en/product/lisbon-dining-table/'],
-  ['dining', '/en/product/laguna-dining-table-reno-armchairs/?part=table'],
+  ['dining&type=table', '/en/product/lisbon-dining-table/'],
+  ['dining&type=table', '/en/product/laguna-dining-table-reno-armchairs/?part=table'],
   ['shade', '/en/product/glatz-alu-smart/'],
   ['kitchen', '/en/product/teak-carbon-line-kamado-table/'],
+  ['lounge&collection=sicily&subcat=upholstered', '/en/product/sicily-modular-set/?part=centre'],
   ['dining&type=bar-stool', '/en/product/reno-bar-table-chairs/?part=chair'],
-  ['lounge&collection=sicily', '/en/product/sicily-modular-set/?part=centre'],
 ])('knows a %s piece saved in the catalogue on its page: %s', async (category, path) => {
   openPage('/en/products?cat=' + category)
   await waitFor(() => expect(document.querySelector(`.rd-product-card a[href="${path}"]`)).toBeTruthy())
@@ -194,9 +194,9 @@ it.each([
 }, 30000)
 
 it.each([
-  ['local-product-2c87b088d9e8', '/en/products?cat=dining', 'Lisbon'],
+  ['local-product-2c87b088d9e8', '/en/products?cat=dining&type=table', 'Lisbon'],
   ['teak-carbon-line-kamado-table', '/en/products?cat=kitchen', 'Kamado'],
-  ['sicily-corner-module', '/en/products?cat=lounge&collection=sicily', 'Sicily'],
+  ['sicily-corner-module', '/en/products?cat=lounge&collection=sicily&subcat=upholstered', 'Sicily'],
 ])('knows %s saved from a card before its choice was part of the entry', async (id, page, name) => {
   localStorage.setItem(FAVOURITES, JSON.stringify([{ id, name, route: '/product/' + id }]))
   openPage(page)

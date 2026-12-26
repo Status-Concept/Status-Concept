@@ -254,5 +254,11 @@ export const studioPhotos = {
   "/src/colour-preview/images/gibraltar-original-v4.webp": "base-gibraltar",
   "/src/colour-preview/images/crete-original-v3.webp": "base-crete",
   "/product-images/cards-white-v1/sicily-centre-module.webp": "base-sicily-centre",
-  "/product-images/cards-white-v1/sicily-ottoman.webp": "base-sicily-ottoman"
+  "/product-images/cards-white-v1/sicily-ottoman.webp": "base-sicily-ottoman",
+  "/product-images/collection-originals/antigua-three-seater-1.webp": "photo-antigua-three-seater-1",
+  "/product-images/collection-originals/antigua-three-seater-2.webp": "photo-antigua-three-seater-2",
+  "/product-images/collection-originals/antigua-three-seater-3.webp": "photo-antigua-three-seater-3",
+  "/product-images/collection-originals/antigua-white-frame-sofa-1.webp": "photo-antigua-three-seater-4",
+  "/product-images/collection-originals/antigua-white-frame-sofa-2.webp": "photo-antigua-three-seater-5",
+  "/product-images/collection-originals/antigua-white-frame-sofa-3.webp": "photo-antigua-three-seater-6"
 }

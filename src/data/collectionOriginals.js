@@ -6,6 +6,7 @@ import { traySideTable } from './traySideTable'
 const records = [
   ["antigua-sofa-pair","Antigua Sofa Set","Conjunto de sofás Antigua","sofa","Lead Chine",5,"A three-seater and a two-seater on white frames, with the same cushions.","Um sofá de três lugares e outro de dois, com estruturas brancas e as mesmas almofadas."],
   ["berlin-nature-grey-set","Berlin Lounge Set · Nature Grey","Conjunto Berlin · Nature Grey","sofa","Nature Grey",3,"A three-seater and two armchairs on dark legs, together with two low tables with black frames.","Um sofá de três lugares e duas poltronas com pés escuros, acompanhados por duas mesas baixas com estrutura preta."],
+  ["antigua-three-seater","Antigua Three-Seater Sofa","Sofá de três lugares Antigua","sofa","Lead Chine",3,"Three separate seat cushions sit between the low upholstered arms. Photographed with a dark frame in Lead Chiné and with a white frame in Nature Grey.","Três assentos independentes entre braços baixos estofados. Fotografado com estrutura escura em Lead Chiné e com estrutura branca em Nature Grey."],
   ["antigua-two-seater","Antigua Two-Seater Sofa","Sofá de dois lugares Antigua","sofa","Lead Chine",2,"Two separate seat cushions sit between the low upholstered arms.","Dois assentos independentes entre braços baixos estofados."],
   ["antigua-open-frame","Antigua Open-Frame Corner Sofa","Sofá de canto Antigua de estrutura aberta","modular","Nature Grey",1,"Open white side rails frame the corner seating.","As laterais brancas abertas emolduram os assentos de canto."],
   ["antigua-canvas","Antigua Modular Sofa · Canvas","Sofá modular Antigua · Canvas","modular","",1,"Two facing ends form a U around an open centre.","As extremidades frente a frente formam um U com o centro aberto."],
@@ -33,6 +34,13 @@ const leftOut = {
   'antigua-sofa-pair': [2, 3], 'berlin-three-seater': [3], 'berlin-armchair': [3],
 }
 
+// The same sofa on its white frame, photographed in the other fabric.
+const otherFabric = {
+  'antigua-three-seater': [1, 2, 3].map(n => `/product-images/collection-originals/antigua-white-frame-sofa-${n}.webp`),
+}
+// Pieces photographed in both fabrics: how many of the photographs come before the ones in Nature Grey.
+const natureGreyFrom = { 'antigua-sofa-pair': 1, 'antigua-three-seater': 3 }
+
 const studioPieces = records.map(([id, name, ptName, type, fabric, count, en, pt]) => {
   const collection = id.split('-')[0]
   const collectionName = collection[0].toUpperCase() + collection.slice(1)
@@ -40,9 +48,9 @@ const studioPieces = records.map(([id, name, ptName, type, fabric, count, en, pt
   const images = Array.from({ length: count }, (_, index) =>
     replacedViews[id]?.[index + 1] || '/product-images/collection-originals/' + id + '-' + (index + 1) + '.webp')
     .filter((_, index) => !leftOut[id]?.includes(index + 1))
-  const photosByFabric = id === 'antigua-sofa-pair'
-    ? { 'Lead Chine': images.slice(0, 1), 'Nature Grey': images.slice(1) }
-    : undefined
+    .concat(otherFabric[id] || [])
+  const inNatureGrey = natureGreyFrom[id]
+  const photosByFabric = inNatureGrey && { 'Lead Chine': images.slice(0, inNatureGrey), 'Nature Grey': images.slice(inNatureGrey) }
   return {
     id, name, ptName, collection, collectionName, category,
     categoryLabel: { lounge: 'Lounge', tables: 'Coffee & side tables', sunlounger: 'Sun loungers' }[category],
