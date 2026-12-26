@@ -1,22 +1,31 @@
 import { existsSync } from 'node:fs'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, beforeAll, expect, it } from 'vitest'
 import App from '../App'
 import AmbientPhoto from '../components/AmbientPhoto'
 import SearchPanel from '../components/SearchPanel'
 import { AuthProvider } from '../context/AuthContext'
 import { FavoritesProvider } from '../FavoritesContext'
 import { illustratedPhotos, isIllustration } from './illustratedPhotos'
+import { fabrics } from './fabrics'
 import { publicSearchProducts } from './productCatalog'
+import { baseFrames } from '../colour-preview/variants'
+import { currentPhoto, fabricCode } from '../utils/terrace'
 import { pageProduct } from './productPages'
 import { isIllustrated } from '../utils/productList'
 import { productThumbnail } from '../utils/productThumbnail'
 
 const slow = { timeout: 10000 }
 const open = path => render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
+const fabricCodes = fabrics.map(({ name }) => fabricCode(name))
 const words = { en: 'AI illustration', pt: 'Ilustração IA' }
 
+// The page draws the enlarged photograph in a dialog, which the test browser does not have.
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal ??= function showModal() { this.open = true }
+  HTMLDialogElement.prototype.close ??= function close() { this.open = false }
+})
 afterEach(cleanup)
 
 it('lists only pictures that are in the repository, once each', () => {
@@ -124,4 +133,26 @@ it('says nothing on a photograph that covers a card', () => {
   fireEvent.pointerEnter(container.firstChild)
   expect(picture(container)).toBe('/product-images/studio/base-sicily.webp')
   expect(container.textContent).toBe('')
+})
+
+it('counts every frame, fabric and colour tried on a picture of the list', () => {
+  const drawn = publicSearchProducts.filter(isIllustrated)
+  const tried = drawn.flatMap(({ id }) => ['', '&finish=double', '&finish=dark-dark'].flatMap(finish => ['', ...fabricCodes].flatMap(fabric =>
+    ['', ...baseFrames].map(frame => currentPhoto({ id, route: `/product/${id}?fabric=${fabric}&frame=${encodeURIComponent(frame)}${finish}` })))))
+  const studio = tried.filter(image => image.includes('/studio/'))
+  expect(new Set(studio).size).toBeGreaterThan(20)
+  for (const image of studio) expect(isIllustration(image), image).toBe(true)
+})
+
+it.each(['en', 'pt'])('says so on the enlarged photograph and in the finishes library (%s)', async lang => {
+  open(`/${lang}/product/bali`)
+  await screen.findByRole('heading', { level: 1 }, slow)
+  const opener = document.querySelector('.rd-desktop-main-image button') || document.querySelector('.rd-desktop-main-image')
+  fireEvent.click(opener)
+  const viewer = await waitFor(() => { const box = document.querySelector('.viewer-name'); expect(box).toBeTruthy(); return box }, slow)
+  expect(says(viewer, lang)).toBe(true)
+  cleanup()
+  open(`/${lang}/fabric-library?piece=bella-dining-armchair&finish=dark-dark`)
+  const palette = await waitFor(() => { const box = document.querySelector('.palette-photo'); expect(box).toBeTruthy(); return box }, slow)
+  expectLabels([palette], lang)
 })
