@@ -10,6 +10,7 @@ import { catalogueName } from '../utils/catalogueName'
 import { catalogProducts } from './catalogProducts'
 import { glatzList } from './glatzDetails'
 import { shortTexts } from './productTexts'
+import { withoutLeftOut } from './leftOutPhotos'
 import { kitchenProducts } from './kitchenProducts'
 import { demoProducts } from './demoProducts'
 import { publishedCorrectionImages, publishedLocalProducts } from './publishedCorrections.generated'
@@ -131,7 +132,7 @@ export const selectedCatalogueProducts = [
   id: p.id, name: selectedCatalogueNames[p.id] || p.name, ptName: selectedCataloguePtNames[p.id] || p.ptName,
   category: p.category, categoryLabel: p.categoryLabel,
   collection: p.collection, collectionName: p.collectionName,
-  img: p.img, images: p.images,
+  img: withoutLeftOut([p.img], approvedWhitePhoto(p.id))[0], images: withoutLeftOut(p.images, approvedWhitePhoto(p.id)),
   curatedImages: true, standalone: true, fit: 'contain',
   ...cataloguePhotos.get(p.id),
 }))
