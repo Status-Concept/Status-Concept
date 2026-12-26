@@ -169,7 +169,6 @@ const versions = {
     'local-product-d4a5fba0f1ba',
     'local-product-e1b6a6b0bc6b',
     'seville',
-    'sicily-modular-set',
     'side-table-tray',
     'tahiti-2',
     'teak-carbon-line-4-burner-black-stainless-steel-bbq-cabinet-with-ceramic-top',
@@ -190,6 +189,7 @@ const versions = {
     'zagreb',
   ],
   4: [
+    'sicily-modular-set',
     'teak-carbon-line-black-double-fridge-cabinet-with-ceramic-top',
     'teak-carbon-line-black-solid-stainless-single-fridge-cabinet-with-ceramic-top',
     'teak-carbon-line-modular-outdoor-kitchen-3-drawer-unit-with-ceramic-top',
