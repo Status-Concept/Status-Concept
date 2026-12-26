@@ -5,6 +5,8 @@ import { afterEach, expect, it } from 'vitest'
 import App from '../App'
 import { illustratedPhotos } from './illustratedPhotos'
 import { publicSearchProducts } from './productCatalog'
+import { pageProduct } from './productPages'
+import { isIllustrated } from '../utils/productList'
 import { productThumbnail } from '../utils/productThumbnail'
 
 const slow = { timeout: 10000 }
@@ -16,6 +18,16 @@ afterEach(cleanup)
 it('lists only pictures that are in the repository, once each', () => {
   expect(new Set(illustratedPhotos).size).toBe(illustratedPhotos.length)
   for (const picture of illustratedPhotos) expect(existsSync('public' + picture), picture).toBe(true)
+})
+
+it('says so on the card of every piece whose page opens on an AI picture', () => {
+  // The kitchens carry the mark in their own data.
+  const drawn = publicSearchProducts.filter(({ category }) => category !== 'kitchen').filter(({ id }) => {
+    const { publishedCorrection, images = [], settingImage } = pageProduct(id) || {}
+    return publishedCorrection && images[0] !== settingImage
+  })
+  expect(drawn.map(({ id }) => id)).toContain('bali')
+  for (const product of drawn) expect(isIllustrated(product), product.id).toBe(true)
 })
 
 it.each(['en', 'pt'])('says so on the page while the AI picture is shown, and not on the photograph (%s)', async lang => {
