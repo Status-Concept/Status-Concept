@@ -2,7 +2,7 @@
 
 exports[`keeps the en lists as they are 1`] = `
 {
-  "/en/products/": "6d6af19b22b8",
+  "/en/products/": "3696c5ff70e2",
   "/en/products/?cat=decor": "73b709152fa5",
   "/en/products/?cat=statues": "bcb919e17b13",
   "/en/products/?q=berlin": "8a2bfe17178e",
@@ -170,7 +170,7 @@ exports[`keeps the en product pages as they are 1`] = `
 
 exports[`keeps the pt lists as they are 1`] = `
 {
-  "/pt/products/": "df2cf59fef7c",
+  "/pt/products/": "398fc25b65ce",
   "/pt/products/?cat=decor": "e542c255768b",
   "/pt/products/?cat=statues": "e749589846b4",
   "/pt/products/?q=berlin": "52d06ff9298a",

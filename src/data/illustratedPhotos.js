@@ -14,7 +14,7 @@ export const illustratedPhotos = [
   '/product-images/collection-originals/tokyo-coffee-table-black-black.webp',
   '/product-images/studio/base-corsica-white-v1.webp',
   // The Lounge category, on the homepage and on Products.
-  '/photography/category-lounge-v1-1440.webp',
+  '/photography/category-lounge-v2-1440.webp',
   // The crops the lists show of the pictures above.
   '/product-images/list-covers/bali-v3.webp',
   '/product-images/list-covers/bali-lounge-2-v2.webp',
