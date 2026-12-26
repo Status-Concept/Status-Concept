@@ -9,7 +9,8 @@ it('links the supplied studio views to distinct public product pages', () => {
   expect(new Set(collectionOriginals.map(({ id }) => id)).size).toBe(collectionOriginals.length)
   const views = collectionOriginals.flatMap(p => p.images)
   expect(views).not.toHaveLength(0)
-  expect(views.filter((view, index) => views.indexOf(view) !== index)).toEqual([])
+  // The table and the chair of the Bella set share its photograph and the preview of its other colour.
+  expect(views.filter((view, index) => views.indexOf(view) !== index)).toEqual(['/product-images/catalogue-photos/bella-dining-1.webp', '/product-images/studio/local-product-951bb7c63b93-dark-dark.webp'])
   // Views that repeated the first photograph or showed another chair, set or sofa stay out.
   for (const view of [
     'berlin-coffee-table-3', 'berlin-side-table-3', 'berlin-sun-lounger-3', 'berlin-nature-grey-set-3', 'antigua-two-seater-2',

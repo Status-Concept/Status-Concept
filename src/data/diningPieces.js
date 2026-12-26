@@ -1,73 +1,65 @@
-import { roundSetChair } from './catalogueAliases'
+import { bella } from './loungeSets'
 import { tableChoice } from './tableFinishes'
 
-// A component is a view of a set, not a new SKU. Keep the parent route and
-// original photos for context, and never infer pricing or availability.
-const sets = new Map([
-  ['local-product-951bb7c63b93', ['bella', 'Bella', 'Bella', 'Bella', 'Bella']],
-  ['local-product-7bd1a805d19d', ['laguna', 'Laguna', 'Laguna', 'Reno', 'Reno']],
-  ['local-product-26644af809e8', ['round', 'Round', 'redonda', 'Lisbon · Old Grey', 'Lisbon · Old Grey']],
-  ['local-product-c014dbcbcb5b', ['reno', 'Reno', 'Reno', 'Reno', 'Reno', true]],
-])
+// Tables and chairs that were only shown inside a set, as a part of its page. Their old addresses are in
+// catalogueAliases.js. Nothing here is said of a piece that the text or the photograph of its set does not show.
+const drawn = name => '/photography/dining/' + name + '.webp'
+const photo = name => '/product-images/catalogue-photos/' + name + '.webp'
 
-// Match the finish in the set. Use the actual photograph wherever possible.
-const originals = {
-  'round-chair': 'lisbon-old-grey',
-  'reno-table': 'reno-bar-table-1',
-}
-// The bar chairs are sold in Lead Chiné only, and their own photograph is green: they show around their table.
-const pictured = { 'reno-chair': { img: '/product-images/studio/study-local-product-c014dbcbcb5b-lead-chine-v5.webp', originalPhotos: true, photographedFabric: 'Lead Chine', studyFabric: true } }
-const revisedIllustrations = { 'round-table': '-v2', 'laguna-chair': '-v3', 'bella-chair': '-v2', 'bella-table': '-v2' }
+const dining = ({ id, name, ptName, collectionName, productType, images, copy, ...rest }) => ({
+  id, name, ptName, collectionName, collection: collectionName?.toLowerCase(), category: 'dining', categoryLabel: 'Dining',
+  productType, images, img: images[0], copy, curatedImages: true, standalone: true, fit: 'contain', ...rest,
+})
 
-// Only what the text of the set says of each piece, or the finishes its page offers.
-const materials = {
-  'bella-table': ['ceramic'], 'bella-chair': ['upholstered'], 'round-table': ['ceramic'], 'laguna-table': ['aluminium', 'ceramic'],
+// The set is photographed in beige; the dark one is the colour preview of the whole set.
+const bellaPiece = (drawing, beige, dark) => {
+  const set = bella('local-product-951bb7c63b93', [drawn(drawing), photo('bella-dining-1')], 'beige')
+  const finishes = set.finishes.map(finish => ({ ...finish, captions: finish.key.startsWith('beige') ? beige : dark.map((text, pt) => text + (pt ? ' · pré-visualização de cor' : ' · colour preview')) }))
+  return { ...set, finishes, images: finishes.flatMap(({ images }) => images), illustrated: true }
 }
 
-export function diningPieces(id) {
-  if (!sets.has(id)) return []
-  const [key, table, mesa, chair, cadeira, bar] = sets.get(id)
-  return ['table', 'chair'].map(part => {
-    const asset = key + '-' + part
-    const photo = originals[asset]
-    const isTable = part === 'table'
-    const type = bar ? (isTable ? 'bar-table' : 'bar-stool') : part
-    // The dining chairs all have armrests: "Lisbon Dining Armchair · Old Grey".
-    const armchair = (before, after) => chair.replace(/^\S+/, model => before + model + after)
-    const name = isTable ? table + (bar ? ' Bar Table' : ' Dining Table') : bar ? chair + ' Bar Chair' : armchair('', ' Dining Armchair')
-    const ptName = isTable ? (bar ? 'Mesa alta ' : 'Mesa de jantar ') + mesa : bar ? 'Cadeira alta ' + cadeira : armchair('Cadeira de jantar ', ' com braços')
-    // A table with a choice of finishes shows the one its page opens on.
-    const preview = tableChoice(id, new URLSearchParams({ part }))?.image
-    return {
-      id: id + '-' + part, parentId: id, part, category: 'dining', productType: [type], name, ptName,
-      img: isTable && preview ? preview : photo ? '/product-images/catalogue-photos/' + photo + '.webp'
-        : '/photography/dining/' + asset + (revisedIllustrations[asset] || '') + '.webp',
-      curatedImages: true, originalPhotos: Boolean(photo), ...pictured[asset],
-      ...(materials[asset] && { materialFamilies: materials[asset] }),
-      // The table and the chairs of a set can be of different families.
-      family: isTable ? undefined : chair.split(' ')[0],
-      route: part === 'chair' && key === 'round' ? roundSetChair : '/product/' + id + '?part=' + part,
-    }
-  })
-}
-
-export function separateDining(products) {
-  const ids = new Set(products.map(product => product.id))
-  return products.flatMap(product => {
-    const parts = diningPieces(product.id)
-    if (!parts.length) return product
-    // These already have their own photographed catalogue entries.
-    return parts.filter(({part}) => {
-      if (product.id === 'local-product-c014dbcbcb5b' && part === 'table') return !ids.has('local-product-3bc4a92b4f03')
-      if (product.id === 'local-product-694810e0af53' && part === 'chair') return !ids.has('local-product-6dd2e58eb56e')
-      if (product.id === 'local-product-26644af809e8' && part === 'chair') return !ids.has('lisbon-dining-armchair')
-      return true
-    }).map(piece => ({ ...piece, collectionName: piece.family || product.collectionName || product.collection }))
-  })
-}
-
-// Photographs of the set that show nothing of its chair.
-const tableOnly = new Set(['/product-images/catalogue-photos/reno-bar-set-3-v2.webp'])
-export const photosOfPiece = (piece, photos) => piece.part === 'chair' ? photos.filter(photo => !tableOnly.has(photo)) : photos
-
-export const isDiningSet = product => sets.has(product.id)
+export const diningPieces = [
+  dining({
+    id: 'bella-dining-table', name: 'Bella Dining Table', ptName: 'Mesa de jantar Bella', collectionName: 'Bella', productType: ['table'],
+    // `illustrated`: the first picture was drawn from the photograph of the set.
+    ...bellaPiece('bella-table-v2', ['Beige ceramic top', 'Tampo cerâmico bege'], ['Dark ceramic top', 'Tampo cerâmico escuro']), materialFamilies: ['ceramic'],
+    copy: [
+      'Dining table with a ceramic top, in beige or dark. Each end stands on a closed frame in a warm tone.',
+      'Mesa de jantar com tampo cerâmico, em bege ou escuro. Cada ponta assenta numa moldura fechada, em tom quente.',
+    ],
+  }),
+  dining({
+    id: 'bella-dining-armchair', name: 'Bella Dining Armchair', ptName: 'Cadeira de jantar Bella com braços', collectionName: 'Bella', productType: ['chair', 'armchair'],
+    ...bellaPiece('bella-chair-v2', ['Beige cushions', 'Almofadas bege'], ['Dark cushions', 'Almofadas escuras']), materialFamilies: ['upholstered'],
+    copy: [
+      'High-backed dining armchair with a frame in a warm tone. The cushions are beige or dark.',
+      'Cadeira de jantar com braços, de encosto alto e estrutura em tom quente. As almofadas são bege ou escuras.',
+    ],
+  }),
+  dining({
+    id: 'laguna-dining-table', name: 'Laguna Dining Table', ptName: 'Mesa de jantar Laguna', collectionName: 'Laguna', productType: ['table'],
+    images: [tableChoice('laguna-dining-table', new URLSearchParams()).image, photo('laguna-reno-1')], materialFamilies: ['aluminium', 'ceramic'],
+    copy: [
+      'Round dining table on crossed legs, with room for six armchairs. Choose the aluminium finish and the ceramic top.',
+      'Mesa de jantar redonda sobre pés cruzados, com lugar para seis cadeiras com braços. Escolha o acabamento do alumínio e o tampo cerâmico.',
+    ],
+  }),
+  dining({
+    id: 'round-dining-table', name: 'Round Dining Table', ptName: 'Mesa de jantar redonda', productType: ['table'],
+    images: [drawn('round-table-v2'), photo('lisbon-round-1')], illustrated: true, materialFamilies: ['ceramic'],
+    copy: [
+      'Round dining table with a light grey ceramic top, on a single foot that widens towards the floor.',
+      'Mesa de jantar redonda com tampo em cerâmica cinzento-clara, sobre um só pé que alarga até ao chão.',
+    ],
+  }),
+  // Sold in one fabric only. Its own photograph is green, so it shows around its table.
+  dining({
+    id: 'reno-bar-chair', name: 'Reno Bar Chair', ptName: 'Cadeira alta Reno', collectionName: 'Reno', productType: ['bar-stool'],
+    images: ['/product-images/studio/study-local-product-c014dbcbcb5b-lead-chine-v5.webp'], originalPhotos: true,
+    photographedFabric: 'Lead Chine', studyFabric: true, fixedFinishes: true,
+    copy: [
+      'Woven bar chair that goes with the Reno bar table. It comes in one fabric.',
+      'Cadeira alta entrançada, a condizer com a mesa alta Reno. Existe num só tecido.',
+    ],
+  }),
+]

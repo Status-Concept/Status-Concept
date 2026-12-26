@@ -16,7 +16,7 @@ export const ceramic = [
 const lengths = (...sizes) => sizes.map(([sku, cm]) => ({ sku, cm, label: cm + ' cm' }))
 
 // bespoke: the showroom confirms whether a combination is made for this model.
-// part: the table is one view of a set (?part=table); the set's own pages are left alone.
+
 // size: the length selected until another is chosen.
 // view: the length every preview shows. The picture stays the same whatever length is chosen
 // (owner, 21-12-2026), so changing the size never moves or rescales the table.
@@ -25,7 +25,7 @@ export const tableModels = new Map([
     sizes: lengths(['ABA09.0002',166], ['ABA09.0003',226], ['ABA09.0004',284])}],
   ['florida-dining',{key:'florida', frame:'P1', bespoke:true, size:'ABA21.0003', view:240,
     sizes: lengths(['ABA21.0003',240], ['ABA21.0004',300])}],
-  ['local-product-7bd1a805d19d',{key:'laguna', frame:'P1', bespoke:true, part:'table'}],
+  ['laguna-dining-table',{key:'laguna', frame:'P1', bespoke:true}],
 ])
 
 /** What a finished table is, in both languages. */
@@ -33,7 +33,7 @@ export const tableCaption = ({ top }) => ['Ceramic top · ' + top.name, 'Tampo c
 
 export function tableChoice(id, params) {
   const model = tableModels.get(id)
-  if (!model || (model.part && params.get('part') !== model.part)) return null
+  if (!model) return null
   // Links saved before the finish was renamed still ask for "Black".
   const requested = params.get('frame') === 'Black' ? 'P3' : params.get('frame')
   const frame = aluminium.find(f => f.code === requested || f.name === requested)
