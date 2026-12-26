@@ -15,10 +15,12 @@ const otherFrames = key => baseFrames.filter(name => name !== framePreviews[key]
 
 it('shows every view of a product with a frame choice in all four base finishes', () => {
   const offered = Object.keys(productColourViews).filter(id => !fixedFrames.has(id))
-  expect(offered).toHaveLength(9)
+  expect(offered).toHaveLength(8)
   // The side views of the Berlin sofas have their pictures too, and the pages leave them out: they repeat an angle.
-  expect(new Set([...offered.flatMap(id => productColourViews[id]), 'berlin-side', 'berlin-three-side'])).toEqual(new Set(Object.keys(framePreviews)))
+  expect(new Set([...offered.flatMap(id => productColourViews[id]), 'berlin-side', 'berlin-three-side', 'bali-double'])).toEqual(new Set(Object.keys(framePreviews)))
   expect(baseFrames).toEqual(['White', 'Charcoal', 'Permateak', 'Beige'])
+  // The double Bali is a size of the same product.
+  expect(getColourTarget('bali', null, 0, { view: 'bali-double' }).key).toBe('bali-double')
   // The library shows the first view of a piece.
   for (const id of offered) expect(getFabricView(getColourTarget(id), undefined, 'Beige').framed, id).toMatch(/-beige-frame(-lead-chine)?-v1\.webp$/)
   for (const finish of Object.values(framePreviews)) expect(baseFrames).toContain(finish)

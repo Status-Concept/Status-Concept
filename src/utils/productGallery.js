@@ -46,7 +46,7 @@ export function productGallery({ id, product, table, choice, params, settingFail
   // so that photograph stays in the gallery while a study fabric is selected.
   const studyView = productColourViews[id] ? null : getStudyView(id, requestedFabric)
   const usesDefaultPhotos = !part && !table && params.get('view') === null
-    && !requestedFinish && !requestedFrame && (!requestedFabric || Boolean(studyView))
+    && (!requestedFinish || requestedFinish === product.finishes?.[0]?.key) && !requestedFrame && (!requestedFabric || Boolean(studyView))
   const approvedMain = usesDefaultPhotos ? approvedWhitePhoto(id) || (params.get('size') ? undefined : parasolPhoto(id)) : undefined
   const approvedExtra = usesDefaultPhotos ? approvedExtraPhoto(id) : undefined
   // Start with the camera view used by the fabric renderer. A catalogue
@@ -61,16 +61,17 @@ export function productGallery({ id, product, table, choice, params, settingFail
   const openingFrame = !requestedFrame || (product.photosByFrame && photographedFrame === product.photographedFrame)
   // A table's shows the finishes it opens with.
   const ownScene = !part && (table ? table.original : openingFrame) ? terraceScene(id) : undefined
-  const scenes = (!requestedFinish || requestedFinish === product.finishes?.[0]?.key) && !separateFabricPhotos ? [ownScene, setScene(id)].filter(Boolean) : []
+  const onFirstFinish = !requestedFinish || requestedFinish === product.finishes?.[0]?.key
+  const scenes = separateFabricPhotos ? [] : (onFirstFinish ? [ownScene, setScene(id)] : [openingFrame && terraceScene(photographedFinish?.scene)]).filter(Boolean)
   // A photograph of the piece in a setting: it shows its own fabric, whichever one is chosen for the studio views.
-  const setting = product.settingImage && !part && !table && !settingFailed && !studioPhotos.includes(product.settingImage) ? product.settingImage : undefined
+  const setting = product.settingImage && !photographedFinish?.scene && !part && !table && !settingFailed && !studioPhotos.includes(product.settingImage) ? product.settingImage : undefined
   const originals = [...new Set([...galleryOrder, setting, ...scenes].filter(Boolean))]
   const studioPosition = index => Math.max(0, studioPhotos.indexOf(originals[index]))
   // Catalogue photographs take priority over older colour studies with different geometry.
   const views = originals.map((image, index) => {
     if (scenes.includes(image) || image === wholeSet || image === setting) return {}
     if (studyView) return image === studyView.model.original ? studyView : {}
-    const view = getFabricView(getColourTarget(id, null, studioPosition(index)), requestedFabric, offeredFrame(id, requestedFrame))
+    const view = getFabricView(getColourTarget(id, null, studioPosition(index), photographedFinish), requestedFabric, offeredFrame(id, requestedFrame))
     return isApprovedWhitePhoto(image) || view.model?.sampleOnly || product.sampleOnly ? { ...view, referenceOnly: true } : view
   })
   const active = activeImg < originals.length ? activeImg : 0

@@ -43,7 +43,7 @@ export const productColourViews = {
   'sicily-modular-set': ['sicily', 'sicily-centre', 'sicily-ottoman'],
   'luanda-2': ['luanda'], luanda: ['luanda-lounge'],
   'local-product-79d24eb70f26': ['luanda-armchair'],
-  'bali-lounge-2': ['bali'], bali: ['bali-single'], 'bali-double-sun-lounger': ['bali-double'],
+  'bali-lounge-2': ['bali'], bali: ['bali-single'],
   'antigua-xl-lounge': ['antigua-xl'],
   'oxford-2': ['oxford'], 'oxford-modular-sofa': ['oxford-modular'], oxford: ['oxford-daybed'],
   gibraltar: ['gibraltar'], 'crete-lounger': ['crete'],
@@ -121,9 +121,10 @@ export function getLocalColourProduct(id) {
   }
 }
 
-export function getColourTarget(productId, part, imageIndex = 0) {
+/** The view of a photograph. A finish with a photograph of its own, such as the double Bali, names its view. */
+export function getColourTarget(productId, part, imageIndex = 0, finish) {
   const key = part
     ? (productId === 'sicily-modular-set' ? { corner: 'sicily', centre: 'sicily-centre', ottoman: 'sicily-ottoman' }[part] : null)
-    : productColourViews[productId]?.[imageIndex]
+    : finish?.view || productColourViews[productId]?.[imageIndex]
   return colourTargets.find(target => target.key === key) || null
 }

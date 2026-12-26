@@ -6,14 +6,6 @@ export const shortTexts = {
     'High-backed armchair with a matching footstool. The frame has the colour of wood and the cushions are upholstered in grey.',
     'Poltrona de encosto alto com repousa-pés a condizer. A estrutura tem a cor da madeira e as almofadas são estofadas em cinzento.',
   ],
-  bali: [
-    'Single sun lounger with a thick grey cushion on a dark frame. The back reclines.',
-    'Espreguiçadeira individual com uma almofada grossa cinzenta sobre estrutura escura. O encosto é reclinável.',
-  ],
-  'bali-double-sun-lounger': [
-    'Double sun lounger with one wide grey cushion on a white frame. The back reclines.',
-    'Espreguiçadeira dupla com uma só almofada larga cinzenta sobre estrutura branca. O encosto é reclinável.',
-  ],
   berlin: [
     'Upholstered three-seater with two armchairs in the same fabric, on slim legs.',
     'Sofá estofado de três lugares com duas poltronas no mesmo tecido, sobre pés finos.',

@@ -71,7 +71,7 @@ it('never joins the sun loungers and the daybeds', async () => {
 
 it.each([
   ['berlin', 8, ['Berlin Sun Lounger', 'Berlin Coffee Table', 'Berlin Side Table']],
-  ['bali', 4, ['Bali Sun Lounger']],
+  ['bali', 3, ['Bali Sun Lounger']],
   ['sicily', 4, ['Sicily Ottoman']],
   ['antigua', 6, ['Antigua Three-Seater Sofa']],
 ])('lists all the pieces of %s, of whatever category', async (collection, count, others) => {

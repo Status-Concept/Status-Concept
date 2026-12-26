@@ -78,7 +78,7 @@ export const pages = [
   { name: 'glatz product', path: 'product/glatz-castello-pro/' },
   { name: 'glatz', path: 'glatz-parasols/' },
   { name: 'dining product', path: 'product/lisbon-dining-table/' },
-  { name: 'lounger product', path: 'product/bali-double-sun-lounger/' },
+  { name: 'lounger product', path: 'product/bali/?finish=double' },
   { name: 'kitchen product', path: 'product/teak-carbon-line-modular-outdoor-kitchen-add-on-double-shelf/' },
   {
     name: 'withdrawn product', path: 'product/jamaica-slim-able/',

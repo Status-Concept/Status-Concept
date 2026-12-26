@@ -9,10 +9,24 @@ export const retiredBaliProductIds = new Set([
 
 const imageRoot = '/product-images/bali-reference-v2'
 export const baliCollectionHero = `${imageRoot}/collection-hero-coastal-v3.webp`
+// The single and the double are one product: the choice changes the photograph and, with it, the fabrics
+// and frames it can be seen in. `view` names those (src/colour-preview/targets.js) and `scene` its terrace.
+const sizes = {
+  finishFields: ['size'],
+  finishes: [
+    { key: 'single', size: 'Single', captions: ['Single sun lounger', 'Espreguiçadeira individual'], images: [`${imageRoot}/single-v2-studio.webp`] },
+    { key: 'double', size: 'Double', captions: ['Double sun lounger', 'Espreguiçadeira dupla'], images: [`${imageRoot}/double-v2-studio.webp`],
+      view: 'bali-double', scene: 'bali-double-sun-lounger' },
+  ],
+  copy: [
+    'Sun lounger with a thick cushion and a reclining back. Choose the single or the double, which has one wide cushion.',
+    'Espreguiçadeira com almofada grossa e encosto reclinável. Escolha a individual ou a dupla, que tem uma só almofada larga.',
+  ],
+}
+
 export const baliProducts = [
   { id: 'bali-lounge-2', name: 'Bali Lounge Armchair & Footstool', category: 'lounge', categoryLabel: 'Lounge', imageKey: 'armchair', productType: ['armchair', 'footstool'], settingImage: '/product-images/catalog/bali-lounge-2/01.webp' },
-  { id: 'bali', name: 'Bali Sun Lounger', category: 'sunlounger', categoryLabel: 'Sun loungers', imageKey: 'single', productType: ['sun-lounger'], settingImage: '/product-images/catalog/bali/01.webp' },
-  { id: 'bali-double-sun-lounger', name: 'Bali Double Sun Lounger', category: 'sunlounger', categoryLabel: 'Sun loungers', imageKey: 'double', productType: ['day-bed', 'double'] },
+  { id: 'bali', name: 'Bali Sun Lounger', category: 'sunlounger', categoryLabel: 'Sun loungers', imageKey: 'single', productType: ['sun-lounger'], settingImage: '/product-images/catalog/bali/01.webp', ...sizes },
 ].map(({ imageKey, ...product }) => ({
   ...product,
   collection: 'bali',

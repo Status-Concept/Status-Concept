@@ -108,7 +108,7 @@ describe('combined catalogue search filters', () => {
     expect(await screen.findByText('0 results')).toBeTruthy()
     expect(screen.queryByRole('region', { name: 'Matching collection' })).toBeNull()
     expect(screen.queryAllByRole('article')).toHaveLength(0)
-    fireEvent.click(screen.getByRole('button', { name: /^All\s*4$/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^All\s*3$/ }))
     expect(await screen.findByRole('region', { name: 'Matching collection' })).toBeTruthy()
   })
 

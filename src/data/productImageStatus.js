@@ -10,7 +10,6 @@ export const noImageProducts = new Set([
   "aruba-s-lounge",
   "athens",
   "bali",
-  "bali-double-sun-lounger",
   "bali-lounge-2",
   "bella-reclining-dining-set",
   "bella-reclining-sofa-set",

@@ -4,8 +4,8 @@ import { studioLayers } from './studioLayers.js'
 // piece looks much smaller than its neighbours, so lists and share pictures use a closer crop of it:
 // public/product-images/list-covers/<product id>.webp. Product pages keep the whole photograph.
 const cropped = new Set([
-  'antalya-daybed', 'antigua-xl-lounge', 'bali', 'bali-double-sun-lounger', 'bali-lounge-2', 'bella-reclining-dining-set',
-  'berlin-armchair', 'berlin-coffee-table', 'berlin-side-table', 'berlin-sun-lounger', 'bern', 'bora-bora-slim', 'corsica', 'crete-lounger', 'gibraltar',
+  'antalya-daybed', 'antigua-xl-lounge', 'bali', 'bali-lounge-2', 'bella-reclining-dining-set',
+  'berlin-armchair', 'berlin-coffee-table', 'berlin-side-table', 'berlin-sun-lounger', 'bern', 'bora-bora-slim', 'conrad', 'corsica', 'crete-lounger', 'gibraltar',
   'glatz-alu-smart', 'glatz-alu-twist', 'glatz-castello-pro', 'glatz-palazzo-noblesse', 'glatz-sombrano-s-plus',
   'laguna-dining-set', 'lisbon-dining-armchair', 'lisbon-dining-table-lisbon-armchair', 'luanda', 'luanda-2', 'manila', 'maui', 'oxford', 'oxford-2', 'oxford-modular-sofa', 'panama-sun-lounger',
   'side-table-tray', 'snooze-emu', 'tahiti', 'tahiti-2', 'zagreb', 'zanzibar-dinning',

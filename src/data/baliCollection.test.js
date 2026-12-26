@@ -14,9 +14,9 @@ describe('reference-based Bali collection', () => {
   // The sofa end module came with its fabric, Taupe, as its family.
   const family = [...baliProducts.map((product) => product.id), 'local-product-e1b6a6b0bc6b']
 
-  it('publishes the three referenced models and the sofa end module', () => {
+  it('publishes the two referenced models and the sofa end module', () => {
     expect(baliProducts.map((product) => product.name)).toEqual([
-      'Bali Lounge Armchair & Footstool', 'Bali Sun Lounger', 'Bali Double Sun Lounger',
+      'Bali Lounge Armchair & Footstool', 'Bali Sun Lounger',
     ])
     for (const [products, ids] of [[allProducts, family.slice(0, -1)], [publicSearchProducts, family]]) {
       expect(products.filter((product) => product.collectionName === 'Bali').map((product) => product.id).sort())
@@ -28,9 +28,9 @@ describe('reference-based Bali collection', () => {
   it('shows the whole family from the existing Bali collection link without misclassifying loungers', () => {
     const results = collectionPieces(publicSearchProducts, 'bali', 'lounge')
     expect(results.map((product) => product.id).sort()).toEqual([...family].sort())
-    expect(baliProducts.filter((product) => product.category === 'sunlounger')).toHaveLength(2)
+    expect(baliProducts.filter((product) => product.category === 'sunlounger')).toHaveLength(1)
     expect(refineProductResults(baliProducts, { category: 'lounge' })).toHaveLength(1)
-    expect(findProductCollectionMatch(publicSearchProducts, 'Bali')).toMatchObject({ count: 4 })
+    expect(findProductCollectionMatch(publicSearchProducts, 'Bali')).toMatchObject({ count: 3 })
   })
 
   it('uses a separate studio and minimal-background image for each model, with responsive files', () => {

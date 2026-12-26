@@ -180,7 +180,6 @@ describe('responsive collection presentation', () => {
   it.each([
     ['bali-lounge-2', 'Bali Lounge Armchair & Footstool', ['/catalog/bali-lounge-2/', '/terrace/']],
     ['bali', 'Bali Sun Lounger', ['/catalogue-white/', '/catalog/bali/', '/terrace/']],
-    ['bali-double-sun-lounger', 'Bali Double Sun Lounger', ['/terrace/']],
   ])('opens the curated product page for %s', async (id, name, others) => {
     renderProductsAt(`/en/product/${id}`)
     expect(await screen.findByRole('heading', { level: 1, name })).toBeTruthy()
@@ -271,8 +270,8 @@ describe('responsive collection presentation', () => {
 
   it('counts the whole Bali family when searching the collection', async () => {
     renderProductsAt('/en/products?q=Bali')
-    expect(await screen.findByRole('button', { name: /^All\s*4$/ })).toBeTruthy()
-    expect(within(screen.getByRole('region', { name: 'Matching collection' })).getByText('4 products · Open collection')).toBeTruthy()
+    expect(await screen.findByRole('button', { name: /^All\s*3$/ })).toBeTruthy()
+    expect(within(screen.getByRole('region', { name: 'Matching collection' })).getByText('3 products · Open collection')).toBeTruthy()
   })
 
   it('normalizes the ottoman image scale against the other Sicily pieces', async () => {

@@ -570,7 +570,7 @@ it('offers only photographed Lisbon combinations and links to the selected finis
 })
 
 it.each([
-  ['bali', 'Single sun lounger with a thick grey cushion on a dark frame. The back reclines.'],
+  ['bali', 'Sun lounger with a thick cushion and a reclining back. Choose the single or the double, which has one wide cushion.'],
   ['oxford', 'Shown with a parasol. Ask the showroom what is included.'],
 ])('describes what the photograph of %s shows', (id, text) => {
   renderProduct(id)

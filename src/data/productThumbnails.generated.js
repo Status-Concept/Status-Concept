@@ -125,7 +125,6 @@ export const productThumbnails = {
   "local-product-d4a5fba0f1ba": "/product-images/cards-white-v1/local-product-d4a5fba0f1ba.webp",
   "bali-lounge-2": "/product-images/cards-white-v1/bali-lounge-2.webp",
   "bali": "/product-images/cards-white-v1/bali.webp",
-  "bali-double-sun-lounger": "/product-images/cards-white-v1/bali-double-sun-lounger.webp",
   "florida-dining": "/product-images/cards-white-v1/florida-dining.webp",
   "florida-dining-armchair": "/product-images/cards-white-v1/florida-dining-armchair.webp",
   "florida-dining-table-with-miami-dining-armchairs": "/product-images/cards-white-v1/florida-dining-table-with-miami-dining-armchairs.webp",

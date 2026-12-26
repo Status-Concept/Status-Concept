@@ -16,7 +16,7 @@ const slow = { timeout: 15000 }
 
 afterEach(() => { cleanup(); document.getElementById('root')?.remove(); localStorage.clear() })
 
-const described = ['antalya-daybed', 'antigua-xl-lounge', 'athens', 'bali', 'bali-double-sun-lounger', 'bali-lounge-2',
+const described = ['antalya-daybed', 'antigua-xl-lounge', 'athens', 'bali', 'bali-lounge-2',
   'bella-reclining-dining-set', 'berlin-modular-sofa', 'bora-bora-slim', 'corsica', 'crete-lounger', 'crete-sun-lounger',
   'dunbar-lounge', 'gibraltar', 'laguna-dining-set', 'lisbon-dining-table-lisbon-armchair', 'orland-dining-set',
   'oxford-modular-sofa', 'santorini-lounge', 'seville', 'sicily-modular-set', 'zanzibar-dinning']
