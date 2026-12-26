@@ -6,6 +6,9 @@ const glatzGroups = {
   "Side-Mast Parasols": ["Side-mast parasols", "Chapéus de sol de mastro lateral"],
   "Aluminium Centre Pole Parasols": ["Aluminium centre-pole parasols", "Chapéus de sol de mastro central em alumínio"],
   "Giant Parasols": ["Giant parasols", "Chapéus de sol gigantes"],
+  "Windproof Parasols": ["Windproof parasols", "Chapéus de sol antivento"],
+  "Wooden Centre Pole Parasols": ["Wooden centre-pole parasols", "Chapéus de sol de mastro central em madeira"],
+  "VITA Collection": ["VITA® Line", "Linha VITA®"],
 };
 
 export const productCollectionLabel = (product, pt) => {

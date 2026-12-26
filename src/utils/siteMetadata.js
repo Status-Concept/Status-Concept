@@ -125,6 +125,10 @@ export const COLLECTIONS = {
   shade: {
     'aluminium-centre-pole-parasols': ['Aluminium centre-pole parasols', 'Mastro central em alumínio'],
     'giant-parasols': ['Giant parasols', 'Chapéus gigantes'],
+    'side-mast-parasols': ['Side-mast parasols', 'Mastro lateral'],
+    'windproof-parasols': ['Windproof parasols', 'Chapéus antivento'],
+    'wooden-centre-pole-parasols': ['Wooden centre-pole parasols', 'Mastro central em madeira'],
+    'vita-collection': ['VITA® Line', 'Linha VITA®'],
   },
   kitchen: {
     'black-stainless-steel': ['Black Stainless Steel', 'Aço inoxidável preto'],

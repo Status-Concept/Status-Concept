@@ -1,3 +1,5 @@
+import { drawnParasols, parasolPhoto } from './approvedWhitePhotos'
+
 // Every picture that was made with AI instead of photographed, apart from the settings in `terrace/`. The page and the card of
 // a piece say "AI illustration" while one of these is shown, and stop saying it on a photograph.
 // A new AI picture goes in this list in the same commit that brings the file.
@@ -23,6 +25,8 @@ export const illustratedPhotos = [
   '/product-images/studio/base-corsica-white-v1.webp',
   '/product-images/studio/base-oxford-daybed-v3.webp',
   '/product-images/studio/base-crete-sun-lounger-v1.webp',
+  // The parasols that had no picture on white.
+  ...[...drawnParasols].map(parasolPhoto),
   // The Lounge category, on the homepage and on Products.
   '/photography/category-lounge-v1-1440.webp',
   // The crops the lists show of the pictures above.

@@ -1,4 +1,4 @@
-import { approvedWhitePhoto, chairSets } from './approvedWhitePhotos'
+import { approvedWhitePhoto, chairSets, parasolPhoto } from './approvedWhitePhotos'
 import { familyName } from './collectionNames'
 import { furnitureMaterials } from './furnitureMaterials'
 import { withoutLeftOut } from './leftOutPhotos'
@@ -10,6 +10,8 @@ const pt = ptName => ({ ptName })
 const madeOf = (...materialFamilies) => ({ materialFamilies })
 const describe = text => ({ desc: text, tagline: text })
 const glatz = (model, ...photos) => photos.map(photo => `/product-images/glatz/${model}/${photo}.webp`)
+// A parasol with a drawn white picture: lists show it, and the maker's photographs come after it on the page.
+const parasol = (model, name, ...photos) => ['glatz-' + model, { name, img: parasolPhoto('glatz-' + model), images: glatz(model, ...photos) }]
 const snooze = 'A low outdoor chair with a reclined back, an open-weave seat, slim armrests and crossed legs.'
 // The parts of the set as the previous website listed them. The pictures show its ottoman in place of a coffee table.
 const santorini = 'A modular corner sofa upholstered in Sunbrella fabric, with medium-firm seats and backrests. The set has a left arm, a right arm, a corner and three single seats. The ottoman, which also serves as a coffee table, and the scatter cushions are available separately.'
@@ -74,9 +76,22 @@ const overrides = new Map([
   // The supplier's files also hold repeats, other models and scenes with wicker chairs.
   ['glatz-alu-smart', { images: glatz('alu-smart', '01', '02', '06') }],
   ['glatz-alu-twist', { images: glatz('alu-twist', '01', '02', '04', '06', '07') }],
-  ['glatz-pendalex-p-plus', { img: glatz('pendalex-p-plus', '03')[0] }],
-  ['glatz-sunwing-casa', { img: glatz('sunwing-casa', '02')[0] }],
-  ['glatz-fortano', { img: glatz('fortano', '04')[0] }],
+  // Left out too: the photographs with a credit or an advertisement printed on them, and the ones without the parasol.
+  parasol('alexo', 'ALEXO®', '02', '04', '05', '06', '07'),
+  parasol('ambiente-nova', 'AMBIENTE Nova', '01', '04', '02'),
+  parasol('fortano', 'FORTANO®', '04', '03', '06', '05'),
+  parasol('fortello-led', 'FORTELLO® LED', '01', '03', '04'),
+  parasol('fortero-pro', 'FORTERO® Pro', '01', '03', '04', '05', '06'),
+  parasol('fortino-pro', 'FORTINO® Pro', '01', '03', '04'),
+  parasol('palazzo-royal', 'PALAZZO® Royal', '03', '04'),
+  parasol('palazzo-style', 'PALAZZO® Style', '02', '01', '04'),
+  parasol('pendalex-p-plus', 'PENDALEX® P+', '03', '04', '05', '02'),
+  parasol('piazza', 'PIAZZA®', '02', '01', '03', '06', '05'),
+  parasol('sunwing-casa', 'SUNWING® Casa', '02', '04'),
+  parasol('teakwood', 'TEAKWOOD', '05', '03', '07', '06', '02', '01'),
+  parasol('vita-piana', 'VITA® Piana', '01', '02', '03', '09'),
+  parasol('vita-sfera', 'VITA® Sfera', '01', '04', '05'),
+  parasol('vita-torna', 'VITA® Torna', '01', '03'),
   // Portuguese names, for products that only had the English one.
   // Its third file repeats the first photograph. Both photographs show the bed in Lead Chiné.
   ['antalya-daybed', {

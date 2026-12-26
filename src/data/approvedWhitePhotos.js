@@ -83,6 +83,11 @@ const parasols = {
   'glatz-sombrano-s-plus': 'cards-white-v1', 'glatz-alu-smart': 'cards-white-v1', 'glatz-castello-pro': 'cards-white-v1',
   'glatz-alu-twist': 'catalogue-white', 'glatz-palazzo-noblesse': 'catalogue-white',
 }
+// These were drawn from the maker's photographs of the model. The Fortello Pro has none yet, and no page.
+export const drawnParasols = new Set([
+  'alexo', 'ambiente-nova', 'fortano', 'fortello-led', 'fortero-pro', 'fortino-pro', 'palazzo-royal', 'palazzo-style',
+  'pendalex-p-plus', 'piazza', 'sunwing-casa', 'teakwood', 'vita-piana', 'vita-sfera', 'vita-torna',
+].map(model => 'glatz-' + model))
 
 const photo = code => code ? root + '/' + code + '.webp' : undefined
 // Chairs whose set is on Inspiration. Their page keeps the photograph of the set, which is the one that shows the fabrics.
@@ -93,6 +98,6 @@ export const chairSets = {
 }
 
 export const approvedWhitePhoto = id => Object.hasOwn(coverCodes, id) ? photo(coverCodes[id]) : undefined
-export const parasolPhoto = id => Object.hasOwn(parasols, id) ? `/product-images/${parasols[id]}/${id}.webp` : undefined
+export const parasolPhoto = id => drawnParasols.has(id) ? `/product-images/catalogue-white/${id}-v1.webp` : Object.hasOwn(parasols, id) ? `/product-images/${parasols[id]}/${id}.webp` : undefined
 export const approvedExtraPhoto = id => Object.hasOwn(alternateCodes, id) ? photo(alternateCodes[id]) : undefined
 export const isApprovedWhitePhoto = src => typeof src === 'string' && src.startsWith(root + '/')
