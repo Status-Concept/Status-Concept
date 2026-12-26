@@ -15,7 +15,7 @@
   cursor:pointer;color:var(--ink);font:inherit;font-size:.88rem;
   background:none;border:0;padding:0;
 }
-.finish-action:hover {text-decoration:underline;text-underline-offset:4px}
+.finish-action:hover {color:var(--accent)}
 .finish-feedback {font-size:.86rem;color:var(--text-grey);line-height:1.45}
 .finish-feedback > span {padding:8px 0}
 .fabric-choices, .frame-choices {

@@ -122,7 +122,7 @@ describe('routing', () => {
 
   it('does not expose unknown public product ids', async () => {
     renderAt('/en/product/private-draft-that-must-not-exist')
-    expect(await screen.findByText('This page does not exist.')).toBeTruthy()
+    expect(await screen.findByText('This page does not exist')).toBeTruthy()
   })
 
   it('shows all modular kitchens before choosing a range', async () => {

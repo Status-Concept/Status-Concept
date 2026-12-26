@@ -75,7 +75,7 @@ it('reloads once when the file that starts the site does not arrive, and then sa
   expect(document.querySelector('[role="alert"]')).toBeNull()
   failed({ target: document.querySelector('script') })
   expect(page.reload).toHaveBeenCalledTimes(1)
-  expect(document.querySelector('[role="alert"]').textContent).toBe('Não foi possível carregar esta página.')
+  expect(document.querySelector('[role="alert"]').textContent).toBe('Não foi possível carregar esta página')
   expect(document.documentElement.classList.contains('no-opening')).toBe(true)
   document.querySelector('#root button').click()
   expect(page.reload).toHaveBeenCalledTimes(2)
@@ -98,7 +98,7 @@ it('says so when the file that starts the site never answers, and leaves alone a
     vi.advanceTimersByTime(2000)
   }
   open('')
-  expect(document.querySelector('[role="alert"]').textContent).toBe('This page could not be loaded.')
+  expect(document.querySelector('[role="alert"]').textContent).toBe('This page could not be loaded')
   open('<header>Menu</header>')
   expect(document.getElementById('root').textContent).toBe('Menu')
   expect(document.documentElement.classList.contains('no-opening')).toBe(true)

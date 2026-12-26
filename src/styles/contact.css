@@ -11,12 +11,13 @@
 .contact-page h2,
 .contact-page h3 { font-weight: 300; letter-spacing: -.035em; }
 .contact-text-link {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   padding: 12px 0;
   color: inherit;
   font-size: 13px;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 6px;
+  text-decoration: none;
 }
 
 .contact-visit {
@@ -43,19 +44,11 @@
   font-size: 13px;
   cursor: pointer;
 }
-.contact-location-picker button[aria-pressed="true"] { color: var(--contact-ink); }
-.contact-location-picker button[aria-pressed="true"]::after {
-  position: absolute;
-  right: 24px;
-  bottom: -1px;
-  left: 0;
-  height: 2px;
-  background: var(--accent);
-  content: "";
-}
+.contact-location-picker button[aria-pressed="true"] { color: var(--contact-ink); font-weight: 600; }
+.contact-location-picker button:hover { color: var(--accent); }
 .contact-location h3 { margin: 0 0 10px; font-size: 25px; }
 .contact-location address { margin-top: 17px; color: var(--contact-muted); font-size: 13px; font-style: normal; line-height: 1.7; }
-.contact-location-phone { display: block; width: fit-content; padding: 8px 0; color: inherit; font-size: 14px; }
+.contact-location-phone { text-decoration: none; display: block; width: fit-content; padding: 8px 0; color: inherit; font-size: 14px; }
 .contact-hours { max-width: 360px; margin: 22px 0 0; padding-top: 14px; border-top: 1px solid var(--contact-rule); color: var(--contact-muted); font-size: 12px; }
 .contact-hours > div { display: flex; justify-content: space-between; gap: 24px; padding: 5px 0; }
 .contact-hours dd { margin: 0; color: var(--contact-ink); }
@@ -115,7 +108,10 @@
 .contact-prepared { padding: 14px 16px; border: 1px solid var(--contact-rule); font-size: 14px; line-height: 1.6; }
 .contact-prepared p { margin: 0 0 8px; }
 .contact-prepared-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin: 12px 0; }
-.contact-prepared-actions a { padding: 8px 0; color: var(--accent-hover); }
+.contact-prepared-actions a, .contact-policy { text-decoration: none; color: var(--accent-hover); font-weight: 500; }
+.contact-prepared-actions a { padding: 8px 0; }
+:is(.contact-location-phone, .contact-text-link, .contact-policy):hover { color: var(--accent); }
+.contact-enquiry .contact-text-link:hover { color: #fff; }
 .contact-prepared pre { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--contact-rule); font: inherit; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .contact-form-panel .rd-field input,
 .contact-form-panel .rd-field select,

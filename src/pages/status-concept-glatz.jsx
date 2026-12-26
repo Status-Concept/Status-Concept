@@ -178,7 +178,7 @@ const STATUS_CONCEPT_GLATZ = () => {
       <section id="glatz-fabrics" data-animate style={{ padding: "var(--section-padding) 48px", background: "var(--stone)", color: "#fff", ...S("glatz-fabrics") }}>
         <div style={{ maxWidth: 1000, margin: "0 auto", textAlign: "center" }}>
           <span className="fs sl" style={{ color: "var(--gold-l)" }}>Made to measure</span>
-          <h2 className="glatz-title" style={{ marginTop: 12, marginBottom: 18 }}>70 colours. Three fabric qualities.</h2>
+          <h2 className="glatz-title" style={{ marginTop: 12, marginBottom: 18 }}>70 colours in three fabric qualities</h2>
           <p className="fs" style={{ fontSize: 14, color: "rgba(255,255,255,.65)", maxWidth: 620, margin: "0 auto 44px", lineHeight: 1.8, fontWeight: 300 }}>
             From the "Morning Light" and "Sunset Glow" ranges. Every canopy filters more than 98% of UV rays, in every class. Choose your size, shape, frame finish and colour: over 20,000 combinations, configured with our team in the showroom.
           </p>

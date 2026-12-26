@@ -40,7 +40,7 @@ export default function Footer() {
               <BrandLogo variant="footer" className="brand-logo--footer" alt="" loading="lazy" />
             </LocalizedLink>
           </div>
-          <p className="fs">Outdoor furniture specialists since 2013. Two Algarve showrooms and European makers, selected for life outside.</p>
+          <p className="fs">Outdoor furniture specialists since 2013, with two Algarve showrooms and a selection of European makers</p>
           <div style={{display:"flex",gap:"2px",marginTop:20}}>
             <SocialLinks linkStyle={{color:"rgba(255,255,255,.45)"}} />
           </div>
@@ -70,12 +70,12 @@ export default function Footer() {
         ))}
       </div>
       <div className="fs" style={{display:"flex",justifyContent:"space-between",alignItems:"center",maxWidth:"var(--max-width)",margin:"0 auto",paddingTop:24,fontSize:12,color:"rgba(255,255,255,.62)",letterSpacing:1,flexWrap:"wrap",gap:12}}>
-        <span><span data-no-translate>© {new Date().getFullYear()} STATVS.</span> <span>All rights reserved.</span></span>
+        <span><span data-no-translate>© {new Date().getFullYear()} STATVS</span> <span>All rights reserved</span></span>
         <div className="footer-legal">
           <LocalizedLink to="/privacy">Privacy policy</LocalizedLink>
           <LocalizedLink to="/cookies">Cookie policy</LocalizedLink>
           <LocalizedLink to="/terms">Terms</LocalizedLink>
-          <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer" data-no-translate>{pt ? "Livro de Reclamações" : "Complaints book"} <NewTab /></a>
+          <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer" data-no-translate>{pt ? "Livro de Reclamações" : "Complaints book"} <NewTab showArrow={false} /></a>
         </div>
       </div>
     </footer>

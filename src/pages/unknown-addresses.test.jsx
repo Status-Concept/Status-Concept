@@ -18,7 +18,7 @@ it.each([
 ])('shows the page for a hand-written address: %s', async path => {
   open(path)
   await waitFor(() => expect(document.querySelector('h1')).toBeTruthy(), slow)
-  expect(screen.queryByText('This page could not be loaded.')).toBeNull()
+  expect(screen.queryByText('This page could not be loaded')).toBeNull()
   expect(document.querySelector('main, #main-content')).toBeTruthy()
 }, 30000)
 

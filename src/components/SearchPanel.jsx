@@ -332,7 +332,7 @@ export default function SearchPanel({ open, onClose }) {
                 {!hasAnyResults && (
                   <div className="site-search-empty">
                     <span className="rd-kicker fs">No matches yet</span>
-                    <h2 className="ff">Try a product type, collection or material.</h2>
+                    <h2 className="ff">Try a product type, collection or material</h2>
                     <p className="fs">Search for terms such as “modular sofa”, “teak”, “Glatz” or “outdoor kitchen”.</p>
                     <div className="site-search-chips">
                       {popularSearches[isPortuguese ? 'pt' : 'en'].map((item) => (
