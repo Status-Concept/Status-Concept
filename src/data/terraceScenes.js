@@ -122,7 +122,7 @@ const ids = [
   'tokyo-lounge',
   'versailles-lounge',
   'zagreb',
-  'zanzibar-2',
+
   'zanzibar-dinning',
 ]
 // Redone illustrations take a new name so cached copies are not shown.
@@ -202,11 +202,18 @@ const versions = {
 const revisions = new Map(Object.entries(versions).flatMap(([version, names]) => names.map(id => [id, '-v' + version])))
 const revision = id => revisions.get(id) ?? ''
 export const terraceScenes = Object.fromEntries(ids.map(id => [id, `/product-images/terrace/${id}${revision(id)}.webp`]))
-// The illustration of a whole set, shown with each of its pieces too. The round Laguna set stays out:
-// the top in its picture is not one of those offered.
-const setScenes = {
-  'local-product-951bb7c63b93': terraceScenes['local-product-951bb7c63b93'],
+// The illustration of a whole set, shown with its pieces that have none. Not with the Laguna table: the tops
+// in those pictures are not among the ones offered.
+const setOf = {
+  'bella-dining-table': 'local-product-951bb7c63b93',
+  'bella-dining-armchair': 'local-product-951bb7c63b93',
+  'round-dining-table': 'local-product-26644af809e8',
+  'orlando-dining-armchair': 'orland-dining-set',
+  'laguna-dining-chair': 'laguna-dining-set',
+  'reno-dining-chair': 'local-product-7bd1a805d19d',
+  'bern-dining-armchair': 'bern',
+  'zanzibar-dining-armchair': 'zanzibar-dinning',
 }
 const own = (list, key) => (Object.hasOwn(list, key) ? list[key] : undefined)
 export const terraceScene = id => own(terraceScenes, id)
-export const setScene = id => own(setScenes, id)
+export const setScene = id => terraceScene(own(setOf, id))
