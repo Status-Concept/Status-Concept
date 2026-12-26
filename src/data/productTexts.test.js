@@ -5,7 +5,7 @@ import { kitchenDetails } from './kitchenDetails'
 import { cataloguePhotos } from './cataloguePhotos'
 import { publicSearchProducts } from './productCatalog'
 import { pageProduct } from './productPages'
-import { ptTaglines } from './productCopyPt'
+import { ptSpecValue, ptTaglines } from './productCopyPt'
 import { productText } from '../utils/productPage'
 import { shortTexts } from './productTexts'
 
@@ -53,12 +53,26 @@ it('talks about the piece, and says so when a colour is only the one in the phot
 
 it('lets Glatz, and not STATVS, speak as the maker, with one way of writing signs and measures', () => {
   const texts = [...glatzList.map(({ desc }) => desc), ...Object.values(glatzDetails).flatMap(({ tagline, specs, materials }) => [tagline, ...specs.map(({ value }) => value), ...materials]), ...Object.values(ptTaglines)]
-  const published = publicSearchProducts.filter(({ category }) => category === 'shade').flatMap(({ id }) => [glatzDetails[id].tagline, ptTaglines[id]])
-  for (const text of published) expect(text).not.toMatch(/(?<!\p{L})(we|our|us|noss[oa]s?|utilizamos)(?!\p{L})/iu)
+  const described = Object.entries(glatzDetails).flatMap(([id, { tagline }]) => [tagline, ptTaglines[id]])
+  for (const text of described) expect(text).not.toMatch(/(?<!\p{L})(we|our|us|noss[oa]s?|utilizamos)(?!\p{L})/iu)
   // The description search engines receive comes from the list, not from the page.
   for (const { id, desc, tagline } of routableProducts.filter(({ id }) => glatzDetails[id])) expect({ desc, tagline }, id).toEqual({ desc: glatzDetails[id].desc, tagline: glatzDetails[id].tagline })
   for (const { desc } of glatzList) expect(desc).not.toMatch(/\b(we|our)\b/i)
   for (const text of texts) expect(text).not.toMatch(/allrounder|\u2205|\d-\d| - |\d(km|mm)\b|360 degrees (solar|rotation)/)
+})
+
+it('has every parasol in Portuguese, with the numbers of the English text', () => {
+  const numbers = text => [...new Set((text.match(/\d+(?:[.,]\d+)?/g) || []).map(number => number.replace(',', '.')))].sort()
+  expect(Object.keys(glatzDetails)).toHaveLength(21)
+  for (const [id, { tagline, specs, materials }] of Object.entries(glatzDetails)) {
+    expect(ptTaglines[id], id).toMatch(/chapéu de sol/)
+    expect(numbers(ptTaglines[id]), id).toEqual(numbers(tagline))
+    for (const value of [...specs.map(spec => spec.value), ...materials]) {
+      const pt = ptSpecValue(value)
+      expect(pt === value && /[a-z]{4}/.test(value) ? value : '', id).toBe('')
+      expect(numbers(pt), value).toEqual(numbers(value))
+    }
+  }
 })
 
 it('shows only facts in the specifications of a piece', () => {
