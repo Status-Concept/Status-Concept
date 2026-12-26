@@ -180,6 +180,7 @@ it.each([
   ['dining', '/en/product/laguna-dining-table-reno-armchairs/?part=table'],
   ['shade', '/en/product/glatz-alu-smart/'],
   ['kitchen', '/en/product/teak-carbon-line-kamado-table/'],
+  ['dining&type=bar-stool', '/en/product/reno-bar-table-chairs/?part=chair'],
   ['lounge&collection=sicily', '/en/product/sicily-modular-set/?part=centre'],
 ])('knows a %s piece saved in the catalogue on its page: %s', async (category, path) => {
   openPage('/en/products?cat=' + category)
@@ -205,6 +206,11 @@ it.each([
   await waitFor(() => expect(storedIds()).toEqual([]))
   expect(screen.queryByRole('button', { name: /^Save to My Terrace/, pressed: true })).toBeNull()
 }, 30000)
+
+it('asks for the one fabric of a piece that was saved in another', () => {
+  for (const id of ['/product/local-product-c014dbcbcb5b?part=chair&fabric=3758', '/product/local-product-c014dbcbcb5b?fabric=10040'])
+    expect(selectionLine(inLanguage({ id }, false), false)).toMatch(/Lead Chiné/)
+})
 
 const SICILY = '/en/product/sicily-modular-set?part='
 it.each([

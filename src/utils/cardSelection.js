@@ -13,6 +13,7 @@ export function cardSelection(product, pt) {
   const tableFinishes = { top: table?.top.code, frame: table?.frame.name, size }
   if (product.parentId) return terraceItem({
     product: { id: product.parentId }, part: product.part, image: product.img, name: pt ? product.ptName : product.name, configuration, ...tableFinishes,
+    colour: product.photographedFabric && { name: product.photographedFabric },
   })
   // A Sicily module opens the set's page on its own photograph.
   const sicilyView = SICILY_MODULES.findIndex(piece => piece.id === product.id)
