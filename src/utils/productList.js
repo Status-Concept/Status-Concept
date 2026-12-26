@@ -184,9 +184,15 @@ export function collectionGroups(products, category) {
     return [key, { key, name, productId: product.standalone ? product.id : null, image: collectionCovers.get(key) || productThumbnail(product) }]
   }))
   return [...groups.values()].map(group => {
-    const here = members.filter(product => inFamily(product, group.key)).length
-    // Only a collection of one piece is that piece.
-    return { ...group, here, pieces: collectionPieces(products, group.key, category), productId: here > 1 ? null : group.productId }
+    const ofCategory = members.filter(product => inFamily(product, group.key))
+    const here = ofCategory.length
+    return {
+      ...group, here, pieces: collectionPieces(products, group.key, category),
+      // Only a collection of one piece is that piece.
+      productId: here > 1 ? null : group.productId,
+      // Among the tables a collection shows its table, not its sofas.
+      image: category === 'tables' ? productThumbnail(ofCategory[0]) : group.image,
+    }
   })
 }
 

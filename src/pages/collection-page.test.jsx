@@ -35,6 +35,12 @@ it.each(['dining', 'coffee-side-tables'])('has no collection of a single piece a
   for (const { collection } of (await cards()).filter(card => card.collection)) expect(collectionPieces(publicSearchProducts, collection).length, collection).toBeGreaterThan(1)
 })
 
+it('shows a table on the card of a collection among the tables', async () => {
+  open('/en/products/coffee-side-tables/')
+  const card = (await screen.findByRole('link', { name: 'Berlin', exact: true })).closest('article')
+  expect(card.querySelector('img').getAttribute('src')).toContain('berlin-coffee-table')
+})
+
 it('never joins the sun loungers and the daybeds', async () => {
   open('/en/products/sun-loungers/')
   const all = await cards()
