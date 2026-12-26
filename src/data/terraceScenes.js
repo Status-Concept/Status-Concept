@@ -61,7 +61,6 @@ const ids = [
   'local-product-79d24eb70f26',
   'local-product-7bd1a805d19d',
   'local-product-951bb7c63b93',
-  'local-product-c014dbcbcb5b',
   'local-product-curated-celia-dining-armchair-artie-ivory-white-dune',
   'local-product-curated-celia-living-armchair-artie-ivory-white-dune',
   'local-product-d4a5fba0f1ba',
@@ -206,8 +205,6 @@ export const terraceScenes = Object.fromEntries(ids.map(id => [id, `/product-ima
 // The illustration of a whole set, shown with each of its pieces too. The round Laguna set stays out:
 // the top in its picture is not one of those offered.
 const setScenes = {
-  'local-product-3bc4a92b4f03': terraceScenes['local-product-c014dbcbcb5b'], // the Reno bar table with its chairs
-  'local-product-c014dbcbcb5b': terraceScenes['local-product-c014dbcbcb5b'],
   'local-product-951bb7c63b93': terraceScenes['local-product-951bb7c63b93'],
 }
 const own = (list, key) => (Object.hasOwn(list, key) ? list[key] : undefined)
