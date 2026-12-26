@@ -16,7 +16,7 @@ Before each one: a new branch from `main`. After each one: `npm run check`, then
    - Another colour of a piece that has its own page is not a new product: it goes in the colours of that piece.
    - Coffee and side tables with finishes to choose go in `src/data/lowTables.js`, and tables and chairs that were part of a dining
      set in `src/data/diningPieces.js`.
-   - A new collection also needs its photograph in `src/data/collectionCovers.js`.
+   - A new collection shows the photograph of one of its pieces. For a photograph of its own, add it in `src/data/collectionCovers.js`.
    - Parasols go in `glatzDetails.js` and kitchens in `kitchenDetails.js`, which correct the imported lists.
 4. **Facts.** Only what the showroom or the maker gives in writing. Sizes go in `src/data/furnitureSizes.js`; a new name of a piece
    there needs its Portuguese in `src/data/productCopyPt.js`. Without a size, the page offers to ask for it. For many products at
@@ -67,7 +67,7 @@ Never edit `catalogProducts.js`, `glatzProducts.js`, `kitchenProducts.js` or a `
 
 1. Phones, email, addresses, map links and hours are in `src/data/showrooms.js`, and only there. The pages, the footer, the text for
    search engines and the WhatsApp links read them.
-2. When the days change, and not just the hours, change `HOURS` and the three lines of `OPENING` below it.
+2. The days are there too, in English and Portuguese. When they change, change `HOURS` and the three lines of `OPENING` below it.
 3. The name, tax number and address of the company are in `src/data/company.js`.
 4. The privacy policy (`src/pages/status-concept-legal.jsx`) shows the same contacts. When what it says changes, change its date too.
 5. The form that sends email has its own settings: see `workers/enquiry/README.md`.

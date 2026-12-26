@@ -13,6 +13,7 @@ import { quintaFromAbove, showroomPhotos } from "../data/showroomPhotos";
 
 const ABOUT_PAGE = () => {
   const pt = getLangFromPath(useLocation().pathname) === "pt";
+  const [open, closed] = HOURS.map(({ days, hours }) => [days[pt ? 1 : 0], hours[pt ? 1 : 0]]);
 
   const timeline = [
     { year: "2013", title: "The beginning", desc: "STATVS starts in the Algarve with one idea: good outdoor furniture, and help in choosing it." },
@@ -61,7 +62,7 @@ const ABOUT_PAGE = () => {
             </article>
           ))}
         </div>
-        <p className="statvs-showroom-hours">{pt ? "Segunda a sábado" : HOURS[0].label} · {HOURS[0].value} <span>{pt ? "Domingo: encerrado" : `${HOURS[1].label}: ${HOURS[1].value}`}</span></p>
+        <p className="statvs-showroom-hours">{open[0]} · {open[1]} <span>{closed[0]}: {closed[1]}</span></p>
       </section>
 
       <section className="statvs-frame statvs-showroom-since" aria-labelledby="since-title" data-no-translate>

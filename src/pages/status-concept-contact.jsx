@@ -317,7 +317,7 @@ const CONTACT_PAGE = () => {
               <a className="contact-text-link fs" href={active.maps} target="_blank" rel="noopener noreferrer">Get directions <NewTab /></a>
               <a className="contact-location-phone fs" href={telHref(active.phone)} data-no-translate>{active.phone}</a>
             </div>
-            <dl className="contact-hours fs">{HOURS.map((hour) => <div key={hour.label}><dt>{hour.label}</dt><dd>{hour.value}</dd></div>)}</dl>
+            <dl className="contact-hours fs" data-no-translate>{HOURS.map(({ days, hours }) => <div key={days[0]}><dt>{days[pt ? 1 : 0]}</dt><dd>{hours[pt ? 1 : 0]}</dd></div>)}</dl>
           </div>
           <figure className={`contact-visit-photo${activeShowroom === 1 ? " contact-visit-photo--almancil" : ""}`}>
             <img {...active.photo} sizes="(max-width: 760px) calc(100vw - 40px), 70vw" alt="" loading="lazy" width="1440" height={activeShowroom === 1 ? "481" : "808"} />
