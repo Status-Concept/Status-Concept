@@ -82,6 +82,30 @@ export const shortTexts = {
     'Long, dark dining table with plain lines and legs at the corners. The chairs are fully upholstered in a dark fabric, on slim legs.',
     'Mesa de jantar comprida e escura, de linhas simples e com os pés nos cantos. As cadeiras são todas estofadas num tecido escuro, sobre pés finos.',
   ],
+  'orlando-dining-armchair': [
+    'Rope wraps around the back and the arms, with loose cushions on the seat and the back. The photographs show it with dark legs, light legs and legs the colour of wood.',
+    'A corda envolve as costas e os braços, com almofadas soltas no assento e no encosto. As fotografias mostram-na com pés escuros, claros e da cor da madeira.',
+  ],
+  'zanzibar-dining-armchair': [
+    'The seat, the back and the arms are fully upholstered, on slim straight legs. The photographs show it in black, grey and brown.',
+    'O assento, as costas e os braços são todos estofados, sobre pés finos e direitos. As fotografias mostram-na em preto, cinzento e castanho.',
+  ],
+  'bern-dining-armchair': [
+    'A high back and a seat in fabric, on a square frame with straight arms. The photographs show it with a light frame and with a dark one.',
+    'Encosto alto e assento em tecido, numa estrutura quadrada com braços direitos. As fotografias mostram-na com estrutura clara e com estrutura escura.',
+  ],
+  'miami-dining-chair': [
+    'An open woven shell curves from the back round to the arms, on slim legs, with a cushion on the seat. The photographs show it in light grey and in charcoal.',
+    'O encosto entrançado e aberto curva das costas até aos braços, sobre pés finos, com almofada no assento. As fotografias mostram-na em cinzento-claro e em antracite.',
+  ],
+  'laguna-dining-chair': [
+    'The open rope back curves round to the arms, on a dark frame with straight legs. The seat has a light cushion.',
+    'O encosto aberto, em corda, curva até aos braços, numa estrutura escura de pés direitos. O assento tem uma almofada clara.',
+  ],
+  'reno-dining-chair': [
+    'Crossed ropes form the curved back and the arms, on slim dark legs. The photographs show it in charcoal and in light grey, with cushions on the seat and the back.',
+    'Cordas cruzadas formam as costas curvas e os braços, sobre pés finos e escuros. As fotografias mostram-na em antracite e em cinzento-claro, com almofadas no assento e nas costas.',
+  ],
   'bora-bora-slim': [
     'Bar table made of slats, with sides that reach the floor. The bar chairs have an upholstered seat and back on legs the colour of wood.',
     'Mesa alta feita de ripas, com os lados até ao chão. As cadeiras altas têm assento e encosto estofados, sobre pés da cor da madeira.',

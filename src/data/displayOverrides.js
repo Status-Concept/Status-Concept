@@ -24,6 +24,13 @@ const overrides = new Map([
   // Two sets with the same name: the table tells them apart.
   ['zanzibar-2', { name: 'Zanzibar Dining Set · Teak Table', ...type('dining-set'), ...pt('Conjunto de jantar Zanzibar · Mesa em teca') }],
   ['zanzibar-dinning', { name: 'Zanzibar Dining Set · Dark Table', ...type('dining-set'), ...pt('Conjunto de jantar Zanzibar · Mesa escura') }],
+  // Dining chairs on their own. Rope and fabric as the text of their page says.
+  ['orlando-dining-armchair', { ...type('chair', 'armchair'), ...madeOf('rope'), ...pt('Cadeira de jantar Orlando com braços') }],
+  ['zanzibar-dining-armchair', { ...type('chair', 'armchair'), ...madeOf('upholstered'), ...pt('Cadeira de jantar Zanzibar com braços') }],
+  ['bern-dining-armchair', { ...type('chair', 'armchair'), ...pt('Cadeira de jantar Bern com braços') }],
+  ['miami-dining-chair', { ...type('chair', 'armchair'), ...madeOf('rope'), ...pt('Cadeira de jantar Miami') }],
+  ['laguna-dining-chair', { ...type('chair', 'armchair'), ...madeOf('rope'), ...pt('Cadeira de jantar Laguna') }],
+  ['reno-dining-chair', { ...type('chair', 'armchair'), ...madeOf('rope'), ...pt('Cadeira de jantar Reno') }],
   ['oxford-2', { ...type('sofa', 'armchair'), ...madeOf('upholstered') }],
   // Sets that include armchairs, a pouf or a footstool.
   ['luanda-2', type('sofa', 'modular', 'armchair')],

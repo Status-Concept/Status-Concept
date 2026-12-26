@@ -67,7 +67,14 @@ export const selectedCatalogueIds = new Set([
   "athens",
   "corsica",
   "crete-sun-lounger",
-  "tahiti"
+  "tahiti",
+  // Dining chairs that are sold on their own.
+  "orlando-dining-armchair",
+  "zanzibar-dining-armchair",
+  "bern-dining-armchair",
+  "miami-dining-chair",
+  "laguna-dining-chair",
+  "reno-dining-chair"
 ])
 
 // White pictures of the exact Glatz model. The product page opens on them, before the maker's own
