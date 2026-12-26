@@ -62,7 +62,7 @@ it('preserves every specified fabric combination plus universal Lead Chine witho
   expect(fabricOptionsByModel).toEqual({
     berlin: ['Lead Chine', 'Sooty', 'Nature Grey'],
     sicily: ['Savane Whisper', 'Lungo 002', 'Lead Chine'],
-    luanda: ['Lead Chine', 'Nature Grey'],
+    luanda: ['Lead Chine', 'Nature Grey', 'Sooty'],
     antigua: ['Lead Chine', 'Nature Grey'],
     oxford: ['Savane Whisper', 'Lead Chine'],
     bali: ['Lead Chine', 'Nature Grey', 'Sooty'],

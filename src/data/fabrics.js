@@ -6,7 +6,7 @@ import { ceramic } from './tableFinishes.js'
 export const fabricOptionsByModel = Object.fromEntries(Object.entries({
   berlin: ['Lead Chine', 'Sooty', 'Nature Grey'],
   sicily: ['Savane Whisper', 'Lungo 002'],
-  luanda: ['Lead Chine', 'Nature Grey'],
+  luanda: ['Lead Chine', 'Nature Grey', 'Sooty'],
   antigua: ['Lead Chine', 'Nature Grey'],
   oxford: ['Savane Whisper'],
   bali: ['Lead Chine', 'Nature Grey', 'Sooty'],
