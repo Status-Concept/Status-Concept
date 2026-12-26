@@ -8,7 +8,7 @@ import FavoriteButton from '../../FavoriteButton'
 import { brandsOf } from '../../data/furnitureBrands'
 import { listTexts } from '../../data/listTexts'
 import { shortTexts } from '../../data/productTexts'
-import { cardSelection, earlierCardId } from '../../utils/cardSelection'
+import { cardSelection } from '../../utils/cardSelection'
 import { productSrcSet } from '../../utils/imageVariants'
 import { kitchenWidth } from '../../utils/kitchenWidth'
 import { portuguese } from '../../utils/portuguese'
@@ -34,7 +34,7 @@ export function CardLabel({ product, showBrand, pt, className }) {
   return <span className={className}>{kind || branded ? <ProductBrand product={product} pt={pt} before={kind} /> : productBrandLabel(product)}</span>
 }
 
-export const Heart = ({ product, pt, ...props }) => <FavoriteButton product={cardSelection(product, pt)} earlierId={earlierCardId(product)} {...props} />
+export const Heart = ({ product, pt, ...props }) => <FavoriteButton product={cardSelection(product, pt)} earlierId={product.id} {...props} />
 
 const Name = ({ product, pt }) => <h2 className="ff"><LocalizedLink className="rd-card-link" data-no-translate to={productRoute(product)} state={{ product }}>{titleOf(product, pt)}</LocalizedLink></h2>
 

@@ -46,7 +46,7 @@ it('counts products alone where the list joins none', async () => {
 })
 
 it.each([
-  ['luanda', 4], ['oxford', 3], ['bella', 5], ['reno', 3], ['lisbon', 4], ['laguna', 2], ['zanzibar', 2], ['crete', 2], ['tahiti', 2], ['celia', 2],
+  ['luanda', 4], ['oxford', 3], ['bella', 4], ['reno', 3], ['lisbon', 2], ['laguna', 2], ['zanzibar', 1], ['crete', 2], ['tahiti', 2], ['celia', 2],
 ])('has all the pieces of %s, of every category: %i', (collection, count) => {
   expect(collectionPieces(publicSearchProducts, collection).map(({ name }) => name)).toHaveLength(count)
 })

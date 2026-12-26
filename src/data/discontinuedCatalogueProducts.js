@@ -61,8 +61,11 @@ export const discontinuedCatalogueProductIds = new Set([
 // A spare castor and a tabletop close-up are archive references. Keep old links working.
 export const referenceOnlyIds = new Set(['local-product-72fcff5f1b7f', 'local-product-ab6eb75f4a18'])
 
-/** Every product with a page that only says it left the collection. */
-export const withdrawnProductIds = new Set([...discontinuedCatalogueProductIds, ...referenceOnlyIds])
+// A set that is not sold. Its address leads to the dining sets of Inspiration.
+export const removedSetIds = new Set(['zanzibar-2'])
+
+/** Every product that left the collection. */
+export const withdrawnProductIds = new Set([...discontinuedCatalogueProductIds, ...referenceOnlyIds, ...removedSetIds])
 
 /** Whether a picture was made for one of them: its folder, or the name of the file, is the id. */
 const pictures = new RegExp(`(^|/)(photo-|\\d+-)?(${[...withdrawnProductIds].join('|')})(?!\\w)(?!-(?!w?\\d))`)

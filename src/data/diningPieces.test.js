@@ -1,68 +1,64 @@
+import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { catalogueRedirect } from './catalogueAliases'
-import { cataloguePhotos } from './cataloguePhotos'
-import { diningPieces, photosOfPiece, separateDining } from './diningPieces'
+import { diningPieces } from './diningPieces'
 import { lisbonDining } from './lisbonDining'
 import { publicSearchProducts } from './productCatalog'
+import { pageProduct } from './productPages'
 import { getProductFacets } from './productTaxonomy'
 import { tableChoice } from './tableFinishes'
+import { productIdFromSlug, productSlug } from '../utils/productSlugs'
 
-describe('dining catalogue', () => {
-  it('links each view to its own component of the original set', () => {
-    const id = 'local-product-951bb7c63b93'
-    const [table, chair] = diningPieces(id)
-    expect(table.route).toBe('/product/' + id + '?part=table')
-    expect(chair.route).toBe('/product/' + id + '?part=chair')
-    expect(table.img).not.toBe(chair.img)
-    expect(chair.parentId).toBe(id)
-    expect(chair).not.toHaveProperty('sku')
-  })
+const offered = id => publicSearchProducts.find(product => product.id === id)
 
-  it('keeps existing individual photos ahead of equivalent AI illustrations', () => {
-    const set = { id: 'local-product-c014dbcbcb5b' }
-    const original = { id: 'local-product-3bc4a92b4f03' }
-    expect(separateDining([set, original])).toEqual([expect.objectContaining({ part: 'chair' }), original])
-    expect(separateDining([set])).toHaveLength(2)
-  })
-
-  it('distinguishes real catalogue views from illustrations by finish', () => {
-    const [table] = diningPieces('local-product-c014dbcbcb5b')
-    const [, woven] = diningPieces('local-product-7bd1a805d19d')
-    const [, lisbon] = diningPieces('local-product-26644af809e8')
-    for (const photo of [table, lisbon]) {
-      expect(photo.originalPhotos).toBe(true)
-      expect(photo.img).toContain('/catalogue-photos/')
+describe('dining pieces that were part of a set', () => {
+  it('gives each one a page at a readable address that no other piece has', () => {
+    expect(diningPieces.map(({ id }) => id)).toEqual(['bella-dining-table', 'bella-dining-armchair', 'laguna-dining-table', 'round-dining-table', 'reno-bar-chair'])
+    for (const { id, copy } of diningPieces) {
+      expect(publicSearchProducts.filter(product => product.id === id), id).toHaveLength(1)
+      expect([productSlug(id), productIdFromSlug(id)]).toEqual([id, id])
+      const page = pageProduct(id)
+      expect(page.copy, id).toEqual(copy)
+      for (const image of page.images) expect(existsSync('public' + image), image).toBe(true)
+      // No measurement was published for them, so the page asks the visitor to ask.
+      expect(page.dimensions || page.specs?.dimensions || page.sizeOptions, id).toBeUndefined()
+      expect(page).not.toHaveProperty('sku')
     }
-    expect(woven.originalPhotos).toBe(false)
-    expect(woven.img).toMatch(/-v[23]\.webp$/)
   })
 
-  it('names the chairs with armrests as the set does and shows the table as its page opens', () => {
-    const names = id => diningPieces(id).map(piece => [piece.name, piece.ptName])
-    expect(names('local-product-26644af809e8')).toEqual([['Round Dining Table', 'Mesa de jantar redonda'], ['Lisbon Dining Armchair · Old Grey', 'Cadeira de jantar Lisbon com braços · Old Grey']])
-    expect(names('local-product-7bd1a805d19d')[1]).toEqual(['Reno Dining Armchair', 'Cadeira de jantar Reno com braços'])
-    const id = 'local-product-7bd1a805d19d'
-    expect(diningPieces(id)[0].img).toBe(tableChoice(id, new URLSearchParams('part=table')).image)
+  it('says which first pictures were drawn, and shows the photograph of the set after them', () => {
+    for (const { id, illustrated, images } of diningPieces) {
+      expect(Boolean(offered(id).illustrated), id).toBe(images[0].startsWith('/photography/dining/'))
+      if (illustrated) expect(images[1]).toContain('/catalogue-photos/')
+    }
+    expect(offered('reno-bar-chair').originalPhotos).toBe(true)
+  })
+
+  it('names the pieces in both languages and shows the table as its page opens', () => {
+    expect(diningPieces.map(({ name, ptName }) => [name, ptName])).toEqual([
+      ['Bella Dining Table', 'Mesa de jantar Bella'], ['Bella Dining Armchair', 'Cadeira de jantar Bella com braços'],
+      ['Laguna Dining Table', 'Mesa de jantar Laguna'], ['Round Dining Table', 'Mesa de jantar redonda'], ['Reno Bar Chair', 'Cadeira alta Reno'],
+    ])
+    expect(offered('laguna-dining-table').img).toBe(tableChoice('laguna-dining-table', new URLSearchParams()).image)
   })
 
   it('lists the Lisbon armchair once, and files the Reno chairs under Reno', () => {
-    const pieces = separateDining(publicSearchProducts)
-    expect(pieces.filter(piece => piece.name.startsWith('Lisbon Dining Armchair'))).toHaveLength(1)
-    expect(pieces.find(piece => piece.name === 'Reno Dining Armchair').collectionName).toBe('Reno')
+    expect(publicSearchProducts.filter(piece => piece.name.startsWith('Lisbon Dining Armchair'))).toHaveLength(1)
+    for (const id of ['reno-dining-chair', 'reno-bar-chair']) expect(offered(id).collectionName).toBe('Reno')
     expect(catalogueRedirect('local-product-26644af809e8', '?part=chair')).toBe('/product/lisbon-dining-armchair?finish=old-grey-grey-grey')
     expect(lisbonDining.finishes.map(finish => finish.key)).toContain('old-grey-grey-grey')
   })
 
   it('shows the Reno bar chair in Lead Chiné only, without the close-up of the table', () => {
-    const [table, chair] = diningPieces('local-product-c014dbcbcb5b')
-    const photos = cataloguePhotos.get('local-product-c014dbcbcb5b').images
-    expect(photosOfPiece(table, photos)).toHaveLength(2)
-    expect(photosOfPiece(chair, photos)).toEqual([chair.img])
-    expect([chair.img, chair.photographedFabric]).toEqual([expect.stringContaining('lead-chine'), 'Lead Chine'])
+    const { images, photographedFabric, fixedFinishes } = pageProduct('reno-bar-chair')
+    expect(images).toEqual([expect.stringContaining('lead-chine')])
+    expect([photographedFabric, fixedFinishes]).toEqual(['Lead Chine', true])
+    // The page of its table shows the two together.
+    expect(pageProduct('local-product-3bc4a92b4f03').images).toEqual(expect.arrayContaining(images))
   })
 
-  it('separates high tables and bar chairs even if the collection mentions both', () => {
-    const pieces = separateDining([{ id: 'local-product-c014dbcbcb5b', collectionName: 'Reno Bar Table and Chairs' }])
-    expect(pieces.map(p => getProductFacets(p).productType)).toEqual([['bar-table'], ['bar-stool']])
+  it('separates tables, chairs, high tables and bar chairs', () => {
+    const typeOf = id => getProductFacets(offered(id)).productType
+    expect(['bella-dining-table', 'bella-dining-armchair', 'local-product-3bc4a92b4f03', 'reno-bar-chair'].map(typeOf)).toEqual([['table'], ['chair', 'armchair'], ['bar-table'], ['bar-stool']])
   })
 })

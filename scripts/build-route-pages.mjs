@@ -33,7 +33,7 @@ try {
   const { movedProduct, pageProduct } = await server.ssrLoadModule('/src/data/productPages.js')
   const { catalogueAliases } = await server.ssrLoadModule('/src/data/catalogueAliases.js')
   const { retiredPaths } = await server.ssrLoadModule('/src/data/productSheets.js')
-  const { diningPool, refineProductResults } = await server.ssrLoadModule('/src/utils/productList.js')
+  const { refineProductResults } = await server.ssrLoadModule('/src/utils/productList.js')
   movedTo = movedProduct
   const { getProductFacets } = await server.ssrLoadModule('/src/data/productTaxonomy.js')
   // The materials a piece is filtered by, for the ones without a list of their own.
@@ -43,9 +43,7 @@ try {
   for (const id of [...catalogueAliases.keys(), ...routableProducts.map(({ id }) => id), ...Object.keys(retiredPaths)]) productIds.add(id)
   // The same pieces, in the same way, as the list of each category on the site.
   for (const category of Object.keys(CATEGORY_SLUGS)) {
-    // The dining list shows the pieces of some sets on their own; the sets have a tab.
-    const pool = category === 'dining' ? [...diningPool(publicSearchProducts, ''), ...publicSearchProducts] : publicSearchProducts
-    lists.set(category, [...new Set(refineProductResults(pool, { category }).map(({ id }) => id))].filter(id => publicProducts.has(id)))
+    lists.set(category, refineProductResults(publicSearchProducts, { category }).map(({ id }) => id))
   }
 } finally {
   await server.close()

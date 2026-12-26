@@ -1,3 +1,4 @@
+import { diningPieces } from './diningPieces'
 import { lisbonDining } from './lisbonDining'
 import { traySideTable } from './traySideTable'
 
@@ -63,5 +64,5 @@ const studioPieces = records.map(([id, name, ptName, type, fabric, count, en, pt
   }
 })
 
-export const collectionOriginals = [...studioPieces, traySideTable, lisbonDining]
+export const collectionOriginals = [...studioPieces, traySideTable, lisbonDining, ...diningPieces]
 export const originalById = new Map(collectionOriginals.map(item => [item.id, item]))

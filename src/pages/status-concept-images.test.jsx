@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest'
 import App from '../App'
 import ImageArchive from '../components/ImageArchive'
+import { inspirationSets } from '../data/inspirationSets'
 import { publicSearchProducts } from '../data/productCatalog'
 import { productSlug } from '../utils/productSlugs'
 
@@ -21,7 +22,7 @@ it.each(['en', 'pt'])('names the selected pieces as the catalogue does in %s', a
   render(<MemoryRouter initialEntries={[`/${lang}/images`]}><App /></MemoryRouter>)
   const region = await screen.findByRole('region', { name: /Selected settings|Ambientes selecionados/ })
   const links = within(region).getAllByRole('link')
-  expect(links).toHaveLength(7)
+  expect(links).toHaveLength(6)
   for (const link of links) {
     const product = publicSearchProducts.find(({ id }) => link.getAttribute('href').endsWith(`/product/${productSlug(id)}/`))
     expect(within(link).getByRole('heading').textContent).toBe((lang === 'pt' && product.ptName) || product.name)
@@ -38,6 +39,35 @@ it.each(['en', 'pt'])('names the selected pieces as the catalogue does in %s', a
   // The Berlin photograph is already the Lounge picture of the home and product pages.
   expect(photographs.join()).not.toContain('/photography/berlin')
 })
+
+it.each(['en', 'pt'])('shows each dining set with links to its pieces, at the place its old address leads to (%s)', async lang => {
+  render(<MemoryRouter initialEntries={[`/${lang}/images`]}><App /></MemoryRouter>)
+  const region = await screen.findByRole('region', { name: lang === 'pt' ? 'Conjuntos de jantar' : 'Dining sets' })
+  expect(region.id).toBe('dining')
+  const cards = within(region).getAllByRole('listitem')
+  expect(cards.map(card => card.id)).toEqual(inspirationSets.map(({ id }) => productSlug(id)))
+  cards.forEach((card, index) => {
+    const { name, ptName, image, pieces } = inspirationSets[index]
+    expect(within(card).getByRole('heading').textContent).toBe(lang === 'pt' ? ptName : name)
+    expect(card.querySelector('img').getAttribute('src')).toBe(image)
+    expect(card.querySelector('img').srcset).toMatch(/ (400|480)w/)
+    expect(within(card).queryAllByRole('link').map(link => [link.textContent, link.getAttribute('href')]))
+      .toEqual(pieces.map(piece => [lang === 'pt' ? piece.ptName : piece.name, `/${lang}/product/${productSlug(piece.id)}/${piece.query || ''}`]))
+  })
+})
+
+it.each([
+  ['/en/products/dining/?type=sets', 'dining'], ['/pt/products?cat=dining&type=dining-set', 'dining'],
+  ['/en/product/zanzibar-dining-set-teak-table/', 'dining'], ['/pt/product/bern/', 'bern'],
+  ['/en/product/bella-dining-table-armchairs/?finish=dark-dark', 'bella-dining-table-armchairs'],
+])('goes from %s to its place on the page', async (address, place) => {
+  const seen = []
+  Element.prototype.scrollIntoView = function () { seen.push(this.id) }
+  render(<MemoryRouter initialEntries={[address]}><App /></MemoryRouter>)
+  await screen.findByRole('region', { name: /Dining sets|Conjuntos de jantar/ }, { timeout: 15000 })
+  await waitFor(() => expect(seen).toContain(place))
+  delete Element.prototype.scrollIntoView
+}, 20000)
 
 it.each([
   ['en', 'dra5000', 'Teak Kitchen with Six-Burner Barbecue and Single Fridge', 'Open'],

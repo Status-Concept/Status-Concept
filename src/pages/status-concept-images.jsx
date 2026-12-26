@@ -1,12 +1,14 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import CollectionFilm from '../components/CollectionFilm'
 import Layout from '../components/Layout'
 import LocalizedLink from '../components/LocalizedLink'
 import PageErrorBoundary from '../components/PageErrorBoundary'
 import { SITE_FEATURES } from '../config/sitePhase'
+import { inspirationSets } from '../data/inspirationSets'
 import { getLangFromPath } from '../utils/language'
 import { productSrcSet } from '../utils/imageVariants'
+import { productSlug } from '../utils/productSlugs'
 
 // The build sets this constant (scripts/pages-assets.mjs), so its titles stay out while the archive is off.
 const ImageArchive = import.meta.env.IMAGE_ARCHIVE !== false && lazy(() => import('../components/ImageArchive'))
@@ -17,15 +19,33 @@ const ImageArchive = import.meta.env.IMAGE_ARCHIVE !== false && lazy(() => impor
 const featured = [
   { id: 'tahiti-2', name: 'Tahiti Corner Sofa', ptName: 'Sofá de canto Tahiti', image: 'catalog/tahiti-2/01-v2' },
   { id: 'antalya-daybed', name: 'Antalya Daybed', ptName: 'Cama de exterior Antalya', image: 'catalog/antalya-daybed/01-v2' },
-  { id: 'bern', name: 'Bern Dining Set', ptName: 'Conjunto de jantar Bern', image: 'catalog/bern/01' },
+
   { id: 'tokyo-lounge', name: 'Tokyo Lounge Set', ptName: 'Conjunto Tokyo', image: 'catalog/tokyo-lounge/03' },
   { id: 'luanda-2', name: 'Luanda Lounge with Daybed', ptName: 'Conjunto Luanda com cama de exterior', image: 'catalog/luanda-2/01' },
   { id: 'gibraltar', name: 'Gibraltar Double Sun Lounger', ptName: 'Espreguiçadeira dupla Gibraltar', image: 'terrace/gibraltar', illustration: true },
   { id: 'sicily-modular-set', name: 'Sicily Modular Set', ptName: 'Conjunto modular Sicily', image: 'terrace/sicily-modular-set-v3', illustration: true },
 ].map(piece => ({ ...piece, image: `/product-images/${piece.image}.webp` }))
 
+/** The sets of a table and its chairs, each with links to its pieces. Old addresses of the sets lead to their place here. */
+function DiningSets({ pt }) {
+  return <section className="inspiration-sets" id="dining" aria-labelledby="dining-sets-title">
+    <h2 id="dining-sets-title" className="ff">{pt ? 'Conjuntos de jantar' : 'Dining sets'}</h2>
+    <ul>
+      {inspirationSets.map(({ id, name, ptName, image, pieces }) => <li key={id} id={productSlug(id)}>
+        <img src={image} srcSet={productSrcSet(image)} sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 1080px) 50vw, 33vw" alt="" loading="lazy" decoding="async" />
+        <h3 className="ff" data-no-translate>{pt ? ptName : name}</h3>
+        {pieces.length > 0 && <p className="fs" data-no-translate>
+          {pieces.map(piece => <LocalizedLink key={piece.id} className="statvs-text-link" to={'/product/' + piece.id + (piece.query || '')}>{pt ? piece.ptName : piece.name}</LocalizedLink>)}
+        </p>}
+      </li>)}
+    </ul>
+  </section>
+}
+
 export default function Images() {
   const location = useLocation()
+  // The page comes after its address, so the browser had no place to go to.
+  useEffect(() => { if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView?.() }, [location.hash])
   const isPortuguese = getLangFromPath(location.pathname) === 'pt'
   const [archiveOpen, setArchiveOpen] = useState(false)
 
@@ -50,6 +70,7 @@ export default function Images() {
             </LocalizedLink>
           ))}
         </section>
+        <DiningSets pt={isPortuguese} />
         {SITE_FEATURES.imageArchive && <>
           <button type="button" className="cb cd images-archive-toggle" aria-expanded={archiveOpen} aria-controls="images-archive" onClick={() => setArchiveOpen(!archiveOpen)}>
             {archiveOpen ? (isPortuguese ? 'Fechar arquivo de imagens' : 'Close image archive') : (isPortuguese ? 'Ver arquivo completo' : 'View full archive')}

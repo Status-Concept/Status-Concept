@@ -25,7 +25,7 @@ export const PRODUCT_MENU = [
       { name: 'Dining tables', to: '/products?cat=dining&type=table' },
       { name: 'Bar chairs', to: '/products?cat=dining&type=bar' },
       { name: 'Bar tables', to: '/products?cat=dining&type=bar-table' },
-      { name: 'Dining sets', to: '/products?cat=dining&type=sets' },
+      { name: 'Inspiration', to: '/images#dining' },
     ],
   },
   {

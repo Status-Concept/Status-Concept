@@ -23,7 +23,7 @@ it.each(Object.entries(furnitureSizes))('shows the sizes of %s on its page, with
 
 it('gives the Lisbon table the lengths it can be ordered in', () => {
   const lengths = tableModels.get('local-product-2c87b088d9e8').sizes.map(size => size.label)
-  for (const id of ['local-product-2c87b088d9e8', 'lisbon-dining-table-lisbon-armchair']) expect(furnitureSizes[id].map(row => row.l)).toEqual(lengths)
+  expect(furnitureSizes['local-product-2c87b088d9e8'].map(row => row.l)).toEqual(lengths)
 })
 
 it.each(['sicily-modular-set', 'sicily-chaise'])('keeps the sizes of the measured Sicily drawings on %s', id => {

@@ -1,5 +1,6 @@
 import { fabrics } from './fabrics'
 import { withoutInternal } from './internalFields'
+import { setsWithoutPage } from './inspirationSets'
 import { confirmed } from './kitchenDetails'
 import { isWithdrawn, routableProducts } from './productCatalog.source'
 import { getProductFacets, sourceFacets } from './productTaxonomy'
@@ -50,7 +51,8 @@ function publicRecord(product) {
   const now = getProductFacets(record)
   const changed = ['category', 'subcategory', 'collection', 'collectionName', ...READ_FROM_NOTES].filter(name => !same(facets[name], now[name]))
   if (changed.length) throw new Error(`The public record of ${product.id} says something else about: ${changed.join(', ')}`)
-  return record
+  // A set that is only shown on Inspiration. My Terrace keeps the ones that were saved.
+  return setsWithoutPage.has(product.id) ? { ...record, onInspiration: true } : record
 }
 
 export const productRecords = routableProducts.map(publicRecord)

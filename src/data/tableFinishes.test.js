@@ -58,7 +58,7 @@ it('offers every Lisbon and Florida length while keeping one picture per finish'
   expect(tableChoice('florida-dining', new URLSearchParams()).size.cm).toBe(240)
   expect(tableChoice('florida-dining', new URLSearchParams('size=300')).size.sku).toBe('ABA21.0004')
   expect(tableChoice('florida-dining', new URLSearchParams('size=ABA09.0002')).size.cm).toBe(240)
-  expect(tableChoice('local-product-7bd1a805d19d', new URLSearchParams('part=table')).size).toBeUndefined()
+  expect(tableChoice('laguna-dining-table', new URLSearchParams()).size).toBeUndefined()
 })
 
 it('offers the five confirmed aluminium finishes in the confirmed order', () => {
@@ -68,20 +68,16 @@ it('offers the five confirmed aluminium finishes in the confirmed order', () => 
   ])
   expect(ceramic.map(top => top.name)).toEqual(['Snow Mountain', 'Armani Grey', 'Australia Sandstone', 'Beige Cement'])
   for (const id of tableModels.keys()) {
-    const part = tableModels.get(id).part ? '&part=table' : ''
-    expect(tableChoice(id, new URLSearchParams('frame=Black' + part)).frame.code).toBe('P3')
-    expect(tableChoice(id, new URLSearchParams('frame=P10' + part)).frame.code).toBe(tableModels.get(id).frame)
+    expect(tableChoice(id, new URLSearchParams('frame=Black')).frame.code).toBe('P3')
+    expect(tableChoice(id, new URLSearchParams('frame=P10')).frame.code).toBe(tableModels.get(id).frame)
   }
 })
 
 it('rejects unknown finish codes and limits the configurator to the Lisbon, Florida and Laguna dining tables', () => {
   const params = new URLSearchParams('frame=red&top=glass')
-  expect([...tableModels.keys()]).toEqual(['local-product-2c87b088d9e8','florida-dining','local-product-7bd1a805d19d'])
+  expect([...tableModels.keys()]).toEqual(['local-product-2c87b088d9e8','florida-dining','laguna-dining-table'])
   for (const id of tableModels.keys()) {
-    if (tableModels.get(id).part) params.set('part', 'table')
     expect(tableChoice(id, params).original).toBe(true)
   }
-  // The Laguna set keeps its own page: only its table view offers the finishes.
-  expect(tableChoice('local-product-7bd1a805d19d', new URLSearchParams('frame=P2'))).toBeNull()
   expect(tableChoice('berlin', params)).toBeNull()
 })

@@ -1,3 +1,6 @@
+import { removedSetIds } from './discontinuedCatalogueProducts'
+import { inspirationSets, renoBarSet } from './inspirationSets'
+import { productSlug } from '../utils/productSlugs'
 import { baliProductById, retiredBaliProductIds } from './baliCollection'
 import { berlinProductById, retiredBerlinProductIds } from './berlinCollection'
 import { cataloguePhotos } from './cataloguePhotos'
@@ -43,6 +46,10 @@ export const retiredCollections = [
   [retiredBaliProductIds, '/products?cat=lounge&collection=bali'],
   [retiredFloridaProductIds, '/products?cat=dining&collection=florida'],
   [retiredBerlinProductIds, '/products?cat=lounge&collection=berlin'],
+  // The sets of a table and its chairs, each at its place on Inspiration.
+  ...inspirationSets.map(({ id }) => [[id], '/images#' + productSlug(id)]),
+  [[renoBarSet], '/product/local-product-3bc4a92b4f03'],
+  [removedSetIds, '/images#dining'],
 ]
 
 const curatedProduct = id => originalById.get(id) || baliProductById.get(id) || floridaProductById.get(id) || berlinProductById.get(id)

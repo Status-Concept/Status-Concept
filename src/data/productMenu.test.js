@@ -1,18 +1,14 @@
 import { expect, it } from 'vitest'
 import { PRODUCT_MENU } from './productMenu'
 import { publicSearchProducts } from './productCatalog'
-import { separateDining } from './diningPieces'
-import { isSoldAsSet, refineProductResults } from '../utils/productList'
+import { refineProductResults } from '../utils/productList'
 
 function count(to) {
   const query = new URL(to, 'http://localhost').searchParams
   const category = query.get('cat')
   const type = query.get('type') || ''
-  const pool = category !== 'dining' ? publicSearchProducts
-    : type === 'sets' ? publicSearchProducts.filter(isSoldAsSet) : separateDining(publicSearchProducts)
-  return refineProductResults(pool, {
-    category, collection: '', subcategory: query.get('subcat') || '',
-    type: type === 'sets' ? '' : type, builtIn: query.get('mode') === 'built-in',
+  return refineProductResults(publicSearchProducts, {
+    category, collection: '', subcategory: query.get('subcat') || '', type, builtIn: query.get('mode') === 'built-in',
   }).length
 }
 

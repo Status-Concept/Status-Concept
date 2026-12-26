@@ -2,6 +2,7 @@ import { afterEach, expect, it } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../App'
+import { pageProduct } from '../data/productPages'
 
 afterEach(cleanup)
 
@@ -22,5 +23,5 @@ it.each([
 ])('opens %s with one of its own pieces, not another collection', async (address, title) => {
   const { banner, pieces } = await open(address, title)
   expect(pieces.length).toBeGreaterThan(0)
-  expect(pieces.some(id => banner.includes(id)), `${banner} shows none of ${pieces}`).toBe(true)
+  expect(pieces.some(id => banner.includes(id) || pageProduct(id).images.includes(banner)), `${banner} shows none of ${pieces}`).toBe(true)
 })

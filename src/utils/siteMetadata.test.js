@@ -5,7 +5,7 @@ import { productSchema, productSummary, productTitle } from './productPage'
 import { CATEGORY_SLUGS } from './categoryPaths'
 import { publicSearchProducts } from '../data/productCatalog'
 import { kitchenRanges } from '../data/kitchenRanges'
-import { EDITORIAL_COLLECTION_KEYS, collectionGroups, diningPool } from './productList'
+import { EDITORIAL_COLLECTION_KEYS, collectionGroups } from './productList'
 import { ptTaglines } from '../data/productCopyPt'
 
 const describeProduct = (product, pt) => productDescription('Name', pt, productText(product, pt, { grill: 'Texto em português.' }))
@@ -72,7 +72,7 @@ it('tells search engines only what the catalogue says about a product', () => {
   expect(schema('glatz-sombrano-s-plus')).toMatchObject({ brand: { name: 'Glatz' }, sku: undefined })
   expect(schema('bali')).toMatchObject({ brand: { name: 'DIVANO' } })
   // Two brands in one set, or a piece whose brand is not known: neither is the brand of the product.
-  for (const id of ['berlin', 'bern', 'corsica']) expect(schema(id).brand, id).toBeUndefined()
+  for (const id of ['berlin', 'bern-dining-armchair', 'corsica']) expect(schema(id).brand, id).toBeUndefined()
   for (const { id } of publicSearchProducts) expect(schema(id)).not.toHaveProperty('offers')
 })
 
@@ -90,9 +90,9 @@ it('ends every product description at the end of a sentence, without its name, a
 
 it('knows by name every collection that has a page of its own', () => {
   for (const category of Object.keys(CATEGORY_SLUGS)) {
-    const pool = category === 'dining' ? diningPool(publicSearchProducts, '') : publicSearchProducts
+
     // A family with one piece opens that piece, unless it is one of the seven collections.
-    const listed = category === 'kitchen' ? kitchenRanges.map(({ key }) => key) : collectionGroups(pool, category)
+    const listed = category === 'kitchen' ? kitchenRanges.map(({ key }) => key) : collectionGroups(publicSearchProducts, category)
       .filter(({ key, pieces }) => EDITORIAL_COLLECTION_KEYS.has(key) || pieces.length > 1).map(({ key }) => key)
     expect(Object.keys(COLLECTIONS[category]).sort(), category).toEqual(listed.sort())
   }

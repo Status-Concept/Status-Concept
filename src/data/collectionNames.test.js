@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { familyName, familySlug } from './collectionNames'
-import { separateDining } from './diningPieces'
+
 import { publicSearchProducts } from './productCatalog'
 import { refineProductResults } from '../utils/productList'
 
@@ -12,7 +12,7 @@ it.each([
 })
 
 it('gives every family of furniture one name, without the kind of piece', () => {
-  const names = [...new Set(separateDining(publicSearchProducts)
+  const names = [...new Set(publicSearchProducts
     .filter(({ category }) => category !== 'kitchen' && category !== 'shade')
     .map(product => product.collectionName))].filter(Boolean)
   expect(new Set(names.map(name => name.toLowerCase())).size).toBe(names.length)

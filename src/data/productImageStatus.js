@@ -109,6 +109,5 @@ export const noImageProducts = new Set([
   "tokyo-lounge",
   "versailles-lounge",
   "zagreb",
-  "zanzibar-2",
   "zanzibar-dinning"
 ]);

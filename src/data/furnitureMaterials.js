@@ -30,9 +30,8 @@ export const furnitureMaterials = {
   'versailles-lounge': fixedSeats,
   'tokyo-lounge': [frame, 'Olefin fabric', cushions],
   'bali-lounge-2': [frame, 'Olefin or Sunbrella fabric, depending on the colour', cushions],
-  // The Lisbon table, alone and with its armchairs.
+  // The Lisbon table.
   'local-product-2c87b088d9e8': [frame, '8 mm ceramic top on tempered glass'],
-  'lisbon-dining-table-lisbon-armchair': ['Table: powder-coated aluminium frame, 2 mm', 'Table: 8 mm ceramic top on tempered glass'],
   // The wood look of the table is a finish on aluminium.
   'bora-bora-slim': ['Table: powder-coated aluminium frame, 2 mm'],
   bali: sunLounger,

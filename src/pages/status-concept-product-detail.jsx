@@ -19,7 +19,7 @@ import { dimensionColumns } from '../utils/dimensions'
 import PhoneBar from '../components/product/PhoneBar'
 import RelatedProducts from '../components/product/RelatedProducts'
 import TableFinishes from '../components/TableFinishes'
-import { diningPieces, photosOfPiece } from '../data/diningPieces'
+
 import { finishLibrary } from '../data/fabrics'
 import { fixedFrames } from '../data/fixedFrames'
 import { brandsOf } from '../data/furnitureBrands'
@@ -51,20 +51,6 @@ import ProductColourPicker from '../colour-preview/ProductColourPicker'
 
 const BERMUDA_NAMES = { left: 'Bermuda Left Lounge Chair', center: 'Bermuda Ottoman', right: 'Bermuda Right Lounge Chair' }
 
-// One piece of a dining set, with the set's page as its address.
-const pieceProduct = (id, piece, set) => ({
-  id, category: 'dining', name: piece.name, ptName: piece.ptName, standalone: true,
-  // Only the photographed finish; the others are previews of the whole set.
-  images: [piece.img, ...photosOfPiece(piece, set.finishes?.[0].images || set.images)], image: piece.img, productType: piece.productType,
-  photographedFabric: piece.photographedFabric, studyFabric: piece.studyFabric,
-  copy: piece.originalPhotos ? [
-    'Check finishes and individual availability.',
-    'Confirme acabamentos e venda em separado.',
-  ] : [
-    'AI illustration. Check finishes and individual availability.',
-    'Ilustração IA. Confirme acabamentos e venda em separado.',
-  ],
-})
 
 function displayNameOf(product, part, pt) {
   if (product.id === 'sicily-modular-set' && sicilyPartNames[part]) return sicilyPartNames[part][pt ? 1 : 0]
@@ -81,7 +67,7 @@ function bespokePath(id, { product, selection, table, finish, part }) {
     + (finish ? '&finish=' + finish.key + '&material=' + (product.sampleMaterial || 'rope') : '')
 }
 
-function ProductPage({ id, baseProduct }) {
+function ProductPage({ id, product }) {
   const navigate = useNavigate()
   const location = useLocation()
   const { isFavorite, toggleFavorite } = useFavorites()
@@ -132,13 +118,11 @@ function ProductPage({ id, baseProduct }) {
     }
   }
 
-  const pieces = diningPieces(id)
-  const piece = pieces.find(item => item.part === selectedPart)
-  const product = piece ? pieceProduct(id, piece, baseProduct) : baseProduct
+
   const choice = chosenFinishes(id, product, params)
   const { finish, photographedFinish, photographedFabric, photographedFrame, requestedFrame, selectedFabric } = choice
   const table = tableChoice(id, params)
-  const gallery = productGallery({ id, product, baseProduct, piece, table, choice, params, settingFailed, setFirst, activeImg })
+  const gallery = productGallery({ id, product, table, choice, params, settingFailed, setFirst, activeImg })
   const { active, images, originals, views, scenes, studioPhotos, studioPosition, studyView, onScene, inSetting, onWholeSet, onStudyPhoto, previewTarget, previewColour } = gallery
   const hasColourPreview = Boolean(previewTarget)
   const offersFrame = productColourViews[id] && !fixedFrames.has(id)
@@ -224,13 +208,12 @@ function ProductPage({ id, baseProduct }) {
   }
 
   const displayName = displayNameOf(product, selectedPart, pt)
-  const altOf = index => [piece && index ? (pt && baseProduct.ptName) || baseProduct.name : displayName, finish?.captions[pt ? 1 : 0], (pt ? 'Vista ' : 'View ') + (index + 1)].filter(Boolean).join(' · ')
+  const altOf = index => [displayName, finish?.captions[pt ? 1 : 0], (pt ? 'Vista ' : 'View ') + (index + 1)].filter(Boolean).join(' · ')
   const viewName = image => (!product.settingImage ? ''
     : image === product.settingImage ? (pt ? 'Ambiente' : 'In setting')
     : scenes.includes(image) ? (pt ? 'Ilustração IA' : 'AI illustration') : (pt ? 'Estúdio' : 'Studio'))
   const photos = images.map((image, index) => ({ image, original: originals[index], view: views[index], alt: altOf(index), label: viewName(image) }))
-  const branded = { id, part: piece?.part, category: product.category, supplier: product.supplier }
-  const mainAlt = piece && active ? altOf(active) : displayName
+  const branded = { id, category: product.category, supplier: product.supplier }
 
   // Carry the product (and a sensible interest) into the enquiry form.
   const selectedSize = product.sizeOptions?.find(option => option.sku === requestedSize) || product.sizeOptions?.[0]
@@ -245,7 +228,7 @@ function ProductPage({ id, baseProduct }) {
   // The showroom and the supplier know the kitchens by their English name.
   const kitchenReference = product.category === 'kitchen' && product.ptName ? product.name : undefined
   const selection = terraceItem({
-    product, name: displayName, image: (table?.model.part && table.image) || piece?.img || finish?.images[0] || images[askedPhoto], top: table?.top.code, configuration, finish: finish?.key, part: selectedPart,
+    product, name: displayName, image: table?.image || finish?.images[0] || images[askedPhoto], top: table?.top.code, configuration, finish: finish?.key, part: selectedPart,
     view: onModule ? partIndex : productColourViews[id] ? savedView(id, studioIndex) : 0,
     colour: (onModule ? views[partIndex].colour : previewColour) || views[0].colour || (selectedFabric ? { name: selectedFabric } : undefined), frame: table?.frame.name || photographedFrame || (offersFrame && frameFinish), size: table?.size || selectedSize,
     reference: pt ? kitchenReference : undefined,
@@ -297,22 +280,17 @@ function ProductPage({ id, baseProduct }) {
       <main>
       <p className="sr-only" aria-live="polite" data-no-translate>{news}</p>
       <div className="rd-detail-layout">
-        <ProductPhotos photos={photos} active={active} activeImg={activeImg} piece={`${id} ${selectedPart}`} pt={pt} mainAlt={mainAlt} mainPhoto={mainPhoto}
-          className={product.copy || piece ? ' catalogue-gallery' : hasColourPreview && !studyView ? ' colour-preview-gallery' : ''}
+        <ProductPhotos photos={photos} active={active} activeImg={activeImg} piece={`${id} ${selectedPart}`} pt={pt} mainAlt={displayName} mainPhoto={mainPhoto}
+          className={product.copy ? ' catalogue-gallery' : hasColourPreview && !studyView ? ' colour-preview-gallery' : ''}
           onSelect={showPhoto} onOpen={index => { setActiveImg(index); setLightboxOpen(true) }} onError={photoError} />
 
         <aside className="rd-product-panel">
           {product.tag && <span className={`tag ${product.tag === 'New' ? 'tag-new' : 'tag-popular'}`}>{product.tag}</span>}
-          {!product.standalone && !pieces.length && <span className="rd-kicker fs" data-no-translate>{kicker}</span>}
+          {!product.standalone && <span className="rd-kicker fs" data-no-translate>{kicker}</span>}
           <h1 className="rd-title ff" data-no-translate style={{ color: 'var(--text-dark)', fontSize: 'clamp(32px, 4vw, 48px)', fontWeight: 400 }}>{displayName}</h1>
           {brandsOf(branded).length > 0 && <p className="product-brand fs"><span className="sr-only" data-no-translate>{pt ? 'Marca: ' : 'Brand: '}</span><ProductBrand product={branded} pt={pt} /></p>}
           {table && <TableFinishes choice={table} pt={pt} onChange={switchFinish} />}
-          {pieces.length > 0 && <nav className="piece-picker" data-no-translate aria-label={pt ? 'Peças do conjunto' : 'Set components'}>
-            {pieces.map(item => <LocalizedLink key={item.part} to={item.route} aria-current={piece === item ? 'page' : undefined}>
-              {item.part === 'chair' ? (pt ? 'Cadeira' : 'Chair') : (pt ? 'Mesa' : 'Table')}
-            </LocalizedLink>)}
-            <LocalizedLink to={'/product/' + id} aria-current={!piece ? 'page' : undefined}>{pt ? 'Conjunto' : 'Full set'}</LocalizedLink>
-          </nav>}
+
           {product.copy && <ProductFinishes product={product} choice={choice} frames={frames} showFabricName={photographedFabric && !previewColour} samplesPath={hasColourPreview ? '' : samples} pt={pt} onChange={switchFinish} />}
           {product.captions && caption && <p className="configuration-caption" data-no-translate>{caption[pt ? 1 : 0]}</p>}
           {product.tagline && !shortTexts[id] && !product.copy && !product.captions && (pt && portuguese().ptTaglines[product.id]
@@ -326,7 +304,7 @@ function ProductPage({ id, baseProduct }) {
           {onScene && <p className="rd-lede fs" data-no-translate>{pt
             ? 'Ilustração IA de ambiente, criada a partir da fotografia do produto. Confirme a peça e os acabamentos no showroom.'
             : 'AI illustration of a setting, made from the product photograph. Check the piece and finishes in the showroom.'}</p>}
-          {product.publishedCorrection && originals[active] !== product.settingImage && <p className="rd-lede fs">{pt
+          {(product.illustrated ? originals[active]?.startsWith('/photography/') : product.publishedCorrection && originals[active] !== product.settingImage) && <p className="rd-lede fs">{pt
             ? 'Ilustração IA. Confirme o modelo e os acabamentos com a nossa equipa.'
             : 'AI illustration. Please confirm the model and finishes with our team.'}</p>}
 
@@ -349,7 +327,7 @@ function ProductPage({ id, baseProduct }) {
           {previewError && <p role="alert">{pt ? 'Não foi possível carregar esta cor. Mostramos o original.' : 'This colour could not load. Showing the original.'}</p>}
 
           {product.sizeOptions?.length > 0 && <ProductSizes options={product.sizeOptions} selected={selectedSize} pt={pt} onChange={chooseSize} />}
-          {!piece && !product.fixedFinishes && isFurniture
+          {!product.fixedFinishes && isFurniture
             && <LocalizedLink data-no-translate className="bespoke-entry" to={bespokePath(id, { product, selection, table, finish, part: selectedPart })}>
               {pt ? 'Explorar acabamentos por medida' : 'Explore bespoke finishes'}
             </LocalizedLink>}
@@ -384,7 +362,7 @@ function ProductPage({ id, baseProduct }) {
           onSelect={showPhoto}
           onClose={() => setLightboxOpen(false)}
           caption={<div className="viewer-name">{displayName}</div>}>
-          <FabricImage key={active} view={views[active]} src={images[active]} alt={mainAlt} onError={() => photoError(active)} />
+          <FabricImage key={active} view={views[active]} src={images[active]} alt={displayName} onError={() => photoError(active)} />
         </PhotoViewer>
       )}
     </Layout>
@@ -397,7 +375,7 @@ export default function ProductDetail() {
   const id = productIdFromSlug(slug)
   const moved = movedProduct(slug, search)
   if (moved) return <Navigate to={withLang(moved, getLangFromPath(pathname))} replace />
-  const baseProduct = pageProduct(id)
-  if (!baseProduct) return <NotFound />
-  return baseProduct.withdrawn ? <WithdrawnProduct product={baseProduct} pt={getLangFromPath(pathname) === 'pt'} /> : <ProductPage id={id} baseProduct={baseProduct} />
+  const product = pageProduct(id)
+  if (!product) return <NotFound />
+  return product.withdrawn ? <WithdrawnProduct product={product} pt={getLangFromPath(pathname) === 'pt'} /> : <ProductPage id={id} product={product} />
 }

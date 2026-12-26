@@ -3,19 +3,32 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { existsSync } from 'node:fs'
 import App from '../App'
-import { publicSearchProducts } from './productCatalog'
-import { terraceScene, terraceScenes } from './terraceScenes'
+import { inspirationSets } from './inspirationSets'
+import { routableProducts } from './productCatalog'
+import { setScene, terraceScene, terraceScenes } from './terraceScenes'
 
 afterEach(cleanup)
 
-it('keeps every terrace illustration on a public product with responsive files', () => {
+it('keeps every terrace illustration on a public product or a set of Inspiration, with responsive files', () => {
   expect(Object.keys(terraceScenes).length).toBeGreaterThan(0)
   for (const [id, image] of Object.entries(terraceScenes)) {
-    expect(publicSearchProducts.filter(product => product.id === id), id).toHaveLength(1)
+    expect(routableProducts.filter(product => product.id === id && !product.withdrawn), id).toHaveLength(1)
     expect(image).toMatch(new RegExp(`^/product-images/terrace/${id}(-v[2-4])?\\.webp$`))
     for (const file of [image, image.replace('.webp', '-w800.webp'), image.replace('.webp', '-w400.webp')]) expect(existsSync('public' + file), file).toBe(true)
   }
   expect(terraceScene('constructor')).toBeUndefined()
+})
+
+it('shows the illustration of a set with the pieces of that set that have none', () => {
+  const shown = [...new Set(inspirationSets.flatMap(({ pieces }) => pieces.map(({ id }) => id)))].filter(id => setScene(id))
+  expect(shown).toHaveLength(8)
+  for (const id of shown) {
+    const scenes = inspirationSets.filter(({ pieces }) => pieces.some(piece => piece.id === id)).map(set => terraceScene(set.id))
+    expect(scenes, id).toContain(setScene(id))
+    expect(terraceScene(id), id).toBeUndefined()
+  }
+  // The tops in those pictures are not among the ones offered.
+  expect(setScene('laguna-dining-table')).toBeUndefined()
 })
 
 it('shows the Duna set on the terrace in beige, from an old link to the brown one too', async () => {

@@ -1584,6 +1584,5 @@
   "study-tokyo-lounge": {"photograph": "catalogue-white/L27-v2.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"inner": 1, "outer": 1, "sigma": 1.5, "along": 2, "need": [150, 280], "push": 0.1}}},
   "study-versailles-lounge": {"photograph": "catalogue-white/L28-v2.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"inner": 1, "outer": 1, "sigma": 1.5, "along": 2, "need": [150, 280], "push": 0.1}}},
   "study-zagreb": {"photograph": "catalogue-white/B08.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"along": 3, "need": [250, 300], "push": 0.35}}},
-  "study-zanzibar-2": {"photograph": "catalogue-white/D15-v2.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"grain": 0.25, "shade": 0.7, "edge": {"along": 1.0, "outer": 1, "sigma": 2.0, "inner": 2, "need": [180, 220]}}},
   "study-zanzibar-dinning": {"photograph": "catalogue-white/D16.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"along": 1.0, "outer": 1, "sigma": 1.0, "inner": 2, "need": [80, 180]}}}
 }

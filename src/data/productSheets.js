@@ -11,6 +11,8 @@ const LISTS_ONLY = ['fabricMaker', 'width', 'worktopOnly']
 function sheet(record) {
   // What we no longer offer only leads to the pieces that look like it.
   if (record.withdrawn) return { similar: relatedProducts(pageProduct(record.id)).slice(0, 6).map(({ id }) => id) }
+  // Its address leads to Inspiration.
+  if (record.onInspiration) return {}
   const page = withoutInternal(pageProduct(record.id))
   const fields = [...new Set([...Object.keys(record), ...Object.keys(page)])]
     // The page opens with the text the lists already have (productPages.js).

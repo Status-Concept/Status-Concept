@@ -11,7 +11,7 @@ import { isRattanProduct } from "../data/productExclusions";
 describe("product catalogue helpers", () => {
   it("organises menu furniture by use and keeps materials as filters", () => {
     expect(PRODUCT_MENU.find(category => category.key === 'lounge').items.map(item => item.name)).toEqual(['Sofas', 'Corner & modular sofas', 'Lounge armchairs', 'Poufs & footstools']);
-    expect(PRODUCT_MENU.find(category => category.key === 'dining').items.map(item => item.name)).toEqual(['Dining chairs', 'Dining tables', 'Bar chairs', 'Bar tables', 'Dining sets']);
+    expect(PRODUCT_MENU.find(category => category.key === 'dining').items.map(item => item.name)).toEqual(['Dining chairs', 'Dining tables', 'Bar chairs', 'Bar tables', 'Inspiration']);
     expect(PRODUCT_MENU.find(category => category.key === 'tables').items.map(item => item.name)).toEqual(['Coffee tables', 'Side tables']);
   });
 

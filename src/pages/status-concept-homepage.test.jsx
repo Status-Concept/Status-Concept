@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import { existsSync } from 'node:fs'
 import { publicSearchProducts } from '../data/productCatalog'
-import { productIdFromSlug } from '../utils/productSlugs'
+import { inspirationSets } from '../data/inspirationSets'
+import { productIdFromSlug, productSlug } from '../utils/productSlugs'
 import Homepage from './status-concept-homepage'
 
 vi.mock('../components/Layout', () => ({ default: ({ children }) => children }))
@@ -64,7 +65,11 @@ describe('homepage carousel', () => {
       expect(sources).toHaveLength(6)
       for (const source of sources) expect(existsSync(`public${source}`), source).toBe(true)
       if (slide === 1) continue
-      const id = productIdFromSlug(container.querySelector('.scene-title').getAttribute('href').split('/product/')[1].replace('/', ''))
+      const address = container.querySelector('.scene-title').getAttribute('href')
+      // A table shown with its chairs leads to its place on Inspiration.
+      const place = address.split('/images/#')[1]
+      if (place) { expect(inspirationSets.map(set => productSlug(set.id))).toContain(place); continue }
+      const id = productIdFromSlug(address.split('/product/')[1].replace('/', ''))
       expect(publicSearchProducts.some((product) => product.id === id), id).toBe(true)
     }
   })

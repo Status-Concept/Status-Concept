@@ -306,9 +306,9 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
 .catalogue-bar {min-height:54px}
 .catalogue-controls {margin-bottom:20px}
 .catalogue-bar .catalogue-filter-trigger {font-weight:450}
-.dining-types,.piece-picker {display:flex;align-items:center;gap:clamp(18px,2vw,36px);flex-wrap:wrap}
-.dining-types a,.piece-picker a {font-size:1rem;text-decoration:none;color:var(--text-grey);padding:10px 0;white-space:nowrap;line-height:1.5;border-bottom:2px solid transparent}
-:is(.dining-types,.piece-picker) a:is([aria-current],:hover){color:var(--ink);border-color:currentColor;font-weight:450}
+.dining-types {display:flex;align-items:center;gap:clamp(18px,2vw,36px);flex-wrap:wrap}
+.dining-types a {font-size:1rem;text-decoration:none;color:var(--text-grey);padding:10px 0;white-space:nowrap;line-height:1.5;border-bottom:2px solid transparent}
+.dining-types a:is([aria-current],:hover){color:var(--ink);border-color:currentColor;font-weight:450}
 .catalogue-results-layout section:has(>.dining-types) {display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center}
 .catalogue-results-layout section:has(>.dining-types)>:not(.dining-types,.catalogue-controls) {grid-column:1/-1}
 .dining-types {min-width:0;align-self:stretch}
@@ -330,7 +330,6 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
 .statvs-content .rd-gallery-sticky .rd-thumbs {display:flex;gap:12px;overflow:auto;max-width:100%;padding:4px 2px}
 .rd-thumbs button {flex:none}
 .statvs-content .rd-thumbs .rd-thumb {width:84px;height:64px;object-fit:contain}
-.statvs-content .rd-product-panel .piece-picker {margin-bottom:20px;border-bottom:1px solid var(--mid-grey)}
 .statvs-product-actions .cb:first-child {min-height:54px}
 .statvs-product-actions .cb:not(:first-child) {font-size:.91rem}
 @media(min-width:1101px) {

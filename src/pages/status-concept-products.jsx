@@ -26,11 +26,11 @@ import { categoryFromPath } from '../utils/categoryPaths'
 import { photographySrcSet, productSrcSet } from '../utils/imageVariants'
 import { getLangFromPath, withLang } from '../utils/language'
 import {
-  EDITORIAL_COLLECTION_KEYS, JOINED_CATEGORIES, SUBCATEGORIES, collectionGroups, collectionPieces, diningPool,
+  EDITORIAL_COLLECTION_KEYS, JOINED_CATEGORIES, SUBCATEGORIES, collectionGroups, collectionPieces,
   expandProductCollection, joinCollections, refineProductResults, sortProducts, titleOf, typeNamed,
 } from '../utils/productList'
 import { productCount, productRoute, slug } from '../utils/productLinks'
-import { findResults } from '../utils/productSearch'
+import { asksForDiningSets, findResults } from '../utils/productSearch'
 import { searchText } from '../utils/searchText'
 import { CATEGORY_TITLES } from '../utils/siteMetadata'
 import { withQuery } from '../utils/withQuery'
@@ -52,11 +52,14 @@ const CATEGORIES = [
   { key: 'statues', label: 'Statues', chip: statuesCategoryImg, banner: statuesCategoryImg, title: 'Statues' },
 ]
 // The names other lists and old links give to the same types.
-const DINING_ALIASES = { 'bar-stool': 'bar', armchair: 'chair', 'dining-set': 'sets', set: 'sets' }
+const DINING_ALIASES = { 'bar-stool': 'bar', armchair: 'chair' }
+// Sets of a table and its chairs are shown on Inspiration, where each leads to its pieces.
+const DINING_SETS = new Set(['sets', 'set', 'dining-set'])
+const SETS_PATH = '/images#dining'
 const DINING_TYPES = [
   ['', 'All pieces', 'Todas'], ['chair', 'Chairs', 'Cadeiras'],
   ['table', 'Tables', 'Mesas'], ['bar', 'Bar chairs', 'Cadeiras altas'],
-  ['bar-table', 'Bar tables', 'Mesas altas'], ['sets', 'Dining sets', 'Conjuntos de jantar'],
+  ['bar-table', 'Bar tables', 'Mesas altas'],
 ]
 
 const BRAND_OPTIONS = BRANDS.map(name => ({ value: name.toLowerCase(), label: name }))
@@ -114,7 +117,7 @@ export default function Products() {
   // The dining list has a tab for each of its types. A type it does not know shows them all.
   const diningType = DINING_ALIASES[request.type] || request.type
   const type = !dining ? request.type : DINING_TYPES.some(([value]) => value === diningType) ? diningType : ''
-  const listedProducts = dining ? diningPool(allProducts, type) : allProducts
+
   const shownAddress = location.pathname + location.search
 
   // Close the quick view when the filters change, but not on first load: a reset
@@ -129,7 +132,7 @@ export default function Products() {
   // An option appears once the catalogue has a product for it. The one in the
   // address stays, so an old link still shows which filter to clear.
   const subcategories = (SUBCATEGORIES[category] || []).filter(({ key }) => key === requestedSubcategory
-    || refineProductResults(listedProducts, { category, subcategory: key }).length > 0)
+    || refineProductResults(allProducts, { category, subcategory: key }).length > 0)
   const subcategory = subcategories.some(({ key }) => key === requestedSubcategory) ? requestedSubcategory : ''
   // A range also answers by its name, as links from the search had it.
   const kitchenRange = isKitchen && !builtIn ? kitchenCollections.find(({ key, label }) => [key, slug(label)].includes(collection))?.key : null
@@ -146,19 +149,19 @@ export default function Products() {
   const hasBrowseViews = ['lounge', 'dining', 'sunlounger'].includes(category) && !hasSearch && !collection
   const { products, offersBrands } = (() => {
     if ((!category && !hasSearch) || unknownRange) return { products: [] }
-    const candidates = inCollection ? pieces : expandProductCollection(hasSearch ? found : listedProducts, category === 'lounge' ? collection || family : '')
+    const candidates = inCollection ? pieces : expandProductCollection(hasSearch ? found : allProducts, category === 'lounge' ? collection || family : '')
     const within = inCollection ? {} : { category, collection: isKitchen ? kitchenRange : collection || family, builtIn }
-    const ofType = dining && type === 'sets' ? '' : type
-    const listed = refineProductResults(candidates, { ...within, subcategory, type: ofType, brand })
+
+    const listed = refineProductResults(candidates, { ...within, subcategory, type, brand })
     // Of one brand only, the list has nothing to choose. The types of the dining page are its tabs, not a filter.
-    const brandsHere = new Set(refineProductResults(candidates, { ...within, type: dining ? ofType : '' }).flatMap(brandsOf))
+    const brandsHere = new Set(refineProductResults(candidates, { ...within, type: dining ? type : '' }).flatMap(brandsOf))
     return {
       products: sortProducts(listed, { by: sort, hasSearch, dining, pt }),
       offersBrands: BRANDS.every(name => brandsHere.has(name)),
     }
   })()
 
-  const groups = collectionGroups(listedProducts, category)
+  const groups = collectionGroups(allProducts, category)
   // A filter, a search or a tab asks for pieces. Without any, a collection is one card.
   const refined = hasSearch || Boolean(collection || family || type || subcategory || brand)
   const entries = joinCollections(products, refined ? null : category, groups, { by: sort, pt })
@@ -189,6 +192,7 @@ export default function Products() {
   if (!category && pieces.length > 1) return <Navigate to={withLang(addressWith({ cat: getProductFacets(pieces[0]).category }), lang)} replace />
   if (pieces.length === 1 && !EDITORIAL_COLLECTION_KEYS.has(collection)) return <Navigate to={withLang(productRoute(pieces[0]), lang)} replace />
   // The page of all the collections is gone: each one is a card in its category.
+  if (dining && DINING_SETS.has(request.type)) return <Navigate to={withLang(SETS_PATH, lang)} replace />
   if (searchParams.has('browse')) return <Navigate to={withLang(addressWith({ browse: null }), lang)} replace />
   const offered = CATEGORIES.filter(({ key }) => key === category || stockedCategories.has(key)).map(item => ({ ...item, label: labelOf(item) }))
   if (!category && !hasSearch) return <Layout><CatalogueLanding categories={offered} pt={pt} /></Layout>
@@ -276,9 +280,14 @@ export default function Products() {
             {dining && <CategoryRail data-no-translate className="dining-types" aria-label={pt ? 'Tipo de peça' : 'Piece type'}>
               {DINING_TYPES.map(([value, en, label]) => <LocalizedLink key={value}
                 aria-current={value === type ? 'page' : undefined} to={addressWith({ type: value })}>{pt ? label : en}</LocalizedLink>)}
+              <LocalizedLink to={SETS_PATH}>{pt ? 'Inspiração' : 'Inspiration'}</LocalizedLink>
             </CategoryRail>}
             <CatalogueToolbar fields={fields} count={entries.length} withCollections={entries.some(entry => entry.pieces)} hasSearch={hasSearch} hasWidths={isKitchen} pt={pt} sort={sort} view={view}
               onChange={changes => updateQuery({ ...(category && Object.hasOwn(changes, 'type') ? { cat: category } : {}), ...changes })} />
+
+            {asksForDiningSets(search) && <LocalizedLink data-no-translate className="statvs-text-link" to={SETS_PATH}>
+              {pt ? 'Ver os conjuntos de jantar na Inspiração' : 'See the dining sets on Inspiration'}
+            </LocalizedLink>}
 
             {hasSearch && offersCollection && (
               <section className="rd-collection-choice" aria-label={pt ? 'Coleção encontrada' : 'Matching collection'}>

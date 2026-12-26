@@ -1,4 +1,4 @@
-import { approvedWhitePhoto } from '../data/approvedWhitePhotos'
+import { approvedWhitePhoto, chairSets } from '../data/approvedWhitePhotos'
 
 const studioOriginals = import.meta.glob('./images/*-original-*.webp', { eager: true, query: '?url', import: 'default' })
 const catalogueOriginals = import.meta.glob('/src/assets/images/sicily-*.jpg', { eager: true, query: '?url', import: 'default' })
@@ -68,14 +68,14 @@ export const fabricStudies = Object.fromEntries(Object.entries({
   // Made from the product's white cover.
   ...Object.fromEntries([
     'antalya-daybed', 'athens', 'bora-bora-slim', 'zagreb', 'dakkar', 'dijon', 'tahiti-2', 'tahiti', 'aruba-s-lounge', 'armona-lounge',
-    'dunbar-lounge', 'santorini-lounge', 'tokyo-lounge', 'versailles-lounge', 'orland-dining-set', 'lisbon-dining-table-lisbon-armchair',
-    'zanzibar-dinning', 'manila', 'cairo-sofa-set', 'zanzibar-2', 'laguna-dining-set',
+    'dunbar-lounge', 'santorini-lounge', 'tokyo-lounge', 'versailles-lounge', 'manila', 'cairo-sofa-set',
   ].map(id => [id, approvedWhitePhoto(id)])),
+  // The chair with its table: the set itself is on Inspiration.
+  ...Object.fromEntries(Object.entries(chairSets).map(([chair, set]) => [chair, [approvedWhitePhoto(set), studyFabrics, 'study-' + set]])),
   // Made from another photograph of the product.
   // The set in its beige aluminium, itself a colour study (scripts/duna-beige-study.py).
   duna: ['/product-images/studio/study-duna-beige.webp', studyFabrics, 'study-duna-beige'],
   seville: '/product-images/catalogue-white/B07-v2.webp',
-  'local-product-26644af809e8': '/product-images/catalogue-photos/lisbon-round-1.webp',
   'local-product-curated-celia-dining-armchair-artie-ivory-white-dune': '/product-images/catalogue-photos/celia-dining-1.webp',
   'local-product-curated-celia-living-armchair-artie-ivory-white-dune': '/product-images/catalogue-photos/celia-living-1.webp',
   // Two fabrics on one lounger: Lead Chiné changes both the body and the stripe, as on the maker's photograph.

@@ -11,6 +11,7 @@ import { getProductFacets, sourceFacets } from './productTaxonomy'
 import { productThumbnails as publicThumbnails } from './publicThumbnails'
 import { shadeModels } from './shadeModels'
 import { withdrawnProductIds } from './discontinuedCatalogueProducts'
+import { setsWithoutPage } from './inspirationSets'
 
 const sent = { kitchenRanges, productRecords, productSheets, retiredPaths, shadeModels }
 
@@ -44,6 +45,8 @@ it('says the same of each product as the catalogue it comes from', () => {
     for (const field of ['category', 'subcategory', 'productType', 'materialFamilies', 'collection', 'specs', 'images']) {
       expect(getProductFacets(productRecords[index])[field], `${product.id} ${field}`).toEqual(sourceFacets(product)[field])
     }
+    // The address of a set leads to Inspiration, so it has no page to compare.
+    if (setsWithoutPage.has(product.id)) return
     for (const field of ['name', 'ptName', 'images', 'specs', 'dims', 'finishes', 'sizeOptions']) {
       expect(pageProduct(product.id)[field], `${product.id} ${field}`).toEqual(sourcePage(product.id)[field])
     }

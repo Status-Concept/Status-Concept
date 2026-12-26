@@ -20,7 +20,7 @@ const coverCodes = {
   "orland-dining-set": "D06-v2",
   "laguna-dining-set": "D07",
   "lisbon-dining-table-lisbon-armchair": "D10-v2",
-  "zanzibar-2": "D15-v2",
+
   "zanzibar-dinning": "D16",
   "bora-bora-slim": "B03-v2",
   "seville": "B07-v2",
@@ -57,6 +57,7 @@ export const selectedCatalogueIds = new Set([
   "orland-dining-set",
   "laguna-dining-set",
   "lisbon-dining-table-lisbon-armchair",
+  // Not sold any more: its record stays for the pages that were saved.
   "zanzibar-2",
   "zanzibar-dinning",
   "bora-bora-slim",
@@ -67,7 +68,14 @@ export const selectedCatalogueIds = new Set([
   "athens",
   "corsica",
   "crete-sun-lounger",
-  "tahiti"
+  "tahiti",
+  // Dining chairs that are sold on their own.
+  "orlando-dining-armchair",
+  "zanzibar-dining-armchair",
+  "bern-dining-armchair",
+  "miami-dining-chair",
+  "laguna-dining-chair",
+  "reno-dining-chair"
 ])
 
 // White pictures of the exact Glatz model. The product page opens on them, before the maker's own
@@ -78,6 +86,13 @@ const parasols = {
 }
 
 const photo = code => code ? root + '/' + code + '.webp' : undefined
+// Chairs whose set is on Inspiration. Their page keeps the photograph of the set, which is the one that shows the fabrics.
+export const chairSets = {
+  'orlando-dining-armchair': 'orland-dining-set',
+  'laguna-dining-chair': 'laguna-dining-set',
+  'zanzibar-dining-armchair': 'zanzibar-dinning',
+}
+
 export const approvedWhitePhoto = id => Object.hasOwn(coverCodes, id) ? photo(coverCodes[id]) : undefined
 export const parasolPhoto = id => Object.hasOwn(parasols, id) ? `/product-images/${parasols[id]}/${id}.webp` : undefined
 export const approvedExtraPhoto = id => Object.hasOwn(alternateCodes, id) ? photo(alternateCodes[id]) : undefined

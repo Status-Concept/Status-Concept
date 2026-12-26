@@ -33,18 +33,18 @@ export function chosenFinishes(id, product, params) {
  * The photographs of the page in their order, each with the fabric preview it can show, and
  * what the open one is: the whole set, a setting, or a view that takes another fabric.
  */
-export function productGallery({ id, product, baseProduct, piece, table, choice, params, settingFailed, setFirst, activeImg }) {
+export function productGallery({ id, product, table, choice, params, settingFailed, setFirst, activeImg }) {
   const { requestedFabric, requestedFrame, requestedFinish, photographedFabric, photographedFrame, photographedFinish, separateFabricPhotos } = choice
   const part = params.get('part')
-  const tablePhotos = table?.model.part ? [table.image, ...baseProduct.images] : [table?.image]
+  // The first photograph of a table is the one of its finishes. Any other shows it in a set.
+  const tablePhotos = table ? [table.image, ...product.images.slice(1)] : []
   const gallery = withoutMaterialSwatches(table ? tablePhotos : photographedFinish?.images || product.photosByFrame?.[photographedFrame]
     || product.photosByFabric?.[photographedFabric] || product.images)
   const studioPhotos = limitPageImages(gallery.length ? gallery : [product.image || sicilyCornerImg], product)
     .filter(image => !settingFailed || image !== product.settingImage)
   // A fabric study is made from one exact photograph, usually the approved white cover,
   // so that photograph stays in the gallery while a study fabric is selected.
-  // A table alone has no fabric to choose: its study would swap the table for the whole set.
-  const studyView = productColourViews[id] || piece?.part === 'table' ? null : getStudyView(id, requestedFabric)
+  const studyView = productColourViews[id] ? null : getStudyView(id, requestedFabric)
   const usesDefaultPhotos = !part && !table && params.get('view') === null
     && !requestedFinish && !requestedFrame && (!requestedFabric || Boolean(studyView))
   const approvedMain = usesDefaultPhotos ? approvedWhitePhoto(id) || (params.get('size') ? undefined : parasolPhoto(id)) : undefined
@@ -59,9 +59,9 @@ export function productGallery({ id, product, baseProduct, piece, table, choice,
   // catalogue fabric, so it is left out while another fabric's own photographs are open.
   // It shows the frame the page opens with too, so it is left out while another finish is open.
   const openingFrame = !requestedFrame || (product.photosByFrame && photographedFrame === product.photographedFrame)
-  // A table's shows the finishes it opens with. A piece of a set has the illustration of the set.
+  // A table's shows the finishes it opens with.
   const ownScene = !part && (table ? table.original : openingFrame) ? terraceScene(id) : undefined
-  const scenes = !requestedFinish && !separateFabricPhotos ? [ownScene, setScene(id)].filter(Boolean) : []
+  const scenes = (!requestedFinish || requestedFinish === product.finishes?.[0]?.key) && !separateFabricPhotos ? [ownScene, setScene(id)].filter(Boolean) : []
   // A photograph of the piece in a setting: it shows its own fabric, whichever one is chosen for the studio views.
   const setting = product.settingImage && !part && !table && !settingFailed && !studioPhotos.includes(product.settingImage) ? product.settingImage : undefined
   const originals = [...new Set([...galleryOrder, setting, ...scenes].filter(Boolean))]

@@ -108,9 +108,19 @@
 .images-featured { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(300px, 30%)), 1fr)); gap: 24px; margin-bottom: 26px; }
 .images-featured .collection-index-card img { aspect-ratio: 16 / 9; }
 .images-featured small { flex: none; font-size: 13px; color: var(--text-body); }
+.inspiration-sets { margin-block: clamp(36px, 5vw, 72px) 26px; scroll-margin-top: calc(var(--header-h) + 24px); }
+.inspiration-sets > h2 { margin: 0 0 24px; font-size: clamp(28px, 3vw, 44px); font-weight: 400; line-height: 1.2; }
+.inspiration-sets ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(300px, 30%)), 1fr)); gap: 36px 24px; margin: 0; padding: 0; list-style: none; }
+.inspiration-sets li { scroll-margin-top: calc(var(--header-h) + 24px); }
+/* The whole set, with no chair cut off. */
+.inspiration-sets img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: var(--white); }
+.inspiration-sets img[src*="/catalog/"] { object-fit: cover; }
+.inspiration-sets h3 { margin: 12px 0 0; font-size: clamp(20px, 1.8vw, 26px); font-weight: 400; line-height: 1.25; }
+.inspiration-sets li p { display: flex; flex-wrap: wrap; column-gap: 24px; margin: 0; }
+.inspiration-sets li a { display: inline-flex; align-items: center; min-height: 44px; }
 .images-archive-toggle { margin-bottom: 24px; }
 @media (max-width: 760px) {
-  .images-featured { grid-template-columns: minmax(0, 1fr); }
+  .images-featured, .inspiration-sets ul { grid-template-columns: minmax(0, 1fr); }
 }
 .catalogue-controls { margin-bottom: 24px; font-size: 14px; }
 .catalogue-bar { display: flex; align-items: center; gap: 12px; min-height: 60px; border-block: 1px solid var(--mid-grey); }
@@ -263,7 +273,7 @@ body:has([aria-modal="true"]) .cookie-banner { display: none; }
   .header-actions, .nav-desktop, .skip-link, .site-history-back-wrap, .cookie-banner, .rd-mobile-cta, .catalogue-controls, .rd-search-scopes,
   .rd-results-search, .terrace-categories, .film-toggle, .open-photo-mark, .rd-detail-back, .rd-back-to-cats, .statvs-product-actions, .site-search-layer,
   .page-tool, .page-print, .withdrawn-product p, .terrace-save, .bespoke-entry, .dimension-request, .rd-tabs, .rd-thumbs, .terrace-tools button, .terrace-heart,
-  .my-terrace .terrace-layout aside :is(.cb, .terrace-copy), .terrace-guide > img, .terrace-guide .cb, .statvs-text-link, .rd-kitchen-hero a, .catalogue-product-film, .piece-picker,
+  .my-terrace .terrace-layout aside :is(.cb, .terrace-copy), .terrace-guide > img, .terrace-guide .cb, .statvs-text-link, .rd-kitchen-hero a, .catalogue-product-film,
   .rd-section[aria-labelledby="related-products-heading"], .statvs-footer-grid > div:not(:last-child) { display: none !important; }
   .statvs-footer { padding-block: 24px 0 !important; background: none !important; border-top: 1px solid #999; }
   footer.statvs-footer :is(*, a) { color: #000 !important; }
