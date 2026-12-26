@@ -52,8 +52,8 @@ export function keepAnswers(missing, sheet) {
 }
 
 // The pieces that the homepage and Inspiration show, then the rest: what is asked for most is answered first.
-const SHOWN_FIRST = ['oxford-modular-sofa', 'sicily-chaise', 'tahiti-2', 'antalya-daybed', 'lisbon-dining-table-lisbon-armchair', 'laguna-dining-set', 'local-product-7bd1a805d19d',
-  'berlin-modular-sofa', 'tokyo-lounge', 'bern', 'luanda-2', 'gibraltar', 'florida-dining']
+const SHOWN_FIRST = ['oxford-modular-sofa', 'sicily-chaise', 'tahiti-2', 'antalya-daybed', 'local-product-2c87b088d9e8', 'laguna-dining-table', 'laguna-dining-chair',
+  'berlin-modular-sofa', 'tokyo-lounge', 'luanda-2', 'gibraltar', 'florida-dining']
 const CATEGORIES = ['lounge', 'dining', 'sunlounger', 'tables']
 const place = (list, value) => (list.includes(value) ? list.indexOf(value) : list.length)
 
