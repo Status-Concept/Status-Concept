@@ -39,7 +39,7 @@ const records = [
   ['local-product-c014dbcbcb5b', 'Reno Bar Table & Chairs', 'Mesa alta e cadeiras Reno', [renoSet, renoTop],
     'Bar table in charcoal with four woven bar chairs. The dark top has fine veins.',
     'Mesa alta em antracite com quatro cadeiras altas entrançadas. O tampo escuro tem veios finos.',
-    { photographedFabric: 'Lead Chine', studyFabric: true }],
+    { photographedFabric: 'Lead Chine', studyFabric: true, fixedFinishes: true }],
   ['local-product-26644af809e8', 'Round Dining Table & Lisbon Armchairs', 'Mesa de jantar redonda e cadeiras com braços Lisbon', photos('lisbon-round'),
     'Lisbon armchairs in Old Grey surround a round, light grey ceramic top.',
     'Cadeiras Lisbon em Old Grey em redor de um tampo redondo em cerâmica cinzento-clara.'],
