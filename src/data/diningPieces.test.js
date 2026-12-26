@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { catalogueRedirect } from './catalogueAliases'
-import { isIllustratedPhoto } from './illustratedPhotos'
+import { isIllustration } from './illustratedPhotos'
 import { diningPieces } from './diningPieces'
 import { lisbonDining } from './lisbonDining'
 import { publicSearchProducts } from './productCatalog'
@@ -29,7 +29,7 @@ describe('dining pieces that were part of a set', () => {
 
   it('says which first pictures were drawn, and shows the photograph of the set after them', () => {
     for (const { id, images } of diningPieces) {
-      const illustrated = isIllustratedPhoto(offered(id).images[0])
+      const illustrated = isIllustration(offered(id).images[0])
       expect(illustrated, id).toBe(images[0].startsWith('/photography/dining/'))
       if (illustrated) expect(images[1]).toContain('/catalogue-photos/')
     }

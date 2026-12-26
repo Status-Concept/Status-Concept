@@ -4,6 +4,7 @@ import { RouterProvider, createMemoryRouter } from 'react-router-dom'
 import App from '../App'
 import { publicSearchProducts } from '../data/productCatalog'
 import { collectionPieces } from '../utils/productList'
+import { findResults } from '../utils/productSearch'
 
 afterEach(cleanup)
 
@@ -28,7 +29,7 @@ it('shows each collection of the lounge as one card, and every other piece on it
   const joined = new Set(collections.flatMap(({ collection }) => collectionPieces(publicSearchProducts, collection).map(({ name }) => name)))
   expect(all.filter(({ name, collection }) => !collection && joined.has(name))).toEqual([])
   expect(all).toHaveLength(23)
-  expect(screen.getByRole('status').textContent.trim()).toBe('23 products and collections shown')
+  expect(screen.getByRole('status').textContent.trim()).toBe('23 products and collections')
   cleanup()
   open('/pt/products/lounge/')
   expect(await cards()).toHaveLength(23)
@@ -140,4 +141,61 @@ it.each(['black-stainless-steel', 'carbon-line-teak', 'teak'])('still opens the 
   expect(kitchens.length).toBeGreaterThan(2)
   expect(await screen.findAllByRole('article')).toHaveLength(kitchens.length)
   expect(document.querySelector('.collection-pieces')).toBeNull()
+})
+
+it.each([
+  ['/en/products/dining/?collection=bora', 'Bora Bora', 'bora-bora'], ['/pt/products/shade/?collection=giant', 'Chapéus de sol gigantes', 'giant-parasols'],
+])('opens the collection that a part of its name belongs to: %s', async (path, name, key) => {
+  const router = open(path)
+  expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe(name)
+  expect(new URLSearchParams(router.state.location.search).get('collection')).toBe(key)
+})
+
+it.each([['en', 'Aluminium centre-pole parasols'], ['pt', 'Chapéus de sol de mastro central em alumínio']])('names a group of parasols in the language of the page (%s)', async (lang, name) => {
+  open(`/${lang}/products/shade/?collection=aluminium-centre-pole-parasols`)
+  expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe(name)
+})
+
+it.each(['reno', 'laguna', 'bella', 'lisbon', 'berlin', 'conrad'])('offers the collection %s among the results, as the search panel does', async name => {
+  open('/en/products/?q=' + name)
+  const { collection } = findResults(publicSearchProducts, name)
+  const link = (await screen.findByRole('heading', { level: 2, name: collection.name })).closest('a')
+  expect(new URL(link.href).searchParams.get('collection')).toBe(name)
+})
+
+it('leaves the brand behind when the category of a list changes', async () => {
+  const router = open('/en/products/lounge/?brand=able&sort=name')
+  await screen.findAllByRole('article')
+  fireEvent.click(within(screen.getByRole('navigation', { name: 'Switch category' })).getByRole('link', { name: 'Shade solutions' }))
+  await waitFor(() => expect(router.state.location.pathname).toContain('/products/shade'))
+  expect(router.state.location.search).toBe('?sort=name')
+  expect((await screen.findAllByRole('article')).length).toBeGreaterThan(0)
+})
+
+it('counts among the results only the pieces of the chosen brand, and keeps it from one category to the next', async () => {
+  const results = open('/en/products/?q=set&brand=able')
+  const tabs = async () => within(await screen.findByRole('group', { name: /^Filter sea/ }))
+  const numberOf = button => Number(button.textContent.match(/\d+$/)[0])
+  const names = (await tabs()).getAllByRole('button').map(button => button.textContent.replace(/\d+$/, ''))
+  expect(names.length).toBeGreaterThan(2)
+  let sum = 0
+  for (const name of [...names.slice(1), names[0]]) {
+    fireEvent.click((await tabs()).getByRole('button', { name: text => text.startsWith(name) }))
+    await waitFor(async () => expect((await tabs()).getByRole('button', { pressed: true }).textContent).toContain(name))
+    expect(results.state.location.search).toContain('brand=able')
+    const shown = numberOf((await tabs()).getByRole('button', { pressed: true }))
+    expect(await screen.findAllByRole('article')).toHaveLength(shown)
+    if (name === names[0]) expect(shown).toBe(sum)
+    sum += shown
+  }
+})
+
+it.each([
+  ['dining', 'laguna', true, 'laguna-dining-set/01'], ['coffee-side-tables', 'conrad', false, 'conrad-side-table'], ['lounge', 'sicily', true, 'collection-covers/sicily'],
+])('fills the frame with a setting and shows a cut-out whole: %s, %s', async (category, collection, fills, file) => {
+  open(`/en/products/${category}/?collection=${collection}`)
+  await screen.findByRole('list', { name: / pieces$/ })
+  const picture = document.querySelector('.collection-photo img')
+  expect(picture.getAttribute('src')).toContain(file)
+  expect(Boolean(picture.closest('.whole-collection'))).toBe(fills)
 })

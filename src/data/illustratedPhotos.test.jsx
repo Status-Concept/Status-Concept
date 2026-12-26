@@ -156,3 +156,16 @@ it.each(['en', 'pt'])('says so on the enlarged photograph and in the finishes li
   const palette = await waitFor(() => { const box = document.querySelector('.palette-photo'); expect(box).toBeTruthy(); return box }, slow)
   expectLabels([palette], lang)
 })
+
+it.each(['en', 'pt'])('gives one answer about a picture on the page, in the saved pieces and in the library (%s)', async lang => {
+  const choice = 'bella-dining-armchair?finish=dark-dark'
+  expect(isIllustration(currentPhoto({ id: 'bella-dining-armchair', route: '/product/' + choice }))).toBe(true)
+  open(`/${lang}/product/${choice}`)
+  await screen.findByRole('heading', { level: 1 }, slow)
+  expect(picture(document.querySelector('.rd-desktop-main-image'))).toContain('dark-dark')
+  expect(says(document.querySelector('.rd-detail-layout'), lang)).toBe(true)
+  cleanup()
+  open(`/${lang}/fabric-library?piece=${choice.replace('?', '&')}`)
+  const palette = await waitFor(() => { const box = document.querySelector('.palette-photo'); expect(box).toBeTruthy(); return box }, slow)
+  expect(says(palette, lang)).toBe(true)
+})

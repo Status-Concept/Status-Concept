@@ -23,7 +23,7 @@ const finish = (parts, ...photos) => ({
 export const lowTables = [
   lowTable({
     id: 'tokyo-coffee-table', name: 'Tokyo Coffee Table', ptName: 'Mesa de centro Tokyo', collectionName: 'Tokyo', type: 'coffee-table',
-    finishFields: ['frame', 'top'], finishes: [finish({ frame: 'Charcoal', top: 'Light Grey' }, 'tokyo-coffee-table-1')],
+    sampleMaterial: 'base', finishFields: ['frame', 'top'], finishes: [finish({ frame: 'Charcoal', top: 'Light Grey' }, 'tokyo-coffee-table-1')],
     copy: [
       'Low rectangular coffee table with a slim top and four slanted legs. The top is light grey with fine veins.',
       'Mesa de centro baixa e retangular, com um tampo fino e quatro pés inclinados. O tampo é cinzento-claro, com veios finos.',
@@ -55,7 +55,7 @@ export const lowTables = [
   }),
   lowTable({
     id: 'conrad-side-table', name: 'Conrad Side Table', ptName: 'Mesa de apoio Conrad', collectionName: 'Conrad', type: 'side-table', subcategories: ['aluminium'],
-    finishFields: ['colour'], finishes: [
+    sampleMaterial: 'base', finishFields: ['colour'], finishes: [
       finish({ colour: 'Charcoal' }, 'conrad-side-table-charcoal'),
       finish({ colour: 'Light Grey' }, 'conrad-side-table-light-grey'),
       finish({ colour: 'White' }, 'conrad-side-table-white'),
@@ -67,7 +67,7 @@ export const lowTables = [
   }),
   lowTable({
     id: 'u-shaped-side-table', name: 'U-Shaped Side Table', ptName: 'Mesa de apoio em U', type: 'side-table', subcategories: ['aluminium'],
-    materialFamilies: ['aluminium', 'ceramic'], finishFields: ['frame', 'top'], finishes: [
+    materialFamilies: ['aluminium', 'ceramic'], sampleMaterial: 'base', finishFields: ['frame', 'top'], finishes: [
       finish({ frame: 'Charcoal', top: 'Grey' }, 'u-shaped-side-table-charcoal'),
       finish({ frame: 'Matte Black', top: 'Grey' }, 'u-shaped-side-table-black'),
       finish({ frame: 'White', top: 'Light Grey' }, 'u-shaped-side-table-white'),

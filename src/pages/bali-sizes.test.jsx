@@ -79,3 +79,31 @@ it.each([
   await open('/en' + today)
   expect(await screen.findByRole('button', { name: /Remove from My Terrace/ })).toBeTruthy()
 })
+
+it.each([
+  ['en', 'Single sun lounger', 'Ask for dimensions'], ['pt', 'Espreguiçadeira individual', 'Pedir medidas'],
+])('says whose size it is, and asks for the one of the double (%s)', async (lang, single, ask) => {
+  await open(`/${lang}/product/bali/`)
+  expect(document.querySelector('#product-dimensions').textContent).toContain(single)
+  expect(document.querySelector('#product-dimensions').textContent).toContain('90 cm')
+  expect(screen.queryByRole('link', { name: ask })).toBeNull()
+  cleanup()
+  await open(`/${lang}/product/bali/?finish=double`)
+  expect(document.querySelector('#product-dimensions')).toBeNull()
+  expect(document.querySelector('main').textContent).not.toContain('90 cm')
+  expect(screen.getByRole('link', { name: ask })).toBeTruthy()
+})
+
+it('takes the size, the fabric and the frame to the finishes page, on a material the piece has', async () => {
+  const link = () => new URL(screen.getByRole('link', { name: 'Explore bespoke finishes' }).getAttribute('href'), 'http://x').searchParams
+  await open('/en/product/bali/?finish=double&fabric=3758&frame=Beige')
+  expect(Object.fromEntries(link())).toEqual({ piece: 'bali', sample: 'Sooty', frame: 'Beige', finish: 'double' })
+  cleanup()
+  await open('/en/product/lisbon-dining-armchair/')
+  expect(link().get('material')).toBe('rope')
+  for (const id of ['tokyo-coffee-table', 'conrad-side-table', 'u-shaped-side-table']) {
+    cleanup()
+    await open(`/en/product/${id}/`)
+    expect(link().get('material'), id).toBe('base')
+  }
+})

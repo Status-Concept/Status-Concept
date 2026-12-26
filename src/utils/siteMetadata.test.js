@@ -5,7 +5,7 @@ import { productSchema, productSummary, productTitle } from './productPage'
 import { CATEGORY_SLUGS } from './categoryPaths'
 import { publicSearchProducts } from '../data/productCatalog'
 import { kitchenRanges } from '../data/kitchenRanges'
-import { EDITORIAL_COLLECTION_KEYS, collectionGroups } from './productList'
+import { collectionGroups } from './productList'
 import { ptTaglines } from '../data/productCopyPt'
 
 const describeProduct = (product, pt) => productDescription('Name', pt, productText(product, pt, { grill: 'Texto em português.' }))
@@ -91,9 +91,9 @@ it('ends every product description at the end of a sentence, without its name, a
 it('knows by name every collection that has a page of its own', () => {
   for (const category of Object.keys(CATEGORY_SLUGS)) {
 
-    // A family with one piece opens that piece, unless it is one of the seven collections.
+    // A family with one piece opens that piece.
     const listed = category === 'kitchen' ? kitchenRanges.map(({ key }) => key) : collectionGroups(publicSearchProducts, category)
-      .filter(({ key, pieces }) => EDITORIAL_COLLECTION_KEYS.has(key) || pieces.length > 1).map(({ key }) => key)
+      .filter(({ pieces }) => pieces.length > 1).map(({ key }) => key)
     expect(Object.keys(COLLECTIONS[category]).sort(), category).toEqual(listed.sort())
   }
 })
@@ -109,5 +109,4 @@ it('gives a list the title of what it shows', () => {
   expect(title('kitchen', 'collection=teak', true)).toBe('Teca · Cozinhas de exterior')
   expect(title('shade', 'collection=giant-parasols', true)).toBe('Chapéus gigantes · Soluções de sombra')
   expect(title('lounge', 'q=sofa')).toBe('Search: sofa')
-  expect(title('lounge', 'collection=florida')).toBe('Florida · Dining')
 })

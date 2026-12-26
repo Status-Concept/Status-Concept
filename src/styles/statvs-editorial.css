@@ -129,7 +129,7 @@
 .catalogue-filter-trigger:hover, .catalogue-sort:hover { color: var(--accent-hover); }
 .catalogue-filter-number { min-width: 21px; min-height: 21px; display: grid; place-items: center; border-radius: 50%; background: var(--light-grey); font-size: 12px; }
 .catalogue-result-count { margin: 0; color: var(--text-grey); font-size: 13px; }
-.catalogue-meta { display: flex; flex: 1 0 auto; align-items: center; gap: 12px; min-width: 0; }
+.catalogue-meta { display: flex; flex: 1 1 auto; align-items: center; gap: 12px; min-width: 0; }
 .catalogue-filter-trigger ~ .catalogue-meta .catalogue-result-count { border-left: 1px solid var(--mid-grey); padding-left: 12px; }
 .catalogue-inline { display: flex; flex: 0 1 auto; gap: 8px; min-width: 0; max-width: 0; overflow: hidden; }
 .catalogue-bar[data-open="true"] .catalogue-inline { max-width: 100%; overflow-x: auto; padding-block: 6px; }
@@ -162,13 +162,22 @@
   .catalogue-inline select { width: 100%; padding-inline: 10px 6px; }
   .catalogue-bar[data-open="true"] .catalogue-filter-number { display: none; }
 }
-.catalogue-sort { margin-left: auto; max-width: 42%; border: 0; background: none; cursor: pointer; }
+/* The order stays in sight on a phone: the text of the count takes a second line instead. */
+.catalogue-sort { margin-left: auto; flex-shrink: 0; max-width: 60%; border: 0; background: none; cursor: pointer; }
 .catalogue-applied { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 8px; }
 .catalogue-applied button, .catalogue-clear { min-height: 44px; font: inherit; font-size: 13px; color: var(--text-dark); border: 0; cursor: pointer; }
 .catalogue-applied button:not(.catalogue-clear) { display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; background: var(--off-white); }
 .catalogue-applied button:hover { color: var(--accent-hover); }
 .catalogue-clear { background: none; padding: 0; text-decoration: underline; text-underline-offset: 4px; }
 .catalogue-more { position: relative; }
+/* On the narrowest phones the names of the order still end with the page. */
+@media (max-width: 360px) {
+  .catalogue-meta { gap: 6px; }
+  .catalogue-filter-trigger ~ .catalogue-meta .catalogue-result-count { padding-left: 6px; }
+  .catalogue-sort { max-width: 62%; }
+}
+/* With one result or none there is no order to choose, and the panel opens towards the left. */
+.catalogue-result-count + .catalogue-more { margin-left: auto; }
 .catalogue-more summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--text-body); }
 .catalogue-more summary::after { content: ""; width: 5px; height: 5px; border: solid currentColor; border-width: 0 1px 1px 0; transform: rotate(45deg); margin: -3px 3px 0 7px; }
 .catalogue-more-panel { position: absolute; top: 100%; right: 0; z-index: 20; width: min(230px, calc(100vw - 48px)); padding: 14px; background: var(--white); border: 1px solid var(--mid-grey); }

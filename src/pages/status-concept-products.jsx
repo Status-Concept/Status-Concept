@@ -27,7 +27,7 @@ import { categoryFromPath } from '../utils/categoryPaths'
 import { photographySrcSet, productSrcSet } from '../utils/imageVariants'
 import { getLangFromPath, withLang } from '../utils/language'
 import {
-  EDITORIAL_COLLECTION_KEYS, JOINED_CATEGORIES, SUBCATEGORIES, collectionGroups, collectionPieces,
+  JOINED_CATEGORIES, SUBCATEGORIES, collectionGroups, collectionPieces,
   expandProductCollection, joinCollections, refineProductResults, sortProducts, titleOf, typeNamed,
 } from '../utils/productList'
 import { productCount, productRoute, slug } from '../utils/productLinks'
@@ -144,8 +144,11 @@ export default function Products() {
   const labelOf = item => (pt && item.ptLabel) || item.label
 
   const { collection: foundCollection, found } = findResults(allProducts, search)
-  const offersCollection = foundCollection && EDITORIAL_COLLECTION_KEYS.has(foundCollection.key)
+  const offersCollection = foundCollection
     && !(category || collection || family || subcategory || type)
+
+  // The numbers of the categories are of the brand chosen, as the list is.
+  const foundOfBrand = refineProductResults(found, { brand })
 
   const hasBrowseViews = ['lounge', 'dining', 'sunlounger'].includes(category) && !hasSearch && !collection
   const { products, offersBrands } = (() => {
@@ -177,9 +180,9 @@ export default function Products() {
     }
     return withQuery('/products', params)
   }
-  // The filters belong to one category; the order and the view chosen stay. Only the kitchens have widths.
-  const categoryAddress = key => addressWith({
-    cat: key, collection: null, piece: null, family: null, subcat: null, type: null, mode: null, browse: null, ...(sort === 'width' && key !== 'kitchen' && { sort: null }),
+  // The filters belong to one category; the order and the view chosen stay, and the brand too among the results of a search. Only the kitchens have widths.
+  const categoryAddress = (key, keptBrand = null) => addressWith({
+    cat: key, collection: null, piece: null, family: null, subcat: null, type: null, brand: keptBrand, mode: null, browse: null, ...(sort === 'width' && key !== 'kitchen' && { sort: null }),
   })
   // A filter keeps the visitor at the same place of the list. Another search starts at the top.
   const updateQuery = changes => goTo(addressWith(changes), { keepPlace: !('q' in changes) })
@@ -191,7 +194,11 @@ export default function Products() {
   if (standalone) return <Navigate to={withLang(`/product/${standalone.id}`, lang)} replace />
   // A collection named without its category opens in the one of its first piece.
   if (!category && pieces.length > 1) return <Navigate to={withLang(addressWith({ cat: getProductFacets(pieces[0]).category }), lang)} replace />
-  if (pieces.length === 1 && !EDITORIAL_COLLECTION_KEYS.has(collection)) return <Navigate to={withLang(productRoute(pieces[0]), lang)} replace />
+  if (pieces.length === 1) return <Navigate to={withLang(productRoute(pieces[0]), lang)} replace />
+  // A part of a name ("bora") or a family that is now in another ("bella-reclining") opens the collection it belongs to.
+  const group = inCollection && pieces.length > 0 && (groups.find(({ key }) => key === collection) || groups.find(({ pieces: own }) => own.includes(pieces[0])))
+  const groupName = group && productCollectionLabel({ collection: group.name }, pt)
+  if (group && group.key !== collection) return <Navigate to={withLang(addressWith({ collection: group.key }), lang)} replace />
   // The page of all the collections is gone: each one is a card in its category.
   if (dining && DINING_SETS.has(request.type)) return <Navigate to={withLang(SETS_PATH, lang)} replace />
   if (searchParams.has('browse')) return <Navigate to={withLang(addressWith({ browse: null }), lang)} replace />
@@ -200,15 +207,14 @@ export default function Products() {
   const categoryRail = !hasSearch && <CategoryRail className="terrace-categories" aria-label={pt ? 'Mudar de categoria' : 'Switch category'}>
     {offered.map(({ key, label }) => <LocalizedLink key={key} aria-current={category === key ? 'page' : undefined} to={categoryAddress(key)}>{label}</LocalizedLink>)}
   </CategoryRail>
-  const collectionName = inCollection && groups.find(({ key }) => key === collection)?.name
   if (pieces.length && !type && !subcategory && !brand) return <Layout>
     {categoryRail}
-    <CollectionPage id={collection} name={collectionName} pieces={pieces} chosenId={searchParams.get('piece')} addressWith={addressWith}
+    <CollectionPage id={collection} name={groupName} pieces={pieces} chosenId={searchParams.get('piece')} addressWith={addressWith}
       back={{ to: categoryAddress(category), label: labelOf(selectedCategory) }} pt={pt} />
   </Layout>
 
   const familyOptions = groups
-    .filter(group => !group.productId && (category === 'lounge' ? EDITORIAL_COLLECTION_KEYS.has(group.key) : category === 'shade' || group.here > 1))
+    .filter(group => !group.productId && (category === 'shade' || group.here > 1))
     .map(({ key, name }) => ({ value: key, label: (pt && portuguese().filterLabelsPt[key]) || productCollectionLabel({ collection: name }) }))
   const rangeOptions = kitchenCollections.map(({ key, label }) => ({ value: key, label }))
   const inPortuguese = ({ value, label }) => ({ value, label: (pt && portuguese().filterLabelsPt[value]) || label })
@@ -234,7 +240,7 @@ export default function Products() {
 
   const banner = !hasSearch && !inCollection && (category === 'statues' || builtIn) && selectedCategory?.banner
   const title = hasSearch ? 'Search results' : builtIn ? 'Built-in kitchens'
-    : collectionName || (pt && selectedCategory.ptLabel) || selectedCategory.title
+    : groupName || (pt && selectedCategory.ptLabel) || selectedCategory.title
   // The ready-made message to the showroom names the category in the language of the page.
   const categoryName = builtIn ? (pt ? 'Cozinhas de encastrar' : 'Built-in kitchens')
     : CATEGORY_TITLES[category]?.[pt ? 1 : 0] || (pt ? 'Mobiliário de exterior' : 'Outdoor furniture')
@@ -257,9 +263,9 @@ export default function Products() {
 
         <div className={`rd-products-layout ${isKitchen && !hasSearch ? 'kitchen-products-layout' : ''} ${inCollection ? 'collection-products-layout' : ''} catalogue-results-layout`}>
           <section>
-            {hasSearch && <ResultsSearch query={search} address={shownAddress} total={found.length} category={category} pt={pt}
-              scopes={CATEGORIES.map(item => ({ key: item.key, label: labelOf(item), count: found.filter(product => getProductFacets(product).category === item.key).length })).filter(({ count }) => count > 0)}
-              onSearch={text => updateQuery({ q: text })} onScope={key => goTo(categoryAddress(key), { keepPlace: true })} />}
+            {hasSearch && <ResultsSearch query={search} address={shownAddress} total={foundOfBrand.length} category={category} pt={pt}
+              scopes={CATEGORIES.map(item => ({ key: item.key, label: labelOf(item), count: foundOfBrand.filter(product => getProductFacets(product).category === item.key).length })).filter(({ key, count }) => count > 0 || key === category)}
+              onSearch={text => updateQuery({ q: text })} onScope={key => goTo(categoryAddress(key, brand || null), { keepPlace: true })} />}
             {!hasSearch && isKitchen && !builtIn && (
               <nav className="kitchen-ranges" data-no-translate aria-label={pt ? 'Gamas de cozinhas' : 'Kitchen ranges'}>
                 {kitchenCollections.map(({ key, label, count }) => (

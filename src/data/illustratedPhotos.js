@@ -16,8 +16,7 @@ export const illustratedPhotos = [
 ]
 
 const illustrated = new Set(illustratedPhotos)
-export const isIllustratedPhoto = image => illustrated.has(image)
 // How the names begin of the settings, and of the colours tried on a picture of the list.
 const madeFromThem = ['/product-images/terrace/', '/product-images/studio/bali-', '/product-images/studio/local-product-951bb7c63b93-']
-/** The same, counting those too: for every place that may show any of them. */
-export const isIllustration = image => isIllustratedPhoto(image) || madeFromThem.some(name => image?.startsWith(name))
+/** The one rule for every place that shows a picture with a name. */
+export const isIllustration = image => illustrated.has(image) || madeFromThem.some(name => image?.startsWith(name))

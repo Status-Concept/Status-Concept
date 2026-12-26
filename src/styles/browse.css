@@ -115,6 +115,9 @@
   .dining-types+.catalogue-controls {display:contents}
   .catalogue-results-layout .dining-types+.catalogue-controls .catalogue-bar {align-self:stretch;padding-inline-start:20px;border-bottom:1px solid var(--mid-grey)}
   .dining-types+.catalogue-controls .catalogue-sort {max-width:none}
+  /* The open filters take a line of their own: beside them the last tabs would not fit. */
+  .catalogue-results-layout section:has(>.dining-types):has(.catalogue-bar[data-open="true"]) {grid-template-columns:minmax(0,1fr)}
+  .catalogue-results-layout .dining-types+.catalogue-controls .catalogue-bar[data-open="true"] {padding-inline-start:0}
   .dining-types+.catalogue-controls .catalogue-applied {grid-column:1/-1}
 }
 @media(max-width:1100px){

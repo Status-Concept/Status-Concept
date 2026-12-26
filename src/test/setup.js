@@ -1,8 +1,12 @@
 // jsdom lacks a few browser APIs the app touches on mount (scroll-animation
 // observers, media queries). Stub them so component mounts don't throw.
-import { vi } from 'vitest'
+import { afterEach, vi } from 'vitest'
 import { configure } from '@testing-library/react'
 import { loadPortuguese } from '../utils/portuguese'
+import { forgetTyped } from '../utils/typedEnquiry'
+
+// Each test is a visit of its own.
+afterEach(forgetTyped)
 
 // The 1 s default for findBy/waitFor runs out when every core is busy with a full run,
 // and lazy pages then look missing. The test timeout in vitest.config.js covers the rest.

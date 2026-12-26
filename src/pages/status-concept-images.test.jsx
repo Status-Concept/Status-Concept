@@ -1,9 +1,9 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router-dom'
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest'
 import App from '../App'
 import ImageArchive from '../components/ImageArchive'
-import { isIllustratedPhoto } from '../data/illustratedPhotos'
+import { isIllustration } from '../data/illustratedPhotos'
 import { inspirationSets } from '../data/inspirationSets'
 import { publicSearchProducts } from '../data/productCatalog'
 import { productSlug } from '../utils/productSlugs'
@@ -53,7 +53,7 @@ it.each(['en', 'pt'])('shows each dining set with links to its pieces, at the pl
     const { name, ptName, image, pieces } = inspirationSets[index]
     expect(within(card).getByRole('heading').textContent).toBe(lang === 'pt' ? ptName : name)
     expect(card.querySelector('img').getAttribute('src')).toBe(image)
-    expect(card.textContent.includes(lang === 'pt' ? 'Ilustração IA' : 'AI illustration')).toBe(image.includes('/terrace/') || isIllustratedPhoto(image))
+    expect(card.textContent.includes(lang === 'pt' ? 'Ilustração IA' : 'AI illustration')).toBe(image.includes('/terrace/') || isIllustration(image))
     expect(card.querySelector('img').srcset).toMatch(/ (400|480)w/)
     const links = within(card).getAllByRole('link').map(link => [link.textContent, link.getAttribute('href')])
     // A set whose pieces are not all on the site can be asked for whole.
@@ -78,6 +78,21 @@ it.each([
   render(<MemoryRouter initialEntries={[address]}><App /></MemoryRouter>)
   await screen.findByRole('region', { name: /Dining sets|Conjuntos de jantar/ }, { timeout: 15000 })
   await waitFor(() => expect(seen).toContain(place))
+  delete Element.prototype.scrollIntoView
+}, 20000)
+
+it('goes to the dining sets again with the same link, and stays where it is with the other language', async () => {
+  const seen = []
+  Element.prototype.scrollIntoView = function () { seen.push(this.id) }
+  const router = createMemoryRouter([{ path: '*', element: <App /> }], { initialEntries: ['/en/images/#dining'] })
+  render(<RouterProvider router={router} />)
+  await screen.findByRole('region', { name: 'Dining sets' }, { timeout: 15000 })
+  await waitFor(() => expect(seen).toEqual(['dining']))
+  await act(() => router.navigate('/en/images/#dining', { replace: true }))
+  await waitFor(() => expect(seen).toEqual(['dining', 'dining']))
+  await act(() => router.navigate('/pt/images/#dining', { replace: true }))
+  await screen.findByRole('region', { name: 'Conjuntos de jantar' })
+  expect(seen).toHaveLength(2)
   delete Element.prototype.scrollIntoView
 }, 20000)
 

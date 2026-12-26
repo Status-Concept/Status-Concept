@@ -145,9 +145,10 @@ describe('responsive collection presentation', () => {
     '/en/products?cat=lounge&collection=florida',
     '/en/products?cat=dining&collection=florida-dining',
     '/en/product/local-product-76d9292a9635',
-  ])('redirects legacy Florida catalogue links to active Dining products from %s', async (path) => {
+  ])('opens the one Florida piece, with the film of the collection, from %s', async (path) => {
     renderProductsAt(path)
-    expect(await pieces('Florida')).toEqual(['Florida Dining Table'])
+    expect(await screen.findByRole('heading', { level: 1, name: 'Florida Dining Table' })).toBeTruthy()
+    expect(document.querySelector('.catalogue-product-film source').getAttribute('src')).toBe('/videos/florida-collection-hero.mp4')
   })
 
   it.each([

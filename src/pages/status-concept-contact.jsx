@@ -14,6 +14,7 @@ import { enquiryMailto, enquiryWhatsapp, pasteNotice } from "../utils/enquiryLin
 import { askedPage, askedProduct, openingLine, visitLine } from "../utils/enquiryPath";
 import { enquiryText, INTERESTS, isEmail, VISITORS } from "../utils/enquiryText";
 import { sendEnquiry } from "../utils/sendEnquiry";
+import { forgetTyped, keepTyped, typedFields, typedProposal, withProposal } from "../utils/typedEnquiry";
 import { getLangFromPath } from "../utils/language";
 import { siteAddress } from "../utils/siteAddress";
 import "../styles/contact.css";
@@ -37,7 +38,8 @@ const CONTACT_PAGE = () => {
   const location = useLocation();
   const pt = getLangFromPath(location.pathname) === "pt";
   const { favorites } = useFavorites();
-  const [formData, setFormData] = useState(EMPTY);
+  const [formData, setFormData] = useState(() => ({ ...EMPTY, ...typedFields() }));
+  const proposed = useRef(typedProposal());
   const showroomKey = SHOWROOMS.find(({ key }) => key === searchParams.get("showroom"))?.key || "";
   const visit = searchParams.get("visit") === "1";
   const chosenShowroom = visit && SHOWROOMS.find(({ key }) => key === formData.showroom);
@@ -49,10 +51,16 @@ const CONTACT_PAGE = () => {
   // A product enquiry can arrive via ?product= or router state (from a product page).
   const enquiryProduct = askedProduct(searchParams, pt) || location.state?.product || "";
   const productPage = askedPage(searchParams);
+  // The same in both languages: the name of the piece as it is shown changes with the language.
+  const request = (location.state?.product || '') + '?' + searchParams;
   const dimensions = searchParams.has('dimensions');
   const enquiryInterest = searchParams.get("interest") || location.state?.interest || "";
   // From the latest values: typing at once must not undo what the page has just filled in.
-  const change = ({ target: { name, value } }) => setFormData((prev) => ({ ...prev, [name]: value }));
+  const change = ({ target: { name, value } }) => {
+    if (name === "message") proposed.current = { request, draft };
+    keepTyped(name, value, { request, draft });
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
   const [status, setStatus] = useState("idle"); // idle | sending | sent | error | prepared
   const [robotAnswer, setRobotAnswer] = useState("");
   const [attempt, setAttempt] = useState(0);
@@ -63,7 +71,6 @@ const CONTACT_PAGE = () => {
   const [copyStatus, setCopyStatus] = useState("");
   const [activeShowroom, setActiveShowroom] = useState(() => searchParams.get("showroom") === "almancil" ? 1 : 0);
 
-  const previousDraft = useRef('');
   const page = productPage && '\n' + siteAddress(productPage, pt);
   const draft = selection || (visit ? visitLine({ showroom: chosenShowroom, name: enquiryProduct }, pt) + page : enquiryProduct ? (
     dimensions
@@ -71,13 +78,13 @@ const CONTACT_PAGE = () => {
       : (pt ? 'Gostaria de pedir uma proposta para: ' : "I'd like a proposal for: ") + enquiryProduct + '.'
   ) + page : openingLine(searchParams, pt));
   useEffect(() => {
-    const previous = previousDraft.current;
-    previousDraft.current = draft;
+    const previous = proposed.current;
+    if (draft) proposed.current = { request, draft };
     setFormData(prev => ({
       ...prev, interest: prev.interest || enquiryInterest,
-      message: !prev.message || prev.message === previous ? draft : prev.message
+      message: withProposal(prev.message, previous, { request, draft }),
     }));
-  }, [draft, enquiryInterest]);
+  }, [draft, request, enquiryInterest]);
   const visitorKind = Object.hasOwn(VISITORS, searchParams.get("visitor") || "") ? searchParams.get("visitor") : "";
   useEffect(() => setFormData(prev => ({
     ...prev, visitor: visitorKind || prev.visitor, showroom: visit ? showroomKey || prev.showroom : "", day: visit ? prev.day : "",
@@ -140,6 +147,7 @@ const CONTACT_PAGE = () => {
     try {
       await sendEnquiry(enquiry);
       setStatus("sent");
+      forgetTyped();
       setFormData(EMPTY);
     } catch (error) {
       // Do NOT claim success on failure — surface an honest error with direct

@@ -13,14 +13,16 @@ import { productThumbnail } from '../../utils/productThumbnail'
 
 const COLLECTION_VIDEOS = {
   luanda: 'luanda-collection-hero',
-  florida: 'florida-collection-hero',
   antigua: 'antigua-collection-hero-20261105',
   oxford: 'oxford-collection-hero-20261105',
 }
 
-/** The whole collection, before a piece is chosen: its film, its cover, or one of its own pieces in a setting. */
-const wholePhoto = (id, pieces) => (COLLECTION_VIDEOS[id] ? `/videos/${COLLECTION_VIDEOS[id]}-poster.jpg`
-  : id === 'bali' ? baliCollectionHero : collectionCovers.get(id) || pieces.map(ambientPhoto).find(Boolean) || productThumbnail(pieces[0]))
+// The pieces of the collection together, where none of them has a photograph in a setting.
+const TOGETHER = { laguna: '/product-images/catalog/laguna-dining-set/01.webp' }
+
+/** The whole collection, before a piece is chosen: its film, its cover, or its own pieces in a setting. */
+const settingPhoto = (id, pieces) => (COLLECTION_VIDEOS[id] ? `/videos/${COLLECTION_VIDEOS[id]}-poster.jpg`
+  : id === 'bali' ? baliCollectionHero : collectionCovers.get(id) || TOGETHER[id] || pieces.map(ambientPhoto).find(Boolean))
 
 function WholeCollection({ id, photo, pt }) {
   const still = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -46,6 +48,9 @@ export default function CollectionPage({ id, name, pieces, chosenId, addressWith
     // Where the pieces are below the picture, a piece of the last rows would change it out of sight.
     if (photo.current.getBoundingClientRect().top < 0) photo.current.scrollIntoView({ block: 'start' })
   }, [chosenId])
+  // A piece cut out on white is shown whole: only a setting fills the frame.
+  const setting = settingPhoto(id, pieces)
+  const whole = setting || productThumbnail(pieces[0])
   return (
     <main className="collection-page statvs-frame">
       <header>
@@ -53,11 +58,11 @@ export default function CollectionPage({ id, name, pieces, chosenId, addressWith
         <h1 className="rd-title ff" data-no-translate>{name}</h1>
       </header>
       <figure ref={photo} className="collection-photo" data-no-translate>
-        <div className={chosen ? undefined : 'whole-collection'}>{chosen ? <LargePhoto key={chosen.id} src={productThumbnail(chosen)} /> : <WholeCollection id={id} photo={wholePhoto(id, pieces)} pt={pt} />}</div>
+        <div className={setting && !chosen ? 'whole-collection' : undefined}>{chosen ? <LargePhoto key={chosen.id} src={productThumbnail(chosen)} /> : <WholeCollection id={id} photo={whole} pt={pt} />}</div>
         <figcaption>
           <div>
             <p aria-live="polite">{chosen ? titleOf(chosen, pt) : pt ? 'Escolha uma peça para a ver aqui.' : 'Choose a piece to see it here.'}</p>
-            {chosen ? <CardLabel product={chosen} pt={pt} className="rd-product-cat fs" /> : <PictureLabel image={wholePhoto(id, pieces)} pt={pt} />}
+            {chosen ? <CardLabel product={chosen} pt={pt} className="rd-product-cat fs" /> : <PictureLabel image={whole} pt={pt} />}
           </div>
           {chosen && <>
             <Heart product={chosen} pt={pt} size={18} />

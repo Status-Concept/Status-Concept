@@ -44,7 +44,7 @@ const sicilySet = {
 /** Where the links to the pieces of a retired collection go now. */
 export const retiredCollections = [
   [retiredBaliProductIds, '/products?cat=lounge&collection=bali'],
-  [retiredFloridaProductIds, '/products?cat=dining&collection=florida'],
+  [retiredFloridaProductIds, '/product/florida-dining'],
   [retiredBerlinProductIds, '/products?cat=lounge&collection=berlin'],
   // The sets of a table and its chairs, each at its place on Inspiration.
   ...inspirationSets.map(({ id }) => [[id], '/images#' + productSlug(id)]),

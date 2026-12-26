@@ -20,7 +20,7 @@ import { publicSearchProducts } from '../data/productCatalog'
 import { SHOWROOMS } from '../data/showrooms'
 import { traySideTable } from '../data/traySideTable'
 import { productSrcSet, fabricSrcSet } from '../utils/imageVariants'
-import { fabricCode } from '../utils/terrace'
+import { currentPhoto, fabricCode } from '../utils/terrace'
 import { fabricStudies, getColourTarget } from '../colour-preview/targets'
 import { getFabricView, offeredFrame } from '../colour-preview/variants'
 import '../styles/fabric-library.css'
@@ -73,9 +73,11 @@ function PalettePhoto({ choices, pt }) {
     <span>{[table.size?.label, pt ? table.frame.pt : table.frame.name, pt ? table.top.pt : table.top.name].filter(Boolean).join(' · ')}</span>
   </LocalizedLink>
   const reference = product.finishes?.find(f => f.key === choices.finish)
+  // In the fabric and the frame chosen, for a piece that is seen in them.
+  const photo = reference && (currentPhoto({ id: product.id, route: pieceRoute(choices) }) || reference.images[0])
   if (reference) return <LocalizedLink className="palette-photo" to={pieceRoute(choices)}>
-    <StudioImage alt="" src={reference.images[0]} srcSet={productSrcSet(reference.images[0])} sizes="100px" />
-    <span>{isIllustration(reference.images[0]) ? <PictureLabel className="" image={reference.images[0]} pt={pt} /> : pt ? 'Referência fotografada' : 'Photographed reference'}<br/>{reference.captions[pt ? 1 : 0]}</span>
+    <StudioImage alt="" src={photo} srcSet={productSrcSet(photo)} sizes="100px" />
+    <span>{isIllustration(photo) ? <PictureLabel className="" image={photo} pt={pt} /> : pt ? 'Referência fotografada' : 'Photographed reference'}<br/>{reference.captions[pt ? 1 : 0]}</span>
   </LocalizedLink>
   const { base, fabric } = choices
   const frame = offeredFrame(product.id, base)

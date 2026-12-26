@@ -1,4 +1,4 @@
-import { isIllustratedPhoto } from '../data/illustratedPhotos'
+import { isIllustration } from '../data/illustratedPhotos'
 import sicilyCornerImg from '../assets/images/sicily-corner.jpg'
 import sicilyCentreImg from '../assets/images/sicily-centre.jpg'
 import sicilyOttomanImg from '../assets/images/sicily-ottoman.jpg'
@@ -15,8 +15,6 @@ import { productThumbnail } from './productThumbnail'
 
 // Which products a list shows, in which order, and what each card says and pictures.
 
-// Reviewed families with distinct published pieces/configurations, not colour/photo counts.
-export const EDITORIAL_COLLECTION_KEYS = new Set(['sicily', 'berlin', 'bali', 'luanda', 'antigua', 'oxford', 'florida'])
 // In these lists a collection of two pieces or more is one card. The sun loungers and daybeds are always all in sight.
 export const JOINED_CATEGORIES = new Set(['lounge', 'dining', 'tables'])
 const familyOf = product => slug(product.collectionName || product.collection || '')
@@ -136,7 +134,7 @@ export const productBrandLabel = product => product.supplier?.trim()
 
 export const titleOf = (product, pt) => (pt && product.ptName) || product.name
 /** The card shows a picture made with AI, not a photograph. */
-export const isIllustrated = product => isIllustratedPhoto(productThumbnail(product))
+export const isIllustrated = product => isIllustration(productThumbnail(product))
 
 /** The order of the list: by name, from the narrowest kitchen module, or as the catalogue features them. */
 export function sortProducts(products, { by, hasSearch, dining, pt }) {

@@ -39,7 +39,7 @@ const finishes = [
 export const lisbonDining = {
   id: 'lisbon-dining-armchair', name: 'Lisbon Dining Armchair', ptName: 'Cadeira de jantar Lisbon com braços',
   collection: 'lisbon', collectionName: 'Lisbon', category: 'dining', categoryLabel: 'Dining',
-  productType: ['chair','armchair'], subcategories: ['rope'], finishes,
+  productType: ['chair','armchair'], subcategories: ['rope'], finishes, sampleMaterial: 'rope',
   copy: [
     'Rope wraps around the curved back. Choose a frame, then a rope and cushion to see a photographed combination.',
     'A corda acompanha a curva do encosto. Escolha a estrutura, a corda e a almofada para ver uma combinação fotografada.',

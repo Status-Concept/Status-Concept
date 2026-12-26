@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import CollectionFilm from '../components/CollectionFilm'
 import Layout from '../components/Layout'
@@ -48,8 +48,14 @@ function DiningSets({ pt }) {
 
 export default function Images() {
   const location = useLocation()
-  // The page comes after its address, so the browser had no place to go to.
-  useEffect(() => { if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView?.() }, [location.hash])
+  const address = useRef(location.pathname)
+  // The page comes after its address, so the browser had no place to go to. The same link again goes there again,
+  // and the other language keeps the place the visitor is at.
+  useEffect(() => {
+    const sameLanguage = address.current === location.pathname
+    address.current = location.pathname
+    if (sameLanguage && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView?.()
+  }, [location.pathname, location.hash, location.key])
   const isPortuguese = getLangFromPath(location.pathname) === 'pt'
   const [archiveOpen, setArchiveOpen] = useState(false)
 

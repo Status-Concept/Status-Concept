@@ -6,7 +6,9 @@ import { currentFrame } from '../data/replacedFrames'
 import { SHOWROOMS } from '../data/showrooms'
 import { finishLibrary, finishValue } from '../data/fabrics'
 import { publicSearchProducts, routableProducts } from '../data/productCatalog'
+import { offeredFrame } from '../colour-preview/variants'
 import { siteAddress } from './siteAddress'
+import { fabricCode } from './terrace'
 import { withQuery } from './withQuery'
 
 /** The pieces the form offers: the ones on the lists. */
@@ -20,8 +22,10 @@ const modules = SICILY_PARTS.map(part => ({
 // A set of Inspiration may be in a choice kept from before.
 const sets = routableProducts.filter(({ onInspiration }) => onInspiration)
 const known = new Map([...modules, ...sets, ...pieces].map(piece => [piece.id, piece]))
-// An older address may name the set and the part of it that has a page of its own now.
-const today = (id, part) => (part && catalogueRedirect(id, 'part=' + part)?.split(/[/?]/)[2]) || id
+// An older address may name a piece that has another name now, or the set and the part of it that has a page of its own.
+const today = (id, part) => (known.has(id) && !part ? undefined : catalogueRedirect(id, part ? 'part=' + part : '')?.match(/^\/product\/([^/?]+)/)?.[1]) || id
+// What the older name said by itself: the double Bali is the Bali with its size chosen.
+const finishOf = (id, finish) => finish || (known.has(id) ? null : new URLSearchParams(catalogueRedirect(id, '')?.split('?')[1]).get('finish'))
 
 /** The piece an address or a stored choice names. A Sicily module may come as the set and the part. */
 export const pieceOf = (id, part) => (part && modules.find(piece => piece.parentId === id && piece.part === part)) || known.get(today(id, part))
@@ -55,7 +59,8 @@ export function validateSelection(input) {
   const clean = {}
   const piece = pieceOf(input.piece, input.part)
   if (piece) clean.piece = piece.id
-  if (piece?.finishes?.some(f => f.key === input.finish)) clean.finish = input.finish
+  const finish = finishOf(input.piece, input.finish)
+  if (piece?.finishes?.some(f => f.key === finish)) clean.finish = finish
   for (const kind of Object.keys(finishLibrary)) if (findFinish(kind, input[kind])) clean[kind] = input[kind]
   // The page shows a table with its frame, top and length already chosen, so they are a part of the request.
   const table = tableOf(input)
@@ -76,7 +81,10 @@ export function selectionFromProduct(params, saved) {
   if (!piece) return validateSelection(saved)
   const table = { piece: piece.id, base: params.get('frame'), top: params.get('top'), size: params.get('size') }
   if (tableOf(table)) return validateSelection(table)
-  if (piece.finishes) return validateSelection({ piece: piece.id, finish: params.get('finish') })
+  if (piece.finishes) return validateSelection({
+    piece: piece.id, finish: finishOf(params.get('piece'), params.get('finish')),
+    fabric: params.get('sample'), base: currentFrame(piece.id, params.get('frame')),
+  })
   const fabric = params.get('sample') || piece.photographedFabric
   // What was chosen for another piece stays with it: a sofa takes no ceramic top or rope from the last table.
   const own = saved.piece === piece.id ? saved : saved.piece ? {} : { base: saved.base }
@@ -91,7 +99,13 @@ export function pieceRoute(choices) {
   const params = new URLSearchParams(query)
   const table = tableOf(choices)
   if (table) for (const [key, value] of [['frame', table.frame.name], ['top', table.top.code], ['size', table.size?.sku]]) if (value) params.set(key, value)
-  if (choices.finish) params.set('finish', choices.finish)
+  if (choices.finish) {
+    params.set('finish', choices.finish)
+    // A piece with sizes can be seen in its fabrics and frames too.
+    const frame = offeredFrame(piece.id, choices.base)
+    if (frame) params.set('frame', frame)
+    if (choices.fabric) params.set('fabric', fabricCode(choices.fabric))
+  }
   return withQuery(page, params)
 }
 
