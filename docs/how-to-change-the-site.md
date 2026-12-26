@@ -14,6 +14,8 @@ Before each one: a new branch from `main`. After each one: `npm run check`, then
    photograph (or `''`), number of photographs, English text, Portuguese text. The types are the ones already in that list. The
    collection and the category come from the id and the type.
    - Another colour of a piece that has its own page is not a new product: it goes in the colours of that piece.
+   - Coffee and side tables with finishes to choose go in `src/data/lowTables.js`, and tables and chairs that were part of a dining
+     set in `src/data/diningPieces.js`.
    - A new collection also needs its photograph in `src/data/collectionCovers.js`.
    - Parasols go in `glatzDetails.js` and kitchens in `kitchenDetails.js`, which correct the imported lists.
 4. **Facts.** Only what the showroom or the maker gives in writing. Sizes go in `src/data/furnitureSizes.js`; a new name of a piece
@@ -29,6 +31,21 @@ Before each one: a new branch from `main`. After each one: `npm run check`, then
      `npx vitest run src/pages/page-output.test.jsx --update`.
 
 To take a product off the site, add its id to `src/data/discontinuedCatalogueProducts.js`. Its address keeps working and offers similar pieces.
+
+## Collections, Inspiration and illustrations
+
+- **A collection is one card in Products.** In Lounge, Dining and Coffee & side tables, two pieces or more with the same `collectionName`
+  join in one card, which opens all the pieces of that collection. It happens by itself: nothing has to be listed. Two places need the
+  name: `COLLECTIONS` in `src/utils/siteMetadata.js`, for the title search engines show, and `src/data/collectionCovers.js`, when the
+  card should show the whole collection and not its first piece. The tests say when the first is missing.
+- **Sets of a table and its chairs live on Inspiration**, in `src/data/inspirationSets.js`, each with links to its pieces. A set with
+  fewer than two pieces on the site offers "Request a proposal" too. The old address of a set leads to its place on that page.
+- **The settings at the top of Inspiration** are the list `featured`, in `src/pages/status-concept-images.jsx`. Photographs come first
+  and illustrations last.
+- **A picture made with AI always says so**, on the card and on the page. Settings (`public/product-images/terrace/`) say it by
+  themselves on the page of the piece; on Inspiration they need `illustration: true`. A picture on a white background goes in
+  `src/data/illustratedPhotos.js`, in the same commit that brings the file.
+- **A photograph that leaves the site** is not deleted. Its name goes in `src/data/leftOutPhotos.js`, or out of the list of the piece that shows it.
 
 ## Change a text
 
