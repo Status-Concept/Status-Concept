@@ -12,8 +12,8 @@ const bali = [
 
 // Only the surface: the whole photograph cut the table off at the edge.
 const renoTop = '/product-images/catalogue-photos/reno-bar-set-3-v2.webp'
-// The four chairs around it in Lead Chiné, the only fabric they are sold in (scripts/fabric-previews.py).
-const renoSet = '/product-images/studio/study-local-product-c014dbcbcb5b-lead-chine-v5.webp'
+// The four chairs around it in Lead Chiné, the only fabric they are sold in: seen from the front, the side and the back.
+const renoSet = '/product-images/catalogue-photos/reno-bar-set-4.webp'
 const bellaDining = bella('local-product-951bb7c63b93', photos('bella-dining'), 'beige')
 
 const records = [
