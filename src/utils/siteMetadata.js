@@ -119,7 +119,7 @@ export const collectionDescription = (name, category, pt) => category === 'kitch
 const sameName = (...names) => Object.fromEntries(names.map(name => [name.toLowerCase().replaceAll(' ', '-'), [name, name]]))
 export const COLLECTIONS = {
   lounge: sameName('Antigua', 'Bali', 'Bella', 'Berlin', 'Celia', 'Luanda', 'Miami', 'Oxford', 'Sicily', 'Tahiti', 'Tokyo'),
-  dining: sameName('Bella', 'Bora Bora', 'Celia', 'Florida', 'Laguna', 'Lisbon', 'Miami', 'Reno'),
+  dining: sameName('Bella', 'Bora Bora', 'Celia', 'Laguna', 'Lisbon', 'Miami', 'Reno'),
   tables: sameName('Berlin', 'Bora Bora', 'Conrad', 'Tokyo'),
   sunlounger: sameName('Bali', 'Berlin', 'Conrad', 'Crete', 'Oxford', 'Tahiti'),
   shade: {
@@ -141,11 +141,9 @@ export function listMetadata(category, params, pt) {
   if (!category) return { title: PAGE_TITLES['/products'][language] }
   if (category === 'kitchen' && params.get('mode')?.trim().toLowerCase() === 'built-in') return { title: pt ? 'Cozinhas de encastrar' : 'Built-in kitchens' }
   const collection = familySlug(params.get('collection')?.trim() || '')
-  // An old link has Florida in the lounge, but its pieces are for dining.
-  const home = collection === 'florida' ? 'dining' : category
-  if (Object.hasOwn(COLLECTIONS[home], collection)) {
-    const name = COLLECTIONS[home][collection][language]
-    return { title: collectionTitle(name, home, pt), description: collectionDescription(name, home, pt) }
+  if (Object.hasOwn(COLLECTIONS[category], collection)) {
+    const name = COLLECTIONS[category][collection][language]
+    return { title: collectionTitle(name, category, pt), description: collectionDescription(name, category, pt) }
   }
   return { title: PAGE_TITLES['/products/' + CATEGORY_SLUGS[category]][language] }
 }

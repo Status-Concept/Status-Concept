@@ -4,6 +4,7 @@ import { RouterProvider, createMemoryRouter } from 'react-router-dom'
 import App from '../App'
 import { publicSearchProducts } from '../data/productCatalog'
 import { collectionPieces } from '../utils/productList'
+import { findResults } from '../utils/productSearch'
 
 afterEach(cleanup)
 
@@ -140,4 +141,24 @@ it.each(['black-stainless-steel', 'carbon-line-teak', 'teak'])('still opens the 
   expect(kitchens.length).toBeGreaterThan(2)
   expect(await screen.findAllByRole('article')).toHaveLength(kitchens.length)
   expect(document.querySelector('.collection-pieces')).toBeNull()
+})
+
+it.each([
+  ['/en/products/dining/?collection=bora', 'Bora Bora', 'bora-bora'], ['/pt/products/shade/?collection=giant', 'Chapéus de sol gigantes', 'giant-parasols'],
+])('opens the collection that a part of its name belongs to: %s', async (path, name, key) => {
+  const router = open(path)
+  expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe(name)
+  expect(new URLSearchParams(router.state.location.search).get('collection')).toBe(key)
+})
+
+it.each([['en', 'Aluminium centre-pole parasols'], ['pt', 'Chapéus de sol de mastro central em alumínio']])('names a group of parasols in the language of the page (%s)', async (lang, name) => {
+  open(`/${lang}/products/shade/?collection=aluminium-centre-pole-parasols`)
+  expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe(name)
+})
+
+it.each(['reno', 'laguna', 'bella', 'lisbon', 'berlin', 'conrad'])('offers the collection %s among the results, as the search panel does', async name => {
+  open('/en/products/?q=' + name)
+  const { collection } = findResults(publicSearchProducts, name)
+  const link = (await screen.findByRole('heading', { level: 2, name: collection.name })).closest('a')
+  expect(new URL(link.href).searchParams.get('collection')).toBe(name)
 })

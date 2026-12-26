@@ -15,8 +15,6 @@ import { productThumbnail } from './productThumbnail'
 
 // Which products a list shows, in which order, and what each card says and pictures.
 
-// Reviewed families with distinct published pieces/configurations, not colour/photo counts.
-export const EDITORIAL_COLLECTION_KEYS = new Set(['sicily', 'berlin', 'bali', 'luanda', 'antigua', 'oxford', 'florida'])
 // In these lists a collection of two pieces or more is one card. The sun loungers and daybeds are always all in sight.
 export const JOINED_CATEGORIES = new Set(['lounge', 'dining', 'tables'])
 const familyOf = product => slug(product.collectionName || product.collection || '')

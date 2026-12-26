@@ -29,7 +29,7 @@ it('names each category listing page instead of sharing one title', () => {
 })
 
 it('names each collection page after its collection', () => {
-  expect(titleAt('/pt/products/dining?collection=florida')).toBe('Florida · Refeições | STATVS')
+  expect(titleAt('/pt/products/dining?collection=laguna')).toBe('Laguna · Refeições | STATVS')
   expect(titleAt('/en/products/lounge?collection=berlin-modular')).toBe('Berlin · Lounge | STATVS')
   expect(titleAt('/en/products/lounge?collection=<b>')).toBe('Outdoor lounge furniture | STATVS')
 })
