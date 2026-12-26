@@ -41,7 +41,6 @@ const ids = [
   'black-stainless-steel-waste-bin-cabinet',
   'bora-bora-slim',
   'cairo-sofa-set',
-  'corsica',
   'crete-lounger',
   'crete-sun-lounger',
   'dakkar',

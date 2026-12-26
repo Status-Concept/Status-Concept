@@ -13,14 +13,15 @@ const cropped = new Set([
   'local-product-curated-celia-dining-armchair-artie-ivory-white-dune', 'local-product-curated-celia-living-armchair-artie-ivory-white-dune',
 ])
 // Corrected crops take a new name so cached copies are not shown.
-const revised = new Set(['antigua-xl-lounge', 'bali', 'bali-double-sun-lounger', 'bali-lounge-2', 'corsica', 'crete-lounger', 'maui'])
+const revised = new Set(['antigua-xl-lounge', 'bali', 'bali-lounge-2', 'crete-lounger', 'maui'])
+const redone = { corsica: '-v3' }
 // These pages open on the photograph used for the fabrics. Its colours and number of pieces are the ones to show in lists.
 const opensOnFabricPhoto = new Set(['bali', 'bali-lounge-2', 'crete-lounger'])
 
 // The Sicily set's own first photograph is a single module: lists show the whole set, as its collection card does.
 const sicilySet = '/product-images/collection-covers/sicily-v3.webp'
 
-export const listCover = id => cropped.has(id) ? '/product-images/list-covers/' + id + (revised.has(id) ? '-v2' : '') + '.webp'
+export const listCover = id => cropped.has(id) ? '/product-images/list-covers/' + id + (redone[id] || (revised.has(id) ? '-v2' : '')) + '.webp'
   : id === 'sicily-modular-set' ? sicilySet : undefined
 
 // The picture for search engines, which need a public address: some main photographs are bundled assets.

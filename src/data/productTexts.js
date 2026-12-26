@@ -107,8 +107,8 @@ export const shortTexts = {
     'Espreguiçadeira com uma só almofada acolchoada, que acompanha a curva do corpo, e uma almofada pequena para a cabeça. A estrutura, escura e aberta, tem braços direitos.',
   ],
   corsica: [
-    'Straight-lined sun lounger with a surface padded in wide bands. The back reclines.',
-    'Espreguiçadeira de linhas direitas, com a superfície acolchoada em faixas largas. O encosto é reclinável.',
+    'Straight-lined sun lounger with a smooth, plain surface. The back reclines.',
+    'Espreguiçadeira de linhas direitas, com uma superfície lisa e esticada. O encosto é reclinável.',
   ],
   'crete-sun-lounger': [
     'Thick upholstered sun lounger with a lighter stripe along its length. The back reclines, and there is a small round bolster.',
@@ -146,7 +146,5 @@ export const photoNotes = {
     'A fotografia no terraço mostra também uma mesa de apoio. Pergunte ao showroom se está disponível.'],
   'bali-lounge-2': ['The photograph by the sea shows a white frame and light blue fabric. Ask the showroom if they can be ordered.',
     'A fotografia junto ao mar mostra uma estrutura branca e tecido azul-claro. Pergunte ao showroom se os pode encomendar.'],
-  corsica: ['The photographs show several frame and fabric colours. Ask the showroom which ones can be ordered.',
-    'As fotografias mostram várias cores de estrutura e de tecido. Pergunte ao showroom quais pode encomendar.'],
   'armona-lounge': ['Two of the photographs also show a sun lounger, which is another piece.', 'Duas das fotografias mostram também uma espreguiçadeira, que é outra peça.'],
 }
