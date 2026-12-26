@@ -97,7 +97,6 @@ it.each(loungeSets)('opens %s with its own cover, gallery, copy and proposal', (
 it.each([
   ['reclining sofa set', 'bella-reclining-sofa-set', 'dark', '/product-images/catalogue-white/L05-v2.webp', '-v2'],
   ['two-seater set', 'bella-reclining-sofa-set-dining-set', 'beige', '/product-images/catalogue-white/L06-v2.webp', '-v2'],
-  ['dining set', 'local-product-951bb7c63b93', 'beige', '/product-images/catalogue-photos/bella-dining-1.webp', ''],
 ])('offers the Bella %s in beige or dark only, cushions and top alike', (_name, id, photographed, cover, revision) => {
   const words = { beige: ['Beige', 'Beige cushions with a beige ceramic top'], dark: ['Dark', 'Dark cushions with a dark ceramic top'] }
   const other = photographed === 'dark' ? 'beige' : 'dark'
@@ -391,22 +390,41 @@ it('offers Laguna finishes on the set\'s table view only, always showing the fin
   expect(new URL(document.querySelector('.statvs-product-actions a').href).searchParams.get('product')).toContain('Armani Grey')
 })
 
+it.each([
+  ['bella-dining-table', '/photography/dining/bella-table-v2.webp', 'Beige ceramic top', 'Dark ceramic top'],
+  ['bella-dining-armchair', '/photography/dining/bella-chair-v2.webp', 'Beige cushions', 'Dark cushions'],
+])('offers %s in beige or dark, and says that its first picture was drawn', async (id, cover, beige, dark) => {
+  renderProduct(id)
+  const main = () => document.querySelector('.rd-desktop-main-image img').getAttribute('src')
+  expect(main()).toBe(cover)
+  expect(screen.getByText(/^AI illustration\./)).toBeTruthy()
+  expect(screen.getByRole('status').textContent).toBe(beige)
+  // The photograph of the set is not an illustration.
+  fireEvent.click(screen.getByRole('button', { name: 'View photo 2' }))
+  expect(main()).toContain('bella-dining-1')
+  expect(screen.queryByText(/^AI illustration\./)).toBeNull()
+  fireEvent.change(screen.getByLabelText('Colour'), { target: { value: 'Dark' } })
+  expect(main()).toContain('-dark-dark')
+  expect(screen.getByRole('status').textContent).toBe(dark + ' · colour preview')
+  await act(async () => {})
+})
+
 it('offers no fabric on the Reno bar chairs, sold in Lead Chiné, nor on a table', async () => {
   const src = () => document.querySelector('.rd-desktop-main-image img').getAttribute('src')
-  for (const address of ['local-product-c014dbcbcb5b?part=chair&fabric=3758', 'local-product-c014dbcbcb5b?fabric=10040', 'local-product-3bc4a92b4f03']) {
+  for (const address of ['reno-bar-chair?fabric=3758', 'local-product-3bc4a92b4f03']) {
     renderProduct(address)
     await act(async () => {})
     expect(screen.queryByRole('button', {name:/Lead Chiné|Sooty|Nature Grey/})).toBeNull()
     // The materials page would offer every fabric.
-    if (address.includes('c014dbcbcb5b')) expect(screen.queryByRole('link', {name:'Explore bespoke finishes'})).toBeNull()
+    if (address.includes('reno-bar-chair')) expect(screen.queryByRole('link', {name:'Explore bespoke finishes'})).toBeNull()
     // Neither the green photographs nor the black and brown previews.
     expect(document.body.textContent).not.toContain('Photographed fabric')
     expect(document.body.textContent.includes('Fabric · Lead Chiné · 3756 · Colour is approximate')).toBe(!address.includes('3bc4a92b4f03'))
     expect(document.body.innerHTML).not.toMatch(/reno-bar-set-[12]|reno-chair|terrace\/local-product-c014|c014dbcbcb5b-(sooty|nature)/)
     cleanup()
   }
-  for (const [set, table] of [['26644af809e8', 'round-table'], ['c014dbcbcb5b', 'reno-bar-table-1']]) {
-    renderProduct('local-product-' + set + '?part=table&fabric=3756')
+  for (const [id, table] of [['round-dining-table', 'round-table'], ['local-product-3bc4a92b4f03', 'reno-bar-table-1']]) {
+    renderProduct(id + '?fabric=3756')
     expect(src()).toContain(table)
     await act(async () => {})
     expect(screen.queryByRole('button', {name:/Lead Chiné/})).toBeNull()
