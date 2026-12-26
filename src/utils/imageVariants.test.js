@@ -25,8 +25,8 @@ describe('productSrcSet', () => {
     }))
     expect(wrong).toEqual([])
   })
-  it('gives the two wide illustrations of the dining list a copy for phones', async () => {
-    for (const [name, width] of [['bella-table-v2', 864], ['bella-chair-v2', 864], ['reno-chair-v3', 1254], ['round-table-v2', 2160]]) {
+  it('gives the wide illustrations of the dining pieces a copy for phones', async () => {
+    for (const [name, width] of [['bella-table-v2', 864], ['bella-chair-v2', 864], ['round-table-v2', 2160]]) {
       const src = `/photography/dining/${name}.webp`
       expect(productSrcSet(src)).toBe(`/photography/dining/${name}-w800.webp 800w, ${src} ${width}w`)
       expect((await sharp('public' + src).metadata()).width).toBe(width)
