@@ -84,7 +84,7 @@ const overrides = new Map([
   // "Reinforced 2 mm aluminium frame", in the catalogue.
   ['bali-lounge-2', { ...type('armchair', 'pouf'), ...madeOf('aluminium', 'upholstered'), ...pt('Poltrona lounge e repousa-pés Bali') }],
   ['berlin-modular-sofa', { ...type('sofa', 'modular', 'armchair'), ...madeOf('upholstered'), ...pt('Sofá modular Berlin') }],
-  ['corsica', pt('Espreguiçadeira Corsica')],
+  ['corsica', { ...pt('Espreguiçadeira Corsica'), img: '/product-images/catalog/corsica/08-v2.webp', images: ['/product-images/catalog/corsica/08-v2.webp'] }],
   ['crete-lounger', { name: 'Crete Daybed', ...pt('Cama de exterior Crete') }],
   // The lighter photograph shows Lead Chiné: a light body with a grey stripe. Slots 3 to 5 are colour samples.
   ['crete-sun-lounger', {
