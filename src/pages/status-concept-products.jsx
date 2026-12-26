@@ -147,6 +147,9 @@ export default function Products() {
   const offersCollection = foundCollection
     && !(category || collection || family || subcategory || type)
 
+  // The numbers of the categories are of the brand chosen, as the list is.
+  const foundOfBrand = refineProductResults(found, { brand })
+
   const hasBrowseViews = ['lounge', 'dining', 'sunlounger'].includes(category) && !hasSearch && !collection
   const { products, offersBrands } = (() => {
     if ((!category && !hasSearch) || unknownRange) return { products: [] }
@@ -177,9 +180,9 @@ export default function Products() {
     }
     return withQuery('/products', params)
   }
-  // The filters belong to one category; the order and the view chosen stay. Only the kitchens have widths.
-  const categoryAddress = key => addressWith({
-    cat: key, collection: null, piece: null, family: null, subcat: null, type: null, brand: null, mode: null, browse: null, ...(sort === 'width' && key !== 'kitchen' && { sort: null }),
+  // The filters belong to one category; the order and the view chosen stay, and the brand too among the results of a search. Only the kitchens have widths.
+  const categoryAddress = (key, keptBrand = null) => addressWith({
+    cat: key, collection: null, piece: null, family: null, subcat: null, type: null, brand: keptBrand, mode: null, browse: null, ...(sort === 'width' && key !== 'kitchen' && { sort: null }),
   })
   // A filter keeps the visitor at the same place of the list. Another search starts at the top.
   const updateQuery = changes => goTo(addressWith(changes), { keepPlace: !('q' in changes) })
@@ -260,9 +263,9 @@ export default function Products() {
 
         <div className={`rd-products-layout ${isKitchen && !hasSearch ? 'kitchen-products-layout' : ''} ${inCollection ? 'collection-products-layout' : ''} catalogue-results-layout`}>
           <section>
-            {hasSearch && <ResultsSearch query={search} address={shownAddress} total={found.length} category={category} pt={pt}
-              scopes={CATEGORIES.map(item => ({ key: item.key, label: labelOf(item), count: found.filter(product => getProductFacets(product).category === item.key).length })).filter(({ count }) => count > 0)}
-              onSearch={text => updateQuery({ q: text })} onScope={key => goTo(categoryAddress(key), { keepPlace: true })} />}
+            {hasSearch && <ResultsSearch query={search} address={shownAddress} total={foundOfBrand.length} category={category} pt={pt}
+              scopes={CATEGORIES.map(item => ({ key: item.key, label: labelOf(item), count: foundOfBrand.filter(product => getProductFacets(product).category === item.key).length })).filter(({ key, count }) => count > 0 || key === category)}
+              onSearch={text => updateQuery({ q: text })} onScope={key => goTo(categoryAddress(key, brand || null), { keepPlace: true })} />}
             {!hasSearch && isKitchen && !builtIn && (
               <nav className="kitchen-ranges" data-no-translate aria-label={pt ? 'Gamas de cozinhas' : 'Kitchen ranges'}>
                 {kitchenCollections.map(({ key, label, count }) => (
