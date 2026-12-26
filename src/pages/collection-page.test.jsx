@@ -211,3 +211,9 @@ it.each([
   expect(picture.getAttribute('src')).toContain(file)
   expect(Boolean(picture.closest('.whole-collection'))).toBe(fills)
 })
+
+it.each([['pt', 'Chapéus de sol gigantes'], ['en', 'Giant parasols']])('names a found collection in the language of the page (%s)', async (lang, title) => {
+  open(`/${lang}/products/?q=giant+parasols`)
+  const card = await screen.findByRole('region', { name: /Coleção encontrada|Matching collection/ })
+  expect(within(card).getByRole('heading').textContent).toBe(title)
+})

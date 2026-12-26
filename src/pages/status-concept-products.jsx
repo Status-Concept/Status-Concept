@@ -302,7 +302,7 @@ export default function Products() {
                   {foundCollection.image && <StudioImage src={foundCollection.image} srcSet={productSrcSet(foundCollection.image)} sizes="(max-width: 640px) calc(100vw - 40px), 40vw" alt="" loading="lazy" decoding="async" />}
                   <div>
                     <span className="rd-kicker fs">Collection</span>
-                    <h2 className="ff" data-no-translate>{foundCollection.name}</h2>
+                    <h2 className="ff" data-no-translate>{productCollectionLabel({ collection: foundCollection.name }, pt)}</h2>
                     <p className="fs" data-no-translate>{productCount(foundCollection.count, pt)} · {pt ? 'Abrir coleção' : 'Open collection'}</p>
                     <PictureLabel image={foundCollection.image} pt={pt} />
                   </div>
