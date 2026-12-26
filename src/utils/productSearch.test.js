@@ -4,7 +4,7 @@ import { collectionCovers } from '../data/collectionCovers'
 import { publicSearchProducts } from '../data/productCatalog'
 import { filterLabelsPt } from '../data/filterLabelsPt'
 import { getProductFacets, PRODUCT_CATEGORIES } from '../data/productTaxonomy'
-import { expandProductCollection, refineProductResults } from './productList'
+import { collectionPieces, refineProductResults } from './productList'
 import { searchText } from './searchText'
 
 const products = [
@@ -212,12 +212,13 @@ it('promises the number of pieces that the page of a collection opens with', () 
   for (const { name, path, count } of matches) {
     const params = new URLSearchParams(path.split('?')[1])
     const key = params.get('collection')
-    const listed = key ? refineProductResults(expandProductCollection(publicSearchProducts, params.get('cat') === 'lounge' ? key : ''), { category: params.get('cat'), collection: key })
-      : findResults(publicSearchProducts, params.get('q')).found
+    const listed = !key ? findResults(publicSearchProducts, params.get('q')).found
+      : params.get('cat') === 'kitchen' ? refineProductResults(publicSearchProducts, { category: 'kitchen', collection: key })
+        : collectionPieces(publicSearchProducts, key, params.get('cat'))
     expect(listed.length, name).toBe(count)
   }
   expect(matches.find(({ name }) => name === 'Teak Carbon Line')).toMatchObject({ count: 25, path: '/products?cat=kitchen&collection=carbon-line-teak' })
-  expect(matches.find(({ name }) => name === 'Celia')).toMatchObject({ count: 2, path: '/products?q=Celia' })
+  expect(matches.find(({ name }) => name === 'Celia')).toMatchObject({ count: 2, path: '/products?cat=lounge&collection=celia' })
   expect(findResults(publicSearchProducts, 'sicily').found).toHaveLength(findProductCollectionMatch(publicSearchProducts, 'sicily').count)
   expect(getProductFacets(publicSearchProducts.find(({ name }) => name === 'Celia Living Armchair')).category).toBe('lounge')
 })

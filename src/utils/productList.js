@@ -16,7 +16,10 @@ import { productThumbnail } from './productThumbnail'
 
 // Reviewed families with distinct published pieces/configurations, not colour/photo counts.
 export const EDITORIAL_COLLECTION_KEYS = new Set(['sicily', 'berlin', 'bali', 'luanda', 'antigua', 'oxford', 'florida'])
-const familyOf = product => slug(product.collectionName || product.collection)
+// In these lists a collection of two pieces or more is one card. The sun loungers and daybeds are always all in sight.
+export const JOINED_CATEGORIES = new Set(['lounge', 'dining', 'tables'])
+const familyOf = product => slug(product.collectionName || product.collection || '')
+const inFamily = (product, key) => familyOf(product) === key || familyOf(product).startsWith(`${key}-`)
 
 export const SUBCATEGORIES = {
   lounge: [
@@ -92,9 +95,7 @@ export const refineProductResults = (products, { category, collection, subcatego
   if (category === 'kitchen' && builtIn) return []
   const canonicalType = typeNamed(type)
   const inCategory = product => !category || getProductFacets(product).category === category
-    || (category === 'lounge' && ['bali', 'berlin'].includes(collection) && slug(product.collectionName || '') === collection)
-  const inCollection = product => !collection || (product.category === 'kitchen' ? product.collection === collection
-    : familyOf(product) === collection || familyOf(product).startsWith(`${collection}-`))
+  const inCollection = product => !collection || (product.category === 'kitchen' ? product.collection === collection : inFamily(product, collection))
   const ofType = product => !type || getProductFacets(product).productType.includes(canonicalType)
     || (type === 'sofa' && getProductFacets(product).productType.includes('modular'))
     || (!KNOWN_TYPES.has(canonicalType) && `${product.name} ${product.collectionName || ''}`.toLowerCase().includes(type.replace(/-/g, ' ')))
@@ -158,7 +159,18 @@ export function sortProducts(products, { by, hasSearch, dining, pt }) {
 /** The dining list shows sets as the pieces they are sold in, except where sets were asked for. */
 export const diningPool = (products, type) => (type === 'sets' ? products.filter(isSoldAsSet) : separateDining(products))
 
-/** The collections of a category, each with its name, picture and number of products. */
+/**
+ * All the pieces of a collection, whatever their category. With one given, its pieces come first, and a
+ * collection without any there has none to show.
+ */
+export function collectionPieces(products, key, category) {
+  const pieces = expandProductCollection(diningPool(products, ''), key).filter(product => product.category !== 'kitchen' && inFamily(product, key))
+  if (!category) return pieces
+  const here = pieces.filter(product => getProductFacets(product).category === category)
+  return here.length ? [...here, ...pieces.filter(product => !here.includes(product))] : []
+}
+
+/** The collections of a category, each with its name, picture, all its pieces and how many of them the category has. */
 export function collectionGroups(products, category) {
   if (!category || category === 'kitchen') return []
   const nameOf = product => product.collectionName || product.collection
@@ -171,11 +183,22 @@ export function collectionGroups(products, category) {
     const key = slug(name)
     return [key, { key, name, productId: product.standalone ? product.id : null, image: collectionCovers.get(key) || productThumbnail(product) }]
   }))
-  return [...groups.values()].map(group => ({
-    ...group,
-    count: (category === 'lounge' && ['bali', 'berlin'].includes(group.key) ? products : members)
-      .filter(product => nameOf(product) && (familyOf(product) === group.key || familyOf(product).startsWith(`${group.key}-`))).length
-      + (category === 'lounge' && group.key === 'sicily' ? 2 : 0),
-  // Only a collection of one piece is that piece.
-  })).map(group => (group.count > 1 ? { ...group, productId: null } : group))
+  return [...groups.values()].map(group => {
+    const here = members.filter(product => inFamily(product, group.key)).length
+    // Only a collection of one piece is that piece.
+    return { ...group, here, pieces: collectionPieces(products, group.key, category), productId: here > 1 ? null : group.productId }
+  })
+}
+
+/**
+ * The list of a category, where a collection with two pieces or more there is one entry, with its `pieces`.
+ * The collections come first, or by name among the products.
+ */
+export function joinCollections(products, category, groups, { by, pt }) {
+  const joined = JOINED_CATEGORIES.has(category) ? groups.filter(group => group.here > 1) : []
+  const list = [...joined, ...products.filter(product => !joined.some(({ key }) => inFamily(product, key)))]
+  if (by !== 'name' || !joined.length) return list
+  const nameOf = entry => (entry.pieces ? entry.name : titleOf(entry, pt))
+  const last = entry => (entry.pieces || productHasImage(entry) ? 0 : 1)
+  return list.sort((a, b) => last(a) - last(b) || nameOf(a).localeCompare(nameOf(b), pt ? 'pt' : 'en', { numeric: true }))
 }
