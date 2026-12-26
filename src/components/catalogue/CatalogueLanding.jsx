@@ -8,7 +8,6 @@ export default function CatalogueLanding({ categories, pt }) {
       <section className="statvs-catalogue-hero statvs-frame" aria-labelledby="catalogue-title">
         <div className="rd-page-head">
           <h1 id="catalogue-title" className="rd-title ff">Products</h1>
-          <LocalizedLink to="/products?cat=lounge&browse=collections" className="statvs-text-link">{pt ? 'Ver coleções' : 'Browse collections'}</LocalizedLink>
         </div>
       </section>
       <div className="rd-products-layout">

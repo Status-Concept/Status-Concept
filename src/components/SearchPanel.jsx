@@ -60,7 +60,7 @@ export default function SearchPanel({ open, onClose }) {
   const isPortuguese = getLangFromPath(location.pathname) === 'pt'
   useBackToClose(open, onClose)
   useInertPage(open, panelRef)
-  const searchLabel = isPortuguese ? 'Pesquisar produtos, coleções ou materiais' : 'Search products, collections or materials'
+  const searchLabel = isPortuguese ? 'Pesquisar produtos ou materiais' : 'Search products or materials'
 
   // The same list as the results page, so the numbers here are the numbers there.
   const { collection: collectionMatch, found: fullProductResults } = useMemo(() => findResults(publicSearchProducts, query), [query])
@@ -242,7 +242,7 @@ export default function SearchPanel({ open, onClose }) {
             ) : (
               <div id="site-search-results" className="site-search-results" role={hasAnyResults ? 'listbox' : undefined} aria-label={isPortuguese ? 'Sugestões de pesquisa' : 'Search suggestions'}>
                 {collectionMatch && (
-                  <div className="site-search-group" role="group" aria-label={isPortuguese ? 'Coleções' : 'Collections'}>
+                  <div className="site-search-group" role="group" aria-label={isPortuguese ? 'Coleção' : 'Collection'}>
                     <div className="site-search-group-head" aria-hidden="true">
                       <span className="site-search-label fs">Collection</span>
                       <span className="fs" data-no-translate>{productCount(collectionMatch.count, isPortuguese)}</span>

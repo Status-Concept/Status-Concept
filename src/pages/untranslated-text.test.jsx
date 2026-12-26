@@ -66,7 +66,7 @@ const SAME = new Set(['Almancil', 'Quinta do Lago', 'Showroom Almancil', 'Showro
   'Antigua', 'Bali', 'Berlin', 'Emu', 'Glatz', 'Luanda', 'Oxford', 'Sicily', 'Teak Carbon Line'])
 const word = /[a-z]{3}/i
 
-const pages = ['', ...Object.values(CATEGORY_SLUGS).map(slug => '/products/' + slug), '/products', '/products/lounge?browse=collections',
+const pages = ['', ...Object.values(CATEGORY_SLUGS).map(slug => '/products/' + slug), '/products', '/products/lounge?collection=antigua', '/products/lounge?collection=antigua&piece=antigua-coffee-table',
   '/fabric-library', '/glatz-parasols', '/projects', '/after-care', '/images', '/about', '/contact', '/contact?enquiry=1', '/favorites',
   '/privacy', '/cookies', '/terms', '/no-such-page']
 
