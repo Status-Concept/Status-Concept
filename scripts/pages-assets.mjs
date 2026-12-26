@@ -47,7 +47,7 @@ export function pagesAssets() {
       }),
     },
     async writeBundle({ dir }, bundle) {
-      // The pages drawn during the build (scripts/opening-views.mjs) need no pictures of their own.
+      // The pages drawn during the build (scripts/opening-pages.mjs) need no pictures of their own.
       if (server) return
       const source = path.join(root, 'public')
       const unused = withdrawnPictures(Object.values(bundle).map(file => String(file.code ?? file.source)).join('\n'))

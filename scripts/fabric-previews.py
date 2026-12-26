@@ -34,7 +34,7 @@ PICTURES = os.path.join(ROOT, 'public', 'product-images')
 MASKS = os.path.join(ROOT, 'docs', 'photography', 'fabric-masks')
 VERSION = '-v5'
 # These were made once more, after the others.
-REMADE = re.compile(r'-savane-whisper$|^study-crete-sun-lounger-lead-chine$|^study-local-product-26644af809e8-|^study-antalya-daybed-')
+REMADE = re.compile(r'-savane-whisper$|^study-crete-sun-lounger-lead-chine$|^study-antalya-daybed-')
 
 # The upholstery tones the owner confirmed: upholsteryRGB in src/colour-preview/fabricDisplay.js.
 TONE = {
