@@ -81,3 +81,13 @@ describe('the finish of a table', () => {
     await waitFor(() => expect(shown()).toContain('u-shaped-side-table-' + file))
   })
 })
+
+it.each([
+  ['en', 'Ask the showroom which ones can be ordered. The side table has a page of its own.'],
+  ['pt', 'Pergunte ao showroom quais pode encomendar. A mesa de apoio tem uma página própria.'],
+])('does not send a visitor of the Conrad to ask for a table that has a page (%s)', async (lang, note) => {
+  render(<MemoryRouter initialEntries={[`/${lang}/product/conrad/`]}><App /></MemoryRouter>)
+  await screen.findByRole('heading', { level: 1 }, { timeout: 15000 })
+  expect(document.querySelector('main').textContent).toContain(note)
+  expect(document.querySelector(`main a[href^="/${lang}/product/conrad-side-table"]`)).toBeTruthy()
+})
