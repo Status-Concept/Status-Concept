@@ -62,7 +62,7 @@ const ABOUT_PAGE = () => {
             </article>
           ))}
         </div>
-        <p className="statvs-showroom-hours">{open[0]} · {open[1]} <span>{closed[0]}: {closed[1]}</span></p>
+        <p className="statvs-showroom-hours">{open[0]} · {open[1]} <span>{closed[0]}: {pt ? closed[1].toLowerCase() : closed[1]}</span></p>
       </section>
 
       <section className="statvs-frame statvs-showroom-since" aria-labelledby="since-title" data-no-translate>

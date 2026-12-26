@@ -31,3 +31,9 @@ it.each([['en', 'See the modular kitchens', 'Built-in kitchens'], ['pt', 'Ver co
   const ask = screen.getByRole('link', { name: /Ask the showroom|Pedir informações/ }).getAttribute('href')
   expect(askedProduct(new URL(ask, 'http://localhost').searchParams, lang === 'pt')).toBe(enquiry)
 })
+
+it.each([['en', 'Mon – Sat', 'Sunday: Closed'], ['pt', 'Segunda a sábado', 'Domingo: encerrado']])('says when the showrooms are open, in a sentence of the language (%s)', async (lang, days, closed) => {
+  open(`/${lang}/about`)
+  await screen.findByText(closed, {}, slow)
+  expect(document.querySelector('.statvs-showroom-hours').textContent).toMatch(new RegExp(`^${days} · .+ ${closed}$`))
+})
