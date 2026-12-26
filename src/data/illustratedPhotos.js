@@ -5,7 +5,7 @@ export const illustratedPhotos = [
   '/photography/dining/bella-table-v2.webp',
   '/photography/dining/bella-chair-v2.webp',
   '/photography/dining/round-table-v2.webp',
-  '/product-images/bali-reference-v2/single-v2-studio.webp',
+  '/product-images/bali-reference-v2/single-v3-studio.webp',
   '/product-images/bali-reference-v2/double-v2-studio.webp',
   '/product-images/bali-reference-v2/armchair-v2-studio.webp',
   // The three Bali pieces on a terrace, on the page of the collection.

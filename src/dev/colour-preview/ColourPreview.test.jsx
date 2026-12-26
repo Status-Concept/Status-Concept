@@ -20,7 +20,7 @@ it('uses revised studio originals and a new name for every remade preview', () =
   }
   for (const { key, colours } of colourConfigurations) {
     for (const colour of colours) {
-      const version = colour.name === 'Savane Whisper' ? 'v6' : 'v5'
+      const version = colour.name === 'Savane Whisper' || key === 'bali-single' ? 'v6' : 'v5'
       expect(colour.image).toBe(`/product-images/studio/${key}-${colour.name.toLowerCase().replaceAll(' ', '-')}-${version}.webp`)
     }
   }
@@ -73,7 +73,7 @@ it.each([
   const image = screen.getByRole('button', { name: 'Open full-size photo' }).querySelector('img')
   const original = image.getAttribute('src')
   fireEvent.click(await screen.findByRole('button', { name: 'Lead Chiné', exact: true }))
-  await waitFor(() => expect(image.getAttribute('src')).toContain(`${key}-lead-chine-v5.webp`))
+  await waitFor(() => expect(image.getAttribute('src')).toContain(`${key}-lead-chine-${key === 'bali-single' ? 'v6' : 'v5'}.webp`))
   fireEvent.click(screen.getByRole('button', { name: 'Original', exact: true }))
   expect(image.getAttribute('src')).toBe(original)
 })
@@ -133,11 +133,11 @@ it('keeps the Sicily centre module instead of substituting a corner module on co
 })
 
 it.each([
-  ['luanda', 'luanda-lounge'], ['bali', 'bali-single'], ['bali-double-sun-lounger', 'bali-double'],
-])('uses its own matching image for product %s', async (productId, prefix) => {
+  ['luanda', 'luanda-lounge-lead-chine-v5'], ['bali', 'bali-single-lead-chine-v6'], ['bali-double-sun-lounger', 'bali-double-lead-chine-v5'],
+])('uses its own matching image for product %s', async (productId, file) => {
   render(<MemoryRouter initialEntries={[`/en/product/${productId}`]}><App /></MemoryRouter>)
   fireEvent.click(await screen.findByRole('button', { name: 'Lead Chiné', exact: true }))
-  await waitFor(() => expect(screen.getByRole('button', { name: 'Open full-size photo' }).querySelector('img').getAttribute('src')).toContain(`${prefix}-lead-chine-v5.webp`))
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Open full-size photo' }).querySelector('img').getAttribute('src')).toContain(`${file}.webp`))
 })
 
 it('does not apply the main image colours to unprepared views, excluded models or fixed colour combinations', () => {

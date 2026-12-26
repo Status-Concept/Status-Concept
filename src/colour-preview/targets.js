@@ -27,7 +27,7 @@ export const colourTargets = [
   { key: 'oxford-modular', model: 'oxford', label: 'Modular sofa', ptLabel: 'Sofá modular', original: '/src/colour-preview/images/oxford-modular-original-v3.webp' },
   { key: 'oxford-daybed', model: 'oxford', label: 'Daybed', ptLabel: 'Cama de exterior', original: '/src/colour-preview/images/oxford-daybed-original-v3.webp' },
   { key: 'bali', model: 'bali', label: 'Armchair & footstool', ptLabel: 'Poltrona e repousa-pés', original: '/product-images/bali-reference-v2/armchair-v2-studio.webp' },
-  { key: 'bali-single', model: 'bali', label: 'Single sun lounger', ptLabel: 'Espreguiçadeira simples', original: '/product-images/bali-reference-v2/single-v2-studio.webp' },
+  { key: 'bali-single', model: 'bali', label: 'Single sun lounger', ptLabel: 'Espreguiçadeira simples', original: '/product-images/bali-reference-v2/single-v3-studio.webp' },
   { key: 'bali-double', model: 'bali', label: 'Double sun lounger', ptLabel: 'Espreguiçadeira dupla', original: '/product-images/bali-reference-v2/double-v2-studio.webp' },
   { key: 'gibraltar', model: 'gibraltar', label: 'Double sun lounger', ptLabel: 'Espreguiçadeira dupla', original: '/src/colour-preview/images/gibraltar-original-v5.webp' },
   { key: 'crete', model: 'crete', label: 'Daybed', ptLabel: 'Cama de exterior', original: '/src/colour-preview/images/crete-original-v3.webp' },

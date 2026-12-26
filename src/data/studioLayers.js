@@ -7,7 +7,7 @@ const repaired = {
   '/src/colour-preview/images/antigua-xl-original-v5.webp': 'base-antigua-xl-v3',
   '/product-images/bali-reference-v2/armchair-v2-studio.webp': 'base-bali-v2',
   '/product-images/bali-reference-v2/double-v2-studio.webp': 'base-bali-double-v2',
-  '/product-images/bali-reference-v2/single-v2-studio.webp': 'base-bali-single-v2',
+  '/product-images/bali-reference-v2/single-v3-studio.webp': 'base-bali-single-v3',
   '/src/colour-preview/images/crete-original-v3.webp': 'base-crete-v2',
   '/src/colour-preview/images/gibraltar-original-v5.webp': 'base-gibraltar-v2',
   '/product-images/corrections/264-luanda-2.webp': 'base-luanda-v2',

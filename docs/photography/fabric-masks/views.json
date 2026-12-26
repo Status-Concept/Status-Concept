@@ -2,7 +2,7 @@
   "antigua-xl": {"photograph": "studio/base-antigua-xl-v3.webp", "fabrics": ["lead-chine", "nature-grey"]},
   "bali": {"photograph": "studio/base-bali-v2.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"]},
   "bali-double": {"photograph": "studio/base-bali-double-v2.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"]},
-  "bali-single": {"photograph": "studio/base-bali-single-v2.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"]},
+  "bali-single": {"photograph": "studio/base-bali-single-v3.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"]},
   "berlin": {"photograph": "studio/photo-berlin-modular-sofa-1-v2.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"lines": [
     [473.82, 501.89, 513.48, 491.49, 0.25353, 0.96733, [-0.077, -0.001, 0.076], 2.6],
     [513.48, 491.49, 553.0, 480.62, 0.26528, 0.96417, [-0.046, -0.003, 0.045], 2.6],

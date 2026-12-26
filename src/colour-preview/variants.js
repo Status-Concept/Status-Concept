@@ -4,7 +4,7 @@ import { colourTargets, fabricStudies, framePreviews, productColourViews } from 
 
 // All previews were remade in December 2026, and these once more. The new name keeps cached copies of earlier ones
 // from showing. The same list is in scripts/fabric-previews.py.
-const remade = /-savane-whisper$|^study-crete-sun-lounger-lead-chine$|^study-antalya-daybed-|^study-local-product-26644af809e8-|^study-athens-/
+const remade = /-savane-whisper$|^study-crete-sun-lounger-lead-chine$|^study-antalya-daybed-|^study-local-product-26644af809e8-|^study-athens-|^bali-single-/
 const fileName = text => text.toLowerCase().replaceAll(' ', '-')
 const previewImage = (key, fabric) => {
   const name = `${key}-${fileName(fabric)}`
