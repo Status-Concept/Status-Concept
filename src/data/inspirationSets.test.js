@@ -63,3 +63,11 @@ it('still shows a set that was saved in My Terrace, with its name and its photog
     expect(existsSync('public' + currentPhoto(saved)), id).toBe(true)
   }
 })
+
+it('calls each piece in the title of a set what its own page calls it', () => {
+  // A chair whose page does not say armchair is not one in the title either.
+  for (const { name, ptName, pieces } of inspirationSets) {
+    if (/armchairs/i.test(name)) expect(pieces.some(piece => /armchair/i.test(piece.name)), name).toBe(true)
+    if (/com braços/.test(ptName)) expect(pieces.some(piece => /com braços/.test(piece.ptName)), ptName).toBe(true)
+  }
+})
