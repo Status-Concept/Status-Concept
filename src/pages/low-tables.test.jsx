@@ -4,7 +4,7 @@ import { MemoryRouter, useLocation } from 'react-router-dom'
 import { afterEach, describe, expect, it } from 'vitest'
 import App from '../App'
 import { brandText } from '../data/furnitureBrands'
-import { isIllustratedPhoto } from '../data/illustratedPhotos'
+import { isIllustration } from '../data/illustratedPhotos'
 import { lowTables } from '../data/lowTables'
 import { publicSearchProducts } from '../data/productCatalog'
 import { pageProduct } from '../data/productPages'
@@ -37,7 +37,7 @@ describe('tables from the archive', () => {
       expect(copy.join(' '), id).not.toMatch(/\d/)
       for (const image of page.images) {
         expect(existsSync('public' + image), image).toBe(true)
-        expect(isIllustratedPhoto(image), image).toBe(false)
+        expect(isIllustration(image), image).toBe(false)
       }
     }
   })
