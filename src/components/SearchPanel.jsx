@@ -11,7 +11,7 @@ import { useInertPage } from '../hooks/useInertPage'
 import { getProductFacets } from '../data/productTaxonomy'
 import { productCollectionLabel } from '../utils/productLabels'
 import { productCount, productRoute } from '../utils/productLinks'
-import { findResults, normalizeSearchText, popularSearches } from '../utils/productSearch'
+import { asksForDiningSets, findResults, normalizeSearchText, popularSearches } from '../utils/productSearch'
 import { searchText } from '../utils/searchText'
 import { CATEGORY_TITLES } from '../utils/siteMetadata'
 import { searchedPath } from '../utils/enquiryPath'
@@ -72,7 +72,7 @@ export default function SearchPanel({ open, onClose }) {
     [query],
   )
   const pageResults = useMemo(
-    () => (query ? PAGE_LINKS.filter((item) => matchesQuery(item, query)).slice(0, 3) : []),
+    () => (query ? PAGE_LINKS.filter((item) => matchesQuery(item, query) || (item.key === 'inspiration' && asksForDiningSets(query))).slice(0, 3) : []),
     [query],
   )
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { findProductCollectionMatch, findResults, normalizeSearchText, popularSearches, searchProducts } from './productSearch'
+import { asksForDiningSets, findProductCollectionMatch, findResults, normalizeSearchText, popularSearches, searchProducts } from './productSearch'
 import { collectionCovers } from '../data/collectionCovers'
+import { inspirationSets } from '../data/inspirationSets'
 import { publicSearchProducts } from '../data/productCatalog'
 import { filterLabelsPt } from '../data/filterLabelsPt'
 import { getProductFacets, PRODUCT_CATEGORIES } from '../data/productTaxonomy'
@@ -239,4 +240,42 @@ it('finds the same pieces for the words of the texts in both languages', () => {
     expect(found(pt), pt).toEqual(found(en))
     expect(found(pt).length, pt).toBeGreaterThan(0)
   }
+})
+
+it('leads every set of Inspiration to its pieces and to that page, by its name in either language', () => {
+  const names = query => findResults(publicSearchProducts, query).found.map(product => product.name)
+  for (const [query, piece] of [['laguna set', 'Laguna Dining Table'], ['conjunto bern', 'Bern Dining Armchair'], ['Lisbon dining set', 'Lisbon Dining Table'], ['conjunto lisboa', 'Lisbon Dining Table'],
+    ['zanzibar set', 'Zanzibar Dining Armchair'], ['orlando set', 'Orlando Dining Armchair'], ['conjunto reno', 'Reno Dining Chair'], ['conjunto refeições', 'Laguna Dining Table']]) {
+    expect(asksForDiningSets(query), query).toBe(true)
+    expect(names(query), query).toContain(piece)
+  }
+  for (const { name, ptName } of inspirationSets) for (const title of [name, ptName]) expect(asksForDiningSets('set ' + title), title).toBe(true)
+  for (const query of ['sofa set', 'lounge set', 'conjunto', 'laguna', 'teak set', '']) expect(asksForDiningSets(query), query).toBe(false)
+})
+
+it('takes a size with and without the space, wherever it is in the text', () => {
+  const names = query => findResults(publicSearchProducts, query).found.map(product => product.name)
+  for (const size of ['120', '350', '400']) {
+    expect(names(size + ' cm'), size).toEqual(names(size + 'cm'))
+    expect(names(size + ' cm').length, size).toBeGreaterThan(0)
+  }
+  const product = { id: 'x', name: 'X', specs: ['300 x 350 cm', '2 x 45 x 70 cm'] }
+  for (const size of ['300cm', '300 cm', '350 cm', '45 cm', '70cm', '300 x 350 cm', '300 x 350']) expect(searchProducts([product], size), size).toEqual([product])
+  expect(searchProducts([product], '30 cm')).toEqual([])
+})
+
+it('knows other words for the fire table, the side-mast parasol, the armchairs and what reclines', () => {
+  const names = query => findResults(publicSearchProducts, query).found.map(product => product.name)
+  for (const query of ['fire pit', 'fire table', 'mesa de fogo', 'fogo']) expect(names(query), query).toEqual(['Bari Firepit Coffee Table'])
+  expect(names('cantilever')).toEqual(names('side mast'))
+  expect(names('cantilever parasol').length).toBeGreaterThan(0)
+  expect(names('recliner')).toEqual(expect.arrayContaining(names('reclining')))
+  expect(new Set(names('cadeirões'))).toEqual(new Set(names('poltrona')))
+})
+
+it('puts a whole word before the start of one', () => {
+  const names = query => findResults(publicSearchProducts, query).found.map(product => product.name)
+  for (const query of ['bar table', 'bar tables', 'mesas altas', 'mesa de bar']) expect(names(query).slice(0, 2), query).toEqual(['Reno Bar Table', 'Bora Bora Slim Bar Table & Chairs'])
+  expect(names('bar').indexOf('Bari Firepit Coffee Table')).toBeGreaterThan(names('bar').indexOf('Reno Bar Chair'))
+  expect(names('bari')[0]).toBe('Bari Firepit Coffee Table')
 })

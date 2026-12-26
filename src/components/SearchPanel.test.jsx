@@ -70,6 +70,12 @@ describe('SearchPanel', () => {
     expect(screen.getByRole('option', { name: /View all \d+ results/ })).toBeTruthy()
   })
 
+  it.each(['laguna set', 'dining set', 'conjunto bern'])('leads "%s" to Inspiration, where the sets are', async value => {
+    renderSearch()
+    fireEvent.change(screen.getByRole('combobox'), { target: { value } })
+    expect((await screen.findByRole('option', { name: /Inspiration/ })).getAttribute('href')).toBe('/en/images/#dining')
+  })
+
   it('leads "coffee" to the coffee tables', async () => {
     renderSearch()
     fireEvent.change(screen.getByRole('combobox'), { target: { value: 'coffee' } })

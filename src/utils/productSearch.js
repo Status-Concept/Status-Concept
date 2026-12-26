@@ -1,5 +1,6 @@
 import { collectionCovers } from '../data/collectionCovers'
 import { brandsOf } from '../data/furnitureBrands'
+import { inspirationSets } from '../data/inspirationSets'
 import { PRODUCT_CATEGORIES, getProductFacets } from '../data/productTaxonomy'
 import { slug } from './productLinks'
 import { collectionPieces, expandProductCollection, refineProductResults } from './productList'
@@ -15,7 +16,7 @@ export const popularSearches = {
 // Words that mean the same, in both languages. A search gives the same list for any word of a group.
 const synonymGroups = [
   ['sofa', 'sofas', 'couch', 'settee'],
-  ['chair', 'chairs', 'cadeira', 'cadeiras', 'armchair', 'poltrona', 'poltronas'],
+  ['chair', 'chairs', 'cadeira', 'cadeiras', 'armchair', 'poltrona', 'poltronas', 'cadeirao', 'cadeiroes'],
   ['table', 'tables', 'mesa', 'mesas'],
   ['lounger', 'loungers', 'sunlounger', 'sunloungers', 'espreguicadeira', 'espreguicadeiras', 'sunbed', 'sunbeds'],
   ['daybed', 'daybeds', 'day bed', 'cama', 'camas'],
@@ -79,10 +80,10 @@ const synonymGroups = [
   ['wall', 'walls', 'parede', 'paredes'], ['wind', 'vento', 'ventos'], ['lighting', 'light', 'lights', 'iluminacao', 'luz', 'luzes'],
   ['backrest', 'backrests', 'encosto', 'encostos'], ['armrest', 'armrests', 'arm', 'arms', 'braco', 'bracos'], ['leg', 'legs', 'perna', 'pernas'],
   ['frame', 'frames', 'estrutura', 'estruturas'], ['slatted', 'slats', 'ripado', 'ripada', 'ripas'], ['tray', 'trays', 'tabuleiro', 'tabuleiros', 'bandeja', 'bandejas'],
-  ['reclining', 'recline', 'reclinavel', 'reclinaveis'], ['quilted', 'acolchoado', 'acolchoada'], ['curved', 'curvo', 'curva', 'curvos', 'curvas'],
+  ['reclining', 'recline', 'recliner', 'recliners', 'reclinavel', 'reclinaveis'], ['quilted', 'acolchoado', 'acolchoada'], ['curved', 'curvo', 'curva', 'curvos', 'curvas'],
   ['square', 'quadrado', 'quadrada', 'quadrados', 'quadradas'], ['rectangular', 'retangular', 'retangulares'],
   ['small', 'pequeno', 'pequena', 'pequenos', 'pequenas'], ['large', 'big', 'grande', 'grandes'], ['dark', 'escuro', 'escura', 'escuros', 'escuras'],
-  ['low', 'baixo', 'baixa', 'baixos', 'baixas'], ['charcoal', 'carvao'], ['powder-coated', 'powder coated', 'lacado', 'lacada', 'lacados'],
+  ['fire', 'fogo', 'lareira', 'lareiras'], ['low', 'baixo', 'baixa', 'baixos', 'baixas'], ['charcoal', 'carvao'], ['powder-coated', 'powder coated', 'lacado', 'lacada', 'lacados'],
 ]
 
 export function normalizeSearchText(value) {
@@ -105,6 +106,9 @@ const phrases = [
   ['sun lounger', 'lounger'], ['sun loungers', 'lounger'],
   ['lava loica', 'sink'], ['lava loicas', 'sink'], ['lava louca', 'sink'], ['lava loucas', 'sink'],
   ['add on', 'accessory'], ['add ons', 'accessory'],
+  ['cantilevers', 'side mast'], ['cantilever', 'side mast'],
+  ['fire pits', 'firepit'], ['fire pit', 'firepit'], ['fire tables', 'firepit table'], ['fire table', 'firepit table'],
+  ['mesas de fogo', 'firepit table'], ['mesa de fogo', 'firepit table'],
   ['mastro lateral', 'side mast'], ['mastro central', 'centre pole'], ['center pole', 'centre pole'],
   // The catalogue calls every bar seat a chair.
   ['banco de bar', 'bar chair'], ['bancos de bar', 'bar chair'], ['bar stool', 'bar chair'], ['bar stools', 'bar chair'],
@@ -113,6 +117,7 @@ const phrases = [
   ['side table', 'sidetable'], ['side tables', 'sidetable'], ['mesa de apoio', 'sidetable'], ['mesas de apoio', 'sidetable'],
   // The sets themselves are on Inspiration (asksForDiningSets). Among the products, their tables and chairs.
   ['dining set', 'dining'], ['dining sets', 'dining'], ['conjunto de jantar', 'dining'], ['conjuntos de jantar', 'dining'],
+  ['conjunto jantar', 'dining'], ['conjunto refeicao', 'dining'], ['conjunto refeicoes', 'dining'],
   ['conjunto de refeicao', 'dining'], ['conjuntos de refeicao', 'dining'], ['conjunto de refeicoes', 'dining'], ['conjuntos de refeicoes', 'dining'],
   // The collections that carry the name of a place, as a Portuguese visitor writes it.
   ['sicilia', 'sicily'], ['berlim', 'berlin'], ['lisboa', 'lisbon'], ['atenas', 'athens'], ['corsega', 'corsica'], ['creta', 'crete'],
@@ -132,7 +137,9 @@ const PARTS = { burner: 'burner', queimador: 'burner', drawer: 'drawer', gaveta:
 const COUNTED = new RegExp(`\\b(\\d|double|triple|${Object.keys(NUMBERS).join('|')}) (${Object.keys(PARTS).join('|')})(?=e?s? )`, 'g')
 const joinCounts = (text) => ` ${text} `.replace(COUNTED, (_, count, part) => `${{ double: 2, triple: 3 }[count] || NUMBERS[count] || count}${PARTS[part]} ${part}`).trim()
 
+// "350 cm" and "350cm" are one size, also in "300 x 350 cm".
 const joinPhrases = (query) => phrases.reduce((text, [phrase, word]) => text.replaceAll(` ${phrase} `, ` ${word} `), ` ${query} `)
+  .replace(/ (\d+)(?= x \d+(?: x \d+)? ?cm )/g, ' $1cm').replace(/ (\d+) cm(?= )/g, ' $1cm')
   .replace(SEATS, (_, number) => `${NUMBERS[number] || number}seats`).trim().replace(FOR_SEATS, (_, number) => ` ${NUMBERS[number] || number}seats`)
 
 const synonymIndex = new Map()
@@ -220,16 +227,21 @@ function scoreProduct(product, normalizedQuery, queryTokens) {
   if (!tokenMatches.every(Boolean) && !document.names.includes(normalizedQuery)) return 0
 
   let score = 1
+  // Whole words come before the start of one: "bar" is a bar table before it is the Bari.
+  const name = ` ${document.primary} `
   if (document.primary === normalizedQuery) score += 600
-  else if (document.primary.startsWith(normalizedQuery)) score += 320
-  else if (document.primary.includes(normalizedQuery)) score += 220
+  else if (name.startsWith(` ${normalizedQuery} `)) score += 320
+  else if (name.includes(` ${normalizedQuery} `)) score += 220
+  else if (document.primary.startsWith(normalizedQuery)) score += 120
+  else if (document.primary.includes(normalizedQuery)) score += 60
 
   if (document.secondary.includes(normalizedQuery)) score += 120
   if (document.details.includes(normalizedQuery)) score += 40
 
   queryTokens.forEach((token) => {
     const options = tokenOptions(token)
-    if (options.some((option) => document.primary.split(' ').some((word) => word.startsWith(option)))) score += 70
+    if (options.some((option) => name.includes(` ${option} `))) score += 100
+    else if (options.some((option) => name.includes(` ${option}`))) score += 60
     else if (options.some((option) => document.primary.includes(option))) score += 50
     if (options.some((option) => document.secondary.includes(option))) score += 30
     if (options.some((option) => document.details.includes(option))) score += 10
@@ -287,9 +299,25 @@ function correctQuery(products, query) {
   return words.every(Boolean) ? words.join(' ') : ''
 }
 
+const SET = /\b(?:sets?|conjuntos?)\b/g
+const withoutSet = query => normalizeSearchText(query).replace(SET, ' ').replace(/ +/g, ' ').trim()
+// The words the sets of Inspiration are named by.
+const wordsOfSets = new Set(inspirationSets.flatMap(({ name, ptName }) => normalizeSearchText(`${name} ${ptName}`).split(' ')))
+
+/** Whether a search is for sets of a table and its chairs, by name or not. They are on Inspiration, not among the products. */
+export function asksForDiningSets(query) {
+  const text = normalizeSearchText(query)
+  if (/\b(?:dining sets?|conjuntos? (?:de )?(?:jantar|refeicao|refeicoes))\b/.test(text)) return true
+  const named = joinPhrases(withoutSet(text)).split(' ').filter(word => word && !fillers.has(word))
+  return text.search(SET) >= 0 && named.length > 0 && named.every(word => wordsOfSets.has(word))
+}
+
 export function searchProducts(products, query, { limit = Number.POSITIVE_INFINITY } = {}) {
   const exact = exactSearch(products, query, limit)
-  return exact.length ? exact : exactSearch(products, correctQuery(products, query), limit)
+  if (exact.length) return exact
+  // "Laguna set": the set is on Inspiration, and its table and chairs are here.
+  const pieces = asksForDiningSets(query) ? exactSearch(products, withoutSet(query), limit) : []
+  return pieces.length ? pieces : exactSearch(products, correctQuery(products, query), limit)
 }
 
 const collectionOf = (product) => product.collectionName || product.collection
@@ -317,8 +345,6 @@ export function findProductCollectionMatch(products, query) {
   }
 }
 
-/** Whether a search is for sets of a table and its chairs. They are on Inspiration, not among the products. */
-export const asksForDiningSets = query => /\b(?:dining sets?|conjuntos? de (?:jantar|refeicao|refeicoes))\b/.test(normalizeSearchText(query))
 
 /** What a search finds, as the results page lists it, and the collection it names. */
 export function findResults(products, query) {
