@@ -7,10 +7,9 @@ import { useLocation } from "react-router-dom";
 import Layout from "../components/Layout";
 import LocalizedLink from "../components/LocalizedLink";
 import { getLangFromPath } from "../utils/language";
-import { fabricSrcSet, productSrcSet } from "../utils/imageVariants";
+import { productSrcSet } from "../utils/imageVariants";
 import { SHOWROOMS } from "../data/showrooms";
 import { visitPath } from "../utils/enquiryPath";
-import { fabricOptionsByModel, fabrics } from "../data/fabrics";
 import photography from "../data/homepagePhotography.json";
 import { kitchenHero } from "../data/kitchenHero";
 
@@ -156,13 +155,11 @@ export default function Homepage() {
           </div>
         </section>
 
-        <section className="terrace-feature" aria-labelledby="materials-title" data-no-translate>
-          <CollectionFilm pt={pt} />
-          <div>
-            <h2 id="materials-title">{pt ? "Tecidos para o Oxford" : "Fabrics for Oxford"}</h2>
-            <div className="terrace-samples">{fabrics.filter(f => fabricOptionsByModel.oxford.includes(f.name)).map(f => <LocalizedLink key={f.code} to={'/product/oxford-modular-sofa?fabric='+f.code}><img loading="lazy" width="70" height="48" src={f.image} srcSet={fabricSrcSet(f.image)} sizes="70px" alt="" />{f.name.replace('Lead Chine','Lead Chiné')}</LocalizedLink>)}</div>
-            <LocalizedLink className="home-text-link" to="/fabric-library">{pt ? "Explorar materiais" : "Explore materials"}</LocalizedLink>
+        <section className="home-categories home-film" aria-labelledby="film-title" data-no-translate>
+          <div className="home-section-heading">
+            <h2 id="film-title" className="ff">{pt ? "Oxford em vídeo" : "Oxford Video Showcase"}</h2>
           </div>
+          <CollectionFilm pt={pt} />
         </section>
 
         <section className="home-categories showroom-pair" aria-labelledby="visit-title">

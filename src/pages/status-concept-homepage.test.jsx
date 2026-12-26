@@ -105,6 +105,14 @@ describe('homepage carousel', () => {
   })
 })
 
+it('shows the Oxford film alone, without fabrics to choose', () => {
+  const { container } = mount()
+  const section = screen.getByRole('heading', { name: 'Oxford Video Showcase' }).closest('section')
+  expect(section.querySelector('video')).toBeTruthy()
+  expect([...section.querySelectorAll('a')].map(link => link.getAttribute('href'))).toEqual(['/en/product/oxford-modular-sofa/'])
+  expect(container.querySelector('a[href*="fabric"]')).toBeNull()
+})
+
 it('serves every category and showroom tile in sizes that fit the tile', () => {
   mount()
   const tiles = document.querySelectorAll('.home-category-image img')
