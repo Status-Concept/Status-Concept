@@ -142,6 +142,17 @@ it('follows a saved piece to the product it joined, once', async () => {
   expect(await screen.findByRole('button', { name: /Remove from My Terrace/ }, slow)).toBeTruthy()
 }, 20000)
 
+it.each([
+  ['local-product-951bb7c63b93?part=table', 'Bella Dining Table'], ['local-product-951bb7c63b93?part=chair', 'Bella Dining Armchair'],
+  ['local-product-7bd1a805d19d?part=table', 'Laguna Dining Table'], ['local-product-26644af809e8?part=chair', 'Lisbon Dining Armchair'],
+  ['local-product-c014dbcbcb5b?part=chair', 'Reno Bar Chair'],
+])('knows a piece saved from a set on the page it has now: %s', async (address, name) => {
+  save([{ id: '/product/' + address, name: 'Old name', quantity: 2 }])
+  open('/en/product/' + address)
+  expect((await screen.findByRole('heading', { level: 1, name }, slow))).toBeTruthy()
+  expect(await screen.findByRole('button', { name: /Remove from My Terrace/ }, slow)).toBeTruthy()
+}, 20000)
+
 it('keeps the keyboard on the quantity when a button of it stops working, and asks for no picture of a piece that left', async () => {
   const [gone] = withdrawn
   const [sold] = publicSearchProducts

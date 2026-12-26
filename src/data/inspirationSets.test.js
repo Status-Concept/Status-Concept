@@ -40,7 +40,7 @@ it('keeps the sets out of the products and leads each old address to its place o
 
 it('leads the table and the chair of a set to the pages they have now', () => {
   const parts = {
-    'local-product-951bb7c63b93': ['bella-dining-table', 'bella-dining-armchair'],
+    'local-product-951bb7c63b93': ['bella-dining-table?finish=beige-beige', 'bella-dining-armchair?finish=beige-beige'],
     'local-product-7bd1a805d19d': ['laguna-dining-table', 'reno-dining-chair'],
     'local-product-26644af809e8': ['round-dining-table', 'lisbon-dining-armchair?finish=old-grey-grey-grey'],
     [renoBarSet]: ['local-product-3bc4a92b4f03', 'reno-bar-chair'],
@@ -51,6 +51,7 @@ it('leads the table and the chair of a set to the pages they have now', () => {
     for (const piece of [table, chair]) expect(offered(piece.split('?')[0]), piece).toBeTruthy()
   }
   expect(catalogueRedirect('local-product-7bd1a805d19d', '?part=table&top=C2&frame=P1')).toBe('/product/laguna-dining-table?top=C2&frame=P1')
+  expect(catalogueRedirect('local-product-951bb7c63b93', '?part=table&finish=dark-dark')).toBe('/product/bella-dining-table?finish=dark-dark')
   expect(catalogueRedirect(renoBarSet, '?part=chair&fabric=10201')).toBe('/product/reno-bar-chair?fabric=3756')
 })
 

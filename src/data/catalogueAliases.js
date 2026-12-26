@@ -19,7 +19,8 @@ export const catalogueAliases = new Map([
 // The table and the chair of four sets were parts of their page. Each has a page of its own now.
 // With the choices of the old address that the new page has too.
 const setParts = new Map([
-  ['local-product-951bb7c63b93', { table: ['bella-dining-table', { keeps: ['finish'] }], chair: ['bella-dining-armchair', { keeps: ['finish'] }] }],
+  // Both were photographed in beige. The choice is part of what a saved piece is, so it is written down.
+  ['local-product-951bb7c63b93', { table: ['bella-dining-table', { query: 'finish=beige-beige', keeps: ['finish'] }], chair: ['bella-dining-armchair', { query: 'finish=beige-beige', keeps: ['finish'] }] }],
   ['local-product-7bd1a805d19d', { table: ['laguna-dining-table', { keeps: ['top', 'frame'] }], chair: ['reno-dining-chair'] }],
   // The chair of the round set is the Lisbon armchair in one of its finishes.
   ['local-product-26644af809e8', { table: ['round-dining-table'], chair: ['lisbon-dining-armchair', { query: 'finish=old-grey-grey-grey' }] }],
