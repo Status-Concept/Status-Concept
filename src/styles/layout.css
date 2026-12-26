@@ -373,14 +373,10 @@
   line-height: 1.3;
   margin-bottom: 0;
   color: var(--text-dark);
+  /* Room for two lines, so the cards of a row line up. A longer name takes a third: what tells one piece
+     from the next often comes last, so the name is never cut. */
   min-height: 2.6em;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
-/* What tells one kitchen from the next comes late in its name, so the name is never cut. */
-.kitchen-product .rd-product-info :is(h2, h3) { display: block; }
 .rd-product-info p {
   font-size: 12px;
   line-height: 1.6;
