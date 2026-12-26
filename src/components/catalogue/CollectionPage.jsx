@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { CardLabel, Heart } from './ProductCards'
 import { LoopingFilm } from '../CollectionFilm'
 import LocalizedLink from '../LocalizedLink'
@@ -30,13 +31,26 @@ const LargePhoto = ({ src }) => <StudioImage src={src} srcSet={productSrcSet(src
 /** One collection: a large picture and the list of its pieces. The piece chosen is in the address, so Back returns to the one before. */
 export default function CollectionPage({ id, name, pieces, chosenId, addressWith, back, pt }) {
   const chosen = pieces.find(piece => piece.id === chosenId)
+  const photo = useRef(null)
+  const strip = useRef(null)
+  const shown = useRef(chosenId)
+  useEffect(() => {
+    // On a phone the pieces are in a strip that scrolls: the chosen one stays in sight, also when the page is opened on it.
+    const item = strip.current.querySelector('[aria-current]')?.getBoundingClientRect()
+    const box = strip.current.getBoundingClientRect()
+    if (item && (item.left < box.left || item.right > box.right)) strip.current.scrollLeft += item.left - box.left - (box.width - item.width) / 2
+    if (shown.current === chosenId) return
+    shown.current = chosenId
+    // Where the pieces are below the picture, a piece of the last rows would change it out of sight.
+    if (photo.current.getBoundingClientRect().top < 0) photo.current.scrollIntoView({ block: 'start' })
+  }, [chosenId])
   return (
     <main className="collection-page statvs-frame">
       <header>
         <LocalizedLink className="rd-back-to-cats" to={back.to}><span aria-hidden="true">←</span> {back.label}</LocalizedLink>
         <h1 className="rd-title ff" data-no-translate>{name}</h1>
       </header>
-      <figure className="collection-photo" data-no-translate>
+      <figure ref={photo} className="collection-photo" data-no-translate>
         <div className={chosen ? undefined : 'whole-collection'}>{chosen ? <LargePhoto key={chosen.id} src={productThumbnail(chosen)} /> : <WholeCollection id={id} pieces={pieces} pt={pt} />}</div>
         <figcaption>
           <div>
@@ -49,7 +63,7 @@ export default function CollectionPage({ id, name, pieces, chosenId, addressWith
           </>}
         </figcaption>
       </figure>
-      <ul className="collection-pieces" aria-label={pt ? `Peças ${name}` : `${name} pieces`} data-no-translate>
+      <ul ref={strip} className="collection-pieces" aria-label={pt ? `Peças ${name}` : `${name} pieces`} data-no-translate>
         {pieces.map((piece, index) => (
           <li key={piece.id}>
             <LocalizedLink to={addressWith({ piece: piece.id })} state={{ keepPlace: true }} aria-current={piece === chosen ? 'true' : undefined}>

@@ -27,7 +27,28 @@ it('shows each collection of the lounge as one card, and every other piece on it
   // No piece of a joined collection has a card too.
   const joined = new Set(collections.flatMap(({ collection }) => collectionPieces(publicSearchProducts, collection).map(({ name }) => name)))
   expect(all.filter(({ name, collection }) => !collection && joined.has(name))).toEqual([])
-  expect(all.length).toBeLessThan(publicSearchProducts.filter(({ category }) => category === 'lounge').length)
+  expect(all).toHaveLength(23)
+  expect(screen.getByRole('status').textContent.trim()).toBe('23 products and collections shown')
+  cleanup()
+  open('/pt/products/lounge/')
+  expect(await cards()).toHaveLength(23)
+  expect(screen.getByRole('status').textContent.trim()).toBe('23 produtos e coleções')
+})
+
+it('counts products alone where the list joins none', async () => {
+  open('/en/products/sun-loungers/')
+  const { length } = await cards()
+  expect(screen.getByRole('status').textContent.trim()).toBe(length + ' products shown')
+  cleanup()
+  open('/en/products/lounge/?type=pouf')
+  const count = (await cards()).length
+  expect(screen.getByRole('status').textContent.trim()).toBe(count + (count === 1 ? ' product shown' : ' products shown'))
+})
+
+it.each([
+  ['luanda', 4], ['oxford', 3], ['bella', 4], ['reno', 3], ['lisbon', 2], ['laguna', 2], ['zanzibar', 1], ['crete', 2], ['tahiti', 2], ['celia', 2],
+])('has all the pieces of %s, of every category: %i', (collection, count) => {
+  expect(collectionPieces(publicSearchProducts, collection).map(({ name }) => name)).toHaveLength(count)
 })
 
 it.each(['dining', 'coffee-side-tables'])('has no collection of a single piece among the cards of %s', async category => {

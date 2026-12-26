@@ -282,7 +282,7 @@ export default function Products() {
                 aria-current={value === type ? 'page' : undefined} to={addressWith({ type: value })}>{pt ? label : en}</LocalizedLink>)}
               <LocalizedLink to={SETS_PATH}>{pt ? 'Inspiração' : 'Inspiration'}</LocalizedLink>
             </CategoryRail>}
-            <CatalogueToolbar fields={fields} count={products.length} hasSearch={hasSearch} hasWidths={isKitchen} pt={pt} sort={sort} view={view}
+            <CatalogueToolbar fields={fields} count={entries.length} withCollections={entries.some(entry => entry.pieces)} hasSearch={hasSearch} hasWidths={isKitchen} pt={pt} sort={sort} view={view}
               onChange={changes => updateQuery({ ...(category && Object.hasOwn(changes, 'type') ? { cat: category } : {}), ...changes })} />
 
             {asksForDiningSets(search) && <LocalizedLink data-no-translate className="statvs-text-link" to={SETS_PATH}>
