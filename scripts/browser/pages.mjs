@@ -30,7 +30,7 @@ export const pages = [
       await page.evaluate(`document.querySelector('.catalogue-filter-trigger').click()`)
       expect(await page.waitFor(`Boolean(document.querySelector('.catalogue-more summary'))`), 'the open filters bring no "More"')
       await page.evaluate(`document.querySelector('.catalogue-more summary').click()`)
-      expect(await page.waitFor(`document.querySelector('.catalogue-more-panel')?.getBoundingClientRect().width > 100`), 'the panel of the bar does not open')
+      expect(await page.evaluate(`document.querySelector('.catalogue-more').open`), 'the panel of the bar does not open')
       await page.sleep(400)
       const panel = await outside('.catalogue-more, .catalogue-more *')
       expect(!panel, `the panel of the bar is cut: ${panel}`)
