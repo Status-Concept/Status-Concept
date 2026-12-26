@@ -30,8 +30,8 @@ describe('dining pieces that were part of a set', () => {
   it('says which first pictures were drawn, and shows the photograph of the set after them', () => {
     for (const { id, images } of diningPieces) {
       const illustrated = isIllustration(offered(id).images[0])
-      expect(illustrated, id).toBe(images[0].startsWith('/photography/dining/'))
-      if (illustrated) expect(images[1]).toContain('/catalogue-photos/')
+      expect(illustrated, id).toBe(/^\/photography\/dining\/|\/table-round-/.test(images[0]))
+      if (illustrated) expect(images.find(image => !isIllustration(image)), id).toContain('/catalogue-photos/')
     }
     expect(offered('reno-bar-chair').originalPhotos).toBe(true)
   })

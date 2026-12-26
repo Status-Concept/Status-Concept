@@ -118,9 +118,9 @@ export const collectionDescription = (name, category, pt) => category === 'kitch
 /** The collections with a page of their own, and their names. siteMetadata.test.js compares them with the catalogue. */
 const sameName = (...names) => Object.fromEntries(names.map(name => [name.toLowerCase().replaceAll(' ', '-'), [name, name]]))
 export const COLLECTIONS = {
-  lounge: sameName('Antigua', 'Bali', 'Bella', 'Berlin', 'Celia', 'Luanda', 'Miami', 'Oxford', 'Sicily', 'Tahiti', 'Tokyo'),
+  lounge: sameName('Antigua', 'Bali', 'Bella', 'Berlin', 'Celia', 'Luanda', 'Miami', 'Oxford', 'Santorini', 'Sicily', 'Tahiti', 'Tokyo'),
   dining: sameName('Bella', 'Bora Bora', 'Celia', 'Laguna', 'Lisbon', 'Miami', 'Reno'),
-  tables: sameName('Berlin', 'Bora Bora', 'Conrad', 'Tokyo'),
+  tables: sameName('Berlin', 'Bora Bora', 'Conrad', 'Santorini', 'Tokyo'),
   sunlounger: sameName('Bali', 'Berlin', 'Conrad', 'Crete', 'Oxford', 'Tahiti'),
   shade: {
     'aluminium-centre-pole-parasols': ['Aluminium centre-pole parasols', 'Mastro central em alumínio'],

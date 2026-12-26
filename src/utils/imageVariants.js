@@ -17,7 +17,7 @@ function realWidth(src) {
 }
 
 // The wide illustrations of the dining pieces, with the 800 px copy that generate-image-variants.mjs makes.
-export const diningWidths = { 'bella-table-v2': 864, 'bella-chair-v2': 864, 'round-table-v2': 2160 }
+export const diningWidths = { 'bella-table-v2': 864, 'bella-chair-v2': 864 }
 
 /** A picture clearly taller than wide. In a frame that shows it whole it takes only part of the width. */
 export function isTall(src) {

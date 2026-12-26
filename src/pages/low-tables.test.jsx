@@ -18,7 +18,7 @@ const open = async path => {
 const shown = () => document.querySelector('.rd-desktop-main-image img').getAttribute('src')
 
 const TYPES = {
-  'tokyo-coffee-table': 'coffee-table', 'bora-bora-coffee-table': 'coffee-table', 'bari-firepit-coffee-table': 'coffee-table',
+  'tokyo-coffee-table': 'coffee-table', 'bora-bora-coffee-table': 'coffee-table', 'bari-firepit-coffee-table': 'coffee-table', 'santorini-coffee-table': 'coffee-table',
   'cuba-side-table': 'side-table', 'conrad-side-table': 'side-table', 'u-shaped-side-table': 'side-table',
 }
 
@@ -37,8 +37,8 @@ describe('tables from the archive', () => {
       expect(copy.join(' '), id).not.toMatch(/\d/)
       for (const image of page.images) {
         expect(existsSync('public' + image), image).toBe(true)
-        // Only the black Tokyo was drawn, from its photograph.
-        expect(isIllustration(image), image).toBe(image.includes('tokyo-coffee-table-black'))
+        // Drawn from their photographs: every Tokyo but the charcoal one, and the Santorini.
+        expect(isIllustration(image), image).toBe(/tokyo-coffee-table-(black|white)|santorini-coffee-table/.test(image))
       }
     }
   })
@@ -68,13 +68,21 @@ describe('the finish of a table', () => {
     expect(document.querySelector('main').textContent).toContain(`${frame} · ${frameName} / ${top} · ${topName}`)
   })
 
-  it.each([['en', 'Frame', 'AI illustration'], ['pt', 'Estrutura', 'Ilustração IA']])('shows the black Tokyo and says that it was drawn (%s)', async (lang, frame, label) => {
+  it.each([['en', 'Frame', /^AI illustration\./], ['pt', 'Estrutura', /^Ilustração IA\./]])('shows the black Tokyo and says that it was drawn (%s)', async (lang, frame, label) => {
     await open(`/${lang}/product/tokyo-coffee-table/`)
-    expect(document.querySelector('main').textContent).not.toContain(label)
+    expect(screen.queryByText(label)).toBeNull()
     fireEvent.change(screen.getByRole('combobox', { name: frame }), { target: { value: 'Matte Black' } })
     await waitFor(() => expect(shown()).toContain('tokyo-coffee-table-black-black'))
     expect(screen.getByTestId('address').textContent).toBe(`/${lang}/product/tokyo-coffee-table/?finish=matte-black-matte-black`)
-    expect(document.querySelector('main').textContent).toContain(label)
+    expect(screen.getByText(label)).toBeTruthy()
+  })
+
+  it('has the Tokyo in five finishes, each with a picture of its own', () => {
+    const { finishes } = lowTables.find(({ id }) => id === 'tokyo-coffee-table')
+    expect(finishes.map(({ frame, top }) => [frame, top])).toEqual([
+      ['Charcoal', 'Light Grey'], ['Matte Black', 'Matte Black'], ['Matte Black', 'White'], ['White', 'Light Grey'], ['White', 'White'],
+    ])
+    expect(new Set(finishes.map(({ images }) => images[0])).size).toBe(5)
   })
 
   it('changes the photograph and the address of the Conrad', async () => {

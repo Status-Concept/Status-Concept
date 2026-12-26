@@ -25,12 +25,15 @@ export const lowTables = [
     id: 'tokyo-coffee-table', name: 'Tokyo Coffee Table', ptName: 'Mesa de centro Tokyo', collectionName: 'Tokyo', type: 'coffee-table',
     sampleMaterial: 'base', finishFields: ['frame', 'top'], finishes: [
       finish({ frame: 'Charcoal', top: 'Light Grey' }, 'tokyo-coffee-table-1'),
-      // Drawn from its photograph in the archive, at the angle of the charcoal one.
+      // Drawn from their photographs in the archive, at the angle of the charcoal one.
       finish({ frame: 'Matte Black', top: 'Matte Black' }, 'tokyo-coffee-table-black-black'),
+      finish({ frame: 'Matte Black', top: 'White' }, 'tokyo-coffee-table-black-white'),
+      finish({ frame: 'White', top: 'Light Grey' }, 'tokyo-coffee-table-white-light-grey'),
+      finish({ frame: 'White', top: 'White' }, 'tokyo-coffee-table-white-white'),
     ],
     copy: [
-      'Low rectangular coffee table with a slim top and four slanted legs. The light grey top has fine veins, and the black one is plain.',
-      'Mesa de centro baixa e retangular, com um tampo fino e quatro pés inclinados. O tampo cinzento-claro tem veios finos e o preto é liso.',
+      'Low rectangular coffee table with a slim top and four slanted legs. The light grey and the white tops have fine veins, and the black one is plain.',
+      'Mesa de centro baixa e retangular, com um tampo fino e quatro pés inclinados. Os tampos cinzento-claro e branco têm veios finos e o preto é liso.',
     ],
   }),
   lowTable({
@@ -47,6 +50,14 @@ export const lowTables = [
     copy: [
       'Low rectangular coffee table with a fire in the middle, behind clear panels. The top is white with grey veins.',
       'Mesa de centro baixa e retangular, com uma lareira ao meio, protegida por painéis transparentes. O tampo é branco com veios cinzentos.',
+    ],
+  }),
+  lowTable({
+    id: 'santorini-coffee-table', name: 'Santorini Coffee Table', ptName: 'Mesa de centro Santorini', collectionName: 'Santorini', type: 'coffee-table',
+    images: [photo('santorini-coffee-table-1')],
+    copy: [
+      'White rectangular coffee table with a slatted top inside a wide border and four straight legs.',
+      'Mesa de centro branca e retangular, com um tampo de ripas dentro de uma moldura larga e quatro pés direitos.',
     ],
   }),
   lowTable({
