@@ -15,8 +15,8 @@ const cropped = new Set([
   'bella-dining-armchair', 'bern-dining-armchair', 'laguna-dining-chair', 'miami-dining-chair', 'orlando-dining-armchair', 'reno-dining-chair', 'zanzibar-dining-armchair',
 ])
 // Corrected crops take a new name so cached copies are not shown.
-const revised = new Set(['antigua-xl-lounge', 'bali', 'bali-lounge-2', 'crete-lounger', 'maui'])
-const redone = { corsica: '-v3' }
+const revised = new Set(['antigua-xl-lounge', 'bali-lounge-2', 'crete-lounger', 'maui', 'panama-sun-lounger', 'snooze-emu'])
+const redone = { bali: '-v3', corsica: '-v4' }
 // These pages open on the photograph used for the fabrics. Its colours and number of pieces are the ones to show in lists.
 const opensOnFabricPhoto = new Set(['bali', 'bali-lounge-2', 'crete-lounger'])
 
