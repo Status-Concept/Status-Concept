@@ -76,7 +76,8 @@ export const furnitureSizes = {
   'bora-bora-slim': [long('Bar table', 160, 66, 109)],
   // The Lisbon Dining Table: the lengths are the ones of tableFinishes.js.
   'local-product-2c87b088d9e8': [long('6 seats', 166, 90, 76), long('8 seats', 226, 90, 76), long('10 seats', 284, 98, 76)],
-  bali: [long('Sun lounger', 203, 90, 38)],
+  // Of the single. The double says so in baliCollection.js: the previous website did not list its size.
+  bali: [long('Single sun lounger', 203, 90, 38)],
   'crete-sun-lounger': [long('Sun lounger', 213, 90, 33)],
   gibraltar: [long('Double sun lounger', 196, 161, 34)],
 }

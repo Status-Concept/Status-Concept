@@ -89,6 +89,7 @@ export const ptSpecValues = {
   "Table, 8 seats": "Mesa, 8 lugares",
   "Table, 10 seats": "Mesa, 10 lugares",
   "Sun lounger": "Espreguiçadeira",
+  "Single sun lounger": "Espreguiçadeira individual",
   "Double sun lounger": "Espreguiçadeira dupla",
   "Sunbrella fabric": "Tecido Sunbrella",
   "Interpon powder coated aluminium": "Alumínio lacado a pó Interpon",
