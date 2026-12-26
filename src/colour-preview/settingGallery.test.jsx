@@ -52,7 +52,7 @@ it.each(withSetting)('keeps the %s setting separate from all studio finishes', a
   const product = getLocalColourProduct(id)
   const source = `/product-images/catalog/${id}/${localColourPages[id].setting || '01'}.webp`
   expect(product.settingImage).toBe(source)
-  expect(product.images).toEqual([product.img, source])
+  expect(product.images).toEqual([product.img, ...(localColourPages[id].more || []), source])
   await open(id)
   const photo = () => document.querySelector('.rd-desktop-main-image img')
   const studio = src(photo())

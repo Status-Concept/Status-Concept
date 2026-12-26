@@ -22,7 +22,7 @@ const featured = [
   { id: 'antalya-daybed', name: 'Antalya Daybed', ptName: 'Cama de exterior Antalya', image: 'catalog/antalya-daybed/01-v2' },
 
   { id: 'tokyo-lounge', name: 'Tokyo Lounge Set', ptName: 'Conjunto Tokyo', image: 'catalog/tokyo-lounge/03' },
-  { id: 'luanda-2', name: 'Luanda Lounge with Daybed', ptName: 'Conjunto Luanda com cama de exterior', image: 'terrace/luanda-2', illustration: true },
+  { id: 'luanda-2', name: 'Luanda Lounge with Daybed', ptName: 'Conjunto Luanda com cama de exterior', image: 'terrace/luanda-2-v2', illustration: true },
   { id: 'gibraltar', name: 'Gibraltar Double Sun Lounger', ptName: 'Espreguiçadeira dupla Gibraltar', image: 'terrace/gibraltar', illustration: true },
   { id: 'sicily-modular-set', name: 'Sicily Modular Set', ptName: 'Conjunto modular Sicily', image: 'terrace/sicily-modular-set-v4', illustration: true },
 ].map(piece => ({ ...piece, image: `/product-images/${piece.image}.webp` }))

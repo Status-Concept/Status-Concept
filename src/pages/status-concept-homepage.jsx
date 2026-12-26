@@ -10,30 +10,18 @@ import { getLangFromPath } from "../utils/language";
 import { photographySrcSet, productSrcSet } from "../utils/imageVariants";
 import { SHOWROOMS } from "../data/showrooms";
 import { visitPath } from "../utils/enquiryPath";
-import photography from "../data/homepagePhotography.json";
-import { kitchenHero } from "../data/kitchenHero";
 
-function photograph(name) {
-  const photo = photography.find((entry) => entry.name === name);
-  return {
-    src: photo.variants.at(-1).src,
-    srcSet: photo.variants.map((variant) => `${variant.src} ${variant.width}w`).join(", "),
-    thumbnail: photo.variants[0].src,
-    width: photo.width,
-    height: photo.height,
-  };
-}
-const dining = photograph("florida-orlando");
-const bella = photograph("bella");
+// The pictures made for the categories: scripts/import-category-photography.mjs.
+const picture = name => ({ image: `/photography/category-${name}-v1-1440.webp`, photo: { srcSet: photographySrcSet(`category-${name}-v1`) } });
 const { 'quinta-do-lago': showroom, almancil } = showroomPhotos;
 
 const categories = [
-  { key: "lounge", title: "Lounge", image: "/photography/category-lounge-v1-1440.webp", photo: { srcSet: photographySrcSet("category-lounge-v1") } },
-  { key: "dining", title: "Dining", image: dining.src, photo: dining },
-  { key: "sunlounger", title: "Sun loungers", image: "/product-images/terrace/gibraltar.webp" },
-  { key: "tables", title: "Coffee & side tables", image: bella.src, photo: bella, position: "62% center" },
-  { key: "shade", title: "Shade solutions", image: "/product-images/glatz/sombrano-s-plus/08.webp" },
-  { key: "kitchen", title: "Outdoor kitchens", image: kitchenHero.src, photo: kitchenHero },
+  { key: "lounge", title: "Lounge", ...picture("lounge") },
+  { key: "dining", title: "Dining", ...picture("dining") },
+  { key: "sunlounger", title: "Sun loungers", ...picture("sunloungers") },
+  { key: "tables", title: "Coffee & side tables", ...picture("tables") },
+  { key: "shade", title: "Shade solutions", ...picture("shade") },
+  { key: "kitchen", title: "Outdoor kitchens", ...picture("kitchens") },
 ];
 
 export default function Homepage() {

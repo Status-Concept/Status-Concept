@@ -106,10 +106,6 @@ export const shortTexts = {
     'Straight-lined sun lounger with a smooth, plain surface. The back reclines.',
     'Espreguiçadeira de linhas direitas, com uma superfície lisa e esticada. O encosto é reclinável.',
   ],
-  'crete-sun-lounger': [
-    'Thick upholstered sun lounger with a lighter stripe along its length. The back reclines, and there is a small round bolster.',
-    'Espreguiçadeira grossa e estofada, com uma faixa mais clara ao comprido. O encosto é reclinável e há uma pequena almofada em rolo.',
-  ],
   maui: [
     'Light sun lounger with a flat, stretched surface and no cushion. The white frame bends to form the legs, and the back reclines.',
     'Espreguiçadeira leve, de superfície lisa e esticada, sem almofada. A estrutura branca dobra para formar os pés e o encosto é reclinável.',

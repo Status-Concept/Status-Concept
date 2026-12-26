@@ -9,6 +9,7 @@ export const filterLabelsPt = {
   pergolas: "Pérgolas", pergola: "Pérgolas", parasols: "Chapéus de sol", awnings: "Toldos",
   bbq: "Churrasqueiras", fridge: "Frigoríficos", sink: "Lava-loiças", storage: "Arrumação e bancadas", corner: "Módulos de canto", accessories: "Complementos",
   "side-mast-parasols": "Mastro lateral", "giant-parasols": "Gigantes", "aluminium-centre-pole-parasols": "Mastro central em alumínio",
+  "windproof-parasols": "Antivento", "wooden-centre-pole-parasols": "Madeira e efeito madeira", "vita-collection": "Linha VITA®",
   "stainless-steel": "Aço inoxidável", "black-stainless-steel": "Aço inoxidável preto", granite: "Granito", teak: "Teca",
   ceramic: "Cerâmica", parasol: "Chapéus de sol", "bar-table": "Mesas altas",
   "dining-set": "Conjuntos de jantar", footstool: "Repousa-pés",

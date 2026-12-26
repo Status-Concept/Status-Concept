@@ -5,6 +5,7 @@ import { PRODUCT_CATEGORIES, getProductFacets } from '../data/productTaxonomy'
 import { slug } from './productLinks'
 import { collectionPieces, expandProductCollection, refineProductResults } from './productList'
 import { productThumbnail } from './productThumbnail'
+import { productCollectionLabel } from './productLabels'
 import { categoryNames, searchWords } from './searchWords'
 
 // Searches offered to whoever has not typed yet or found nothing: the words of each language.
@@ -180,12 +181,16 @@ function productDocument(product) {
   return documents.get(product)
 }
 
+// The maker's texts about a parasol also say these, which are the names of other things to search for.
+const advertWords = /\bpopular\b|\bbenchmark\b|\ball-round\b|\bedge of the table\b/gi
+
 function readDocument(product) {
   // Not its id: nobody reads it, and it keeps the names the product had before.
   const primary = normalizeSearchText(product.name)
   const secondary = normalizeSearchText([
     product.collectionName,
     product.collection,
+    product.category === 'shade' && productCollectionLabel(product, true),
     product.ptName,
     product.photographedFabric,
     ...Object.keys(product.photosByFabric || {}),
@@ -199,8 +204,7 @@ function readDocument(product) {
   ].filter(Boolean).join(' '))
   const details = normalizeSearchText(flattenValues([
     product.copy,
-    product.desc,
-    product.tagline,
+    ...[product.desc, product.tagline].map(text => product.category === 'shade' ? text?.replace(advertWords, ' ') : text),
     product.captions,
     product.materials,
     product.specs,
