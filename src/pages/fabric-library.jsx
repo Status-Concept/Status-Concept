@@ -1,9 +1,11 @@
 import { passFocus } from '../utils/passFocus'
 import NewTab from '../components/NewTab'
 import ExpandablePhoto from '../components/ExpandablePhoto'
+import PictureLabel from '../components/PictureLabel'
 import StudioImage from '../components/StudioImage'
 import TableFinishes from '../components/TableFinishes'
 import { aluminium } from '../data/tableFinishes'
+import { isIllustration } from '../data/illustratedPhotos'
 import { lisbonDining, lisbonRopes } from '../data/lisbonDining'
 import { useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
@@ -73,7 +75,7 @@ function PalettePhoto({ choices, pt }) {
   const reference = product.finishes?.find(f => f.key === choices.finish)
   if (reference) return <LocalizedLink className="palette-photo" to={pieceRoute(choices)}>
     <StudioImage alt="" src={reference.images[0]} srcSet={productSrcSet(reference.images[0])} sizes="100px" />
-    <span>{pt ? 'Referência fotografada' : 'Photographed reference'}<br/>{reference.captions[pt ? 1 : 0]}</span>
+    <span>{isIllustration(reference.images[0]) ? <PictureLabel className="" image={reference.images[0]} pt={pt} /> : pt ? 'Referência fotografada' : 'Photographed reference'}<br/>{reference.captions[pt ? 1 : 0]}</span>
   </LocalizedLink>
   const { base, fabric } = choices
   const frame = offeredFrame(product.id, base)
@@ -87,7 +89,7 @@ function PalettePhoto({ choices, pt }) {
   const label = framePhoto ? (pt ? 'Alumínio' : 'Aluminium') : (pt ? 'Tecido' : 'Fabric')
   return <LocalizedLink className="palette-photo" to={'/product/' + product.id + '?' + query}>
     <StudioImage alt="" src={framePhoto || fabricPhoto} srcSet={productSrcSet(framePhoto || fabricPhoto)} sizes="100px" />
-    <span>{label} · {finish}<br/>{pt ? 'Ver na peça' : 'View on piece'}</span>
+    <span>{label} · {finish}<br/>{pt ? 'Ver na peça' : 'View on piece'}{isIllustration(framePhoto || fabricPhoto) && <><br/><PictureLabel className="" image={framePhoto || fabricPhoto} pt={pt} /></>}</span>
   </LocalizedLink>
 }
 
