@@ -1,13 +1,13 @@
 import { afterEach, expect, it } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import sharp from 'sharp'
 import App from '../App'
 import { publicSearchProducts } from '../data/productCatalog'
 import { approvedWhitePhoto, chairSets } from '../data/approvedWhitePhotos'
 import { fabricStudies, productColourViews } from './targets'
-import { getStudyView } from './variants'
+import { colourConfigurations, getStudyView } from './variants'
 
 afterEach(cleanup)
 const mainImage = () => screen.getByRole('button', { name: 'Open full-size photo' }).querySelector('img')
@@ -26,6 +26,14 @@ const FRAMES = [
   ['duna', 'studio/study-duna-beige.webp', 708, 308],
 ]
 
+it('gives a new name to exactly the views that have the weave of Savane Whisper', () => {
+  const woven = Object.keys(JSON.parse(readFileSync('docs/photography/fabric-masks/savane-weave.json', 'utf8')))
+  const views = [...colourConfigurations, ...Object.keys(fabricStudies).map(id => getStudyView(id).model)]
+  const images = views.flatMap(({ key, colours }) => colours.map(colour => ({ key, image: colour.image })))
+  expect(images.filter(({ image }) => image.endsWith('-v7.webp')).map(({ key }) => key).sort()).toEqual(woven.sort())
+  for (const { image } of images) expect(existsSync('public' + image), image).toBe(true)
+})
+
 it('ties every fabric study to one public product and to the exact photograph it was made from', async () => {
   expect(Object.keys(fabricStudies)).not.toEqual([])
   for (const [id, study] of Object.entries(fabricStudies)) {
@@ -38,7 +46,7 @@ it('ties every fabric study to one public product and to the exact photograph it
     expect(model.colours.map(colour => colour.name)).toEqual(study.colours)
     for (const colour of model.colours) {
       expect(colour.swatch, colour.name).toMatch(/^\/materials\/(sunbrella|fabric)\//)
-      expect(colour.image).toMatch(new RegExp(`^/product-images/studio/${study.key}-${colour.name.toLowerCase().replaceAll(' ', '-')}-v[56]\\.webp$`))
+      expect(colour.image).toMatch(new RegExp(`^/product-images/studio/${study.key}-${colour.name.toLowerCase().replaceAll(' ', '-')}-v[567]\\.webp$`))
       for (const width of [400, 800]) expect(existsSync('public' + colour.image.replace('.webp', `-w${width}.webp`)), colour.image).toBe(true)
       const preview = await sharp('public' + colour.image).metadata()
       expect([preview.width, preview.height], colour.image).toEqual([original.width, original.height])

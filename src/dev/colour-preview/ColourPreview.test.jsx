@@ -20,7 +20,7 @@ it('uses revised studio originals and a new name for every remade preview', () =
   }
   for (const { key, colours } of colourConfigurations) {
     for (const colour of colours) {
-      const version = colour.name === 'Savane Whisper' || key === 'bali-single' ? 'v6' : 'v5'
+      const version = colour.name === 'Savane Whisper' ? 'v7' : key === 'bali-single' ? 'v6' : 'v5'
       expect(colour.image).toBe(`/product-images/studio/${key}-${colour.name.toLowerCase().replaceAll(' ', '-')}-${version}.webp`)
     }
   }

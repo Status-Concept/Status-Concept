@@ -27,6 +27,7 @@ Every fabric on the site is the product's own photograph with only the upholster
 - `fabric-masks/<view>.png` marks the fabric in white, at the photograph's size. To let a cushion follow the fabric, paint it white; to keep it as photographed, paint it black.
 - `fabric-masks/<view>-parts.png` numbers pieces that are toned separately, because the photograph shows them in different colours or in different light.
 - `fabric-masks/views.json` names each view's photograph, fabrics and settings.
+- `fabric-masks/savane-weave.json` names the views in Savane Whisper, which shows its own weave, with the sides of each piece. `scripts/fabric_weave.py` explains it.
 - The tones are the ones the owner confirmed (`upholsteryRGB` in `src/colour-preview/fabricDisplay.js`). Use only the catalogue's own fabrics.
 - Frames, wood, rope, tables and loose cushions of another colour stay as photographed. So do the light stripes of the Crete sun lounger. The loose cushions of the Antalya daybed follow the fabric.
 
