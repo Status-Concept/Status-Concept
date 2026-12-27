@@ -4,7 +4,7 @@ import { colourTargets, fabricStudies, framePreviews, productColourViews } from 
 
 // All previews were remade in December 2026, and these once more. The new name keeps cached copies of earlier ones
 // from showing. The same list is in scripts/fabric-previews.py.
-const remade = /^study-antalya-daybed-|^study-local-product-26644af809e8-|^study-athens-|^bali-single-/
+const remade = /^study-antalya-daybed-|^study-local-product-26644af809e8-|^study-athens-|^bali-single-|^gibraltar-/
 // Savane Whisper shows its own weave in every view: docs/photography/fabric-masks/savane-weave.json.
 const woven = /-savane-whisper$/
 const fileName = text => text.toLowerCase().replaceAll(' ', '-')
@@ -17,7 +17,8 @@ export const colourConfigurations = colourTargets.map(target => ({
   ...target, name: modelNames[target.model],
   colours: fabricOptionsByModel[target.model].map(name => ({
     name, swatch: fabrics.find(fabric => fabric.name === name)?.image,
-    image: previewImage(target.key, name),
+    // A view pictured in one of the fabrics needs no preview of it.
+    image: name === target.shows ? target.original : previewImage(target.key, name),
   })),
 }))
 
@@ -29,8 +30,9 @@ export const offeredFrame = (productId, frame) =>
   (productColourViews[productId] && !fixedFrames.has(productId) && baseFrames.includes(frame) ? frame : '')
 
 // The versions are also in scripts/frame-previews.py.
+const remadeFrames = new Set(['bali-single', 'gibraltar'])
 const framedImage = (key, frame, fabric) =>
-  `/product-images/studio/${key}-${fileName(frame)}-frame${fabric ? '-' + fileName(fabric) : ''}-${key === 'bali-single' ? 'v2' : 'v1'}.webp`
+  `/product-images/studio/${key}-${fileName(frame)}-frame${fabric ? '-' + fileName(fabric) : ''}-${remadeFrames.has(key) ? 'v2' : 'v1'}.webp`
 
 // Fabric photographs belong to a specific view. Never reuse the first
 // configuration's photo on another module or on an editorial setting.

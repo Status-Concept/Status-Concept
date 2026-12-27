@@ -37,7 +37,7 @@ load, save, PICTURES = fabric_previews.load, fabric_previews.save, fabric_previe
 MASKS = os.path.join(HERE, '..', 'docs', 'photography', 'frame-masks')
 VERSION = '-v1'
 # These were made once more, after the others.
-REMADE = {'bali-single': '-v2'}
+REMADE = {'bali-single': '-v2', 'gibraltar': '-v2'}
 FRAMES = ('white', 'charcoal', 'permateak', 'beige')
 # The finish each photograph shows: framePreviews in src/colour-preview/targets.js.
 PHOTOGRAPHED = {

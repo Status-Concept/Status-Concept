@@ -18,17 +18,18 @@ it.each(colourConfigurations)('preserves the original silhouette and resolution 
     }
     return
   }
-  // The Miami set opens on a picture that is a cut-out already.
-  const base = sharp('public' + (model.opening ? model.original : '/product-images/studio/' + (studioLayers[model.original] || 'base-' + model.key) + '.webp'))
+  // The Miami set, the Gibraltar and the Oxford daybed without the parasol start from a studio picture.
+  const base = sharp('public' + (model.original.startsWith('/product-images/studio/') ? model.original : '/product-images/studio/' + (studioLayers[model.original] || 'base-' + model.key) + '.webp'))
   const {width,height} = await base.metadata()
-  const alpha = file => file.extractChannel('alpha').raw().toBuffer()
+  // An opaque picture has no channel for it: its previews must be opaque too.
+  const alpha = async file => (await file.metadata()).hasAlpha ? file.extractChannel('alpha').raw().toBuffer() : 'opaque'
   const shape = await alpha(base)
   for (const colour of model.colours) {
     const layer = sharp('public' + colour.image)
     const info = await layer.metadata()
     expect([info.width,info.height]).toEqual([width,height])
     const matte = await alpha(layer)
-    expect(matte.equals(shape), colour.image).toBe(true)
+    expect(matte === shape || matte.equals(shape), colour.image).toBe(true)
     for(const size of [400,800]) {
       const file = 'public' + colour.image.replace('.webp','-w'+size+'.webp')
       expect((await sharp(file).metadata()).width).toBe(size)

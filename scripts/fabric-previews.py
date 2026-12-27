@@ -3,7 +3,8 @@
 docs/photography/fabric-masks holds one mask per view, drawn on the photograph the view starts
 from (white = fabric), and views.json with that photograph, the fabrics and the settings of each
 view. <view>-parts.png numbers cushions that are brought to the fabric's tone separately, where
-the photograph shows them in different colours or in different light.
+the photograph shows them in different colours or in different light. <view>-joint.png has, where the
+fabric rests on the frame, how much of each pixel is fabric: a line too dark to be read in the picture.
 
 The outline is settled on the photograph itself: every soft edge pixel is split into its share of
 the old fabric and its share of whatever lies next to it, and only the fabric share takes the new
@@ -37,7 +38,7 @@ PICTURES = os.path.join(ROOT, 'public', 'product-images')
 MASKS = os.path.join(ROOT, 'docs', 'photography', 'fabric-masks')
 VERSION = '-v5'
 # These were made once more, after the others. The views with the weave of Savane Whisper have '-v7'.
-REMADE = re.compile(r'^study-antalya-daybed-|^study-local-product-26644af809e8-|^study-athens-|^bali-single-')
+REMADE = re.compile(r'^study-antalya-daybed-|^study-local-product-26644af809e8-|^study-athens-|^bali-single-|^gibraltar-')
 
 # The upholstery tones the owner confirmed: upholsteryRGB in src/colour-preview/fabricDisplay.js.
 # Savane Whisper takes its final tone in fabric_weave.py.
@@ -177,7 +178,17 @@ def smooth_light(x, r, eps=.012):
     return box(k) * x + box(mean - k * mean)
 
 
-def recolour(img, m, fabrics, parts=None, edge=None, shade=None, grain=None, lines=None, lit=None, depth=1):
+def joined(img, m, a, own, joint):
+    """The share of fabric and its own colour, with the drawn line where the fabric rests on the frame."""
+    cover, there = joint[..., 0] / 255, joint[..., 1] > 127
+    core = shrink(m, 2)
+    beside = spread(img, core | (m & ~grow(core, 4)), 2.2)
+    # A pixel that is nearly all fabric keeps its own light; the others take the fabric beside them.
+    keep = np.clip((cover - .35) / .4, 0, 1)[..., None]
+    return np.where(there, cover, a), np.where(there[..., None], img * keep + beside * (1 - keep), own)
+
+
+def recolour(img, m, fabrics, parts=None, edge=None, shade=None, grain=None, lines=None, lit=None, depth=1, joint=None):
     """The photograph once per fabric. Each part is brought to the confirmed tone on its own.
 
     The light on the cloth is kept, but fitted to the new fabric: bright places never burn out,
@@ -192,6 +203,8 @@ def recolour(img, m, fabrics, parts=None, edge=None, shade=None, grain=None, lin
         inside = (side > 0) & m
         a, own = np.where(inside, 1, np.where((side < 0) & ~m, 0, a)), np.where(inside[..., None], img, own)
         a, own = np.where(hit, cover, a), np.where(hit[..., None], cloth, own)
+    if joint is not None:
+        a, own = joined(img, m, a, own, joint)
     parts = np.where(m, 1, 0) if parts is None else parts
     near = ndi.distance_transform_edt(parts == 0, return_distances=False, return_indices=True)
     part_of = parts[near[0], near[1]]
@@ -254,8 +267,10 @@ def make(job):
         return f'{key}: the mask is {m.shape[1]}x{m.shape[0]}, the photograph {img.shape[1]}x{img.shape[0]}'
     numbered = os.path.join(MASKS, key + '-parts.png')
     parts = np.asarray(Image.open(numbered).convert('L')).astype(int) * m if os.path.exists(numbered) else None
+    drawn = os.path.join(MASKS, key + '-joint.png')
+    joint = np.asarray(Image.open(drawn).convert('LA')).astype(np.float32) if os.path.exists(drawn) else None
     report = []
-    for fabric, new in recolour(img, m, view['fabrics'], parts, **options).items():
+    for fabric, new in recolour(img, m, view['fabrics'], parts, joint=joint, **options).items():
         if calm:
             new = neutral(new, m)
         if fabric == 'savane-whisper' and key in WOVEN:

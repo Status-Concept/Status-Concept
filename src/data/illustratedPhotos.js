@@ -17,6 +17,7 @@ export const illustratedPhotos = [
   '/product-images/studio/base-corsica-white-v1.webp',
   '/product-images/studio/base-oxford-daybed-v3.webp',
   '/product-images/studio/base-crete-sun-lounger-v1.webp',
+  '/product-images/studio/base-gibraltar-v3.webp',
   // The parasols that had no picture on white.
   ...[...drawnParasols].map(parasolPhoto),
   // The categories, on the homepage and on Products.
@@ -30,6 +31,6 @@ export const illustratedPhotos = [
 
 const illustrated = new Set(illustratedPhotos)
 // How the names begin of the settings, and of the colours tried on a picture of the list.
-const madeFromThem = ['/product-images/terrace/', '/product-images/studio/bali-', '/product-images/studio/local-product-951bb7c63b93-']
+const madeFromThem = ['/product-images/terrace/', '/product-images/studio/bali-', '/product-images/studio/local-product-951bb7c63b93-', '/product-images/studio/gibraltar-', '/product-images/studio/oxford-daybed-plain-']
 /** The one rule for every place that shows a picture with a name. */
 export const isIllustration = image => illustrated.has(image) || madeFromThem.some(name => image?.startsWith(name))

@@ -26,10 +26,12 @@ export const colourTargets = [
   { key: 'oxford', model: 'oxford', label: 'Sofa set', ptLabel: 'Conjunto de sofás', original: '/src/colour-preview/images/oxford-original-v3.webp' },
   { key: 'oxford-modular', model: 'oxford', label: 'Modular sofa', ptLabel: 'Sofá modular', original: '/src/colour-preview/images/oxford-modular-original-v3.webp' },
   { key: 'oxford-daybed', model: 'oxford', label: 'Daybed', ptLabel: 'Cama de exterior', original: '/src/colour-preview/images/oxford-daybed-original-v3.webp' },
+  // The daybed alone, without the parasol and the loose cushions, pictured in Lead Chine.
+  { key: 'oxford-daybed-plain', model: 'oxford', label: 'Daybed without parasol', ptLabel: 'Cama de exterior sem guarda-sol', original: '/product-images/studio/base-oxford-daybed-v3.webp', shows: 'Lead Chine' },
   { key: 'bali', model: 'bali', label: 'Armchair & footstool', ptLabel: 'Poltrona e repousa-pés', original: '/product-images/bali-reference-v2/armchair-v2-studio.webp' },
   { key: 'bali-single', model: 'bali', label: 'Single sun lounger', ptLabel: 'Espreguiçadeira simples', original: '/product-images/bali-reference-v2/single-v3-studio.webp' },
   { key: 'bali-double', model: 'bali', label: 'Double sun lounger', ptLabel: 'Espreguiçadeira dupla', original: '/product-images/bali-reference-v2/double-v2-studio.webp' },
-  { key: 'gibraltar', model: 'gibraltar', label: 'Double sun lounger', ptLabel: 'Espreguiçadeira dupla', original: '/src/colour-preview/images/gibraltar-original-v5.webp' },
+  { key: 'gibraltar', model: 'gibraltar', label: 'Double sun lounger', ptLabel: 'Espreguiçadeira dupla', original: '/product-images/studio/base-gibraltar-v3.webp' },
   { key: 'crete', model: 'crete', label: 'Daybed', ptLabel: 'Cama de exterior', original: '/src/colour-preview/images/crete-original-v3.webp' },
   { key: 'miami', model: 'miami', label: 'Lounge set', ptLabel: 'Conjunto lounge', original: '/product-images/studio/miami-lead-chine-v5.webp', opening: 'Lead Chine' },
 ].map(target => ({ ...target, original: studioOriginals[`./images/${target.original.split('/').at(-1)}`] || catalogueOriginals[target.original] || target.original }))
@@ -45,7 +47,7 @@ export const productColourViews = {
   'local-product-79d24eb70f26': ['luanda-armchair'],
   'bali-lounge-2': ['bali'], bali: ['bali-single'],
   'antigua-xl-lounge': ['antigua-xl'],
-  'oxford-2': ['oxford'], 'oxford-modular-sofa': ['oxford-modular'], oxford: ['oxford-daybed'],
+  'oxford-2': ['oxford'], 'oxford-modular-sofa': ['oxford-modular'], oxford: ['oxford-daybed', 'oxford-daybed-plain'],
   gibraltar: ['gibraltar'], 'crete-lounger': ['crete'],
   'local-product-d4a5fba0f1ba': ['miami'],
 }
@@ -95,13 +97,13 @@ export const settingFabrics = {
 
 // Configurations approved for publication; no dimensions or specifications inferred from photographs.
 // `setting` names a repaired copy of the photograph in its setting; false leaves that photograph out.
-// `more` has the other studio pictures of the piece, which take no other fabric.
+// `more` has the other studio pictures of the piece.
 export const localColourPages = {
   'antigua-xl-lounge': { key: 'antigua-xl', name: 'Antigua Corner Sofa', category: 'lounge', setting: false },
   'oxford-2': { key: 'oxford', name: 'Oxford Lounge Set', ptName: 'Conjunto Oxford', category: 'lounge', setting: '01-v2' },
   'oxford-modular-sofa': { key: 'oxford-modular', name: 'Oxford Modular Sofa', category: 'lounge', setting: '01-v2' },
   oxford: { key: 'oxford-daybed', name: 'Oxford Daybed', ptName: 'Cama de exterior Oxford', category: 'sunlounger', setting: '01-v2', more: ['/product-images/studio/base-oxford-daybed-v3.webp'] },
-  gibraltar: { key: 'gibraltar', name: 'Gibraltar Double Sun Lounger', category: 'sunlounger', setting: false },
+  gibraltar: { key: 'gibraltar', name: 'Gibraltar Double Sun Lounger', category: 'sunlounger', setting: false, more: ['/src/colour-preview/images/gibraltar-original-v5.webp'] },
   'crete-lounger': { key: 'crete', name: 'Crete Daybed', category: 'sunlounger' },
 }
 
