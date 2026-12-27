@@ -312,7 +312,7 @@ export default function Products() {
             {products.length ? (view === 'grid'
               ? <ProductGrid products={entries} showBrand={showBrand} addressWith={addressWith} pt={pt} onPreview={setPreviewId} />
               : <ProductRows products={entries} addressWith={addressWith} pt={pt} />)
-              : hasSearch ? <EmptySearch query={search} pt={pt} />
+              : hasSearch ? <EmptySearch query={search} products={allProducts} pt={pt} />
               : <EmptyList category={category} categoryName={categoryName} collections={isKitchen ? rangeOptions : familyOptions} builtIn={builtIn} pt={pt}
                   unknownCollection={unknownRange || (inCollection && !pieces.length)}
                   filtered={fields.some(field => field.value && field.key !== 'collection')} />}
