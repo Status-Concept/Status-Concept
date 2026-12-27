@@ -8,7 +8,7 @@ const startsAlone = () => !navigator.connection?.saveData && !window.matchMedia?
 export function FilmPlayer({ file, label, studio, pt, playOnOpen = false }) {
   const ref = useRef(null)
   const [failed, setFailed] = useState(false)
-  const poster = '/videos/' + file + '-poster.jpg'
+  const poster = '/videos/' + file + '-poster.webp'
   useEffect(() => {
     const player = ref.current
     if (!player || !window.IntersectionObserver) return

@@ -22,7 +22,7 @@ const COLLECTION_VIDEOS = {
 const TOGETHER = { laguna: '/product-images/catalog/laguna-dining-set/01.webp' }
 
 /** The whole collection, before a piece is chosen: its film, its cover, or its own pieces in a setting. */
-const settingPhoto = (id, pieces) => (COLLECTION_VIDEOS[id] ? `/videos/${COLLECTION_VIDEOS[id]}-poster.jpg`
+const settingPhoto = (id, pieces) => (COLLECTION_VIDEOS[id] ? `/videos/${COLLECTION_VIDEOS[id]}-poster.webp`
   : id === 'bali' ? baliCollectionHero : collectionCovers.get(id) || TOGETHER[id] || pieces.map(ambientPhoto).find(Boolean))
 
 function WholeCollection({ id, photo, pt }) {

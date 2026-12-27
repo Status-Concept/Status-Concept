@@ -114,7 +114,7 @@ function OxfordFilm({ pt }) {
         setOpen(true)
       }}>
         <video ref={preview} muted playsInline loop preload="none" aria-hidden="true" onPlaying={() => setStarted(true)}
-          poster="/videos/oxford-collection-hero-20261105-poster.jpg" src="/videos/oxford-collection-hero-20261105.mp4" />
+          poster="/videos/oxford-collection-hero-20261105-poster.webp" src="/videos/oxford-collection-hero-20261105.mp4" />
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" width="44" height="44"><path d="M9 5v14l11-7z" /></svg>
         <span>{name}</span>
       </button>

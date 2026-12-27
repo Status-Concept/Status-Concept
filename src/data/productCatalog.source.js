@@ -102,7 +102,7 @@ export const dunaProduct = {
   photographedFrame: 'Beige',
   photosByFrame: { Beige: [fabricStudies.duna.original] },
   studyFrames: ['Beige'],
-  heroVideoPoster: '/videos/duna-collection-hero-20261105-poster.jpg',
+  heroVideoPoster: '/videos/duna-collection-hero-20261105-poster.webp',
   curatedImages: true, fit: 'contain',
   heroVideo: '/videos/duna-collection-hero-20261105.mp4',
 }
