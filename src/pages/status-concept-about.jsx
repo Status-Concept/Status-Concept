@@ -16,7 +16,7 @@ const ABOUT_PAGE = () => {
   const [open, closed] = HOURS.map(({ days, hours }) => [days[pt ? 1 : 0], hours[pt ? 1 : 0]]);
 
   const timeline = [
-    { year: "2013", title: "The beginning", desc: "STATVS starts in the Algarve with one idea: good outdoor furniture, and help in choosing it." },
+    { year: "2013", title: "The beginning", desc: "STATVS starts in Algarve with one idea: good outdoor furniture, and help in choosing it." },
     { year: "2016", title: "More makers", desc: "We start working with more European makers, so there are more finishes, fabrics and modular sofas to choose from." },
     { year: "2019", title: "The showroom comes first", desc: "Clients can try the furniture in the showroom before they choose." },
     { year: "2022", title: "Advice on care", desc: "We begin to advise customers on caring for furniture near the sea." },
@@ -24,7 +24,7 @@ const ABOUT_PAGE = () => {
   ];
 
   const stats = [
-    { value: pt ? "Desde 2013" : "Since 2013", label: "Outdoor furniture in the Algarve" },
+    { value: pt ? "Desde 2013" : "Since 2013", label: "Outdoor furniture in Algarve" },
     { value: String(SHOWROOMS.length), label: "Algarve showrooms" },
     { value: String(FURNITURE_PIECES), label: "Furniture pieces in the catalogue" },
   ];
@@ -67,7 +67,7 @@ const ABOUT_PAGE = () => {
 
       <section className="statvs-frame statvs-showroom-since" aria-labelledby="since-title" data-no-translate>
         <div>
-          <h2 id="since-title">{pt ? "Desde 2013 no Algarve" : "In the Algarve since 2013"}</h2>
+          <h2 id="since-title">{pt ? "Desde 2013 no Algarve" : "In Algarve since 2013"}</h2>
           <p>{pt ? "Na Quinta do Lago e em Almancil, ajudamos a escolher mobiliário, sombra e cozinhas para o exterior. Comece por uma planta ou uma fotografia do espaço." : "In Quinta do Lago and Almancil, we help you choose furniture, shade and kitchens for outdoor spaces. A floor plan or a photograph of your terrace is a good starting point."}</p>
           <ul>
           <li>{pt ? "Arquitetos e decoradores: enviem-nos a planta do terraço e vemos em conjunto as peças, os acabamentos e as medidas." : "Architects and interior designers: send us the plan of the terrace, and we go through pieces, finishes and measurements together."} <LocalizedLink className="statvs-text-link" to={projectPath("design")}>{pt ? "Falar de um projeto" : "Talk about a project"}</LocalizedLink></li>

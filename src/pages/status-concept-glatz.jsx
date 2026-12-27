@@ -200,7 +200,7 @@ const STATUS_CONCEPT_GLATZ = () => {
 
       {/* CTA */}
       <section style={{ padding: "var(--section-padding) 48px", textAlign: "center" }}>
-        <span className="fs sl">See them in the Algarve sun</span>
+        <span className="fs sl">See them in Algarve sun</span>
         <h2 className="glatz-title" style={{ marginTop: 12, marginBottom: 20 }}>Configure your Glatz with us</h2>
         <p className="fs" style={{ fontSize: 14, color: "var(--sand-d)", maxWidth: 520, margin: "0 auto 36px", lineHeight: 1.7, fontWeight: 300 }}>
           We work with Glatz and help you choose, deliver and install your parasol.

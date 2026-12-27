@@ -61,7 +61,7 @@ const CONTENT = {
       intro: "This policy explains what personal data we receive when you use this website or contact us, why we use it and what you can ask us to do with it.",
       sections: [
         ["Who we are", [
-          <>Status Concept (STATVS) sells outdoor furniture and has two showrooms in the Algarve, Portugal: {showroomAddresses}. We are the controller of the personal data described here.</>,
+          <>Status Concept (STATVS) sells outdoor furniture and has two showrooms in Algarve, Portugal: {showroomAddresses}. We are the controller of the personal data described here.</>,
           <>For any question about your data, email {mail} or call <a href={CONTACT.phoneHref}>{CONTACT.phone}</a>.</>,
         ]],
         ["What we receive", [
