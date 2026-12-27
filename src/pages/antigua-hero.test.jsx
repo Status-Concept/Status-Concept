@@ -13,7 +13,7 @@ it.each([['antigua', 'en'], ['antigua', 'pt'], ['oxford', 'en'], ['oxford', 'pt'
   await screen.findByRole('list', { name: /Antigua|Oxford/ })
   const video = document.querySelector('.collection-photo video')
   expect(video?.querySelector('source').getAttribute('src')).toBe(`/videos/${collection}-collection-hero-20261105.mp4`)
-  expect(video.getAttribute('poster')).toBe(`/videos/${collection}-collection-hero-20261105-poster.jpg`)
+  expect(video.getAttribute('poster')).toBe(`/videos/${collection}-collection-hero-20261105-poster.webp`)
   // Every collection film plays the same way: silent, on repeat, with its own small button.
   expect(video.loop && !video.controls && video.muted && video.hasAttribute('playsinline')).toBe(true)
   expect(screen.getByRole('button', { name: lang === 'pt' ? 'Reproduzir vídeo' : 'Play video' }).parentElement).toBe(video.parentElement)
@@ -24,7 +24,7 @@ it('uses the Antigua poster for reduced motion', async () => {
   render(<MemoryRouter initialEntries={['/en/products?cat=lounge&collection=antigua']}><App /></MemoryRouter>)
   await screen.findByRole('list', { name: /Antigua/ })
   expect(document.querySelector('.collection-photo video')).toBeNull()
-  expect(document.querySelector('.collection-photo img').getAttribute('src')).toBe('/videos/antigua-collection-hero-20261105-poster.jpg')
+  expect(document.querySelector('.collection-photo img').getAttribute('src')).toBe('/videos/antigua-collection-hero-20261105-poster.webp')
 })
 
 it.each([

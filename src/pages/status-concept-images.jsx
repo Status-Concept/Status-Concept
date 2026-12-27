@@ -39,6 +39,10 @@ const scenes = [
   },
 ]
 
+// The width each photograph fills once it is cropped to its place in the grid: one tall, two wide, two small.
+const featuredSizes = index => index === 0 ? '(max-width: 760px) 68vw, (max-width: 1100px) 54vw, (max-width: 1920px) 47vw, 904px'
+  : index < 3 ? '(max-width: 760px) 50vw, (max-width: 1920px) 30vw, 580px' : '(max-width: 760px) 52vw, (max-width: 1920px) 21vw, 404px'
+
 function Scene({ scene, pt, first }) {
   return <section className="inspiration-scene" aria-label={scene.name} data-no-translate data-reveal="">
     <img className="scene-photo" src={scene.image} srcSet={productSrcSet(scene.image)}
@@ -114,7 +118,7 @@ function OxfordFilm({ pt }) {
         setOpen(true)
       }}>
         <video ref={preview} muted playsInline loop preload="none" aria-hidden="true" onPlaying={() => setStarted(true)}
-          poster="/videos/oxford-collection-hero-20261105-poster.jpg" src="/videos/oxford-collection-hero-20261105.mp4" />
+          poster="/videos/oxford-collection-hero-20261105-poster.webp" src="/videos/oxford-collection-hero-20261105.mp4" />
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" width="44" height="44"><path d="M9 5v14l11-7z" /></svg>
         <span>{name}</span>
       </button>
@@ -245,7 +249,7 @@ export default function Images() {
           {featured.map(({ id, name, ptName, image }, index) => (
             <LocalizedLink key={id} to={'/product/' + id} data-reveal="" data-reveal-order={index < 3 ? index : index - 1}>
               <img src={image} srcSet={productSrcSet(image)}
-                sizes={index ? '(max-width: 760px) 50vw, (max-width: 1920px) 30vw, 580px' : '(max-width: 760px) 100vw, (max-width: 1920px) 40vw, 760px'}
+                sizes={featuredSizes(index)}
                 alt="" loading="lazy" decoding="async" />
               <h2>{isPortuguese ? ptName : name}</h2>
             </LocalizedLink>

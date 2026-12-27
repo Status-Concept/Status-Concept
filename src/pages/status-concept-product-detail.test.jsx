@@ -156,7 +156,7 @@ it('shows Duna on white by default and offers the supplied lifestyle video separ
   expect(film.open).toBe(false)
   const video = film.querySelector('video')
   expect(video.querySelector('source').getAttribute('src')).toBe('/videos/duna-collection-hero-20261105.mp4')
-  expect(video.poster).toContain('/videos/duna-collection-hero-20261105-poster.jpg')
+  expect(video.poster).toContain('/videos/duna-collection-hero-20261105-poster.webp')
   expect(video.controls && !video.autoplay).toBe(true)
 })
 

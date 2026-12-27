@@ -62,7 +62,7 @@ it('keeps a silent preview with a poster and releases the full Oxford player on 
   const trigger = await screen.findByRole('button', { name: 'Filme Oxford' })
   const preview = trigger.querySelector('video')
   expect([preview.preload, preview.autoplay, preview.loop, preview.playsInline, preview.controls]).toEqual(['none', false, true, true, false])
-  expect(preview.poster).toContain('oxford-collection-hero-20261105-poster.jpg')
+  expect(preview.poster).toContain('oxford-collection-hero-20261105-poster.webp')
   fireEvent.click(trigger)
   const dialog = screen.getByRole('dialog', { name: 'Filme Oxford' })
   expect(dialog.querySelector('video').controls).toBe(true)

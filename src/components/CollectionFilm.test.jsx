@@ -97,7 +97,7 @@ it('keeps the same Oxford control through play, pause, end and replay', () => {
 it('uses the wide Oxford film and matching poster without a second rendering surface', () => {
   const { film, figure } = homepageFilm()
   expect(film.querySelector('source').src).toContain('/videos/oxford-studio-wide.mp4')
-  expect(film.poster).toContain('/videos/oxford-studio-wide-poster.jpg')
+  expect(film.poster).toContain('/videos/oxford-studio-wide-poster.webp')
   expect([film.width, film.height, film.preload]).toEqual([3000, 1080, 'none'])
   expect(figure.querySelector('canvas')).toBeNull()
 })
