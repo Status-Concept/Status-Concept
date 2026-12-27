@@ -5,7 +5,7 @@ import OxfordPlayer from './OxfordPlayer'
 // Phones and visitors saving data get the poster and can start the film themselves.
 const startsAlone = () => !navigator.connection?.saveData && !window.matchMedia?.('(max-width: 760px)')?.matches
 
-export function FilmPlayer({ file, label, studio, pt }) {
+export function FilmPlayer({ file, label, studio, pt, playOnOpen = false }) {
   const ref = useRef(null)
   const [failed, setFailed] = useState(false)
   const poster = '/videos/' + file + '-poster.jpg'
@@ -38,7 +38,7 @@ export function FilmPlayer({ file, label, studio, pt }) {
   }, [file, failed])
   if (failed) return <img src={poster} alt={label} />
   const video = (
-    <video ref={ref} controls={!studio} loop={Boolean(studio)} muted playsInline preload="none"
+    <video ref={ref} controls={!studio} loop={Boolean(studio)} muted playsInline preload="none" autoPlay={playOnOpen}
       loading={studio ? 'lazy' : undefined} width={studio ? 3000 : undefined} height={studio ? 1080 : undefined}
       poster={poster} aria-label={label}
       onError={() => setFailed(true)}>
@@ -73,7 +73,7 @@ export function LoopingFilm({ file, poster, pt }) {
   </>
 }
 
-export default function CollectionFilm({ pt, children }) {
+export default function CollectionFilm({ pt, children, playOnOpen }) {
   const caption = pt ? 'Filme da coleção' : 'Collection film'
   const description = (
     <figcaption>
@@ -86,7 +86,7 @@ export default function CollectionFilm({ pt, children }) {
   return <figure className="collection-film" data-no-translate>
     {children && description}
     <FilmPlayer file={children ? 'oxford-studio-wide' : 'oxford-collection-hero-20261105'} label={'Oxford · ' + caption}
-      pt={pt} studio={Boolean(children)} />
+      pt={pt} studio={Boolean(children)} playOnOpen={playOnOpen} />
     {!children && description}
   </figure>
 }

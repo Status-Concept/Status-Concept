@@ -21,8 +21,8 @@ const ROUTES = {
   "Materials": "/fabric-library",
   "Furniture care": "/after-care",
   "Showrooms": "/about",
-  "Showroom Quinta do Lago": "/contact?showroom=quinta-do-lago",
-  "Showroom Almancil": "/contact?showroom=almancil",
+  "Showroom Quinta do Lago": "/about#quinta-do-lago",
+  "Showroom Almancil": "/about#almancil",
   [CONTACT.phone]: CONTACT.phoneHref,
   [CONTACT.email]: CONTACT.emailHref,
 }

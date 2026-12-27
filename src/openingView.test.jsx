@@ -63,8 +63,8 @@ it('draws the first screen of a page for its file, in its language and without w
   const home = openingOf(await pageMarkup('/pt/'), inPortuguese)
   expect(home).toMatch(/hero-antalya-lead-chine.*<\/h1>.*Explorar mobiliário.*Ver Antalya.*home-hero-arrows/s)
   expect(home).not.toContain('Visitar um showroom')
-  // The link beside the title keeps the height of their line.
-  expect(openingOf(await pageMarkup('/en/about/'))).toMatch(/<\/h1>.*Talk to our team/s)
+  // Both showroom photographs and their captions appear before the controls are live.
+  expect(openingOf(await pageMarkup('/en/about/'))).toMatch(/<\/h1>.*Quinta do Lago.*Almancil/s)
   // A list brings its first row, each piece with its name.
   const list = openingOf(await pageMarkup('/en/products/lounge/'))
   expect(list.match(/<article/g)).toHaveLength(4)

@@ -6,7 +6,6 @@ import { baseFrames, offeredFrame } from '../colour-preview/variants'
 import Layout from '../components/Layout'
 import LocalizedLink from '../components/LocalizedLink'
 import PhotoViewer from '../components/PhotoViewer'
-import PictureLabel from '../components/PictureLabel'
 import ProductBrand from '../components/ProductBrand'
 import FrameOptions from '../components/product/FrameOptions'
 import KitchenBanner from '../components/product/KitchenBanner'
@@ -21,7 +20,6 @@ import PhoneBar from '../components/product/PhoneBar'
 import RelatedProducts from '../components/product/RelatedProducts'
 import TableFinishes from '../components/TableFinishes'
 
-import { isIllustration } from '../data/illustratedPhotos'
 import { finishLibrary } from '../data/fabrics'
 import { fixedFrames } from '../data/fixedFrames'
 import { brandsOf } from '../data/furnitureBrands'
@@ -127,7 +125,7 @@ function ProductPage({ id, product }) {
   // A size may have measurements of its own, or none that are known.
   const measured = finish?.dims ? { ...product, dims: finish.dims, seats: finish.seats } : product
   const gallery = productGallery({ id, product, table, choice, params, settingFailed, setFirst, activeImg })
-  const { active, images, originals, views, scenes, studioPhotos, studioPosition, studyView, onScene, inSetting, onWholeSet, onStudyPhoto, previewTarget, previewColour } = gallery
+  const { active, images, originals, views, scenes, studioPhotos, studioPosition, studyView, inSetting, onWholeSet, onStudyPhoto, previewTarget, previewColour } = gallery
   const hasColourPreview = Boolean(previewTarget)
   const offersFrame = productColourViews[id] && !fixedFrames.has(id)
   const frameFinish = offeredFrame(id, requestedFrame)
@@ -213,9 +211,8 @@ function ProductPage({ id, product }) {
 
   const displayName = displayNameOf(product, selectedPart, pt)
   const altOf = index => [displayName, finish?.captions[pt ? 1 : 0], (pt ? 'Vista ' : 'View ') + (index + 1)].filter(Boolean).join(' · ')
-  const viewName = image => (!product.settingImage ? ''
-    : image === product.settingImage ? (pt ? 'Ambiente' : 'In setting')
-    : scenes.includes(image) ? (pt ? 'Ilustração IA' : 'AI illustration') : (pt ? 'Estúdio' : 'Studio'))
+  const viewName = image => (!product.settingImage || scenes.includes(image) ? ''
+    : image === product.settingImage ? (pt ? 'Ambiente' : 'In setting') : (pt ? 'Estúdio' : 'Studio'))
   const photos = images.map((image, index) => ({ image, original: originals[index], view: views[index], alt: altOf(index), label: viewName(image) }))
   const branded = { id, category: product.category, supplier: product.supplier }
 
@@ -268,7 +265,6 @@ function ProductPage({ id, product }) {
   // Always on the page: a screen reader only speaks a change in a region it already knows.
   const news = [
     photographedFabric && !previewColour && `${product.studyFabric ? (pt ? 'Tecido' : 'Fabric') : pt ? 'Tecido na fotografia' : 'Photographed fabric'}: ${photographedFabric.replace('Lead Chine', 'Lead Chiné')}`,
-    onScene && (pt ? 'Ilustração IA de ambiente' : 'AI illustration of a setting'),
     settingFailed && (pt ? 'A fotografia de ambiente está indisponível.' : 'The setting photo is unavailable.'),
     relatedFeature && (related.length === 1 ? (pt ? '1 recomendação' : '1 recommendation')
       : `${related.length} ${pt ? 'recomendações' : 'recommendations'}`),
@@ -307,12 +303,6 @@ function ProductPage({ id, product }) {
             ? `Na fotografia há também ${shownWith[id][1]}. Pergunte ao showroom o que está incluído.`
             : `Shown with ${shownWith[id][0]}. Ask the showroom what is included.`}</p>}
           {photoNote && <p className="rd-lede fs" data-no-translate>{photoNote}</p>}
-          {onScene && <p className="rd-lede fs" data-no-translate>{pt
-            ? 'Ilustração IA de ambiente, criada a partir da fotografia do produto. Confirme a peça e os acabamentos no showroom.'
-            : 'AI illustration of a setting, made from the product photograph. Check the piece and finishes in the showroom.'}</p>}
-          {((isIllustration(originals[active]) && !onScene) || (product.publishedCorrection && originals[active] !== product.settingImage)) && <p className="rd-lede fs">{pt
-            ? 'Ilustração IA. Confirme o modelo e os acabamentos com a nossa equipa.'
-            : 'AI illustration. Please confirm the model and finishes with our team.'}</p>}
 
           {hasColourPreview
             ? <ProductColourPicker settingFabric={originals[active] === product.settingImage ? undefined : settingFabrics[id]} photoFabric={product.photoFabrics?.[studioIndex]} sampleOnly={!studyView && Boolean(product.sampleOnly || previewTarget.sampleOnly)} otherView={Boolean(studyView) && !onStudyPhoto} model={previewTarget} selected={previewColour} pt={pt} inSetting={inSetting} samplesPath={samples} onChange={chooseFabric} />
@@ -367,7 +357,7 @@ function ProductPage({ id, product }) {
         <PhotoViewer pt={pt} label={displayName} count={images.length} index={active}
           onSelect={showPhoto}
           onClose={() => setLightboxOpen(false)}
-          caption={<div className="viewer-name"><PictureLabel as="small" className="" image={originals[active]} pt={pt} />{displayName}</div>}>
+          caption={<div className="viewer-name">{displayName}</div>}>
           <FabricImage key={active} view={views[active]} src={images[active]} alt={displayName} onError={() => photoError(active)} />
         </PhotoViewer>
       )}

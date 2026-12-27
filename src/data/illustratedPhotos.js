@@ -1,7 +1,6 @@
 import { drawnParasols, parasolPhoto } from './approvedWhitePhotos'
 
-// Every picture that was made with AI instead of photographed, apart from the settings in `terrace/`. The page and the card of
-// a piece say "AI illustration" while one of these is shown, and stop saying it on a photograph.
+// Internal provenance for images made with AI, apart from the settings in `terrace/`.
 // A new AI picture goes in this list in the same commit that brings the file.
 export const illustratedPhotos = [
   '/photography/dining/bella-table-v2.webp',

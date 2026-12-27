@@ -9,8 +9,9 @@
 .material-workspace {display:grid;grid-template-columns: minmax(0,1fr) clamp(315px,27vw,400px);gap:clamp(32px,5vw,88px);align-items:start}
 .material-tabs,.fabric-library-tools,.material-actions {display:flex;align-items:center;gap:clamp(18px,2.4vw,38px)}
 .material-tabs {border-bottom:1px solid #cdcac3}
-.material-tabs button {font:400 clamp(20px,1.9vw,30px)/1.25 var(--display);color:var(--text-grey);padding:4px 0 16px;border-bottom:2px solid transparent;margin-bottom:-1px}
-.material-tabs button[aria-pressed=true],.material-tabs button:hover {border-color:var(--ink);color:var(--ink)}
+.material-tabs button {font:400 clamp(20px,1.9vw,30px)/1.25 var(--display);color:var(--text-grey);padding:4px 0 17px}
+.material-tabs button[aria-pressed=true] {color:var(--ink);font-weight:600}
+.material-tabs button:hover {color:var(--accent)}
 .material-tabs sup {font:12px Arial,sans-serif;margin-left:6px;vertical-align:super}
 .material-tabs a {display:none}
 .fabric-library-tools {margin-block:12px 20px;gap:12px;color:var(--text-grey)}

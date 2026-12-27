@@ -15,6 +15,38 @@ const trigger = () => screen.getByRole('button', { name: /Choose language|Escolh
 const languages = () => screen.queryByRole('group', { name: /Languages|Idiomas/ })
 const open = () => { fireEvent.click(trigger()); return within(languages()) }
 
+it('dismisses the flyout on Escape even when the pointer opened it without moving focus', () => {
+  mount()
+  const products = screen.getByRole('link', { name: /Products/ })
+  const previous = document.activeElement
+  fireEvent.mouseEnter(products)
+  expect(products.getAttribute('aria-expanded')).toBe('true')
+  fireEvent.keyDown(document, { key: 'Escape' })
+  expect(products.getAttribute('aria-expanded')).toBe('false')
+  expect(document.activeElement).toBe(previous)
+})
+
+it('opens on Lounge, previews the category under the pointer and returns focus on Escape', async () => {
+  mount('/pt/')
+  const products = screen.getByRole('link', { name: /Products/ })
+  expect(document.querySelector('.menu-subcategories')).toBeNull()
+  fireEvent.mouseEnter(products)
+  expect(products.getAttribute('aria-expanded')).toBe('true')
+  const panel = document.getElementById(products.getAttribute('aria-controls'))
+  const types = () => within(panel.querySelector('.menu-subcategories')).getAllByRole('link')
+  expect(types().map(link => link.textContent)).toEqual(['Sofás', 'Sofás modulares', 'Cadeirões', 'Pufes'])
+  expect(types()[1].getAttribute('href')).toBe('/pt/products/lounge/?type=modular')
+  fireEvent.mouseEnter(within(panel).getByRole('link', { name: 'Dining' }))
+  await waitFor(() => expect(types()).toHaveLength(5))
+  expect(types()[4].getAttribute('href')).toBe('/pt/images/#dining')
+  act(() => within(panel).getByRole('link', { name: 'Shade solutions' }).focus())
+  expect(types()[0].getAttribute('href')).toBe('/pt/glatz-parasols/')
+  fireEvent.keyDown(types()[0], { key: 'Escape' })
+  expect(document.activeElement).toBe(products)
+  expect(products.getAttribute('aria-expanded')).toBe('false')
+  expect(document.querySelector('.catalogue-flyout')).toBeNull()
+})
+
 it('closes the languages with Escape and gives the focus back to the button', () => {
   mount()
   expect(trigger().getAttribute('aria-expanded')).toBe('false')

@@ -7,7 +7,7 @@ const organisation = origin + '/#organization'
 
 /** What search engines read about the house and its showrooms, on every page. */
 export function siteSchema(pt) {
-  const contact = alternatePaths('/contact')[pt ? 'pt' : 'en']
+  const showrooms = alternatePaths('/about')[pt ? 'pt' : 'en']
   return {
     '@context': 'https://schema.org',
     '@graph': [
@@ -22,7 +22,7 @@ export function siteSchema(pt) {
         const [, streetAddress, postalCode, addressLocality] = address.match(/^(.*), (\d{4}-\d{3}) (.*)$/)
         return {
           '@type': 'FurnitureStore', name: pt ? 'STATVS — Showroom ' + ofPt : 'STATVS — ' + name + ' Showroom', parentOrganization: { '@id': organisation },
-          url: contact + '?showroom=' + key, image: origin + showroomPhotos[key].src,
+          url: showrooms + '#' + key, image: origin + showroomPhotos[key].src,
           telephone: phone.replace(/[^\d+]/g, ''), email: CONTACT.email,
           address: { '@type': 'PostalAddress', streetAddress, postalCode, addressLocality, addressRegion: 'Algarve', addressCountry: 'PT' },
           geo: { '@type': 'GeoCoordinates', latitude: position[0], longitude: position[1] },

@@ -63,18 +63,22 @@ it('shows the real photographs before the illustration', async () => {
   expect(lounger.slice(-2)).toEqual(['/product-images/catalog/bali/01.webp', expect.stringContaining('/terrace/')])
 })
 
-it('does not call a real photograph an illustration', async () => {
+it.each(['en', 'pt'])('omits generation labels from every gallery view and accessible name (%s)', async lang => {
   for (const id of ['bali-lounge-2', 'bali']) {
-    const photos = await open(id)
-    const said = photos.map(photo => { fireEvent.click(photo); return [shown(), [...document.querySelectorAll('main .rd-lede')].some(line => /AI illustration/.test(line.textContent))] })
-    for (const [file, illustration] of said) expect(illustration, file).toBe(!file.includes('/catalog/'))
+    const photos = await open(id, lang)
+    expect(photos.length).toBeGreaterThan(1)
+    for (const photo of photos) {
+      fireEvent.click(photo)
+      expect(document.querySelector('main').innerHTML, shown()).not.toMatch(/\b(?:AI|IA)\b/i)
+    }
     cleanup()
   }
 })
 
-it('names a setting that is a photograph and one that is an illustration', async () => {
-  const labels = (await open('bali-lounge-2')).map(photo => photo.closest('.rd-thumbs button').textContent.trim())
-  expect(labels).toEqual(['Studio', 'In setting', 'AI illustration'])
+it('keeps the studio and setting captions and a numbered name for the terrace view', async () => {
+  const photos = await open('bali-lounge-2')
+  expect(photos.map(photo => photo.textContent.trim())).toEqual(['Studio', 'In setting', ''])
+  expect(photos[2].getAttribute('aria-label')).toBe('View photo 3')
 })
 
 it('keeps the fabric chosen for the studio view off the photograph of the setting', async () => {

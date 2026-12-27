@@ -53,6 +53,34 @@ button {
   font-family: inherit;
 }
 
+/* Keyboard focus uses an outline. Text actions use weight, colour and movement. */
+:where(a) { text-decoration: none; }
+:where(a, button, summary) { -webkit-tap-highlight-color: rgb(114 96 68 / 15%); }
+
+@keyframes statvs-arrive {
+  from { opacity: .32; translate: 0 18px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-reveal-state="waiting"]:not(:focus-within) { opacity: .32; }
+  [data-reveal-state="enter"] {
+    animation: statvs-arrive 560ms cubic-bezier(.19,.8,.24,1) backwards;
+  }
+  [data-reveal-state="enter"][data-reveal-order="1"] { animation-delay: 65ms; }
+  [data-reveal-state="enter"][data-reveal-order="2"] { animation-delay: 130ms; }
+  [data-reveal-state="enter"][data-reveal-order="3"] { animation-delay: 195ms; }
+  [data-reveal-state="enter"]:focus-within { animation-delay: -560ms; }
+
+  :where(a, button, summary) {
+    transition: color .2s ease, background-color .2s ease, opacity .2s ease, scale .2s ease;
+  }
+  :where(button, summary, a):active:where(:not(:disabled, :focus-visible)) {
+    opacity: .88;
+    transition-duration: 75ms;
+  }
+}
+
 .sr-only {
   position: absolute !important;
   width: 1px !important;
@@ -94,7 +122,9 @@ button {
   *, *::before, *::after {
     animation-duration: .001ms !important;
     animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
     transition-duration: .001ms !important;
+    transition-delay: 0s !important;
   }
   .rd-kitchen-hero > img { animation: none; transform: none; }
   .rd-kitchen-hero-content > * { animation: none; }

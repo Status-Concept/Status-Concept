@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router-dom'
 import App from '../App'
-import { CONTACT } from '../data/showrooms'
+import { CONTACT, OPENING, SHOWROOMS, callCost } from '../data/showrooms'
+import { forgetTyped } from '../utils/typedEnquiry'
 
 vi.mock('../lib/supabase', () => ({ isSupabaseConfigured: false, getSupabase: async () => null }))
 // Without the enquiry email the form prepares one in the visitor's own program.
@@ -22,13 +23,14 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+  forgetTyped()
   vi.restoreAllMocks()
 })
 
 async function openForm(path = '/en/contact') {
-  render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
-  await screen.findByRole('group', { name: /Choose a showroom|Escolha um showroom/ })
-  return document.querySelector('.contact-form-panel form')
+  const container = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'root' }))
+  render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>, { container })
+  return screen.findByRole('form')
 }
 
 function fill(form, message = 'A sofa for my terrace') {
@@ -37,6 +39,74 @@ function fill(form, message = 'A sofa for my terrace') {
   change('email', 'visitor@example.com')
   change('message', message)
 }
+
+describe('general contact page', () => {
+  it.each([['pt', 'Contacto'], ['en', 'Contact']])('shows direct contact, opening hours and a named form in %s', async (lang, title) => {
+    const form = await openForm(`/${lang}/contact`)
+    const pt = lang === 'pt'
+    expect(await screen.findByRole('heading', { level: 1, name: title })).toBeTruthy()
+    const channels = within(screen.getByLabelText(pt ? 'Fale connosco' : 'Get in touch'))
+    expect(channels.getByRole('link', { name: /^WhatsApp/ }).href).toContain(CONTACT.whatsapp)
+    expect(channels.getByRole('link', { name: CONTACT.phone }).href).toBe(CONTACT.phoneHref)
+    expect(channels.getByRole('link', { name: CONTACT.email }).href).toBe(CONTACT.emailHref)
+    expect(channels.getByText(callCost(CONTACT.phone, pt))).toBeTruthy()
+    expect(channels.getByText(OPENING.sentence[pt ? 1 : 0].slice(0, -1))).toBeTruthy()
+    expect(screen.getByRole('form', { name: pt ? 'Diga-nos o que precisa' : 'Tell us what you need' })).toBe(form)
+    const visit = within(screen.getByRole('group', { name: pt ? 'Visite-nos:' : 'Visit us:' }))
+    for (const { key, name } of SHOWROOMS) {
+      const link = visit.getByRole('link', { name })
+      expect(link.getAttribute('href')).toBe(`/${lang}/about/#${key}`)
+      expect(link.querySelector('svg[aria-hidden="true"]')).toBeTruthy()
+    }
+    expect(document.querySelector('.contact-visit')).toBeNull()
+  })
+
+  it('keeps the visitor profile and location on an enquiry', async () => {
+    const form = await openForm('/en/contact?visitor=design')
+    fill(form)
+    expect(form.querySelector('details').open).toBe(true)
+    expect(form.elements.visitor.value).toBe('design')
+    fireEvent.change(form.elements.place, { target: { value: 'Lagos' } })
+    fireEvent.submit(form)
+    expect(form.querySelector('.contact-prepared pre').textContent).toContain('Terrace location: Lagos')
+  })
+
+  it('links to the selected showroom from the visit form and keeps the visit details', async () => {
+    const form = await openForm('/pt/contact/?visit=1&showroom=almancil')
+    const link = screen.getByRole('link', { name: 'Moradas e horários' })
+    expect(link.getAttribute('href')).toBe('/pt/about/#almancil')
+    expect(form.elements.showroom.value).toBe('almancil')
+    fireEvent.change(form.elements.showroom, { target: { value: 'quinta-do-lago' } })
+    expect(link.getAttribute('href')).toBe('/pt/about/#quinta-do-lago')
+    expect(document.querySelector('.contact-visit')).toBeNull()
+    fireEvent.change(form.elements.showroom, { target: { value: '' } })
+    expect(link.getAttribute('href')).toBe('/pt/about/')
+  })
+
+  it('keeps showroom-specific proposal requests on the contact page', async () => {
+    const form = await openForm('/en/contact/?enquiry=1&showroom=almancil&product=Tahiti')
+    expect(form.elements.message.value).toContain('Tahiti')
+    expect(screen.getByRole('heading', { name: 'Request a proposal' })).toBeTruthy()
+    expect(document.querySelector('.contact-visit')).toBeNull()
+  })
+
+  it('restores a changed visit after looking up the address without putting personal data in the URL', async () => {
+    const router = createMemoryRouter([{ path: '*', element: <App /> }], {
+      initialEntries: ['/en/contact/?visit=1&showroom=almancil&product=Tahiti'],
+    })
+    render(<RouterProvider router={router} />)
+    const form = await screen.findByRole('form')
+    fill(form, 'Any time after lunch.')
+    fireEvent.change(form.elements.showroom, { target: { value: 'quinta-do-lago' } })
+    expect(router.state.location.search).toBe('?visit=1&product=Tahiti&showroom=quinta-do-lago')
+    fireEvent.click(screen.getByRole('link', { name: 'Locations and hours' }))
+    await screen.findByRole('heading', { level: 1, name: 'Showrooms' })
+    await act(() => router.navigate(-1))
+    const fields = (await screen.findByRole('form')).elements
+    expect(fields.showroom.value).toBe('quinta-do-lago')
+    expect(fields.message.value).toBe('Any time after lunch.')
+  })
+})
 
 describe('contact form without the enquiry email', () => {
   it('says the email is ready and keeps what was typed', async () => {

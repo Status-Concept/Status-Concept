@@ -38,7 +38,7 @@ it('opens a request to visit from a product, with the piece already written', as
   expect([...form.elements.showroom.options].map(option => option.value)).toEqual(['', 'quinta-do-lago', 'almancil'])
   expect(form.elements.day.type).toBe('date')
   // The addresses stay one step away.
-  expect(document.getElementById(screen.getByRole('link', { name: 'Moradas e horários' }).getAttribute('href').slice(1))).not.toBeNull()
+  expect(screen.getByRole('link', { name: 'Moradas e horários' }).getAttribute('href')).toBe('/pt/about/')
 })
 
 it('takes the saved list to the visit', async () => {
@@ -67,12 +67,17 @@ it('lets architects and hotels start the form with who they are', async () => {
   expect(form.elements.visitor.required).toBe(false)
 })
 
-it('still takes the links of the footer to the address of that showroom', async () => {
+it('keeps bookmarks of the former contact section working alongside the new footer links', async () => {
   const scroll = vi.fn()
   Element.prototype.scrollIntoView = scroll
-  await open('/en/contact?showroom=almancil', FORM)
-  expect(screen.getByRole('heading', { level: 1 }).textContent).not.toBe('Visit a showroom')
-  await waitFor(() => expect(scroll).toHaveBeenCalled())
+  try {
+    const showroom = await open('/en/contact?showroom=almancil', 'article#almancil')
+    expect(document.querySelector('footer a[href="/en/about/#almancil"]')).toBeTruthy()
+    await waitFor(() => expect(scroll.mock.contexts).toContain(showroom))
+    expect(document.activeElement).toBe(showroom)
+  } finally {
+    delete Element.prototype.scrollIntoView
+  }
 })
 
 it('links to the pieces by the photograph and the visit form by the showrooms', async () => {

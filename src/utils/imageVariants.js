@@ -5,6 +5,10 @@ const root = '/product-images/'
 const sameAs = { 'catalogue-opaque': 'studio' }
 const named = new Map()
 
+// The build lays these cut-outs on white. Small editorial previews and the
+// menu can use them without importing the catalogue and its studio layer map.
+export const cataloguePreview = src => import.meta.env?.PROD ? src.replace('/studio/', '/catalogue-opaque/') : src
+
 function realWidth(src) {
   const [folder, ...rest] = src.slice(root.length, -'.webp'.length).split('/')
   const key = sameAs[folder] || folder

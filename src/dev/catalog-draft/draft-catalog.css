@@ -168,8 +168,7 @@
 
 .draft-product-card-copy h2 a:hover,
 .draft-text-link:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  color: var(--accent-hover);
 }
 
 .draft-product-card-copy p {

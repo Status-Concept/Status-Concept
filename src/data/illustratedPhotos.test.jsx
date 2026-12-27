@@ -19,7 +19,13 @@ import { productThumbnail } from '../utils/productThumbnail'
 const slow = { timeout: 10000 }
 const open = path => render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
 const fabricCodes = fabrics.map(({ name }) => fabricCode(name))
-const words = { en: 'AI illustration', pt: 'Ilustração IA' }
+const picture = box => new URL(box.querySelector('img').getAttribute('src'), 'https://statusconcept.site').pathname
+const expectNoLabel = box => expect(box.innerHTML).not.toMatch(/\b(?:AI|IA)\b/i)
+const expectUnlabelledPictures = boxes => {
+  // Keep the illustrated pictures themselves present while omitting their provenance from the UI.
+  expect(boxes.some(box => isIllustration(picture(box)))).toBe(true)
+  boxes.forEach(expectNoLabel)
+}
 
 // The page draws the enlarged photograph in a dialog, which the test browser does not have.
 beforeAll(() => {
@@ -33,7 +39,7 @@ it('lists only pictures that are in the repository, once each', () => {
   for (const picture of illustratedPhotos) expect(existsSync('public' + picture), picture).toBe(true)
 })
 
-it('says so on the card of every piece whose page opens on an AI picture', () => {
+it('retains the internal provenance for every piece whose page opens on an AI picture', () => {
   // The kitchens carry the mark in their own data.
   const drawn = publicSearchProducts.filter(({ category }) => category !== 'kitchen').filter(({ id }) => {
     const { publishedCorrection, images = [], settingImage } = pageProduct(id) || {}
@@ -43,98 +49,88 @@ it('says so on the card of every piece whose page opens on an AI picture', () =>
   for (const product of drawn) expect(isIllustrated(product), product.id).toBe(true)
 })
 
-it.each(['en', 'pt'])('says so on the page while the AI picture is shown, and not on the photograph (%s)', async lang => {
+it.each(['en', 'pt'])('omits generation labels from both views of the piece (%s)', async lang => {
   open(`/${lang}/product/bella-dining-table`)
   await screen.findByRole('heading', { level: 1 }, slow)
-  const label = () => [...document.querySelectorAll('main .rd-lede')].some(line => line.textContent.startsWith(words[lang] + '.'))
-  expect(label()).toBe(true)
+  expect(isIllustration(picture(document.querySelector('.rd-desktop-main-image')))).toBe(true)
+  expectNoLabel(document.querySelector('main'))
   fireEvent.click(document.querySelectorAll('.rd-thumbs button')[1])
   expect(document.querySelector('.rd-desktop-main-image img').getAttribute('src')).toContain('/catalogue-photos/bella-dining-1')
-  expect(label()).toBe(false)
+  expectNoLabel(document.querySelector('main'))
 })
 
-it('keeps the maker on the card of a parasol with an AI picture', async () => {
+it('keeps the maker alone on the card of a parasol', async () => {
   open('/en/products/shade')
   await screen.findByRole('heading', { level: 1 }, slow)
   const labels = [...document.querySelectorAll('main .rd-product-cat')].map(label => label.textContent)
   expect(labels.length).toBeGreaterThan(0)
-  for (const label of labels) expect(['Glatz', words.en + ' · Glatz']).toContain(label)
-  expect(labels).toContain(words.en + ' · Glatz')
+  expect(new Set(labels)).toEqual(new Set(['Glatz']))
 })
 
-it.each(['en', 'pt'])('says so on the card of a piece with an AI picture, and on no card with a photograph (%s)', async lang => {
+it.each(['en', 'pt'])('names kitchen ranges on cards just as the picker does (%s)', async lang => {
+  open(`/${lang}/products/outdoor-kitchens`)
+  await screen.findByRole('heading', { level: 1 }, slow)
+  const names = selector => new Set([...document.querySelectorAll(selector)].map(label => label.textContent))
+  const ranges = names('.kitchen-ranges a span')
+  expect(ranges.size).toBe(3)
+  expect(names('main .rd-product-cat')).toEqual(ranges)
+})
+
+it.each(['en', 'pt'])('omits generation labels from dining cards (%s)', async lang => {
   open(`/${lang}/products/dining`)
   await screen.findByRole('heading', { level: 1 }, slow)
-  const dining = publicSearchProducts.filter(({ category }) => category === 'dining')
-  const drawn = dining.filter(product => illustratedPhotos.includes(productThumbnail(product)))
-  expect(drawn.map(({ id }) => id)).toContain('bella-dining-table')
-  const cards = [...document.querySelectorAll('main .rd-card-link')].map(link => ({
-    name: link.textContent, says: link.closest('article, li, .rd-card').textContent.includes(words[lang]),
-  }))
-  const nameOf = product => (lang === 'pt' && product.ptName) || product.name
-  for (const product of dining) {
-    const card = cards.find(({ name }) => name === nameOf(product))
-    if (card) expect(card.says, product.id).toBe(drawn.includes(product))
-  }
-  expect(cards.filter(({ says }) => says).length).toBeGreaterThan(0)
+  const bella = publicSearchProducts.find(({ id }) => id === 'bella-dining-table')
+  expect(illustratedPhotos).toContain(productThumbnail(bella))
+  const cards = [...document.querySelectorAll('main .rd-card-link')].map(link => link.closest('article, li, .rd-card'))
+  expectUnlabelledPictures(cards)
 })
-
-const picture = box => new URL(box.querySelector('img').getAttribute('src'), 'https://statusconcept.site').pathname
 
 it.each([
   ['en', 'dining', 'bella', true], ['pt', 'dining', 'bella', true], ['en', 'lounge', 'tokyo', true],
   ['pt', 'sun-loungers', 'bali', true], ['en', 'lounge', 'berlin', false],
-])('says so on the page of a collection, under the large picture and in its strip (%s %s %s)', async (lang, category, collection, large) => {
+])('omits generation labels from the main image and strip (%s %s %s)', async (lang, category, collection, large) => {
   open(`/${lang}/products/${category}?collection=${collection}`)
   await screen.findByRole('heading', { level: 1 }, slow)
-  const says = box => box.textContent.includes(words[lang])
   const figure = document.querySelector('.collection-photo')
   expect(isIllustration(picture(figure))).toBe(large)
-  expect(says(figure.querySelector('figcaption'))).toBe(large)
-  for (const item of document.querySelectorAll('.collection-pieces li')) expect(says(item), item.textContent).toBe(isIllustration(picture(item)))
+  expectNoLabel(figure)
+  expectNoLabel(document.querySelector('.collection-pieces'))
 })
 
-it.each(['', '&view=list'])('says so on the card of a collection whose picture was made with AI%s', async view => {
+it.each(['', '&view=list'])('omits generation labels from collection cards%s', async view => {
   open('/en/products/dining?type=all' + view)
   await screen.findByRole('heading', { level: 1 }, slow)
   const card = name => [...document.querySelectorAll('main .rd-card-link')].find(link => link.textContent === name).closest('article')
-  for (const name of ['Bella', 'Reno']) expect(card(name).textContent.includes(words.en), name).toBe(isIllustration(picture(card(name))))
-  expect(card('Bella').textContent).toContain(words.en)
+  expectUnlabelledPictures([card('Bella'), card('Reno')])
 })
 
-const says = (box, lang) => box.textContent.includes(words[lang])
-const expectLabels = (boxes, lang) => {
-  for (const box of boxes) expect(says(box, lang), box.textContent).toBe(isIllustration(picture(box)))
-  expect(boxes.some(box => says(box, lang))).toBe(true)
-}
-
-it.each(['en', 'pt'])('says so in the suggestions of a product (%s)', async lang => {
+it.each(['en', 'pt'])('omits generation labels in the suggestions of a product (%s)', async lang => {
   open(`/${lang}/product/bella-dining-table`)
   await screen.findByRole('heading', { level: 1 }, slow)
-  expectLabels([...document.querySelectorAll('.related-link')], lang)
+  expectUnlabelledPictures([...document.querySelectorAll('.related-link')])
 })
 
-it.each(['en', 'pt'])('says so in the results of the search (%s)', async lang => {
+it.each(['en', 'pt'])('omits generation labels in search results (%s)', async lang => {
   render(<MemoryRouter initialEntries={[`/${lang}/`]}><SearchPanel open onClose={() => {}} /></MemoryRouter>)
   fireEvent.change(screen.getByRole('combobox'), { target: { value: 'bella' } })
   await waitFor(() => expect(document.querySelectorAll('.site-search-product-copy').length).toBeGreaterThan(1), slow)
-  expectLabels([...document.querySelectorAll('.site-search-product-copy')].map(copy => copy.parentElement).filter(card => card.querySelector('img')), lang)
+  expectUnlabelledPictures([...document.querySelectorAll('.site-search-product-copy')].map(copy => copy.parentElement).filter(card => card.querySelector('img')))
 })
 
-it.each(['en', 'pt'])('says so in the saved pieces (%s)', async lang => {
+it.each(['en', 'pt'])('omits generation labels in the saved pieces (%s)', async lang => {
   localStorage.setItem('status_concept_favorites', JSON.stringify(['bella-dining-table', 'berlin'].map(id => publicSearchProducts.find(product => product.id === id)).map(({ id, name, img }) => ({ id, name, img }))))
   render(<MemoryRouter initialEntries={[`/${lang}/favorites`]}><AuthProvider><FavoritesProvider><App /></FavoritesProvider></AuthProvider></MemoryRouter>)
   await waitFor(() => expect(document.querySelectorAll('.terrace-line')).toHaveLength(2), slow)
-  expectLabels([...document.querySelectorAll('.terrace-line')], lang)
+  expectUnlabelledPictures([...document.querySelectorAll('.terrace-line')])
   localStorage.clear()
 })
 
-it.each(['en', 'pt'])('says so on the setting that covers a card under the pointer (%s)', async lang => {
+it.each(['en', 'pt'])('omits generation labels on the setting that covers a card under the pointer (%s)', async lang => {
   open(`/${lang}/products/lounge`)
   await screen.findByRole('heading', { level: 1 }, slow)
   const settings = [...document.querySelectorAll('.rd-product-ambient')]
   for (const setting of settings) fireEvent.pointerEnter(setting.closest('article'))
-  expectLabels(settings, lang)
+  expectUnlabelledPictures(settings)
 })
 
 it('says nothing on a photograph that covers a card', () => {
@@ -153,28 +149,30 @@ it('counts every frame, fabric and colour tried on a picture of the list', () =>
   for (const image of studio) expect(isIllustration(image), image).toBe(true)
 })
 
-it.each(['en', 'pt'])('says so on the enlarged photograph and in the finishes library (%s)', async lang => {
+it.each(['en', 'pt'])('omits generation labels from the enlarged photograph and finishes library (%s)', async lang => {
   open(`/${lang}/product/bali`)
   await screen.findByRole('heading', { level: 1 }, slow)
   const opener = document.querySelector('.rd-desktop-main-image button') || document.querySelector('.rd-desktop-main-image')
   fireEvent.click(opener)
   const viewer = await waitFor(() => { const box = document.querySelector('.viewer-name'); expect(box).toBeTruthy(); return box }, slow)
-  expect(says(viewer, lang)).toBe(true)
+  expect(viewer.textContent).toMatch(/Bali/)
+  expectNoLabel(viewer)
   cleanup()
   open(`/${lang}/fabric-library?piece=bella-dining-armchair&finish=dark-dark`)
   const palette = await waitFor(() => { const box = document.querySelector('.palette-photo'); expect(box).toBeTruthy(); return box }, slow)
-  expectLabels([palette], lang)
+  expectUnlabelledPictures([palette])
 })
 
-it.each(['en', 'pt'])('gives one answer about a picture on the page, in the saved pieces and in the library (%s)', async lang => {
+it.each(['en', 'pt'])('retains the chosen finish on the page and in the library without a generation label (%s)', async lang => {
   const choice = 'bella-dining-armchair?finish=dark-dark'
   expect(isIllustration(currentPhoto({ id: 'bella-dining-armchair', route: '/product/' + choice }))).toBe(true)
   open(`/${lang}/product/${choice}`)
   await screen.findByRole('heading', { level: 1 }, slow)
   expect(picture(document.querySelector('.rd-desktop-main-image'))).toContain('dark-dark')
-  expect(says(document.querySelector('.rd-detail-layout'), lang)).toBe(true)
+  expectNoLabel(document.querySelector('.rd-detail-layout'))
   cleanup()
   open(`/${lang}/fabric-library?piece=${choice.replace('?', '&')}`)
   const palette = await waitFor(() => { const box = document.querySelector('.palette-photo'); expect(box).toBeTruthy(); return box }, slow)
-  expect(says(palette, lang)).toBe(true)
+  expect(picture(palette)).toContain('dark-dark')
+  expectNoLabel(palette)
 })

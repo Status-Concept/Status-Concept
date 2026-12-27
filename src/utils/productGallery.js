@@ -55,7 +55,7 @@ export function productGallery({ id, product, table, choice, params, settingFail
   const galleryOrder = productColourViews[id]
     ? [wholeSet, ...studioPhotos, approvedMain, approvedExtra]
     : [approvedMain, ...studioPhotos, approvedExtra]
-  // A labelled digital terrace illustration closes the standard gallery. It shows the
+  // A digital terrace illustration closes the standard gallery. It shows the
   // catalogue fabric, so it is left out while another fabric's own photographs are open.
   // It shows the frame the page opens with too, so it is left out while another finish is open.
   const openingFrame = !requestedFrame || (product.photosByFrame && photographedFrame === product.photographedFrame)
