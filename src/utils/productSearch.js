@@ -135,7 +135,7 @@ const SEATS = new RegExp(`\\b(\\d{1,2}|${Object.keys(NUMBERS).join('|')}) (?:sea
 const FOR_SEATS = new RegExp(` (?:for|para) (\\d{1,2}|${Object.keys(NUMBERS).join('|')})$`)
 // The same, as it was typed: "6 seater table", "mesa de três lugares", "table for 6".
 const NUMBER = `(?:\\d{1,2}|três|${Object.keys(NUMBERS).join('|')})`
-const TYPED_SEATS = new RegExp(`(?:(?:for|para|de|with|com) )?\\b${NUMBER}[ -](?:seats?|seaters?|lugar|lugares|people|pessoas)\\b| (?:for|para) ${NUMBER}$`, 'gi')
+const TYPED_SEATS = new RegExp(`(?:\\b(?:for|para|de|with|com) )?\\b${NUMBER}[ -](?:seats?|seaters?|lugar|lugares|people|pessoas)\\b| (?:for|para) ${NUMBER}$`, 'gi')
 
 /** The same search without the number of people, when that finds something. Few texts say how many a piece seats. */
 export function searchWithoutSeats(products, query) {
