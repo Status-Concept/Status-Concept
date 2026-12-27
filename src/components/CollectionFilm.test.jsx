@@ -94,72 +94,33 @@ it('keeps the same Oxford control through play, pause, end and replay', () => {
   expect(film.controls).toBe(false)
 })
 
-it('matches the Oxford background to the presented frame, including both cuts and the restart', () => {
-  let present
-  const cancel = vi.fn()
-  const proto = HTMLVideoElement.prototype
-  const request = Object.getOwnPropertyDescriptor(proto, 'requestVideoFrameCallback')
-  const stop = Object.getOwnPropertyDescriptor(proto, 'cancelVideoFrameCallback')
-  proto.requestVideoFrameCallback = callback => { present = callback; return 42 }
-  proto.cancelVideoFrameCallback = cancel
-  try {
-    const { figure, unmount } = homepageFilm()
-    for (const [time, shot] of [[3.958, 'opening'], [4, 'detail'], [6.958, 'detail'], [7, 'closing'], [0, 'opening']]) {
-      present(0, { mediaTime: time })
-      expect(figure.dataset.shot).toBe(shot)
-    }
-    unmount()
-    expect(cancel).toHaveBeenCalledWith(42)
-  } finally {
-    if (request) Object.defineProperty(proto, 'requestVideoFrameCallback', request)
-    else delete proto.requestVideoFrameCallback
-    if (stop) Object.defineProperty(proto, 'cancelVideoFrameCallback', stop)
-    else delete proto.cancelVideoFrameCallback
-  }
+it('uses the wide Oxford film and matching poster without a second rendering surface', () => {
+  const { film, figure } = homepageFilm()
+  expect(film.querySelector('source').src).toContain('/videos/oxford-studio-wide.mp4')
+  expect(film.poster).toContain('/videos/oxford-studio-wide-poster.jpg')
+  expect([film.width, film.height, film.preload]).toEqual([3000, 1080, 'none'])
+  expect(figure.querySelector('canvas')).toBeNull()
 })
 
-it('seeks both ways while paused and reflects the selected Oxford shot without starting playback', () => {
-  const { film, figure } = homepageFilm()
+it('updates progress across cuts and the loop and seeks in both directions while paused', () => {
+  const { film } = homepageFilm()
   const seek = screen.getByRole('slider', { name: 'Oxford video position' })
   expect(seek.disabled).toBe(true)
   Object.defineProperty(film, 'duration', { value: 10 })
   fireEvent.loadedMetadata(film)
   expect(seek.disabled).toBe(false)
-  for (const [percent, shot] of [[83, 'closing'], [50, 'detail'], [20, 'opening']]) {
+  for (const time of [3.958, 4, 6.958, 7, 9.99, 0]) {
+    film.currentTime = time
+    fireEvent.timeUpdate(film)
+    expect(seek.valueAsNumber).toBe(Math.round(time * 10))
+  }
+  for (const percent of [83, 50, 20]) {
     fireEvent.change(seek, { target: { value: String(percent) } })
     expect(film.currentTime).toBeCloseTo(percent / 10)
     fireEvent.seeked(film)
-    expect(figure.dataset.shot).toBe(shot)
+    expect(seek.style.getPropertyValue('--played')).toBe(percent + '%')
   }
   expect(prototype.play).not.toHaveBeenCalled()
-})
-
-it('holds the previous image and background together until a seek has decoded, and falls back to video if needed', () => {
-  vi.stubGlobal('matchMedia', query => ({ matches: query.includes('min-width') }))
-  const drawImage = vi.fn()
-  const context = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage })
-  const { film, figure } = homepageFilm()
-  const canvas = figure.querySelector('canvas')
-  expect(canvas.hidden).toBe(true)
-  Object.defineProperties(film, {
-    readyState: { value: film.HAVE_CURRENT_DATA },
-    videoWidth: { value: 1920 },
-    videoHeight: { value: 1080 },
-    seeking: { value: true, writable: true },
-  })
-  film.currentTime = 5
-  fireEvent.play(film)
-  expect(figure.dataset.shot).toBe('opening')
-  expect(drawImage).not.toHaveBeenCalled()
-  film.seeking = false
-  fireEvent.seeked(film)
-  expect(drawImage).toHaveBeenCalledWith(film, 0, 0)
-  expect([canvas.hidden, canvas.width, canvas.height, figure.dataset.shot]).toEqual([false, 1920, 1080, 'detail'])
-  context.mockReturnValue(null)
-  film.currentTime = 8
-  fireEvent.seeked(film)
-  expect(canvas.hidden).toBe(true)
-  expect(figure.dataset.shot).toBe('closing')
 })
 
 it('leaves the Oxford poster and product link available on a media error', () => {
@@ -172,6 +133,7 @@ it('leaves the Oxford poster and product link available on a media error', () =>
 
 it('keeps native controls on the Inspiration version of the Oxford film', () => {
   const { container } = render(<MemoryRouter><CollectionFilm /></MemoryRouter>)
+  expect(container.querySelector('source').src).toContain('/videos/oxford-collection-hero-20261105.mp4')
   expect(container.querySelector('video').controls).toBe(true)
   expect(container.querySelector('video').loop).toBe(false)
   expect(screen.queryByRole('slider')).toBeNull()
