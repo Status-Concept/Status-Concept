@@ -1,11 +1,11 @@
 @media (prefers-reduced-motion: no-preference) {
-  :is(.material-tabs button, .dining-types a, .kitchen-ranges a, .terrace-categories a) {
+  :is(.material-tabs button, .type-tabs a, .kitchen-ranges a, .terrace-categories a) {
     transition: color .2s ease, translate .28s var(--ease-out-expo);
   }
   @media (hover: hover) {
-    :is(.material-tabs button, .dining-types a, .kitchen-ranges a, .terrace-categories a):hover { translate: 0 -2px; }
+    :is(.material-tabs button, .type-tabs a, .kitchen-ranges a, .terrace-categories a):hover { translate: 0 -2px; }
   }
-  :is(.material-tabs button, .dining-types a, .kitchen-ranges a, .terrace-categories a):active {
+  :is(.material-tabs button, .type-tabs a, .kitchen-ranges a, .terrace-categories a):active {
     translate: 0;
     transition-duration: 90ms;
   }

@@ -59,6 +59,11 @@ const DINING_TYPES = [
   ['table', 'Tables', 'Mesas'], ['bar', 'Bar chairs', 'Cadeiras altas'],
   ['bar-table', 'Bar tables', 'Mesas altas'],
 ]
+// The lists with a tab for each of their types, in place of a filter.
+const TYPE_TABS = {
+  dining: DINING_TYPES,
+  sunlounger: [['', 'All pieces', 'Todas'], ['sun-lounger', 'Sun loungers', 'Espreguiçadeiras'], ['day-bed', 'Daybeds', 'Camas de exterior']],
+}
 
 const BRAND_OPTIONS = BRANDS.map(name => ({ value: name.toLowerCase(), label: name }))
 
@@ -119,6 +124,9 @@ export default function Products() {
   // The dining list has a tab for each of its types. A type it does not know shows them all.
   const diningType = DINING_ALIASES[request.type] || request.type
   const type = !dining ? request.type : DINING_TYPES.some(([value]) => value === diningType) ? diningType : ''
+  const typeTabs = hasSearch || collection ? undefined : TYPE_TABS[category]
+  // Links from before the tabs name some types in other words.
+  const chosenTab = dining ? type : typeNamed(type)
 
   const shownAddress = location.pathname + location.search
 
@@ -158,10 +166,10 @@ export default function Products() {
     const within = inCollection ? {} : { category, collection: isKitchen ? kitchenRange : collection || family, builtIn }
 
     const listed = refineProductResults(candidates, { ...within, subcategory, type, brand })
-    // Of one brand only, the list has nothing to choose. The types of the dining page are its tabs, not a filter.
-    const brandsHere = new Set(refineProductResults(candidates, { ...within, type: dining ? type : '' }).flatMap(brandsOf))
+    // Of one brand only, the list has nothing to choose. The types with tabs of their own are not a filter.
+    const brandsHere = new Set(refineProductResults(candidates, { ...within, type: typeTabs ? type : '' }).flatMap(brandsOf))
     return {
-      products: sortProducts(listed, { by: sort, hasSearch, dining, pt }),
+      products: sortProducts(listed, { by: sort, hasSearch, category: typeTabs && category, pt }),
       offersBrands: BRANDS.every(name => brandsHere.has(name)),
     }
   })()
@@ -222,8 +230,7 @@ export default function Products() {
   const typeOptions = isKitchen || category === 'shade' ? [] : PRODUCT_CATEGORIES.find(({ key }) => key === category)?.types || []
   const productType = pt ? 'Tipo de produto' : 'Product type'
   const fields = [
-    // The dining types have their own tabs.
-    !dining && (typeOptions.length || type) && { key: 'type', label: productType, value: type, options: typeOptions.map(inPortuguese) },
+    !typeTabs && (typeOptions.length || type) && { key: 'type', label: productType, value: type, options: typeOptions.map(inPortuguese) },
     !builtIn && (subcategories.length > 1 || subcategory) && {
       key: 'subcat', label: ['lounge', 'dining'].includes(category) ? 'Material' : productType, value: subcategory,
       options: subcategories.map(({ key, label }) => inPortuguese({ value: key, label })),
@@ -285,10 +292,10 @@ export default function Products() {
               </LocalizedLink>
             )}
             {/* The toolbar has to follow the tabs directly to share their line. */}
-            {dining && <CategoryRail data-no-translate className="dining-types" aria-label={pt ? 'Tipo de peça' : 'Piece type'}>
-              {DINING_TYPES.map(([value, en, label]) => <LocalizedLink key={value}
-                aria-current={value === type ? 'page' : undefined} to={addressWith({ type: value })}>{pt ? label : en}</LocalizedLink>)}
-              <LocalizedLink to={SETS_PATH}>{pt ? 'Inspiração' : 'Inspiration'}</LocalizedLink>
+            {typeTabs && <CategoryRail data-no-translate className="type-tabs" aria-label={pt ? 'Tipo de peça' : 'Piece type'}>
+              {typeTabs.map(([value, en, label]) => <LocalizedLink key={value}
+                aria-current={value === chosenTab ? 'page' : undefined} to={addressWith({ type: value })}>{pt ? label : en}</LocalizedLink>)}
+              {dining && <LocalizedLink to={SETS_PATH}>{pt ? 'Inspiração' : 'Inspiration'}</LocalizedLink>}
             </CategoryRail>}
             <CatalogueToolbar fields={fields} count={entries.length} withCollections={entries.some(entry => entry.pieces)} hasSearch={hasSearch} hasWidths={isKitchen} pt={pt} sort={sort} view={view}
               onChange={changes => updateQuery({ ...(category && Object.hasOwn(changes, 'type') ? { cat: category } : {}), ...changes })} />

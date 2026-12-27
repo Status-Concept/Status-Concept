@@ -107,6 +107,7 @@ function CollectionCard({ collection, index, sizes, addressWith, pt }) {
     <article className="rd-product-card studio-product product-white-card" data-reveal="" data-reveal-order={index % 3}>
       <div className="rd-product-media">
         <StudioImage src={collection.image} srcSet={productSrcSet(collection.image)} sizes={sizes} alt="" loading={index < 4 ? 'eager' : 'lazy'} fetchPriority={index < 4 ? 'high' : 'auto'} decoding="async" />
+        {collection.ambient && <AmbientPhoto src={collection.ambient} sizes={sizes} />}
       </div>
       <div className="rd-product-info">
         <CollectionLink collection={collection} addressWith={addressWith} />

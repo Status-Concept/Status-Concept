@@ -20,7 +20,7 @@ html {scroll-padding:calc(var(--header-h) + 8px) 0 calc(var(--bottom-bar,0px) + 
 :where(a,button,select,input,textarea,summary):focus-visible {outline:2px solid var(--accent); outline-offset:4px}
 :where(.statvs-footer,.home-hero-copy,.rd-kitchen-hero-content) :focus-visible {outline-color:white}
 /* These boxes cut what passes their edges, so the ring goes on the inner side. */
-:is(.rd-main-photo,.glatz-category-rail,.rd-search-scopes,.terrace-categories,.dining-types,.catalogue-inline,.rd-product-media) :focus-visible {outline-offset:-4px}
+:is(.rd-main-photo,.glatz-category-rail,.rd-search-scopes,.terrace-categories,.type-tabs,.catalogue-inline,.rd-product-media) :focus-visible {outline-offset:-4px}
 .rd-thumbs :focus-visible {outline-offset:0}
 /* The whole card has the ring when its link has the keyboard. */
 .rd-card-link:focus-visible {outline:none}
@@ -484,15 +484,15 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
 .catalogue-bar {min-height:54px}
 .catalogue-controls {margin-bottom:20px}
 .catalogue-bar .catalogue-filter-trigger {font-weight:450}
-.dining-types {display:flex;align-items:center;gap:clamp(18px,2vw,36px);flex-wrap:wrap}
-.dining-types a {font-size:1rem;text-decoration:none;color:var(--text-grey);padding:11px 0;white-space:nowrap;line-height:1.5}
-.dining-types a[aria-current] {color:var(--ink);font-weight:550}
-.dining-types a:hover {color:var(--accent)}
-.catalogue-results-layout section:has(>.dining-types) {display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center}
-.catalogue-results-layout section:has(>.dining-types)>:not(.dining-types,.catalogue-controls) {grid-column:1/-1}
-.dining-types {min-width:0;align-self:stretch}
-.dining-types+.catalogue-controls {margin:0}
-.dining-types+.catalogue-controls .catalogue-bar {border:none}
+.type-tabs {display:flex;align-items:center;gap:clamp(18px,2vw,36px);flex-wrap:wrap}
+.type-tabs a {font-size:1rem;text-decoration:none;color:var(--text-grey);padding:11px 0;white-space:nowrap;line-height:1.5}
+.type-tabs a[aria-current] {color:var(--ink);font-weight:550}
+.type-tabs a:hover {color:var(--accent)}
+.catalogue-results-layout section:has(>.type-tabs) {display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center}
+.catalogue-results-layout section:has(>.type-tabs)>:not(.type-tabs,.catalogue-controls) {grid-column:1/-1}
+.type-tabs {min-width:0;align-self:stretch}
+.type-tabs+.catalogue-controls {margin:0}
+.type-tabs+.catalogue-controls .catalogue-bar {border:none}
 .statvs-content .rd-product-grid.editorial {gap:40px clamp(16px,2vw,32px)}
 .statvs-content .rd-product-card:hover {transform:none}
 .statvs-content .rd-product-card .rd-product-media {background:#fff;border:0;border-radius:0;box-shadow:none;isolation:isolate}
@@ -535,9 +535,9 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
 .footer-links a {font-size:.93rem;text-decoration:none;padding:5px 0;line-height:1.55}
 .statvs-content :is(.cb, .terrace-cta):active {scale:.98}
 @media (max-width:1100px) {
-  .catalogue-results-layout section:has(>.dining-types) {display:block}
-  .dining-types+.catalogue-controls .catalogue-bar {border-top:1px solid var(--mid-grey)}
-  .dining-types {gap:0 18px}
+  .catalogue-results-layout section:has(>.type-tabs) {display:block}
+  .type-tabs+.catalogue-controls .catalogue-bar {border-top:1px solid var(--mid-grey)}
+  .type-tabs {gap:0 18px}
   .statvs-content .rd-detail-layout {grid-template-columns:1fr}
   .statvs-content .rd-product-panel {max-width:none}
 }
@@ -550,7 +550,7 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
   .statvs-content .catalogue-results-layout {padding-top:12px}
   .terrace-categories {padding-block:3px}
   .terrace-categories a {font-size:.88rem}
-  .dining-types a {font-size:.92rem;padding:10px 0}
+  .type-tabs a {font-size:.92rem;padding:10px 0}
   .statvs-content .rd-product-grid.editorial {grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 12px}
   .statvs-content .rd-product-grid.editorial .rd-product-media {aspect-ratio:1}
   .statvs-content .rd-product-card.product-white-card .rd-product-media>img {padding:18% 2% 5%}

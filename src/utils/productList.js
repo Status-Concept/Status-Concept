@@ -2,21 +2,21 @@ import { isIllustration } from '../data/illustratedPhotos'
 import sicilyCornerImg from '../assets/images/sicily-corner.jpg'
 import sicilyCentreImg from '../assets/images/sicily-centre.jpg'
 import sicilyOttomanImg from '../assets/images/sicily-ottoman.jpg'
-import { collectionCovers } from '../data/collectionCovers'
+import { collectionCovers, collectionScenes } from '../data/collectionCovers'
 
 import { brandsOf } from '../data/furnitureBrands'
 import { noImageProducts } from '../data/productImageStatus'
 import { PRODUCT_CATEGORIES, getProductFacets } from '../data/productTaxonomy'
 import { sicilyPartNames } from '../data/sicilyModules'
-import { terraceScene } from '../data/terraceScenes'
+import { setScene, terraceScene } from '../data/terraceScenes'
 import { productCollectionLabel } from './productLabels'
 import { slug } from './productLinks'
 import { productThumbnail } from './productThumbnail'
 
 // Which products a list shows, in which order, and what each card says and pictures.
 
-// In these lists a collection of two pieces or more is one card. The sun loungers and daybeds are always all in sight.
-export const JOINED_CATEGORIES = new Set(['lounge', 'dining', 'tables'])
+// In these lists a collection of two pieces or more is one card. Dining, the sun loungers and the daybeds are always all in sight.
+export const JOINED_CATEGORIES = new Set(['lounge', 'tables'])
 const familyOf = product => slug(product.collectionName || product.collection || '')
 const inFamily = (product, key) => familyOf(product) === key || familyOf(product).startsWith(`${key}-`)
 
@@ -114,9 +114,10 @@ export const isSicilySetCard = product => product.id === 'sicily-modular-set' &&
 // Kitchens keep the white photo: the setting is only shown on the product page.
 // A parasol without an illustration shows the maker's own outdoor photograph.
 // The Sicily set shows all its modules on the card, then one module by itself.
+// A table or a chair photographed with its set shows the set. The Reno chair does not: there it has no back cushions.
 export const ambientPhoto = product => (product.category === 'kitchen' ? undefined
   : isSicilySetCard(product) ? '/product-images/studio/base-sicily.webp'
-  : terraceScene(product.id) || product.settingImage || (product.id?.startsWith('glatz-') ? product.images?.[0] : undefined))
+  : (product.id !== 'reno-dining-chair' && setScene(product.id)) || terraceScene(product.id) || product.settingImage || (product.id?.startsWith('glatz-') ? product.images?.[0] : undefined))
 
 const CATEGORY_LABELS = {
   lounge: 'Lounge',
@@ -136,9 +137,12 @@ export const titleOf = (product, pt) => (pt && product.ptName) || product.name
 /** The card shows a picture made with AI, not a photograph. */
 export const isIllustrated = product => isIllustration(productThumbnail(product))
 
+// In a list with tabs, the pieces of each tab stand together.
+const TYPE_ORDER = { dining: ['chair', 'table', 'bar-stool', 'bar-table'], sunlounger: ['sun-lounger', 'day-bed'] }
+
 /** The order of the list: by name, from the narrowest kitchen module, or as the catalogue features them. */
-export function sortProducts(products, { by, hasSearch, dining, pt }) {
-  const diningOrder = product => ['chair', 'table', 'bar-stool', 'bar-table'].indexOf(getProductFacets(product).productType[0])
+export function sortProducts(products, { by, hasSearch, category, pt }) {
+  const typeOrder = product => TYPE_ORDER[category]?.indexOf(getProductFacets(product).productType[0]) ?? 0
   return [...products].sort((a, b) => {
     // Products without a clean white-bg image always sink to the bottom.
     const missing = (productHasImage(a) ? 0 : 1) - (productHasImage(b) ? 0 : 1)
@@ -148,8 +152,7 @@ export function sortProducts(products, { by, hasSearch, dining, pt }) {
     // Those without a width go last.
     if (by === 'width') return (a.width || Infinity) - (b.width || Infinity) || names()
     if (hasSearch) return 0
-    if (dining) return diningOrder(a) - diningOrder(b)
-    return (b.tag ? 1 : 0) - (a.tag ? 1 : 0)
+    return typeOrder(a) - typeOrder(b) || (b.tag ? 1 : 0) - (a.tag ? 1 : 0)
   })
 }
 
@@ -187,6 +190,7 @@ export function collectionGroups(products, category) {
       productId: here > 1 ? null : group.productId,
       // Among the tables a collection shows its table, not its sofas.
       image: category === 'tables' ? productThumbnail(ofCategory[0]) : group.image,
+      ambient: (category === 'lounge' && terraceScene(collectionScenes.get(group.key))) || ambientPhoto(ofCategory[0]),
     }
   })
 }

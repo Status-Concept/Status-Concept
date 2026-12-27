@@ -55,7 +55,7 @@ it('shows each collection of the lounge as one card, and every other piece on it
 it('counts products alone where the list joins none', async () => {
   open('/en/products/sun-loungers/')
   const { length } = await cards()
-  expect(screen.getByRole('status').textContent.trim()).toBe(length + ' products shown')
+  expect(screen.getAllByRole('status')[0].textContent.trim()).toBe(length + ' products shown')
   cleanup()
   open('/en/products/lounge/?type=pouf')
   const count = (await cards()).length
