@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { SITE_FEATURES } from '../config/sitePhase'
 import { useLocation } from 'react-router-dom'
 import { getLangFromPath, stripLangFromPath } from '../utils/language'
-import { pagePicture } from '../data/pagePictures'
+import { pagePicture, pictureAlt } from '../data/pagePictures'
 import { categoryFromPath, isListingPath } from '../utils/categoryPaths'
 import { portuguese } from '../utils/portuguese'
 import { productIdFromSlug } from '../utils/productSlugs'
@@ -46,6 +46,10 @@ export default function RouteMetadata() {
     }
     updateTag('link[hreflang="x-default"]', 'link', { rel: 'alternate', hreflang: 'x-default', href: links.en })
     const share = (property, content) => updateTag('meta[property="' + property + '"]', 'meta', { property, content })
+    const sharePicture = (picture, label) => {
+      share('og:image', new URL(picture, links.en).href)
+      share('og:image:alt', pictureAlt(picture, label, pt))
+    }
     share('og:url', links[lang])
     const structured = (id, data) => {
       document.getElementById(id)?.remove()
@@ -59,8 +63,7 @@ export default function RouteMetadata() {
     }
     const showGeneral = () => {
       describe(title, description)
-      share('og:image', new URL(pagePicture(path), links.en).href)
-      share('og:image:alt', pageTitle || 'STATVS')
+      sharePicture(pagePicture(path), pageTitle || 'STATVS')
       structured('product-json')
       structured('breadcrumbs-json', breadcrumbs(path, pt))
     }
@@ -82,8 +85,7 @@ export default function RouteMetadata() {
         const photo = product && publicPhoto(product)
         describe(label, product ? productSummary(product, pt, ptTaglines) : DESCRIPTIONS[lang])
         // scripts/build-route-pages.mjs makes one of these for each product with a photograph.
-        share('og:image', new URL(photo ? '/social/' + encodeURIComponent(product.id) + '.jpg' : pagePicture(path), links.en).href)
-        share('og:image:alt', name)
+        sharePicture(photo ? '/social/' + encodeURIComponent(product.id) + '.jpg' : pagePicture(path), name)
         structured('product-json', product && productSchema(product, pt, { url: links[lang], image: photo ? new URL(photo, links[lang]).href : undefined, ptTaglines }))
         structured('breadcrumbs-json', product && breadcrumbs(path, pt, { category: product.category, name }))
         if (!product) document.querySelector('meta[name=robots]').content = 'noindex,follow'

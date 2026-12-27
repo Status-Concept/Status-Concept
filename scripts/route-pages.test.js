@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { ROBOT_CHECK_KEY, SITE_FEATURES } from '../src/config/sitePhase'
 import { catalogueAliases } from '../src/data/catalogueAliases'
+import { showroomPicture } from '../src/data/pagePictures'
 import { publicSearchProducts, routableProducts } from '../src/data/productCatalog'
 import { movedProduct, pageProduct } from '../src/data/productPages'
 import { retiredPaths } from '../src/data/productSheets'
@@ -270,14 +271,23 @@ describe('static route pages', () => {
     expect(renderPage('contact', 'en', context)).not.toContain('BreadcrumbList')
   })
 
+  it('shares the Quinta do Lago sunset on the homepage in both languages', () => {
+    expect(showroomPicture).toBe('/photography/showroom-quinta-sunset-1440.webp')
+    for (const locale of ['', 'en', 'pt']) {
+      const page = renderPage('', locale, context)
+      expect(page).toContain('property="og:image" content="https://statusconcept.site/social/quinta-do-lago-sunset.jpg"')
+      expect(page).toContain(locale === 'pt' ? 'Quinta do Lago ao pôr do sol' : 'Quinta do Lago at sunset')
+    }
+  })
+
   it('shares each category with a picture of its own', () => {
     const picture = page => renderPage(page, 'en', context).match(/og:image" content="([^"]*)/)[1]
     const categories = Object.values(CATEGORY_SLUGS).map(slug => picture('products/' + slug))
     expect(new Set(categories).size).toBe(6)
     for (const address of categories) expect(address).toMatch(/\/social\/page-products-[a-z-]+\.jpg$/)
-    expect(picture('contact')).toBe('https://statusconcept.site/social/default.jpg')
+    expect(picture('contact')).toBe('https://statusconcept.site/social/quinta-do-lago-sunset.jpg')
     // An old address says "see the ones we have": it shows the category it leads to, or the list of products.
-    for (const id of Object.keys(retiredPaths)) expect(picture('product/' + id), id).not.toContain('default.jpg')
+    for (const id of Object.keys(retiredPaths)) expect(picture('product/' + id), id).not.toBe(picture('contact'))
     expect(picture('product/local-product-72fcff5f1b7f')).toMatch(/\/social\/page-products\.jpg$/)
   })
 })
