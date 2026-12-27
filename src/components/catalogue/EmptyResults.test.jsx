@@ -24,7 +24,7 @@ it('takes the words of a search with no results to the form', () => {
 })
 
 it.each([
-  ['mesa para 6', 'mesa'], ['Dining set for 6', 'Dining set'], ['6 seater dining table', 'dining table'], ['sofá de quatro lugares', 'sofá'], ['table for six people', 'table'],
+  ['mesa para 6', 'Mesa'], ['Dining set for 6', 'Dining set'], ['6 seater dining table', 'Dining table'], ['sofá de quatro lugares', 'Sofá'], ['table for six people', 'Table'],
 ])('offers "%s" without the number of people first', (query, wider) => {
   render(<MemoryRouter initialEntries={['/pt/products/']}><EmptySearch query={query} products={publicSearchProducts} pt /></MemoryRouter>)
   expect(screen.getAllByRole('button')[0].textContent).toBe(wider)

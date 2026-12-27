@@ -140,7 +140,7 @@ const TYPED_SEATS = new RegExp(`(?:(?:for|para|de|with|com) )?\\b${NUMBER}[ -](?
 /** The same search without the number of people, when that finds something. Few texts say how many a piece seats. */
 export function searchWithoutSeats(products, query) {
   const rest = query.trim().replace(TYPED_SEATS, ' ').replace(/ +/g, ' ').trim()
-  return rest && rest !== query.trim() && searchProducts(products, rest, { limit: 1 }).length ? rest : ''
+  return rest && rest !== query.trim() && searchProducts(products, rest, { limit: 1 }).length ? rest[0].toUpperCase() + rest.slice(1) : ''
 }
 // Small words that say nothing about the product.
 const fillers = new Set(['de', 'da', 'do', 'das', 'dos', 'em', 'com', 'para', 'e', 'a', 'o', 'the', 'and', 'with', 'for', 'of', 'in', 'brand', 'marca'])
