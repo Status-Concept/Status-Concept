@@ -31,11 +31,12 @@ try {
   }
 }finally{await server.close()}
 // --list: the cut-outs are already in the folder and only the list is written.
+const wanted = process.argv.slice(2).find(word => !word.startsWith('--'))
 const jobs = process.argv.includes('--list') ? [] : Array.from(queue.entries())
 const worker=async()=>{
   while(jobs.length){
     const [name,url]=jobs.pop()
-    if(process.argv[2]&&!new RegExp(process.argv[2]).test(name))continue
+    if(wanted&&!new RegExp(wanted).test(name))continue
     const file=url.startsWith('/src/')?'.'+url:'public'+url
     const {data,info:{width,height}}=await sharp(file).flatten({background:'white'}).removeAlpha().raw().toBuffer({resolveWithObject:true})
     const cutout=await matte(data,data,width,height,name)
@@ -55,7 +56,7 @@ const worker=async()=>{
 }
 await Promise.all([worker(),worker(),worker()])
 // With names asked for, only their lines of the list change. The others keep the cut-outs made and approved before.
-const asked = process.argv[2] && new RegExp(process.argv[2])
+const asked = wanted && new RegExp(wanted)
 const listed = asked
   ? Object.fromEntries([
       ...Object.entries((await import('../src/data/studioPhotos.generated.js')).studioPhotos).filter(([, name])=>!asked.test(name)),
