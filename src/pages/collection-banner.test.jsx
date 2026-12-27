@@ -2,8 +2,9 @@ import { afterEach, expect, it } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../App'
-import { inspirationSets } from '../data/inspirationSets'
+import { inspirationSets, renoBarSet } from '../data/inspirationSets'
 import { pageProduct } from '../data/productPages'
+import { terraceScene } from '../data/terraceScenes'
 import { productIdFromSlug } from '../utils/productSlugs'
 
 afterEach(cleanup)
@@ -26,7 +27,8 @@ it.each([
   const { banner, pieces } = await open(address, title)
   expect(pieces.length).toBeGreaterThan(0)
   // A photograph of a set counts when every piece in it is of the collection.
-  const set = inspirationSets.find(({ image }) => banner.includes(image))
+  const renoBar = { id: renoBarSet, image: renoBarSet, pieces: [{ id: 'local-product-3bc4a92b4f03' }, { id: 'reno-bar-chair' }] }
+  const set = [...inspirationSets, renoBar].find(({ id, image }) => banner.includes(image) || banner === terraceScene(id))
   expect(set ? set.pieces.every(({ id }) => pieces.includes(id)) : pieces.some(id => banner.includes(id) || pageProduct(id).images.includes(banner)),
     `${banner} shows none of ${pieces}`).toBe(true)
 })

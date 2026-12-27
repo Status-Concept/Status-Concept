@@ -50,7 +50,7 @@ describe('the brand of each piece of furniture', () => {
   })
 
   it('gives a dining piece that was part of a set only its own brand', () => {
-    for (const { id } of diningPieces) expect(text(id), id).toEqual([id === 'bella-dining-armchair' ? 'DIVANO' : 'ABLE'])
+    for (const { id } of diningPieces) expect(text(id), id).toEqual([['bella-dining-armchair', 'bora-bora-bar-chair'].includes(id) ? 'DIVANO' : 'ABLE'])
     expect(text('zanzibar-dining-armchair')).toEqual(['DIVANO'])
   })
 

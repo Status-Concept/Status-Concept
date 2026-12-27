@@ -136,7 +136,7 @@ it.each(['table', 'chair'])('shows the Bella %s with the photographed set and no
 it('shows the terrace illustration of a table only with the finishes in the picture', () => {
   const pictures = () => Array.from(document.querySelectorAll('.rd-mobile-gallery-track img'), i => i.getAttribute('src'))
   const { unmount } = renderProduct('florida-dining')
-  expect(pictures()).toContain('/product-images/terrace/florida-dining-v2.webp')
+  expect(pictures()).toContain('/product-images/terrace/florida-dining-v3.webp')
   unmount()
   renderProduct('florida-dining?frame=P2')
   expect(pictures()).toHaveLength(1)

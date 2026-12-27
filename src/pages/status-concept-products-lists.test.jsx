@@ -22,7 +22,7 @@ const query = link => Object.fromEntries(new URL(link.href).searchParams)
 const kitchens = publicSearchProducts.filter(({ category }) => category === 'kitchen')
 
 describe('the filters of Dining', () => {
-  it('narrows by material, and shows the collections as cards instead of a filter', async () => {
+  it('narrows by material and by collection, and shows every piece on its own', async () => {
     await open('/en/products/dining')
     fireEvent.click(screen.getByRole('button', { name: /^Filters/ }))
     const material = screen.getByRole('combobox', { name: 'Material' })
@@ -30,8 +30,9 @@ describe('the filters of Dining', () => {
     expect(options).toEqual(['upholstered', 'rope', 'aluminium', 'ceramic'])
     for (const subcategory of options)
       expect(refineProductResults(publicSearchProducts, { category: 'dining', subcategory }).length, subcategory).toBeGreaterThan(0)
-    expect(screen.queryByRole('combobox', { name: 'Collection' })).toBeNull()
-    expect(screen.getByRole('link', { name: 'Reno', exact: true })).toBeTruthy()
+    expect(screen.getByRole('combobox', { name: 'Collection' })).toBeTruthy()
+    const pieces = publicSearchProducts.filter(product => getProductFacets(product).category === 'dining')
+    expect(screen.getAllByRole('article').map(card => within(card).getByRole('heading').textContent).sort()).toEqual(pieces.map(({ name }) => name).sort())
     fireEvent.pointerDown(material)
     fireEvent.change(material, { target: { value: 'rope' } })
     expect(await screen.findByRole('button', { name: 'Remove filter: Material: Rope' })).toBeTruthy()
@@ -48,7 +49,7 @@ describe('the filters of Dining', () => {
 
   it.each([['armchair', 'Chairs'], ['bar-stool', 'Bar chairs']])('marks the tab of an older name of a type: %s', async (type, name) => {
     await open(`/en/products/dining/?type=${type}`)
-    expect(within(document.querySelector('.dining-types')).getByRole('link', { name }).getAttribute('aria-current')).toBe('page')
+    expect(within(document.querySelector('.type-tabs')).getByRole('link', { name }).getAttribute('aria-current')).toBe('page')
   }, 40000)
 })
 

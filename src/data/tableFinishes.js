@@ -23,7 +23,8 @@ const lengths = (...sizes) => sizes.map(([sku, cm]) => ({ sku, cm, label: cm + '
 export const tableModels = new Map([
   ['local-product-2c87b088d9e8',{key:'lisbon', measured:true, frame:'PW1', size:'ABA09.0003', view:226,
     sizes: lengths(['ABA09.0002',166], ['ABA09.0003',226], ['ABA09.0004',284])}],
-  ['florida-dining',{key:'florida', frame:'P1', bespoke:true, size:'ABA21.0003', view:240,
+  // Turned to the same side as the other tables of the list.
+  ['florida-dining',{key:'florida', version:'v3', frame:'P1', bespoke:true, size:'ABA21.0003', view:240,
     sizes: lengths(['ABA21.0003',240], ['ABA21.0004',300])}],
   ['laguna-dining-table',{key:'laguna', frame:'P1', bespoke:true}],
 ])
@@ -42,7 +43,7 @@ export function tableChoice(id, params) {
   const size = model.sizes && (model.sizes.find(s => s.sku === params.get('size') || String(s.cm) === params.get('size'))
     || model.sizes.find(s => s.sku === model.size))
   // -v2: frame and top colours matched again to the samples in December 2026.
-  const image = '/product-images/studio/table-' + model.key + (model.view ? '-' + model.view : '') + '-' + frame.code + '-' + top.code + '-v2.webp'
+  const image = '/product-images/studio/table-' + model.key + (model.view ? '-' + model.view : '') + '-' + frame.code + '-' + top.code + '-' + (model.version || 'v2') + '.webp'
   const chosen = params.has('frame') || params.has('top') || Boolean(size && params.has('size'))
   const photographed = !size || size.sku === model.size
   return { model, frame, top, size, image, chosen, photographed,

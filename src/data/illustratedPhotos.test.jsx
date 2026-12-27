@@ -98,10 +98,16 @@ it.each([
 })
 
 it.each(['', '&view=list'])('omits generation labels from collection cards%s', async view => {
-  open('/en/products/dining?type=all' + view)
+  open('/en/products/lounge?sort=featured' + view)
   await screen.findByRole('heading', { level: 1 }, slow)
-  const card = name => [...document.querySelectorAll('main .rd-card-link')].find(link => link.textContent === name).closest('article')
-  expectUnlabelledPictures([card('Bella'), card('Reno')])
+  const cards = [...document.querySelectorAll('main .rd-card-link[href*="collection="]')].map(link => link.closest('article'))
+  expect(cards.length).toBeGreaterThan(5)
+  // The picture under the pointer is made with AI. The list has none.
+  cards.forEach(card => fireEvent.pointerEnter(card))
+  const settings = [...document.querySelectorAll('main .rd-product-ambient img')]
+  expect(settings).toHaveLength(view ? 0 : cards.length)
+  for (const setting of settings) expect(isIllustration(setting.getAttribute('src'))).toBe(true)
+  cards.forEach(expectNoLabel)
 })
 
 it.each(['en', 'pt'])('omits generation labels in the suggestions of a product (%s)', async lang => {

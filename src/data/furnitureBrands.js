@@ -21,7 +21,7 @@ const upholstered = new Set([
   'bali', 'berlin-armchair', 'berlin-modular-sofa', 'berlin-three-seater', 'berlin-sun-lounger', 'cairo-sofa-set', 'dijon',
   'dunbar-lounge', 'local-product-79d24eb70f26', 'local-product-0b480251a4ef', 'manila', 'oxford-modular-sofa', 'oxford', 'santorini-lounge', 'seville',
   'sicily-modular-set', 'sicily-chaise', 'versailles-lounge', 'zagreb', 'athens', 'crete-lounger', 'crete-sun-lounger', 'gibraltar', 'tahiti', 'antalya-daybed',
-  'zanzibar-dining-armchair', 'bella-dining-armchair',
+  'zanzibar-dining-armchair', 'bella-dining-armchair', 'bora-bora-bar-chair',
 ])
 
 const upholsteredWithCoffeeTable = new Set([

@@ -104,34 +104,34 @@
 .catalogue-results-layout > section {min-width:0}
 .catalogue-results-layout .catalogue-controls {margin-bottom:14px}
 .catalogue-results-layout .catalogue-bar {min-height:48px}
-.dining-types {border-bottom:1px solid var(--mid-grey)}
-.dining-types+.catalogue-controls {margin-bottom:0;border-bottom:1px solid var(--mid-grey)}
-.catalogue-results-layout .dining-types~.rd-product-grid {margin-top:18px}
+.type-tabs {border-bottom:1px solid var(--mid-grey)}
+.type-tabs+.catalogue-controls {margin-bottom:0;border-bottom:1px solid var(--mid-grey)}
+.catalogue-results-layout .type-tabs~.rd-product-grid {margin-top:18px}
 /* The tabs and the toolbar stand on one line; the filters in use come below both. */
 @media(min-width:1101px){
-  .dining-types {align-items:flex-end;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
-  .dining-types a:focus-visible {outline-offset:-2px}
-  .dining-types+.catalogue-controls {display:contents}
-  .catalogue-results-layout .dining-types+.catalogue-controls .catalogue-bar {align-self:stretch;padding-inline-start:20px;border-bottom:1px solid var(--mid-grey)}
-  .dining-types+.catalogue-controls .catalogue-sort {max-width:none}
+  .type-tabs {align-items:flex-end;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .type-tabs a:focus-visible {outline-offset:-2px}
+  .type-tabs+.catalogue-controls {display:contents}
+  .catalogue-results-layout .type-tabs+.catalogue-controls .catalogue-bar {align-self:stretch;padding-inline-start:20px;border-bottom:1px solid var(--mid-grey)}
+  .type-tabs+.catalogue-controls .catalogue-sort {max-width:none}
   /* The open filters take a line of their own: beside them the last tabs would not fit. */
-  .catalogue-results-layout section:has(>.dining-types):has(.catalogue-bar[data-open="true"]) {grid-template-columns:minmax(0,1fr)}
-  .catalogue-results-layout .dining-types+.catalogue-controls .catalogue-bar[data-open="true"] {padding-inline-start:0}
-  .dining-types+.catalogue-controls .catalogue-applied {grid-column:1/-1}
+  .catalogue-results-layout section:has(>.type-tabs):has(.catalogue-bar[data-open="true"]) {grid-template-columns:minmax(0,1fr)}
+  .catalogue-results-layout .type-tabs+.catalogue-controls .catalogue-bar[data-open="true"] {padding-inline-start:0}
+  .type-tabs+.catalogue-controls .catalogue-applied {grid-column:1/-1}
 }
 @media(max-width:1100px){
-  .catalogue-results-layout .dining-types+.catalogue-controls .catalogue-bar {border-top:none}
-  .dining-types,.terrace-categories {flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;scroll-padding-inline:6px;scroll-snap-type:x proximity}
+  .catalogue-results-layout .type-tabs+.catalogue-controls .catalogue-bar {border-top:none}
+  .type-tabs,.terrace-categories {flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;scroll-padding-inline:6px;scroll-snap-type:x proximity}
   .terrace-categories {scroll-padding-inline:var(--terrace-edge)}
-  .dining-types a,.terrace-categories a {scroll-snap-align:start}
-  .dining-types a:focus-visible,.terrace-categories a:focus-visible {outline-offset:-2px}
+  .type-tabs a,.terrace-categories a {scroll-snap-align:start}
+  .type-tabs a:focus-visible,.terrace-categories a:focus-visible {outline-offset:-2px}
 }
 @media(max-width:760px){
   .statvs-content .catalogue-results-heading:not(.collection-page-head) {padding-top:18px}
   .statvs-content .catalogue-results-heading:not(.collection-page-head) h1 {font-size:clamp(2rem,8vw,2.4rem)}
   .statvs-content .catalogue-results-layout {padding-top:10px}
-  .catalogue-results-layout .dining-types~.rd-product-grid {margin-top:12px}
-  .statvs-content .dining-types {margin-right:calc(-1 * var(--terrace-edge));padding-right:var(--terrace-edge)}
+  .catalogue-results-layout .type-tabs~.rd-product-grid {margin-top:12px}
+  .statvs-content .type-tabs {margin-right:calc(-1 * var(--terrace-edge));padding-right:var(--terrace-edge)}
   .catalogue-results-layout .catalogue-bar {min-height:44px}
 }
 .set-tables {margin-top:clamp(40px,5vw,72px);padding-top:clamp(24px,3vw,36px);border-top:1px solid var(--light-grey)}

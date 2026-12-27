@@ -48,7 +48,7 @@ describe('the brand filter', () => {
 
   it('works beside the dining tabs and in search results', async () => {
     open('/en/products/dining?brand=divano')
-    expect((await screen.findAllByRole('article')).length).toBe(3)
+    expect((await screen.findAllByRole('article')).length).toBe(4)
     fireEvent.click(within(screen.getByRole('navigation', { name: 'Piece type' })).getByRole('link', { name: 'Chairs' }))
     await waitFor(() => expect(screen.getByTestId('address').textContent).toBe('/en/products/dining/?brand=divano&type=chair'))
     expect([...document.querySelectorAll('.rd-product-cat')].map(line => line.textContent).join()).not.toContain('ABLE')
