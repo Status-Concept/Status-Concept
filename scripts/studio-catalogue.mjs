@@ -4,6 +4,11 @@ import { createServer } from 'vite'
 import { writeFile } from 'node:fs/promises'
 import { matte, saveLayer } from './studio-fabrics.mjs'
 
+// The names to make again, as a regular expression.
+const wanted = process.argv.slice(2).find(word => !word.startsWith('--'))
+// Without names the list would lose cut-outs approved since and gain others that have no file.
+if (process.argv.includes('--list') && !wanted) throw new Error('Say which cut-outs to list, for example: --list snooze')
+
 const server = await createServer({configFile:false, appType:'custom', logLevel:'error', optimizeDeps:{noDiscovery:true,entries:[]}, server:{middlewareMode:true,hmr:false,watch:null}})
 const urls = {}, queue = new Map()
 try {
@@ -31,7 +36,6 @@ try {
   }
 }finally{await server.close()}
 // --list: the cut-outs are already in the folder and only the list is written.
-const wanted = process.argv.slice(2).find(word => !word.startsWith('--'))
 const jobs = process.argv.includes('--list') ? [] : Array.from(queue.entries())
 const worker=async()=>{
   while(jobs.length){
