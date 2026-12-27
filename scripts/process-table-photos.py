@@ -9,6 +9,7 @@ fetch them again from those jobs into one folder, named <model>-<cm>-<frame>-<to
 The site shows the -v2 pictures. They started from this script's result (Laguna: from six edits
 of its own) and were then matched to the material samples; the jobs file lists the tones.
 This script writes names without -v2, which the site does not use.
+The Florida ones are the -v3: the same pictures mirrored, so that every table points to the same side.
 
 Each image gets a pure white background (the soft floor shadow is kept) and is cut with one
 box per length, the box that holds the table in all twenty finishes, so switching finish never

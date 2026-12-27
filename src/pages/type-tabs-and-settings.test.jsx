@@ -79,6 +79,7 @@ describe('the picture under the pointer', () => {
   it('has the Bora Bora Slim alone on white and with its chairs in the setting', () => {
     expect(productThumbnail(product('bora-bora-slim'))).toBe('/product-images/list-covers/bora-bora-slim-v2.webp')
     expect(ambientPhoto(product('bora-bora-slim'))).toBe(terraceScene('bora-bora-slim'))
-    expect(ambientPhoto(product('bora-bora-bar-chair'))).toBe(terraceScene('bora-bora-slim'))
+    // The chair is photographed in black and stripes. In that setting it has wooden legs and a plain fabric.
+    expect(ambientPhoto(product('bora-bora-bar-chair'))).toBeUndefined()
   })
 })

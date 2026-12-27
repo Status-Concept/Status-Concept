@@ -210,7 +210,6 @@ const setOf = {
   'bella-dining-armchair': 'local-product-951bb7c63b93',
   'local-product-3bc4a92b4f03': 'local-product-c014dbcbcb5b',
   'reno-bar-chair': 'local-product-c014dbcbcb5b',
-  'bora-bora-bar-chair': 'bora-bora-slim',
   'orlando-dining-armchair': 'orland-dining-set',
   'laguna-dining-chair': 'laguna-dining-set',
   'reno-dining-chair': 'local-product-7bd1a805d19d',
