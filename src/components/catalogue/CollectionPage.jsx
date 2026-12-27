@@ -1,8 +1,8 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useLocation, useNavigationType } from 'react-router-dom'
 import { CardLabel, Heart } from './ProductCards'
 import { LoopingFilm } from '../CollectionFilm'
 import LocalizedLink from '../LocalizedLink'
-import PictureLabel from '../PictureLabel'
 import StudioImage from '../StudioImage'
 import { baliCollectionHero } from '../../data/baliCollection'
 import { collectionCovers } from '../../data/collectionCovers'
@@ -37,17 +37,39 @@ export default function CollectionPage({ id, name, pieces, chosenId, addressWith
   const chosen = pieces.find(piece => piece.id === chosenId)
   const photo = useRef(null)
   const strip = useRef(null)
-  const shown = useRef(chosenId)
+  const { key, state } = useLocation()
+  const navigation = useNavigationType()
+  const shown = useRef(key)
+  // A sticky picture taller than the available space must be able to move past the header.
+  useLayoutEffect(() => {
+    const figure = photo.current
+    const measure = () => figure.style.setProperty('--figure-height', `${figure.offsetHeight}px`)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(figure)
+    return () => observer.disconnect()
+  }, [])
   useEffect(() => {
     // On a phone the pieces are in a strip that scrolls: the chosen one stays in sight, also when the page is opened on it.
     const item = strip.current.querySelector('[aria-current]')?.getBoundingClientRect()
     const box = strip.current.getBoundingClientRect()
     if (item && (item.left < box.left || item.right > box.right)) strip.current.scrollLeft += item.left - box.left - (box.width - item.width) / 2
-    if (shown.current === chosenId) return
-    shown.current = chosenId
-    // Where the pieces are below the picture, a piece of the last rows would change it out of sight.
-    if (photo.current.getBoundingClientRect().top < 0) photo.current.scrollIntoView({ block: 'start' })
-  }, [chosenId])
+    // The same link can be activated again. History navigation restores its own position.
+    if (shown.current === key) return
+    shown.current = key
+    if (!item || !state?.keepPlace || navigation === 'POP') return
+    const figure = photo.current
+    const { scrollPaddingTop, scrollPaddingBottom } = getComputedStyle(document.documentElement)
+    const top = parseFloat(scrollPaddingTop) || 0
+    const bottom = window.innerHeight - (parseFloat(scrollPaddingBottom) || 0)
+    const fits = figure.offsetHeight <= bottom - top
+    // On a short screen keep as much of the picture as possible above the controls.
+    const target = fits ? figure : figure.querySelector('figcaption')
+    const bounds = target.getBoundingClientRect()
+    if (bounds.top >= top && bounds.bottom <= bottom) return
+    const smooth = globalThis.matchMedia?.('(prefers-reduced-motion: no-preference)').matches
+    target.scrollIntoView({ block: fits ? 'nearest' : 'end', behavior: smooth ? 'smooth' : 'instant' })
+  }, [chosenId, key, navigation, state])
   // A piece cut out on white is shown whole: only a setting fills the frame.
   const setting = settingPhoto(id, pieces)
   const whole = setting || productThumbnail(pieces[0])
@@ -62,7 +84,7 @@ export default function CollectionPage({ id, name, pieces, chosenId, addressWith
         <figcaption>
           <div>
             <p aria-live="polite">{chosen ? titleOf(chosen, pt) : pt ? 'Escolha uma peça para a ver aqui.' : 'Choose a piece to see it here.'}</p>
-            {chosen ? <CardLabel product={chosen} pt={pt} className="rd-product-cat fs" /> : <PictureLabel image={whole} pt={pt} />}
+            {chosen && <CardLabel product={chosen} pt={pt} className="rd-product-cat fs" />}
           </div>
           {chosen && <>
             <Heart product={chosen} pt={pt} size={18} />
@@ -77,7 +99,6 @@ export default function CollectionPage({ id, name, pieces, chosenId, addressWith
               <StudioImage src={productThumbnail(piece)} srcSet={productSrcSet(productThumbnail(piece))} sizes="(max-width: 760px) 44vw, (max-width: 1080px) 33vw, 18vw" alt="" loading={index < 4 ? 'eager' : 'lazy'} decoding="async" />
               <span>{titleOf(piece, pt)}</span>
             </LocalizedLink>
-            <PictureLabel image={productThumbnail(piece)} pt={pt} />
           </li>
         ))}
       </ul>

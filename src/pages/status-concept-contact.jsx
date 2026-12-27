@@ -1,13 +1,12 @@
-import StreetAddress from '../components/StreetAddress'
 import NewTab from '../components/NewTab'
 import { useEffect, useRef, useState } from "react";
-import { useLocation, useSearchParams } from "react-router-dom";
+import { Navigate, useLocation, useSearchParams } from "react-router-dom";
 import Layout from "../components/Layout";
 import LocalizedLink from "../components/LocalizedLink";
 import RobotCheck from "../components/RobotCheck";
 import { offersContacts, problemOf, problemText } from "../data/enquiryProblems";
 import { ROBOT_CHECK_KEY, SITE_FEATURES } from "../config/sitePhase";
-import { SHOWROOMS, CONTACT, HOURS, callCost } from "../data/showrooms";
+import { SHOWROOMS, CONTACT, OPENING, callCost } from "../data/showrooms";
 import { useFavorites } from "../FavoritesContext";
 import { useSelectionDraft } from "../utils/selectionDraft";
 import { enquiryMailto, enquiryWhatsapp, pasteNotice } from "../utils/enquiryLink";
@@ -15,11 +14,11 @@ import { askedPage, askedProduct, openingLine, visitLine } from "../utils/enquir
 import { enquiryText, INTERESTS, isEmail, VISITORS } from "../utils/enquiryText";
 import { sendEnquiry } from "../utils/sendEnquiry";
 import { forgetTyped, keepTyped, typedFields, typedProposal, withProposal } from "../utils/typedEnquiry";
-import { getLangFromPath } from "../utils/language";
+import { getLangFromPath, withLang } from "../utils/language";
+import { photographySrcSet } from "../utils/imageVariants";
 import { siteAddress } from "../utils/siteAddress";
 import "../styles/contact.css";
 import { confirmedLines, SHOWROOM_FACTS } from "../data/showroomFacts";
-import { quintaFromAbove, showroomPhotos } from "../data/showroomPhotos";
 
 const checksRobots = SITE_FEATURES.enquiryEmail && Boolean(ROBOT_CHECK_KEY);
 
@@ -31,10 +30,23 @@ const EMPTY = { name: "", email: "", phone: "", interest: "", visitor: "", showr
 // Today where the visitor is, as the calendar of the browser writes it.
 const today = () => new Date().toLocaleDateString("sv-SE");
 
-const telHref = (n) => "tel:" + n.replace(/[^\d+]/g, "");
+const showroomPath = key => key ? `/about#${key}` : "/about";
+
+const ContactIcon = ({ children }) => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {children}
+  </svg>
+);
+
+const MapPin = () => (
+  <ContactIcon>
+    <path d="M20 10c0 5.5-8 12-8 12S4 15.5 4 10a8 8 0 1 1 16 0Z" />
+    <circle cx="12" cy="10" r="3" />
+  </ContactIcon>
+);
 
 const CONTACT_PAGE = () => {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
   const pt = getLangFromPath(location.pathname) === "pt";
   const { favorites } = useFavorites();
@@ -44,19 +56,14 @@ const CONTACT_PAGE = () => {
   const visit = searchParams.get("visit") === "1";
   const chosenShowroom = visit && SHOWROOMS.find(({ key }) => key === formData.showroom);
   const selection = useSelectionDraft(searchParams, favorites, pt, visit ? visitLine({ showroom: chosenShowroom, list: true }, pt) : undefined);
-  const address = useRef(location.pathname);
-  useEffect(() => {
-    // The other language keeps the place the visitor is at.
-    const sameLanguage = address.current === location.pathname;
-    address.current = location.pathname;
-    if (sameLanguage && showroomKey && !visit) document.getElementById("visit-heading")?.scrollIntoView?.({ block: "start" });
-  }, [showroomKey, visit, location.pathname, location.key]); // the same link again as well
   const directEnquiry = visit || searchParams.get("enquiry") === "1";
   // A product enquiry can arrive via ?product= or router state (from a product page).
   const enquiryProduct = askedProduct(searchParams, pt) || location.state?.product || "";
   const productPage = askedPage(searchParams);
-  // The same in both languages: the name of the piece as it is shown changes with the language.
-  const request = (location.state?.product || '') + '?' + searchParams;
+  // Changing the showroom edits this visit, so don't reinsert a draft the visitor rewrote.
+  const requestParams = new URLSearchParams(searchParams);
+  if (visit) requestParams.delete('showroom');
+  const request = (location.state?.product || '') + '?' + requestParams;
   const dimensions = searchParams.has('dimensions');
   const enquiryInterest = searchParams.get("interest") || location.state?.interest || "";
   // From the latest values: typing at once must not undo what the page has just filled in.
@@ -64,6 +71,12 @@ const CONTACT_PAGE = () => {
     if (name === "message") proposed.current = { request, draft };
     keepTyped(name, value, { request, draft });
     setFormData((prev) => ({ ...prev, [name]: value }));
+    if (visit && name === "showroom") {
+      // Going back from the addresses should restore the selected shop, not the original one.
+      const next = new URLSearchParams(requestParams);
+      if (value) next.set("showroom", value);
+      setSearchParams(next, { replace: true, state: { ...location.state, keepPlace: true } });
+    }
   };
   const [status, setStatus] = useState("idle"); // idle | sending | sent | error | prepared
   const [robotAnswer, setRobotAnswer] = useState("");
@@ -73,7 +86,6 @@ const CONTACT_PAGE = () => {
   // The form is gone by then: without this the focus falls back to the top of the page.
   useEffect(() => { if (status === "sent") sentTitle.current?.focus(); }, [status]);
   const [copyStatus, setCopyStatus] = useState("");
-  const [activeShowroom, setActiveShowroom] = useState(() => searchParams.get("showroom") === "almancil" ? 1 : 0);
 
   const page = productPage && '\n' + siteAddress(productPage, pt);
   const draft = selection || (visit ? visitLine({ showroom: chosenShowroom, name: enquiryProduct }, pt) + page : enquiryProduct ? (
@@ -94,13 +106,6 @@ const CONTACT_PAGE = () => {
     ...prev, visitor: visitorKind || prev.visitor, showroom: visit ? showroomKey || prev.showroom : "", day: visit ? prev.day : "",
   })), [visit, showroomKey, visitorKind]);
 
-  const shownShowroom = (visit && formData.showroom) || searchParams.get("showroom");
-  useEffect(() => setActiveShowroom(shownShowroom === "almancil" ? 1 : 0), [shownShowroom, searchParams]);
-  // Everything about a showroom comes from showrooms.js. Only the photograph is chosen here.
-  const photos = { "quinta-do-lago": quintaFromAbove, almancil: showroomPhotos.almancil };
-  const showrooms = SHOWROOMS.map(showroom => ({ ...showroom, photo: photos[showroom.key] }));
-
-  const active = showrooms[activeShowroom];
   const errors = {
     name: !formData.name.trim() && (pt ? "Escreva o seu nome." : "Please enter your name."),
     email: !formData.email.trim() ? (pt ? "Escreva o seu email para podermos responder." : "Please enter your email so we can reply.")
@@ -108,6 +113,12 @@ const CONTACT_PAGE = () => {
     message: !formData.message.trim() && (pt ? "Diga-nos em poucas palavras o que procura." : "Please tell us in a few words what you are looking for."),
   };
   const [checked, setChecked] = useState(false);
+
+  // Bookmarks of the former showroom section still lead to the right address.
+  if (showroomKey && searchParams.size === 1 && !enquiryProduct && !enquiryInterest) {
+    return <Navigate replace to={withLang(showroomPath(showroomKey), getLangFromPath(location.pathname))} />;
+  }
+
   const shownErrors = checked ? errors : {};
   const errorProps = (field) => ({
     "aria-invalid": shownErrors[field] ? true : undefined,
@@ -183,26 +194,79 @@ const CONTACT_PAGE = () => {
     return { href, target: "_blank", rel: "noopener noreferrer", onClick: complete ? undefined : () => copyEnquiry(body) };
   };
 
+  const projectFields = (
+    <>
+      <div className="rd-field" data-no-translate>
+        <label htmlFor="enquiry-visitor">{pt ? "Sou" : "I am"} <span className="field-optional">{optional}</span></label>
+        <select id="enquiry-visitor" name="visitor" value={formData.visitor} onChange={change}>
+          <option value="">{pt ? "Escolha uma opção" : "Choose an option"}</option>
+          {Object.entries(VISITORS).map(([key, names]) => <option key={key} value={key}>{names[pt ? 1 : 0]}</option>)}
+        </select>
+      </div>
+      <div className="rd-field" data-no-translate>
+        <label htmlFor="enquiry-place">{pt ? "Onde fica o terraço?" : "Where is the terrace?"} <span className="field-optional">{optional}</span></label>
+        <input id="enquiry-place" name="place" maxLength={200} value={formData.place} onChange={change} autoComplete="off" />
+      </div>
+    </>
+  );
+
   return (
     <Layout>
-      <main className={`contact-page${directEnquiry ? " contact-page--direct" : ""}`}>
+      <main className={`contact-page ${directEnquiry ? "contact-page--direct" : "contact-page--split"}`}>
         <section id="contact-enquiry" className="contact-enquiry" aria-labelledby="enquiry-heading">
-          {!directEnquiry && <div className="contact-enquiry-copy">
-            <h1 className="ff">{pt ? "Fale connosco" : "Get in touch"}</h1>
-            <div className="contact-direct fs">
-              <a href={CONTACT.phoneHref}><span>Call the team</span><span data-no-translate>{CONTACT.phone}</span></a>
-              <p className="call-cost" data-no-translate>{callCost(CONTACT.phone, pt)}</p>
-              <a href={CONTACT.emailHref}><span>Email us</span><span data-no-translate>{CONTACT.email}</span></a>
-              <a {...whatsappProps(formData.message || (pt ? "Olá STATVS, gostaria de ajuda com o meu espaço exterior." : "Hello STATVS, I'd like help with my outdoor space."))}><span>WhatsApp</span><span>Send a message <NewTab /></span></a>
-              {copyStatus && status !== "prepared" && <p data-no-translate>{copyStatus}</p>}
+          {!directEnquiry && <div className="contact-portrait" data-no-translate>
+            <img
+              src="/photography/hero-tahiti-lead-chine-1440.webp"
+              srcSet={`${photographySrcSet("hero-tahiti-lead-chine")}, /photography/hero-tahiti-lead-chine-1920.webp 1920w, /photography/hero-tahiti-lead-chine-2560.webp 2560w`}
+              sizes="(max-width: 760px) max(100vw, 690px), max(50vw, 150svh, 1200px)"
+              fetchPriority="high"
+              alt=""
+            />
+            <address className="contact-channels" aria-label={pt ? "Fale connosco" : "Get in touch"}>
+              <a {...whatsappProps(formData.message || (pt ? "Olá STATVS, gostaria de ajuda com o meu espaço exterior." : "Hello STATVS, I'd like help with my outdoor space."))}>
+                <ContactIcon>
+                  <path d="M3.5 17a10 10 0 1 1 3.6 3.7L2 22z" />
+                  <path fill="currentColor" stroke="none" d="M7.1 7c.5-.6 1.5-.6 1.9-.5.3 0 .4.3.6.7l1 2.3c.1.3 0 .5-.2.8l-.9 1c-.2.2 0 .5.1.7.7 1.2 1.8 2.2 3.2 2.8.3.1.5.1.7-.1l1-1.3c.2-.3.4-.3.7-.2l2.4 1.2c.4.2.4.5.3 1-.2 1.4-1.8 2.2-3.1 2.1-3.4-.3-7.9-4.1-8.5-7.7-.2-1 .2-2.1.8-2.8Z" />
+                </ContactIcon>
+                <span>WhatsApp<NewTab showArrow={false} /></span>
+              </a>
+              <div>
+                <a href={CONTACT.phoneHref} aria-describedby="contact-call-cost">
+                  <ContactIcon><path d="M6.7 2.4 10 7.1c.3.5.2 1.1-.2 1.5L8 10.4a16 16 0 0 0 5.6 5.6l1.8-1.8c.4-.4 1-.5 1.5-.2l4.7 3.3c.5.4.6 1.1.2 1.6l-1.6 2c-.7.8-1.8 1.2-2.9.9C10.8 20.1 3.9 13.2 2.2 6.7a2.8 2.8 0 0 1 .9-2.9l2-1.6c.5-.4 1.2-.3 1.6.2Z" /></ContactIcon>
+                  {CONTACT.phone}
+                </a>
+                <p id="contact-call-cost" className="fs">{callCost(CONTACT.phone, pt)}</p>
+              </div>
+              <a href={CONTACT.emailHref}>
+                <ContactIcon><rect x="1.5" y="4" width="21" height="16" rx="1" /><path d="m2 5 10 8L22 5" /></ContactIcon>
+                {CONTACT.email}
+              </a>
+              <p>
+                <ContactIcon>
+                  <rect x="2.5" y="4" width="19" height="18" rx="2" />
+                  <path d="M7 2v4m10-4v4M3 9h18M7 13h.5m4.5 0h.5m4.5 0h.5M7 17h.5m4.5 0h.5m4.5 0h.5" />
+                </ContactIcon>
+                {OPENING.sentence[pt ? 1 : 0].replace(/\.$/, "")}
+              </p>
+            </address>
+            {copyStatus && status !== "prepared" && <p className="fs">{copyStatus}</p>}
+            <div className="contact-visits" role="group" aria-labelledby="contact-visits-label">
+              <p id="contact-visits-label">{pt ? "Visite-nos:" : "Visit us:"}</p>
+              {SHOWROOMS.map(({ key, name }) => (
+                <LocalizedLink key={key} to={showroomPath(key)}><MapPin />{name}</LocalizedLink>
+              ))}
             </div>
-            <img className="contact-terrace" {...showroomPhotos["quinta-do-lago"]} sizes="40vw" alt="" loading="lazy" />
           </div>}
         <div className="contact-form-panel">
+          {!directEnquiry && <h1 id="enquiry-heading" className="ff">Contact</h1>}
           {enquiryProduct && <p className="contact-form-context fs" data-no-translate title={enquiryProduct}>{enquiryProduct}</p>}
-          {directEnquiry ? <h1 id="enquiry-heading" className="ff">{visit ? (pt ? "Visitar um showroom" : "Visit a showroom") : pt ? "Pedir proposta" : "Request a proposal"}</h1> : <h2 id="enquiry-heading" className="ff">Tell us what you need</h2>}
+          {directEnquiry ? <h1 id="enquiry-heading" className="ff">{visit ? (pt ? "Visitar um showroom" : "Visit a showroom") : pt ? "Pedir proposta" : "Request a proposal"}</h1> : <h2 id="contact-form-heading" className="sr-only">Tell us what you need</h2>}
 
-          {visit && <p className="fs contact-addresses" data-no-translate><a className="contact-text-link" href="#visit-heading">{pt ? "Moradas e horários" : "Locations and hours"}</a></p>}
+          {visit && <p className="fs" data-no-translate>
+            <LocalizedLink className="contact-text-link" to={showroomPath(chosenShowroom?.key)}>
+              <MapPin />{pt ? "Moradas e horários" : "Locations and hours"}
+            </LocalizedLink>
+          </p>}
           <p className="sr-only" aria-live="polite" data-no-translate>{[status === "prepared" && (pt ? "O pedido está pronto. Veja os passos por baixo do formulário." : "Your enquiry is ready. See the steps below the form."), copyStatus].filter(Boolean).join(" ")}</p>
           {status === "sent" ? (
             <div style={{ padding: "32px 0" }}>
@@ -212,7 +276,7 @@ const CONTACT_PAGE = () => {
               <button type="button" className="cb cd" style={{ alignSelf: "start" }} onClick={() => setStatus("idle")}>Send another enquiry</button>
             </div>
           ) : (
-            <form className="rd-floating-grid" onSubmit={handleSubmit} noValidate>
+            <form className="rd-floating-grid" aria-labelledby={directEnquiry ? "enquiry-heading" : "contact-form-heading"} onSubmit={handleSubmit} noValidate>
               <div className="rd-field">
                 <label htmlFor="enquiry-name">Name</label>
                 <input id="enquiry-name" name="name" maxLength={200} value={formData.name} onChange={change} autoComplete="name" required {...errorProps("name")} />
@@ -248,24 +312,19 @@ const CONTACT_PAGE = () => {
                   <p id="enquiry-day-note" className="field-note fs">{pt ? "É uma preferência, ainda não é uma marcação." : "This is a preference, not a booking."}</p>
                 </div>
               </>}
-              <div className="rd-field" data-no-translate>
-                <label htmlFor="enquiry-visitor">{pt ? "Sou" : "I am"} <span className="field-optional">{optional}</span></label>
-                <select id="enquiry-visitor" name="visitor" value={formData.visitor} onChange={change}>
-                  <option value="">{pt ? "Escolha uma opção" : "Choose an option"}</option>
-                  {Object.entries(VISITORS).map(([key, names]) => <option key={key} value={key}>{names[pt ? 1 : 0]}</option>)}
-                </select>
-              </div>
-              <div className="rd-field" data-no-translate>
-                <label htmlFor="enquiry-place">{pt ? "Onde fica o terraço?" : "Where is the terrace?"} <span className="field-optional">{optional}</span></label>
-                <input id="enquiry-place" name="place" maxLength={200} value={formData.place} onChange={change} autoComplete="off" />
-              </div>
+              {directEnquiry ? projectFields : (
+                <details className="contact-project-details" open={Boolean(visitorKind)}>
+                  <summary data-no-translate>{pt ? "Perfil e localização do projeto" : "Profile and project location"} {optional}</summary>
+                  {projectFields}
+                </details>
+              )}
               <div className="rd-field">
                 <label htmlFor="enquiry-message">Message</label>
                 <textarea id="enquiry-message" name="message" rows={selection && searchParams.has('terrace') ? Math.min(favorites.length * 3 + 3, 14) : 5} maxLength={20000} value={formData.message} onChange={change} required {...errorProps("message")} />
                 <FieldError field="message" text={shownErrors.message} />
                 <p id="enquiry-message-note" className="field-note fs" data-no-translate>{pt
-                  ? "Uma fotografia ou um esboço com medidas ajuda. " + (SITE_FEATURES.enquiryEmail ? "Pode enviá-los por WhatsApp." : "Pode juntá-los no WhatsApp ou no email que se abre.")
-                  : "A photograph or a sketch with measurements helps. " + (SITE_FEATURES.enquiryEmail ? "You can send them on WhatsApp." : "You can add them in WhatsApp or in the email that opens.")}</p>
+                  ? "Envie uma fotografia ou esboço com medidas por " + (SITE_FEATURES.enquiryEmail ? "WhatsApp." : "WhatsApp ou email.")
+                  : "Send a photo or sketch with measurements by " + (SITE_FEATURES.enquiryEmail ? "WhatsApp." : "WhatsApp or email.")}</p>
               </div>
               {/* Only programs that fill in every field reach this one. */}
               <div className="contact-trap" aria-hidden="true"><input name="leave_empty" tabIndex={-1} autoComplete="off" /></div>
@@ -307,30 +366,6 @@ const CONTACT_PAGE = () => {
           )}
         </div>
       </section>
-        {(visit || !directEnquiry) && (
-        <section className="contact-visit" aria-labelledby="visit-heading">
-          <div>
-            <h2 id="visit-heading" className="ff">Our showrooms</h2>
-            <div className="contact-location-picker" role="group" aria-label={pt ? "Escolha um showroom" : "Choose a showroom"}>
-              {showrooms.map((showroom, index) => (
-                <button key={showroom.name} type="button" aria-pressed={activeShowroom === index} aria-controls="contact-location" onClick={() => setActiveShowroom(index)}>{showroom.name}</button>
-              ))}
-            </div>
-            <div id="contact-location" className="contact-location" aria-live="polite" aria-atomic="true">
-              <h3 className="ff">{active.name}</h3>
-              <address className="fs" data-no-translate><StreetAddress>{active.address}</StreetAddress></address>
-              <a className="contact-text-link fs" href={active.maps} target="_blank" rel="noopener noreferrer">Get directions <NewTab /></a>
-              <a className="contact-location-phone fs" href={telHref(active.phone)} data-no-translate>{active.phone}</a>
-            </div>
-            <dl className="contact-hours fs" data-no-translate>{HOURS.map(({ days, hours }) => <div key={days[0]}><dt>{days[pt ? 1 : 0]}</dt><dd>{hours[pt ? 1 : 0]}</dd></div>)}</dl>
-          </div>
-          <figure className={`contact-visit-photo${activeShowroom === 1 ? " contact-visit-photo--almancil" : ""}`}>
-            <img {...active.photo} sizes="(max-width: 760px) calc(100vw - 40px), 70vw" alt="" loading="lazy" width="1440" height={activeShowroom === 1 ? "481" : "808"} />
-            <figcaption className="fs"><span>{active.name}</span>{activeShowroom === 1 && <span>AI-retouched photograph</span>}</figcaption>
-          </figure>
-        </section>
-
-        )}
       </main>
     </Layout>
   );

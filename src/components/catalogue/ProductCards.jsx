@@ -2,7 +2,6 @@ import AmbientPhoto from '../AmbientPhoto'
 import LocalizedLink from '../LocalizedLink'
 import NoImagePlaceholder from '../NoImagePlaceholder'
 import PhotoViewer from '../PhotoViewer'
-import PictureLabel from '../PictureLabel'
 import ProductBrand from '../ProductBrand'
 import StudioImage from '../StudioImage'
 import FavoriteButton from '../../FavoriteButton'
@@ -13,26 +12,23 @@ import { cardSelection } from '../../utils/cardSelection'
 import { productSrcSet } from '../../utils/imageVariants'
 import { kitchenWidth } from '../../utils/kitchenWidth'
 import { portuguese } from '../../utils/portuguese'
-import { ambientPhoto, isIllustrated, isSet, isSicilySetCard, productBrandLabel, productHasImage, titleOf } from '../../utils/productList'
+import { ambientPhoto, isSet, isSicilySetCard, productBrandLabel, productHasImage, titleOf } from '../../utils/productList'
 import { productRoute } from '../../utils/productLinks'
 import { productThumbnail } from '../../utils/productThumbnail'
 import { seatsText } from '../../utils/seatsText'
 
-const illustrationLabel = pt => (pt ? 'Ilustração IA' : 'AI illustration')
-const setLabel = pt => (pt ? 'Conjunto' : 'Set')
-
-function kindLabel(product, pt) {
-  if (isIllustrated(product)) return illustrationLabel(pt)
-  if (isSet(product)) return setLabel(pt)
-  return product.publishedCorrection ? illustrationLabel(pt) : ''
-}
-
 // The line under the name: what kind of card it is and the brand. Without either, a search says the category.
 export function CardLabel({ product, showBrand, pt, className }) {
-  const kind = kindLabel(product, pt)
+  const kind = isSet(product) ? (pt ? 'Conjunto' : 'Set') : ''
   const branded = brandsOf(product).length > 0
   if (!kind && !branded && !showBrand && !product.supplier) return null
-  return <span className={className}>{kind || branded ? <ProductBrand product={product} pt={pt} before={branded ? kind : [kind, product.supplier].filter(Boolean).join(' · ')} /> : productBrandLabel(product)}</span>
+  // Keep the kitchen range name identical to its link in the range picker.
+  const kitchenRange = product.category === 'kitchen' && product.collectionName
+  return <span className={className} data-no-translate={kitchenRange ? true : undefined}>
+    {kind || branded
+      ? <ProductBrand product={product} pt={pt} before={branded ? kind : [kind, product.supplier].filter(Boolean).join(' · ')} />
+      : productBrandLabel(product)}
+  </span>
 }
 
 export const Heart = ({ product, pt, ...props }) => <FavoriteButton product={cardSelection(product, pt)} earlierId={product.id} {...props} />
@@ -60,13 +56,13 @@ function Card({ product, index, sizes, showBrand, pt, onPreview }) {
   const showsAmbient = ambient && ambient !== thumbnail
   const first = index < 4
   return (
-    <article className="rd-product-card studio-product product-white-card">
+    <article className="rd-product-card studio-product product-white-card" data-reveal="" data-reveal-order={index % 3}>
       <div className="rd-product-media">
         <Heart product={product} pt={pt} size={16} style={{ position: 'absolute', top: 12, right: 12 }} />
         {hasImage
           ? <StudioImage src={thumbnail} srcSet={productSrcSet(thumbnail)} whiteCanvas={isSicilySetCard(product)} sizes={sizes} alt="" loading={first ? 'eager' : 'lazy'} fetchPriority={first ? 'high' : 'auto'} decoding="async" />
           : <NoImagePlaceholder />}
-        {showsAmbient && <AmbientPhoto src={ambient} sizes={sizes} pt={pt} />}
+        {showsAmbient && <AmbientPhoto src={ambient} sizes={sizes} />}
         {hasImage && <button className="quick-look" type="button" aria-haspopup="dialog"
           aria-label={(pt ? 'Vista rápida: ' : 'Quick view: ') + titleOf(product, pt)}
           onClick={() => onPreview(product.id)}>
@@ -92,12 +88,11 @@ const CollectionLink = ({ collection, addressWith }) => <h2 className="ff"><Loca
 
 function CollectionCard({ collection, index, sizes, addressWith, pt }) {
   return (
-    <article className="rd-product-card studio-product product-white-card">
+    <article className="rd-product-card studio-product product-white-card" data-reveal="" data-reveal-order={index % 3}>
       <div className="rd-product-media">
         <StudioImage src={collection.image} srcSet={productSrcSet(collection.image)} sizes={sizes} alt="" loading={index < 4 ? 'eager' : 'lazy'} fetchPriority={index < 4 ? 'high' : 'auto'} decoding="async" />
       </div>
       <div className="rd-product-info">
-        <PictureLabel image={collection.image} pt={pt} />
         <CollectionLink collection={collection} addressWith={addressWith} />
         <p className="rd-product-width fs" data-no-translate>{pieceCount(collection, pt)}</p>
       </div>
@@ -118,10 +113,9 @@ export function ProductGrid({ products, showBrand, addressWith, pt, onPreview })
 
 /** A collection in the list view. */
 const CollectionRow = ({ collection, addressWith, pt }) => (
-  <article className="rd-product-row studio-product product-white-card">
+  <article className="rd-product-row studio-product product-white-card" data-reveal="">
     <StudioImage src={collection.image} srcSet={productSrcSet(collection.image)} sizes="(max-width: 760px) calc(100vw - 48px), 220px" alt="" loading="lazy" decoding="async" />
     <div>
-      <PictureLabel image={collection.image} pt={pt} />
       <CollectionLink collection={collection} addressWith={addressWith} />
       <p className="rd-product-width fs" data-no-translate>{pieceCount(collection, pt)}</p>
       <p className="rd-lede fs" data-no-translate>{collection.pieces.map(piece => titleOf(piece, pt)).join(', ')}</p>
@@ -132,7 +126,7 @@ const CollectionRow = ({ collection, addressWith, pt }) => (
 export function ProductRows({ products, addressWith, pt }) {
   return <div className="rd-product-list">
     {products.map(product => (product.pieces ? <CollectionRow key={product.key} collection={product} addressWith={addressWith} pt={pt} /> : (
-      <article key={product.id || product.name} className="rd-product-row studio-product product-white-card">
+      <article key={product.id || product.name} className="rd-product-row studio-product product-white-card" data-reveal="">
         {productHasImage(product)
           ? <StudioImage src={productThumbnail(product)} srcSet={productSrcSet(productThumbnail(product))} whiteCanvas={isSicilySetCard(product)} sizes="(max-width: 760px) calc(100vw - 48px), 220px" alt="" loading="lazy" decoding="async" />
           : <NoImagePlaceholder list />}
@@ -159,10 +153,7 @@ export function QuickView({ products, openId, pt, onOpen }) {
   return <PhotoViewer products pt={pt} index={index} count={items.length}
     label={title} onSelect={next => onOpen(items[next].id)} onClose={() => onOpen(null)}
     caption={<>
-      <div className="viewer-name" aria-live="polite">
-        {(isIllustrated(product) || product.publishedCorrection) && <small>{kindLabel(product, pt)}</small>}
-        {title}
-      </div>
+      <div className="viewer-name" aria-live="polite">{title}</div>
       <div className="viewer-actions">
         <Heart product={product} pt={pt} size={18} />
         <LocalizedLink className="viewer-link" to={productRoute(product)} state={{ product }}>

@@ -73,18 +73,13 @@ it('leaves alone a message rewritten for the same request, and an untouched one 
   expect((await field('message')).value).toBe('')
 })
 
-it('goes to the showroom of the link again, and stays where it is with the other language', async () => {
-  const seen = []
-  Element.prototype.scrollIntoView = function () { seen.push(this.id) }
-  const go = start('/en/contact/?showroom=almancil')
-  await field('name')
-  await waitFor(() => expect(seen).toEqual(['visit-heading']))
-  await go('/pt/contact/?showroom=almancil')
-  await screen.findAllByText(/Showrooms|Visit/)
-  expect(seen).toEqual(['visit-heading'])
-  await go('/pt/contact/?showroom=almancil')
-  await waitFor(() => expect(seen).toEqual(['visit-heading', 'visit-heading']))
-  delete Element.prototype.scrollIntoView
+it.each(['pt', 'en'])('keeps old showroom links local to the %s site and targets the selected address', async lang => {
+  const router = createMemoryRouter([{ path: '*', element: <App /> }], {
+    initialEntries: [`/${lang}/contact/?showroom=almancil`],
+  })
+  render(<RouterProvider router={router} />)
+  await waitFor(() => expect(router.state.location).toMatchObject({ pathname: `/${lang}/about/`, hash: '#almancil' }))
+  await waitFor(() => expect(document.activeElement.id).toBe('almancil'))
 })
 
 const translated = enquiryPath({ name: ['Bali Sun Lounger', 'Espreguiçadeira Bali'], category: 'sunlounger' }).replace(/^\/contact\/?/, '/en/contact/')

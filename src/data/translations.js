@@ -72,7 +72,6 @@ export const translations = {
   'Glatz parasols': 'Chapéus de sol Glatz',
   Search: 'Pesquisar',
   'Contact the showroom': 'Contacte o showroom',
-  'Our showrooms': 'Os nossos showrooms',
   'This page is not available yet': 'Esta página ainda não está disponível',
   'Contact the showroom and we will help you.': 'Contacte o showroom e ajudamos.',
   'Search the catalogue': 'Pesquisar no catálogo',
@@ -170,7 +169,6 @@ export const translations = {
   // Homepage gaps
   'Premium aluminium': 'Alumínio premium',
   // About page
-  Timeline: 'Percurso',
   'From one idea to two showrooms': 'De uma ideia a dois showrooms',
   'The beginning': 'O início',
   'STATVS starts in Algarve with one idea: good outdoor furniture, and help in choosing it.': 'A STATVS começa no Algarve com uma ideia: bom mobiliário de exterior e ajuda para o escolher.',
@@ -182,7 +180,6 @@ export const translations = {
   'Six categories, two showrooms': 'Seis categorias, dois showrooms',
   'In Quinta do Lago and Almancil you will find lounge and dining furniture, coffee and side tables, sun loungers, parasols and outdoor kitchens.': 'Na Quinta do Lago e em Almancil encontra mobiliário lounge e de refeições, mesas de centro e de apoio, espreguiçadeiras, chapéus de sol e cozinhas de exterior.',
   'Algarve showrooms': 'Showrooms no Algarve',
-  Values: 'Valores',
   'How we choose and deliver': 'Como escolhemos e entregamos',
   'Made for outdoors': 'Feito para o exterior',
   'We choose each fabric, frame and finish for outdoor use.': 'Escolhemos cada tecido, estrutura e acabamento a pensar no uso ao ar livre.',
@@ -195,10 +192,6 @@ export const translations = {
   'Get in touch': 'Fale connosco',
   // After Care page
   // Contact page
-  'AI-retouched photograph': 'Fotografia retocada com IA',
-  'Call the team': 'Ligue à equipa',
-  'Email us': 'Envie-nos um email',
-  'Send a message': 'Enviar mensagem',
   'Tell us what you need': 'Diga-nos o que precisa',
   Phone: 'Telefone',
   Interest: 'Interesse',

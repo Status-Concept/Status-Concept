@@ -261,7 +261,7 @@ describe('static route pages', () => {
       for (const store of stores) {
         expect(store.name).toContain(word)
         expect(store.image).toMatch(/^https:\/\/statusconcept\.site\/photography\//)
-        expect(store.url).toContain(`/${lang}/contact/?showroom=`)
+        expect(store.url).toContain(`/${lang}/about/#`)
       }
       expect(jsonOf(page, 'breadcrumbs-json').itemListElement.map(({ name }) => name)).toEqual(lang === 'pt'
         ? ['Produtos', 'Espreguiçadeiras e camas de exterior', 'Espreguiçadeira Athens'] : ['Products', 'Sun loungers & daybeds', 'Athens Sun Lounger'])

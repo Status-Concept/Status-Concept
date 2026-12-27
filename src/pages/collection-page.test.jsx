@@ -1,4 +1,4 @@
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { RouterProvider, createMemoryRouter } from 'react-router-dom'
 import App from '../App'
@@ -9,7 +9,10 @@ import { slug } from '../utils/productLinks'
 import { familySlug } from '../data/collectionNames'
 import { getProductFacets } from '../data/productTaxonomy'
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+})
 
 const open = path => {
   const router = createMemoryRouter([{ path: '*', element: <App /> }], { initialEntries: [path] })
@@ -112,6 +115,36 @@ it.each([['en', 'View this piece'], ['pt', 'Ver a peça']])('changes the large p
   router.navigate(-1)
   await waitFor(() => expect(chosen()).toBe(first.textContent))
   expect(picture()).toBe(first.querySelector('img').getAttribute('src'))
+})
+
+it.each([
+  ['lounge', 'sicily', true],
+  ['dining', 'laguna', false],
+  ['coffee-side-tables', 'conrad', false],
+])('reveals the controls on selection and re-selection in %s, leaving visible pieces and history alone', async (category, collection, fits) => {
+  const router = open(`/pt/products/${category}/?collection=${collection}`)
+  const [first, second] = within(await screen.findByRole('list', { name: /Peças/ })).getAllByRole('link')
+  const figure = document.querySelector('.collection-photo')
+  Object.defineProperty(figure, 'offsetHeight', { value: fits ? 400 : window.innerHeight + 20 })
+  const target = fits ? figure : figure.querySelector('figcaption')
+  const scroll = vi.fn()
+  const reduced = category === 'dining'
+  const media = window.matchMedia.bind(window)
+  vi.spyOn(window, 'matchMedia').mockImplementation(query =>
+    query === '(prefers-reduced-motion: no-preference)' ? { matches: !reduced } : media(query))
+  target.scrollIntoView = scroll
+  target.getBoundingClientRect = () => ({ top: 200, bottom: window.innerHeight + 75 })
+  fireEvent.click(first)
+  await waitFor(() => expect(scroll).toHaveBeenCalledWith({ block: fits ? 'nearest' : 'end', behavior: reduced ? 'instant' : 'smooth' }))
+  fireEvent.click(first)
+  await waitFor(() => expect(scroll).toHaveBeenCalledTimes(2))
+  target.getBoundingClientRect = () => ({ top: 120, bottom: 500 })
+  fireEvent.click(second)
+  await waitFor(() => expect(chosen()).toBe(second.textContent))
+  target.getBoundingClientRect = () => ({ top: -350, bottom: -100 })
+  router.navigate(-1)
+  await waitFor(() => expect(chosen()).toBe(first.textContent))
+  expect(scroll).toHaveBeenCalledTimes(2)
 })
 
 it('has a link for each piece, which the keyboard reaches in the order they are shown', async () => {

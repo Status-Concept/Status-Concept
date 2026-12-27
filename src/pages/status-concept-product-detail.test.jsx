@@ -301,7 +301,7 @@ it('keeps the Antigua camera view when selecting an unmatched fabric and offers 
   const gallery = screen.getByRole('region', {name:'Product gallery'})
   const selectedPhoto = () => gallery.querySelector('.rd-desktop-main-image img').getAttribute('src')
   const thumbs = () => within(gallery).getAllByRole('button',{name:/View photo/})
-  // One photograph, then the labelled terrace illustration.
+  // One photograph, then the terrace illustration.
   expect(thumbs()).toHaveLength(2)
   expect(selectedPhoto()).toContain('antigua-sofa-pair-1.webp')
   fireEvent.click(screen.getByRole('button',{name:'Nature Grey'}))
@@ -398,7 +398,7 @@ it.each([
   renderProduct(id)
   const main = () => document.querySelector('.rd-desktop-main-image img').getAttribute('src')
   expect(main()).toBe(cover)
-  expect(screen.getByText(/^AI illustration\./)).toBeTruthy()
+  expect(screen.queryByText(/^AI illustration\./)).toBeNull()
   expect(screen.getByRole('status').textContent).toBe(beige)
   // The photograph of the set is not an illustration.
   fireEvent.click(screen.getByRole('button', { name: 'View photo 2' }))

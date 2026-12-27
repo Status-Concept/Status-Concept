@@ -1,10 +1,11 @@
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Fragment, lazy, startTransition, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { getLangFromPath, rememberLanguage, stripLangFromPath, withLang } from '../utils/language'
 import LocalizedLink from './LocalizedLink'
 import { useFavorites } from '../FavoritesContext'
 import { PRODUCT_MENU } from '../data/productMenu'
+import ProductMenuItems from './ProductMenuItems'
 import { isListingPath } from '../utils/categoryPaths'
 import BrandLogo from './BrandLogo'
 import { SITE_FEATURES } from '../config/sitePhase'
@@ -31,12 +32,36 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
     searchTrigger.current?.focus()
   }
   const [atTop, setAtTop] = useState(true)
-  const overHero = overlayOnHome && atTop
-  const [activeCategory, setActiveCategory] = useState(null)
-  const closeProducts = () => {
-    setProductsOpen(false)
-    setActiveCategory(null)
+  const overHero = overlayOnHome && atTop && !productsOpen
+  const [activeCategory, setActiveCategory] = useState(PRODUCT_MENU[0].key)
+  const productsNav = useRef(null)
+  // Crossing from the heading to the list or from a row to its pictures
+  // briefly takes the pointer outside the target or over another row.
+  const hoverTimer = useRef()
+  const cancelHover = useCallback(() => window.clearTimeout(hoverTimer.current), [])
+  useEffect(() => cancelHover, [cancelHover])
+  const openProducts = () => {
+    cancelHover()
+    setProductsOpen(true)
   }
+  const closeProducts = useCallback(() => {
+    cancelHover()
+    setProductsOpen(false)
+    setActiveCategory(PRODUCT_MENU[0].key)
+  }, [cancelHover])
+  const followProduct = () => startTransition(closeProducts)
+  // Escape also works if hovering opened the menu while focus stayed on the page.
+  useEffect(() => {
+    if (!productsOpen) return
+    const dismiss = event => {
+      if (event.key !== 'Escape') return
+      const nav = productsNav.current
+      if (nav?.contains(document.activeElement)) nav.querySelector('.nl').focus()
+      closeProducts()
+    }
+    document.addEventListener('keydown', dismiss)
+    return () => document.removeEventListener('keydown', dismiss)
+  }, [productsOpen, closeProducts])
   const inProducts = isListingPath(stripLangFromPath(location.pathname))
   const currentLang = getLangFromPath(location.pathname)
 
@@ -99,49 +124,48 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
         <nav className="fs nav-desktop" aria-label={currentLang === 'pt' ? 'Principal' : 'Main'}>
           <div
             className="nav-products"
-            onMouseEnter={() => setProductsOpen(true)}
-            onMouseLeave={closeProducts}
-            onFocus={() => setProductsOpen(true)}
-            onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) closeProducts() }}
-            onKeyDown={(e) => {
-              if (e.key === "Escape") {
-                e.currentTarget.querySelector(".nl").focus()
-                closeProducts()
+            ref={productsNav}
+            onMouseEnter={openProducts}
+            onMouseLeave={event => {
+              cancelHover()
+              if (!event.currentTarget.querySelector(':focus-visible')) {
+                hoverTimer.current = window.setTimeout(closeProducts, 200)
               }
             }}
+            onFocus={openProducts}
+            onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) closeProducts() }}
           >
             <LocalizedLink
               className="nl"
               aria-current={inProducts ? "page" : undefined}
               aria-expanded={productsOpen}
+              aria-controls={productsOpen ? 'product-navigation' : undefined}
               to="/products"
-              onClick={closeProducts}
+              onClick={followProduct}
             >
               Products
               <Chevron />
             </LocalizedLink>
             {productsOpen && (
-              <div className="catalogue-flyout">
+              <div className="catalogue-flyout" id="product-navigation">
                 <div className="header-products-popover">
                   {PRODUCT_MENU.map(category => {
-                    const hasItems = category.items.length > 0
-                    const expanded = hasItems && activeCategory === category.key
+                    const expanded = activeCategory === category.key
                     return (
-                      <div key={category.key} onMouseEnter={() => setActiveCategory(category.key)}>
+                      <Fragment key={category.key}>
                         <LocalizedLink className="menu-category" to={category.to}
-                          aria-expanded={hasItems ? expanded : undefined}
-                          onFocus={() => setActiveCategory(category.key)} onClick={closeProducts}>
-                          <span>{category.label}</span>
-                          {hasItems && <span aria-hidden="true">›</span>}
+                          aria-expanded={expanded}
+                          onMouseEnter={() => {
+                            cancelHover()
+                            hoverTimer.current = window.setTimeout(() => setActiveCategory(category.key), 120)
+                          }}
+                          onMouseLeave={cancelHover}
+                          onFocus={() => setActiveCategory(category.key)} onClick={followProduct}>
+                          <span>{category.key === 'sunlounger' && currentLang === 'pt' ? 'Espreguiçadeiras' : category.label}</span>
+                          <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.25"><path d="m5 2 6 6-6 6" /></svg>
                         </LocalizedLink>
-                        {expanded && (
-                          <div className="menu-subcategories">
-                            {category.items.map(item => (
-                              <LocalizedLink key={item.to} to={item.to} onClick={closeProducts}>{item.name}</LocalizedLink>
-                            ))}
-                          </div>
-                        )}
-                      </div>
+                        {expanded && <ProductMenuItems category={category} pt={currentLang === 'pt'} close={followProduct} />}
+                      </Fragment>
                     )
                   })}
                 </div>

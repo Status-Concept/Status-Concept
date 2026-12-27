@@ -7,16 +7,25 @@ import { movedProduct } from './productPages'
 import { getProductFacets } from './productTaxonomy'
 import { currentPhoto, inLanguage, savedState } from '../utils/terrace'
 import { productSlug } from '../utils/productSlugs'
+import { productThumbnail } from '../utils/productThumbnail'
 
 const record = id => routableProducts.find(product => product.id === id)
 const offered = id => publicSearchProducts.find(product => product.id === id)
 
 it('shows nine sets with the names the catalogue gives them and to their pieces', () => {
   expect(inspirationSets).toHaveLength(9)
-  for (const { id, name, ptName, image, pieces } of inspirationSets) {
+  for (const { id, name, ptName, image, pieces, scene, studio } of inspirationSets) {
     expect(record(id), id).toMatchObject({ name, ptName })
     expect(existsSync('public' + image), image).toBe(true)
-    for (const piece of pieces) expect(offered(piece.id), piece.id).toMatchObject({ name: piece.name, ptName: piece.ptName })
+    expect(existsSync('public' + scene), scene).toBe(true)
+    if (studio) expect(scene).toBe('/product-images/catalogue-photos/lisbon-round-1.webp')
+    else expect(scene).toContain('/terrace/')
+    for (const piece of pieces) {
+      expect(offered(piece.id), piece.id).toMatchObject({ name: piece.name, ptName: piece.ptName })
+      expect(existsSync('public' + piece.thumbnail), piece.thumbnail).toBe(true)
+      if (piece.query) expect(piece.thumbnail).toContain(new URLSearchParams(piece.query).get('finish'))
+      else expect(piece.thumbnail).toBe(productThumbnail(offered(piece.id)))
+    }
   }
   // The showroom has not said whether the pieces of these are sold on their own.
   expect(inspirationSets.filter(({ pieces }) => pieces.length < 2).map(({ id }) => id)).toEqual(['bern', 'bella-reclining-dining-set'])

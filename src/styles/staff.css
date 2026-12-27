@@ -37,7 +37,7 @@
 .staff-table th, .staff-table td { padding: 16px 10px; border-bottom: 1px solid var(--light-grey); text-align: left; white-space: nowrap; }
 .staff-table th { color: var(--text-grey); font-size: 12px; font-weight: 400; letter-spacing: 1.5px; text-transform: uppercase; }
 .staff-table a { color: var(--accent); text-decoration: none; }
-.staff-table a:hover { text-decoration: underline; }
+.staff-table a:hover { color: var(--accent-hover); }
 .staff-upload-controls { display: grid; grid-template-columns: minmax(130px, .35fr) minmax(180px, 1fr) auto; align-items: end; gap: 14px; margin-top: 22px; }
 .staff-file-button { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 18px; cursor: pointer; white-space: nowrap; }
 .staff-file-button input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }

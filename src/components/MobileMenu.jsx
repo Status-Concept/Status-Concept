@@ -1,7 +1,7 @@
 import NewTab from './NewTab'
 import { CONTACT } from '../data/showrooms'
 import { whatsappUrl } from '../utils/whatsapp'
-import { useEffect, useRef, useState } from 'react'
+import { startTransition, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import LocalizedLink from './LocalizedLink'
 import { getLangFromPath, stripLangFromPath } from '../utils/language'
@@ -10,9 +10,11 @@ import { useInertPage } from '../hooks/useInertPage'
 import { categoryFromPath } from '../utils/categoryPaths'
 import { SITE_FEATURES } from '../config/sitePhase'
 import { PRODUCT_MENU } from '../data/productMenu'
+import ProductMenuItems from './ProductMenuItems'
 
 function MenuLinks({ close, pt }) {
   const [expanded, setExpanded] = useState(false)
+  const [activeCategory, setActiveCategory] = useState(null)
   const { pathname } = useLocation()
   const page = stripLangFromPath(pathname).replace(/(.)\/$/, '$1')
   const here = open => open ? 'page' : undefined
@@ -25,7 +27,20 @@ function MenuLinks({ close, pt }) {
       </button>
     </div>
     <section id="mobile-categories" hidden={!expanded}>
-      {PRODUCT_MENU.map(category => <LocalizedLink key={category.key} to={category.to} aria-current={here(categoryFromPath(page) === category.key)} onClick={close}>{category.label}</LocalizedLink>)}
+      {PRODUCT_MENU.map(category => {
+        const selected = category.key === activeCategory
+        const id = 'mobile-' + category.key
+        return <div key={category.key}>
+          <div className="compact-category">
+            <LocalizedLink id={id} to={category.to} aria-current={here(categoryFromPath(page) === category.key)} onClick={close}>{category.label}</LocalizedLink>
+            <button type="button" aria-expanded={selected} aria-controls={id + '-items'} aria-labelledby={id}
+              onClick={() => setActiveCategory(selected ? null : category.key)}>{selected ? '−' : '+'}</button>
+          </div>
+          <div id={id + '-items'} hidden={!selected}>
+            {expanded && selected && <ProductMenuItems category={category} pt={pt} close={close} />}
+          </div>
+        </div>
+      })}
     </section>
     {[
       ["Materials", "/fabric-library"],
@@ -91,7 +106,9 @@ export default function MobileMenu({ open, onClose }) {
       <div className="moo op" onClick={onClose} aria-hidden="true" />
       <div ref={panelRef} className="mo op" role="dialog" aria-modal="true" aria-label={isPortuguese ? 'Menu de navegação' : 'Navigation menu'}>
         <button type="button" ref={closeRef} onClick={onClose} aria-label={isPortuguese ? 'Fechar menu' : 'Close menu'}>×</button>
-        <MenuLinks close={onClose} pt={isPortuguese} />
+        {/* Commit link dismissal with the destination, keeping the previous page
+            covered while its replacement loads. Escape and Back stay immediate. */}
+        <MenuLinks close={() => startTransition(onClose)} pt={isPortuguese} />
       </div>
     </>
   )

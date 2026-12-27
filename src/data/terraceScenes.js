@@ -1,6 +1,6 @@
 // Digital terrace illustrations made from the product's own catalogue photograph.
 // Each was compared with that photograph before it was added. It is shown last in the
-// gallery, is labelled as an illustration and never takes a fabric preview.
+// gallery and never takes a fabric preview.
 const ids = [
   '4-burner-black-stainless-steel-gas-barbecue',
   '6-burner-black-stainless-steel-gas-barbecue',

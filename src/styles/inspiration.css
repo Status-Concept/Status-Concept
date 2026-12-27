@@ -1,0 +1,362 @@
+/* The scenes run closer to the edges than the editorial grid below. */
+.statvs-content .inspiration-page {
+  --scene-gap: clamp(12px, 1.3vw, 24px);
+  --grid-gap: clamp(6px, .7vw, 14px);
+  --index-edge: clamp(14px, 1.9vw, 36px);
+  max-width: 1920px;
+  margin-inline: auto;
+  padding: 4px var(--index-edge) clamp(36px, 4vw, 72px);
+  color: var(--ink);
+}
+.site-history-back-wrap:has(+ .statvs-content .inspiration-page) {
+  padding: 4px clamp(14px, 1.9vw, 36px) 0;
+}
+.inspiration-page :is(a, button) { color: inherit; text-decoration: none }
+.inspiration-page button {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.inspiration-scenes {
+  display: grid;
+  gap: var(--scene-gap);
+  margin-inline: calc(var(--index-edge) * -.5);
+}
+.inspiration-scene {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+  position: relative;
+  container-type: inline-size;
+}
+.inspiration-scene:nth-child(even) { grid-template-columns: minmax(0, 1fr) minmax(0, 3fr) }
+.scene-photo {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  aspect-ratio: 2.08;
+  object-fit: cover;
+}
+.inspiration-scene:nth-child(even) .scene-photo { grid-column: 2; grid-row: 1; aspect-ratio: 2.35 }
+.scene-pieces {
+  margin: 4px 0 4px var(--scene-gap);
+  border-left: 1px solid var(--mid-grey);
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+}
+.inspiration-scene:nth-child(even) .scene-pieces {
+  margin-inline: 0 var(--scene-gap);
+  border-left: none;
+  border-right: 1px solid var(--mid-grey);
+}
+.scene-pieces a {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  text-align: center;
+  padding: 8px 4%;
+}
+.scene-pieces img {
+  width: 90%;
+  height: clamp(84px, 10.2cqw, 190px);
+  object-fit: contain;
+}
+.scene-name {
+  font: 400 clamp(1.05rem, 1.55cqw, 1.8rem)/1.2 var(--display);
+  letter-spacing: -.025em;
+}
+.inspiration-page .inspiration-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .75em;
+  color: #704e29;
+  font: 400 clamp(.875rem, 1vw, 1.0625rem)/1.35 var(--font-body);
+  letter-spacing: normal;
+  min-height: 36px;
+  padding-right: 5px;
+}
+.inspiration-link::after, .dining-pieces a::after {
+  content: "";
+  width: .43em;
+  height: .43em;
+  border: solid currentColor;
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+  flex: none;
+}
+.inspiration-page :is(a, button):is(:hover, :focus-visible) .inspiration-link,
+.inspiration-heading a:is(:hover, :focus-visible),
+.inspiration-page .inspiration-more:is(:hover, :focus-visible) { color: var(--ink) }
+/* A 16:9 coordinate plane, centred exactly like the object-fit crop.
+   Only the round targets intercept the pointer, never the clear area. */
+.scene-map {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  translate: 0 -50%;
+  width: 75%;
+  aspect-ratio: 16 / 9;
+  pointer-events: none;
+}
+.inspiration-scene:nth-child(even) .scene-map { left: 25% }
+.scene-point {
+  position: absolute;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  pointer-events: auto;
+}
+.scene-point::after {
+  content: "";
+  width: clamp(13px, 1.23vw, 21px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 0 1px #3e301e44, 0 1px 5px #34281770;
+}
+.scene-pieces a:is(:hover, :focus-visible) .scene-point::after {
+  box-shadow: 0 0 0 4px #69563d99, 0 0 0 6px white;
+}
+.scene-pieces a:focus-visible { outline-offset: -2px }
+.inspiration-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 18px;
+  flex-wrap: wrap;
+  margin-top: clamp(22px, 2.65vw, 48px);
+  margin-bottom: var(--scene-gap);
+}
+.inspiration-heading h1, .inspiration-sets > h2 {
+  margin: 0;
+  font: 400 clamp(1.8rem, 2.8vw, 3.25rem)/1.1 var(--display);
+  letter-spacing: -.035em;
+}
+.inspiration-heading a { min-height: 44px }
+.images-featured {
+  display: grid;
+  grid-template-columns: 39fr 22fr 9fr 9fr 19fr;
+  grid-template-rows: 54fr 46fr;
+  gap: var(--grid-gap);
+  aspect-ratio: 3.65;
+}
+.images-featured > a, .inspiration-clip, .inspiration-play {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: clip;
+  isolation: isolate;
+}
+.images-featured > a:first-child { grid-row: span 2 }
+.images-featured > a:nth-child(2) { grid-column: 2 / 4 }
+.images-featured > a:nth-child(3) { grid-column: 4 / 6 }
+.images-featured > a:nth-child(4) { grid-column: 3 / 5 }
+.images-featured > a:nth-child(5) { grid-column: 5 }
+.inspiration-clip { grid-column: 2; grid-row: 2; color: white }
+.inspiration-play { width: 100%; height: 100%; display: grid; place-items: center }
+.images-featured a img, .inspiration-play video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -1;
+}
+.images-featured h2, .inspiration-play > span {
+  position: absolute;
+  inset: auto 0 0;
+  margin: 0;
+  padding: 32px 12px 10px;
+  color: white;
+  font: 400 clamp(.9rem, 1.1vw, 1.25rem)/1.2 var(--font-body);
+  text-align: left;
+  background: linear-gradient(transparent, #201d16bf);
+}
+.images-featured h2 { opacity: 0 }
+.images-featured a:is(:hover, :focus-visible) h2 { opacity: 1 }
+.inspiration-play > span { padding-right: 42px }
+.inspiration-play svg {
+  display: block;
+  opacity: 0;
+  margin: auto;
+  padding: 8px;
+  border: 1px solid currentColor;
+  background: #241e19a8;
+  border-radius: 50%;
+}
+.inspiration-clip .inspiration-loop {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 44px;
+  height: 44px;
+  opacity: 0;
+}
+.inspiration-play:focus-visible svg, .inspiration-clip:focus-within .inspiration-loop { opacity: 1 }
+@media (hover: hover) {
+  .inspiration-play:hover svg, .inspiration-clip:hover .inspiration-loop { opacity: 1 }
+}
+@media (hover: none) {
+  .inspiration-clip .inspiration-loop { opacity: 1 }
+}
+.images-featured > a:focus-visible, .inspiration-clip button:focus-visible { outline: 2px solid white; outline-offset: -5px }
+.inspiration-film {
+  position: fixed;
+  margin: auto;
+  width: min(94vw, 1080px, (100dvh - 135px) * 16 / 9);
+  max-width: none;
+  max-height: 100dvh;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: white;
+}
+.inspiration-film::backdrop { background: rgb(19 17 14 / 91%) }
+html:has(.inspiration-film[open]) { overflow: hidden }
+.inspiration-film button {
+  display: block;
+  margin-left: auto;
+  font-size: 32px;
+  width: 44px;
+  height: 44px;
+}
+.inspiration-film .home-text-link { color: white }
+.inspiration-film :focus-visible { outline-color: white }
+.inspiration-sets { margin-top: clamp(24px, 2.2vw, 42px); overflow-anchor: none }
+.inspiration-sets ul {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(18px, 2vw, 40px) var(--scene-gap);
+  container-type: inline-size;
+  margin: var(--scene-gap) 0 0;
+  padding: 0;
+  list-style: none;
+}
+/* The opening triptych continues in pairs. Alternate full table settings
+   with closer studies, keeping both images in each spread on one baseline. */
+.inspiration-sets li { grid-column: span 4; min-width: 0 }
+.inspiration-sets li:nth-child(n+4) { grid-column: span 5 }
+.inspiration-sets li:is(:nth-child(4), :nth-child(7), :nth-child(8)) { grid-column: span 7 }
+.inspiration-sets h3 { margin: 0; font: 400 clamp(1.05rem, 1.6vw, 1.75rem)/1.18 var(--display) }
+.inspiration-sets h3 button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  width: 100%;
+  align-items: center;
+  text-align: left;
+  gap: 6px 12px;
+  letter-spacing: -.025em;
+}
+.inspiration-sets picture {
+  grid-column: 1 / -1;
+  width: 100%;
+  overflow: clip;
+  aspect-ratio: 16 / 9;
+  background: var(--paper);
+}
+.inspiration-sets li:nth-child(n+4) picture {
+  height: calc((100cqw - var(--scene-gap)) * .328125);
+  aspect-ratio: auto;
+}
+.inspiration-sets picture img { width: 100%; height: 100%; object-fit: cover }
+.inspiration-sets .dining-studio img { object-fit: contain; mix-blend-mode: multiply; padding: 5% }
+.inspiration-sets [aria-expanded=true] .inspiration-link::after { transform: rotate(135deg) }
+.dining-pieces { display: grid; grid-template-rows: 0fr; opacity: 0 }
+.dining-pieces[aria-hidden=false] { grid-template-rows: 1fr; opacity: 1 }
+.dining-pieces > div { min-height: 0; overflow: clip }
+.dining-pieces a:focus-visible { outline-offset: -2px }
+.dining-pieces a {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1vw, 18px);
+  min-height: 46px;
+  padding: 8px;
+  border-top: 1px solid var(--mid-grey);
+}
+.dining-pieces a::after { margin-left: auto }
+.dining-pieces a span { width: clamp(56px, 6vw, 80px); height: 54px; flex: none }
+.dining-pieces a img { width: 100%; height: 100%; object-fit: contain }
+.dining-pieces a:hover { color: var(--accent) }
+.inspiration-page .inspiration-more {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 44px;
+  margin: 18px auto 0;
+  color: var(--accent);
+}
+.inspiration-more span { font-size: 1.4rem; font-weight: 300; width: 1em }
+@media (prefers-reduced-motion: no-preference) {
+  .inspiration-page { --settle: cubic-bezier(.19,.8,.24,1) }
+  .images-featured h2 { translate: 0 6px; transition: opacity .26s ease-out, translate .38s var(--settle) }
+  .images-featured a:is(:hover, :focus-visible) h2 { translate: none }
+  .scene-point::after { transition: box-shadow .24s ease-out }
+  .inspiration-link, .dining-pieces a { transition: color .22s ease-out }
+  .inspiration-link::after, .dining-pieces a::after, .inspiration-more span {
+    transition: translate .32s var(--settle), transform .36s var(--settle);
+  }
+  .inspiration-page :is(a, button):is(:hover, :focus-visible) .inspiration-link::after,
+  .inspiration-heading a:is(:hover, :focus-visible)::after, .dining-pieces a:is(:hover, :focus-visible)::after {
+    translate: 4px 0;
+  }
+  .inspiration-sets [aria-expanded=true]:is(:hover, :focus-visible) .inspiration-link::after { translate: 0 2px }
+  .inspiration-more:is(:hover, :focus-visible) span { transform: rotate(90deg) }
+  .inspiration-more[aria-expanded=true]:is(:hover, :focus-visible) span { transform: none; translate: 3px 0 }
+  .inspiration-clip .inspiration-loop, .inspiration-play svg { transition: opacity .22s ease-out, scale .38s var(--settle) }
+  .inspiration-play svg { scale: .86 }
+  .inspiration-play:is(:hover, :focus-visible) svg { scale: 1 }
+  .dining-pieces { transition: grid-template-rows .36s var(--settle), opacity .26s ease-out }
+  .inspiration-film[open] > div { animation: statvs-arrive .36s var(--settle) }
+  .inspiration-film[open]::backdrop { animation: fi .22s ease-out }
+  .scene-pieces img, .inspiration-sets img, .images-featured a img, .inspiration-play video {
+    transition: scale .58s var(--settle);
+  }
+  @media (hover: hover) {
+    .images-featured a:hover img, .inspiration-play:hover video,
+    .scene-pieces a:hover img, .inspiration-sets :is(a, button):hover img { scale: 1.035 }
+  }
+  .inspiration-page :is(a, button):active img { scale: .99; transition-duration: 110ms }
+}
+@media (max-width: 1000px) {
+  .scene-pieces a { padding-block: 4px }
+  .scene-name { font-size: 1rem }
+  .scene-pieces img { height: 9.2cqw }
+  .scene-pieces .inspiration-link { min-height: 28px }
+  .images-featured { aspect-ratio: 3.2 }
+  .inspiration-sets h3 button { gap: 6px }
+}
+@media (max-width: 760px) {
+  .inspiration-scenes .inspiration-scene { grid-template-columns: 1fr }
+  .inspiration-scenes .inspiration-scene .scene-photo { grid-column: 1; aspect-ratio: 16 / 9 }
+  .inspiration-scenes .inspiration-scene .scene-map { left: 0; top: 0; width: 100%; translate: none }
+  .inspiration-scenes .inspiration-scene .scene-pieces {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
+    margin: 6px 0 0;
+    border: 0;
+  }
+  .scene-pieces a { grid-template-rows: auto 1fr auto; padding: 0 6px }
+  .scene-pieces a + a { border-left: 1px solid var(--mid-grey) }
+  .scene-pieces img { height: clamp(74px, 20vw, 124px); margin-bottom: 4px; width: 100% }
+  .scene-name { text-wrap: balance }
+  .inspiration-heading h1, .inspiration-sets > h2 { font-size: 1.65rem }
+  .images-featured {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1.3fr 1fr 1fr;
+    aspect-ratio: .94;
+  }
+  .images-featured > a:nth-child(n) { grid-area: auto }
+  .inspiration-clip { grid-column: 1; grid-row: 2 }
+  .inspiration-play > span { font-size: .8rem; padding: 32px 38px 8px 8px }
+  .inspiration-sets ul { grid-template-columns: 1fr; gap: 14px }
+  .inspiration-sets ul li:nth-child(n) { grid-column: 1 }
+  .inspiration-sets h3 { font-size: 1.25rem }
+  .inspiration-sets li:nth-child(n+4) picture { aspect-ratio: 16 / 9; height: auto }
+  .inspiration-sets li:nth-child(n+4) .dining-studio { aspect-ratio: 4 / 3 }
+  .inspiration-sets h3 button { gap: 2px 12px }
+}

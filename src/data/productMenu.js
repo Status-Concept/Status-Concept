@@ -10,10 +10,10 @@ export const PRODUCT_MENU = [
     label: 'Lounge',
     to: '/products?cat=lounge',
     items: [
-      { name: 'Sofas', to: '/products?cat=lounge&type=sofa' },
-      { name: 'Corner & modular sofas', to: '/products?cat=lounge&type=modular' },
-      { name: 'Lounge armchairs', to: '/products?cat=lounge&type=armchair' },
-      { name: 'Poufs & footstools', to: '/products?cat=lounge&type=pouf' },
+      { name: 'Sofas', ptName: 'Sofás', to: '/products?cat=lounge&type=sofa', model: 'Berlin', image: '/product-images/studio/berlin-three-front-permateak-frame-nature-grey-v1.webp' },
+      { name: 'Corner & modular sofas', ptName: 'Sofás modulares', to: '/products?cat=lounge&type=modular', model: 'Sicily', image: '/product-images/collection-covers/sicily-v3.webp' },
+      { name: 'Lounge armchairs', ptName: 'Cadeirões', to: '/products?cat=lounge&type=armchair', model: 'Berlin', image: '/product-images/studio/berlin-armchair-permateak-frame-nature-grey-v1.webp' },
+      { name: 'Poufs & footstools', ptName: 'Pufes', to: '/products?cat=lounge&type=pouf', model: 'Sicily', image: '/product-images/cards-white-v1/sicily-ottoman.webp' },
     ],
   },
   {
@@ -21,11 +21,11 @@ export const PRODUCT_MENU = [
     label: 'Dining',
     to: '/products?cat=dining',
     items: [
-      { name: 'Dining chairs', to: '/products?cat=dining&type=chair' },
-      { name: 'Dining tables', to: '/products?cat=dining&type=table' },
-      { name: 'Bar chairs', to: '/products?cat=dining&type=bar' },
-      { name: 'Bar tables', to: '/products?cat=dining&type=bar-table' },
-      { name: 'Inspiration', to: '/images#dining' },
+      { name: 'Dining chairs', ptName: 'Cadeiras de jantar', to: '/products?cat=dining&type=chair', model: 'Lisbon', image: '/product-images/list-covers/lisbon-dining-armchair.webp' },
+      { name: 'Dining tables', ptName: 'Mesas de jantar', to: '/products?cat=dining&type=table', model: 'Bella', image: '/photography/dining/bella-table-v2.webp' },
+      { name: 'Bar chairs', ptName: 'Cadeiras de bar', to: '/products?cat=dining&type=bar', model: 'Reno', image: '/product-images/catalogue-photos/reno-bar-chair-lead-chine.webp' },
+      { name: 'Bar tables', ptName: 'Mesas de bar', to: '/products?cat=dining&type=bar-table', model: 'Reno', image: '/product-images/list-covers/local-product-3bc4a92b4f03.webp' },
+      { name: 'Inspiration', ptName: 'Inspiração', to: '/images#dining', image: '/product-images/catalogue-white/D07.webp' },
     ],
   },
   {
@@ -33,8 +33,8 @@ export const PRODUCT_MENU = [
     label: 'Coffee & side tables',
     to: '/products?cat=tables',
     items: [
-      { name: 'Coffee tables', to: '/products?cat=tables&type=coffee-table' },
-      { name: 'Side tables', to: '/products?cat=tables&type=side-table' },
+      { name: 'Coffee tables', ptName: 'Mesas de centro', to: '/products?cat=tables&type=coffee-table', model: 'Tahiti', image: '/product-images/collection-originals/tahiti-coffee-table-1.webp' },
+      { name: 'Side tables', ptName: 'Mesas de apoio', to: '/products?cat=tables&type=side-table', model: 'Berlin', image: '/product-images/list-covers/berlin-side-table.webp' },
     ],
   },
   {
@@ -42,8 +42,8 @@ export const PRODUCT_MENU = [
     label: 'Sun loungers & daybeds',
     to: '/products?cat=sunlounger',
     items: [
-      { name: 'Sun loungers', to: '/products?cat=sunlounger&type=sun-lounger' },
-      { name: 'Daybeds', to: '/products?cat=sunlounger&type=day-bed' },
+      { name: 'Sun loungers', ptName: 'Espreguiçadeiras', to: '/products?cat=sunlounger&type=sun-lounger', model: 'Tahiti', image: '/product-images/list-covers/tahiti.webp' },
+      { name: 'Daybeds', ptName: 'Camas de exterior', to: '/products?cat=sunlounger&type=day-bed', model: 'Antalya', image: '/product-images/list-covers/antalya-daybed.webp' },
     ],
   },
   {
@@ -51,7 +51,7 @@ export const PRODUCT_MENU = [
     label: 'Shade solutions',
     to: '/products?cat=shade',
     items: [
-      { name: 'Glatz parasols', to: '/glatz-parasols' },
+      { name: 'Glatz parasols', ptName: 'Chapéus de sol Glatz', to: '/glatz-parasols', model: 'Glatz Teakwood', image: '/product-images/catalogue-white/glatz-teakwood-v1.webp' },
     ],
   },
   {
@@ -59,7 +59,7 @@ export const PRODUCT_MENU = [
     label: 'Outdoor kitchens',
     to: '/products?cat=kitchen',
     items: [
-      { name: 'Modular kitchens', to: '/products?cat=kitchen' },
+      { name: 'Modular kitchens', ptName: 'Cozinhas modulares', to: '/products?cat=kitchen', model: 'Teak', image: '/product-images/studio/photo-teak-modular-outdoor-kitchen-barbecue-unit-with-6-burner-barbecue-1-v2.webp' },
     ],
   },
 ]

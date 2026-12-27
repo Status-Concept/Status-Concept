@@ -1,7 +1,6 @@
 import { passFocus } from '../utils/passFocus'
 import NewTab from '../components/NewTab'
 import ExpandablePhoto from '../components/ExpandablePhoto'
-import PictureLabel from '../components/PictureLabel'
 import StudioImage from '../components/StudioImage'
 import TableFinishes from '../components/TableFinishes'
 import { aluminium } from '../data/tableFinishes'
@@ -77,7 +76,7 @@ function PalettePhoto({ choices, pt }) {
   const photo = reference && (currentPhoto({ id: product.id, route: pieceRoute(choices) }) || reference.images[0])
   if (reference) return <LocalizedLink className="palette-photo" to={pieceRoute(choices)}>
     <StudioImage alt="" src={photo} srcSet={productSrcSet(photo)} sizes="100px" />
-    <span>{isIllustration(photo) ? <PictureLabel className="" image={photo} pt={pt} /> : pt ? 'Referência fotografada' : 'Photographed reference'}<br/>{reference.captions[pt ? 1 : 0]}</span>
+    <span>{!isIllustration(photo) && <>{pt ? 'Referência fotografada' : 'Photographed reference'}<br/></>}{reference.captions[pt ? 1 : 0]}</span>
   </LocalizedLink>
   const { base, fabric } = choices
   const frame = offeredFrame(product.id, base)
@@ -91,7 +90,7 @@ function PalettePhoto({ choices, pt }) {
   const label = framePhoto ? (pt ? 'Alumínio' : 'Aluminium') : (pt ? 'Tecido' : 'Fabric')
   return <LocalizedLink className="palette-photo" to={'/product/' + product.id + '?' + query}>
     <StudioImage alt="" src={framePhoto || fabricPhoto} srcSet={productSrcSet(framePhoto || fabricPhoto)} sizes="100px" />
-    <span>{label} · {finish}<br/>{pt ? 'Ver na peça' : 'View on piece'}{isIllustration(framePhoto || fabricPhoto) && <><br/><PictureLabel className="" image={framePhoto || fabricPhoto} pt={pt} /></>}</span>
+    <span>{label} · {finish}<br/>{pt ? 'Ver na peça' : 'View on piece'}</span>
   </LocalizedLink>
 }
 

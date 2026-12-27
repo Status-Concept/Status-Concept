@@ -37,7 +37,9 @@ describe('routing', () => {
 
   it('shows the selected settings on Inspiration and keeps the unfinished archive off', async () => {
     renderAt('/en/images')
-    expect(within(await screen.findByRole('region', { name: 'Selected settings' })).getByRole('link', { name: 'Tahiti Corner Sofa' }).getAttribute('href')).toBe('/en/product/tahiti-corner-sofa/')
+    const scene = await screen.findByRole('region', { name: 'Tahiti' })
+    expect(within(scene).getByRole('link', { name: /Tahiti Corner Sofa/ }).getAttribute('href')).toBe('/en/product/tahiti-corner-sofa/')
+    expect(within(screen.getByRole('region', { name: 'Selected settings' })).getByRole('button', { name: 'Oxford film' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: /archive/i })).toBeNull()
   })
 
@@ -58,10 +60,8 @@ describe('routing', () => {
 
   it('mounts the contact page under /pt', async () => {
     renderAt('/pt/contact')
-    // The heading translates to PT via TranslationLayer; assert the page mounted
-    // by its stable structure rather than copy.
-    expect(await screen.findAllByText(/Almancil/i)).not.toHaveLength(0)
-    expect(screen.getByRole('group', { name: 'Escolha um showroom' })).toBeTruthy()
+    const visits = await screen.findByRole('group', { name: 'Visite-nos:' })
+    expect(within(visits).getByRole('link', { name: 'Almancil' }).getAttribute('href')).toBe('/pt/about/#almancil')
   })
 
   it('opens the proposal form directly with the selected product', async () => {
@@ -72,21 +72,16 @@ describe('routing', () => {
     expect(screen.getByRole('textbox', { name: /Message|Mensagem/ }).value).toContain('Gostaria de pedir uma proposta para: Sicily — Lungo 002')
   })
 
-  it('switches showroom details and photography without losing an enquiry', async () => {
+  it('offers both locations alongside a product enquiry without a second showroom section', async () => {
     renderAt('/en/contact?product=Sicily%20Modular%20Set')
     expect(await screen.findByRole('heading', { name: 'Tell us what you need' })).toBeTruthy()
     expect(screen.getByText('Sicily Modular Set')).toBeTruthy()
     expect(screen.getByLabelText('Message').value).toContain('Sicily Modular Set')
-    const picker = screen.getByRole('group', { name: 'Choose a showroom' })
-    fireEvent.click(within(picker).getByRole('button', { name: 'Almancil' }))
-    expect(within(picker).getByRole('button', { name: 'Almancil' }).getAttribute('aria-pressed')).toBe('true')
-    const location = document.getElementById('contact-location')
-    expect(location.querySelector('address').textContent).toBe('Avenida 5 de Outubro 298, 8135-103 Almancil')
-    expect(within(location).getByRole('link', { name: /^Get directions/ }).getAttribute('href')).toContain('Avenida')
-    expect(within(location).getByRole('link', { name: '+351 289 092 890' }).getAttribute('href')).toBe('tel:+351289092890')
-    expect(document.querySelector('.contact-visit-photo img').getAttribute('src')).toContain('showroom-almancil-original-clean')
-    expect(screen.getByText('AI-retouched photograph')).toBeTruthy()
-    expect(screen.getByLabelText('Message').value).toContain('Sicily Modular Set')
+    const visits = screen.getByRole('group', { name: 'Visit us:' })
+    expect(within(visits).getAllByRole('link').map(a => a.getAttribute('href'))).toEqual([
+      '/en/about/#quinta-do-lago', '/en/about/#almancil',
+    ])
+    expect(screen.queryByRole('heading', { name: 'Our showrooms' })).toBeNull()
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Test Visitor' } })
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'visitor@example.com' } })
     expect(screen.getByRole('button', { name: /Prepare email enquiry|Send enquiry/ }).disabled).toBe(false)

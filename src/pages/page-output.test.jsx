@@ -35,6 +35,8 @@ const fileOf = (address, now = '') => `${folder}/${address.replace(/[^\w-]+/g, '
 const readable = html => html.replaceAll('><', '>\n<')
 
 function expectSamePages(pages) {
+  // Cover text, live regions, image descriptions and control names in both languages.
+  for (const [address, html] of pages) expect(html, address).not.toMatch(/\b(?:AI|IA)\b/i)
   mkdirSync(folder, { recursive: true })
   try {
     expect(codes(pages)).toMatchSnapshot()

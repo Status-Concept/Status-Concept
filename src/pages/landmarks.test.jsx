@@ -34,6 +34,9 @@ it.each([['en', 'See the modular kitchens', 'Built-in kitchens'], ['pt', 'Ver co
 
 it.each([['en', 'Mon – Sat', 'Sunday: Closed'], ['pt', 'Segunda a sábado', 'Domingo: encerrado']])('says when the showrooms are open, in a sentence of the language (%s)', async (lang, days, closed) => {
   open(`/${lang}/about`)
-  await screen.findByText(closed, {}, slow)
-  expect(document.querySelector('.statvs-showroom-hours').textContent).toMatch(new RegExp(`^${days} · .+ ${closed}$`))
+  const notices = await screen.findAllByText(closed, {}, slow)
+  expect(notices).toHaveLength(2)
+  for (const notice of notices) {
+    expect(notice.closest('.statvs-showroom-hours').textContent).toMatch(new RegExp(`^${days} · .+ ${closed}$`))
+  }
 })

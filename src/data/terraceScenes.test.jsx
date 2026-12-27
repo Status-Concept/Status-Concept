@@ -41,17 +41,17 @@ it('shows the Duna set on the terrace in beige, from an old link to the brown on
   expect(thumbs()).toHaveLength(2)
   fireEvent.click(thumbs().at(-1))
   expect(main()).toBe('/product-images/terrace/duna-v3.webp')
-  expect(screen.getByText(/AI illustration of a setting, made from the product photograph/)).toBeTruthy()
+  expect(document.querySelector('main').textContent).not.toMatch(/\bAI\b/)
 })
 
-it('shows the illustration last, labels it and keeps fabric previews on the studio photo', async () => {
+it('shows the illustration last without a generation label and keeps fabric previews on the studio photo', async () => {
   render(<MemoryRouter initialEntries={['/en/product/athens']}><App /></MemoryRouter>)
   await screen.findByRole('button', { name: 'Sooty', exact: true })
   const thumbs = screen.getAllByRole('button', { name: /^View photo \d+$/ })
   expect(thumbs.at(-1).querySelector('img').getAttribute('src')).toContain('/product-images/terrace/athens')
   expect(screen.queryByText(/AI illustration of a setting/)).toBeNull()
   fireEvent.click(thumbs.at(-1))
-  expect(await screen.findByText(/AI illustration of a setting, made from the product photograph/)).toBeTruthy()
+  expect(document.querySelector('main').textContent).not.toMatch(/\bAI\b/)
   const main = () => screen.getByRole('button', { name: 'Open full-size photo' }).querySelector('img')
   expect(main().getAttribute('src')).toContain('/product-images/terrace/athens')
   fireEvent.click(screen.getByRole('button', { name: 'Sooty', exact: true }))

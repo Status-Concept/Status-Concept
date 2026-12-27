@@ -1,5 +1,4 @@
 import LocalizedLink from './LocalizedLink'
-import PictureLabel from './PictureLabel'
 import StudioImage from './StudioImage'
 import { productThumbnail } from '../utils/productThumbnail'
 import { productSrcSet } from '../utils/imageVariants'
@@ -18,7 +17,6 @@ export default function SetTables({ sets, titleOf, pt }) {
           <StudioImage src={productThumbnail(product)} srcSet={productSrcSet(productThumbnail(product))} sizes="(max-width: 760px) 46vw, 24vw" alt="" loading="lazy" decoding="async" />
           <span className="fs">{titleOf(product)}</span>
         </LocalizedLink>
-        <PictureLabel image={productThumbnail(product)} pt={pt} />
       </li>)}
     </ul>
   </section>

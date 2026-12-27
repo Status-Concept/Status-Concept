@@ -1,12 +1,12 @@
 import { CatalogueWhitePhotos } from '../utils/catalogueWhitePhotos'
-import { useCallback, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import Header from './Header'
 import MobileMenu from './MobileMenu'
 import Footer from './Footer'
 import { isListingPath } from '../utils/categoryPaths'
 import { getLangFromPath, stripLangFromPath, withLang } from '../utils/language'
-import { openingInSight } from '../utils/opening'
+import { usePageMotion } from '../hooks/usePageMotion'
 import { showWhole } from '../utils/showWhole'
 
 export default function Layout({ children }) {
@@ -21,17 +21,10 @@ export default function Layout({ children }) {
   const contentRef = useRef(null)
   const query = new URLSearchParams(location.search)
   const catalogueView = isListingPath(pagePath)
-    ? [query.get('cat'), query.get('browse'), query.get('collection')].join('/')
+    ? [query.get('cat'), query.get('browse'), query.get('type'), query.get('collection')].join('/')
     : ''
 
-  useLayoutEffect(() => {
-    // The site takes the place of the drawn first screen without a change to see.
-    if (openingInSight() || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
-    const entrance = contentRef.current?.animate?.([{ opacity: .88 }, { opacity: 1 }], {
-      duration: 200, easing: 'ease-out',
-    })
-    return () => entrance?.cancel()
-  }, [location.pathname, catalogueView])
+  usePageMotion(contentRef, location.pathname + catalogueView)
   const hasPageSpecificBack = isListingPath(pagePath)
     || pagePath.startsWith('/product/')
     || /^\/staff\/deliveries\/[^/]+$/.test(pagePath)
