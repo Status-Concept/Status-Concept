@@ -1,10 +1,10 @@
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 import { createServer } from 'vite'
 import { listCover, publicPhoto } from '../src/data/listCovers.js'
-import { pagePicture, pagePictures, showroomPicture } from '../src/data/pagePictures.js'
+import { pagePicture, pagePictures, showroomPicture, showroomSharePath } from '../src/data/pagePictures.js'
 import { CATEGORY_SLUGS } from '../src/utils/categoryPaths.js'
 import { SUPPORTED_LANGS, withLang } from '../src/utils/language.js'
 import { firstPhotograph, openPages, openingOf } from './opening-pages.mjs'
@@ -54,7 +54,9 @@ const social = path.join(dist, 'social')
 await mkdir(social, { recursive: true })
 const wide = (photo, file) => sharp(path.join(root, photo.startsWith('/') ? 'public' + photo : photo))
   .resize(1200, 630, { fit: 'cover' }).jpeg({ quality: 82 }).toFile(path.join(dist, file))
-await wide(showroomPicture, '/social/default.jpg')
+await wide(showroomPicture, showroomSharePath)
+// Previously shared links may still request the original image address.
+await copyFile(path.join(dist, showroomSharePath), path.join(social, 'default.jpg'))
 await Promise.all(Object.entries(pagePictures).map(([page, photo]) => wide(photo, pagePicture(page))))
 const socialImages = new Map()
 for (const product of publicProducts.values()) {

@@ -4,7 +4,7 @@ import { ACCOUNT_TITLES, PAGE_DESCRIPTIONS, PAGE_TITLES, CATEGORY_TITLES, DESCRI
 import { withLang } from '../src/utils/language.js'
 import { plainFacts } from '../src/utils/plainFacts.js'
 import { breadcrumbs, siteSchema } from '../src/utils/structuredData.js'
-import { pagePicture } from '../src/data/pagePictures.js'
+import { pagePicture, pictureAlt } from '../src/data/pagePictures.js'
 import { CONTACT, OPENING, SHOWROOMS } from '../src/data/showrooms.js'
 import { productName, productSchema, productSummary, productText, productTitle } from '../src/utils/productPage.js'
 import { ptTaglines } from '../src/data/productCopyPt.js'
@@ -191,7 +191,7 @@ export function renderPage(page, locale, { html, publicProducts, withdrawn, move
     '<meta property="og:image" content="' + origin + picture + '" />',
     '<meta property="og:image:width" content="1200" />',
     '<meta property="og:image:height" content="630" />',
-    '<meta property="og:image:alt" content="' + escapeHtml(label) + '" />',
+    '<meta property="og:image:alt" content="' + escapeHtml(pictureAlt(picture, label, pt)) + '" />',
     '<meta name="twitter:card" content="summary_large_image" />',
     ...preloads(page, { drawn: Boolean(drawn), pt }),
     drawn ? '<noscript><style>#opening{display:none}#root{min-height:0}</style></noscript>' : '',

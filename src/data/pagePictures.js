@@ -1,4 +1,4 @@
-import { showroomPhotos } from './showroomPhotos.js'
+import { homeShowroomPhotos } from './showroomPhotos.js'
 
 /**
  * The photograph a link to each page shows when it is shared, by the address without its language.
@@ -17,7 +17,12 @@ export const pagePictures = {
   '/projects': '/photography/florida-orlando-v2-1440.webp',
   '/after-care': '/product-images/catalog/tahiti/01-v2.webp',
 }
-export const showroomPicture = showroomPhotos['quinta-do-lago'].src
+export const showroomPicture = homeShowroomPhotos['quinta-do-lago'].src
+export const showroomSharePath = '/social/quinta-do-lago-sunset.jpg'
+
+export const pictureAlt = (picture, label, pt) => picture === showroomSharePath
+  ? (pt ? 'Showroom STATVS na Quinta do Lago ao pôr do sol' : 'STATVS showroom in Quinta do Lago at sunset')
+  : label
 
 /** The address of that picture: "/social/page-products-lounge.jpg". */
-export const pagePicture = path => Object.hasOwn(pagePictures, path) ? '/social/page' + path.replaceAll('/', '-') + '.jpg' : '/social/default.jpg'
+export const pagePicture = path => Object.hasOwn(pagePictures, path) ? '/social/page' + path.replaceAll('/', '-') + '.jpg' : showroomSharePath
