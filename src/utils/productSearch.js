@@ -1,6 +1,7 @@
 import { collectionCovers } from '../data/collectionCovers'
 import { brandsOf } from '../data/furnitureBrands'
 import { inspirationSets } from '../data/inspirationSets'
+import { seatsText } from './seatsText'
 import { PRODUCT_CATEGORIES, getProductFacets } from '../data/productTaxonomy'
 import { slug } from './productLinks'
 import { collectionPieces, expandProductCollection, refineProductResults } from './productList'
@@ -219,6 +220,8 @@ function readDocument(product) {
     product.specs,
     product.dims,
     product.sizeOptions,
+    // As the showroom wrote it in docs/product-facts.csv.
+    seatsText(product.seats),
   ]).join(' '))
   const words = normalizeSearchText(searchWords(product))
 

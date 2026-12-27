@@ -298,3 +298,9 @@ it('puts a whole word before the start of one', () => {
   expect(names('bar').indexOf('Bari Firepit Coffee Table')).toBeGreaterThan(names('bar').indexOf('Reno Bar Chair'))
   expect(names('bari')[0]).toBe('Bari Firepit Coffee Table')
 })
+
+it('finds a piece by the number of seats the showroom wrote for it', () => {
+  const products = publicSearchProducts.map(product => product.id === 'laguna-dining-table' ? { ...product, seats: 6 } : product)
+  for (const query of ['table for 6', 'mesa para 6', '6 seater dining table', 'mesa de seis lugares']) expect(searchProducts(products, query).map(({ id }) => id), query).toEqual(['laguna-dining-table'])
+  expect(searchProducts(products, 'table for 8')).toEqual([])
+})
