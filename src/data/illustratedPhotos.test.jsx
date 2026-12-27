@@ -67,7 +67,7 @@ it.each(['en', 'pt'])('says so on the card of a piece with an AI picture, and on
   await screen.findByRole('heading', { level: 1 }, slow)
   const dining = publicSearchProducts.filter(({ category }) => category === 'dining')
   const drawn = dining.filter(product => illustratedPhotos.includes(productThumbnail(product)))
-  expect(drawn.map(({ id }) => id)).toContain('round-dining-table')
+  expect(drawn.map(({ id }) => id)).toContain('bella-dining-table')
   const cards = [...document.querySelectorAll('main .rd-card-link')].map(link => ({
     name: link.textContent, says: link.closest('article, li, .rd-card').textContent.includes(words[lang]),
   }))
@@ -122,7 +122,7 @@ it.each(['en', 'pt'])('says so in the results of the search (%s)', async lang =>
 })
 
 it.each(['en', 'pt'])('says so in the saved pieces (%s)', async lang => {
-  localStorage.setItem('status_concept_favorites', JSON.stringify(['round-dining-table', 'berlin'].map(id => publicSearchProducts.find(product => product.id === id)).map(({ id, name, img }) => ({ id, name, img }))))
+  localStorage.setItem('status_concept_favorites', JSON.stringify(['bella-dining-table', 'berlin'].map(id => publicSearchProducts.find(product => product.id === id)).map(({ id, name, img }) => ({ id, name, img }))))
   render(<MemoryRouter initialEntries={[`/${lang}/favorites`]}><AuthProvider><FavoritesProvider><App /></FavoritesProvider></AuthProvider></MemoryRouter>)
   await waitFor(() => expect(document.querySelectorAll('.terrace-line')).toHaveLength(2), slow)
   expectLabels([...document.querySelectorAll('.terrace-line')], lang)

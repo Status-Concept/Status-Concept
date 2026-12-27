@@ -42,7 +42,7 @@ const withSetting = Object.keys(localColourPages).filter(id => localColourPages[
 
 it('leaves the photograph by the lake out of the Gibraltar page', async () => {
   const product = getLocalColourProduct('gibraltar')
-  expect([product.settingImage, product.images]).toEqual([undefined, [product.img]])
+  expect([product.settingImage, product.images]).toEqual([undefined, [product.img, '/src/colour-preview/images/gibraltar-original-v5.webp']])
   await open('gibraltar')
   expect(document.body.innerHTML).not.toContain('catalog/gibraltar/')
   expect(document.body.innerHTML).toContain('/product-images/terrace/gibraltar.webp')
@@ -84,25 +84,25 @@ it.each(withSetting)('keeps the %s setting separate from all studio finishes', a
 
 it('compares supplier samples and applies the choice to the correct photo', async () => {
   const photo = await open('gibraltar')
-  press('View photo 2')
+  press('View photo 3')
   press('Compare fabrics')
   const dialog = within(screen.getByRole('dialog', { name: 'Compare fabrics' }))
   const sooty = dialog.getByRole('button', { name: /Sooty.*3758/ })
   expect(src(sooty.querySelector('img'))).toBe('/materials/sunbrella/sooty-3758.webp')
   fireEvent.click(sooty)
   expect(screen.queryByRole('dialog')).toBeNull()
-  expect(src(photo)).toContain('gibraltar-sooty-v5')
+  expect(src(photo)).toContain('gibraltar-sooty-v6')
   expect(screen.getByRole('button', { name: 'Sooty' }).getAttribute('aria-pressed')).toBe('true')
 })
 
 it('opens the piece when a frame colour is chosen on its setting photograph', async () => {
   const photo = await open('gibraltar', 'en')
-  press('View photo 2')
+  press('View photo 3')
   expect(screen.getByText('Indicative colour. The photo keeps the original frame.')).toBeTruthy()
   press('Beige')
-  expect(src(photo)).toContain('gibraltar-beige-frame-v1')
+  expect(src(photo)).toContain('gibraltar-beige-frame-v2')
   fireEvent.error(photo)
-  expect(src(photo)).toContain('gibraltar-original')
+  expect(src(photo)).toContain('base-gibraltar-v3')
   expect(screen.getByRole('button', { name: 'Beige' }).getAttribute('aria-pressed')).toBe('false')
   expect(screen.getByRole('alert').textContent).toContain('This colour could not load.')
 })

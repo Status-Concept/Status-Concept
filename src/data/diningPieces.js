@@ -1,5 +1,5 @@
 import { bella } from './loungeSets'
-import { ceramic, tableCaption, tableChoice } from './tableFinishes'
+import { tableChoice } from './tableFinishes'
 
 // Tables and chairs that were only shown inside a set, as a part of its page. Their old addresses are in
 // catalogueAliases.js. Nothing here is said of a piece that the text or the photograph of its set does not show.
@@ -17,11 +17,6 @@ const bellaPiece = (drawing, beige, dark) => {
   const finishes = set.finishes.map(finish => ({ ...finish, captions: finish.key.startsWith('beige') ? beige : dark.map((text, pt) => text + (pt ? ' · pré-visualização de cor' : ' · colour preview')) }))
   return { ...set, finishes, images: finishes.flatMap(({ images }) => images) }
 }
-
-// The same table with each ceramic top. The one in the photograph with its chairs has a light grey top.
-const roundTops = ceramic.map(top => ({
-  key: top.code, top: top.name, captions: tableCaption({ top }), images: [`/product-images/studio/table-round-P1-${top.code}-v2.webp`],
-}))
 
 export const diningPieces = [
   dining({
@@ -50,10 +45,11 @@ export const diningPieces = [
   }),
   dining({
     id: 'round-dining-table', name: 'Round Dining Table', ptName: 'Mesa de jantar redonda', productType: ['table'],
-    finishes: roundTops, finishFields: ['top'], sampleMaterial: 'top', images: [...roundTops.flatMap(({ images }) => images), photo('lisbon-round-1')], materialFamilies: ['ceramic'],
+    // Only a photograph with its chairs: the pictures of the table alone had a smooth foot, and this one shows a pleated foot.
+    images: [photo('lisbon-round-1')], materialFamilies: ['ceramic'],
     copy: [
-      'Round dining table on a single foot that widens towards the floor. Choose the ceramic top.',
-      'Mesa de jantar redonda sobre um só pé que alarga até ao chão. Escolha o tampo cerâmico.',
+      'Round dining table with a light grey ceramic top, on a single foot that widens towards the floor.',
+      'Mesa de jantar redonda com tampo em cerâmica cinzento-clara, sobre um só pé que alarga até ao chão.',
     ],
   }),
   // Sold in one fabric only. Its own photograph is green: the first picture is that one with the cushions in Lead Chiné.

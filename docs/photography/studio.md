@@ -25,6 +25,7 @@ Cut-outs that were repaired by hand are listed in `src/data/studioLayers.js` and
 Every fabric on the site is the product's own photograph with only the upholstery recoloured, made by `scripts/fabric-previews.py`. Its notes explain how to run it.
 
 - `fabric-masks/<view>.png` marks the fabric in white, at the photograph's size. To let a cushion follow the fabric, paint it white; to keep it as photographed, paint it black.
+- `fabric-masks/<view>-joint.png` draws the line where the fabric rests on the frame, when it is too dark to be read in the photograph.
 - `fabric-masks/<view>-parts.png` numbers pieces that are toned separately, because the photograph shows them in different colours or in different light.
 - `fabric-masks/views.json` names each view's photograph, fabrics and settings.
 - `fabric-masks/savane-weave.json` names the views in Savane Whisper, which shows its own weave, with the sides of each piece. `scripts/fabric_weave.py` explains it.
@@ -52,7 +53,7 @@ On the products whose page offers a frame colour, the picture shows the chosen b
 - `framePreviews` in `src/colour-preview/targets.js` names the views and the finish each photograph shows. That finish is the photograph itself.
 - The base finishes are White, Charcoal, Permateak and Beige. New pictures of a frame come in all four.
 - The colours are the ones measured on the Tray side table. Beige is the light warm beige of the dining tables. They are colour studies, and the page says so.
-- Parts of another material keep their colour: the coffee table of the Berlin set, and the parasol, its pole and the stone foot of the Gibraltar.
+- Parts of another material keep their colour: the coffee table of the Berlin set, and the small table of the Gibraltar.
 - `src/data/fixedFrames.js` lists the products without a frame choice.
 - Make the frame previews of a view again after one of its fabric previews changed.
 
@@ -63,3 +64,5 @@ A changed picture always gets a new file name, because browsers keep pictures fo
 Compare the Sicily corner module, centre and ottoman against their photographs. Check seams, structure, accent cushions and floor shadows at native size as well as in the catalogue. Test the original, every swatch and the fullscreen view on a phone and a desktop. For a finish without a preview use the original photograph with the named sample.
 
 Fabric previews use digital sample means. Confirm colour using physical samples before ordering. The table sources in table-samples/sources.txt follow the order of the ceramic and aluminium arrays, followed by the Florida photograph. The [Lisbon finishes](https://statusconcept.com/catalogue/furniture-series/dining/lisbon-dining/) supply the preview palette. The [Florida photograph](https://statusconcept.com/catalogue/furniture-series/dining/dining-tables/florida-dining/) establishes the table shape. Keep Florida combinations labelled as bespoke requests pending showroom confirmation.
+
+Before a drawn picture goes on the site, compare it with a photograph of the piece in use, part by part: legs and feet, the foot of a parasol and its size, cushions, the edge of a top, and how many pieces there are. The cut-outs on white were retouched and can leave a part out. The Gibraltar has a foot under the middle of its frame, which only its photographs outdoors and the older cut-out show.

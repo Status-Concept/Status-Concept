@@ -85,9 +85,11 @@ const parasols = {
 }
 // These were drawn from the maker's photographs of the model. The Fortello Pro has none yet, and no page.
 export const drawnParasols = new Set([
-  'alexo', 'ambiente-nova', 'fortano', 'fortello-led', 'fortero-pro', 'fortino-pro', 'palazzo-royal', 'palazzo-style',
-  'pendalex-p-plus', 'piazza', 'sunwing-casa', 'teakwood', 'vita-piana', 'vita-sfera', 'vita-torna',
+  'alexo', 'ambiente-nova', 'fortano', 'fortello-led', 'fortino-pro', 'palazzo-style',
+  'pendalex-p-plus', 'piazza', 'sunwing-casa', 'teakwood', 'vita-piana', 'vita-sfera',
 ].map(model => 'glatz-' + model))
+// Models with a page of their own. The last three open on a photograph of the maker: what was drawn of them did not match the real parasol.
+export const parasolsWithPage = new Set([...drawnParasols, 'glatz-fortero-pro', 'glatz-palazzo-royal', 'glatz-vita-torna'])
 
 const photo = code => code ? root + '/' + code + '.webp' : undefined
 // Chairs whose set is on Inspiration. Their page keeps the photograph of the set, which is the one that shows the fabrics.

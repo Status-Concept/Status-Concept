@@ -40,11 +40,11 @@ const VALID_CATEGORIES = PRODUCT_CATEGORIES.map(category => category.key)
 const LEGACY_CATEGORY_TYPES = { daybed: 'daybed', coffee: 'coffee', side: 'side', bar: 'bar', puffs: 'pouf' }
 
 const CATEGORIES = [
-  { key: 'lounge', label: 'Lounge', chip: '/photography/category-lounge-v1-800.webp', chipSrcSet: photographySrcSet('category-lounge-v1'), chipPosition: '55% center', title: 'Lounge' },
-  { key: 'dining', label: 'Dining', chip: '/photography/category-dining-v1-800.webp', chipSrcSet: photographySrcSet('category-dining-v1'), title: 'Dining' },
-  { key: 'tables', label: 'Coffee & side tables', chip: '/photography/category-tables-v1-800.webp', chipSrcSet: photographySrcSet('category-tables-v1'), title: 'Coffee & side tables' },
+  { key: 'lounge', label: 'Lounge', chip: '/photography/berlin-v2-800.webp', chipSrcSet: photographySrcSet('berlin-v2'), title: 'Lounge' },
+  { key: 'dining', label: 'Dining', chip: '/photography/florida-orlando-v2-800.webp', chipSrcSet: photographySrcSet('florida-orlando-v2'), title: 'Dining' },
+  { key: 'tables', label: 'Coffee & side tables', chip: '/photography/bella-800.webp', chipSrcSet: photographySrcSet('bella'), title: 'Coffee & side tables' },
   { key: 'sunlounger', label: 'Sun loungers', chip: '/photography/category-sunloungers-v1-800.webp', chipSrcSet: photographySrcSet('category-sunloungers-v1'), title: 'Sun loungers & daybeds' },
-  { key: 'shade', label: 'Shade solutions', chip: '/photography/category-shade-v1-800.webp', chipSrcSet: photographySrcSet('category-shade-v1'), title: 'Shade solutions' },
+  { key: 'shade', label: 'Shade solutions', chip: '/product-images/glatz/sombrano-s-plus/08.webp', title: 'Shade solutions' },
   { key: 'kitchen', label: 'Outdoor kitchens', chip: '/photography/category-kitchens-v1-800.webp', chipSrcSet: photographySrcSet('category-kitchens-v1'), banner: kitchenHero.src, title: 'Outdoor kitchens' },
   { key: 'decor', label: 'Accessories', ptLabel: 'Acessórios', chip: decorCategoryImg, title: 'Accessories' },
   { key: 'statues', label: 'Statues', chip: statuesCategoryImg, banner: statuesCategoryImg, title: 'Statues' },
