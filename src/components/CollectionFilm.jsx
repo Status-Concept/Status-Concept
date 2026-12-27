@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import LocalizedLink from './LocalizedLink'
 import OxfordPlayer from './OxfordPlayer'
 
-// A film weighs about 3 MB, so a phone and a visitor saving data get the picture and start it themselves.
+// Phones and visitors saving data get the poster and can start the film themselves.
 const startsAlone = () => !navigator.connection?.saveData && !window.matchMedia?.('(max-width: 760px)')?.matches
 
-export function FilmPlayer({ file, label, studioRef, pt }) {
+export function FilmPlayer({ file, label, studio, pt }) {
   const ref = useRef(null)
   const [failed, setFailed] = useState(false)
   const poster = '/videos/' + file + '-poster.jpg'
@@ -38,13 +38,15 @@ export function FilmPlayer({ file, label, studioRef, pt }) {
   }, [file, failed])
   if (failed) return <img src={poster} alt={label} />
   const video = (
-    <video ref={ref} controls={!studioRef} loop={Boolean(studioRef)} muted playsInline preload="none" poster={poster} aria-label={label}
+    <video ref={ref} controls={!studio} loop={Boolean(studio)} muted playsInline preload="none"
+      loading={studio ? 'lazy' : undefined} width={studio ? 3000 : undefined} height={studio ? 1080 : undefined}
+      poster={poster} aria-label={label}
       onError={() => setFailed(true)}>
       <source src={'/videos/' + file + '.mp4'} type="video/mp4" onError={() => setFailed(true)} />
     </video>
   )
-  if (!studioRef) return video
-  return <OxfordPlayer videoRef={ref} studioRef={studioRef} pt={pt}>{video}</OxfordPlayer>
+  if (!studio) return video
+  return <OxfordPlayer videoRef={ref} pt={pt}>{video}</OxfordPlayer>
 }
 
 // A silent film that repeats behind the collection heading. It never stops by itself, so it has a button.
@@ -72,7 +74,6 @@ export function LoopingFilm({ file, poster, pt }) {
 }
 
 export default function CollectionFilm({ pt, children }) {
-  const studioRef = useRef(null)
   const caption = pt ? 'Filme da coleção' : 'Collection film'
   const description = (
     <figcaption>
@@ -82,10 +83,10 @@ export default function CollectionFilm({ pt, children }) {
       </LocalizedLink>
     </figcaption>
   )
-  return <figure ref={studioRef} className="collection-film" data-no-translate>
+  return <figure className="collection-film" data-no-translate>
     {children && description}
-    <FilmPlayer file="oxford-collection-hero-20261105" label={'Oxford · ' + caption}
-      pt={pt} studioRef={children ? studioRef : undefined} />
+    <FilmPlayer file={children ? 'oxford-studio-wide' : 'oxford-collection-hero-20261105'} label={'Oxford · ' + caption}
+      pt={pt} studio={Boolean(children)} />
     {!children && description}
   </figure>
 }

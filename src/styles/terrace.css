@@ -296,42 +296,42 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
 .collection-film {margin:0;min-width:0;align-self:center}
 .collection-film video {display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;pointer-events:auto}
 .collection-film figcaption {padding-top:12px}
-/* Sampled at the left edge of the Oxford shots. Keep the furniture in its original 16:9 frame. */
+/* The 25:9 film extends the original 16:9 shot into the caption column. */
 .home-film .collection-film {
-  /* Protect the near arm of the chair as the camera moves in. */
-  --feather:linear-gradient(to right,transparent,#000 6%),radial-gradient(ellipse 2.9% 29% at 3% 63%,#000 60%,transparent);
-  --studio:linear-gradient(#d3c9c2 22%, #cbc1ba 51%, #c9bfb8 57%, #dcd2c2 60%, #e8ded3 70%, #e5dbd0);
-  background:linear-gradient(90deg,#f0eae1 2%,#efe9dfbb 20%,transparent 40%),var(--studio);
   position:relative;
   display:grid;
   grid-template-columns:minmax(0,1fr) 64%;
   grid-template-columns:minmax(0,1fr) min(64%,132dvh);
-  align-items:center
+  align-items:center;
+  background:#f0eae1
 }
-.home-film [data-shot="detail"] {
-  --studio:linear-gradient(150deg,#d9d0c7,#c4b8aa 58%,#ab9d8b);
-  --feather:linear-gradient(to right,transparent,#0002 4%,#000e 14%,#000 18%)
-}
-.home-film [data-shot="closing"] {
-  --studio:linear-gradient(#cdcdcf,#c7c7c8 34%,#c7beb7 40%,#e0d8ce 48%,#e4dcd1);
-  --feather:linear-gradient(to right,transparent,#000 5%)
-}
-.home-film figcaption {padding:24px 24px 24px var(--page-edge)}
+.home-film figcaption {z-index:1;padding:24px 24px 24px var(--page-edge)}
 .home-film h2 {
   margin:0 0 24px;
   font:400 clamp(2.2rem,1rem + 2.8vw,4.4rem)/1.07 var(--display);
   letter-spacing:-.043em;
   text-wrap:balance
 }
-.home-film :is(.oxford-picture,img) {
-  display:block;
-  mask-image:var(--feather)
+.home-film :is(video,img) {object-fit:cover;object-position:right}
+.home-film .collection-film>img {aspect-ratio:16/9}
+@media (min-width:901px) {
+  .home-film h2 {font-size:clamp(2rem,.125rem + 3.25vw,4.4rem)}
+  .home-film .home-text-link {max-width:18.5vw;text-wrap:balance}
+  .oxford-player:not(:fullscreen) .oxford-picture,.home-film .collection-film>img {
+    width:156.25%;
+    max-width:none;
+    margin-left:-56.25%;
+    aspect-ratio:25/9;
+    /* Leave enough light behind the link on smaller laptops during the close-up. */
+    mask-image:linear-gradient(to right,transparent,#0002 12%,#0005 23%,#000e 31%,#000 36%)
+  }
+  .oxford-player:not(:fullscreen) video {aspect-ratio:25/9}
 }
 @media (max-width:900px) {
   .home-film .collection-film {grid-template-columns:1fr;background:linear-gradient(165deg,#ece5dc,#d3c9c2 46%,#b5aaa1 75%)}
   .home-film figcaption {padding:36px var(--page-edge) 8px}
   .home-film h2 {margin-bottom:8px}
-  .home-film :is(.oxford-picture,img) {mask-image:linear-gradient(transparent,#000 15%)}
+  .home-film :is(.oxford-player:not(:fullscreen) .oxford-picture,img) {mask-image:linear-gradient(transparent,#000 15%)}
 }
 /* Keep interaction independent of the feathered image, even while paused or seeking. */
 .oxford-player {
@@ -340,12 +340,8 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
   position:relative;
   min-width:0
 }
-.oxford-picture {position:relative}
-.oxford-picture canvas {position:absolute;inset:0;width:100%;height:100%}
-.oxford-player:fullscreen {background:#12120f}
-.oxford-player:fullscreen .oxford-picture {height:100%;mask-image:none}
-.oxford-player:fullscreen video {height:100%}
-.oxford-player:fullscreen canvas {display:none}
+.oxford-player:fullscreen {display:grid;place-items:center;background:#12120f}
+.oxford-player:fullscreen .oxford-picture {width:min(100%,177.7778vh)}
 .oxford-toggle {
   position:absolute;inset:0;
   width:100%;height:100%;
