@@ -62,4 +62,13 @@ export const diningPieces = [
       'Cadeira alta entrançada, a condizer com a mesa alta Reno. Existe num só tecido.',
     ],
   }),
+  // The chair of the Bora Bora Slim bar table, photographed on its own in a striped fabric on a black frame.
+  dining({
+    id: 'bora-bora-bar-chair', name: 'Bora Bora Bar Chair', ptName: 'Cadeira alta Bora Bora', collectionName: 'Bora Bora', productType: ['bar-stool'],
+    images: [photo('bora-bora-bar-chair-1'), photo('bora-bora-bar-chair-2')],
+    copy: [
+      'Bar chair with an upholstered seat and back in one piece, on four tapered legs with a metal footrest. It goes with the Bora Bora Slim bar table.',
+      'Cadeira alta com assento e encosto estofados numa só peça, sobre quatro pernas afuniladas e com apoio de pés em metal. A condizer com a mesa alta Bora Bora Slim.',
+    ],
+  }),
 ]

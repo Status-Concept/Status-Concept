@@ -14,7 +14,7 @@ const offered = id => publicSearchProducts.find(product => product.id === id)
 
 describe('dining pieces that were part of a set', () => {
   it('gives each one a page at a readable address that no other piece has', () => {
-    expect(diningPieces.map(({ id }) => id)).toEqual(['bella-dining-table', 'bella-dining-armchair', 'laguna-dining-table', 'round-dining-table', 'reno-bar-chair'])
+    expect(diningPieces.map(({ id }) => id)).toEqual(['bella-dining-table', 'bella-dining-armchair', 'laguna-dining-table', 'round-dining-table', 'reno-bar-chair', 'bora-bora-bar-chair'])
     for (const { id, copy } of diningPieces) {
       expect(publicSearchProducts.filter(product => product.id === id), id).toHaveLength(1)
       expect([productSlug(id), productIdFromSlug(id)]).toEqual([id, id])
@@ -40,6 +40,7 @@ describe('dining pieces that were part of a set', () => {
     expect(diningPieces.map(({ name, ptName }) => [name, ptName])).toEqual([
       ['Bella Dining Table', 'Mesa de jantar Bella'], ['Bella Dining Armchair', 'Cadeira de jantar Bella com braços'],
       ['Laguna Dining Table', 'Mesa de jantar Laguna'], ['Round Dining Table', 'Mesa de jantar redonda'], ['Reno Bar Chair', 'Cadeira alta Reno'],
+      ['Bora Bora Bar Chair', 'Cadeira alta Bora Bora'],
     ])
     expect(offered('laguna-dining-table').img).toBe(tableChoice('laguna-dining-table', new URLSearchParams()).image)
   })
@@ -62,6 +63,6 @@ describe('dining pieces that were part of a set', () => {
 
   it('separates tables, chairs, high tables and bar chairs', () => {
     const typeOf = id => getProductFacets(offered(id)).productType
-    expect(['bella-dining-table', 'bella-dining-armchair', 'local-product-3bc4a92b4f03', 'reno-bar-chair'].map(typeOf)).toEqual([['table'], ['chair', 'armchair'], ['bar-table'], ['bar-stool']])
+    expect(['bella-dining-table', 'bella-dining-armchair', 'local-product-3bc4a92b4f03', 'reno-bar-chair', 'bora-bora-bar-chair'].map(typeOf)).toEqual([['table'], ['chair', 'armchair'], ['bar-table'], ['bar-stool'], ['bar-stool']])
   })
 })
