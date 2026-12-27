@@ -37,8 +37,8 @@ describe('tables from the archive', () => {
       expect(copy.join(' '), id).not.toMatch(/\d/)
       for (const image of page.images) {
         expect(existsSync('public' + image), image).toBe(true)
-        // Drawn from their photographs: every Tokyo but the charcoal one, the Santorini and the Tahiti.
-        expect(isIllustration(image), image).toBe(/tokyo-coffee-table-(black|white)|(santorini|tahiti)-coffee-table/.test(image))
+        // Drawn from their photographs: the Santorini and the Tahiti.
+        expect(isIllustration(image), image).toBe(/(santorini|tahiti)-coffee-table/.test(image))
       }
     }
   })
@@ -68,13 +68,13 @@ describe('the finish of a table', () => {
     expect(document.querySelector('main').textContent).toContain(`${frame} · ${frameName} / ${top} · ${topName}`)
   })
 
-  it.each([['en', 'Frame', /^AI illustration\./], ['pt', 'Estrutura', /^Ilustração IA\./]])('shows the black Tokyo and says that it was drawn (%s)', async (lang, frame, label) => {
+  it.each([['en', 'Frame', /^AI illustration\./], ['pt', 'Estrutura', /^Ilustração IA\./]])('shows the black Tokyo on its photograph (%s)', async (lang, frame, label) => {
     await open(`/${lang}/product/tokyo-coffee-table/`)
     expect(screen.queryByText(label)).toBeNull()
     fireEvent.change(screen.getByRole('combobox', { name: frame }), { target: { value: 'Matte Black' } })
     await waitFor(() => expect(shown()).toContain('tokyo-coffee-table-black-black'))
     expect(screen.getByTestId('address').textContent).toBe(`/${lang}/product/tokyo-coffee-table/?finish=matte-black-matte-black`)
-    expect(screen.getByText(label)).toBeTruthy()
+    expect(screen.queryByText(label)).toBeNull()
   })
 
   it('has the Tokyo in five finishes, each with a picture of its own', () => {

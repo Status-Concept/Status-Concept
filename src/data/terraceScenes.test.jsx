@@ -22,7 +22,7 @@ it('keeps every terrace illustration on a public product or a set of Inspiration
 
 it('shows the illustration of a set with the pieces of that set that have none', () => {
   const shown = [...new Set(inspirationSets.flatMap(({ pieces }) => pieces.map(({ id }) => id)))].filter(id => setScene(id))
-  expect(shown).toHaveLength(8)
+  expect(shown).toHaveLength(7)
   for (const id of shown) {
     const scenes = inspirationSets.filter(({ pieces }) => pieces.some(piece => piece.id === id)).map(set => terraceScene(set.id))
     expect(scenes, id).toContain(setScene(id))

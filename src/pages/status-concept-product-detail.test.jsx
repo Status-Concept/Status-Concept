@@ -410,17 +410,11 @@ it.each([
   await act(async () => {})
 })
 
-it('shows the round table with each of its four ceramic tops', async () => {
+it('shows the round table on its photograph, with no top to choose', async () => {
   renderProduct('round-dining-table')
-  const main = () => document.querySelector('.rd-desktop-main-image img').getAttribute('src')
-  const tops = screen.getByRole('combobox', { name: 'Top' })
-  expect([...tops.options].map(({ value }) => value)).toEqual(['Snow Mountain', 'Armani Grey', 'Australia Sandstone', 'Beige Cement'])
-  for (const name of [...tops.options].map(({ value }) => value)) {
-    fireEvent.change(screen.getByRole('combobox', { name: 'Top' }), { target: { value: name } })
-    expect(main()).toContain(`/table-round-P1-${name.toLowerCase().replaceAll(' ', '-')}-v2`)
-    expect(screen.getByRole('status').textContent).toBe('Ceramic top · ' + name)
-    expect(screen.getByText(/^AI illustration\./)).toBeTruthy()
-  }
+  expect(document.querySelector('.rd-desktop-main-image img').getAttribute('src')).toContain('/catalogue-photos/lisbon-round-1')
+  expect(screen.queryByRole('combobox', { name: 'Top' })).toBeNull()
+  expect(screen.queryByText(/^AI illustration\./)).toBeNull()
   await act(async () => {})
 })
 
@@ -438,7 +432,7 @@ it('offers no fabric on the Reno bar chairs, sold in Lead Chiné, nor on a table
     expect(document.body.innerHTML).not.toMatch(/reno-bar-set-[12]|reno-chair|terrace\/local-product-c014dbcbcb5b(-w\d+)?\.webp|c014dbcbcb5b-(sooty|nature)/)
     cleanup()
   }
-  for (const [id, table] of [['round-dining-table', 'table-round-P1-snow-mountain'], ['local-product-3bc4a92b4f03', 'reno-bar-table-1']]) {
+  for (const [id, table] of [['round-dining-table', 'lisbon-round-1'], ['local-product-3bc4a92b4f03', 'reno-bar-table-1']]) {
     renderProduct(id + '?fabric=3756')
     expect(src()).toContain(table)
     await act(async () => {})

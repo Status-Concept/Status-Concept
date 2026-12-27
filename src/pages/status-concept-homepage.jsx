@@ -11,17 +11,17 @@ import { photographySrcSet, productSrcSet } from "../utils/imageVariants";
 import { SHOWROOMS } from "../data/showrooms";
 import { visitPath } from "../utils/enquiryPath";
 
-// The pictures made for the categories: scripts/import-category-photography.mjs.
-const picture = name => ({ image: `/photography/category-${name}-v1-1440.webp`, photo: { srcSet: photographySrcSet(`category-${name}-v1`) } });
+// Lounge and Shade show photographs; the others were made for the categories: scripts/import-category-photography.mjs.
+const picture = name => ({ image: `/photography/${name}-1440.webp`, photo: { srcSet: photographySrcSet(name) } });
 const { 'quinta-do-lago': showroom, almancil } = showroomPhotos;
 
 const categories = [
-  { key: "lounge", title: "Lounge", ...picture("lounge") },
-  { key: "dining", title: "Dining", ...picture("dining") },
-  { key: "sunlounger", title: "Sun loungers", ...picture("sunloungers") },
-  { key: "tables", title: "Coffee & side tables", ...picture("tables") },
-  { key: "shade", title: "Shade solutions", ...picture("shade") },
-  { key: "kitchen", title: "Outdoor kitchens", ...picture("kitchens") },
+  { key: "lounge", title: "Lounge", ...picture("berlin-v2") },
+  { key: "dining", title: "Dining", ...picture("florida-orlando-v2") },
+  { key: "sunlounger", title: "Sun loungers", ...picture("category-sunloungers-v1") },
+  { key: "tables", title: "Coffee & side tables", ...picture("bella"), position: "62% center" },
+  { key: "shade", title: "Shade solutions", image: "/product-images/glatz/sombrano-s-plus/08.webp" },
+  { key: "kitchen", title: "Outdoor kitchens", ...picture("category-kitchens-v1") },
 ];
 
 export default function Homepage() {

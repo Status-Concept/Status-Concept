@@ -9,6 +9,7 @@ import sharp from 'sharp'
 const selections = [
   ['sicily', '2025/07/SC_0033_5.Sicily-Modular-Set.jpg'],
   ['florida-orlando', '2025/07/SC_0013_25.Florida-dining-table-with-Orlando-Dining-Armchairs.jpg', 'florida-orlando-v2'],
+  ['bella', '2025/09/SC_0002_Bellasofaset.jpg'],
   ['reno', '2025/07/SC_0014_24.Reno-Sofa-set.jpg'],
   ['showroom-quinta', '2025/09/SC_0003_SHOWRROMQDL1.jpg'],
   ['showroom-quinta-2', '2025/09/SC_0004_ShowroomQDL.jpg'],
