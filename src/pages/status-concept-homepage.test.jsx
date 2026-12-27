@@ -48,13 +48,17 @@ describe('homepage carousel', () => {
     const { container } = mount()
     const slides = () => container.querySelectorAll('.home-hero-slide')
     expect(slides()).toHaveLength(1)
-    expect(slides()[0].srcset).toContain('480w')
+    expect(activePhoto()).toContain('hero-antalya-lead-chine')
+    expect(slides()[0].getAttribute('fetchpriority')).toBe('high')
+    expect(slides()[0].srcset).toContain('800w')
+    expect(slides()[0].srcset).toContain('3200w')
     fireEvent.load(slides()[0])
     expect(slides()).toHaveLength(3)
   })
 
   it('does not wait for the first photograph when the visitor changes slide', () => {
     const { container } = mount()
+    step()
     step()
     step()
     expect(container.querySelectorAll('.home-hero-slide')).toHaveLength(3)
@@ -68,13 +72,14 @@ describe('homepage carousel', () => {
       const sources = container.querySelector('.home-hero-slide.is-active').srcset.split(', ').map((entry) => entry.split(' ')[0])
       expect(sources).toHaveLength(6)
       for (const source of sources) expect(existsSync(`public${source}`), source).toBe(true)
-      if (slide === 1) continue
-      const address = container.querySelector('.scene-title').getAttribute('href')
-      // A table shown with its chairs leads to its place on Inspiration.
-      const place = address.split('/images/#')[1]
-      if (place) { expect(inspirationSets.map(set => productSlug(set.id))).toContain(place); continue }
-      const id = productIdFromSlug(address.split('/product/')[1].replace('/', ''))
-      expect(publicSearchProducts.some((product) => product.id === id), id).toBe(true)
+      for (const link of container.querySelectorAll('.scene-title')) {
+        const address = link.getAttribute('href')
+        // A table shown with its chairs leads to its place on Inspiration.
+        const place = address.split('/images/#')[1]
+        if (place) { expect(inspirationSets.map(set => productSlug(set.id))).toContain(place); continue }
+        const id = productIdFromSlug(address.split('/product/')[1].replace('/', ''))
+        expect(publicSearchProducts.some((product) => product.id === id), id).toBe(true)
+      }
     }
   })
 
@@ -118,14 +123,19 @@ describe('homepage carousel', () => {
     expect(activePhoto()).toBe(heroImages[0].src)
   })
 
-  it('keeps only product links in the corner, without a scroll cue', () => {
+  it('pairs short product links with the main catalogue button and three controls', () => {
     const { container } = mount()
     const gallery = screen.getByRole('group', { name: 'Furniture in this photo' })
-    expect([...gallery.children].map(node => node.textContent)).toEqual(['See more of Miami', 'See more of Lisbon'])
+    expect(gallery.textContent).toBe('View Antalya')
+    step()
+    expect([...gallery.children].map(node => node.textContent)).toEqual(['View Miami', 'View Lisbon'])
     expect(gallery.querySelectorAll('a[href]')).toHaveLength(2)
+    expect(container.querySelector('.home-hero-copy a').textContent).toBe('Explore furniture')
+    expect(container.querySelectorAll('.home-hero-arrows button')).toHaveLength(3)
+    expect(container.querySelector('.home-hero a[href*="visit=1"]')).toBeNull()
     expect(container.querySelector('.home-scroll-cue, .scene-count, .home-hero-thumbnail')).toBeNull()
     step()
-    expect(gallery.textContent).toBe('See more of Sicily')
+    expect(gallery.textContent).toBe('View Sicily')
   })
 })
 
@@ -134,7 +144,7 @@ it('pairs each Portuguese product action with the photo and retains both showroo
   const gallery = screen.getByRole('group', { name: 'Mobiliário na fotografia' })
   for (const image of heroImages) {
     const links = [...gallery.querySelectorAll('a')]
-    expect(links.map(link => link.textContent)).toEqual(image.pieces.map(([name]) => 'Ver mais de ' + name))
+    expect(links.map(link => link.textContent)).toEqual(image.pieces.map(([name]) => 'Ver ' + name))
     expect(links.every(link => link.getAttribute('href').startsWith('/pt/'))).toBe(true)
     step()
   }

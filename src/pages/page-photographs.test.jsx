@@ -31,6 +31,6 @@ it.each(['/en/after-care', '/en/projects'])('asks for a photograph as wide as it
 })
 
 it('places the wide home photographs on whole pieces on a tall screen', () => {
-  // The first one works from its middle.
-  expect(heroImages.map(image => Boolean(image.portraitPosition))).toEqual([false, true, true, true, true])
+  // Only the Miami and Lisbon terrace uses the default centre crop.
+  expect(heroImages.filter(image => !image.portraitPosition).map(image => image.pieces.map(([name]) => name))).toEqual([['Miami', 'Lisbon']])
 })

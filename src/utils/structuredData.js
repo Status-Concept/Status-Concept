@@ -15,7 +15,7 @@ export function siteSchema(pt) {
         '@type': 'Organization', '@id': organisation, name: 'STATVS (Status Concept)', url: origin + '/',
         logo: origin + '/favicon.png', email: CONTACT.email, sameAs: SOCIAL_PAGES.map(([, url]) => url),
         description: pt ? 'Mobiliário de exterior, sombra (Glatz) e cozinhas de exterior (Draco Grills) no Algarve desde 2013.'
-          : 'Outdoor furniture, shade (Glatz) and outdoor kitchens (Draco Grills) in the Algarve since 2013.',
+          : 'Outdoor furniture, shade (Glatz) and outdoor kitchens (Draco Grills) in Algarve since 2013.',
         areaServed: 'Algarve, Portugal',
       },
       ...SHOWROOMS.map(({ key, name, ofPt, address, phone, position }) => {

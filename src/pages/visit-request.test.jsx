@@ -75,14 +75,17 @@ it('still takes the links of the footer to the address of that showroom', async 
   await waitFor(() => expect(scroll).toHaveBeenCalled())
 })
 
-it('offers the showroom and the pieces of the first photograph at the top of the homepage', async () => {
+it('links to the pieces by the photograph and the visit form by the showrooms', async () => {
   await open('/en/', '.home-hero')
   const copy = document.querySelector('.home-hero-copy')
-  expect(within(copy).getAllByRole('link').map(link => link.getAttribute('href'))).toEqual(['/en/products/', '/en/contact/?visit=1'])
-  expect([...document.querySelectorAll('.scene-title')].map(link => link.textContent.trim())).toEqual(['See more of Miami', 'See more of Lisbon'])
+  expect(within(copy).getByRole('link', { name: 'View Antalya' }).getAttribute('href')).toBe('/en/product/antalya-daybed/')
+  fireEvent.click(screen.getByRole('button', { name: 'Next photo' }))
+  expect(within(copy).getAllByRole('link').map(link => link.getAttribute('href'))).toEqual(['/en/products/', '/en/product/miami-lounge-set/', '/en/product/lisbon-dining-table/'])
+  expect([...document.querySelectorAll('.scene-title')].map(link => link.textContent.trim())).toEqual(['View Miami', 'View Lisbon'])
+  expect(document.querySelector('.showroom-pair .terrace-visit').getAttribute('href')).toBe('/en/contact/?visit=1')
   expect([...document.querySelectorAll('#home-categories .home-category')].map(link => link.getAttribute('href')))
     .toEqual(['lounge', 'dining', 'sun-loungers', 'coffee-side-tables', 'shade', 'outdoor-kitchens'].map(slug => `/en/products/${slug}/`))
-  expect(document.querySelector('.home-since').textContent).toBe('In Algarve since 2013 with two showrooms')
+  expect(document.querySelector('.showroom-pair .home-since').textContent).toBe('In Algarve since 2013 with two showrooms')
 })
 
 it('shares the address of a product', async () => {

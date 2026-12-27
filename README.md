@@ -1,7 +1,7 @@
 # STATVS — Status Concept
 
 Marketing and catalogue site for STATVS (Status Concept), a luxury
-outdoor-furniture retailer with two showrooms in the Algarve. Single-page React
+outdoor-furniture retailer with two showrooms in Algarve. Single-page React
 app, published as static pages. No online checkout by design — the goal is
 showroom visits and proposal requests.
 

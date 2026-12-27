@@ -59,8 +59,10 @@ it('draws the first screen of a page for its file, in its language and without w
   expect(product.length).toBeLessThan(whole.length / 2)
   expect(product).toContain(firstPhotograph(whole).match(/href="([^"]*)/)[1])
   expect(product).toMatch(/<h1[^>]*>[^<]*Berlin/)
-  // The title of the home page stands on its two buttons.
-  expect(openingOf(await pageMarkup('/pt/'), inPortuguese)).toMatch(/<\/h1>.*Explorar mobiliário.*Visitar um showroom/s)
+  // The first photograph and all of its controls keep their places until the page loads.
+  const home = openingOf(await pageMarkup('/pt/'), inPortuguese)
+  expect(home).toMatch(/hero-antalya-lead-chine.*<\/h1>.*Explorar mobiliário.*Ver Antalya.*home-hero-arrows/s)
+  expect(home).not.toContain('Visitar um showroom')
   // The link beside the title keeps the height of their line.
   expect(openingOf(await pageMarkup('/en/about/'))).toMatch(/<\/h1>.*Talk to our team/s)
   // A list brings its first row, each piece with its name.

@@ -31,9 +31,13 @@ export function openingOf(markup, inPortuguese) {
   if (title < 0) return ''
   const photo = [...markup.matchAll(/<img [^>]*\bfetchPriority="high"[^>]*>/gi)].filter(({ index, 0: tag }) => index > main && !tag.includes('loading="lazy"')).at(-1)
   let end = Math.max(title + '</h1>'.length, photo ? photo.index + photo[0].length : 0)
-  // In a list, the last of those photographs brings the name under it.
+  // The hero frames the photo against the height of the whole caption, including
+  // the product links and controls. Keep that geometry until React takes over.
+  const hero = markup.indexOf('<section class="home-hero"', main)
   const card = markup.indexOf('</article>', end)
-  if (card > 0 && markup.lastIndexOf('<article', end) > markup.lastIndexOf('</article>', end)) end = card
+  if (hero >= 0 && hero < title) end = markup.indexOf('</section>', end) + '</section>'.length
+  // In a list, the last of those photographs brings the name under it.
+  else if (card > 0 && markup.lastIndexOf('<article', end) > markup.lastIndexOf('</article>', end)) end = card
   // The sentence and the buttons right under the title go with it, or beside it when the title has a box of its own.
   else end += markup.slice(end).match(/^(?:\s*<(p|a)[\s>].*?<\/\1>)*(?:\s*<\/div>\s*<a[\s>].*?<\/a>)?/s)[0].length
   const view = JSDOM.fragment('<div id="opening" inert>' + markup.slice(0, end).replace(/<!--.*?-->/gs, '') + '</div>').firstChild

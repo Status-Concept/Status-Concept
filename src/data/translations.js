@@ -110,7 +110,7 @@ export const translations = {
   'Advice on care': 'Conselhos de cuidado',
   'We begin to advise customers on caring for furniture near the sea.': 'Começamos a aconselhar os clientes sobre como cuidar do mobiliário perto do mar.',
   'Our team advises you on cleaning, maintenance and winter storage for each material.': 'A nossa equipa aconselha sobre a limpeza, a manutenção e a arrumação de inverno de cada material.',
-  'Outdoor furniture in the Algarve': 'Mobiliário de exterior no Algarve',
+  'Outdoor furniture in Algarve': 'Mobiliário de exterior no Algarve',
   'Furniture pieces in the catalogue': 'Peças de mobiliário no catálogo',
   'View all': 'Ver todos',
   // After Care banner (repositioned)
@@ -173,7 +173,7 @@ export const translations = {
   Timeline: 'Percurso',
   'From one idea to two showrooms': 'De uma ideia a dois showrooms',
   'The beginning': 'O início',
-  'STATVS starts in the Algarve with one idea: good outdoor furniture, and help in choosing it.': 'A STATVS começa no Algarve com uma ideia: bom mobiliário de exterior e ajuda para o escolher.',
+  'STATVS starts in Algarve with one idea: good outdoor furniture, and help in choosing it.': 'A STATVS começa no Algarve com uma ideia: bom mobiliário de exterior e ajuda para o escolher.',
   'More makers': 'Mais fabricantes',
   'We start working with more European makers, so there are more finishes, fabrics and modular sofas to choose from.': 'Passamos a trabalhar com mais fabricantes europeus e há mais acabamentos, tecidos e sofás modulares por onde escolher.',
   'The showroom comes first': 'Primeiro, o showroom',
@@ -270,7 +270,7 @@ export const translations = {
   'at least 350 sunny days': 'pelo menos 350 dias de sol',
   '80–160 sunny days': '80–160 dias de sol',
   'UV protection >98%': 'Proteção UV >98%',
-  'See them in the Algarve sun': 'Veja-os ao sol do Algarve',
+  'See them in Algarve sun': 'Veja-os ao sol do Algarve',
   'Browse all shade': 'Ver toda a sombra',
   // Projects page
 }

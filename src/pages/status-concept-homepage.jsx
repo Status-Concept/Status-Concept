@@ -141,7 +141,7 @@ export default function Homepage() {
               <img
                 key={image.src}
                 className={`home-hero-slide${heroSlide === index ? " is-active" : ""}`}
-                style={{ "--portrait-position": image.portraitPosition }}
+                style={{ "--portrait-position": image.portraitPosition, "--floor": image.floor, "--span": image.span, "--photo-ratio": image.width / image.height }}
                 src={image.src}
                 srcSet={image.srcSet}
                 sizes={image.sizes || "100vw"}
@@ -156,40 +156,41 @@ export default function Homepage() {
               />
             ))}
           </div>
-          <button type="button" className="home-hero-overlay home-hero-play"
-            aria-keyshortcuts="ArrowLeft ArrowRight"
-            onClick={() => setPlaying(current => !current)}
-            aria-label={playing ? (pt ? "Pausar apresentação" : "Pause slideshow") : (pt ? "Retomar apresentação" : "Resume slideshow")}>
-            <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5">
-              <path d={playing ? "M5.5 3.5v9m5-9v9" : "m6 3.5 6 4.5-6 4.5z"} />
-            </svg>
-          </button>
-          <div className="home-hero-arrows">
-            <button type="button" onClick={() => step(-1)} aria-label={pt ? "Fotografia anterior" : "Previous photo"}>
-              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15.5 4-8 8 8 8" /></svg>
-            </button>
-            <button type="button" onClick={() => step(1)} aria-label={pt ? "Fotografia seguinte" : "Next photo"}>
-              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m8.5 4 8 8-8 8" /></svg>
-            </button>
-          </div>
           <div className="home-hero-copy">
             <h1 id="home-title" data-no-translate>{pt ? "Viver ao ar livre" : "Life outdoors"}</h1>
-            <p className="home-hero-line" data-no-translate>{pt ? "Mobiliário de exterior no Algarve" : "Outdoor furniture in the Algarve"}</p>
             <LocalizedLink className="terrace-cta" to="/products">{pt ? "Explorar mobiliário" : "Explore furniture"}</LocalizedLink>
-            <LocalizedLink className="terrace-visit" to={visitPath()}>{pt ? "Visitar um showroom" : "Visit a showroom"}</LocalizedLink>
-          </div>
-          <div className="home-hero-gallery" role="group" aria-label={pt ? "Mobiliário na fotografia" : "Furniture in this photo"}>
-            {heroImages[heroSlide].pieces.map(([name, address]) => (
-              <LocalizedLink key={address} className="scene-title home-text-link" data-no-translate to={address}>
-                {pt ? "Ver mais de " : "See more of "}{name}
-              </LocalizedLink>
-            ))}
+            <div className="home-hero-gallery" role="group" aria-label={pt ? "Mobiliário na fotografia" : "Furniture in this photo"}>
+              {heroImages[heroSlide].pieces.map(([name, address]) => (
+                <LocalizedLink key={address} className="scene-title home-text-link" data-no-translate to={address}>
+                  {pt ? "Ver " : "View "}{name}
+                </LocalizedLink>
+              ))}
+            </div>
+            <div className="home-hero-arrows">
+              <button type="button" onClick={() => step(-1)} aria-label={pt ? "Fotografia anterior" : "Previous photo"}>
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15.5 4-8 8 8 8" /></svg>
+              </button>
+              <button type="button" className="home-hero-play"
+                aria-keyshortcuts="ArrowLeft ArrowRight"
+                onClick={() => setPlaying(current => !current)}
+                aria-label={playing ? (pt ? "Pausar apresentação" : "Pause slideshow") : (pt ? "Retomar apresentação" : "Resume slideshow")}>
+                <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <path d={playing ? "M5.5 3.5v9m5-9v9" : "m6 3.5 6 4.5-6 4.5z"} />
+                </svg>
+              </button>
+              <button type="button" onClick={() => step(1)} aria-label={pt ? "Fotografia seguinte" : "Next photo"}>
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m8.5 4 8 8-8 8" /></svg>
+              </button>
+            </div>
           </div>
         </section>
 
         <section ref={catalogueRef} id="home-categories" className="home-categories" aria-labelledby="category-title">
           <div className="home-section-heading">
-            <h2 id="category-title" className="ff">{pt ? "Explore o catálogo" : "Explore the catalogue"}</h2>
+            <div className="catalogue-intro">
+              <h2 id="category-title" className="ff">{pt ? "Explore o catálogo" : "Explore the catalogue"}</h2>
+              <p className="home-since fs" data-no-translate>{pt ? "Mobiliário de exterior no Algarve" : "Outdoor furniture in Algarve"}</p>
+            </div>
             <LocalizedLink className="home-text-link fs" to="/products">View all products</LocalizedLink>
           </div>
           <div className="home-category-grid">
@@ -214,7 +215,10 @@ export default function Homepage() {
               <h2 id="visit-title" className="ff">Showrooms</h2>
               <p className="home-since fs" data-no-translate>{pt ? "No Algarve desde 2013, com dois showrooms" : "In Algarve since 2013 with two showrooms"}</p>
             </div>
-            <LocalizedLink className="home-text-link fs" to="/about">{pt ? "Moradas e horários" : "Locations and hours"}</LocalizedLink>
+            <div className="visit-links">
+              <LocalizedLink className="home-text-link fs terrace-visit" to={visitPath()}>{pt ? "Visitar um showroom" : "Visit a showroom"}</LocalizedLink>
+              <LocalizedLink className="home-text-link fs" to="/about">{pt ? "Moradas e horários" : "Locations and hours"}</LocalizedLink>
+            </div>
           </div>
           <div className="home-category-grid">
             {SHOWROOMS.map(room => {
