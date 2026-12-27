@@ -139,6 +139,7 @@ it('pairs each Portuguese product action with the photo and retains both showroo
     step()
   }
   expect(screen.getByText('No Algarve desde 2013, com dois showrooms')).toBeTruthy()
+  expect(screen.getByRole('heading', { name: 'Oxford em destaque' })).toBeTruthy()
 })
 
 it('waits for the visible part of each category and never replays after focus or resize', () => {
@@ -184,7 +185,7 @@ it('waits for the visible part of each category and never replays after focus or
 
 it('groups the Oxford film, title and sofa link without a duration label', () => {
   const { container } = mount()
-  const section = screen.getByRole('heading', { name: 'Oxford Video Showcase' }).closest('section')
+  const section = screen.getByRole('heading', { name: 'Oxford Showcase' }).closest('section')
   expect(section.querySelector('video')).toBeTruthy()
   expect(section.querySelector('figcaption h2').id).toBe('film-title')
   expect(section.textContent).not.toContain('10 s')
@@ -198,4 +199,18 @@ it('serves every category and showroom tile in sizes that fit the tile', () => {
   const tiles = document.querySelectorAll('.home-category-image img')
   expect(tiles).toHaveLength(8)
   for (const tile of tiles) expect(tile.getAttribute('srcset')).toMatch(/ 800w/)
+  for (const [name, file, widths] of [
+    ['Quinta do Lago', 'showroom-quinta-sunset', [480, 800, 1200, 1440]],
+    ['Almancil', 'showroom-almancil-display', [480, 800, 1080]],
+  ]) {
+    const link = screen.getByRole('link', { name: new RegExp('^Directions to ' + name) })
+    expect(link.textContent.trim()).toBe(name)
+    const image = link.querySelector('img')
+    expect(image.getAttribute('src')).toBe(`/photography/${file}-${widths.at(-1)}.webp`)
+    for (const width of widths) {
+      const path = `/photography/${file}-${width}.webp`
+      expect(image.getAttribute('srcset')).toContain(`${path} ${width}w`)
+      expect(existsSync('public' + path)).toBe(true)
+    }
+  }
 })

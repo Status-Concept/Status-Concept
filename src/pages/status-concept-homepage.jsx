@@ -1,6 +1,6 @@
 import { newTabNote } from '../utils/newTabNote'
 import { heroImages } from "../data/homeHero";
-import { showroomPhotos } from "../data/showroomPhotos";
+import { homeShowroomPhotos } from "../data/showroomPhotos";
 import CollectionFilm from "../components/CollectionFilm";
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
@@ -13,7 +13,6 @@ import { visitPath } from "../utils/enquiryPath";
 
 // Lounge and Shade show photographs; the others were made for the categories: scripts/import-category-photography.mjs.
 const picture = name => ({ image: `/photography/${name}-1440.webp`, photo: { srcSet: photographySrcSet(name) } });
-const { 'quinta-do-lago': showroom, almancil } = showroomPhotos;
 
 const categories = [
   { key: "lounge", title: "Lounge", ...picture("berlin-v2") },
@@ -205,7 +204,7 @@ export default function Homepage() {
 
         <section className="home-film" aria-labelledby="film-title" data-no-translate>
           <CollectionFilm pt={pt}>
-            <h2 id="film-title" className="ff">{pt ? "Oxford em vídeo" : "Oxford Video Showcase"}</h2>
+            <h2 id="film-title" className="ff">{pt ? "Oxford em destaque" : "Oxford Showcase"}</h2>
           </CollectionFilm>
         </section>
 
@@ -224,10 +223,10 @@ export default function Homepage() {
                 <a className="home-category" key={room.key} href={room.maps} target="_blank" rel="noopener noreferrer"
                   aria-label={(pt ? `Como chegar ${room.toPt} ` : `Directions to ${room.name} `) + newTabNote(pt)}>
                   <span className="home-category-image">
-                    <img className={quinta ? undefined : "almancil-front"} src={(quinta ? showroom : almancil).src}
-                      srcSet={(quinta ? showroom : almancil).srcSet} sizes={quinta ? "(max-width: 700px) calc(100vw - 40px), 60vw" : "(max-width: 700px) 190vw, (max-width: 919px) 100vw, 80vw"} alt="" loading="lazy" decoding="async" />
+                    <img className={quinta ? undefined : "almancil-display"} {...homeShowroomPhotos[room.key]}
+                      sizes={quinta ? "(max-width: 700px) calc(100vw - 40px), 60vw" : "(max-width: 700px) 90vw, 45vw"} alt="" loading="lazy" decoding="async" />
                   </span>
-                  <span className="home-category-name">{room.name}<span aria-hidden="true">↗</span></span>
+                  <span className="home-category-name">{room.name}</span>
                 </a>
               );
             })}
