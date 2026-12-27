@@ -89,7 +89,6 @@ export default function Homepage() {
   // The neighbouring photographs wait until the first one is on screen, or the visitor moves on.
   const [neighboursReady, setNeighboursReady] = useState(false);
   const showsNeighbours = neighboursReady || heroSlide !== 0;
-  // The photograph itself pauses the slideshow. Reduced motion removes the fade.
   const [playing, setPlaying] = useState(true);
 
   useEffect(() => observeCatalogue(catalogueRef.current), []);

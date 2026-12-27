@@ -3,8 +3,15 @@
 export const pages = [
   {
     name: 'home', path: '',
-    // Focus between pointerdown and click must not move the link away from the pointer.
     async beforeScroll(page) {
+      // Check the rendered hit area, including any invisible button pseudo-elements.
+      const photoIsPassive = await page.evaluate(`(() => {
+        const area = document.querySelector('.home-hero-slides').getBoundingClientRect()
+        const target = document.elementFromPoint(area.left + area.width / 2, area.top + area.height / 2)
+        return target && !target.closest('button, a') && getComputedStyle(target).cursor !== 'pointer'
+      })()`)
+      if (!photoIsPassive) throw new Error('The carousel photo acts like a button')
+      // Focus between pointerdown and click must not move the link away from the pointer.
       const stable = await page.evaluate(`(() => {
         const cards = document.querySelectorAll('#home-categories .home-category')
         return cards.length >= 2 && [...cards].slice(0, 2).every(card => {
