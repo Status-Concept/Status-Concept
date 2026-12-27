@@ -217,6 +217,7 @@ it('shows the Sooty Berlin preview and resets the selection', async () => {
 
 it('keeps Sicily gallery views available when a fabric is selected', async () => {
   render(<MemoryRouter initialEntries={['/en/product/sicily-modular-set']}><App /></MemoryRouter>)
+  fireEvent.click(await screen.findByRole('button', { name: 'View photo 2' }))
   fireEvent.click(await screen.findByRole('button', { name: 'Lungo 002', exact: true }))
   // The whole set comes first, then the three modules.
   expect(screen.getByRole('button', { name: 'View photo 4' })).toBeTruthy()

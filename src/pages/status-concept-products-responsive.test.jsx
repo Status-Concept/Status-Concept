@@ -237,13 +237,17 @@ describe('responsive collection presentation', () => {
     expect(thumbs[4].querySelector('img').getAttribute('src')).toBe('/product-images/terrace/sicily-modular-set-v4.webp')
   })
 
-  it('opens the Sicily modules once a fabric is chosen, and at the top from the list of modules', async () => {
+  it('keeps the Sicily set cover separate from its fabric previews and opens each chosen module at the top', async () => {
     renderProductsAt('/en/product/sicily-modular-set?fabric=002')
     const gallery = await screen.findByRole('region', { name: 'Product gallery' })
     const thumbs = within(gallery).getAllByRole('button', { name: /^View photo / })
     expect(thumbs[1].getAttribute('aria-pressed')).toBe('true')
     expect(thumbs[1].querySelector('img').getAttribute('src')).toContain('/studio/sicily-lungo-002')
     fireEvent.click(thumbs[0])
+    expect(screen.queryByRole('group', { name: 'Fabric colour' })).toBeNull()
+    expect(screen.getByRole('link', { name: 'Choose a piece to see its fabrics' }).hash).toBe('#collection-pieces')
+    expect(thumbs[0].getAttribute('aria-pressed')).toBe('true')
+    fireEvent.click(thumbs[1])
     fireEvent.click(screen.getByRole('button', { name: 'Lead Chiné' }))
     expect(thumbs[1].getAttribute('aria-pressed')).toBe('true')
     expect(thumbs[1].querySelector('img').getAttribute('src')).toContain('/studio/sicily-lead-chine')

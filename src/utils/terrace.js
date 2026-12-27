@@ -1,7 +1,7 @@
 import { siteAddress } from './siteAddress'
 import { sizeText } from './sizeText'
 import { withQuery } from './withQuery'
-import { fabrics } from '../data/fabrics'
+import { fabricTitle, fabrics } from '../data/fabrics'
 import { routableProducts } from '../data/productCatalog'
 import { tableCaption, tableChoice } from '../data/tableFinishes'
 import { finishName } from '../data/finishNames'
@@ -129,7 +129,7 @@ export function inLanguage(stored, pt) {
   if (!product || part) return item
   // A piece that now comes in one fabric only was perhaps saved in another.
   if (product.studyFabric) item.fabric = product.photographedFabric
-  const name = (pt && product.ptName) || product.name
+  const name = fabricTitle((pt && product.ptName) || product.name, productColourViews[product.id] && item.fabric)
   // The showroom and the supplier know the kitchens by their English name.
   return { ...item, name, reference: product.category === 'kitchen' && name !== product.name ? product.name : undefined }
 }

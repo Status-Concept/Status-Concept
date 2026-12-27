@@ -30,6 +30,7 @@ import {
   expandProductCollection, joinCollections, refineProductResults, sortProducts, titleOf, typeNamed,
 } from '../utils/productList'
 import { productCount, productRoute, slug } from '../utils/productLinks'
+import { productIdFromSlug } from '../utils/productSlugs'
 import { asksForDiningSets, findResults } from '../utils/productSearch'
 import { searchText } from '../utils/searchText'
 import { CATEGORY_TITLES } from '../utils/siteMetadata'
@@ -108,7 +109,11 @@ export default function Products() {
     return params
   }, [query, pageCategory])
   const request = readRequest(pageCategory, searchParams)
-  const { category, collection, isKitchen, family, subcategory: requestedSubcategory, brand, builtIn, search, view, sort } = request
+  const { category, isKitchen, family, subcategory: requestedSubcategory, brand, builtIn, search, view, sort } = request
+  const groups = collectionGroups(allProducts, category)
+  const chosenId = productIdFromSlug(searchParams.get('piece'))
+  // A direct piece link from a filtered list can belong to a family of one.
+  const collection = request.collection || (chosenId && groups.find(group => group.pieces.some(piece => piece.id === chosenId))?.key) || ''
   const hasSearch = Boolean(search)
   const dining = category === 'dining' && !hasSearch && !collection
   // The dining list has a tab for each of its types. A type it does not know shows them all.
@@ -161,7 +166,6 @@ export default function Products() {
     }
   })()
 
-  const groups = collectionGroups(allProducts, category)
   // A filter, a search or a tab asks for pieces. Without any, a collection is one card.
   const refined = hasSearch || Boolean(collection || family || type || subcategory || brand)
   const entries = joinCollections(products, refined ? null : category, groups, { by: sort, pt })
@@ -178,7 +182,7 @@ export default function Products() {
   }
   // The filters belong to one category; the order and the view chosen stay, and the brand too among the results of a search. Only the kitchens have widths.
   const categoryAddress = (key, keptBrand = null) => addressWith({
-    cat: key, collection: null, piece: null, family: null, subcat: null, type: null, brand: keptBrand, mode: null, browse: null, ...(sort === 'width' && key !== 'kitchen' && { sort: null }),
+    cat: key, collection: null, piece: null, fabric: null, family: null, subcat: null, type: null, brand: keptBrand, mode: null, browse: null, ...(sort === 'width' && key !== 'kitchen' && { sort: null }),
   })
   // A filter keeps the visitor at the same place of the list. Another search starts at the top.
   const updateQuery = changes => goTo(addressWith(changes), { keepPlace: !('q' in changes) })
@@ -186,11 +190,12 @@ export default function Products() {
   // Old links with ?cat= move to the address of the category.
   const address = withLang(shownAddress, lang)
   if (!pageCategory && categoryFromPath(address.split('?')[0])) return <Navigate to={address} replace />
-  const standalone = pieces.length < 2 && allProducts.find(product => product.standalone && product.collection === collection)
+  const selectedPiece = pieces.some(piece => piece.id === chosenId)
+  const standalone = !selectedPiece && pieces.length < 2 && allProducts.find(product => product.standalone && product.collection === collection)
   if (standalone) return <Navigate to={withLang(`/product/${standalone.id}`, lang)} replace />
   // A collection named without its category opens in the one of its first piece.
   if (!category && pieces.length > 1) return <Navigate to={withLang(addressWith({ cat: getProductFacets(pieces[0]).category }), lang)} replace />
-  if (pieces.length === 1) return <Navigate to={withLang(productRoute(pieces[0]), lang)} replace />
+  if (pieces.length === 1 && (!selectedPiece || !category)) return <Navigate to={withLang(productRoute(pieces[0]), lang)} replace />
   // A part of a name ("bora") or a family that is now in another ("bella-reclining") opens the collection it belongs to.
   const group = inCollection && pieces.length > 0 && (groups.find(({ key }) => key === collection) || groups.find(({ pieces: own }) => own.includes(pieces[0])))
   const groupName = group && productCollectionLabel({ collection: group.name }, pt)
@@ -204,8 +209,8 @@ export default function Products() {
     {offered.map(({ key, label }) => <LocalizedLink key={key} aria-current={category === key ? 'page' : undefined} to={categoryAddress(key)}>{label}</LocalizedLink>)}
   </CategoryRail>
   if (pieces.length && !type && !subcategory && !brand) return <Layout>
-    {categoryRail}
-    <CollectionPage id={collection} name={groupName} pieces={pieces} chosenId={searchParams.get('piece')} addressWith={addressWith}
+    {!selectedPiece && categoryRail}
+    <CollectionPage id={collection} name={groupName} pieces={pieces} chosenId={chosenId} addressWith={addressWith}
       back={{ to: categoryAddress(category), label: labelOf(selectedCategory) }} pt={pt} />
   </Layout>
 

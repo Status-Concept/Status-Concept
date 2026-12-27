@@ -1,0 +1,87 @@
+.statvs-content .rd-product-panel > h1 {
+  color: var(--text-dark);
+  font-size: clamp(2rem, 1rem + 1.6vw, 2.625rem);
+  margin-bottom: 12px;
+}
+
+.statvs-content .rd-detail-layout:has(+ .fabric-related) {
+  padding-bottom: clamp(20px, 3svh, 32px);
+}
+
+/* Keep the thumbnail controls below the main photograph within reach. */
+@media (min-width: 800px) {
+  .statvs-content .rd-gallery-sticky .rd-desktop-main-image img {
+    max-height: clamp(18rem, min(64svh, 100svh - 17rem), 40rem);
+  }
+}
+
+/* Keep comparison and sample requests secondary to the fabric on the piece. */
+.rd-product-panel .colour-product-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  align-items: center;
+  padding: 0;
+  border: 0;
+}
+
+.rd-product-panel .colour-product-picker > :is(.fabric-choices, .finish-feedback) {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+
+.rd-product-panel .colour-product-picker .finish-feedback {
+  justify-content: flex-start;
+  gap: 0 24px;
+  flex-wrap: wrap;
+}
+
+.rd-product-panel .colour-product-picker .finish-action {
+  flex-shrink: 1;
+}
+
+.rd-product-panel .detail-fabric-note {
+  color: var(--text-grey);
+  font-size: .86rem;
+  line-height: 1.5;
+}
+
+.rd-product-panel .catalogue-description > .fabric-picker {
+  margin-bottom: 20px;
+}
+
+/* A single column on phones and portrait tablets keeps the image and fabrics together. */
+@media (max-width: 799px) {
+  .rd-product-panel .fabric-picker {
+    margin-inline: auto;
+  }
+
+  .statvs-content .rd-detail-layout:has(.fabric-picker, .detail-choose-piece, .colour-studio-note) .rd-main-photo :is(.rd-mobile-gallery-track, .rd-desktop-main-image) img {
+    max-height: 39svh;
+    aspect-ratio: 1.28;
+  }
+}
+
+.rd-product-panel .detail-choose-piece {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-block: 12px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.rd-product-panel .detail-choose-piece:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rd-product-panel .detail-choose-piece span {
+    transition: translate .2s ease-out;
+  }
+  .rd-product-panel .detail-choose-piece:is(:hover, :focus-visible) span {
+    translate: 0 3px;
+  }
+}

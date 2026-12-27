@@ -15,15 +15,14 @@ export function chosenFinishes(id, product, params) {
   const requestedFinish = params.get('finish')
   // A finish may have a different number of original camera angles.
   const selectedFabric = product.photosByFabric?.[requestedFabric] ? requestedFabric : product.photographedFabric
-  const separateFabricPhotos = params.get('fabric-photos') === '1'
-  const keepFabricView = product.keepViewOnFabricChange && !separateFabricPhotos
-  const photographedFabric = keepFabricView ? product.photographedFabric : selectedFabric
+  // Antigua's alternate fabric has different angles. Open those photos on the
+  // first click and leave out the scene that shows the original arrangement.
+  const separateFabricPhotos = product.keepViewOnFabricChange && selectedFabric !== product.photographedFabric
   const finish = product.finishes?.find(item => item.key === requestedFinish) || product.finishes?.[0]
   const referenceFinish = id === 'lisbon-dining-armchair' && requestedFinish
     ? product.finishes?.find(item => item.key === params.get('finish-reference')) : null
   return {
-    requestedFabric, requestedFrame, requestedFinish, selectedFabric, separateFabricPhotos, photographedFabric, finish, referenceFinish,
-    unmatchedFabricView: keepFabricView && selectedFabric !== photographedFabric,
+    requestedFabric, requestedFrame, requestedFinish, selectedFabric, separateFabricPhotos, photographedFabric: selectedFabric, finish, referenceFinish,
     photographedFrame: Object.hasOwn(product.photosByFrame || {}, requestedFrame) ? requestedFrame : product.photographedFrame,
     photographedFinish: referenceFinish || finish,
   }
@@ -40,11 +39,14 @@ export function productGallery({ id, product, table, choice, params, settingFail
   const tablePhotos = table ? [table.image, ...product.images.slice(1)] : []
   const gallery = withoutMaterialSwatches(table ? tablePhotos : photographedFinish?.images || product.photosByFrame?.[photographedFrame]
     || product.photosByFabric?.[photographedFabric] || product.images)
-  const studioPhotos = limitPageImages(gallery.length ? gallery : [product.image || sicilyCornerImg], product)
-    .filter(image => !settingFailed || image !== product.settingImage)
-  // A fabric study is made from one exact photograph, usually the approved white cover,
-  // so that photograph stays in the gallery while a study fabric is selected.
+  // The fabric study for some dining chairs is on their set photo, sometimes
+  // beyond the gallery limit. Bring that exact view forward before limiting.
   const studyView = productColourViews[id] ? null : getStudyView(id, requestedFabric)
+  const studyPhoto = studyView?.colour && studyView.model.original
+  const photos = studyPhoto && gallery.includes(studyPhoto)
+    ? [studyPhoto, ...gallery.filter(image => image !== studyPhoto)] : gallery
+  const studioPhotos = limitPageImages(photos.length ? photos : [product.image || sicilyCornerImg], product)
+    .filter(image => !settingFailed || image !== product.settingImage)
   const usesDefaultPhotos = !part && !table && params.get('view') === null
     && (!requestedFinish || requestedFinish === product.finishes?.[0]?.key) && !requestedFrame && (!requestedFabric || Boolean(studyView))
   const approvedMain = usesDefaultPhotos ? approvedWhitePhoto(id) || (params.get('size') ? undefined : parasolPhoto(id)) : undefined
@@ -54,7 +56,7 @@ export function productGallery({ id, product, table, choice, params, settingFail
   const wholeSet = setFirst ? listCover(id) : undefined
   const galleryOrder = productColourViews[id]
     ? [wholeSet, ...studioPhotos, approvedMain, approvedExtra]
-    : [approvedMain, ...studioPhotos, approvedExtra]
+    : [studyPhoto, approvedMain, ...studioPhotos, approvedExtra]
   // A digital terrace illustration closes the standard gallery. It shows the
   // catalogue fabric, so it is left out while another fabric's own photographs are open.
   // It shows the frame the page opens with too, so it is left out while another finish is open.

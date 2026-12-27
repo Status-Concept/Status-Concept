@@ -8,6 +8,7 @@ import { findResults } from '../utils/productSearch'
 import { slug } from '../utils/productLinks'
 import { familySlug } from '../data/collectionNames'
 import { getProductFacets } from '../data/productTaxonomy'
+import { fabricVariants } from '../utils/collectionFabrics'
 
 afterEach(() => {
   cleanup()
@@ -169,6 +170,87 @@ it('opens the collection when the piece in the address does not exist', async ()
   open('/en/products/lounge/?collection=berlin&piece=constructor')
   expect(await screen.findByText('Choose a piece to see it here.')).toBeTruthy()
   expect(chosen()).toBeUndefined()
+})
+
+it.each([['en', 'More from this collection', 'View this piece'], ['pt', 'Mais desta coleção', 'Ver a peça']])(
+  'keeps one Sicily fabric across the photo, all four pieces, navigation and detail link in %s',
+  async (lang, heading, openLabel) => {
+    const router = open(`/${lang}/products/lounge/?collection=sicily`)
+    const list = await screen.findByRole('list', { name: /Sicily/ })
+    const links = within(list).getAllByRole('link')
+    const pieces = collectionPieces(publicSearchProducts, 'sicily', 'lounge')
+    expect(links).toHaveLength(4)
+    expect(screen.queryByRole('heading', { name: heading })).toBeNull()
+    fireEvent.click(links[0])
+    await screen.findByRole('heading', { name: heading })
+    const check = (name, code, index) => {
+      const photos = pieces.map(piece => fabricVariants(piece).find(variant => variant.name === name).src)
+      expect(document.querySelector('.collection-photo img').getAttribute('src')).toBe(photos[index])
+      expect(links.map(link => link.querySelector('img').getAttribute('src'))).toEqual(photos)
+      expect(links.map(link => new URL(link.href).searchParams.get('fabric'))).toEqual(Array(4).fill(code))
+      expect(links[index].getAttribute('aria-current')).toBe('true')
+      const detail = new URL(screen.getByRole('link', { name: openLabel }).href).searchParams
+      expect(detail.get('fabric')).toBe(code)
+      expect(detail.get('part')).toBe(pieces[index].part || null)
+    }
+    check('Lungo 002', '002', 0)
+    const grey = screen.getByRole('button', { name: 'Lead Chiné' })
+    grey.focus()
+    fireEvent.click(grey)
+    await waitFor(() => expect(grey.getAttribute('aria-pressed')).toBe('true'))
+    expect(document.activeElement).toBe(grey)
+    check('Lead Chine', '3756', 0)
+    fireEvent.click(links[1])
+    await waitFor(() => expect(chosen()).toBe(links[1].textContent))
+    check('Lead Chine', '3756', 1)
+    fireEvent.click(screen.getByRole('button', { name: 'Savane Whisper' }))
+    await waitFor(() => expect(router.state.location.search).toContain('fabric=J349'))
+    check('Savane Whisper', 'J349', 1)
+    router.navigate(-1)
+    await waitFor(() => expect(chosen()).toBe(links[0].textContent))
+    check('Lead Chine', '3756', 0)
+  })
+
+it('retains the chosen fabric across a fixed table without changing the table or offering it upholstery', async () => {
+  open('/en/products/lounge/?collection=berlin&piece=berlin&fabric=3758')
+  const list = await screen.findByRole('list', { name: 'Berlin pieces' })
+  const table = within(list).getByRole('link', { name: 'Berlin Coffee Table' })
+  const name = 'Berlin Lounge Set · Sooty'
+  const sofa = within(list).getByRole('link', { name })
+  const tabletop = table.querySelector('img').getAttribute('src')
+  const fabric = sofa.querySelector('img').getAttribute('src')
+  expect(fabric).toContain('sooty')
+  fireEvent.click(table)
+  await waitFor(() => expect(chosen()).toBe('Berlin Coffee Table'))
+  expect(document.querySelector('.fabric-picker')).toBeNull()
+  expect(document.querySelector('.collection-photo img').getAttribute('src')).toBe(tabletop)
+  expect(new URL(screen.getByRole('link', { name: 'View this piece' }).href).searchParams.has('fabric')).toBe(false)
+  expect(sofa.querySelector('img').getAttribute('src')).toBe(fabric)
+  fireEvent.click(sofa)
+  await waitFor(() => expect(chosen()).toBe(name))
+  expect(screen.getByRole('button', { name: 'Sooty', pressed: true })).toBeTruthy()
+})
+
+it('keeps the photographed set on a filtered card until a specific Sicily piece has been chosen', async () => {
+  open('/en/products/lounge/?type=modular')
+  fireEvent.click(await screen.findByRole('link', { name: 'Sicily Modular Set' }))
+  const list = await screen.findByRole('list', { name: 'Sicily pieces' })
+  expect(chosen()).toBeUndefined()
+  expect(screen.queryByRole('group', { name: 'Fabric colour' })).toBeNull()
+  fireEvent.click(within(list).getByRole('link', { name: 'Sicily Ottoman' }))
+  await screen.findByRole('group', { name: 'Fabric colour' })
+  expect(document.querySelector('.collection-photo img').getAttribute('src')).toContain('sicily-ottoman-lungo')
+})
+
+it('can return to the original Crete daybed after the single available fabric study', async () => {
+  open('/en/products/sun-loungers/?piece=crete-lounger')
+  const original = await screen.findByRole('button', { name: 'Original' })
+  const photo = document.querySelector('.collection-photo img')
+  const first = photo.getAttribute('src')
+  fireEvent.click(screen.getByRole('button', { name: 'Lead Chiné' }))
+  await waitFor(() => expect(photo.getAttribute('src')).toContain('crete-lead-chine'))
+  fireEvent.click(original)
+  await waitFor(() => expect(photo.getAttribute('src')).toBe(first))
 })
 
 it.each([

@@ -145,16 +145,16 @@
 @media(max-width:900px){.set-tables ul {grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* A collection: one large picture, and the list of its pieces beside it or, on a phone, in a strip below it. */
-.statvs-content .collection-page {display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px clamp(24px,3vw,56px);align-items:start;padding-block:24px 84px}
+.statvs-content .collection-page {display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(12px,1.8svh,20px) clamp(24px,3vw,56px);align-items:start;padding-block:clamp(6px,1.3svh,16px) 84px}
 .collection-page > header {grid-column:1/-1}
-.statvs-content .collection-page h1 {margin:4px 0 0}
+.statvs-content .collection-page > header h1 {margin:4px 0 0;font-size:clamp(2rem,1rem + min(2.2vw,3.8svh),3.25rem)}
 .collection-photo {position:sticky;top:min(96px,calc(100dvh - var(--figure-height,0px) - var(--notice,0px) - var(--bottom-bar,0px) - 8px));margin:0;min-width:0}
 .collection-photo > div {position:relative;aspect-ratio:5/3;background:var(--white);border:1px solid var(--light-grey);overflow:hidden}
 .collection-photo > div > :is(img,video) {display:block;width:100%;height:100%;object-fit:contain}
 .collection-photo > .whole-collection > :is(img,video) {object-fit:cover}
-.collection-photo figcaption {display:flex;align-items:center;gap:12px;min-height:64px;padding-top:12px}
+.collection-photo figcaption {display:flex;align-items:center;gap:12px;min-height:44px;padding-top:8px}
 .collection-photo figcaption > div {flex:1;min-width:0}
-.collection-photo figcaption p {margin:0;color:var(--text-dark);font-size:1.08rem;line-height:1.35}
+.collection-photo figcaption p {margin:0;color:var(--text-dark);font-size:1rem;line-height:1.35}
 .collection-open {display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:none;font-weight:500;white-space:nowrap}
 .collection-open:hover {color:var(--accent)}
 .collection-pieces {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 16px;margin:0;padding:0;list-style:none}
@@ -176,7 +176,13 @@
     .collection-photo figcaption > .collection-open {opacity:.48}
   }
 }
-@media (max-width:1080px) {
+/* Keep the set and two rows of its parts together above the fold on a laptop. */
+@media (min-width:981px) {
+  .collection-page:not(.piece-selected) .collection-photo > div {width:100%;max-height:clamp(224px,100svh - 20rem,630px)}
+  .collection-pieces:not(.fabric-strip) {row-gap:clamp(12px,1.8svh,20px)}
+  .collection-pieces:not(.fabric-strip) img {max-height:clamp(104px,50svh - 12rem,260px)}
+}
+@media (max-width:980px) {
   .statvs-content .collection-page {grid-template-columns:minmax(0,1fr)}
   .collection-photo {position:static}
   .collection-pieces {grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -185,4 +191,10 @@
   .statvs-content .collection-page {padding-block:12px 56px;gap:12px}
   .collection-pieces {display:flex;gap:12px;margin-inline:-20px;padding:4px 20px 12px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:20px}
   .collection-pieces li {flex:0 0 44%;scroll-snap-align:start}
+}
+@media (max-width:760px) and (max-height:640px) {
+  .statvs-content .collection-page:not(.piece-selected) {padding-top:0;gap:8px}
+  .collection-page:not(.piece-selected) .collection-photo > div {width:100%;max-height:24svh}
+  .collection-page:not(.piece-selected) .collection-photo figcaption {min-height:32px}
+  .collection-pieces:not(.fabric-strip) img {max-height:14svh}
 }

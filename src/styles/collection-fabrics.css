@@ -1,0 +1,173 @@
+/* The same fabric choices are available on a collection and on its piece pages. */
+.fabric-picker {
+  --swatch:clamp(54px, 4.5vw, 66px);
+  width:fit-content;
+  max-width:100%;
+  color:var(--ink);
+  text-align:center;
+}
+.fabric-picker .fabric-choices {display:flex;justify-content:center;gap:clamp(14px,1.3vw,22px)}
+.fabric-picker .fabric-choices button {
+  position:relative;display:block;width:var(--swatch);height:var(--swatch);min-width:44px;min-height:44px;
+  appearance:none;padding:0;background:none;border:0;border-radius:50%;cursor:pointer;touch-action:manipulation;
+}
+.fabric-picker .fabric-choices button .fabric-texture {
+  display:block;position:relative;width:100%;height:100%;border-radius:50%;
+  background:var(--paper);outline:0;
+}
+.fabric-picker .fabric-texture img {
+  display:block;width:100%;height:100%;border-radius:50%;
+  border:1px solid #21180f14;object-fit:cover;
+}
+.fabric-picker .fabric-choices button .fabric-texture::after {
+  content:"";position:absolute;inset:-5px;border:1.75px solid currentColor;
+  border-radius:50%;width:auto;height:auto;background:none;opacity:0;transform:scale(.88);
+}
+.fabric-picker .fabric-choices [aria-pressed=true] .fabric-texture::after {opacity:1;transform:none}
+.fabric-picker .fabric-choices button:focus-visible {outline:2px solid var(--accent);outline-offset:8px}
+.fabric-picker .fabric-caption {margin-top:12px;font-size:1rem;line-height:1.35}
+.fabric-caption > span {display:block}
+
+/* Once a piece is selected the figure spans the page, with its own fabric panel. */
+.statvs-content .collection-page.piece-selected {
+  --piece-room:calc(100svh - var(--notice,0px));
+  display:block;padding-block:6px clamp(52px,6vw,104px);
+}
+.collection-thumbnail,.rd-desktop-main-image,.rd-mobile-gallery-track > button {position:relative}
+.piece-cover {
+  position:absolute;inset:0;pointer-events:none;
+  background:white no-repeat center / contain;
+}
+.rd-desktop-main-image .piece-cover {inset:0;padding:2%;background-origin:content-box}
+.piece-selected .collection-photo {
+  display:grid;grid-template-columns:56% minmax(0,1fr);align-items:center;
+  gap:clamp(38px,5vw,84px);position:static;
+}
+/* Leave a first row of pieces below the hero, even on wide, short laptop screens.
+   Only the media is height-limited. Titles, controls and captions can wrap and grow. */
+.piece-selected .collection-photo > div {
+  aspect-ratio:auto;height:clamp(220px,min(32vw,.56 * var(--piece-room) - 5.25rem),35rem);
+  border:none;overflow:visible;
+}
+.piece-selected .collection-photo > div > :is(img,.piece-cover) {scale:1.055}
+.piece-selected .collection-photo figcaption {display:block;padding:0;min-width:0}
+.statvs-content .piece-selected figcaption h1 {
+  margin:0;font-size:clamp(2.5rem,1rem + min(3vw,5.75svh),4.5rem);overflow-wrap:anywhere;
+}
+.piece-selected .collection-photo .piece-subtitle {
+  margin-top:clamp(4px,.8svh,9px);font-size:clamp(1.15rem,.75rem + min(.85vw,1.5svh),1.65rem);
+  line-height:1.16;letter-spacing:-.03em;text-wrap:balance;
+}
+.piece-selected .fabric-picker {--swatch:clamp(48px,min(5vw,.09 * var(--piece-room)),84px);margin-top:clamp(20px,3.5svh,34px)}
+.piece-selected .fabric-caption {font-size:clamp(1rem,.75rem + .35vw,1.125rem)}
+.piece-actions {display:flex;align-items:center;gap:clamp(14px,1.2vw,20px);margin-top:clamp(16px,3.2svh,32px)}
+.piece-actions .terrace-heart {
+  width:clamp(44px,5svh,48px)!important;height:clamp(44px,5svh,48px)!important;
+  border-color:#a29f98!important;flex-shrink:0;
+}
+.piece-actions .collection-open {gap:10px;font-size:clamp(1rem,.75rem + .45vw,1.2rem);font-weight:400;letter-spacing:-.015em}
+.piece-actions .collection-open svg {width:1.12em}
+
+/* Keep the current piece in its place in the family, marked with a small dot. */
+.fabric-related {margin:0 auto clamp(56px,6vw,100px)}
+.statvs-content .fabric-strip-title {
+  margin:clamp(14px,2.3svh,28px) 0 clamp(8px,1.35svh,16px);
+  font:400 clamp(1.5rem,.75rem + min(1.3vw,2.4svh),2.25rem)/1.12 var(--display);letter-spacing:-.035em;
+}
+.collection-pieces.fabric-strip {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:32px clamp(16px,2vw,34px);list-style:none;padding:0;margin:0;
+  overflow:visible;scroll-snap-type:none;
+}
+.collection-pieces.fabric-strip a {
+  display:block;min-height:44px;color:var(--text-dark);text-decoration:none;
+  font-size:clamp(.9rem,.625rem + .4vw,1.0625rem);line-height:1.26;letter-spacing:-.018em;text-align:center;
+}
+.collection-pieces.fabric-strip a img {
+  display:block;width:100%;aspect-ratio:auto;object-fit:contain;
+  height:clamp(80px,min(13vw,26svh - 2.25rem - var(--notice,0px) * .65),240px);
+  border:0;background:var(--white);box-shadow:none;
+}
+.collection-pieces.fabric-strip a span {display:block;padding-top:6px;color:inherit;text-wrap:balance}
+.collection-pieces.fabric-strip [aria-current] span::before {
+  content:"";display:inline-block;width:.55em;height:.55em;margin-right:.55em;vertical-align:.1em;
+  border-radius:50%;background:currentColor;
+}
+.collection-pieces.fabric-strip a:focus-visible,.piece-actions .collection-open:focus-visible {outline:2px solid var(--accent);outline-offset:4px}
+@media (hover:hover) {
+  .fabric-picker .fabric-choices button:not(:disabled,[aria-pressed=true]):hover .fabric-texture {outline:none;transform:translateY(-3px)}
+  .fabric-picker .fabric-choices button[aria-pressed=false]:hover .fabric-texture::after {opacity:.3;transform:none}
+  .piece-actions .collection-open:hover svg {transform:translateX(4px)}
+  .collection-pieces.fabric-strip a:hover {color:var(--accent)}
+  .collection-pieces.fabric-strip a:hover .collection-thumbnail {scale:1.03}
+}
+@media (max-width:980px) {
+  .piece-selected .collection-photo {grid-template-columns:minmax(0,1.45fr) minmax(265px,1fr);gap:30px}
+  .piece-selected .fabric-picker {--swatch:clamp(50px,6.5vw,62px)}
+  .piece-selected .collection-photo > div {height:clamp(220px,min(38vw,.52 * var(--piece-room) - 4.25rem),370px)}
+}
+@media (min-width:761px) and (max-height:700px) {
+  .piece-selected .fabric-picker {margin-top:18px}
+  .piece-actions {margin-top:14px}
+  .piece-selected .fabric-caption {margin-top:10px;font-size:1rem}
+}
+@media (max-width:760px) {
+  .statvs-content .collection-page.piece-selected {padding-block:4px 44px}
+  .piece-selected .collection-photo {grid-template-columns:minmax(0,1fr);gap:10px}
+  .piece-selected .collection-photo > div {height:clamp(148px,min(55vw,26svh - var(--notice,0px) * .5),285px)}
+  .piece-selected .collection-photo figcaption {text-align:center;padding:0}
+  .statvs-content .piece-selected figcaption h1 {font-size:clamp(2rem,1rem + 5vw,2.8rem)}
+  .piece-selected .collection-photo .piece-subtitle {font-size:1.08rem;margin-top:3px}
+  .piece-selected .fabric-picker {--swatch:clamp(48px,13vw,62px);margin:18px auto 0}
+  .piece-selected .fabric-choices {gap:20px}
+  .piece-selected .fabric-caption {margin-top:10px;font-size:.95rem}
+  .piece-actions {justify-content:center;margin-top:12px}
+  .piece-actions .terrace-heart {width:44px!important;height:44px!important}
+  .statvs-content .fabric-strip-title {font-size:clamp(1.35rem,.8rem + 2.5vw,1.75rem);margin:22px 0 10px}
+  .collection-pieces.fabric-strip {grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}
+  .collection-pieces.fabric-strip a {font-size:.92rem}
+  .collection-pieces.fabric-strip a img {height:clamp(78px,min(30vw,15svh - var(--notice,0px) * .3),180px)}
+  .collection-pieces.fabric-strip a span {padding-top:5px}
+}
+@media (max-width:760px) and (max-height:740px) {
+  .piece-selected .collection-photo {gap:4px}
+  .piece-selected .collection-photo > div {height:clamp(118px,24svh - var(--notice,0px) * .4 - 1rem,162px)}
+  .piece-selected .fabric-picker {--swatch:46px;margin-top:14px}
+  .piece-actions {margin-top:8px}
+  .statvs-content .fabric-strip-title {margin:14px 0 6px}
+  .collection-pieces.fabric-strip a img {height:clamp(72px,13svh,96px)}
+}
+@media (max-width:760px) and (max-height:640px) {
+  /* Put the fabric name alongside the samples on short phones. */
+  .statvs-content .collection-page.piece-selected {padding-top:0}
+  .piece-selected .collection-photo {gap:0}
+  .piece-selected .collection-photo > div {height:clamp(110px,21svh - .5rem,130px)}
+  .piece-selected .fabric-picker {
+    display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 14px;
+    --swatch:44px;width:min(100%,17.5rem);margin-top:12px;
+  }
+  .piece-selected .fabric-choices {gap:12px}
+  .piece-selected .fabric-caption {flex:1 1 5rem;font-size:.875rem;overflow-wrap:anywhere;margin-top:0;text-wrap:balance}
+  .piece-actions {margin-top:12px}
+  .collection-pieces.fabric-strip a img {height:clamp(60px,11svh,78px)}
+  .collection-pieces.fabric-strip a {font-size:.875rem}
+  .statvs-content .fabric-strip-title {margin:10px 0 4px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes piece-in {
+    from {opacity:0;transform:translateY(9px)}
+    to {opacity:1;transform:none}
+  }
+  .piece-selected .collection-photo figcaption,.piece-selected .piece-subtitle,
+  .fabric-strip-title,.fabric-strip li {animation:piece-in .52s var(--ease-out-expo) backwards}
+  .fabric-strip li:nth-child(4n+2) {animation-delay:.045s}
+  .fabric-strip li:nth-child(4n+3) {animation-delay:.09s}
+  .fabric-strip li:nth-child(4n) {animation-delay:.135s}
+  .fabric-caption > span,.fabric-strip [aria-current] span::before {animation:piece-in .32s var(--ease-out-expo)}
+  .fabric-picker .fabric-texture::after,.fabric-picker .fabric-texture,
+  .piece-actions .collection-open svg {transition:transform .32s var(--ease-out-expo),opacity .24s ease}
+  .fabric-picker .fabric-choices button:active .fabric-texture {transform:scale(.95)}
+  .piece-actions .collection-open,.collection-pieces.fabric-strip a {transition:color .22s ease,transform .28s var(--ease-out-expo)}
+  .collection-pieces.fabric-strip .collection-thumbnail {transition:scale .45s var(--ease-out-expo)}
+  .piece-actions .collection-open:active,.collection-pieces.fabric-strip a:active {transform:scale(.975)}
+}

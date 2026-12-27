@@ -3,6 +3,7 @@ import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import FabricImage from '../colour-preview/FabricImage'
 import { framePreviews, productColourViews, settingFabrics } from '../colour-preview/targets'
 import { baseFrames, offeredFrame } from '../colour-preview/variants'
+import { CollectionStrip } from '../components/CollectionFabrics'
 import Layout from '../components/Layout'
 import LocalizedLink from '../components/LocalizedLink'
 import PhotoViewer from '../components/PhotoViewer'
@@ -20,17 +21,19 @@ import PhoneBar from '../components/product/PhoneBar'
 import RelatedProducts from '../components/product/RelatedProducts'
 import TableFinishes from '../components/TableFinishes'
 
-import { finishLibrary } from '../data/fabrics'
+import { fabricLabel, fabricTitle, finishLibrary } from '../data/fabrics'
 import { fixedFrames } from '../data/fixedFrames'
 import { brandsOf } from '../data/furnitureBrands'
 import { kitchenCollectionPhotos } from '../data/kitchenHero'
-import { SICILY_PARTS, sicilyPartNames } from '../data/sicilyModules'
+import { SICILY_PARTS, sicilyIds, sicilyPartNames } from '../data/sicilyModules'
 import { movedProduct, pageProduct } from '../data/productPages'
 import { finishName } from '../data/finishNames'
 import { photoNotes, shortTexts, shownWith } from '../data/productTexts'
 import { savedAs, savedView } from '../data/savedViews'
 import { tableCaption, tableChoice } from '../data/tableFinishes'
 import { useFavorites } from '../FavoritesContext'
+import { fabricVariants } from '../utils/collectionFabrics'
+import { detailCollection } from '../utils/detailCollection'
 import { enquiryPath, samplesPath } from '../utils/enquiryPath'
 import { productSrcSet } from '../utils/imageVariants'
 import { getLangFromPath, withLang } from '../utils/language'
@@ -48,6 +51,7 @@ import { whatsappUrl } from '../utils/whatsapp'
 import NotFound from './NotFound'
 // Comes with the page: when it loaded apart, the buttons under it moved down once it arrived.
 import ProductColourPicker from '../colour-preview/ProductColourPicker'
+import '../components/product/detail-fabrics.css'
 
 const BERMUDA_NAMES = { left: 'Bermuda Left Lounge Chair', center: 'Bermuda Ottoman', right: 'Bermuda Right Lounge Chair' }
 
@@ -79,7 +83,8 @@ function ProductPage({ id, product }) {
   useLayoutEffect(() => { latestSearch.current = location.search }, [location.search])
   const mainPhoto = useRef(null)
 
-  const selectedPart = params.get('part')
+  const part = params.get('part')
+  const selectedPart = id === 'sicily-modular-set' && !SICILY_PARTS.includes(part) ? null : part
   const requestedView = params.get('view')
   const requestedSize = params.get('size')
   // The Sicily set opens on all its modules together, as on its card, so its numbered views start one later.
@@ -91,7 +96,7 @@ function ProductPage({ id, product }) {
   const partIndex = id === 'sicily-modular-set' ? Math.max(0, SICILY_PARTS.indexOf(selectedPart)) : 0
   const onModule = id === 'sicily-modular-set' && SICILY_PARTS.includes(selectedPart)
   const opensOnView = requestedView !== null && Number.isInteger(viewIndex) && viewIndex >= 0 && viewIndex < (productColourViews[id]?.length || 0)
-  const openingImg = opensOnView ? viewIndex + setFirst : fabricFor(params.get('fabric')) ? partIndex + setFirst : partIndex
+  const openingImg = onModule ? partIndex : opensOnView ? viewIndex + setFirst : fabricFor(params.get('fabric')) ? setFirst : 0
   const [activeImg, setActiveImg] = useState(openingImg)
   const [settingFailed, setSettingFailed] = useState(false)
   const [previewError, setPreviewError] = useState(false)
@@ -126,7 +131,11 @@ function ProductPage({ id, product }) {
   const measured = finish?.dims ? { ...product, dims: finish.dims, seats: finish.seats } : product
   const gallery = productGallery({ id, product, table, choice, params, settingFailed, setFirst, activeImg })
   const { active, images, originals, views, scenes, studioPhotos, studioPosition, studyView, inSetting, onWholeSet, onStudyPhoto, previewTarget, previewColour } = gallery
-  const hasColourPreview = Boolean(previewTarget)
+  // The cover and setting of the complete Sicily set have no fabric versions.
+  // A numbered studio view or a link to a specific module does.
+  const needsPiece = Boolean(setFirst && (onWholeSet || inSetting))
+  const modulePart = onModule ? selectedPart : setFirst && !needsPiece ? SICILY_PARTS[studioPosition(active)] : undefined
+  const hasColourPreview = Boolean(previewTarget && !needsPiece)
   const offersFrame = productColourViews[id] && !fixedFrames.has(id)
   const frameFinish = offeredFrame(id, requestedFrame)
   // The finish of the open photograph, when it can be shown in the others too.
@@ -148,9 +157,22 @@ function ProductPage({ id, product }) {
     query.set('size', sku)
     replaceSearch(query)
   }
+  // When the gallery is above the picker, bring it back into view without
+  // moving focus or scrolling the fabric choices behind the mobile toolbar.
+  const revealFabric = () => {
+    const photo = mainPhoto.current
+    if (window.innerWidth >= 800 || !photo || photo.getBoundingClientRect().top >= 0) return
+    const picker = photo.closest('.rd-detail-layout')?.querySelector('.fabric-picker')
+    const smooth = window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches
+    picker?.scrollIntoView?.({ block: 'end', behavior: smooth ? 'smooth' : 'instant' })
+  }
   const switchFinish = (key, value) => {
     const query = new URLSearchParams(latestSearch.current)
-    if (value === query.get(key)) return
+    if (key === 'fabric') revealFabric()
+    if (value === query.get(key)) {
+      if (key === 'fabric' && inSetting) setActiveImg(0)
+      return
+    }
     query.set(key, value)
     if (key === 'finish' && id === 'lisbon-dining-armchair') {
       query.delete('finish-reference')
@@ -168,14 +190,12 @@ function ProductPage({ id, product }) {
     } else if (key === 'finish-reference') {
       query.delete('finish-reference')
       setActiveImg(0)
-    } else if (key === 'fabric' && product.keepViewOnFabricChange) {
-      query.delete('fabric-photos')
-      if (choice.separateFabricPhotos) setActiveImg(0)
     } else {
+      if (key === 'fabric') query.delete('fabric-photos')
       setActiveImg(0)
     }
     replaceSearch(query)
-    if (window.innerWidth > 760 && window.innerWidth < 800 && (!table || mainPhoto.current?.getBoundingClientRect().bottom < 145)) {
+    if (key !== 'fabric' && window.innerWidth > 760 && window.innerWidth < 800 && (!table || mainPhoto.current?.getBoundingClientRect().bottom < 145)) {
       mainPhoto.current?.scrollIntoView?.({ block: 'start', behavior: 'instant' })
     }
   }
@@ -184,12 +204,14 @@ function ProductPage({ id, product }) {
     const next = new URLSearchParams(latestSearch.current)
     if (value) next.set(key, value)
     else next.delete(key)
-    if (!studyView && !inSetting && !onWholeSet && (active || selectedPart || next.has('view'))) next.set('view', String(studioPosition(active)))
+    if (!studyView && !inSetting && !onWholeSet && (active || selectedPart || next.has('view'))) next.set('view', String(onModule ? partIndex : studioPosition(active)))
     if (inSetting || onWholeSet) next.delete('view')
     replaceSearch(next)
   }
   const chooseFabric = colour => {
-    if (studyView) setActiveImg(Math.max(0, originals.indexOf(studyView.model.original)))
+    revealFabric()
+    if (onModule) setActiveImg(partIndex)
+    else if (studyView) setActiveImg(0)
     else if (inSetting || !studioPhotos.includes(originals[active])) setActiveImg(setFirst)
     updatePreference('fabric', colour ? fabricCode(colour.name) : '')
     setPreviewError(false)
@@ -209,7 +231,9 @@ function ProductPage({ id, product }) {
     }
   }
 
-  const displayName = displayNameOf(product, selectedPart, pt)
+  const chosenColour = needsPiece ? undefined : (onModule ? views[partIndex].colour : previewColour) || views[0].colour || (selectedFabric ? { name: selectedFabric } : undefined)
+  const nameFor = inPt => fabricTitle(displayNameOf(product, selectedPart, inPt), chosenColour?.name)
+  const displayName = nameFor(pt)
   const altOf = index => [displayName, finish?.captions[pt ? 1 : 0], (pt ? 'Vista ' : 'View ') + (index + 1)].filter(Boolean).join(' · ')
   const viewName = image => (!product.settingImage || scenes.includes(image) ? ''
     : image === product.settingImage ? (pt ? 'Ambiente' : 'In setting') : (pt ? 'Estúdio' : 'Studio'))
@@ -222,7 +246,7 @@ function ProductPage({ id, product }) {
   // The page of a Sicily module asks for that module, whichever photograph is open.
   const askedPhoto = onModule ? partIndex : inSetting ? 0 : active
   const configuration = table ? tableCaption(table)
-    : finish?.captions || product.captions?.[studioIndex] || (previewTarget?.label && !onWholeSet && !onModule ? [previewTarget.label, previewTarget.ptLabel] : null)
+    : finish?.captions || product.captions?.[studioIndex] || (previewTarget?.label && !needsPiece && !onModule ? [previewTarget.label, previewTarget.ptLabel] : null)
   // What is written under the title is about the open photograph. One without a caption has none.
   const [noteEn, notePt, notedPhoto] = photoNotes[id] || []
   const photoNote = (!notedPhoto || originals.includes(notedPhoto)) && (pt ? notePt : noteEn)
@@ -233,12 +257,12 @@ function ProductPage({ id, product }) {
   const selection = terraceItem({
     product, name: displayName, image: table?.image || (!views[0].colour && !views[0].framed && finish?.images[0]) || images[askedPhoto], top: table?.top.code, configuration, finish: finish?.key, part: selectedPart,
     view: onModule ? partIndex : productColourViews[id] ? savedView(id, studioIndex) : 0,
-    colour: (onModule ? views[partIndex].colour : previewColour) || views[0].colour || (selectedFabric ? { name: selectedFabric } : undefined), frame: table?.frame.name || photographedFrame || (offersFrame && frameFinish), size: table?.size || selectedSize,
+    colour: chosenColour, frame: table?.frame.name || photographedFrame || (offersFrame && frameFinish), size: table?.size || selectedSize,
     reference: pt ? kitchenReference : undefined,
   })
   const entry = savedAs(selection, earlierSavedId({ product, part: selectedPart }, selection.id), isFavorite)
   // The form may be read in the other language, so it gets the text in both.
-  const names = [false, true].map(inPt => selectionLine({ ...selection, name: displayNameOf(product, selectedPart, inPt), reference: inPt ? kitchenReference : undefined }, inPt, false))
+  const names = [false, true].map(inPt => selectionLine({ ...selection, name: nameFor(inPt), reference: inPt ? kitchenReference : undefined }, inPt, false))
   const enquiryName = names[pt ? 1 : 0]
   const page = productAddress(selection.route)
   const isFurniture = ['lounge', 'sunlounger', 'tables', 'dining'].includes(product.category)
@@ -250,7 +274,9 @@ function ProductPage({ id, product }) {
   const isKitchen = product.category === 'kitchen'
   const kitchenRange = product.collectionSlug || location.state?.product?.collection
   const kitchenPhoto = isKitchen && kitchenCollectionPhotos[kitchenRange]
+  const pieces = detailCollection(product)
   const allRelated = relatedProducts(product, selectedPart)
+    .filter(item => !pieces.some(piece => piece.id === item.id || piece.setId === item.id))
   const related = allRelated.filter(item => !relatedFeature || matchesFeature(item, relatedFeature)).slice(0, 6)
   const collection = productCollectionLabel(product, pt)
   const kicker = product.category === 'shade' ? collection
@@ -264,7 +290,7 @@ function ProductPage({ id, product }) {
     || (hasColourPreview && (studyView ? onStudyPhoto && Boolean(previewColour) : !previewTarget.sampleOnly && !product.sampleOnly && !inSetting))
   // Always on the page: a screen reader only speaks a change in a region it already knows.
   const news = [
-    photographedFabric && !previewColour && `${product.studyFabric ? (pt ? 'Tecido' : 'Fabric') : pt ? 'Tecido na fotografia' : 'Photographed fabric'}: ${photographedFabric.replace('Lead Chine', 'Lead Chiné')}`,
+    photographedFabric && !previewColour && `${product.studyFabric ? (pt ? 'Tecido' : 'Fabric') : pt ? 'Tecido na fotografia' : 'Photographed fabric'}: ${fabricLabel(photographedFabric)}`,
     settingFailed && (pt ? 'A fotografia de ambiente está indisponível.' : 'The setting photo is unavailable.'),
     relatedFeature && (related.length === 1 ? (pt ? '1 recomendação' : '1 recommendation')
       : `${related.length} ${pt ? 'recomendações' : 'recommendations'}`),
@@ -289,11 +315,20 @@ function ProductPage({ id, product }) {
         <aside className="rd-product-panel">
           {product.tag && <span className={`tag ${product.tag === 'New' ? 'tag-new' : 'tag-popular'}`}>{product.tag}</span>}
           {!product.standalone && <span className="rd-kicker fs" data-no-translate>{kicker}</span>}
-          <h1 className="rd-title ff" data-no-translate style={{ color: 'var(--text-dark)', fontSize: 'clamp(32px, 4vw, 48px)', fontWeight: 400 }}>{displayName}</h1>
+          <h1 className="rd-title ff" data-no-translate>{displayName}</h1>
           {brandsOf(branded).length > 0 && <p className="product-brand fs"><span className="sr-only" data-no-translate>{pt ? 'Marca: ' : 'Brand: '}</span><ProductBrand product={branded} pt={pt} /></p>}
           {table && <TableFinishes choice={table} pt={pt} onChange={switchFinish} />}
 
-          {product.copy && <ProductFinishes product={product} choice={choice} frames={frames} showFabricName={photographedFabric && !previewColour} samplesPath={hasColourPreview ? '' : samples} pt={pt} onChange={switchFinish} />}
+          {needsPiece && pieces.length > 0 && <a className="detail-choose-piece" href="#collection-pieces" data-no-translate>
+            {pt ? 'Escolher uma peça para ver os tecidos' : 'Choose a piece to see its fabrics'} <span aria-hidden="true">↓</span>
+          </a>}
+          {hasColourPreview && <ProductColourPicker model={previewTarget} variants={fabricVariants(product, modulePart)}
+            selected={previewColour} onChange={chooseFabric} pt={pt} samplesPath={samples}
+            settingFabric={originals[active] === product.settingImage ? undefined : settingFabrics[id]}
+            photoFabric={product.photoFabrics?.[studioIndex] || photographedFabric}
+            sampleOnly={!studyView && Boolean(product.sampleOnly || previewTarget.sampleOnly)}
+            otherView={Boolean(studyView) && !onStudyPhoto} inSetting={inSetting} />}
+          {product.copy && <ProductFinishes product={product} choice={choice} frames={frames} showFabricName={photographedFabric && !hasColourPreview} samplesPath={hasColourPreview ? '' : samples} pt={pt} onChange={switchFinish} />}
           {product.captions && caption && <p className="configuration-caption" data-no-translate>{caption[pt ? 1 : 0]}</p>}
           {product.tagline && !shortTexts[id] && !product.copy && !product.captions && (pt && portuguese().ptTaglines[product.id]
             ? <p className="rd-lede fs" data-no-translate>{portuguese().ptTaglines[product.id]}</p>
@@ -304,9 +339,7 @@ function ProductPage({ id, product }) {
             : `Shown with ${shownWith[id][0]}. Ask the showroom what is included.`}</p>}
           {photoNote && <p className="rd-lede fs" data-no-translate>{photoNote}</p>}
 
-          {hasColourPreview
-            ? <ProductColourPicker settingFabric={originals[active] === product.settingImage ? undefined : settingFabrics[id]} photoFabric={product.photoFabrics?.[studioIndex]} sampleOnly={!studyView && Boolean(product.sampleOnly || previewTarget.sampleOnly)} otherView={Boolean(studyView) && !onStudyPhoto} model={previewTarget} selected={previewColour} pt={pt} inSetting={inSetting} samplesPath={samples} onChange={chooseFabric} />
-          : fabricClasses ? <p className="rd-fabric-classes fs" data-no-translate><span>{pt ? 'Classe do tecido' : 'Fabric class'}</span>
+          {!previewTarget && (fabricClasses ? <p className="rd-fabric-classes fs" data-no-translate><span>{pt ? 'Classe do tecido' : 'Fabric class'}</span>
             {fabricClasses.map(number => (pt ? 'Classe ' : 'Class ') + number).join(' · ')}</p>
           : Boolean(product.colors?.length) && <div className="rd-swatch-row" role="group" aria-label={pt ? 'Cores e acabamentos' : product.colorLabel || 'Colours'}>
             {product.colors.map(colour => (
@@ -315,8 +348,8 @@ function ProductPage({ id, product }) {
                 <span className="fs" style={{ display: 'block', marginTop: 8, fontSize: 12, color: 'var(--sand-d)', textAlign: 'center' }}>{finishName(colour.name, pt)}</span>
               </div>
             ))}
-          </div>}
-          {productColourViews[id] && !hasColourPreview && <p className="colour-studio-note">{pt ? 'Esta vista ainda não tem pré-visualização de cor. Selecione uma vista preparada na galeria.' : 'Colour preview is not prepared for this view yet. Select a prepared gallery view.'}</p>}
+          </div>)}
+          {productColourViews[id] && !previewTarget && <p className="colour-studio-note">{pt ? 'Esta vista ainda não tem pré-visualização de cor. Selecione uma vista preparada na galeria.' : 'Colour preview is not prepared for this view yet. Select a prepared gallery view.'}</p>}
           {offersFrame && <FrameOptions pt={pt} names={baseFrames} selected={frameFinish} shown={shownFrame} onChange={chooseFrame} />}
           {!product.copy && frames}
           {settingFailed && <p data-no-translate>{pt ? 'A fotografia de ambiente está indisponível.' : 'The setting photo is unavailable.'}</p>}
@@ -333,6 +366,8 @@ function ProductPage({ id, product }) {
         </aside>
       </div>
 
+      {pieces.length > 0 && <CollectionStrip pieces={pieces} currentId={sicilyIds[modulePart] || id}
+        fabric={previewColour?.name || selectedFabric} pt={pt} />}
       {product.heroVideo && (
         <details className="catalogue-product-film">
           <summary>{pt ? 'Ver o vídeo' : 'Watch the video'}</summary>
@@ -342,8 +377,8 @@ function ProductPage({ id, product }) {
         </details>
       )}
       {kitchenPhoto && <KitchenBanner photo={kitchenPhoto} name={product.collection} range={kitchenRange} pt={pt} />}
-      <RelatedProducts title={isKitchen || product.id === 'sicily-modular-set' ? 'Pieces that work together' : 'You may also like'} items={related}
-        features={relatedFeatures(product, allRelated, pt)} feature={relatedFeature} pt={pt} onFeature={setRelatedFeature} allPath={CATEGORY_SLUGS[getProductFacets(product).category] ? '/products?cat=' + getProductFacets(product).category : '/products'} />
+      {allRelated.length > 0 && <RelatedProducts title={isKitchen || product.id === 'sicily-modular-set' ? 'Pieces that work together' : 'You may also like'} items={related}
+        features={relatedFeatures(product, allRelated, pt)} feature={relatedFeature} pt={pt} onFeature={setRelatedFeature} allPath={CATEGORY_SLUGS[getProductFacets(product).category] ? '/products?cat=' + getProductFacets(product).category : '/products'} />}
       </main>
 
       {<PhoneBar saved={isFavorite(entry.id)} onSave={() => toggleFavorite(entry)} proposalPath={proposalPath} whatsapp={whatsapp} pt={pt}>

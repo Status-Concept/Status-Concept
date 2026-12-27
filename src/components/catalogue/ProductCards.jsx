@@ -8,12 +8,15 @@ import FavoriteButton from '../../FavoriteButton'
 import { brandsOf } from '../../data/furnitureBrands'
 import { listTexts } from '../../data/listTexts'
 import { shortTexts } from '../../data/productTexts'
+import { getProductFacets } from '../../data/productTaxonomy'
 import { cardSelection } from '../../utils/cardSelection'
+import { canChooseFabric, fabricVariants, openingFabric } from '../../utils/collectionFabrics'
 import { productSrcSet } from '../../utils/imageVariants'
 import { kitchenWidth } from '../../utils/kitchenWidth'
 import { portuguese } from '../../utils/portuguese'
 import { ambientPhoto, isSet, isSicilySetCard, productBrandLabel, productHasImage, titleOf } from '../../utils/productList'
 import { productRoute } from '../../utils/productLinks'
+import { productSlug } from '../../utils/productSlugs'
 import { productThumbnail } from '../../utils/productThumbnail'
 import { seatsText } from '../../utils/seatsText'
 
@@ -31,9 +34,22 @@ export function CardLabel({ product, showBrand, pt, className }) {
   </span>
 }
 
-export const Heart = ({ product, pt, ...props }) => <FavoriteButton product={cardSelection(product, pt)} earlierId={product.id} {...props} />
+export function Heart({ product, pt, variant, ...props }) {
+  const opening = openingFabric(product)
+  const selected = variant || (opening && fabricVariants(product).find(choice => choice.name === opening))
+  return <FavoriteButton product={cardSelection(product, pt, selected)}
+    earlierId={!selected || opening === selected.name ? product.id : undefined} {...props} />
+}
 
-const Name = ({ product, pt }) => <h2 className="ff"><LocalizedLink className="rd-card-link" data-no-translate to={productRoute(product)} state={{ product }}>{titleOf(product, pt)}</LocalizedLink></h2>
+// A filtered card and its matching piece inside a collection open on the same choices.
+// The Sicily cover represents several modules and needs the visitor to pick one first.
+function cardRoute(product) {
+  if (isSicilySetCard(product)) return '/products?cat=lounge&collection=sicily'
+  if (!canChooseFabric(product)) return productRoute(product)
+  return '/products?' + new URLSearchParams({ cat: getProductFacets(product).category, piece: productSlug(product.id) })
+}
+
+const Name = ({ product, pt }) => <h2 className="ff"><LocalizedLink className="rd-card-link" data-no-translate to={cardRoute(product)} state={{ product }}>{titleOf(product, pt)}</LocalizedLink></h2>
 
 const Width = ({ product, pt }) => {
   const width = kitchenWidth(product, pt)
@@ -156,7 +172,7 @@ export function QuickView({ products, openId, pt, onOpen }) {
       <div className="viewer-name" aria-live="polite">{title}</div>
       <div className="viewer-actions">
         <Heart product={product} pt={pt} size={18} />
-        <LocalizedLink className="viewer-link" to={productRoute(product)} state={{ product }}>
+        <LocalizedLink className="viewer-link" to={cardRoute(product)} state={{ product }}>
           {pt ? 'Ver produto' : 'View product'}
         </LocalizedLink>
       </div>
