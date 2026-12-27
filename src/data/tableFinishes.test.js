@@ -53,7 +53,7 @@ it('offers every Lisbon and Florida length while keeping one picture per finish'
   }
   for (const size of ['240', '300']) {
     expect(tableChoice('florida-dining', new URLSearchParams('size=' + size)).image)
-      .toBe('/product-images/studio/table-florida-240-P1-snow-mountain-v2.webp')
+      .toBe('/product-images/studio/table-florida-240-P1-snow-mountain-v3.webp')
   }
   expect(tableChoice('florida-dining', new URLSearchParams()).size.cm).toBe(240)
   expect(tableChoice('florida-dining', new URLSearchParams('size=300')).size.sku).toBe('ABA21.0004')

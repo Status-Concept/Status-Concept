@@ -28,7 +28,7 @@ export const inspirationSets = [
     id: 'orland-dining-set', name: 'Florida Dining Table & Orlando Armchairs', ptName: 'Mesa de jantar Florida e cadeiras com braços Orlando',
     collection: 'Florida & Orlando', image: 'catalog/orland-dining-set/01', scene: 'terrace/orland-dining-set',
     pieces: [
-      { id: 'florida-dining', name: 'Florida Dining Table', ptName: 'Mesa de jantar Florida', thumbnail: '/product-images/studio/table-florida-240-P1-snow-mountain-v2.webp' },
+      { id: 'florida-dining', name: 'Florida Dining Table', ptName: 'Mesa de jantar Florida', thumbnail: '/product-images/studio/table-florida-240-P1-snow-mountain-v3.webp' },
       { id: 'orlando-dining-armchair', name: 'Orlando Dining Armchair', ptName: 'Cadeira de jantar Orlando com braços' },
     ],
   },
