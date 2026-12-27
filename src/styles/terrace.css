@@ -131,9 +131,6 @@ html {scroll-padding:calc(var(--header-h) + 8px) 0 calc(var(--bottom-bar,0px) + 
 }
 .home-hero-arrows svg {width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .home-hero-arrows .home-hero-play svg {width:17px;height:17px}
-/* Also use the open area of the photo to pause. Keep links above this hit area. */
-.home-hero-arrows .home-hero-play {z-index:2}
-.home-hero-play::before {content:"";position:absolute;inset:0}
 .home-hero-arrows button:focus-visible {outline:2px solid white;outline-offset:3px}
 @media(hover:hover) {
   .home-hero-arrows button {transition:background .2s ease}
