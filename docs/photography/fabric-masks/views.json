@@ -772,7 +772,7 @@
   ]}},
   "crete": {"photograph": "studio/base-crete-v2.webp", "fabrics": ["lead-chine"], "settings": {"edge": {"need": [60, 110]}}},
   "gibraltar": {"photograph": "studio/base-gibraltar-v3.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"need": [60, 110], "along": 2}, "shade": 0.6}},
-  "luanda": {"photograph": "studio/base-luanda-v2.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"along": 0.7, "need": [100, 150], "outer": 1, "sigma": 1.2}, "lines": [
+  "luanda": {"photograph": "studio/base-luanda-v3.webp", "fabrics": ["lead-chine", "nature-grey", "sooty"], "settings": {"edge": {"along": 0.7, "need": [100, 150], "outer": 1, "sigma": 1.2}, "lines": [
     [1212.5, 508.31, 1235.81, 522.62, -0.52329, 0.85215, [-0.319, 0.095, 0.286, -0.125], 2.2],
     [1443.9, 539.24, 1468.02, 524.72, 0.51575, 0.85674, [-0.023, 0.033, 0.023, -0.041], 2.2],
     [1483.26, 515.67, 1487.86, 512.45, 0.57425, 0.81868, [-0.059, 0.093, 0.056, -0.087], 2.2],

@@ -27,7 +27,7 @@ it('uses revised studio originals and a new name for every remade preview', () =
         expect(colour.image).toBe(original)
         continue
       }
-      const version = colour.name === 'Savane Whisper' ? 'v7' : ['bali-single', 'gibraltar'].includes(key) ? 'v6' : 'v5'
+      const version = colour.name === 'Savane Whisper' ? 'v7' : ['bali-single', 'gibraltar', 'luanda'].includes(key) ? 'v6' : 'v5'
       expect(colour.image).toBe(`/product-images/studio/${key}-${colour.name.toLowerCase().replaceAll(' ', '-')}-${version}.webp`)
     }
   }

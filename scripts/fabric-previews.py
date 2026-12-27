@@ -38,7 +38,7 @@ PICTURES = os.path.join(ROOT, 'public', 'product-images')
 MASKS = os.path.join(ROOT, 'docs', 'photography', 'fabric-masks')
 VERSION = '-v5'
 # These were made once more, after the others. The views with the weave of Savane Whisper have '-v7'.
-REMADE = re.compile(r'^study-antalya-daybed-|^study-local-product-26644af809e8-|^study-athens-|^bali-single-|^gibraltar-')
+REMADE = re.compile(r'^study-antalya-daybed-|^study-local-product-26644af809e8-|^study-athens-|^bali-single-|^gibraltar-|^luanda-(?!armchair|lounge)')
 
 # The upholstery tones the owner confirmed: upholsteryRGB in src/colour-preview/fabricDisplay.js.
 # Savane Whisper takes its final tone in fabric_weave.py.
