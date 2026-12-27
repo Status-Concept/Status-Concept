@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom'
 import App from '../App'
 import { inspirationSets } from '../data/inspirationSets'
 import { pageProduct } from '../data/productPages'
+import { productIdFromSlug } from '../utils/productSlugs'
 
 afterEach(cleanup)
 
@@ -11,7 +12,7 @@ const open = async (address, title) => {
   render(<MemoryRouter initialEntries={[`/en/products/${address}`]}><App /></MemoryRouter>)
   expect(await screen.findByRole('heading', { level: 1, name: title })).toBeTruthy()
   const image = document.querySelector('.collection-photo img')
-  const pieces = [...document.querySelectorAll('.collection-pieces a')].map(link => new URL(link.href).searchParams.get('piece'))
+  const pieces = [...document.querySelectorAll('.collection-pieces a')].map(link => productIdFromSlug(new URL(link.href).searchParams.get('piece')))
   return { banner: image?.getAttribute('src'), pieces }
 }
 

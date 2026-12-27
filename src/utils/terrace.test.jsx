@@ -49,6 +49,21 @@ it('restores guest variants and existing favourites before requesting a quotatio
 const FAVOURITES = 'status_concept_favorites'
 const storedIds = () => JSON.parse(localStorage.getItem(FAVOURITES) || '[]').map(item => item.id)
 const openPage = path => render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
+
+it('uses the selected fabric in the Berlin title, both enquiry languages and restored favourites', async () => {
+  openPage('/en/product/berlin')
+  fireEvent.click(await screen.findByRole('button', { name: 'Sooty' }))
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Berlin Lounge Set · Sooty')
+  const enquiry = new URL(document.querySelector('.statvs-product-actions a').href).searchParams
+  expect(enquiry.get('product')).toContain('Berlin Lounge Set · Sooty')
+  expect(enquiry.get('product_pt')).toContain('Conjunto Berlin · Sooty')
+  fireEvent.click(screen.getByText('Save to My Terrace'))
+  await waitFor(() => expect(storedIds()).toHaveLength(1))
+  const [id] = storedIds()
+  expect(inLanguage({ id }, true).name).toBe('Conjunto Berlin · Sooty')
+  expect(terraceMessage([{ id }], false)).not.toContain('Lead Chiné')
+})
+
 const saveFrom = async path => {
   openPage(path)
   fireEvent.click(await screen.findByText('Save to My Terrace'))
@@ -180,9 +195,9 @@ it.each([
   ['dining&type=table', '/en/product/laguna-dining-table/'],
   ['shade', '/en/product/glatz-alu-smart/'],
   ['kitchen', '/en/product/teak-carbon-line-kamado-table/'],
-  ['lounge&collection=sicily&subcat=upholstered', '/en/product/sicily-modular-set/?part=centre'],
+  ['lounge&collection=sicily&subcat=upholstered', '/en/products/lounge/?piece=sicily-centre-module', '/en/product/sicily-modular-set/?part=centre&fabric=002'],
   ['dining&type=bar-stool', '/en/product/reno-bar-chair/'],
-])('knows a %s piece saved in the catalogue on its page: %s', async (category, path) => {
+])('knows a %s piece saved in the catalogue on its page: %s', async (category, path, detail) => {
   openPage('/en/products?cat=' + category)
   await waitFor(() => expect(document.querySelector(`.rd-product-card a[href="${path}"]`)).toBeTruthy())
   const card = document.querySelector(`.rd-product-card a[href="${path}"]`).closest('.rd-product-card')
@@ -190,6 +205,12 @@ it.each([
   expect(storedIds()).toHaveLength(1)
   cleanup()
   openPage(path)
+  if (detail) {
+    const piece = await screen.findByRole('link', { name: 'View this piece' })
+    expect(piece.getAttribute('href')).toBe(detail)
+    expect(document.querySelector('.piece-actions .terrace-heart').getAttribute('aria-pressed')).toBe('true')
+    fireEvent.click(piece)
+  }
   expect(await screen.findByText('Remove from My Terrace')).toBeTruthy()
 }, 30000)
 

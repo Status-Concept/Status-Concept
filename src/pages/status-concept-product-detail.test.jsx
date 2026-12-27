@@ -238,13 +238,11 @@ describe('product recommendation filters', () => {
   ])('opens the Sicily %s recommendation for %s as that individual piece', async (part, next) => {
     const pieces = { corner: 'Sicily Corner Module', centre: 'Sicily Centre Module', ottoman: 'Sicily Ottoman' }
     renderProduct(`sicily-modular-set?part=${part}`)
-    const region = (await screen.findByRole('heading', { name: 'Pieces that work together' })).closest('section')
-    expect(within(region).queryByRole('heading', { name: pieces[part], exact: true })).toBeNull()
-    for (const [key, name] of Object.entries(pieces)) {
-      if (key === part) continue
-      expect(within(region).getByRole('link', { name: `View ${name}`, exact: true })).toBeTruthy()
-    }
-    fireEvent.click(within(region).getByRole('link', { name: `View ${pieces[next]}`, exact: true }))
+    const region = await screen.findByRole('list', { name: 'More from this collection' })
+    expect(within(region).getAllByRole('link')).toHaveLength(4)
+    expect(within(region).getByRole('link', { name: pieces[part], current: true })).toBeTruthy()
+    expect(screen.queryByRole('heading', { name: 'Pieces that work together' })).toBeNull()
+    fireEvent.click(within(region).getByRole('link', { name: pieces[next], exact: true }))
     expect(await screen.findByRole('heading', { name: pieces[next], level: 1, exact: true })).toBeTruthy()
   })
 
@@ -296,7 +294,7 @@ describe('product recommendation filters', () => {
   })
 })
 
-it('keeps the Antigua camera view when selecting an unmatched fabric and offers its separate photographs', () => {
+it('opens the separate photographs of the Antigua sofa set as soon as its fabric changes', () => {
   renderProduct('antigua-sofa-pair')
   const gallery = screen.getByRole('region', {name:'Product gallery'})
   const selectedPhoto = () => gallery.querySelector('.rd-desktop-main-image img').getAttribute('src')
@@ -306,11 +304,7 @@ it('keeps the Antigua camera view when selecting an unmatched fabric and offers 
   expect(selectedPhoto()).toContain('antigua-sofa-pair-1.webp')
   fireEvent.click(screen.getByRole('button',{name:'Nature Grey'}))
   expect(screen.getByRole('button',{name:'Nature Grey'}).getAttribute('aria-pressed')).toBe('true')
-  expect(thumbs()).toHaveLength(2)
-  expect(selectedPhoto()).toContain('antigua-sofa-pair-1.webp')
-  expect(screen.getByText('This fabric is not photographed from the same angle and with the same layout.')).toBeTruthy()
   expect(new URL(document.querySelector('.statvs-product-actions a').href).searchParams.get('product')).toContain('Nature Grey')
-  fireEvent.click(screen.getByRole('button',{name:'View photos of this fabric'}))
   expect(thumbs()).toHaveLength(2)
   expect(selectedPhoto()).toContain('antigua-sofa-pair-4.webp')
   expect(screen.getByRole('link',{name:/Explore bespoke finishes/}).getAttribute('href')).toContain('sample=Nature%20Grey')
@@ -318,6 +312,50 @@ it('keeps the Antigua camera view when selecting an unmatched fabric and offers 
   expect(selectedPhoto()).toContain('antigua-sofa-pair-5.webp')
   fireEvent.click(screen.getByRole('button',{name:'Lead Chiné'}))
   expect(selectedPhoto()).toContain('antigua-sofa-pair-1.webp')
+})
+
+it('keeps the chosen Sicily module and fabric in sync with all four links, even after browsing other photos', () => {
+  renderProduct('sicily-modular-set?part=centre')
+  const image = () => document.querySelector('.rd-desktop-main-image img').getAttribute('src')
+  const pieces = () => within(screen.getByRole('list', { name: 'More from this collection' })).getAllByRole('link')
+  fireEvent.click(screen.getByRole('button', { name: 'View photo 3' }))
+  const lead = screen.getByRole('button', { name: 'Lead Chiné' })
+  lead.focus()
+  fireEvent.click(lead)
+  expect(document.activeElement).toBe(lead)
+  expect(image()).toContain('sicily-centre-lead-chine')
+  expect(pieces().map(link => link.querySelector('img').getAttribute('src'))).toEqual([
+    '/product-images/studio/sicily-lead-chine-v5.webp',
+    '/product-images/studio/sicily-centre-lead-chine-v5.webp',
+    '/product-images/studio/sicily-ottoman-lead-chine-v5.webp',
+    '/product-images/studio/study-sicily-chaise-lead-chine-v5.webp',
+  ])
+  for (const link of pieces()) expect(new URL(link.href).searchParams.get('fabric')).toBe('3756')
+  fireEvent.click(pieces()[3])
+  expect(image()).toContain('study-sicily-chaise-lead-chine')
+  fireEvent.click(screen.getByRole('button', { name: 'Lungo 002' }))
+  expect(image()).toContain('study-sicily-chaise-lungo-002')
+  for (const link of pieces()) expect(link.querySelector('img').getAttribute('src')).toContain('lungo-002')
+  fireEvent.click(pieces()[2])
+  expect(image()).toContain('sicily-ottoman-lungo-002')
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Sicily Ottoman')
+})
+
+it.each([
+  ['orlando-dining-armchair', 'orland-dining-set'],
+  ['zanzibar-dining-armchair', 'zanzibar-dinning'],
+  ['laguna-dining-chair', 'laguna-dining-set'],
+])('opens the actual fabric study for %s on a click and via a direct link', (id, study) => {
+  const image = () => document.querySelector('.rd-desktop-main-image img').getAttribute('src')
+  renderProduct(id)
+  const original = image()
+  fireEvent.click(screen.getByRole('button', { name: 'Sooty' }))
+  expect(image()).toContain(`study-${study}-sooty`)
+  fireEvent.click(screen.getByRole('button', { name: 'Original' }))
+  expect(image()).toBe(original)
+  cleanup()
+  renderProduct(id + '?fabric=10040')
+  expect(image()).toContain(`study-${study}-nature-grey`)
 })
 
 it('uses the intact Berlin Nature Grey original instead of a damaged transparent overlay', () => {
@@ -530,7 +568,7 @@ it('starts afresh when another module is opened from the page', () => {
   fireEvent.click(screen.getByRole('button', { name: 'View photo 1' }))
   fireEvent.click(screen.getByRole('button', { name: 'Dimensions' }))
   expect([openThumb(), openTab()]).toEqual(['View photo 1', 'Dimensions'])
-  fireEvent.click(document.querySelector('.related-link[href$="part=centre"]'))
+  fireEvent.click(screen.getByRole('link', { name: 'Sicily Centre Module' }))
   expect([openThumb(), openTab()]).toEqual(['View photo 2', 'Specs'])
 })
 

@@ -36,6 +36,16 @@ export const pages = [
       expect(await page.waitFor(`${photo}?.includes('sicily-v3')`), 'the Sicily collection does not open on the whole set')
       await page.evaluate(`document.querySelector('.collection-pieces a')?.click()`)
       expect(await page.waitFor(`location.search.includes('piece=') && ${photo} && !${photo}.includes('sicily-v3')`), 'choosing a piece of the Sicily collection does not show it')
+      const swatches = `[...document.querySelectorAll('.fabric-picker .fabric-texture img')]`
+      expect(await page.waitFor(`${swatches}.length === 3 && ${swatches}.every(img => img.naturalWidth && img.width >= 44 && img.height >= 44)`),
+        'the three fabric samples must be loaded and big enough to tap')
+      await page.evaluate(`document.querySelector('.fabric-picker button[title="Lead Chiné"]')?.click()`)
+      const photos = `[...document.querySelectorAll('.collection-photo > div img, .fabric-strip a img')]`
+      expect(await page.waitFor(`${photos}.length === 5 && ${photos}.every(img => img.currentSrc.includes('lead-chine') && img.complete && img.naturalWidth)
+        && !document.querySelector('.piece-cover')`), 'the main Sicily photo and all four pieces must change fabric together')
+      await page.evaluate(`document.querySelector('.fabric-strip a[href*="sicily-centre-module"]')?.click()`)
+      expect(await page.waitFor(`${photo}?.includes('sicily-centre-lead-chine') && document.querySelector('.collection-open')?.href.includes('fabric=3756')`),
+        'a new module must keep the fabric in the photo and the detail link')
     },
   },
   {
@@ -66,6 +76,30 @@ export const pages = [
       expect(await page.waitFor(`document.querySelector('.collection-photo img')?.currentSrc.includes('laguna-dining-set')`), 'the collection does not open on its pieces together')
     },
   },
+  // Use the available page area at 100% zoom, excluding the browser and OS toolbars.
+  ...[[1890, 911, 4], [1366, 660, 4], [390, 844, 2], [320, 568, 2]].map(([width, height, columns]) => ({
+    name: 'collection first row',
+    path: width === 320 ? 'products/dining/?collection=bora-bora&piece=bora-bora-slim'
+      : 'products/lounge/?collection=luanda&piece=luanda&fabric=3756',
+    widths: [width], height,
+    async check(page, { expect }) {
+      const visible = `(async () => {
+        await document.fonts.ready
+        const items = [...document.querySelectorAll('.fabric-strip a')].slice(0, ${columns})
+        const limit = document.querySelector('.cookie-banner')?.getBoundingClientRect().top ?? innerHeight
+        const inView = element => {
+          const box = element?.getBoundingClientRect()
+          return box?.width > 0 && box.height > 0 && box.top >= 0 && box.bottom <= limit &&
+            box.left >= 0 && box.right <= innerWidth
+        }
+        return inView(document.querySelector('.fabric-strip-title')) && items.length === ${columns} &&
+          items.every(item => inView(item.querySelector('img')) && inView(item.querySelector('span')))
+      })()`
+      if (width > 320) expect(await page.evaluate(visible), 'the cookie notice covers the first row of pieces')
+      await page.evaluate("document.querySelector('.cookie-actions button')?.click()")
+      expect(await page.waitFor(visible), 'the first row of the collection, including its captions, must fit without scrolling')
+    },
+  })),
   {
     name: 'collection with a piece', path: 'products/lounge/?collection=antigua&piece=antigua-canvas',
     async check(page, { expect }) {
@@ -139,9 +173,9 @@ export const pages = [
     name: 'sicily', path: 'product/sicily-modular-set/',
     async check(page, { expect, width }) {
       expect(await page.evaluate(`document.querySelector('.rd-thumb.active')?.currentSrc.includes('sicily-v3')`), 'the page does not open on the whole set')
-      await page.evaluate(`document.querySelector('.related-link').scrollIntoView({ block: 'center', behavior: 'instant' })`)
+      await page.evaluate(`document.querySelector('#collection-pieces a').scrollIntoView({ block: 'center', behavior: 'instant' })`)
       expect(await page.evaluate('scrollY > 300'), 'the page did not scroll down to the modules')
-      await page.evaluate(`document.querySelector('.related-link').click()`)
+      await page.evaluate(`document.querySelector('#collection-pieces a').click()`)
       expect(await page.waitFor(`location.search.includes('part=') && scrollY === 0`), 'a module opens at the bottom of the page')
       if (width < 1000) expect(await page.evaluate('document.documentElement.scrollWidth') <= width, 'the module page is wider than the screen')
     },

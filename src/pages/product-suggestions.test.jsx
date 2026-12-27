@@ -11,11 +11,12 @@ const suggestions = async () => {
   return { title: heading.textContent, names: within(heading.closest('section')).getAllByRole('heading', { level: 3 }).map(item => item.textContent) }
 }
 
-it('suggests the same family first, from any category', async () => {
+it('shows the same family first, across categories, without repeating it among suggestions', async () => {
   open('/en/product/berlin-sun-lounger')
+  const strip = await screen.findByRole('list', { name: 'More from this collection' }, slow)
+  expect(within(strip).getAllByRole('link', { name: /Berlin/ }).length).toBeGreaterThan(2)
   const { names } = await suggestions()
-  expect(names[0]).toMatch(/Berlin/)
-  expect(names.filter(name => /Berlin/.test(name)).length).toBeGreaterThan(2)
+  expect(names.filter(name => /Berlin/.test(name))).toEqual([])
 })
 
 it('suggests chairs of other families with a dining table that has none of its own', async () => {

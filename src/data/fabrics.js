@@ -1,6 +1,14 @@
 import { traySideTable } from './traySideTable.js'
 import { ceramic } from './tableFinishes.js'
 
+export const fabricLabel = name => name.replace('Lead Chine', 'Lead Chiné')
+
+// Some catalogue names end with the fabric shown in the original photograph.
+// Leave frame and size suffixes alone, but don't label a new fabric with the old one.
+export function fabricTitle(title, name) {
+  return name ? title.replace(/ · (?:Lead Chiné|Nature Grey|Sooty)$/, ' · ' + fabricLabel(name)) : title
+}
+
 // Model finishes confirmed by the user; stock is checked by the showroom team.
 // Cannes, Fiji and Ibiza are excluded from this revision at the user's request.
 export const fabricOptionsByModel = Object.fromEntries(Object.entries({

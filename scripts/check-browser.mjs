@@ -25,8 +25,8 @@ const site = await serveDist(dist)
 const chrome = await launchChrome()
 async function worker() {
   for (let item; (item = queue.shift());) {
-    const label = `${item.name} ${item.lang} ${item.width}px`
-    const page = await chrome.openPage({ width: item.width })
+    const label = `${item.name} ${item.lang} ${item.width}${item.height ? '×' + item.height : ''}px`
+    const page = await chrome.openPage({ width: item.width, height: item.height })
     try {
       await page.goto(`${site.origin}/${item.lang}/${item.path}`)
       // The address itself answers 404 on the not-found page.

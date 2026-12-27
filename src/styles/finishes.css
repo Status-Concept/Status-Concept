@@ -1,5 +1,5 @@
 /* One selection treatment for studio previews and photographed finishes. */
-.colour-product-picker, .frame-options, .photographed-options {
+.colour-product-picker, .frame-options {
   margin-top:18px; border-top:1px solid var(--mid-grey); padding:4px 0 0;
   color:var(--ink); font-family:var(--font-body);
 }
@@ -69,7 +69,7 @@
 @media(max-width:600px){
   .fabric-choices button,.frame-choices button {font-size:.84rem}
   .fabric-texture img {height:clamp(55px,17vw,80px)}
-  .colour-product-picker,.photographed-options {margin-top:12px}
+  .colour-product-picker {margin-top:12px}
   .finish-feedback {font-size:.81rem}
   .frame-choices button {gap:5px}
   .frame-tone {width:15px;height:15px}
