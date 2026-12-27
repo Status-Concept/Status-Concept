@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import App from '../App'
@@ -54,6 +54,25 @@ function homepageFilm(pt = false) {
   const film = view.container.querySelector('video')
   return { ...view, film, figure: film.closest('figure') }
 }
+
+it('loops the homepage film and resumes after scrolling only if it was playing', () => {
+  let seen
+  vi.stubGlobal('IntersectionObserver', class { constructor(callback) { seen = callback } observe() {} disconnect() {} })
+  const { film } = homepageFilm()
+  const show = visible => act(() => seen([{ isIntersecting: visible, intersectionRatio: Number(visible) }]))
+  expect(film.loop).toBe(true)
+  expect(screen.getByRole('slider', { name: 'Oxford video position' })).toBeTruthy()
+  show(true)
+  expect(film.paused).toBe(false)
+  show(false)
+  expect(film.paused).toBe(true)
+  show(true)
+  expect(film.paused).toBe(false)
+  fireEvent.click(screen.getByRole('button', { name: 'Pause Oxford video' }))
+  show(false)
+  show(true)
+  expect(film.paused).toBe(true)
+})
 
 it('keeps the same Oxford control through play, pause, end and replay', () => {
   const { film } = homepageFilm(true)
@@ -154,6 +173,7 @@ it('leaves the Oxford poster and product link available on a media error', () =>
 it('keeps native controls on the Inspiration version of the Oxford film', () => {
   const { container } = render(<MemoryRouter><CollectionFilm /></MemoryRouter>)
   expect(container.querySelector('video').controls).toBe(true)
+  expect(container.querySelector('video').loop).toBe(false)
   expect(screen.queryByRole('slider')).toBeNull()
 })
 

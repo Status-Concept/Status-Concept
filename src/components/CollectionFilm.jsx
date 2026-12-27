@@ -14,12 +14,16 @@ export function FilmPlayer({ file, label, studioRef, pt }) {
     if (!player || !window.IntersectionObserver) return
     const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)')
     let started = false
-    const played = () => { started = true }
+    let resume = false
+    const played = () => { started = true; resume = false }
     const pause = () => { if (!player.paused) player.pause() }
     const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) pause()
-      else if (entry.intersectionRatio >= 0.55 && !started && !motion?.matches && startsAlone()) {
-        started = true
+      if (!entry.isIntersecting) {
+        // Only resume a loop that we paused ourselves, never a visitor's pause.
+        resume = player.loop && !player.paused
+        pause()
+      } else if (entry.intersectionRatio >= 0.55 && !motion?.matches && (resume || (!started && startsAlone()))) {
+        played()
         player.play().catch(() => {}) // Browser policy may require a tap.
       }
     }, { threshold: [0, 0.55] })
@@ -34,7 +38,7 @@ export function FilmPlayer({ file, label, studioRef, pt }) {
   }, [file, failed])
   if (failed) return <img src={poster} alt={label} />
   const video = (
-    <video ref={ref} controls={!studioRef} muted playsInline preload="none" poster={poster} aria-label={label}
+    <video ref={ref} controls={!studioRef} loop={Boolean(studioRef)} muted playsInline preload="none" poster={poster} aria-label={label}
       onError={() => setFailed(true)}>
       <source src={'/videos/' + file + '.mp4'} type="video/mp4" onError={() => setFailed(true)} />
     </video>

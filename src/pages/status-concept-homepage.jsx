@@ -24,8 +24,66 @@ const categories = [
   { key: "kitchen", title: "Outdoor kitchens", ...picture("category-kitchens-v1") },
 ];
 
+function observeCatalogue(section) {
+  const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+  if (motion?.matches || !window.IntersectionObserver || !window.ResizeObserver) return;
+
+  const notice = document.querySelector(".cookie-banner");
+  const tile = section.querySelector(".home-category");
+  const pending = new Set(section.querySelectorAll(".home-section-heading, .home-category"));
+  let observer;
+  const sizes = new ResizeObserver(measure);
+
+  function reveal(item) {
+    if (!pending.delete(item)) return;
+    observer?.unobserve(item);
+    item.removeAttribute("data-entering");
+    if (!pending.size) finish();
+  }
+
+  function measure() {
+    observer?.disconnect();
+    const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 0;
+    const bottom = notice?.offsetHeight || 0;
+    const available = window.innerHeight - header - bottom;
+    // Wait for 60% of the photograph, or 60% of the usable screen in short landscape views.
+    const threshold = 0.6 * Math.min(1, available / tile.offsetHeight);
+    if (!(threshold > 0)) return finish();
+    observer = new IntersectionObserver((entries, current) => {
+      if (current !== observer) return;
+      for (const { target, intersectionRatio } of entries) {
+        if (intersectionRatio >= threshold) reveal(target);
+        else if (pending.has(target)) target.setAttribute("data-entering", "");
+      }
+    }, { threshold, rootMargin: `-${header}px 0px -${bottom}px 0px` });
+    pending.forEach(item => observer.observe(item));
+  }
+
+  function onFocus(event) {
+    reveal(event.target.closest(".home-section-heading, .home-category"));
+  }
+
+  function finish() {
+    observer?.disconnect();
+    sizes.disconnect();
+    window.removeEventListener("resize", measure);
+    section.removeEventListener("focusin", onFocus);
+    motion?.removeEventListener("change", finish);
+    pending.forEach(item => item.removeAttribute("data-entering"));
+    pending.clear();
+  }
+
+  sizes.observe(tile);
+  if (notice) sizes.observe(notice);
+  window.addEventListener("resize", measure);
+  section.addEventListener("focusin", onFocus);
+  motion?.addEventListener("change", finish);
+  return finish;
+}
+
 export default function Homepage() {
   const heroRef = useRef(null);
+  const catalogueRef = useRef(null);
   const touch = useRef(null);
   const pt = getLangFromPath(useLocation().pathname) === "pt";
   const [heroSlide, setHeroSlide] = useState(0);
@@ -35,6 +93,8 @@ export default function Homepage() {
   // The photograph itself pauses the slideshow. Reduced motion removes the fade.
   const [playing, setPlaying] = useState(true);
 
+  useEffect(() => observeCatalogue(catalogueRef.current), []);
+
   useEffect(() => {
     if (!playing) return;
     const timer = window.setInterval(() => {
@@ -43,7 +103,7 @@ export default function Homepage() {
       // Keep the link under the pointer stable while the visitor chooses a piece.
       if (hero.querySelector(".scene-title:hover") || document.querySelector('[aria-modal="true"], dialog[open]')) return;
       setHeroSlide((current) => (current + 1) % heroImages.length);
-    }, 6500);
+    }, 5000);
     return () => window.clearInterval(timer);
   }, [playing]);
 
@@ -69,6 +129,11 @@ export default function Homepage() {
           onTouchStart={event => { touch.current = event.touches.length === 1 ? event.touches[0] : null; }}
           onTouchCancel={() => { touch.current = null; }}
           onTouchEnd={swipe}
+          onKeyDown={event => {
+            if (event.altKey || event.metaKey || event.ctrlKey || !event.target.matches("button")) return;
+            if (event.key === "ArrowLeft") step(-1);
+            if (event.key === "ArrowRight") step(1);
+          }}
           aria-labelledby="home-title" aria-roledescription={pt ? "carrossel" : "carousel"} onFocus={(event) => {
           if (!event.target.matches(".home-hero-play") && event.target.matches(":focus-visible")) setPlaying(false);
         }}>
@@ -94,17 +159,20 @@ export default function Homepage() {
           </div>
           <button type="button" className="home-hero-overlay home-hero-play"
             aria-keyshortcuts="ArrowLeft ArrowRight"
-            onKeyDown={event => {
-              if (event.altKey || event.metaKey || event.ctrlKey) return;
-              if (event.key === "ArrowLeft") step(-1);
-              if (event.key === "ArrowRight") step(1);
-            }}
             onClick={() => setPlaying(current => !current)}
             aria-label={playing ? (pt ? "Pausar apresentação" : "Pause slideshow") : (pt ? "Retomar apresentação" : "Resume slideshow")}>
             <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5">
               <path d={playing ? "M5.5 3.5v9m5-9v9" : "m6 3.5 6 4.5-6 4.5z"} />
             </svg>
           </button>
+          <div className="home-hero-arrows">
+            <button type="button" onClick={() => step(-1)} aria-label={pt ? "Fotografia anterior" : "Previous photo"}>
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15.5 4-8 8 8 8" /></svg>
+            </button>
+            <button type="button" onClick={() => step(1)} aria-label={pt ? "Fotografia seguinte" : "Next photo"}>
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m8.5 4 8 8-8 8" /></svg>
+            </button>
+          </div>
           <div className="home-hero-copy">
             <h1 id="home-title" data-no-translate>{pt ? "Viver ao ar livre" : "Life outdoors"}</h1>
             <p className="home-hero-line" data-no-translate>{pt ? "Mobiliário de exterior no Algarve" : "Outdoor furniture in the Algarve"}</p>
@@ -120,7 +188,7 @@ export default function Homepage() {
           </div>
         </section>
 
-        <section id="home-categories" className="home-categories" aria-labelledby="category-title">
+        <section ref={catalogueRef} id="home-categories" className="home-categories" aria-labelledby="category-title">
           <div className="home-section-heading">
             <h2 id="category-title" className="ff">{pt ? "Explore o catálogo" : "Explore the catalogue"}</h2>
             <LocalizedLink className="home-text-link fs" to="/products">View all products</LocalizedLink>

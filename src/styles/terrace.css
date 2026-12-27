@@ -83,7 +83,7 @@ html {scroll-padding:calc(var(--header-h) + 8px) 0 calc(var(--bottom-bar,0px) + 
 
 /* Full-screen cover, photographic index and showroom */
 .terrace-home.home-authentic-photography .home-hero {height:100svh;min-height:max(32rem,calc(26rem + var(--notice,0px)));isolation:isolate;color:white;background:#423b2e}
-.terrace-home.home-authentic-photography .home-hero-slide {object-position:center; transition:opacity 1s ease}
+.terrace-home.home-authentic-photography .home-hero-slide {object-position:center; transition:opacity .75s ease}
 @media (orientation:portrait) {.terrace-home.home-authentic-photography .home-hero-slide {object-position:var(--portrait-position,50%) center}}
 .terrace-home.home-authentic-photography .home-hero-overlay {background:linear-gradient(180deg,#13160fe0 0%,#1d1b1245 18%,transparent 34%,transparent 44%,#17170f8a 85%,#14140ebd),linear-gradient(40deg,#18160d59,transparent 52%)}
 .terrace-home.home-authentic-photography .home-hero-copy {inset:auto var(--page-edge) max(clamp(108px,15svh,168px),calc(var(--notice,0px) + 82px)); max-width:none; transform:none; text-align:left}
@@ -104,6 +104,23 @@ html {scroll-padding:calc(var(--header-h) + 8px) 0 calc(var(--bottom-bar,0px) + 
 .home-hero-play:focus-visible {outline:none}
 .home-hero-play:active svg {opacity:1}
 .home-hero-play:focus-visible svg {opacity:1;outline:2px solid white;outline-offset:3px}
+.home-hero-arrows {
+  position:absolute;left:calc(var(--page-edge) - 16px);bottom:calc(var(--notice,0px) + 20px);
+  display:flex;align-items:center;gap:4px;pointer-events:none
+}
+.home-hero-arrows button {
+  display:grid;place-items:center;width:44px;height:44px;padding:0;cursor:pointer;pointer-events:auto;
+  background:none;color:white;border:0;border-radius:50%
+}
+.home-hero-arrows svg {
+  width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;
+  filter:drop-shadow(0 1px 3px #17170f)
+}
+.home-hero-arrows button:focus-visible {outline:2px solid white;outline-offset:-2px;background:#171811a6}
+@media (hover:hover) {
+  .home-hero-arrows button {transition:background .2s ease}
+  .home-hero-arrows button:hover {background:#17181166}
+}
 .film-toggle {position:absolute;right:clamp(14px,3vw,40px);bottom:clamp(14px,2vw,28px);z-index:2;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid #ffffff80;border-radius:50%;background:#171811a6;color:#fff;cursor:pointer}
 .film-toggle:focus-visible {outline:2px solid #fff;outline-offset:3px}
 .terrace-home .home-categories {max-width:1920px;padding:var(--editorial-space) var(--terrace-edge)}
@@ -123,6 +140,15 @@ html {scroll-padding:calc(var(--header-h) + 8px) 0 calc(var(--bottom-bar,0px) + 
 .terrace-home .home-category-name {display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:clamp(1.25rem,1.9vw,2rem)}
 .home-category-name span {font:1.1rem var(--font-body)}
 @media(max-width:760px) {
+  /* The product links occupy the entire bottom row on phones. */
+  .terrace-home.home-authentic-photography .home-hero {display:flex;flex-direction:column}
+  .home-hero-arrows {
+    position:relative;inset:auto;flex:1;justify-content:space-between;
+    padding:var(--header-h) calc(var(--page-edge) - 14px) 0
+  }
+  .terrace-home.home-authentic-photography .home-hero-copy {
+    position:relative;inset:auto;margin:0 var(--page-edge) max(108px,15svh,calc(var(--notice,0px) + 82px))
+  }
   .terrace-home.home-authentic-photography .home-hero-copy h1 {font-size:clamp(2.65rem,11.9vw,4.5rem); margin-bottom:24px}
   .terrace-home.home-authentic-photography .home-hero-overlay {
     background:linear-gradient(#13160fe0,transparent 28%,#17170f80 65%,#14140ebd)
@@ -525,8 +551,24 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
 .terrace-home .showroom-pair .home-category-grid .home-category {grid-column:span 6}
 .terrace-home .home-category-grid .home-category-image {display:block;width:100%;height:100%;aspect-ratio:auto}
 .terrace-home .home-category-image img {width:100%;height:100%;object-fit:cover}
-/* Track the fixed tile, not its cropped image. Hover zoom remains independent. */
 @media (prefers-reduced-motion:no-preference) {
+  /* Keep the link and the observed rectangle still, even when focus ends the entrance mid-click. */
+  #home-categories .home-category {background:transparent;--travel:clamp(12px,2.2vw,36px);--entry-x:var(--travel)}
+  #home-categories .home-category:nth-child(odd) {--entry-x:calc(-1 * var(--travel))}
+  #home-categories .home-section-heading {--entry-y:16px}
+  @media (min-width:701px) {
+    #home-categories .home-category:nth-child(even) {--entry-delay:90ms}
+  }
+  #home-categories [data-entering]:not(:focus-within) {opacity:.72}
+  #home-categories [data-entering]:not(:focus-within) > :is(h2,span) {
+    transform:translate(var(--entry-x,0),var(--entry-y,0))
+  }
+  #home-categories :is(.home-section-heading,.home-category):not([data-entering],:focus-within) {
+    transition:opacity .44s ease-out var(--entry-delay,0s)
+  }
+  #home-categories :is(.home-section-heading,.home-category):not([data-entering],:focus-within) > :is(h2,span) {
+    transition:transform .51s cubic-bezier(.22,1,.36,1) var(--entry-delay,0s)
+  }
   @supports (animation-timeline:view()) and (animation-range:entry) {
     .terrace-home .home-hero {view-timeline:--home-scene}
     @keyframes home-scene-depth {
@@ -541,8 +583,8 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
       from {transform:translateY(2.5%) scale(1.08)}
       to {transform:none}
     }
-    .terrace-home .home-category {view-timeline:--home-tile}
-    .terrace-home .home-category:not(:focus-visible) .home-category-image {
+    .showroom-pair .home-category {view-timeline:--home-tile}
+    .showroom-pair .home-category:not(:focus-visible) .home-category-image {
       animation:home-photo-settle auto cubic-bezier(.26,.36,.38,1) backwards;
       animation-timeline:--home-tile;
       animation-range:entry 0% entry 90%

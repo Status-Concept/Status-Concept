@@ -1,7 +1,23 @@
 // The pages check-browser.mjs opens, in both languages, on a phone and on a computer.
 // `check` can add what has to be true on that page: expect(condition, 'what is wrong'). `widths` asks for other screens.
 export const pages = [
-  { name: 'home', path: '' },
+  {
+    name: 'home', path: '',
+    // Focus between pointerdown and click must not move the link away from the pointer.
+    async beforeScroll(page) {
+      const stable = await page.evaluate(`(() => {
+        const cards = document.querySelectorAll('#home-categories .home-category')
+        return cards.length >= 2 && [...cards].slice(0, 2).every(card => {
+          const before = card.getBoundingClientRect()
+          card.focus({ preventScroll: true })
+          const after = card.getBoundingClientRect()
+          card.blur()
+          return before.left === after.left && before.right === after.right
+        })
+      })()`)
+      if (!stable) throw new Error('A catalogue link moves when it receives focus during its entrance')
+    },
+  },
   {
     name: 'lounge', path: 'products/lounge/',
     // A collection is one card. It opens on the whole set, then shows the piece the visitor chooses.
