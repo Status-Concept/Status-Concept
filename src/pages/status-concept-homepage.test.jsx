@@ -18,16 +18,17 @@ const activePhoto = () => document.querySelector('.home-hero-slide.is-active').g
 const step = (key = 'ArrowRight') => fireEvent.keyDown(document.querySelector('.home-hero-play'), { key })
 
 describe('homepage carousel', () => {
-  it('advances automatically and lets visitors pause and resume', () => {
+  it('advances every five seconds and lets visitors pause and resume', () => {
     mount()
+    act(() => vi.advanceTimersByTime(4999))
     expect(activePhoto()).toBe(heroImages[0].src)
-    act(() => vi.advanceTimersByTime(6500))
+    act(() => vi.advanceTimersByTime(1))
     expect(activePhoto()).toBe(heroImages[1].src)
     fireEvent.click(screen.getByRole('button', { name: 'Pause slideshow' }))
-    act(() => vi.advanceTimersByTime(13000))
+    act(() => vi.advanceTimersByTime(10000))
     expect(activePhoto()).toBe(heroImages[1].src)
     fireEvent.click(screen.getByRole('button', { name: 'Resume slideshow' }))
-    act(() => vi.advanceTimersByTime(6500))
+    act(() => vi.advanceTimersByTime(5000))
     expect(activePhoto()).toBe(heroImages[2].src)
   })
 
@@ -36,7 +37,7 @@ describe('homepage carousel', () => {
     try {
       mount()
       expect(screen.getByRole('button', { name: 'Pause slideshow' })).toBeTruthy()
-      act(() => vi.advanceTimersByTime(6500))
+      act(() => vi.advanceTimersByTime(5000))
       expect(activePhoto()).toBe(heroImages[1].src)
     } finally {
       vi.unstubAllGlobals()
@@ -77,10 +78,25 @@ describe('homepage carousel', () => {
     }
   })
 
+  it.each([
+    ['/en/', 'Previous photo', 'Next photo'],
+    ['/pt/', 'Fotografia anterior', 'Fotografia seguinte'],
+  ])('wraps in both directions and pauses on manual navigation in %s', (path, previous, next) => {
+    render(<MemoryRouter initialEntries={[path]}><Homepage /></MemoryRouter>)
+    fireEvent.click(screen.getByRole('button', { name: previous }))
+    act(() => vi.advanceTimersByTime(5000))
+    expect(activePhoto()).toBe(heroImages.at(-1).src)
+    const forward = screen.getByRole('button', { name: next })
+    fireEvent.click(forward)
+    expect(activePhoto()).toBe(heroImages[0].src)
+    fireEvent.keyDown(forward, { key: 'ArrowRight' })
+    expect(activePhoto()).toBe(heroImages[1].src)
+  })
+
   it('lets the keyboard move between photos and pauses automatic changes', () => {
     mount()
     step('ArrowLeft')
-    act(() => vi.advanceTimersByTime(6500))
+    act(() => vi.advanceTimersByTime(5000))
     expect(activePhoto()).toBe(heroImages[4].src)
     step()
     expect(activePhoto()).toBe(heroImages[0].src)
@@ -96,7 +112,7 @@ describe('homepage carousel', () => {
     swipe(190, 65)
     expect(activePhoto()).toBe(heroImages[0].src)
     swipe(220, 198)
-    act(() => vi.advanceTimersByTime(6500))
+    act(() => vi.advanceTimersByTime(5000))
     expect(activePhoto()).toBe(heroImages[4].src)
     swipe(40, 200)
     expect(activePhoto()).toBe(heroImages[0].src)
@@ -123,6 +139,47 @@ it('pairs each Portuguese product action with the photo and retains both showroo
     step()
   }
   expect(screen.getByText('No Algarve desde 2013, com dois showrooms')).toBeTruthy()
+})
+
+it('waits for the visible part of each category and never replays after focus or resize', () => {
+  let measure, observer
+  vi.stubGlobal('ResizeObserver', class extends ResizeObserver {
+    constructor(callback) { super(callback); measure = callback }
+  })
+  vi.stubGlobal('IntersectionObserver', class extends IntersectionObserver {
+    constructor(callback, options) {
+      super(callback, options)
+      if (options?.rootMargin) observer = Object.assign(this, { callback, options, items: [] })
+    }
+    observe(item) { if (item.matches('.home-category')) observer.items.push(item) }
+  })
+  const notice = document.createElement('div')
+  notice.className = 'cookie-banner'
+  Object.defineProperty(notice, 'offsetHeight', { get: () => notice.isConnected ? 140 : 0 })
+  document.body.append(notice)
+  try {
+    const { container } = mount()
+    const [left, right] = container.querySelectorAll('#home-categories .home-category')
+    Object.defineProperty(left, 'offsetHeight', { value: 300 })
+    measure()
+    expect(observer.items).toHaveLength(6)
+    expect(observer.options.rootMargin).toContain('-140px')
+    expect(observer.options.threshold).toBe(0.6)
+    const arrive = ratio => observer.callback([left, right].map(target => ({ target, intersectionRatio: ratio })), observer)
+    arrive(0.37)
+    expect(left.hasAttribute('data-entering')).toBe(true)
+    right.focus()
+    expect(right.hasAttribute('data-entering')).toBe(false)
+    arrive(0.6)
+    expect(left.hasAttribute('data-entering')).toBe(false)
+    notice.remove()
+    measure()
+    expect(observer.options.rootMargin).not.toContain('-140px')
+    expect(observer.items).toHaveLength(4)
+  } finally {
+    notice.remove()
+    vi.unstubAllGlobals()
+  }
 })
 
 it('groups the Oxford film, title and sofa link without a duration label', () => {

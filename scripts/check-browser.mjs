@@ -31,6 +31,7 @@ async function worker() {
       await page.goto(`${site.origin}/${item.lang}/${item.path}`)
       // The address itself answers 404 on the not-found page.
       if (item.missing) page.problems.splice(0, page.problems.length, ...page.problems.filter(problem => !problem.endsWith(`/${item.lang}/${item.path}`)))
+      await item.beforeScroll?.(page)
       await page.scrollThrough()
       const widest = await page.evaluate('document.documentElement.scrollWidth')
       if (widest > item.width) failures.push(`${label}: the page is ${widest}px wide`)
