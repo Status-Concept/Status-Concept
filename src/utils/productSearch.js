@@ -1,6 +1,7 @@
 import { collectionCovers } from '../data/collectionCovers'
 import { brandsOf } from '../data/furnitureBrands'
 import { inspirationSets } from '../data/inspirationSets'
+import { seatsText } from './seatsText'
 import { PRODUCT_CATEGORIES, getProductFacets } from '../data/productTaxonomy'
 import { slug } from './productLinks'
 import { collectionPieces, expandProductCollection, refineProductResults } from './productList'
@@ -133,6 +134,15 @@ const NUMBERS = { two: 2, dois: 2, duas: 2, three: 3, tres: 3, four: 4, quatro: 
 const SEATS = new RegExp(`\\b(\\d{1,2}|${Object.keys(NUMBERS).join('|')}) (?:seats?|seaters?|lugar|lugares|people|pessoas)(?= )`, 'g')
 // "Table for 8": only at the end of what was typed, since a text can say "for 2" of anything.
 const FOR_SEATS = new RegExp(` (?:for|para) (\\d{1,2}|${Object.keys(NUMBERS).join('|')})$`)
+// The same, as it was typed: "6 seater table", "mesa de três lugares", "table for 6".
+const NUMBER = `(?:\\d{1,2}|três|${Object.keys(NUMBERS).join('|')})`
+const TYPED_SEATS = new RegExp(`(?:\\b(?:for|para|de|with|com) )?\\b${NUMBER}[ -](?:seats?|seaters?|lugar|lugares|people|pessoas)\\b| (?:for|para) ${NUMBER}$`, 'gi')
+
+/** The same search without the number of people, when that finds something. Few texts say how many a piece seats. */
+export function searchWithoutSeats(products, query) {
+  const rest = query.trim().replace(TYPED_SEATS, ' ').replace(/ +/g, ' ').trim()
+  return rest && rest !== query.trim() && searchProducts(products, rest, { limit: 1 }).length ? rest[0].toUpperCase() + rest.slice(1) : ''
+}
 // Small words that say nothing about the product.
 const fillers = new Set(['de', 'da', 'do', 'das', 'dos', 'em', 'com', 'para', 'e', 'a', 'o', 'the', 'and', 'with', 'for', 'of', 'in', 'brand', 'marca'])
 
@@ -210,6 +220,8 @@ function readDocument(product) {
     product.specs,
     product.dims,
     product.sizeOptions,
+    // As the showroom wrote it in docs/product-facts.csv.
+    seatsText(product.seats),
   ]).join(' '))
   const words = normalizeSearchText(searchWords(product))
 
