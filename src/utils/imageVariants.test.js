@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect } from 'vitest'
 import { existsSync } from 'node:fs'
 import sharp from 'sharp'
@@ -6,6 +7,7 @@ import { publicSearchProducts } from '../data/productCatalog'
 import { productThumbnail } from './productThumbnail'
 import { terraceScenes } from '../data/terraceScenes'
 import { picturesNamedInCode } from '../../scripts/generate-image-widths.mjs'
+import { isWithdrawnPicture } from '../data/discontinuedCatalogueProducts'
 
 describe('productSrcSet', () => {
   it('offers a phone, a tablet and a computer a copy each, and the whole picture last', () => {
@@ -15,7 +17,7 @@ describe('productSrcSet', () => {
   })
   it('declares the real width and shape of every picture in the catalogue, and only copies that exist', async () => {
     const pictures = new Set([...publicSearchProducts.flatMap(product => [product.img, productThumbnail(product), ...(product.images || [])]), ...Object.values(terraceScenes), ...await picturesNamedInCode()]
-      .filter(src => productSrcSet(src) && existsSync('public' + src)))
+      .filter(src => productSrcSet(src) && !isWithdrawnPicture(src) && existsSync('public' + src)))
     expect(pictures.size).toBeGreaterThan(300)
     const wrong = []
     await Promise.all([...pictures].map(async src => {
