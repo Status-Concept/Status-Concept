@@ -46,7 +46,13 @@ it('keeps the sets out of the products and leads each old address to its place o
   expect(publicSearchProducts.filter(product => getProductFacets(product).productType.includes('dining-set'))).toEqual([])
 })
 
+it('opens the chair of the round table in the colours of the picture', () => {
+  const { pieces } = inspirationSets.find(({ id }) => id === 'local-product-26644af809e8')
+  expect(pieces[1]).toMatchObject({ query: '?finish=charcoal-grey-grey', thumbnail: '/product-images/lisbon-chair/charcoal-grey-grey-1.webp' })
+})
+
 it('leads the table and the chair of a set to the pages they have now', () => {
+  // Not the picture of the set on Inspiration: the old address keeps the colours it had.
   const parts = {
     'local-product-951bb7c63b93': ['bella-dining-table?finish=beige-beige', 'bella-dining-armchair?finish=beige-beige'],
     'local-product-7bd1a805d19d': ['laguna-dining-table', 'reno-dining-chair'],
