@@ -1,5 +1,5 @@
 import { traySideTable } from './traySideTable.js'
-import { ceramic } from './tableFinishes.js'
+import { aluminium, ceramic } from './tableFinishes.js'
 
 export const fabricLabel = name => name.replace('Lead Chine', 'Lead Chiné')
 
@@ -96,3 +96,9 @@ export const finishLibrary = {
 }
 // The value a palette stores for a finish.
 export const finishValue = finish => finish.key || finish.name
+
+// A frame may also have an example product photograph. Only the matching
+// manufacturer's finish is a swatch, including the colour-corrected Beige.
+export const finishSample = finish => finish?.kind === 'base'
+  ? aluminium.find(item => item.name === finish.name)?.image
+  : finish?.image

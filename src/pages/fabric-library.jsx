@@ -6,7 +6,8 @@ import TableFinishes from '../components/TableFinishes'
 import { aluminium } from '../data/tableFinishes'
 import { isIllustration } from '../data/illustratedPhotos'
 import { lisbonDining, lisbonRopes } from '../data/lisbonDining'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import MaterialStrip from '../components/MaterialStrip'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import Layout from '../components/Layout'
 import LocalizedLink from '../components/LocalizedLink'
@@ -14,11 +15,11 @@ import ImageDialog from '../components/ImageDialog'
 import { MaterialAdvice } from '../components/ShowroomFacts'
 import { SHOWROOM_FACTS } from '../data/showroomFacts'
 import { getLangFromPath } from '../utils/language'
-import { fabricOptionsByModel, finishLibrary, finishValue } from '../data/fabrics'
+import { fabricOptionsByModel, finishLibrary, finishSample, finishValue } from '../data/fabrics'
 import { publicSearchProducts } from '../data/productCatalog'
 import { SHOWROOMS } from '../data/showrooms'
 import { traySideTable } from '../data/traySideTable'
-import { productSrcSet, fabricSrcSet } from '../utils/imageVariants'
+import { productSrcSet, fabricSrcSet, materialZoom } from '../utils/imageVariants'
 import { currentPhoto, fabricCode } from '../utils/terrace'
 import { fabricVariants } from '../utils/collectionFabrics'
 import { fabricStudies, getColourTarget } from '../colour-preview/targets'
@@ -31,12 +32,18 @@ import { finishPath, samplesPath } from '../utils/enquiryPath'
 import { finishNotes } from '../data/finishNames'
 import { whatsappUrl } from '../utils/whatsapp'
 
-function CompareFabrics({ pt, current, onChoose, onClose }) {
+function SamplePhoto({ pt, src, label, sizes = '(max-width: 700px) 80vw, min(49vw, 456px)' }) {
+  return <ExpandablePhoto pt={pt} label={label} fullImage={<img src={materialZoom(src)} alt={label} />}>
+    <img src={src} srcSet={fabricSrcSet(src)} sizes={sizes} alt={label} />
+  </ExpandablePhoto>
+}
+
+function CompareFabrics({ pt, initial, current, onChoose, onClose }) {
   const options = finishLibrary.fabric
-  const first = options.find(f => f.name === current) || options[0]
+  const first = options.find(f => f.name === initial) || options[0]
   const [pair, setPair] = useState([first, options.find(f => f !== first)])
   const title = pt ? 'Comparar tecidos' : 'Compare fabrics'
-  return <ImageDialog className="fabric-library-dialog" label={title} onClose={onClose}>
+  return <ImageDialog compact className="fabric-library-dialog" label={title} onClose={onClose}>
     <div className="material-comparison" data-no-translate>
       <button type="button" className="fabric-library-close" aria-label={pt ? 'Fechar' : 'Close'} onClick={onClose}>×</button>
       <h2>{title}</h2>
@@ -49,9 +56,7 @@ function CompareFabrics({ pt, current, onChoose, onClose }) {
             }}>
             {options.filter(f => f !== pair[1-index]).map(f => <option key={f.name} value={f.name}>{finishName(f.name, pt)}</option>)}
           </select>
-          <ExpandablePhoto pt={pt} label={finishName(sample.name, pt)} fullImage={<img src={sample.image} alt={finishName(sample.name, pt)} />}>
-            <img src={sample.image} srcSet={fabricSrcSet(sample.image)} sizes="(max-width: 1200px) 45vw, 520px" alt={finishName(sample.name, pt)} />
-          </ExpandablePhoto>
+          <SamplePhoto pt={pt} src={sample.image} label={finishName(sample.name, pt)} sizes="min(45vw, 400px)" />
           <p>{[sample.manufacturer, sample.range, sample.code].filter(Boolean).join(' · ')}</p>
           <button type="button" className="material-select" onClick={() => onChoose(sample.name)}>
             {current === sample.name ? (pt ? '✓ Selecionado' : '✓ Selected') : (pt ? 'Escolher' : 'Select')}
@@ -112,6 +117,11 @@ const ropeLabel = (finish, pt) => finish.kind === 'rope' ? [
 ].filter(Boolean).join(' · ') : ''
 const joinSizes = (sizes, and) => sizes.map(size => size.mm + ' mm').join(', ').replace(/, ([^,]+)$/, and + '$1')
 
+function showSection(section) {
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  section.scrollIntoView?.({ block: 'start', behavior: reduced ? 'instant' : 'smooth' })
+}
+
 export default function FabricLibrary() {
   const pt = getLangFromPath(useLocation().pathname) === 'pt'
   const [params, setParams] = useSearchParams()
@@ -120,7 +130,11 @@ export default function FabricLibrary() {
   const tab = params.get('material')
   const material = Object.hasOwn(finishLibrary, tab) ? tab :
     params.has('frame') && !params.has('sample') ? 'base' : 'fabric'
+  const [expanded, setExpanded] = useState(null)
+  const gallery = useRef(null)
+  const palette = useRef(null)
   const [selected, setSelected] = useState(null)
+  const sample = finishSample(selected)
   const labels = labelsFor(pt)
   const [choices, setChoices] = useState(() => selectionFromProduct(params, readJsonPreference(storageKey, {})))
   // A whole set, or a module of the Sicily, is on the list while it is the one chosen.
@@ -130,19 +144,25 @@ export default function FabricLibrary() {
   const keys = Object.keys(labels)
   const table = tableOf(choices)
   const count = keys.filter(key => choices[key]).length
+  const [paletteOpen, setPaletteOpen] = useState(() => Boolean(count || choices.piece))
   const change = next => {
     const clean = validateSelection(next)
     setChoices(clean)
     savePreference(storageKey, JSON.stringify(clean))
-    if (params.has('piece') || params.has('sample') || params.has('frame')) setParams({ material }, { replace: true })
+    if (params.has('piece') || params.has('sample') || params.has('frame')) setParams({ material }, { replace: true, state: { keepPlace: true } })
   }
   const chosen = f => choices[f.kind] === finishValue(f)
-  const toggle = f => change({ ...choices, [f.kind]: chosen(f) ? undefined : finishValue(f) })
+  const toggle = f => {
+    if (!chosen(f)) setPaletteOpen(true)
+    change({ ...choices, [f.kind]: chosen(f) ? undefined : finishValue(f) })
+  }
   const chooseMaterial = kind => {
     const next = new URLSearchParams(params)
     next.set('material', kind)
     setParams(next, { replace: true, state: { keepPlace: true } })
     setQuery('')
+    setExpanded(null)
+    if (gallery.current.getBoundingClientRect().top < parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)) showSection(gallery.current)
   }
   const search = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase()
   const ropeDetails = material === 'rope' ? lisbonRopes.filter(f => search('Lisbon ' + labels.rope + ' ' + f.name).includes(search(query))) : []
@@ -159,33 +179,39 @@ export default function FabricLibrary() {
   return (
     <Layout>
       <main className="fabric-library" data-no-translate>
-        <header className="fabric-library-heading">
-          <div>
-            <h1>{pt ? 'Biblioteca de tecidos e acabamentos' : 'Fabric & finish library'}</h1>
-          </div>
-          <img className="materials-terrace" alt="" width="2688" height="1520" fetchPriority="high"
-            src="/photography/materials-terrace-1280.webp"
-            srcSet="/photography/materials-terrace-480.webp 480w, /photography/materials-terrace-800.webp 800w, /photography/materials-terrace-1280.webp 1280w, /photography/materials-terrace-1920.webp 1920w"
-            sizes="(max-width: 600px) 90vw, (max-width: 1640px) 76vw, 1480px" />
-        </header>
-        <div className="material-workspace">
-          <section aria-label={pt ? 'Amostras' : 'Samples'}>
+        <div className="material-workspace" ref={gallery}>
+          <header className="material-index">
+            <h1>{pt ? 'Materiais' : 'Materials'}</h1>
             <div className="material-tabs" role="group" aria-label="Material">
-              {keys.map(key => <button id={"tab-" + key} key={key} type="button" aria-pressed={material === key} onClick={() => chooseMaterial(key)}>
-                {labels[key]}<sup aria-hidden="true">{(key === 'base' && table ? aluminium.length : finishLibrary[key].length) + (key === 'rope' ? lisbonRopes.length : 0)}</sup>
+              {keys.map(key => <button id={'tab-' + key} key={key} type="button" aria-pressed={material === key} onClick={() => chooseMaterial(key)}>
+                {labels[key]}
               </button>)}
-              <a href="#selection">{pt ? 'Seleção' : 'Palette'} ({count}) <span aria-hidden="true">↓</span></a>
+            </div>
+            {count > 0 && <button className="material-shortcut" type="button" onClick={() => {
+              setPaletteOpen(true)
+              palette.current.focus({ preventScroll: true })
+              showSection(palette.current)
+            }}>
+              {pt ? 'A sua seleção' : 'Your palette'} ({count}) <span aria-hidden="true">↓</span>
+            </button>}
+          </header>
+          <section aria-label={pt ? 'Amostras' : 'Samples'} className="material-samples">
+            <p className="finish-count" role="status">{found
+              ? found + (pt ? (found === 1 ? ' acabamento' : ' acabamentos') : (found === 1 ? ' finish' : ' finishes'))
+              : (pt ? 'Não foram encontrados acabamentos. Experimente outro código ou limpe os filtros.' : 'No finishes found. Try another code or clear the filters.')}</p>
+            <div className="fabric-library-grid" key={material}>
+              {shown.map((f, index) => <MaterialStrip key={f.name} finish={f} pt={pt} first={index === 0}
+                reference={ropeLabel(f, pt) || [f.manufacturer, f.range, f.code].filter(Boolean).join(' · ') || labels[material]}
+                chosen={chosen(f)} onSelect={() => toggle(f)} onDetails={() => setSelected(f)}
+                expanded={expanded === f.name} onExpand={() => setExpanded(expanded === f.name ? null : f.name)} />)}
             </div>
             <div className="fabric-library-tools">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-              <input aria-label={pt ? 'Pesquisar acabamentos' : 'Search finishes'} type="search" value={query} onChange={event => setQuery(event.target.value)}
+              <input aria-label={pt ? 'Pesquisar acabamentos' : 'Search finishes'} type="search" value={query} onChange={event => { setExpanded(null); setQuery(event.target.value) }}
                 placeholder={pt ? 'Pesquisar por nome ou código' : 'Search by name or code'} />
               {material === 'fabric' && !query && <button type="button" onClick={() => setComparing(true)}>{pt ? 'Comparar tecidos' : 'Compare fabrics'}</button>}
               {query && <button type="button" onClick={event => { passFocus(event, '.fabric-library-tools', 'input'); setQuery('') }}>{pt ? 'Limpar filtros' : 'Clear filters'}</button>}
             </div>
-            <p className="finish-count" role="status">{found
-              ? found + (pt ? (found === 1 ? ' acabamento' : ' acabamentos') : (found === 1 ? ' finish' : ' finishes'))
-              : (pt ? 'Não foram encontrados acabamentos. Experimente outro código ou limpe os filtros.' : 'No finishes found. Try another code or clear the filters.')}</p>
             {ropeDetails.length > 0 && <section className="rope-details">
               <h2>{pt ? 'Cordas da cadeira Lisbon' : 'Lisbon rope details'}</h2>
               <div>{ropeDetails.map(f => <LocalizedLink key={f.key} to={'/product/' + lisbonDining.id + '?finish=' + f.key}>
@@ -193,101 +219,81 @@ export default function FabricLibrary() {
                 {finishName(f.name, pt)}
               </LocalizedLink>)}</div>
             </section>}
-            {material === 'rope' && shown.length > 0 && <h2 className="able-title">{pt ? 'Cordas' : 'Rope finishes'}</h2>}
-            {material !== 'fabric' && shown.length > 0 && <p className="sample-note">{material === 'rope'
-              ? (pt ? 'Confirme o modelo e a referência com a equipa.' : 'Check the model and rope reference with the showroom.')
-              : material === 'top'
-              ? (pt ? 'Tampos cerâmicos fotografados a partir das amostras do showroom, para as mesas Lisbon e Florida.' : 'Ceramic tops photographed from the showroom samples, for the Lisbon and Florida tables.')
-              : (pt ? 'A mesa de apoio Tray mostra cada acabamento de alumínio nas fotografias do catálogo. O bege é um estudo de cor feito a partir dessas fotografias.' : 'The Tray side table shows each aluminium finish in the catalogue photographs. Beige is a colour study made from those photographs.')}
-              {' '}{pt ? 'Peça uma amostra física para ver a cor.' : 'Request a physical sample to see the colour.'}</p>}
-            <div className="fabric-library-grid">
-              {shown.map(f => <article key={f.name}>
-                <button type="button" className="fabric-library-sample" onClick={() => setSelected(f)}
-                  aria-label={f.image || f.example ? (pt ? 'Ver ' : 'View ') + finishName(f.name, pt) : undefined} aria-haspopup="dialog">
-                  {f.sizes ? <>
-                      {f.sizes.map((size, i) => <img key={size.mm} className="rope-size" style={{ left: `${i * 100 / f.sizes.length}%`, width: `${100 / f.sizes.length}%` }} src={size.image} srcSet={fabricSrcSet(size.image)} sizes="(max-width: 860px) 24vw, (max-width: 1120px) 15vw, 11vw" alt={finishName(f.name, pt) + ' ' + size.mm + ' mm'} decoding="async" width="340" height="480" />)}
-                      <span className="rope-size-labels" style={{ gridTemplateColumns: `repeat(${f.sizes.length}, 1fr)` }} aria-hidden="true">{f.sizes.map(size => <span key={size.mm}>{size.mm} mm</span>)}</span>
-                    </>
-                    : f.image ? <img src={f.image} srcSet={fabricSrcSet(f.image)} sizes="(max-width: 860px) 48vw, (max-width: 1120px) 30vw, 21vw" alt={finishName(f.name, pt)} decoding="async" width="600" height="600" />
-                    : f.example ? <StudioImage className="material-object" src={f.example} srcSet={productSrcSet(f.example)} sizes="(max-width: 860px) 48vw, 23vw" alt="" />
-                    : <span className="rope-reference">
-                      <svg aria-hidden="true" viewBox="0 0 100 80" fill="none" stroke="currentColor" strokeWidth="1.2">
-                        {Array.from({length:6}, (_, i) => <path key={i} transform={'translate(' + i*11 + ' 0)'} d="M18 10q16 8 0 16t0 16 0 16 0 16"/>)}
-                      </svg>
-                      {pt ? 'Ver' : 'View'} {finishName(f.name, pt)}
-                    </span>}
-                  {(f.image || f.example) && <span className="fabric-library-expand" aria-hidden="true">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg>
-                  </span>}
-                </button>
-                <div className="fabric-library-caption">
-                  <h2>{finishName(f.name, pt)}</h2><span>{[f.manufacturer, f.code, ropeLabel(f, pt)].filter(Boolean).join(' · ')}</span>
-                </div>
-                {finishNotes[f.name] && <p className="finish-note">{finishNotes[f.name][pt ? 1 : 0]}</p>}
-                <button type="button" className="material-select" data-chosen={chosen(f)} onClick={() => toggle(f)}
-                  aria-label={(chosen(f) ? (pt ? 'Selecionado' : 'Selected') : addLabel) + ' ' + finishName(f.name, pt)}>
-                  {chosen(f) ? '✓ ' + (pt ? 'Selecionado' : 'Selected') : '+ ' + addLabel}
-                </button>
-              </article>)}
-            </div>
-            <p className="sample-note">{pt ? 'As cores no ecrã podem diferir das amostras físicas. Compare-as à luz natural no showroom.' : 'Screen colours can vary. Compare physical samples in daylight at either showroom.'}</p>
           </section>
-          <aside id="selection" className="material-plan" tabIndex="-1">
-            <h2>{pt ? 'A sua seleção' : 'Your palette'}</h2>
-            <label>{pt ? 'Peça ou projeto' : 'Piece or project'}
-              <select value={choices.piece || ''} onChange={e => change(changePiece(choices, e.target.value))}>
-                <option value="">{pt ? 'Projeto totalmente à medida' : 'Fully bespoke design'}</option>
-                {offered.map(piece => <option key={piece.id} value={piece.id}>{pieceName(piece, pt)}</option>)}
-              </select>
-            </label>
-            <div aria-live="polite">
-              <PalettePhoto choices={choices} pt={pt} />
-              {table && <TableFinishes choice={table} pt={pt} onChange={(key,code) => change({
-                ...choices, base: key === 'frame' ? aluminium.find(f => f.code === code).name : table.frame.name,
-                top: key === 'top' ? code : table.top.code,
-                ...(table.size && { size: key === 'size' ? code : table.size.sku }),
-              })} />}
-              {keys.filter(kind => !(table && ['base', 'top'].includes(kind))).map(kind => {
-                const f = finishLibrary[kind].find(entry => finishValue(entry) === choices[kind])
-                return <div key={kind} className="material-line">
-                  <button type="button" onClick={() => {
-                    chooseMaterial(kind)
-                    const tab = document.getElementById('tab-' + kind)
-                    tab.focus({ preventScroll: true })
-                    tab.scrollIntoView({block:'center'})
-                  }}>
-                    {f?.image ? <img src={f.image} srcSet={fabricSrcSet(f.image)} sizes="60px" width="44" height="44" alt=""/> : <span aria-hidden="true">{f ? '✓' : '+'}</span>}
-                    <span>{labels[kind]}<strong>{f ? [finishName(f.name, pt),f.code].filter(Boolean).join(' · ') : (pt ? 'Escolher' : 'Choose a finish')}</strong></span>
-                  </button>
-                  {f && <button type="button" aria-label={(pt ? 'Retirar da seleção ' : 'Clear ') + finishName(f.name, pt)} onClick={event => { event.currentTarget.previousElementSibling.focus(); toggle(f) }}>×</button>}
+          <aside id="selection" className="material-plan" ref={palette} tabIndex="-1">
+            <h2><button type="button" aria-expanded={paletteOpen} aria-controls="palette-content" onClick={() => setPaletteOpen(!paletteOpen)}>
+              {pt ? 'A sua seleção' : 'Your palette'} <span aria-hidden="true">{paletteOpen ? '−' : '+'}</span>
+            </button></h2>
+            <div id="palette-content" className="palette-content" inert={!paletteOpen} aria-hidden={!paletteOpen}>
+              <div>
+                <div className="palette-options">
+                  <label>{pt ? 'Peça ou projeto' : 'Piece or project'}
+                    <select value={choices.piece || ''} onChange={e => change(changePiece(choices, e.target.value))}>
+                      <option value="">{pt ? 'Projeto totalmente à medida' : 'Fully bespoke design'}</option>
+                      {offered.map(piece => <option key={piece.id} value={piece.id}>{pieceName(piece, pt)}</option>)}
+                    </select>
+                  </label>
+                  <div aria-live="polite">
+                    <PalettePhoto choices={choices} pt={pt} />
+                    {table && <TableFinishes choice={table} pt={pt} onChange={(key,code) => change({
+                      ...choices, base: key === 'frame' ? aluminium.find(f => f.code === code).name : table.frame.name,
+                      top: key === 'top' ? code : table.top.code,
+                      ...(table.size && { size: key === 'size' ? code : table.size.sku }),
+                    })} />}
+                    {keys.filter(kind => !(table && ['base', 'top'].includes(kind))).map(kind => {
+                      const f = finishLibrary[kind].find(entry => finishValue(entry) === choices[kind])
+                      const swatch = finishSample(f)
+                      return <div key={kind} className="material-line">
+                        <button type="button" onClick={() => {
+                          chooseMaterial(kind)
+                          const tab = document.getElementById('tab-' + kind)
+                          tab.focus({ preventScroll: true })
+                        }}>
+                          {swatch ? <img src={swatch} srcSet={fabricSrcSet(swatch)} sizes="44px" width="44" height="44" alt=""/> : <span aria-hidden="true">{f ? '✓' : '+'}</span>}
+                          <span>{labels[kind]}<strong>{f ? [finishName(f.name, pt),f.code].filter(Boolean).join(' · ') : (pt ? 'Escolher' : 'Choose a finish')}</strong></span>
+                        </button>
+                        {f && <button type="button" aria-label={(pt ? 'Retirar da seleção ' : 'Clear ') + finishName(f.name, pt)} onClick={event => { event.currentTarget.previousElementSibling.focus(); toggle(f) }}>×</button>}
+                      </div>
+                    })}
+                  </div>
                 </div>
-              })}
-            </div>
-            <p>{pt ? 'Escolha um acabamento para cada material. O showroom confirma quais combinam e que amostras há.' : 'Choose one finish for each material. The showroom confirms which ones work together and which samples are available.'}</p>
-            <LocalizedLink className="plan-quote" to={'/contact?' + brief}>{pt ? 'Pedir proposta' : 'Request a proposal'}</LocalizedLink>
-            {(count > 0 || choices.finish) && <SampleRequest pt={pt} choices={choices} />}
-            <div className="material-actions">
-              <a href={whatsappUrl(bespokeMessage(brief, pt))} target="_blank" rel="noopener noreferrer">WhatsApp <NewTab /></a>
-              {(count > 0 || choices.piece) && <button onClick={event => { passFocus(event, '.material-plan', 'select'); change({}) }}>{pt ? 'Recomeçar' : 'Start over'}</button>}
+                <div className="palette-enquiry">
+                  <p>{pt ? 'Escolha um acabamento para cada material. O showroom confirma quais combinam e que amostras há.' : 'Choose one finish for each material. The showroom confirms which ones work together and which samples are available.'}</p>
+                  <LocalizedLink className="plan-quote" to={'/contact?' + brief}>{pt ? 'Pedir proposta' : 'Request a proposal'}</LocalizedLink>
+                  {(count > 0 || choices.finish) && <SampleRequest pt={pt} choices={choices} />}
+                  <div className="material-actions">
+                    <a href={whatsappUrl(bespokeMessage(brief, pt))} target="_blank" rel="noopener noreferrer">WhatsApp <NewTab /></a>
+                    {(count > 0 || choices.piece) && <button onClick={event => { passFocus(event, '.material-plan', 'select'); change({}) }}>{pt ? 'Recomeçar' : 'Start over'}</button>}
+                  </div>
+                </div>
+              </div>
             </div>
           </aside>
         </div>
         <MaterialAdvice care={SHOWROOM_FACTS.care} pt={pt} />
       </main>
-      {comparing && <CompareFabrics current={choices.fabric} pt={pt} onClose={() => setComparing(false)}
-        onChoose={fabric => { change({...choices, fabric}); setComparing(false) }} />}
-      {selected && <ImageDialog className="fabric-library-dialog" label={finishName(selected.name, pt)} onClose={() => setSelected(null)}>
+      {comparing && <CompareFabrics initial={expanded || choices.fabric} current={choices.fabric} pt={pt} onClose={() => setComparing(false)}
+        onChoose={fabric => { change({ ...choices, fabric }); setPaletteOpen(true); setComparing(false) }} />}
+      {selected && <ImageDialog compact className="fabric-library-dialog" label={finishName(selected.name, pt)} onClose={() => setSelected(null)}>
         <div className={`fabric-library-detail${selected.image || selected.example ? '' : ' fabric-library-detail--no-sample'}`} data-no-translate>
           <button type="button" className="fabric-library-close" aria-label={pt ? 'Fechar amostra' : 'Close sample'} onClick={() => setSelected(null)}>×</button>
           {selected.sizes && <div className="rope-size-photos">{selected.sizes.map(size => <figure key={size.mm}>
-            <ExpandablePhoto pt={pt} label={finishName(selected.name, pt) + ' · ' + size.mm + ' mm'}><img src={size.image} alt={finishName(selected.name, pt) + ' ' + size.mm + ' mm'} /></ExpandablePhoto>
+            <SamplePhoto pt={pt} src={size.image} label={finishName(selected.name, pt) + ' ' + size.mm + ' mm'} sizes="(max-width: 700px) 40vw, 224px" />
             <figcaption>{size.mm} mm</figcaption>
           </figure>)}</div>}
-          {selected.image && !selected.sizes && <ExpandablePhoto pt={pt} label={finishName(selected.name, pt)}><img src={selected.image} alt={finishName(selected.name, pt)} /></ExpandablePhoto>}
+          {selected.image && !selected.sizes && <SamplePhoto pt={pt} src={selected.image} label={finishName(selected.name, pt)} />}
           {selected.example && <ExpandablePhoto pt={pt} label={finishName(selected.name, pt)}><StudioImage src={selected.example} alt={pieceName(traySideTable, pt) + ' · ' + finishName(selected.name, pt)} /></ExpandablePhoto>}
           <div>
-            <p>{labels[selected.kind]}{selected.manufacturer ? ` · ${selected.manufacturer}` : ''}</p><h2>{finishName(selected.name, pt)}</h2>
-            {selected.code && <p>{selected.range} · {selected.code}</p>}
+            {finishNotes[selected.name] && <p>{finishNotes[selected.name][pt ? 1 : 0]}</p>}
+            {selected.example && sample ? <div className="frame-sample">
+              <ExpandablePhoto pt={pt} label={(pt ? 'Amostra · ' : 'Sample · ') + finishName(selected.name, pt)}
+                fullImage={<img src={materialZoom(sample)} alt={finishName(selected.name, pt)} />}>
+                <img src={sample} srcSet={fabricSrcSet(sample)} sizes="44px" alt="" width="44" height="44" />
+                {pt ? 'Ampliar amostra de alumínio' : 'Enlarge aluminium sample'}
+              </ExpandablePhoto>
+            </div> : <p>{labels[selected.kind]}{selected.manufacturer ? ` · ${selected.manufacturer}` : ''}</p>}
+            <h2>{finishName(selected.name, pt)}</h2>
+            {selected.code && <p>{[selected.range, selected.code].filter(Boolean).join(' · ')}</p>}
             {selected.sample && ropeLabel(selected, pt) && <p>{ropeLabel(selected, pt)}</p>}
             {selected.example && <p><LocalizedLink className="tray-example" to={'/product/' + traySideTable.id + '?frame=' + selected.name}>
               {pt ? 'Ver a mesa de apoio Tray' : 'View the Tray Side Table'}

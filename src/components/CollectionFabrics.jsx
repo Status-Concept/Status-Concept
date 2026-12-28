@@ -3,7 +3,7 @@ import LocalizedLink from './LocalizedLink'
 import StudioImage from './StudioImage'
 import { fabricLabel, fabricTitle } from '../data/fabrics'
 import { fabricRoute, fabricVariants } from '../utils/collectionFabrics'
-import { fabricChip, productSrcSet } from '../utils/imageVariants'
+import { fabricChip, fabricChipSrcSet, productSrcSet } from '../utils/imageVariants'
 import { titleOf } from '../utils/productList'
 import { productSlug } from '../utils/productSlugs'
 import { productThumbnail } from '../utils/productThumbnail'
@@ -21,7 +21,7 @@ export function FabricSelector({ variants, selected, onChange, pt, original }) {
       {variants.map(variant => (
         <button type="button" key={variant.name} aria-pressed={variant.name === selected}
           title={fabricLabel(variant.name)} onClick={() => onChange(variant)}>
-          <span className="fabric-texture"><img src={fabricChip(variant.swatch)} alt="" aria-hidden="true" width="104" height="104" /></span>
+          <span className="fabric-texture"><img src={fabricChip(variant.swatch)} srcSet={fabricChipSrcSet(variant.swatch)} alt="" aria-hidden="true" width="104" height="104" /></span>
           <span className="sr-only">{fabricLabel(variant.name)}</span>
         </button>
       ))}

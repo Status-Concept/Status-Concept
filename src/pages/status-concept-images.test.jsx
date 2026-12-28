@@ -57,58 +57,38 @@ it.each(['en', 'pt'])('links each point and its picture to the same piece, with 
   expect(sicily.querySelector('.scene-photo').getAttribute('loading')).not.toBe('lazy')
 })
 
-it('keeps a silent preview with a poster and releases the full Oxford player on close', async () => {
-  render(<MemoryRouter initialEntries={['/pt/images/']}><App /></MemoryRouter>)
-  const trigger = await screen.findByRole('button', { name: 'Filme Oxford' })
-  const preview = trigger.querySelector('video')
-  expect([preview.preload, preview.autoplay, preview.loop, preview.playsInline, preview.controls]).toEqual(['none', false, true, true, false])
-  expect(preview.poster).toContain('oxford-collection-hero-20261105-poster.webp')
-  fireEvent.click(trigger)
-  const dialog = screen.getByRole('dialog', { name: 'Filme Oxford' })
-  expect(dialog.querySelector('video').controls).toBe(true)
-  expect(dialog.querySelector('source').src).toContain('oxford-collection-hero-20261105.mp4')
-  fireEvent.click(within(dialog).getByRole('button', { name: 'Fechar filme' }))
-  fireEvent(dialog, new Event('close'))
-  expect(dialog.querySelector('video')).toBeNull()
-  expect(trigger.querySelector('video')).toBe(preview)
+it.each(['en', 'pt'])('loops the decorative Oxford tile without controls or a dialog in %s', async lang => {
+  render(<MemoryRouter initialEntries={['/' + lang + '/images/']}><App /></MemoryRouter>)
+  const region = await screen.findByRole('region', { name: /Selected settings|Ambientes selecionados/ })
+  const film = region.querySelector('video')
+  expect([film.autoplay, film.muted, film.loop, film.playsInline, film.controls]).toEqual([true, true, true, true, false])
+  expect(film.poster).toContain('oxford-collection-hero-20261105-poster.webp')
+  expect(film.src).toContain('oxford-collection-hero-20261105.mp4')
+  expect(film.closest('[aria-hidden=true]')).toBeTruthy()
+  expect(region.querySelector('button, dialog')).toBeNull()
+  expect(screen.queryByRole('checkbox')).toBeNull()
+  expect(region.textContent).not.toMatch(/Oxford film|Filme Oxford/)
+  fireEvent.pointerEnter(film)
+  fireEvent.click(film)
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(region.querySelector('video')).toBe(film)
+  fireEvent.error(film)
+  expect(region.querySelector('video')).toBeNull()
+  expect(region.querySelector('.inspiration-clip img').src).toBe(film.poster)
 })
 
-it('plays only in view and respects an explicit pause across scroll and dialog changes', async () => {
-  const observed = new Map()
-  vi.stubGlobal('IntersectionObserver', class {
-    constructor(callback) { this.callback = callback }
-    observe(target) { observed.set(target, this.callback) }
-    unobserve(target) { observed.delete(target) }
-    disconnect() { for (const [node, cb] of observed) if (cb === this.callback) observed.delete(node) }
-  })
+it('switches to the Oxford still when reduced motion is enabled and back when disabled', async () => {
+  const motion = Object.assign(new EventTarget(), { matches: true })
+  vi.stubGlobal('matchMedia', query => query.includes('prefers-reduced-motion') ? motion : { matches: false })
   try {
     render(<MemoryRouter initialEntries={['/pt/images/']}><App /></MemoryRouter>)
-    const trigger = await screen.findByRole('button', { name: 'Filme Oxford' })
-    const preview = trigger.querySelector('video')
-    let paused = true
-    Object.defineProperty(preview, 'paused', { get: () => paused })
-    preview.play = vi.fn(async () => { paused = false; fireEvent.playing(preview) })
-    preview.pause = vi.fn(() => { paused = true })
-    const view = ratio => act(() => observed.get(preview)([{ isIntersecting: ratio > 0, intersectionRatio: ratio }]))
-    view(.05)
-    expect(preview.play).not.toHaveBeenCalled()
-    view(.6)
-    expect(paused).toBe(false)
-    view(0)
-    expect(paused).toBe(true)
-    view(1)
-    expect(paused).toBe(false)
-    fireEvent.click(screen.getByRole('button', { name: 'Pausar pré-visualização' }))
-    expect(paused).toBe(true)
-    expect(observed.has(preview)).toBe(false)
-    fireEvent.click(trigger)
-    fireEvent(screen.getByRole('dialog'), new Event('close'))
-    expect(observed.has(preview)).toBe(false)
-    fireEvent.click(screen.getByRole('button', { name: 'Retomar pré-visualização' }))
-    view(1)
-    expect(paused).toBe(false)
-    fireEvent.click(trigger)
-    expect(paused).toBe(true)
+    const region = await screen.findByRole('region', { name: 'Ambientes selecionados' })
+    expect(region.querySelector('.inspiration-clip img')).toBeTruthy()
+    for (const reduce of [false, true]) {
+      motion.matches = reduce
+      act(() => motion.dispatchEvent(new Event('change')))
+      expect(Boolean(region.querySelector('video'))).toBe(!reduce)
+    }
   } finally {
     cleanup()
     vi.unstubAllGlobals()

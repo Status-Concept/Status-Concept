@@ -1,14 +1,14 @@
 import { useRef } from 'react'
-import { act, cleanup, render, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { usePageMotion } from './usePageMotion'
 
-function Page({ extra = false, view = 'lounge' }) {
+function Page({ extra = false, view = 'lounge', plain = false }) {
   const ref = useRef(null)
   usePageMotion(ref, view)
   return <main ref={ref}>
-    <h1 data-reveal="">Lounge</h1>
-    {extra && <section><p data-reveal="">New set</p></section>}
+    <h1 data-reveal={plain ? undefined : ''}>Lounge</h1>
+    {extra && <section><p data-reveal="photo"><img alt="" /><button>New set</button></p></section>}
   </main>
 }
 
@@ -39,18 +39,38 @@ it('enters each visible piece once, observes additions and removes pending effec
   expect(watched.size).toBe(0)
   rerender(<Page extra />)
   await waitFor(() => expect(watched.has(container.querySelector('p'))).toBe(true))
+  const group = container.querySelector('p')
+  const photo = group.querySelector('img')
+  Object.defineProperty(photo, 'complete', { value: false })
+  notify([{ target: group, isIntersecting: true }])
+  expect(group.dataset.revealState).toBe('loading')
+  fireEvent.load(photo)
+  expect(group.dataset.revealState).toBe('enter')
+  const button = group.querySelector('button')
+  button.focus()
+  button.blur()
+  expect(group.hasAttribute('data-reveal-state')).toBe(false)
   rerender(<Page />)
   await waitFor(() => expect(watched.size).toBe(0))
-  expect(Element.prototype.animate).toHaveBeenCalledOnce()
+  expect(Element.prototype.animate).not.toHaveBeenCalled()
   rerender(<Page view="sofa" />)
-  expect(Element.prototype.animate).toHaveBeenCalledTimes(2)
+  expect(Element.prototype.animate).not.toHaveBeenCalled()
   act(() => {
     motion.matches = true
     motion.dispatchEvent(new Event('change'))
   })
   expect(watched.size).toBe(0)
   expect(heading.hasAttribute('data-reveal-state')).toBe(false)
-  expect(cancel).toHaveBeenCalledTimes(2)
+  expect(cancel).not.toHaveBeenCalled()
+})
+
+it('uses a single short entrance on a page without individual reveals', () => {
+  const cancel = vi.fn()
+  Element.prototype.animate = vi.fn(() => ({ cancel }))
+  const { unmount } = render(<Page plain />)
+  expect(Element.prototype.animate).toHaveBeenCalledOnce()
+  unmount()
+  expect(cancel).toHaveBeenCalledOnce()
 })
 
 it('leaves a reduced-motion page visible from the first render', () => {

@@ -1,5 +1,14 @@
 import { passFocus } from '../../utils/passFocus'
 import { finishName } from '../../data/finishNames'
+import { aluminium } from '../../data/tableFinishes'
+import { tableSample } from '../../utils/imageVariants'
+
+function FrameTone({ name }) {
+  const swatch = aluminium.find(finish => finish.name === name)
+  return <span className="frame-tone" data-tone={name} aria-hidden="true">
+    {swatch && <img src={tableSample(swatch.image)} alt="" width="18" height="18" />}
+  </span>
+}
 
 /**
  * The frame finishes of a product. `photographed` ones have photographs of their own. The others are
@@ -18,11 +27,11 @@ export default function FrameOptions({ pt, names, selected, onChange, photograph
       </button>}
     </div>
     {names.length === 1 ? <p className="frame-only">
-      <span className="frame-tone" data-tone={names[0]} aria-hidden="true"/>
+      <FrameTone name={names[0]} />
       {pt ? 'Alumínio' : 'Aluminium'} · {finishName(names[0], pt)}
     </p> : <div className="frame-choices" role="group" aria-label={title}>
       {names.map(name => <button key={name} type="button" aria-pressed={selected === name} onClick={() => onChange(name)}>
-        <span className="frame-tone" data-tone={name} aria-hidden="true"/>
+        <FrameTone name={name} />
         {finishName(name, pt)}
       </button>)}
     </div>}

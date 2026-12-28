@@ -5,7 +5,7 @@ import OxfordPlayer from './OxfordPlayer'
 // Phones and visitors saving data get the poster and can start the film themselves.
 const startsAlone = () => !navigator.connection?.saveData && !window.matchMedia?.('(max-width: 760px)')?.matches
 
-export function FilmPlayer({ file, label, studio, pt, playOnOpen = false }) {
+function FilmPlayer({ file, label, pt }) {
   const ref = useRef(null)
   const [failed, setFailed] = useState(false)
   const poster = '/videos/' + file + '-poster.webp'
@@ -20,7 +20,7 @@ export function FilmPlayer({ file, label, studio, pt, playOnOpen = false }) {
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) {
         // Only resume a loop that we paused ourselves, never a visitor's pause.
-        resume = player.loop && !player.paused
+        resume = !player.paused
         pause()
       } else if (entry.intersectionRatio >= 0.55 && !motion?.matches && (resume || (!started && startsAlone()))) {
         played()
@@ -38,14 +38,13 @@ export function FilmPlayer({ file, label, studio, pt, playOnOpen = false }) {
   }, [file, failed])
   if (failed) return <img src={poster} alt={label} />
   const video = (
-    <video ref={ref} controls={!studio} loop={Boolean(studio)} muted playsInline preload="none" autoPlay={playOnOpen}
-      loading={studio ? 'lazy' : undefined} width={studio ? 3000 : undefined} height={studio ? 1080 : undefined}
+    <video ref={ref} loop muted playsInline preload="none"
+      loading="lazy" width="3000" height="1080"
       poster={poster} aria-label={label}
       onError={() => setFailed(true)}>
       <source src={'/videos/' + file + '.mp4'} type="video/mp4" onError={() => setFailed(true)} />
     </video>
   )
-  if (!studio) return video
   return <OxfordPlayer videoRef={ref} pt={pt}>{video}</OxfordPlayer>
 }
 
@@ -73,20 +72,15 @@ export function LoopingFilm({ file, poster, pt }) {
   </>
 }
 
-export default function CollectionFilm({ pt, children, playOnOpen }) {
+export default function CollectionFilm({ pt, children }) {
   const caption = pt ? 'Filme da coleção' : 'Collection film'
-  const description = (
+  return <figure className="collection-film" data-no-translate>
     <figcaption>
       {children}
       <LocalizedLink className="home-text-link fs" to="/product/oxford-modular-sofa">
         {pt ? 'Ver o sofá modular Oxford' : 'View the Oxford modular sofa'}
       </LocalizedLink>
     </figcaption>
-  )
-  return <figure className="collection-film" data-no-translate>
-    {children && description}
-    <FilmPlayer file={children ? 'oxford-studio-wide' : 'oxford-collection-hero-20261105'} label={'Oxford · ' + caption}
-      pt={pt} studio={Boolean(children)} playOnOpen={playOnOpen} />
-    {!children && description}
+    <FilmPlayer file="oxford-studio-wide" label={'Oxford · ' + caption} pt={pt} />
   </figure>
 }

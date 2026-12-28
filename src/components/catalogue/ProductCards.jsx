@@ -49,7 +49,11 @@ function cardRoute(product) {
   return '/products?' + new URLSearchParams({ cat: getProductFacets(product).category, piece: productSlug(product.id) })
 }
 
-const Name = ({ product, pt }) => <h2 className="ff"><LocalizedLink className="rd-card-link" data-no-translate to={cardRoute(product)} state={{ product }}>{titleOf(product, pt)}</LocalizedLink></h2>
+function Name({ product, pt, cardTitle }) {
+  const fullName = titleOf(product, pt)
+  return <h2 className="ff"><LocalizedLink className="rd-card-link" data-no-translate to={cardRoute(product)}
+    aria-label={cardTitle ? fullName : undefined} state={{ product }}>{cardTitle ? cardTitle(fullName, pt) : fullName}</LocalizedLink></h2>
+}
 
 const Width = ({ product, pt }) => {
   const width = kitchenWidth(product, pt)
@@ -65,18 +69,21 @@ function Sentence({ product, pt }) {
   return text ? <p className="rd-lede fs">{text}</p> : null
 }
 
-function Card({ product, index, sizes, showBrand, pt, onPreview }) {
+function Card({ product, index, sizes, showBrand, pt, onPreview, kitchen }) {
   const hasImage = productHasImage(product)
   const thumbnail = productThumbnail(product)
   const ambient = hasImage ? ambientPhoto(product) : undefined
   const showsAmbient = ambient && ambient !== thumbnail
   const first = index < 4
+  const ready = first || kitchen?.opening.has(product.id)
   return (
-    <article className="rd-product-card studio-product product-white-card" data-reveal="" data-reveal-order={index % 3}>
+    <article className="rd-product-card studio-product product-white-card" data-reveal={kitchen ? 'photo' : ''} data-reveal-order={index % (kitchen ? 4 : 3)}>
       <div className="rd-product-media">
         <Heart product={product} pt={pt} size={16} style={{ position: 'absolute', top: 12, right: 12 }} />
         {hasImage
-          ? <StudioImage src={thumbnail} srcSet={productSrcSet(thumbnail)} whiteCanvas={isSicilySetCard(product)} sizes={sizes} alt="" loading={first ? 'eager' : 'lazy'} fetchPriority={first ? 'high' : 'auto'} decoding="async" />
+          ? <StudioImage src={thumbnail} srcSet={productSrcSet(thumbnail)} whiteCanvas={isSicilySetCard(product)} sizes={sizes} alt=""
+              loading={ready ? 'eager' : 'lazy'} fetchPriority={kitchen ? undefined : first ? 'high' : 'auto'}
+              decoding={kitchen && first ? 'sync' : 'async'} />
           : <NoImagePlaceholder />}
         {showsAmbient && <AmbientPhoto src={ambient} sizes={sizes} />}
         {hasImage && <button className="quick-look" type="button" aria-haspopup="dialog"
@@ -89,7 +96,7 @@ function Card({ product, index, sizes, showBrand, pt, onPreview }) {
       </div>
       <div className="rd-product-info">
         <CardLabel product={product} showBrand={showBrand} pt={pt} className="rd-product-cat fs" />
-        <Name product={product} pt={pt} />
+        <Name product={product} pt={pt} cardTitle={kitchen?.title} />
         <Width product={product} pt={pt} />
         <Seats product={product} pt={pt} />
       </div>
@@ -118,13 +125,13 @@ function CollectionCard({ collection, index, sizes, addressWith, pt }) {
 }
 
 /** The cards of a list. An entry with `pieces` is a collection joined in one card (see joinCollections). */
-export function ProductGrid({ products, showBrand, addressWith, pt, onPreview }) {
+export function ProductGrid({ products, showBrand, addressWith, pt, onPreview, kitchen }) {
   // Phones show two columns.
-  const sizes = '(max-width: 760px) calc(50vw - 24px), (max-width: 1100px) 50vw, 33vw'
+  const sizes = kitchen?.sizes || '(max-width: 760px) calc(50vw - 24px), (max-width: 1100px) 50vw, 33vw'
   return <div className="rd-product-grid editorial">
     {products.map((entry, index) => (entry.pieces
       ? <CollectionCard key={entry.key} collection={entry} index={index} sizes={sizes} addressWith={addressWith} pt={pt} />
-      : <Card key={entry.id || entry.name} product={entry} index={index} sizes={sizes} showBrand={showBrand} pt={pt} onPreview={onPreview} />))}
+      : <Card key={entry.id || entry.name} product={entry} index={index} sizes={sizes} showBrand={showBrand} pt={pt} onPreview={onPreview} kitchen={kitchen} />))}
   </div>
 }
 

@@ -53,18 +53,23 @@ export function productSrcSet(src) {
   return [...copyWidths(src.split('/')[2], width).filter(size => size < width).map(size => `${base}-w${size}.webp ${size}w`), `${src} ${width}w`].join(', ')
 }
 
-// Supply smaller raster sizes for fine weaves to avoid aliasing on small screens.
+// The original sample is the key for every view. Only the enlarged viewer
+// requests the full 4K file. Strips contain the centre band at the same scale.
+const detail = (src, suffix) => src.replace('/materials/', '/materials/detail/').replace('.webp', '-' + suffix + '.webp')
+export const materialZoom = src => detail(src, 'zoom')
+export const materialStripSrcSet = src => [680, 1360, 2448]
+  .map(width => detail(src, 'strip-' + width) + ' ' + width + 'w').join(', ')
+
 export function fabricSrcSet(src) {
-  if (src.startsWith('/materials/table/')) return undefined
-  const sample = src.endsWith('-rope-sample.webp') || src.endsWith('-rope-6mm.webp')
-  const full = sample ? 1360 : 680
-  return [...(sample ? [64, 224, 400, 680] : [64, 224, 400]).map(width => src.replace('.webp','-w'+width+'.webp')+' '+width+'w'), src+' '+full+'w'].join(', ')
+  const widths = src.startsWith('/materials/table/') ? [96, 144, 680, 1360] : [64, 224, 400, 680, 1360]
+  return widths.map(width => detail(src, 'w' + width) + ' ' + width + 'w').join(', ')
 }
 
-// The pickers show a piece of the weave at its real size, and a table finish as a small square
-// (see scripts/generate-sample-copies.mjs).
-export const fabricChip = src => src.replace('.webp', '-chip.webp')
-export const tableSample = src => src.replace('.webp', '-w96.webp')
+// Density descriptors preserve the exact 264 × 120 crop with object-fit: none.
+export const fabricChip = src => detail(src, 'chip-1x')
+export const fabricChipSrcSet = src => [2, 3].map(d => detail(src, 'chip-' + d + 'x') + ' ' + d + 'x').join(', ')
+export const tableSample = src => detail(src, 'w96')
+export const tableSampleSrcSet = src => tableSample(src) + ' 96w, ' + detail(src, 'w144') + ' 144w'
 
 // public/photography keeps each lifestyle photograph in four widths.
 export const photographySrcSet = name => [480, 800, 1200, 1440].map(width => `/photography/${name}-${width}.webp ${width}w`).join(', ')
