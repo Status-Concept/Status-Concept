@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import CollectionFilm from '../components/CollectionFilm'
 import Layout from '../components/Layout'
 import LocalizedLink from '../components/LocalizedLink'
 import PageErrorBoundary from '../components/PageErrorBoundary'
@@ -10,7 +9,6 @@ import { enquiryPath } from '../utils/enquiryPath'
 import { getLangFromPath } from '../utils/language'
 import { cataloguePreview, productSrcSet } from '../utils/imageVariants'
 import { productSlug } from '../utils/productSlugs'
-import { useBackToClose } from '../hooks/useBackToClose'
 import '../styles/inspiration.css'
 
 // The build sets this constant (scripts/pages-assets.mjs), so its titles stay out while the archive is off.
@@ -44,19 +42,19 @@ const featuredSizes = index => index === 0 ? '(max-width: 760px) 68vw, (max-widt
   : index < 3 ? '(max-width: 760px) 50vw, (max-width: 1920px) 30vw, 580px' : '(max-width: 760px) 52vw, (max-width: 1920px) 21vw, 404px'
 
 function Scene({ scene, pt, first }) {
-  return <section className="inspiration-scene" aria-label={scene.name} data-no-translate data-reveal="">
+  return <section className="inspiration-scene" aria-label={scene.name} data-no-translate data-reveal="photo">
     <img className="scene-photo" src={scene.image} srcSet={productSrcSet(scene.image)}
       sizes="(max-width: 760px) 100vw, (max-width: 1920px) 74vw, 1410px"
       alt={pt ? scene.ptAlt : scene.alt} fetchPriority={first ? 'high' : undefined} decoding="async" />
     <div className="scene-pieces">
-      {scene.pieces.map((piece, index) => {
+      {scene.pieces.map(piece => {
         const image = '/product-images/' + piece.image + '.webp'
         return <LocalizedLink key={piece.to} to={piece.to}>
           {/* One link per piece: either the photograph or its label can be clicked. */}
           <span className="scene-map" aria-hidden="true">
             <span className="scene-point" style={{ left: piece.x + '%', top: piece.y + '%' }} />
           </span>
-          <img data-reveal="" data-reveal-order={index + 1} src={image} srcSet={productSrcSet(image)} sizes="(max-width: 760px) 44vw, (max-width: 1920px) 20vw, 380px"
+          <img src={image} srcSet={productSrcSet(image)} sizes="(max-width: 760px) 44vw, (max-width: 1920px) 20vw, 380px"
             alt="" decoding="async" />
           <span className="scene-name">{pt ? piece.ptName : piece.name}</span>
           <span className="inspiration-link">{pt ? 'Ver peça' : 'View piece'}</span>
@@ -75,68 +73,28 @@ const featured = [
   { id: 'gibraltar', name: 'Gibraltar Double Sun Lounger', ptName: 'Espreguiçadeira dupla Gibraltar', image: 'terrace/gibraltar' },
 ].map(piece => ({ ...piece, image: '/product-images/' + piece.image + '.webp' }))
 
-// The small, silent loop and the full player never play at the same time.
-// Leaving the mosaic preserves both the position and a visitor's manual pause.
-function OxfordFilm({ pt }) {
-  const dialog = useRef(null)
-  const preview = useRef(null)
-  const [started, setStarted] = useState(false)
-  const [paused, setPaused] = useState(false)
-  const [open, setOpen] = useState(false)
-  const name = pt ? 'Filme Oxford' : 'Oxford film'
-  const close = () => dialog.current.close()
-  useBackToClose(open, close)
+// The mosaic is decorative. Never turn this tile into a second player.
+function OxfordFilm() {
+  const [failed, setFailed] = useState(false)
+  const poster = '/videos/oxford-collection-hero-20261105-poster.webp'
+  const [motion] = useState(() => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)'))
+  const [still, setStill] = useState(() => typeof window === 'undefined' || motion?.matches || navigator.connection?.saveData)
   useEffect(() => {
-    const film = preview.current
-    if (!window.IntersectionObserver || open || paused) return
-    const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)')
-    let visible = false
-    const stop = () => { if (!film.paused) film.pause() }
-    const sync = () => {
-      if (!visible || motion?.matches || navigator.connection?.saveData || document.hidden) return stop()
-      // Autoplay may be blocked. The poster still opens the native player.
-      if (film.paused) film.play().catch(() => {})
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting && entry.intersectionRatio >= .15
-      sync()
-    }, { threshold: .15 })
-    observer.observe(film)
-    document.addEventListener('visibilitychange', sync)
-    motion?.addEventListener?.('change', sync)
+    const update = () => setStill(motion?.matches || navigator.connection?.saveData)
+    motion?.addEventListener?.('change', update)
+    navigator.connection?.addEventListener?.('change', update)
     return () => {
-      observer.disconnect()
-      document.removeEventListener('visibilitychange', sync)
-      motion?.removeEventListener?.('change', sync)
-      stop()
+      motion?.removeEventListener?.('change', update)
+      navigator.connection?.removeEventListener?.('change', update)
     }
-  }, [open, paused])
-  return <>
-    <div className="inspiration-clip" data-reveal="" data-reveal-order="1">
-      <button className="inspiration-play" type="button" aria-haspopup="dialog" onClick={() => {
-        dialog.current.showModal()
-        setOpen(true)
-      }}>
-        <video ref={preview} muted playsInline loop preload="none" aria-hidden="true" onPlaying={() => setStarted(true)}
-          poster="/videos/oxford-collection-hero-20261105-poster.webp" src="/videos/oxford-collection-hero-20261105.mp4" />
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" width="44" height="44"><path d="M9 5v14l11-7z" /></svg>
-        <span>{name}</span>
-      </button>
-      {started && <button type="button" className="inspiration-loop" onClick={() => setPaused(!paused)}
-        aria-label={paused ? (pt ? 'Retomar pré-visualização' : 'Resume preview') : (pt ? 'Pausar pré-visualização' : 'Pause preview')}>
-        <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" width="16" height="16">
-          <path d={paused ? 'M6 3v14l11-7z' : 'M5 3h3v14H5zM12 3h3v14h-3z'} />
-        </svg>
-      </button>}
-    </div>
-    <dialog className="inspiration-film" aria-label={name} ref={dialog} onClose={() => setOpen(false)}
-      onClick={event => { if (event.target === event.currentTarget) close() }}>
-      <div>
-        <button type="button" aria-label={pt ? 'Fechar filme' : 'Close film'} onClick={close}>×</button>
-        {open && <CollectionFilm pt={pt} playOnOpen />}
-      </div>
-    </dialog>
-  </>
+  }, [motion])
+
+  return <div className="inspiration-clip" aria-hidden="true">
+    {still || failed ? <img src={poster} alt="" loading="lazy" /> :
+      <video autoPlay muted loop playsInline disablePictureInPicture disableRemotePlayback
+        loading="lazy" width="1920" height="1080" poster={poster} onError={() => setFailed(true)}
+        src="/videos/oxford-collection-hero-20261105.mp4" />}
+  </div>
 }
 
 const diningSizes = index => '(max-width: 760px) 95vw, ' +
@@ -184,7 +142,7 @@ function DiningSets({ pt, hash }) {
         const expanded = open === slug
         const title = pt ? ptName : name
         const order = index < 3 ? index : (index - 3) % 2
-        return <li key={id} id={slug} data-reveal="" data-reveal-order={order}>
+        return <li key={id} id={slug} data-reveal="photo" data-reveal-order={order}>
           <h3>
             <button type="button" ref={index === 3 ? firstExtra : null} aria-expanded={expanded} aria-controls={slug + '-pieces'}
               onClick={() => setOpen(expanded ? '' : slug)}>
@@ -247,14 +205,14 @@ export default function Images() {
         </div>
         <section className="images-featured" aria-label={isPortuguese ? 'Ambientes selecionados' : 'Selected settings'} data-no-translate>
           {featured.map(({ id, name, ptName, image }, index) => (
-            <LocalizedLink key={id} to={'/product/' + id} data-reveal="" data-reveal-order={index < 3 ? index : index - 1}>
+            <LocalizedLink key={id} to={'/product/' + id} data-reveal="photo">
               <img src={image} srcSet={productSrcSet(image)}
                 sizes={featuredSizes(index)}
                 alt="" loading="lazy" decoding="async" />
               <h2>{isPortuguese ? ptName : name}</h2>
             </LocalizedLink>
           ))}
-          <OxfordFilm pt={isPortuguese} />
+          <OxfordFilm />
         </section>
         <DiningSets key={location.hash} hash={location.hash.slice(1)} pt={isPortuguese} />
         {SITE_FEATURES.imageArchive && <>

@@ -20,7 +20,7 @@ it('shows every fabric choice with a piece of the weave, not with the whole phot
     const { container, unmount } = render(<ColourSwatches model={model} selected={null} onChange={vi.fn()} pt />)
     const images = sources(container)
     expect(images).toHaveLength(model.colours.length)
-    for (const image of images) expect(image).toMatch(/-chip\.webp$/)
+    for (const image of images) expect(image).toMatch(/^\/materials\/detail\/(fabric|sunbrella)\/[^/]+-chip-1x\.webp$/)
     expect(weight(images), model.key).toBeLessThan(80_000)
     unmount()
   }
@@ -33,7 +33,7 @@ it('does the same where the fabrics are the ones of the photographs', () => {
     const { container, unmount } = render(<MemoryRouter><ProductFinishes product={product} choice={{}} samplesPath="/materials" pt onChange={vi.fn()} /></MemoryRouter>)
     const images = sources(container)
     expect(images).toHaveLength(Object.keys(product.photosByFabric).length)
-    for (const image of images) expect(image).toMatch(/-chip\.webp$/)
+    for (const image of images) expect(image).toMatch(/^\/materials\/detail\/(fabric|sunbrella)\/[^/]+-chip-1x\.webp$/)
     unmount()
   }
 })

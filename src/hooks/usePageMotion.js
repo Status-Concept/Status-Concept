@@ -11,22 +11,39 @@ export function usePageMotion(contentRef, view) {
 
     // A server-drawn first screen is already visible. Never fade it out.
     const drawn = openingInSight()
-    const entrance = !drawn && root.animate?.([{ opacity: .62 }, { opacity: 1 }], {
-      duration: 420, easing: 'cubic-bezier(.22,.72,.24,1)',
-    })
     const selector = '[data-reveal]'
-    const cancelEntrance = () => { if (entrance) entrance.cancel() }
-    if (!window.IntersectionObserver || !root.querySelector(selector)) return cancelEntrance
+    const hasReveals = root.querySelector(selector)
+    // A view gets either one short dissolve or its own coordinated reveals.
+    const entrance = !drawn && !hasReveals && root.animate?.([{ opacity: .8 }, { opacity: 1 }], {
+      duration: 230, easing: 'ease-out',
+    })
+    if (!window.IntersectionObserver || !hasReveals) {
+      if (!entrance) return
+      const cancel = () => entrance.cancel()
+      motion?.addEventListener?.('change', cancel)
+      return () => {
+        motion?.removeEventListener?.('change', cancel)
+        cancel()
+      }
+    }
+
+    // The lead photo and its markers need the same starting frame on a cold load.
+    function photoReady({ target }) {
+      const group = target.closest('[data-reveal-state="loading"]')
+      if (group && group.querySelector('img') === target) group.dataset.revealState = 'enter'
+    }
+
     const observer = new IntersectionObserver(entries => {
       for (const { target, isIntersecting } of entries) {
-        if (!isIntersecting) continue
+        if (!isIntersecting || target.dataset.revealState !== 'waiting') continue
         observer.unobserve(target)
-        target.dataset.revealState = 'enter'
+        const photo = target.dataset.reveal === 'photo' && target.querySelector('img')
+        target.dataset.revealState = photo && !photo.complete ? 'loading' : 'enter'
       }
     })
 
     function observe(node) {
-      if (node.dataset.revealState) return
+      if (node.dataset.revealState || node.matches(':focus-within')) return
       if (drawn && node.getBoundingClientRect().top < window.innerHeight && node.getClientRects().length) return
       node.dataset.revealState = 'waiting'
       observer.observe(node)
@@ -45,6 +62,14 @@ export function usePageMotion(contentRef, view) {
       }
     }
 
+    // Finish a reveal once. A CSS :focus-within override alone replays it on blur.
+    function finishOnFocus({ target }) {
+      const group = target.closest(selector)
+      if (group) release(group)
+    }
+    root.addEventListener('focusin', finishOnFocus)
+    root.addEventListener('load', photoReady, true)
+    root.addEventListener('error', photoReady, true)
     root.querySelectorAll(selector).forEach(observe)
     const changes = new MutationObserver(records => {
       for (const record of records) {
@@ -55,7 +80,9 @@ export function usePageMotion(contentRef, view) {
     changes.observe(root, { subtree: true, childList: true })
 
     function stop() {
-      cancelEntrance()
+      root.removeEventListener('focusin', finishOnFocus)
+      root.removeEventListener('load', photoReady, true)
+      root.removeEventListener('error', photoReady, true)
       observer.disconnect()
       changes.disconnect()
       root.querySelectorAll('[data-reveal-state]').forEach(node => delete node.dataset.revealState)

@@ -1,38 +1,202 @@
-.fabric-library {max-width:1640px;margin:auto;padding:clamp(28px,3vw,54px) var(--terrace-edge) 100px;color:var(--ink)}
-.fabric-library :is(button,input,select),.material-select {font:inherit;color:inherit;background:none;border:0;border-radius:0;padding:0}
-.fabric-library button,.material-select {cursor:pointer}
-.fabric-library-heading {position:relative;isolation:isolate;background:var(--paper);display:grid;grid-template-columns:58% 42%;overflow:hidden;margin-bottom:clamp(28px,3vw,54px)}
-.fabric-library-heading>div:first-child {padding:clamp(28px,3.8vw,66px)}
-.fabric-library h1 {font:400 clamp(38px,4vw,70px)/1.08 var(--display);letter-spacing:-.04em;margin:18px 0}
-.fabric-library-heading p {margin:0;max-width:52ch;font-size:16px;line-height:1.55;color:var(--text-body)}
-.materials-terrace {position:absolute;inset:0 0 0 auto;z-index:-1;width:84%;height:100%;object-fit:cover;object-position:right 62%;mask-image:linear-gradient(to right,transparent,#0002 32%,#000 68%)}
-.material-workspace {display:grid;grid-template-columns: minmax(0,1fr) clamp(315px,27vw,400px);gap:clamp(32px,5vw,88px);align-items:start}
-.material-tabs,.fabric-library-tools,.material-actions {display:flex;align-items:center;gap:clamp(18px,2.4vw,38px)}
-.material-tabs {border-bottom:1px solid #cdcac3}
-.material-tabs button {font:400 clamp(20px,1.9vw,30px)/1.25 var(--display);color:var(--text-grey);padding:4px 0 17px}
-.material-tabs button[aria-pressed=true] {color:var(--ink);font-weight:600}
-.material-tabs button:hover {color:var(--accent)}
-.material-tabs sup {font:12px Arial,sans-serif;margin-left:6px;vertical-align:super}
-.material-tabs a {display:none}
-.fabric-library-tools {margin-block:12px 20px;gap:12px;color:var(--text-grey)}
-.fabric-library-tools input {flex:1;min-width:0;height:44px;font-size:16px}
-.fabric-library-tools input::placeholder {color:#625e56}
-.fabric-library-tools button,.material-actions button,.material-actions a,.material-tabs a {font-size:14px;color:var(--ink);text-decoration:none;font-weight:500}
-:is(.fabric-library-tools button,.material-actions button,.material-actions a,.material-tabs a):hover {color:var(--accent)}
-.fabric-library-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 22px}
-.fabric-library-grid article {display:flex;flex-direction:column;align-items:stretch}
-.fabric-library-sample {position:relative;display:grid;place-items:center;aspect-ratio:1.32;width:100%;background:var(--paper)!important}
-.fabric-library-sample img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.fabric-library-sample svg {width:40%;color:#645b4e}
-.fabric-library-expand {position:absolute;bottom:10px;right:10px;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;background:#fffc}
-.fabric-library-sample:hover .fabric-library-expand {background:white}
-.fabric-library-caption {padding:15px 0;flex:1;color:var(--text-grey);font-size:13px}
-.fabric-library-caption h2 {margin:0 0 6px;font:400 clamp(19px,1.6vw,27px)/1.15 var(--display);color:var(--ink)}
-.fabric-library button.material-select,.fabric-library-dialog .material-select {min-height:44px;border:1px solid var(--field-line);font-size:14px;padding:8px 14px}
-.fabric-library-dialog .material-select {display:block}
-.fabric-library button.material-select:hover,.fabric-library-dialog .material-select:hover,.fabric-library button.material-select[data-chosen=true] {border-color:var(--ink);background:var(--ink);color:white}
-.material-plan {background:var(--paper);padding:clamp(20px,2.2vw,38px);position:sticky;top:calc(var(--header-h) + 18px);scroll-margin-top:6px}
-.material-plan h2 {font:400 clamp(28px,2.3vw,38px)/1.1 var(--display);letter-spacing:-.03em;margin:0 0 24px}
+/* The five fabric strips share the space between the site header and the fold.
+   The sidebar, gallery and lower tools follow the catalogue gutters. */
+.fabric-library {
+  --material-gap: clamp(7px, .7vw, 13px);
+  --material-top: clamp(18px, 3.3svh, 42px);
+  --material-height: clamp(84px, min(8.35vw, (100svh - var(--header-h) - 78px - var(--material-top) - 4 * var(--material-gap)) / 5), 148px);
+  --material-ease: cubic-bezier(.22,.74,.19,1);
+  padding-block: var(--material-top) clamp(40px, 6vw, 90px);
+  color: var(--ink);
+}
+.fabric-library :where(button, input, select), .material-select {
+  font: inherit; color: inherit; background: none; border: 0; border-radius: 0; padding: 0;
+}
+.fabric-library button, .material-select { cursor: pointer }
+.fabric-library a { text-decoration: none }
+.material-workspace {
+  display: grid;
+  grid-template-columns: minmax(160px, 17%) minmax(0, 1fr);
+  align-items: start;
+}
+.material-index {
+  position: sticky;
+  top: calc(var(--header-h) + 24px);
+  grid-row: span 2;
+  padding-right: clamp(12px, 1.65vw, 32px);
+}
+.material-index h1 {
+  font: 400 clamp(2rem, 3vw, 3.25rem)/1.08 var(--display);
+  letter-spacing: -.038em;
+  margin: -.12em 0 clamp(22px, 3vw, 50px);
+}
+.material-tabs { display: grid; justify-items: start }
+.material-tabs button {
+  text-align: left;
+  min-height: max(44px, min(3.55vw, 65px));
+  font: 400 clamp(1.16rem, 1.72vw, 1.87rem)/1.16 var(--display);
+  letter-spacing: -.026em;
+}
+.material-tabs button[aria-pressed=true] { color: var(--accent); font-weight: 600 }
+.material-index .material-shortcut {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-top: 20px;
+  font-size: .94rem;
+  font-weight: 400;
+  color: var(--accent);
+}
+.material-samples { min-width: 0 }
+.material-samples .finish-count { margin: 0 0 12px; color: var(--text-grey); font-size: 15px }
+.material-samples:has(.material-strip, .rope-details) .finish-count {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+}
+.fabric-library-grid { display: grid; gap: var(--material-gap) }
+.material-strip {
+  --strip-edge: clamp(20px, 2.55vw, 48px);
+  --plus-size: clamp(19px, 1.45vw, 25px);
+  position: relative;
+  min-width: 0;
+  scroll-margin-block: 8px;
+}
+.material-strip h2 { margin: 0; font: inherit }
+.material-strip-toggle {
+  display: flex;
+  position: relative;
+  isolation: isolate;
+  align-items: center;
+  justify-content: space-between;
+  overflow: clip;
+  width: 100%;
+  min-height: var(--material-height);
+  padding: 10px var(--strip-edge);
+  gap: 20px;
+  text-align: left;
+  color: white;
+  background: #665e54;
+}
+.material-strip-toggle img, .material-strip-toggle::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.material-strip-toggle::before {
+  content: "";
+  z-index: -1;
+  background: linear-gradient(90deg, #0005, transparent 46%, transparent 83%, #0005);
+}
+.material-strip[data-light=true] .material-strip-toggle { color: #211f1a; background: #d7d2c8 }
+.material-strip[data-light=true] .material-strip-toggle::before { background: linear-gradient(90deg, #fff4, transparent 46%, transparent 83%, #fff4) }
+.material-strip-name {
+  font: 400 clamp(1.5rem, 2.36vw, 2.7rem)/1.08 var(--display);
+  letter-spacing: -.025em;
+  text-shadow: 0 1px 5px #0005;
+  text-wrap: balance;
+}
+.material-strip-name span { font: 400 .6em var(--font-body) }
+.material-strip[data-light=true] .material-strip-name { text-shadow: 0 1px 6px #fff8 }
+.material-strip-plus {
+  position: relative;
+  flex: none;
+  width: var(--plus-size);
+  height: var(--plus-size);
+}
+.material-strip-plus::before, .material-strip-plus::after {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 1px) 0 auto;
+  height: 2px;
+  background: currentColor;
+}
+.material-strip-plus::after { rotate: 90deg }
+.material-strip[data-open=true] .material-strip-plus::after { rotate: 0deg }
+
+/* A detail opens within the strip on wider screens. The close target stays
+   exactly where the plus was, even if the next strip is opened immediately. */
+.material-drawer {
+  position: absolute;
+  inset: 0 calc(2 * var(--strip-edge) + var(--plus-size)) 0 35%;
+  display: grid;
+  align-items: center;
+  background: var(--white);
+  visibility: hidden;
+  clip-path: inset(0 0 0 100%);
+}
+.material-strip[data-open=true] .material-drawer { visibility: visible; clip-path: inset(0) }
+.material-drawer-body, .material-example {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(10px, 1.5vw, 28px);
+  font-size: .94rem;
+  font-weight: 400;
+  line-height: 1.3;
+}
+.material-drawer-body {
+  padding: 0 clamp(16px, 1.6vw, 32px);
+  border-block: 1px solid var(--mid-grey);
+  min-height: var(--material-height);
+}
+.material-example { color: var(--ink); gap: 10px; justify-content: start; min-width: 0 }
+.material-example small { display: block; color: var(--text-grey); font-size: .83rem; margin-bottom: 4px }
+.material-example img {
+  flex: none;
+  width: clamp(68px, 7.3vw, 124px);
+  height: min(80px, calc(var(--material-height) - 12px));
+  object-fit: contain;
+}
+.material-reference { flex: 1; min-width: 0; line-height: 1.28 }
+.material-example + .material-reference { flex: 0 1 auto }
+.material-reference > span { display: block; font-size: .875rem; color: var(--text-grey); text-wrap: balance }
+.material-reference button { display: flex; align-items: center; gap: 8px; min-height: 38px }
+.material-reference button span, .material-example span span { display: inline-block }
+.material-drawer .material-select, .fabric-library-dialog .material-select {
+  padding: 8px clamp(12px, 1.15vw, 20px);
+  color: var(--white);
+  background: var(--ink);
+  min-height: 44px;
+  font-size: .9rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.material-drawer .material-select[aria-pressed=true] { background: var(--accent) }
+.fabric-library-tools, .material-actions { display: flex; align-items: center; gap: 12px }
+.fabric-library-tools { margin-block: 24px 12px; color: var(--text-grey) }
+.fabric-library-tools input { flex: 1; min-width: 0; height: 44px; font-size: 16px }
+.fabric-library-tools input::placeholder { color: var(--text-grey) }
+.fabric-library-tools button, .material-actions button, .material-actions a {
+  font-size: 15px; color: var(--ink); font-weight: 400; min-height: 44px;
+}
+.material-plan { grid-column: 2; border-block: 1px solid var(--mid-grey); scroll-margin-top: 12px }
+.material-plan h2 { font: 400 clamp(24px, 2vw, 34px)/1.2 var(--display); margin: 0 }
+.material-plan h2 button {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 76px;
+  text-align: left;
+  letter-spacing: -.03em;
+}
+.material-plan h2 button span { font: 300 24px var(--font-body) }
+.palette-content { display: grid; grid-template-rows: 0fr; visibility: hidden }
+.palette-content > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .85fr);
+  gap: clamp(24px, 5vw, 72px);
+  min-height: 0;
+  overflow: clip;
+}
+.palette-options { min-width: 0; padding-bottom: 20px }
+.palette-enquiry > p:first-child { margin-top: 0 }
+.palette-content[aria-hidden=false] { grid-template-rows: 1fr; visibility: visible }
+.material-actions { justify-content: space-between; margin-block: 12px }
+.material-plan label { display: block }
+.material-plan :is(a, button, select, summary):focus-visible { outline-offset: -2px }
 .material-plan label,.material-line button:first-child {font-size:13px;color:var(--text-grey)}
 .material-plan select {display:block;width:100%;text-overflow:ellipsis;border-bottom:1px solid var(--field-line);height:44px;color:var(--ink);font-size:16px;margin-bottom:8px}
 .material-line,.material-line button:first-child {display:flex;align-items:center;gap:12px;text-align:left}
@@ -44,43 +208,50 @@
 .material-plan p,.sample-note {font-size:14px;line-height:1.55;color:var(--text-grey);margin:22px 0}
 .plan-quote {display:block;background:var(--ink);color:white;text-align:center;padding:17px 8px;text-decoration:none}
 .plan-quote:hover {background:var(--accent)}
-.material-actions {gap:12px;justify-content:space-between;margin-top:12px}
-.material-actions>* {line-height:44px}
-@media(max-width:1120px){.fabric-library-grid {grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:860px){
-  .material-workspace {display:block}
-  .material-plan {position:static;margin-top:32px}
-  .material-tabs a {display:block;margin-left:auto;padding-bottom:10px}
-  .fabric-library-heading {grid-template-columns:65% 35%}
+
+.fabric-library-dialog {
+  width: min(880px, 90vw);
+  max-width: none;
+  max-height: min(88dvh, 810px);
+  margin: auto;
+  border: none;
+  padding: clamp(18px, 2.4vw, 36px);
+  background: var(--white);
+  color: var(--ink);
+  overflow: auto;
 }
-@media(max-width:600px){
-  .fabric-library-heading {display:flex;flex-direction:column-reverse}
-  .materials-terrace {position:static;width:100%;height:auto;aspect-ratio:2.6;mask-image:none}
-  .fabric-library-heading>div:first-child {padding:22px}
-  .fabric-library h1 {font-size:36px;margin-block:12px}
-  .fabric-library-heading p {font-size:15px}
-  .material-tabs {gap:4px clamp(8px,2.8vw,14px);flex-wrap:wrap}
-  .material-tabs sup {display:none}
-  .material-tabs button {font-size:clamp(15px,4.2vw,18px);white-space:nowrap}
-  .material-tabs a {flex-basis:100%;text-align:right;font-size:14px}
-  .fabric-library-grid {gap:24px 14px}
-  .fabric-library-sample {aspect-ratio:1.1}
-  .fabric-library-tools {margin:6px 0 12px}
-  .fabric-library-tools button {font-size:13px}
-}
-.fabric-library-dialog { padding: clamp(24px, 5vw, 80px); background: var(--white); color: var(--text-dark); }
+.fabric-library-dialog .material-select { display: block; margin-top: 16px }
+.fabric-library-dialog .sample-note { color: var(--text-grey); font-size: 14px; margin-top: 18px }
+.fabric-library-dialog .fabric-library-detail > div:last-child > p:first-child { padding-right: 45px }
 .fabric-library-dialog::backdrop { background: rgba(28,27,24,.4); }
-.fabric-library-detail { position: relative; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 48px; align-items: center; max-width: 1200px; margin: auto; min-height: 100%; }
-.fabric-library-detail > .expand-photo > img { width: 100%; max-height: 78dvh; object-fit: contain; }
+.fabric-library-detail { position: relative; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 40px); align-items: center; max-width: 1200px; margin: auto; min-height: 100%; }
+.fabric-library-detail > .expand-photo > img { width: 100%; max-height: 60dvh; object-fit: contain; }
+.frame-sample .expand-photo {
+  display: inline-flex; align-items: center; gap: 12px; min-height: 44px;
+  padding: 0 42px 0 0; border: 0; background: transparent; color: var(--accent);
+  font: inherit; font-size: .9rem; text-align: left; cursor: zoom-in;
+}
+.frame-sample .expand-photo img { flex: none; width: 44px; height: 44px }
 .fabric-library-detail--no-sample { grid-template-columns: 1fr; max-width: 640px; padding-top: 56px; }
-.fabric-library-detail h2 { font-size: clamp(28px, 4vw, 48px); font-weight: 400; margin: 12px 0 24px; }
-.fabric-library-detail p { line-height: 1.7; }
-.fabric-library-detail .cb { margin-top: 20px; }
+.fabric-library-detail h2 { font: 400 clamp(24px, 2.3vw, 34px)/1.1 var(--display); letter-spacing: -.03em; margin: 12px 0 }
+.fabric-library-detail p { font-size: 15px; line-height: 1.55; margin: 8px 0 }
+.fabric-library-detail .cb { margin-top: 14px; padding: 10px 12px; min-height: 44px; line-height: 1.3; font-size: .94rem }
+.fabric-library-detail .material-select { max-width: 100%; white-space: normal }
 .fabric-library-close { position: absolute; top: 0; right: 0; width: 44px; height: 44px; font-size: 32px; border: 1px solid var(--mid-grey); background: var(--white); cursor: pointer; }
 .fabric-library :focus-visible, .fabric-library-dialog :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 @media (max-width: 700px) {
-  .fabric-library-detail { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-top: 56px; }
-  .fabric-library-detail > .expand-photo > img { max-height: 50dvh; }
+  .fabric-library-detail { grid-template-columns: minmax(0, 1fr); gap: 12px; padding-top: 0; align-items: start }
+  .fabric-library-detail > .expand-photo { margin-right: 56px }
+  .fabric-library-detail > .expand-photo > img { width: 100%; max-height: min(22dvh, 184px); object-fit: cover }
+  .fabric-library-detail > .expand-photo > img[src*="product-images"] { object-fit: contain }
+  .fabric-library-detail .rope-size-photos { margin-right: 50px; grid-template-columns: repeat(auto-fit, minmax(58px, 1fr)); gap: 6px }
+  .fabric-library-detail h2 { margin: 6px 0 }
+  .fabric-library-detail p { font-size: .875rem; line-height: 1.42 }
+  .fabric-library-detail .sample-request { margin-top: 6px }
+  .fabric-library-detail .material-select { margin-top: 8px }
+  .fabric-library-detail .fabric-compatible { margin: 8px 0 }
+  .fabric-library-detail .fabric-compatible summary { min-height: 40px; padding-block: 8px }
+  .fabric-library-dialog .fabric-library-close { top: 0; font-size: 24px }
 }
 .fabric-compatible { margin-block: 16px; }
 .fabric-compatible summary { cursor: pointer; min-height: 32px; }
@@ -88,25 +259,14 @@
 .fabric-compatible a { display:inline-flex; align-items:center; gap:10px; min-height:36px; color:inherit; text-decoration:none; }
 
 .material-comparison {max-width:1080px;margin:auto;position:relative}
-.material-comparison h2 {margin:0 48px 24px 0;font:400 clamp(30px,4vw,54px)/1.1 var(--display)}
+.material-comparison h2 {margin:0 48px 18px 0;font:400 clamp(24px,2.4vw,36px)/1.1 var(--display)}
 .material-comparison>div {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2.4vw,38px)}
 .material-comparison>div>div {display:flex;flex-direction:column}
 .material-comparison select {display:block;width:100%;height:48px;color:var(--ink);border:0;border-bottom:1px solid var(--field-line);font-size:16px;font-family:inherit;background:none;margin-bottom:16px}
-.material-comparison .expand-photo > img {width:100%;aspect-ratio:1;max-height:48dvh;object-fit:cover}
+.material-comparison .expand-photo > img {width:100%;aspect-ratio:1;max-height:36dvh;object-fit:cover}
+.material-comparison .material-select { padding-inline: 8px; white-space: normal }
+.material-comparison > div > div { min-width: 0 }
 .material-comparison>div p {margin:14px 0;line-height:1.55;flex:1;font-size:14px}
-@media(max-width:500px){
-  .fabric-library-tools {flex-wrap:wrap;gap:4px 10px}
-  .fabric-library-tools button {flex-basis:100%;text-align:left;height:34px}
-}
-
-.fabric-library-sample img.material-object {object-fit:contain;background:white;border:1px solid #e6e3db}
-.fabric-library-sample:has(.material-object) {aspect-ratio:1.45}
-.fabric-library-sample .rope-reference {display:grid;place-items:center;gap:6px;color:var(--text-grey);font-size:13px}
-.fabric-library-sample .rope-reference svg {width:clamp(54px,7vw,114px)}
-.fabric-library-sample img.rope-size + img.rope-size {border-left:2px solid var(--paper)}
-/* At the top, clear of the + button. */
-.rope-size-labels {position:absolute;inset:0 0 auto 0;display:grid;pointer-events:none}
-.rope-size-labels span {justify-self:start;margin:8px 0 0 6px;padding:2px 6px;white-space:nowrap;background:#fffd;color:var(--ink);font-size:12px;line-height:1.5}
 .rope-size-photos {display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
 .rope-size-photos figure {margin:0}
 .rope-size-photos img {display:block;width:100%;max-height:70dvh;object-fit:cover}
@@ -118,21 +278,121 @@
 :is(.sample-request a,.tray-example,.fabric-compatible a):hover {color:var(--accent)}
 .top-tables {display:flex;flex-wrap:wrap;column-gap:24px}
 .sample-request a {margin-right:16px}
-@media(max-width:600px){.fabric-library-sample:has(.material-object) {aspect-ratio:1.15}}
-
 .palette-photo {display:flex;gap:12px;align-items:center;margin-block:12px 4px;color:var(--ink);font-size:14px;line-height:1.55;text-decoration:none}
 .palette-photo img {width:32%;max-width:106px;aspect-ratio:1.32;object-fit:contain;background:white}
 .palette-photo:hover {color:var(--accent)}
-.material-plan:has(.sample-request[open]) {position:static}
-@media(max-height:870px){.material-plan {position:static}}
-
-.rope-details h2,.fabric-library .able-title {font:400 clamp(24px,2vw,32px)/1.2 var(--display);margin:0 0 10px}
-.rope-details p,.fabric-library .able-title + .sample-note {margin:0 0 18px;font-size:14px;line-height:1.55;color:var(--text-grey)}
+.rope-details h2 {font:400 clamp(24px,2vw,32px)/1.2 var(--display);margin:0 0 10px}
 .rope-details>div {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.8vw,22px);margin-bottom:36px}
 .rope-details a {font:400 clamp(18px,1.6vw,26px)/1.2 var(--display);color:var(--ink);text-decoration:none}
 .rope-details a:hover {color:var(--accent)}
 .rope-details img {display:block;width:100%;aspect-ratio:1.28;object-fit:cover;margin-bottom:12px}
-.rope-details a span {font:16px Arial,sans-serif}
-.finish-note {margin:0 0 15px;color:var(--text-grey);font-size:14px;line-height:1.5}
 
-.finish-count {margin:-8px 0 18px;color:var(--text-grey);font-size:14px}
+@media (max-width: 1240px) {
+  .material-drawer-body { font-size: .875rem; gap: 12px; padding-inline: 14px }
+  .material-reference > span { font-size: .8rem }
+  .material-strip { --strip-edge: 20px }
+  .material-example { gap: 4px }
+  .material-example img { width: 70px }
+  .material-strip-name { font-size: clamp(1.38rem, 2.2vw, 1.7rem) }
+}
+/* When the full row cannot accommodate a preview, unfold it in place. */
+@media (max-width: 1120px) {
+  .palette-content > div { grid-template-columns: minmax(0, 1fr); gap: 0 }
+  .material-drawer { position: static; grid-template-rows: 0fr; align-items: stretch; clip-path: none }
+  .material-strip[data-open=true] .material-drawer { grid-template-rows: 1fr; clip-path: none }
+  .material-drawer > div { min-height: 0; overflow: clip }
+  .material-drawer-body { padding: 8px 0; border-top: 0; min-height: 80px }
+  .material-drawer :is(a, button):focus-visible { outline-offset: -2px }
+  .material-example img { width: min(16vw, 100px); height: 72px }
+  .material-strip-name { font-size: clamp(1.35rem, 3.2vw, 1.75rem) }
+}
+@media (max-width: 760px) {
+  .statvs-content .fabric-library {
+    --material-top: 8px;
+    --material-height: clamp(64px, (100svh - var(--header-h) - 196px - 4 * var(--material-gap)) / 5, 116px);
+  }
+  .material-workspace { display: block }
+  .material-index {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    position: static;
+    padding: 0;
+  }
+  .material-index h1 { margin: 0; font-size: clamp(1.8rem, 7.5vw, 2.25rem); line-height: 44px }
+  .material-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    grid-column: 1 / -1;
+    gap: 0 8px;
+    margin-block: 4px 10px;
+  }
+  .material-tabs button { font-size: clamp(.94rem, 3.9vw, 1.16rem); white-space: nowrap }
+  .material-index .material-shortcut { grid-area: 1 / 2; margin: 0; font-size: .85rem }
+  .material-strip { --strip-edge: clamp(15px, 4.5vw, 22px); --plus-size: 18px }
+  .material-example img { width: 74px; height: 52px }
+  .fabric-library-tools { margin-top: 15px; flex-wrap: wrap; gap: 0 8px }
+  .fabric-library-tools button { font-size: .87rem }
+  .material-plan h2 button { min-height: 60px }
+}
+@media (max-width: 530px) {
+  .material-drawer-body:has(.material-example) {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px;
+  }
+  .material-example { grid-column: 1 / -1; gap: 14px }
+  .material-reference button { min-height: 44px }
+  .fabric-library-tools input { flex-basis: calc(100% - 32px) }
+  .fabric-library-tools button { padding-left: 28px }
+}
+@media (max-width: 380px) {
+  .material-tabs { display: grid; grid-template-columns: repeat(2, 1fr) }
+  .statvs-content .fabric-library { --material-height: clamp(52px, (100svh - var(--header-h) - 265px) / 5, 96px) }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes lay-sample {
+    from { opacity: .62; clip-path: inset(0 6% 0 0) }
+    to { opacity: 1; clip-path: inset(0) }
+  }
+  @keyframes sample-in {
+    from { opacity: .45; translate: 8px 0 }
+    to { opacity: 1; translate: 0 0 }
+  }
+  .material-strip-toggle { animation: lay-sample .43s var(--material-ease) backwards }
+  .material-strip:nth-child(2) .material-strip-toggle { animation-delay: 35ms }
+  .material-strip:nth-child(3) .material-strip-toggle { animation-delay: 70ms }
+  .material-strip:nth-child(4) .material-strip-toggle { animation-delay: 105ms }
+  .material-strip:nth-child(n+5) .material-strip-toggle { animation-delay: 140ms }
+  .material-strip-toggle:focus-visible { animation: none }
+  .material-index .material-shortcut, .fabric-library-dialog[open] { animation: sample-in .26s var(--material-ease) }
+  .material-tabs button, .material-reference button, .material-example, .material-shortcut {
+    transition: color .22s ease, translate .3s var(--material-ease);
+  }
+  .material-strip-plus::after { transition: rotate .34s var(--material-ease) }
+  .material-strip-plus, .material-reference button span, .material-example span span { transition: translate .3s var(--material-ease), scale .3s var(--material-ease) }
+  .material-strip-toggle img { transition: scale .62s var(--material-ease) }
+  .material-drawer, .palette-content {
+    transition: clip-path .4s var(--material-ease), grid-template-rows .35s var(--material-ease), visibility 0s .4s;
+  }
+  .material-strip[data-open=true] .material-drawer, .palette-content[aria-hidden=false] { transition-delay: 0s }
+  .material-drawer-body, .palette-content > div {
+    opacity: 0;
+    transition: opacity .16s ease;
+  }
+  .material-strip[data-open=true] .material-drawer-body, .palette-content[aria-hidden=false] > div {
+    opacity: 1;
+    transition: opacity .26s ease .1s;
+  }
+  .material-strip-toggle:active .material-strip-plus { scale: .8 }
+}
+@media (hover: hover) {
+  :is(.material-tabs button, .material-example, .material-reference button, .fabric-library-tools button, .material-actions button, .material-actions a, .material-plan h2 button):hover { color: var(--accent) }
+  .material-drawer .material-select:hover, .fabric-library-dialog .material-select:hover { background: var(--accent) }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .material-tabs button:hover { translate: 4px 0 }
+  .material-strip-toggle:hover .material-strip-plus { scale: 1.18 }
+  .material-strip-toggle:hover img { scale: 1.018 }
+  .material-reference button:hover span { translate: 2px -2px }
+  .material-example:hover span span { translate: 3px 0 }
+}

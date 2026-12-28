@@ -135,6 +135,7 @@ it('gives a list to take to the terrace, ending with the visit', async () => {
 it('keeps a short note with a saved piece, in this browser alone', async () => {
   localStorage.setItem('status_concept_favorites', JSON.stringify([{ id: 'duna', name: 'Duna', route: '/product/duna' }]))
   await open('/en/favorites', '.terrace-layout')
+  fireEvent.click(screen.getByRole('button', { name: 'Add note: Duna Lounge Set' }))
   const note = screen.getByRole('textbox', { name: 'Note (optional): Duna Lounge Set' })
   const saved = () => JSON.parse(localStorage.getItem('status_concept_favorites'))[0]
   fireEvent.change(note, { target: { value: 'for the pool corner' } })

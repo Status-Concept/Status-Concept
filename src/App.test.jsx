@@ -39,7 +39,9 @@ describe('routing', () => {
     renderAt('/en/images')
     const scene = await screen.findByRole('region', { name: 'Tahiti' })
     expect(within(scene).getByRole('link', { name: /Tahiti Corner Sofa/ }).getAttribute('href')).toBe('/en/product/tahiti-corner-sofa/')
-    expect(within(screen.getByRole('region', { name: 'Selected settings' })).getByRole('button', { name: 'Oxford film' })).toBeTruthy()
+    const settings = screen.getByRole('region', { name: 'Selected settings' })
+    expect(settings.querySelector('video[autoplay][loop]')).toBeTruthy()
+    expect(within(settings).queryByRole('button')).toBeNull()
     expect(screen.queryByRole('button', { name: /archive/i })).toBeNull()
   })
 
@@ -124,7 +126,10 @@ describe('routing', () => {
     renderAt('/en/products?cat=kitchen')
     const ranges = await screen.findByRole('navigation', { name: 'Kitchen ranges' })
     expect(within(ranges).getAllByRole('link')).toHaveLength(3)
-    for (const photo of ranges.querySelectorAll('img')) expect(photo.srcset).toContain('480w')
+    const swatches = ranges.querySelectorAll('img')
+    expect(swatches).toHaveLength(3)
+    for (const photo of swatches) expect(photo.srcset).toMatch(/\b4(?:00|80)w\b/)
+    expect(document.querySelector('.kitchen-scene img[fetchpriority="high"]').srcset).toContain('480w')
     expect(screen.getAllByRole('article')).toHaveLength(kitchenProducts.length)
     for (const name of ['Black Stainless Steel', 'Teak Carbon Line', 'Teak']) {
       fireEvent.click(within(ranges).getByText(name))

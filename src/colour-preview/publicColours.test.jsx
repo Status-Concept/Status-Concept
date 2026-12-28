@@ -20,7 +20,9 @@ it.each([
     const fabric = fabrics.find(item => item.name === button.textContent.trim().replace('Lead Chiné', 'Lead Chine'))
     const sample = button.querySelector('.fabric-texture img')
     expect(sample, fabric.name).not.toBeNull()
-    expect(sample.getAttribute('src')).toBe(fabric.image.replace('.webp', '-chip.webp'))
+    const root = fabric.image.replace('/materials/', '/materials/detail/').replace('.webp', '-chip-')
+    expect(sample.getAttribute('src')).toBe(root + '1x.webp')
+    expect(sample.getAttribute('srcset')).toBe(root + '2x.webp 2x, ' + root + '3x.webp 3x')
     expect(sample.getAttribute('alt')).toBe('')
     expect(sample.getAttribute('aria-hidden')).toBe('true')
   }
