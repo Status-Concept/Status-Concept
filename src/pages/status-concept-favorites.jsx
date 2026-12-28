@@ -11,15 +11,19 @@ import { enquiryMailto, enquiryWhatsapp, pasteNotice } from '../utils/enquiryLin
 import { visitPath } from '../utils/enquiryPath'
 import { getLangFromPath } from '../utils/language'
 import { passFocus } from '../utils/passFocus'
+import { productSrcSet } from '../utils/imageVariants'
 import { currentPhoto, inLanguage, savedState, selectionDetails, terraceMessage, fabricFor, fabricCode } from '../utils/terrace'
 import { useAuth } from '../context/AuthContext'
+
+// The column of the pictures: a third of a phone, and about 310 px beside the enquiry.
+const PHOTO_SIZES = '(max-width: 850px) 32vw, 310px'
 
 // A saved piece keeps the address of its picture. A later repair gives that picture a new one.
 function SavedPhoto({ item }) {
   const [gone, setGone] = useState(false)
   // The site no longer has the pictures of pieces that left the collection.
   const image = savedState(item) !== 'withdrawn' && ((!gone && item.img) || currentPhoto(item) || item.image)
-  return image && <StudioImage className="terrace-piece" src={image} alt="" onError={() => setGone(true)} />
+  return image && <StudioImage className="terrace-piece" src={image} srcSet={productSrcSet(image)} sizes={PHOTO_SIZES} alt="" onError={() => setGone(true)} />
 }
 
 export default function Terrace() {
