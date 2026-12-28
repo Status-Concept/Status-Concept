@@ -12,7 +12,7 @@ export const pagePictures = {
   '/products/sun-loungers': '/photography/category-sunloungers-v2-1440.webp',
   '/products/shade': '/product-images/glatz/sombrano-s-plus/08.webp',
   '/products/outdoor-kitchens': '/photography/category-kitchens-v1-1440.webp',
-  '/images': '/product-images/terrace/antalya-daybed-v3.webp',
+  '/images': '/product-images/terrace/antalya-daybed-v4.webp',
   '/glatz-parasols': '/product-images/glatz/vita-sfera/02.webp',
   '/projects': '/photography/florida-orlando-v2-1440.webp',
   '/after-care': '/product-images/catalog/tahiti/01-v2.webp',

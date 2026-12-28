@@ -18,7 +18,7 @@ export const inspirationSets = [
   },
   {
     id: 'local-product-951bb7c63b93', name: 'Bella Dining Table & Armchairs', ptName: 'Mesa de jantar e cadeiras com braços Bella',
-    collection: 'Bella', image: 'catalogue-photos/bella-dining-1', scene: 'terrace/local-product-951bb7c63b93',
+    collection: 'Bella', image: 'catalogue-photos/bella-dining-1', scene: 'terrace/local-product-951bb7c63b93-v2',
     pieces: [
       { id: 'bella-dining-table', name: 'Bella Dining Table', ptName: 'Mesa de jantar Bella', thumbnail: '/photography/dining/bella-table-v2.webp' },
       { id: 'bella-dining-armchair', name: 'Bella Dining Armchair', ptName: 'Cadeira de jantar Bella com braços' },
@@ -39,8 +39,8 @@ export const inspirationSets = [
   },
   {
     id: 'bern', name: 'Bern Dining Set', ptName: 'Conjunto de jantar Bern',
-    collection: 'Bern', image: 'catalog/bern/01', scene: 'terrace/bern-v3',
-    pieces: [{ id: 'bern-dining-armchair', name: 'Bern Dining Armchair', ptName: 'Cadeira de jantar Bern com braços' }],
+    collection: 'Bern', image: 'catalog/bern/01', scene: 'terrace/bern-v4',
+    pieces: [{ id: 'bern-dining-armchair', name: 'Bern Dining Armchair', ptName: 'Cadeira de jantar Bern com braços', thumbnail: '/product-images/list-covers/bern-dining-armchair-v2.webp' }],
   },
   {
     id: 'bella-reclining-dining-set', name: 'Bella Reclining Dining Set', ptName: 'Conjunto de jantar Bella com cadeiras reclináveis',
@@ -58,7 +58,7 @@ export const inspirationSets = [
     image: 'catalogue-photos/lisbon-round-1', scene: 'terrace/round-dining-table-v2',
     pieces: [
       { id: 'round-dining-table', name: 'Round Dining Table', ptName: 'Mesa de jantar redonda', thumbnail: '/product-images/catalogue-photos/round-dining-table-1-v2.webp' },
-      { ...lisbonChair, query: '?finish=charcoal-grey-grey', thumbnail: '/product-images/lisbon-chair/charcoal-grey-grey-1.webp' },
+      { ...lisbonChair, query: '?finish=charcoal-grey-grey', thumbnail: '/product-images/lisbon-chair/charcoal-grey-grey-2.webp' },
     ],
   },
 ].map(set => ({

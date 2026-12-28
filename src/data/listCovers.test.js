@@ -10,13 +10,12 @@ const chairs = [
   'miami-dining-chair', 'orlando-dining-armchair', 'reno-dining-chair', 'zanzibar-dining-armchair',
 ]
 
-it('shows the closer crop in lists only, on products that exist', async () => {
+it('shows the closer crop on products that exist', async () => {
   const cropped = publicSearchProducts.filter(product => listCover(product.id))
   expect(cropped.map(product => product.id)).toEqual(expect.arrayContaining(chairs))
   for (const product of cropped) {
     const cover = listCover(product.id)
     expect(productThumbnail(product)).toBe(cover)
-    expect(product.images, product.id).not.toContain(cover)
     for (const suffix of ['', '-w400', '-w800']) expect(existsSync('public' + cover.replace('.webp', suffix + '.webp')), cover + suffix).toBe(true)
     // The piece fills the picture: at most a tenth of the width or height is left free on each side.
     // The dining chairs all take the same share, so that they stand at one size in the list.

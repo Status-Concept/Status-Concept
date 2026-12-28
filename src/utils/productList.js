@@ -8,7 +8,7 @@ import { brandsOf } from '../data/furnitureBrands'
 import { noImageProducts } from '../data/productImageStatus'
 import { PRODUCT_CATEGORIES, getProductFacets } from '../data/productTaxonomy'
 import { sicilyPartNames } from '../data/sicilyModules'
-import { listScene, terraceScene } from '../data/terraceScenes'
+import { listScene } from '../data/terraceScenes'
 import { productCollectionLabel } from './productLabels'
 import { slug } from './productLinks'
 import { productThumbnail } from './productThumbnail'
@@ -190,7 +190,7 @@ export function collectionGroups(products, category) {
       productId: here > 1 ? null : group.productId,
       // Among the tables a collection shows its table, not its sofas.
       image: category === 'tables' ? productThumbnail(ofCategory[0]) : group.image,
-      ambient: (category === 'lounge' && terraceScene(collectionScenes.get(group.key))) || ambientPhoto(ofCategory[0]),
+      ambient: (category === 'lounge' && collectionScenes.get(group.key)) || ambientPhoto(ofCategory[0]),
     }
   })
 }

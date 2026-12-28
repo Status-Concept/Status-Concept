@@ -3,36 +3,39 @@ import { finishName } from './finishNames'
 // Only combinations documented in the STATVS Lisbon archive. The first
 // photograph in each group shows the entire chair, followed by alternate views.
 // A count stops before a view that shows another chair or cuts off the legs.
+// The last item is the photograph that opens the page: every chair is seen from the same side and at the same angle.
+// It is a number, or the end of the name of a file: '1-v2' is photograph 1 turned to that side.
 const finishes = [
   ['White', 'Brown', 'Taupe', 3],
-  ['White', 'Brown', 'White', 2],
+  ['White', 'Brown', 'White', 2, 'front'],
   ['White', 'Grey', 'Grey', 3],
   ['White', 'Grey', 'White', 1],
-  ['White', 'White', 'Grey', 3],
-  ['White', 'White', 'Taupe', 2],
-  ['White', 'White', 'White', 2],
-  ['Charcoal', 'Brown', 'Taupe', 1],
-  ['Charcoal', 'Grey', 'Grey', 2],
+  ['White', 'White', 'Grey', 3, '1-v2'],
+  ['White', 'White', 'Taupe', 2, '1-v2'],
+  ['White', 'White', 'White', 2, '1-v2'],
+  ['Charcoal', 'Brown', 'Taupe', 1, '1-v2'],
+  ['Charcoal', 'Grey', 'Grey', 2, 2],
   ['Charcoal', 'Grey', 'White', 3],
-  ['Charcoal', 'White', 'Grey', 2],
-  ['Charcoal', 'White', 'White', 2],
-  ['Permateak', 'Brown', 'Taupe', 2],
+  ['Charcoal', 'White', 'Grey', 2, 2],
+  ['Charcoal', 'White', 'White', 2, 2],
+  ['Permateak', 'Brown', 'Taupe', 2, 2],
   ['Permateak', 'Brown', 'White', 2],
-  ['Permateak', 'White', 'Taupe', 3],
+  ['Permateak', 'White', 'Taupe', 3, 2],
   ['Permateak', 'White', 'White', 3],
-  ['Old Grey', 'Grey', 'Grey', 2],
+  ['Old Grey', 'Grey', 'Grey', 2, 2],
   ['Old Grey', 'Grey', 'White', 2],
   ['Old Grey', 'White', 'Grey', 2],
   ['Old Grey', 'White', 'White', 2],
-].map(([frame, rope, cushion, count]) => {
+].map(([frame, rope, cushion, count, opening = 1]) => {
   const key = [frame, rope, cushion].join('-').toLowerCase().replaceAll(' ', '-')
+  const photos = Array.from({ length: count }, (_, index) => index + 1).filter(number => number !== opening && opening !== number + '-v2')
   return {
     key, frame, rope, cushion,
     captions: [
       'Frame · ' + frame + ' / Rope · ' + rope + ' / Cushion · ' + cushion,
       'Estrutura · ' + finishName(frame, true) + ' / Corda · ' + finishName(rope, true) + ' / Almofada · ' + finishName(cushion, true),
     ],
-    images: Array.from({length:count}, (_, index) => '/product-images/lisbon-chair/' + key + '-' + (index + 1) + '.webp'),
+    images: [opening, ...photos].map(name => '/product-images/lisbon-chair/' + key + '-' + name + '.webp'),
   }
 })
 

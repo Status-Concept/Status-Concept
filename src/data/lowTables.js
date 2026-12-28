@@ -25,11 +25,11 @@ export const lowTables = [
     id: 'tokyo-coffee-table', name: 'Tokyo Coffee Table', ptName: 'Mesa de centro Tokyo', collectionName: 'Tokyo', type: 'coffee-table',
     sampleMaterial: 'base', finishFields: ['frame', 'top'], finishes: [
       finish({ frame: 'Charcoal', top: 'Light Grey' }, 'tokyo-coffee-table-1'),
-      // Each finish has a photograph of its own, not always from the same side.
-      finish({ frame: 'Matte Black', top: 'Matte Black' }, 'tokyo-coffee-table-black-black-v2'),
-      finish({ frame: 'Matte Black', top: 'White' }, 'tokyo-coffee-table-black-white-v2'),
-      finish({ frame: 'White', top: 'Light Grey' }, 'tokyo-coffee-table-white-light-grey-v2'),
-      finish({ frame: 'White', top: 'White' }, 'tokyo-coffee-table-white-white-v2'),
+      // Every finish is seen from the same side as the first.
+      finish({ frame: 'Matte Black', top: 'Matte Black' }, 'tokyo-coffee-table-black-black-v3'),
+      finish({ frame: 'Matte Black', top: 'White' }, 'tokyo-coffee-table-black-white-v3'),
+      finish({ frame: 'White', top: 'Light Grey' }, 'tokyo-coffee-table-white-light-grey-v3'),
+      finish({ frame: 'White', top: 'White' }, 'tokyo-coffee-table-white-white-v3'),
     ],
     copy: [
       'Low rectangular coffee table with a slim top and four slanted legs. The light grey and the white tops have fine veins, and the black one is plain.',
@@ -81,7 +81,7 @@ export const lowTables = [
     sampleMaterial: 'base', finishFields: ['colour'], finishes: [
       finish({ colour: 'Charcoal' }, 'conrad-side-table-charcoal'),
       finish({ colour: 'Light Grey' }, 'conrad-side-table-light-grey'),
-      finish({ colour: 'White' }, 'conrad-side-table-white'),
+      finish({ colour: 'White' }, 'conrad-side-table-white-v2'),
     ],
     copy: [
       'Low side table with slanted legs that meet over the edges of the top. The aluminium frame and the top have the same colour.',
