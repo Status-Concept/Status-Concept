@@ -32,11 +32,13 @@ describe('homepage carousel', () => {
     expect(activePhoto()).toBe(heroImages[2].src)
   })
 
-  it('also advances for visitors who ask for less motion', () => {
+  it('waits for the button when the visitor asks for less motion', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }))
     try {
       mount()
-      expect(screen.getByRole('button', { name: 'Pause slideshow' })).toBeTruthy()
+      act(() => vi.advanceTimersByTime(5000))
+      expect(activePhoto()).toBe(heroImages[0].src)
+      fireEvent.click(screen.getByRole('button', { name: 'Resume slideshow' }))
       act(() => vi.advanceTimersByTime(5000))
       expect(activePhoto()).toBe(heroImages[1].src)
     } finally {

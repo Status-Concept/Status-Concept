@@ -143,7 +143,7 @@ export const photoTitles = {
   'a0b65e9fc60a-01.png': ['Teak Carbon Line Modular Outdoor Kitchen Single Door Cabinet with Ceramic Top', 'Teak Carbon Line: armário modular de uma porta para cozinha de exterior com tampo em cerâmica'],
   '24f90760bd26-01.png': ['Teak Carbon Line Solid Stainless Steel Single Fridge Cabinet with Ceramic Top', 'Teak Carbon Line: armário com frigorífico simples em aço inoxidável, porta opaca e tampo em cerâmica'],
   '36fda6483c13-01.png': ['Teak Carbon Line Stainless Steel Single Fridge Cabinet with Ceramic Top', 'Teak Carbon Line: armário com frigorífico simples em aço inoxidável e tampo em cerâmica'],
-  '36a609892fb6-01.png': ['Teak Carbon Line Modular Outdoor Kitchen Sink Cabinet with Ceramic Top', 'Teak Carbon Line: armário modular com lava-loiça para cozinha de exterior e tampo em cerâmica'],
+  '36a609892fb6-01.png': ['Teak Carbon Line Modular Outdoor Kitchen Sink Cabinet with Ceramic Top', 'Teak Carbon Line: armário modular com lava-loiça e tampo em cerâmica, para cozinha de exterior'],
   '8a91bb56f670-01.png': ['Side Burner', 'Queimador lateral'],
   '8a91bb56f670-02.png': ['Side Burner: Grate', 'Queimador lateral: grelha'],
   '22a7044723ad-01.png': ['Stainless Steel Barbecue: Infrared Back Burner', 'Barbecue em aço inoxidável: queimador traseiro de infravermelhos'],

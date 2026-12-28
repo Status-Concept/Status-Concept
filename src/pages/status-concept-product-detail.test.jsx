@@ -110,10 +110,12 @@ it.each([
   for (const name of ['Cushion', 'Table top']) expect(screen.queryByLabelText(name)).toBeNull()
   expect(screen.queryByRole('group', { name: 'Fabric' })).toBeNull()
   expect(document.querySelector('.bespoke-entry')).toBeNull()
-  expect(screen.getByRole('status').textContent).toBe(words[photographed][1])
+  expect(screen.getByText(/no longer available/)).toBeTruthy()
+  expect(document.querySelector('.photographed-finish').textContent).toBe(words[photographed][1])
   fireEvent.change(colour, { target: { value: words[other][0] } })
   expect(main()).toBe('/product-images/studio/' + id + '-' + other + '-' + other + revision + '.webp')
-  expect(screen.getByRole('status').textContent).toBe(words[other][1] + ' · colour preview')
+  expect(screen.queryByText(/no longer available/)).toBeNull()
+  expect(document.querySelector('.photographed-finish').textContent).toBe(words[other][1] + ' · colour preview')
 })
 
 // The supplier's older picture of this set has a low table that cannot be raised.
@@ -213,7 +215,7 @@ describe('Berlin reference galleries and legacy links', () => {
     expect(thumbnails).toHaveLength(photos.length)
     for (let index = 0; index < thumbnails.length; index++) {
       fireEvent.click(thumbnails[index])
-      expect(within(gallery).getByRole('img', { name: product.name, exact: true }).getAttribute('src')).toBe(photos[index])
+      expect(within(gallery).getAllByRole('img', { name: name => name.startsWith(product.name) }).find(image => image.closest('.rd-desktop-main-image')).getAttribute('src')).toBe(photos[index])
     }
     expect(gallery.querySelector(`img[src="${product.heroImage}"]`)).toBeNull()
   })
