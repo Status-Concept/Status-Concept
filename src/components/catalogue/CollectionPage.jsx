@@ -21,9 +21,12 @@ const COLLECTION_VIDEOS = {
 // The pieces of the collection together, where none of them has a photograph in a setting.
 const TOGETHER = { laguna: '/product-images/catalog/laguna-dining-set/01.webp' }
 
+// The cover of the Bella shows its sofa: among the dining pieces, the page opens on the table and its chairs.
+const coverOf = (id, pieces) => id === 'bella' && pieces[0].category === 'dining' ? null : collectionCovers.get(id)
+
 /** The whole collection, before a piece is chosen: its film, its cover, or its own pieces in a setting. */
 const settingPhoto = (id, pieces) => (COLLECTION_VIDEOS[id] ? `/videos/${COLLECTION_VIDEOS[id]}-poster.webp`
-  : id === 'bali' ? baliCollectionHero : collectionCovers.get(id) || TOGETHER[id] || pieces.map(ambientPhoto).find(Boolean))
+  : id === 'bali' ? baliCollectionHero : coverOf(id, pieces) || TOGETHER[id] || pieces.map(ambientPhoto).find(Boolean))
 
 function WholeCollection({ id, photo, pt }) {
   const still = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches

@@ -37,8 +37,8 @@ describe('tables from the archive', () => {
       expect(copy.join(' '), id).not.toMatch(/\d/)
       for (const image of page.images) {
         expect(existsSync('public' + image), image).toBe(true)
-        // Drawn from their photographs: the Santorini, the Tahiti and the white Conrad side table.
-        expect(isIllustration(image), image).toBe(/(santorini|tahiti)-coffee-table|conrad-side-table-white/.test(image))
+        // Drawn from their photographs: the Santorini, the Tahiti, the white Conrad side table and four of the Tokyo.
+        expect(isIllustration(image), image).toBe(/(santorini|tahiti)-coffee-table|conrad-side-table-white|tokyo-coffee-table-\w+-[\w-]+-v3/.test(image))
       }
     }
   })
