@@ -33,10 +33,10 @@ export function isTall(src) {
 
 /**
  * The widths of the smaller copies kept of a picture. The scripts that make them read this same list.
- * A phone with a dense screen needs about 1100 px across the page: 1200 spares it the whole file.
+ * A phone with a dense screen needs about 1100 px across the page, 1200 spares it the whole file, and about 510 px in a card, 600.
  * `studio` only feeds the copies on white made in the build, and those have all of them.
  */
-export const copyWidths = (folder, width) => [400, 800, ...(width > 1300 && folder !== 'studio' ? [1200] : []), ...(width > 1900 ? [1600] : [])]
+export const copyWidths = (folder, width) => [400, ...(width > 800 && folder !== 'studio' ? [600] : []), 800, ...(width > 1300 && folder !== 'studio' ? [1200] : []), ...(width > 1900 ? [1600] : [])]
 
 // Build a srcset for catalogue images that have generated -w copies
 // (see scripts/generate-image-variants.mjs). Only /product-images/*.webp

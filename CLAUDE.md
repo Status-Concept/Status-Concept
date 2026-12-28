@@ -59,7 +59,7 @@ are served at. To rename an address, change that file; the id and saved pieces s
   `publicCatalogue.js`, `productSheets.js`, `publicThumbnails.js`, `shadeModels.js` and `kitchenRanges.js`. The build
   replaces those five with their values (`scripts/public-data.mjs`): never import a source, `glatzProducts.js` or
   `kitchenProducts.js` from a page. In `npm run dev` they just run, so an edit shows at once.
-- **Images:** pictures under `public/product-images/**` have generated `-w400`/`-w800`
+- **Images:** pictures under `public/product-images/**` have generated `-w400`/`-w600`/`-w800`
   copies, with `-w1200` and `-w1600` for the wider ones (`copyWidths` says which); every `<img>` of them uses `productSrcSet()` from
   `src/utils/imageVariants.js`. After adding product images, run
   `node scripts/generate-image-variants.mjs`, which also records their widths.
