@@ -61,7 +61,7 @@ export const OPENING = {
 
 export const SOCIAL_PAGES = [
   ["Facebook", "https://facebook.com/statusconcept"],
-  ["Instagram", "https://instagram.com/statusconcept"],
+  ["Instagram", "https://www.instagram.com/status_concept/"],
   ["Pinterest", "https://pinterest.com/statusconcept"],
   ["LinkedIn", "https://linkedin.com/company/statusconcept"],
 ];
