@@ -14,7 +14,7 @@ export const kitchenCopy = {
     'Frigorífico duplo para bebidas com portas de vidro, em aço inoxidável de grau 304 por dentro e por fora. O acabamento preto e o tampo em granito combinam com as churrasqueiras pretas.',
   ],
   'black-stainless-steel-sink-and-fridge-cabinet-with-granite-top': [
-    'One black stainless steel cabinet with a sink, a drinks fridge and a granite top. Made to go with the black barbecues of four and six burners.',
+    'One black stainless steel cabinet with a sink, a drinks fridge and a granite top. Made to match the black four-burner and six-burner barbecues.',
     'Um só armário em aço inoxidável preto com lava-loiça, frigorífico para bebidas e tampo em granito. Feito para acompanhar as churrasqueiras pretas de quatro e seis queimadores.',
   ],
   'black-stainless-steel-single-fridge-cabinet-with-granite-top': [
@@ -22,7 +22,7 @@ export const kitchenCopy = {
     'Frigorífico para bebidas com porta de vidro ao lado de um armário fechado, em aço inoxidável preto. O mesmo tampo em granito cobre os dois.',
   ],
   'black-stainless-steel-sink-cabinet-with-granite-top': [
-    'Sink cabinet in black stainless steel, with a granite top and two doors underneath. Made to go with the black barbecues of four and six burners.',
+    'Sink cabinet in black stainless steel, with a granite top and two doors underneath. Made to match the black four-burner and six-burner barbecues.',
     'Armário com lava-loiça em aço inoxidável preto, com tampo em granito e duas portas por baixo. Feito para acompanhar as churrasqueiras pretas de quatro e seis queimadores.',
   ],
   'black-stainless-steel-large-3-drawer-cabinet-with-granite-top': [
