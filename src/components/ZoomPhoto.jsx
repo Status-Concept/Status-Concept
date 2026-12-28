@@ -106,10 +106,11 @@ export default function ZoomPhoto({ pt, onSwipe, children }) {
   }
 
   return <>
+    {/* A button that is switched off loses the focus, and the arrow keys of the viewer with it: these only say so. */}
     <div className="viewer-zoom" role="group" aria-label={pt ? 'Ampliação' : 'Zoom'}>
-      <button type="button" disabled={pose.scale === 1} aria-label={pt ? 'Reduzir' : 'Zoom out'} onClick={() => adjust(panel.current,1/1.5)}>−</button>
+      <button type="button" aria-disabled={pose.scale === 1} aria-label={pt ? 'Reduzir' : 'Zoom out'} onClick={() => adjust(panel.current,1/1.5)}>−</button>
       <button type="button" className="viewer-reset" aria-label={(pt ? 'Repor ampliação' : 'Reset zoom') + ' (' + Math.round(pose.scale*100) + '%)'} onClick={() => setPose(home)}>{Math.round(pose.scale*100)}%</button>
-      <button type="button" disabled={pose.scale >= 5} aria-label={pt ? 'Ampliar' : 'Zoom in'} onClick={() => adjust(panel.current,1.5)}>+</button>
+      <button type="button" aria-disabled={pose.scale >= 5} aria-label={pt ? 'Ampliar' : 'Zoom in'} onClick={() => adjust(panel.current,1.5)}>+</button>
     </div>
     <div ref={panel} className="viewer-photo" data-zoomed={pose.scale > 1}
       onPointerDown={start} onPointerMove={track} onPointerUp={end} onPointerCancel={end}
