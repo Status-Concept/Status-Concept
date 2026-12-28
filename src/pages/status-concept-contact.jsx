@@ -68,6 +68,8 @@ const CONTACT_PAGE = () => {
   const enquiryInterest = searchParams.get("interest") || location.state?.interest || "";
   // From the latest values: typing at once must not undo what the page has just filled in.
   const change = ({ target: { name, value } }) => {
+    // The email that was prepared no longer says what is written here.
+    setStatus((now) => (now === "prepared" ? "idle" : now));
     if (name === "message") proposed.current = { request, draft };
     keepTyped(name, value, { request, draft });
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -101,6 +103,8 @@ const CONTACT_PAGE = () => {
       message: withProposal(prev.message, previous, { request, draft }),
     }));
   }, [draft, request, enquiryInterest]);
+  // Another product, or Contact opened again from the menu: what was prepared belongs to the enquiry before.
+  useEffect(() => setStatus((now) => (now === "prepared" ? "idle" : now)), [location.key]);
   const visitorKind = Object.hasOwn(VISITORS, searchParams.get("visitor") || "") ? searchParams.get("visitor") : "";
   useEffect(() => setFormData(prev => ({
     ...prev, visitor: visitorKind || prev.visitor, showroom: visit ? showroomKey || prev.showroom : "", day: visit ? prev.day : "",
