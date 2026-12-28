@@ -73,7 +73,7 @@ export const translations = {
   Search: 'Pesquisar',
   'Contact the showroom': 'Contacte o showroom',
   'This page is not available yet': 'Esta página ainda não está disponível',
-  'Contact the showroom and we will help you.': 'Contacte o showroom e ajudamos.',
+  'Contact the showroom and we will help you.': 'Contacte o showroom. Teremos todo o gosto em ajudar.',
   'Search the catalogue': 'Pesquisar no catálogo',
   'Find the right piece for your outdoor room.': 'Encontre a peça certa para o seu espaço exterior.',
   Clear: 'Limpar',
@@ -264,6 +264,6 @@ export const translations = {
   '80–160 sunny days': '80–160 dias de sol',
   'UV protection >98%': 'Proteção UV >98%',
   'See them in Algarve sun': 'Veja-os ao sol do Algarve',
-  'Browse all shade': 'Ver toda a sombra',
+  'Browse all shade': 'Ver todos os chapéus de sol',
   // Projects page
 }
