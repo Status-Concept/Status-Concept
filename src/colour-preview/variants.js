@@ -4,13 +4,15 @@ import { colourTargets, fabricStudies, framePreviews, productColourViews } from 
 
 // All previews were remade in December 2026, and these once more. The new name keeps cached copies of earlier ones
 // from showing. The same list is in scripts/fabric-previews.py.
-const remade = /^study-antalya-daybed-|^study-local-product-26644af809e8-|^study-athens-|^bali-single-|^gibraltar-|^luanda-(?!armchair|lounge)/
+const remade = /^study-local-product-26644af809e8-|^study-athens-|^bali-single-|^gibraltar-|^luanda-(?!armchair|lounge)/
+// The Antalya and the Oxford daybeds are shown without loose cushions.
+const plainBed = /^study-antalya-daybed-|^oxford-daybed-(?!plain)/
 // Savane Whisper shows its own weave in every view: docs/photography/fabric-masks/savane-weave.json.
 const woven = /-savane-whisper$/
 const fileName = text => text.toLowerCase().replaceAll(' ', '-')
 const previewImage = (key, fabric) => {
   const name = `${key}-${fileName(fabric)}`
-  return `/product-images/studio/${name}-${woven.test(name) ? 'v7' : remade.test(name) ? 'v6' : 'v5'}.webp`
+  return `/product-images/studio/${name}-${plainBed.test(name) ? 'v8' : woven.test(name) ? 'v7' : remade.test(name) ? 'v6' : 'v5'}.webp`
 }
 const modelNames = { berlin: 'Berlin', sicily: 'Sicily', luanda: 'Luanda', antigua: 'Antigua', oxford: 'Oxford', bali: 'Bali', gibraltar: 'Gibraltar', crete: 'Crete Daybed', miami: 'Miami' }
 export const colourConfigurations = colourTargets.map(target => ({

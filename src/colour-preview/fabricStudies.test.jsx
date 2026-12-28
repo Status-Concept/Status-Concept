@@ -30,7 +30,7 @@ it('gives a new name to exactly the views that have the weave of Savane Whisper'
   const woven = Object.keys(JSON.parse(readFileSync('docs/photography/fabric-masks/savane-weave.json', 'utf8')))
   const views = [...colourConfigurations, ...Object.keys(fabricStudies).map(id => getStudyView(id).model)]
   const images = views.flatMap(({ key, colours }) => colours.map(colour => ({ key, image: colour.image })))
-  expect(images.filter(({ image }) => image.endsWith('-v7.webp')).map(({ key }) => key).sort()).toEqual(woven.sort())
+  expect(images.filter(({ image }) => /-savane-whisper-v[78]\.webp$/.test(image)).map(({ key }) => key).sort()).toEqual(woven.sort())
   for (const { image } of images) expect(existsSync('public' + image), image).toBe(true)
 })
 
@@ -46,7 +46,7 @@ it('ties every fabric study to one public product and to the exact photograph it
     expect(model.colours.map(colour => colour.name)).toEqual(study.colours)
     for (const colour of model.colours) {
       expect(colour.swatch, colour.name).toMatch(/^\/materials\/(sunbrella|fabric)\//)
-      expect(colour.image).toMatch(new RegExp(`^/product-images/studio/${study.key}-${colour.name.toLowerCase().replaceAll(' ', '-')}-v[567]\\.webp$`))
+      expect(colour.image).toMatch(new RegExp(`^/product-images/studio/${study.key}-${colour.name.toLowerCase().replaceAll(' ', '-')}-v[5678]\\.webp$`))
       for (const width of [400, 800]) expect(existsSync('public' + colour.image.replace('.webp', `-w${width}.webp`)), colour.image).toBe(true)
       const preview = await sharp('public' + colour.image).metadata()
       expect([preview.width, preview.height], colour.image).toEqual([original.width, original.height])

@@ -11,12 +11,14 @@ const cropped = new Set([
   'side-table-tray', 'snooze-emu', 'tahiti', 'tahiti-2', 'zagreb', 'zanzibar-dinning',
   'local-product-2c87b088d9e8', 'local-product-3bc4a92b4f03', 'local-product-79d24eb70f26',
   'local-product-curated-celia-dining-armchair-artie-ivory-white-dune', 'local-product-curated-celia-living-armchair-artie-ivory-white-dune',
+  // The coffee and side tables, all at one size and with the long side to the right.
+  'bari-firepit-coffee-table', 'bora-bora-coffee-table', 'conrad-side-table', 'cuba-side-table', 'santorini-coffee-table', 'tokyo-coffee-table', 'u-shaped-side-table',
   // The dining chairs, all at one size and turned the same way.
   'bella-dining-armchair', 'bern-dining-armchair', 'laguna-dining-chair', 'miami-dining-chair', 'orlando-dining-armchair', 'reno-dining-chair', 'zanzibar-dining-armchair',
 ])
 // Corrected crops take a new name so cached copies are not shown.
 // The Bora Bora Slim shows the table alone; its chairs come with the setting.
-const revised = new Set(['antigua-xl-lounge', 'bali-lounge-2', 'bora-bora-slim', 'crete-lounger', 'luanda-2', 'maui', 'panama-sun-lounger', 'snooze-emu'])
+const revised = new Set(['antalya-daybed', 'antigua-xl-lounge', 'bali-lounge-2', 'berlin-coffee-table', 'berlin-side-table', 'bora-bora-slim', 'crete-lounger', 'luanda-2', 'local-product-2c87b088d9e8', 'maui', 'oxford', 'panama-sun-lounger', 'snooze-emu'])
 const redone = { bali: '-v3', corsica: '-v4' }
 // These pages open on the photograph used for the fabrics. Its colours and number of pieces are the ones to show in lists.
 const opensOnFabricPhoto = new Set(['bali', 'bali-lounge-2', 'crete-lounger'])

@@ -34,7 +34,7 @@ export const PRODUCT_MENU = [
     to: '/products?cat=tables',
     items: [
       { name: 'Coffee tables', ptName: 'Mesas de centro', to: '/products?cat=tables&type=coffee-table', model: 'Tahiti', image: '/product-images/collection-originals/tahiti-coffee-table-1.webp' },
-      { name: 'Side tables', ptName: 'Mesas de apoio', to: '/products?cat=tables&type=side-table', model: 'Berlin', image: '/product-images/list-covers/berlin-side-table.webp' },
+      { name: 'Side tables', ptName: 'Mesas de apoio', to: '/products?cat=tables&type=side-table', model: 'Berlin', image: '/product-images/list-covers/berlin-side-table-v2.webp' },
     ],
   },
   {
@@ -43,7 +43,7 @@ export const PRODUCT_MENU = [
     to: '/products?cat=sunlounger',
     items: [
       { name: 'Sun loungers', ptName: 'Espreguiçadeiras', to: '/products?cat=sunlounger&type=sun-lounger', model: 'Tahiti', image: '/product-images/list-covers/tahiti.webp' },
-      { name: 'Daybeds', ptName: 'Camas de exterior', to: '/products?cat=sunlounger&type=day-bed', model: 'Antalya', image: '/product-images/list-covers/antalya-daybed.webp' },
+      { name: 'Daybeds', ptName: 'Camas de exterior', to: '/products?cat=sunlounger&type=day-bed', model: 'Antalya', image: '/product-images/list-covers/antalya-daybed-v2.webp' },
     ],
   },
   {

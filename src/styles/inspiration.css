@@ -264,7 +264,6 @@ html:has(.inspiration-film[open]) { overflow: hidden }
   aspect-ratio: auto;
 }
 .inspiration-sets picture img { width: 100%; height: 100%; object-fit: cover }
-.inspiration-sets .dining-studio img { object-fit: contain; mix-blend-mode: multiply; padding: 5% }
 .inspiration-sets [aria-expanded=true] .inspiration-link::after { transform: rotate(135deg) }
 .dining-pieces { display: grid; grid-template-rows: 0fr; opacity: 0 }
 .dining-pieces[aria-hidden=false] { grid-template-rows: 1fr; opacity: 1 }
@@ -357,6 +356,5 @@ html:has(.inspiration-film[open]) { overflow: hidden }
   .inspiration-sets ul li:nth-child(n) { grid-column: 1 }
   .inspiration-sets h3 { font-size: 1.25rem }
   .inspiration-sets li:nth-child(n+4) picture { aspect-ratio: 16 / 9; height: auto }
-  .inspiration-sets li:nth-child(n+4) .dining-studio { aspect-ratio: 4 / 3 }
   .inspiration-sets h3 button { gap: 2px 12px }
 }

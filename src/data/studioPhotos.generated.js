@@ -241,7 +241,6 @@ export const studioPhotos = {
   "/src/colour-preview/images/antigua-xl-original-v3.webp": "base-antigua-xl",
   "/src/colour-preview/images/oxford-original-v3.webp": "base-oxford",
   "/src/colour-preview/images/oxford-modular-original-v3.webp": "base-oxford-modular",
-  "/src/colour-preview/images/oxford-daybed-original-v3.webp": "base-oxford-daybed",
   "/src/colour-preview/images/gibraltar-original-v4.webp": "base-gibraltar",
   "/src/colour-preview/images/crete-original-v3.webp": "base-crete",
   "/product-images/cards-white-v1/sicily-centre-module.webp": "base-sicily-centre",
@@ -260,5 +259,6 @@ export const studioPhotos = {
   "/product-images/catalog/snooze-emu/06-v2.webp": "photo-snooze-emu-6",
   "/product-images/catalog/snooze-emu/07-v2.webp": "photo-snooze-emu-7",
   "/product-images/catalog/snooze-emu/08-v2.webp": "photo-snooze-emu-8",
-  "/product-images/cards-white-v1/snooze-emu.webp": "photo-snooze-emu-1"
+  "/product-images/cards-white-v1/snooze-emu.webp": "photo-snooze-emu-1",
+  "/src/colour-preview/images/oxford-daybed-original-v4.webp": "base-oxford-daybed"
 }

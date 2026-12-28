@@ -81,9 +81,9 @@ const overrides = new Map([
   parasol('ambiente-nova', 'AMBIENTE Nova', '01', '04', '02'),
   parasol('fortano', 'FORTANO®', '04', '03', '06', '05'),
   parasol('fortello-led', 'FORTELLO® LED', '01', '03', '04'),
-  ['glatz-fortero-pro', { name: 'FORTERO® Pro', img: glatz('fortero-pro', '01')[0], images: glatz('fortero-pro', '01', '03', '04', '05', '06') }],
+  parasol('fortero-pro', 'FORTERO® Pro', '01', '03', '04', '05', '06'),
   parasol('fortino-pro', 'FORTINO® Pro', '01', '03', '04'),
-  ['glatz-palazzo-royal', { name: 'PALAZZO® Royal', img: glatz('palazzo-royal', '04')[0], images: glatz('palazzo-royal', '04', '03') }],
+  parasol('palazzo-royal', 'PALAZZO® Royal', '04', '03'),
   parasol('palazzo-style', 'PALAZZO® Style', '02', '01', '04'),
   parasol('pendalex-p-plus', 'PENDALEX® P+', '03', '04', '05', '02'),
   parasol('piazza', 'PIAZZA®', '02', '01', '03', '06', '05'),
@@ -91,12 +91,12 @@ const overrides = new Map([
   parasol('teakwood', 'TEAKWOOD', '05', '03', '07', '06', '02', '01'),
   parasol('vita-piana', 'VITA® Piana', '01', '02', '03', '09'),
   parasol('vita-sfera', 'VITA® Sfera', '01', '04', '05'),
-  ['glatz-vita-torna', { name: 'VITA® Torna', img: glatz('vita-torna', '01')[0], images: glatz('vita-torna', '01', '03') }],
+  parasol('vita-torna', 'VITA® Torna', '01', '03'),
   // Portuguese names, for products that only had the English one.
-  // Its third file repeats the first photograph. Both photographs show the bed in Lead Chiné.
+  // Without the photograph that shows loose cushions, which do not come with the bed. This one shows it in Lead Chiné.
   ['antalya-daybed', {
     ...pt('Cama de exterior Antalya'),
-    images: ['/product-images/catalog/antalya-daybed/01-v2.webp', '/product-images/catalog/antalya-daybed/02-v3.webp'],
+    images: ['/product-images/catalog/antalya-daybed/02-v4.webp'],
   }],
   ['antigua-xl-lounge', { ...madeOf('upholstered'), ...pt('Sofá de canto Antigua') }],
   ['athens', pt('Espreguiçadeira Athens')],

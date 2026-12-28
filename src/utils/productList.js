@@ -114,10 +114,10 @@ export const isSicilySetCard = product => product.id === 'sicily-modular-set' &&
 // Kitchens keep the white photo: the setting is only shown on the product page.
 // A parasol without an illustration shows the maker's own outdoor photograph.
 // The Sicily set shows all its modules on the card, then one module by itself.
-// A table or a chair photographed with its set shows the set. The Reno chair does not: there it has no back cushions.
+// A table or a chair photographed with its set shows the set.
 export const ambientPhoto = product => (product.category === 'kitchen' ? undefined
   : isSicilySetCard(product) ? '/product-images/studio/base-sicily.webp'
-  : (product.id !== 'reno-dining-chair' && setScene(product.id)) || terraceScene(product.id) || product.settingImage || (product.id?.startsWith('glatz-') ? product.images?.[0] : undefined))
+  : setScene(product.id) || terraceScene(product.id) || product.settingImage || (product.id?.startsWith('glatz-') ? product.images?.[0] : undefined))
 
 const CATEGORY_LABELS = {
   lounge: 'Lounge',

@@ -18,7 +18,7 @@ it('uses revised studio originals and a new name for every remade preview', () =
   expect([originalOf('gibraltar'), originalOf('oxford-daybed-plain')])
     .toEqual(['/product-images/studio/base-gibraltar-v3.webp', '/product-images/studio/base-oxford-daybed-v3.webp'])
   for (const key of ['antigua-xl', 'oxford', 'oxford-modular', 'oxford-daybed', 'crete']) {
-    const revision = key === 'antigua-xl' ? 'v5' : 'v3'
+    const revision = { 'antigua-xl': 'v5', 'oxford-daybed': 'v4' }[key] ?? 'v3'
     expect(colourConfigurations.find(item => item.key === key).original).toBe(`/src/colour-preview/images/${key}-original-${revision}.webp`)
   }
   for (const { key, colours, original, shows } of colourConfigurations) {
@@ -27,7 +27,7 @@ it('uses revised studio originals and a new name for every remade preview', () =
         expect(colour.image).toBe(original)
         continue
       }
-      const version = colour.name === 'Savane Whisper' ? 'v7' : ['bali-single', 'gibraltar', 'luanda'].includes(key) ? 'v6' : 'v5'
+      const version = key === 'oxford-daybed' ? 'v8' : colour.name === 'Savane Whisper' ? 'v7' : ['bali-single', 'gibraltar', 'luanda'].includes(key) ? 'v6' : 'v5'
       expect(colour.image).toBe(`/product-images/studio/${key}-${colour.name.toLowerCase().replaceAll(' ', '-')}-${version}.webp`)
     }
   }
@@ -80,7 +80,7 @@ it.each([
   const image = screen.getByRole('button', { name: 'Open full-size photo' }).querySelector('img')
   const original = image.getAttribute('src')
   fireEvent.click(await screen.findByRole('button', { name: 'Lead Chiné', exact: true }))
-  await waitFor(() => expect(image.getAttribute('src')).toContain(`${key}-lead-chine-${['bali-single', 'gibraltar'].includes(key) ? 'v6' : 'v5'}.webp`))
+  await waitFor(() => expect(image.getAttribute('src')).toContain(`${key}-lead-chine-${{ 'bali-single': 'v6', gibraltar: 'v6', 'oxford-daybed': 'v8' }[key] ?? 'v5'}.webp`))
   fireEvent.click(screen.getByRole('button', { name: 'Original', exact: true }))
   expect(image.getAttribute('src')).toBe(original)
 })
@@ -122,7 +122,7 @@ it.each([
   await openPreview(`?model=${model}&configuration=${key}`)
   const original = screen.getByRole('img', { name: `${name} — Original` }).getAttribute('src')
   fireEvent.click(screen.getByRole('button', { name: 'Lead Chiné', exact: true }))
-  expect(screen.getByRole('img', { name: `${name} — Lead Chine` }).getAttribute('src')).toContain(`${key}-lead-chine-v5.webp`)
+  expect(screen.getByRole('img', { name: `${name} — Lead Chine` }).getAttribute('src')).toContain(`${key}-lead-chine-${key === 'oxford-daybed' ? 'v8' : 'v5'}.webp`)
   fireEvent.click(screen.getByRole('button', { name: 'Original', exact: true }))
   expect(screen.getByRole('img', { name: `${name} — Original` }).getAttribute('src')).toBe(original)
   expect(getColourTarget(key)).toBeNull()

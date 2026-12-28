@@ -5,7 +5,7 @@ import App from '../App'
 import { collectionScenes } from '../data/collectionCovers'
 import { publicSearchProducts } from '../data/productCatalog'
 import { getProductFacets } from '../data/productTaxonomy'
-import { setScene, terraceScene } from '../data/terraceScenes'
+import { terraceScene } from '../data/terraceScenes'
 import { ambientPhoto } from '../utils/productList'
 import { productThumbnail } from '../utils/productThumbnail'
 
@@ -71,15 +71,15 @@ describe('the picture under the pointer', () => {
     const renoBar = terraceScene('local-product-c014dbcbcb5b')
     for (const id of ['local-product-3bc4a92b4f03', 'reno-bar-chair']) expect(ambientPhoto(product(id)), id).toBe(renoBar)
     expect(ambientPhoto(product('bella-dining-table'))).toBe(terraceScene('local-product-951bb7c63b93'))
-    // In that picture the Reno chairs have no back cushions.
-    expect(setScene('reno-dining-chair')).toBeTruthy()
-    expect(ambientPhoto(product('reno-dining-chair'))).toBeUndefined()
+    const laguna = terraceScene('local-product-7bd1a805d19d')
+    for (const id of ['laguna-dining-table', 'reno-dining-chair']) expect(ambientPhoto(product(id)), id).toBe(laguna)
+    expect(ambientPhoto(product('tahiti-coffee-table'))).toBe(terraceScene('tahiti-2'))
   })
 
   it('has the Bora Bora Slim alone on white and with its chairs in the setting', () => {
     expect(productThumbnail(product('bora-bora-slim'))).toBe('/product-images/list-covers/bora-bora-slim-v2.webp')
     expect(ambientPhoto(product('bora-bora-slim'))).toBe(terraceScene('bora-bora-slim'))
-    // The chair is photographed in black and stripes. In that setting it has wooden legs and a plain fabric.
-    expect(ambientPhoto(product('bora-bora-bar-chair'))).toBeUndefined()
+    // Not in that setting, where the chair has wooden legs and a plain fabric.
+    expect(ambientPhoto(product('bora-bora-bar-chair'))).toBe(terraceScene('bora-bora-bar-chair'))
   })
 })

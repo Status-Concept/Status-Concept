@@ -14,12 +14,11 @@ const offered = id => publicSearchProducts.find(product => product.id === id)
 
 it('shows nine sets with the names the catalogue gives them and to their pieces', () => {
   expect(inspirationSets).toHaveLength(9)
-  for (const { id, name, ptName, image, pieces, scene, studio } of inspirationSets) {
+  for (const { id, name, ptName, image, pieces, scene } of inspirationSets) {
     expect(record(id), id).toMatchObject({ name, ptName })
     expect(existsSync('public' + image), image).toBe(true)
     expect(existsSync('public' + scene), scene).toBe(true)
-    if (studio) expect(scene).toBe('/product-images/catalogue-photos/lisbon-round-1.webp')
-    else expect(scene).toContain('/terrace/')
+    expect(scene).toContain('/terrace/')
     for (const piece of pieces) {
       expect(offered(piece.id), piece.id).toMatchObject({ name: piece.name, ptName: piece.ptName })
       expect(existsSync('public' + piece.thumbnail), piece.thumbnail).toBe(true)

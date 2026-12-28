@@ -318,13 +318,13 @@ it('counts among the results only the pieces of the chosen brand, and keeps it f
 })
 
 it.each([
-  ['dining', 'laguna', true, 'laguna-dining-set/01'], ['coffee-side-tables', 'conrad', false, 'conrad-side-table'], ['lounge', 'sicily', true, 'collection-covers/sicily'],
-])('fills the frame with a setting and shows a cut-out whole: %s, %s', async (category, collection, fills, file) => {
+  ['dining', 'laguna', 'laguna-dining-set/01'], ['coffee-side-tables', 'conrad', 'terrace/conrad-side-table'], ['lounge', 'sicily', 'collection-covers/sicily'],
+])('fills the frame with a setting: %s, %s', async (category, collection, file) => {
   open(`/en/products/${category}/?collection=${collection}`)
   await screen.findByRole('list', { name: / pieces$/ })
   const picture = document.querySelector('.collection-photo img')
   expect(picture.getAttribute('src')).toContain(file)
-  expect(Boolean(picture.closest('.whole-collection'))).toBe(fills)
+  expect(picture.closest('.whole-collection')).toBeTruthy()
 })
 
 it.each([['pt', 'Chapéus de sol gigantes'], ['en', 'Giant parasols']])('names a found collection in the language of the page (%s)', async (lang, title) => {
