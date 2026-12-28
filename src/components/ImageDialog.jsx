@@ -3,7 +3,7 @@ import { useBackToClose } from '../hooks/useBackToClose'
 
 // Mounted only while open. Native modal dialogs keep keyboard focus inside,
 // make the background inert and support Escape without a custom focus trap.
-export default function ImageDialog({ className, label, onClose, onKeyDown, children }) {
+export default function ImageDialog({ className, label, onClose, onKeyDown, children, compact = false }) {
   const ref = useRef(null)
   useBackToClose(true, onClose)
   useEffect(() => {
@@ -24,7 +24,7 @@ export default function ImageDialog({ className, label, onClose, onKeyDown, chil
   }, [children])
   return (
     <dialog ref={ref} tabIndex={-1} className={className} aria-label={label} onKeyDown={onKeyDown}
-      style={{ width: '100vw', height: '100dvh', maxWidth: 'none', maxHeight: 'none', margin: 0, border: 0 }}
+      style={compact ? undefined : { width: '100vw', height: '100dvh', maxWidth: 'none', maxHeight: 'none', margin: 0, border: 0 }}
       onCancel={(event) => {
         // React also passes on the Esc of a photograph opened from inside this window.
         if (event.target !== event.currentTarget) return

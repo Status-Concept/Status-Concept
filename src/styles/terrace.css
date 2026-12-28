@@ -269,40 +269,14 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
 .withdrawn-product strong {font:400 1.25rem/1.3 var(--font-heading)}
 .withdrawn-product p {margin:8px 0 12px;color:var(--text-grey)}
 .terrace-save {display:flex;align-items:center;justify-content:space-between;gap:16px;margin:10px 0;flex-wrap:wrap}
-.terrace-save button,.terrace-tools button {border:none;background:none;min-height:44px;font:inherit;color:inherit;cursor:pointer;padding:0}
-.terrace-save button {display:flex;align-items:center;gap:9px}
+.terrace-save button {border:none;background:none;min-height:44px;font:inherit;color:inherit;cursor:pointer;padding:0;display:flex;align-items:center;gap:9px}
 .terrace-save button span {font:26px Georgia,serif}
-.terrace-save a,.my-terrace a:not(.cb) {color:inherit;text-decoration:none}
-.terrace-save button:hover,.terrace-tools button:hover {color:var(--accent)}
-.my-terrace {max-width:1540px; margin:auto; padding:clamp(32px,5vw,84px) var(--terrace-edge) 100px}
-.my-terrace .rd-title {margin:14px 0 36px; font-size:clamp(46px,6vw,88px)}
-.my-terrace p {font-size:16px;line-height:1.6;color:var(--text-grey); margin:12px 0 20px;max-width:48ch}
-.my-terrace h2 {font:400 clamp(24px,2.3vw,34px)/1.14 var(--display);letter-spacing:-.03em}
-.my-terrace h2 a {text-decoration:none}
-.my-terrace h2 a:hover {color:var(--accent)}
-.terrace-layout {display:grid;grid-template-columns: minmax(0,1.8fr) minmax(320px,1fr);gap:5vw;align-items:start}
-.terrace-line {display:grid; grid-template-columns:38% 1fr; gap:4%;padding:24px 0;align-items:center;border-top:1px solid var(--mid-grey)}
-.terrace-piece {width:100%;height:auto;max-height:230px;object-fit:contain}
-.terrace-tools {display:flex; align-items:center;gap:10px;font-size:14px;flex-wrap:wrap}
-.terrace-tools button {min-width:44px;font-size:15px}
+.terrace-save a {color:inherit;text-decoration:none}
+.terrace-save button:hover {color:var(--accent)}
 .terrace-copy {justify-self:start;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:15px;font-weight:500;cursor:pointer}
-.terrace-note {display:grid;gap:6px;max-width:420px;margin-top:12px;font-size:14px;color:var(--text-grey)}
-.terrace-layout aside .page-print {justify-self:center}
-.terrace-note input {width:100%;min-width:0;min-height:44px;padding:8px 12px;border:1px solid var(--mid-grey);background:none;color:var(--ink);font:inherit;font-size:15px}
 .terrace-copy:hover {color:var(--accent)}
-.terrace-tools button:last-child {margin-left:auto;font-weight:500}
-.terrace-tools button:last-child:hover {color:var(--accent)}
-.terrace-tools button:disabled {opacity:.4}
-.terrace-layout aside,.terrace-empty {background:var(--paper);padding:clamp(23px,3vw,54px)}
-.terrace-layout aside {display:grid;gap:12px; position:sticky;top:calc(var(--header-h) + 32px)}
-.terrace-layout aside>a:last-of-type {justify-self:center; padding-top:14px}
 .contact-page--direct textarea {min-height:155px}
 @media(max-width:850px) {
-  .terrace-layout {grid-template-columns:1fr}
-  .terrace-layout aside {position:static}
-  .terrace-line {grid-template-columns:32% 1fr}
-  .terrace-line p {font-size:14px}
-  .terrace-tools {gap:4px}
   .terrace-save {font-size:14px}
 }
 .terrace-guide {display:grid;grid-template-columns:1fr 1fr;gap:6vw;align-items:stretch;max-width:1720px;margin:auto;padding:34px var(--terrace-edge) 96px}
@@ -516,11 +490,7 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
 }
 
 /* Editorial pages */
-.statvs-content :is(.fabric-library, .statvs-showrooms, .my-terrace) {padding-top:clamp(20px,2.4vw,40px)}
-.statvs-content .fabric-library-heading>div:first-child {padding:clamp(24px,3vw,48px)}
-.statvs-content .fabric-library-heading {margin-bottom:28px}
-.statvs-content .fabric-library-heading h1 {font-size:clamp(2rem,4vw,4rem);margin-block:14px}
-.material-tabs button sup {margin-left:6px}
+.statvs-content .statvs-showrooms {padding-top:clamp(20px,2.4vw,40px)}
 .statvs-content .contact-page {background:white}
 .statvs-content .contact-enquiry {background:var(--paper);max-width:1920px;margin:16px auto 0;padding:clamp(32px,4.5vw,80px) var(--terrace-edge)}
 .statvs-content .contact-form-panel {background:white;padding:clamp(22px,3vw,48px)}
@@ -565,24 +535,7 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
   .statvs-footer-grid>div:is(:first-child,:last-child) {grid-column:1/-1}
 }
 
-.kitchen-ranges {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,32px);margin:12px 0 24px}
-.kitchen-ranges a {display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:14px 8px;padding-bottom:14px;border-bottom:1px solid var(--mid-grey);text-decoration:none;color:var(--ink)}
-.kitchen-ranges a:is(:hover,[aria-current]) {color:var(--accent)}
-.kitchen-ranges a[aria-current] {font-weight:550}
-.kitchen-ranges img {width:100%;height:auto;aspect-ratio:1.75;object-fit:cover;grid-column:1/-1}
-.kitchen-ranges span {font:400 clamp(1.3rem,1.8vw,2rem)/1.12 var(--display);letter-spacing:-.03em}
-.kitchen-ranges small {color:var(--text-grey);white-space:nowrap;font-size:.86rem}
-.kitchen-all {display:inline-block;margin-bottom:16px;text-decoration:none;color:var(--ink)}
-:is(.terrace-guide h2 a,.terrace-save a,.dimension-request,.bespoke-entry,.kitchen-all):hover {color:var(--accent)}
-@media(max-width:1000px){
-  .kitchen-ranges a {grid-template-columns:1fr;gap:8px}
-}
-@media(max-width:700px){
-  .kitchen-ranges {grid-template-columns:1fr;gap:12px}
-  .kitchen-ranges a {grid-template-columns:32% auto;gap:4px 16px;padding-bottom:12px}
-  .kitchen-ranges img {grid-column:1;grid-row:1/3;aspect-ratio:1.6}
-  .kitchen-ranges span {font-size:1.2rem;align-self:end}
-}
+:is(.terrace-guide h2 a,.terrace-save a,.dimension-request,.bespoke-entry):hover {color:var(--accent)}
 
 /* Panoramic categories, paired showroom photographs */
 .terrace-home.home-minimal .home-category-grid {
@@ -669,7 +622,7 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
 .footer-legal a {color:inherit;text-decoration:none}
 @media (max-width:1100px) {
   .footer-legal {gap:0 24px}
-  .statvs-content :is(.rd-section-head .rd-back-link,.kitchen-all),
+  .statvs-content .rd-section-head .rd-back-link,
   .footer-legal a {display:inline-block;padding-block:max(0px,calc((44px - 1lh)/2))}
   .statvs-content :is(.rd-search-empty-contact,.rd-back-to-cats,.fabric-library-tools button,.finish-action,.catalogue-product-film summary) {min-height:44px;align-items:center}
   .si {width:44px;height:44px}

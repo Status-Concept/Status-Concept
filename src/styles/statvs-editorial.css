@@ -1,11 +1,11 @@
 @media (prefers-reduced-motion: no-preference) {
-  :is(.material-tabs button, .type-tabs a, .kitchen-ranges a, .terrace-categories a) {
+  :is(.type-tabs a, .terrace-categories a) {
     transition: color .2s ease, translate .28s var(--ease-out-expo);
   }
   @media (hover: hover) {
-    :is(.material-tabs button, .type-tabs a, .kitchen-ranges a, .terrace-categories a):hover { translate: 0 -2px; }
+    :is(.type-tabs a, .terrace-categories a):hover { translate: 0 -2px; }
   }
-  :is(.material-tabs button, .type-tabs a, .kitchen-ranges a, .terrace-categories a):active {
+  :is(.type-tabs a, .terrace-categories a):active {
     translate: 0;
     transition-duration: 90ms;
   }
@@ -60,7 +60,7 @@
 
 .statvs-showrooms h1,
 .statvs-showrooms h2,
-.statvs-content :is(.rd-page-head, .fabric-library-heading) h1 {
+.statvs-content .rd-page-head h1 {
   font-family: var(--editorial-display);
   font-weight: 400;
   letter-spacing: -.035em;
@@ -192,9 +192,6 @@
 .statvs-product-actions .cb:not(:first-child) { display: inline-block; border-color: transparent; padding-inline: 0; text-decoration: none; font-weight: 500; }
 .statvs-content .rd-detail-layout + .rd-section.alt { background: var(--off-white); }
 .statvs-content .rd-results-search,
-.statvs-content .fabric-library-tools { background: var(--off-white); }
-.statvs-content .fabric-library-tools { padding-inline: clamp(12px, 2vw, 22px); }
-.statvs-content .fabric-library-heading { gap: 20px 40px; }
 .statvs-content .contact-enquiry { background: var(--editorial-paper); }
 .statvs-content .contact-form-panel { background: var(--white); }
 

@@ -1,4 +1,5 @@
 import { passFocus } from '../utils/passFocus'
+import { fabricSrcSet } from '../utils/imageVariants'
 import { useState } from 'react'
 import { FabricSelector } from '../components/CollectionFabrics'
 import ImageDialog from '../components/ImageDialog'
@@ -62,7 +63,8 @@ export default function ProductColourPicker({ model, variants, selected, onChang
             const fabric = fabrics.find(item => item.name === colour.name)
             return <button type="button" key={colour.name} disabled={!colour.image && !colour.src}
               aria-pressed={name === colour.name} onClick={() => { close(); onChange(colour) }}>
-              <img src={colour.swatch} alt="" />
+              <img src={colour.swatch} srcSet={fabricSrcSet(colour.swatch)}
+                sizes={`(max-width: 760px) 90vw, min(${90 / choices.length}vw, ${Math.min(680, Math.ceil(1120 / choices.length))}px)`} alt="" />
               <strong>{fabricLabel(colour.name)}</strong>
               <span>{[fabric?.manufacturer, fabric?.range, fabric?.code].filter(Boolean).join(' · ')}</span>
             </button>

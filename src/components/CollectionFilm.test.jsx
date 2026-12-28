@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import App from '../App'
-import CollectionFilm, { FilmPlayer, LoopingFilm } from './CollectionFilm'
+import CollectionFilm, { LoopingFilm } from './CollectionFilm'
 
 // jsdom plays nothing: keep the state and send the events a browser would.
 const prototype = HTMLMediaElement.prototype
@@ -43,10 +43,10 @@ it.each([
   vi.stubGlobal('matchMedia', query => ({ matches: phone && query.includes('max-width') }))
   vi.stubGlobal('navigator', Object.create(navigator, { connection: { value: { saveData } } }))
   vi.stubGlobal('IntersectionObserver', class { constructor(callback) { seen = callback } observe() {} disconnect() {} })
-  const film = render(<FilmPlayer file="film" label="Film" />).container.querySelector('video')
+  const { film } = homepageFilm()
   seen([{ isIntersecting: true, intersectionRatio: 1 }])
   expect(prototype.play).toHaveBeenCalledTimes(plays)
-  expect([film.controls, film.getAttribute('preload')]).toEqual([true, 'none'])
+  expect([film.controls, film.getAttribute('preload')]).toEqual([false, 'none'])
 })
 
 function homepageFilm(pt = false) {
@@ -129,14 +129,6 @@ it('leaves the Oxford poster and product link available on a media error', () =>
   expect(figure.querySelector('img').src).toBe(film.poster)
   expect(screen.queryByRole('button', { name: 'Play Oxford video' })).toBeNull()
   expect(screen.getByRole('link').href).toContain('/product/oxford-modular-sofa')
-})
-
-it('keeps native controls on the Inspiration version of the Oxford film', () => {
-  const { container } = render(<MemoryRouter><CollectionFilm /></MemoryRouter>)
-  expect(container.querySelector('source').src).toContain('/videos/oxford-collection-hero-20261105.mp4')
-  expect(container.querySelector('video').controls).toBe(true)
-  expect(container.querySelector('video').loop).toBe(false)
-  expect(screen.queryByRole('slider')).toBeNull()
 })
 
 it('gives the collection page its button over the film', async () => {

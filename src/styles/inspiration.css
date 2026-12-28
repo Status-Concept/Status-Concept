@@ -143,7 +143,7 @@
   gap: var(--grid-gap);
   aspect-ratio: 3.65;
 }
-.images-featured > a, .inspiration-clip, .inspiration-play {
+.images-featured > a, .inspiration-clip {
   position: relative;
   min-width: 0;
   min-height: 0;
@@ -155,9 +155,8 @@
 .images-featured > a:nth-child(3) { grid-column: 4 / 6 }
 .images-featured > a:nth-child(4) { grid-column: 3 / 5 }
 .images-featured > a:nth-child(5) { grid-column: 5 }
-.inspiration-clip { grid-column: 2; grid-row: 2; color: white }
-.inspiration-play { width: 100%; height: 100%; display: grid; place-items: center }
-.images-featured a img, .inspiration-play video {
+.inspiration-clip { grid-column: 2; grid-row: 2; pointer-events: none }
+.images-featured a img, .inspiration-clip > :is(video, img) {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -165,7 +164,7 @@
   object-fit: cover;
   z-index: -1;
 }
-.images-featured h2, .inspiration-play > span {
+.images-featured h2 {
   position: absolute;
   inset: auto 0 0;
   margin: 0;
@@ -177,56 +176,7 @@
 }
 .images-featured h2 { opacity: 0 }
 .images-featured a:is(:hover, :focus-visible) h2 { opacity: 1 }
-.inspiration-play > span { padding-right: 42px }
-.inspiration-play svg {
-  display: block;
-  opacity: 0;
-  margin: auto;
-  padding: 8px;
-  border: 1px solid currentColor;
-  background: #241e19a8;
-  border-radius: 50%;
-}
-.inspiration-clip .inspiration-loop {
-  display: grid;
-  place-items: center;
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 44px;
-  height: 44px;
-  opacity: 0;
-}
-.inspiration-play:focus-visible svg, .inspiration-clip:focus-within .inspiration-loop { opacity: 1 }
-@media (hover: hover) {
-  .inspiration-play:hover svg, .inspiration-clip:hover .inspiration-loop { opacity: 1 }
-}
-@media (hover: none) {
-  .inspiration-clip .inspiration-loop { opacity: 1 }
-}
-.images-featured > a:focus-visible, .inspiration-clip button:focus-visible { outline: 2px solid white; outline-offset: -5px }
-.inspiration-film {
-  position: fixed;
-  margin: auto;
-  width: min(94vw, 1080px, (100dvh - 135px) * 16 / 9);
-  max-width: none;
-  max-height: 100dvh;
-  padding: 0;
-  border: none;
-  background: transparent;
-  color: white;
-}
-.inspiration-film::backdrop { background: rgb(19 17 14 / 91%) }
-html:has(.inspiration-film[open]) { overflow: hidden }
-.inspiration-film button {
-  display: block;
-  margin-left: auto;
-  font-size: 32px;
-  width: 44px;
-  height: 44px;
-}
-.inspiration-film .home-text-link { color: white }
-.inspiration-film :focus-visible { outline-color: white }
+.images-featured > a:focus-visible { outline: 2px solid white; outline-offset: -5px }
 .inspiration-sets { margin-top: clamp(24px, 2.2vw, 42px); overflow-anchor: none }
 .inspiration-sets ul {
   display: grid;
@@ -291,7 +241,77 @@ html:has(.inspiration-film[open]) { overflow: hidden }
 }
 .inspiration-more span { font-size: 1.4rem; font-weight: 300; width: 1em }
 @media (prefers-reduced-motion: no-preference) {
-  .inspiration-page { --settle: cubic-bezier(.19,.8,.24,1) }
+  .inspiration-page { --settle: cubic-bezier(.2,.76,.22,1) }
+
+  /* Keep the frames and pin coordinates fixed. Only the contents enter. */
+  .inspiration-page [data-reveal="photo"][data-reveal-state] {
+    animation: none;
+    opacity: 1;
+  }
+  .scene-photo { background: var(--paper) }
+  /* Match the first animation frame even when the image is in cache and
+     paints before the observer runs. Leave the text and the film alone. */
+  :is([data-reveal-state="waiting"], [data-reveal-state="loading"]) :is(.scene-photo, .images-featured img) {
+    clip-path: inset(var(--crop));
+    opacity: .58;
+  }
+  :is([data-reveal-state="waiting"], [data-reveal-state="loading"]) :is(.scene-pieces img, .inspiration-sets picture img) {
+    translate: var(--offset) 0;
+    opacity: .35;
+  }
+  .inspiration-scene:is([data-reveal-state="waiting"], [data-reveal-state="loading"]) .scene-point {
+    visibility: hidden;
+  }
+  @keyframes open-frame {
+    from { clip-path: inset(var(--crop)); opacity: .58 }
+    to { clip-path: inset(0); opacity: 1 }
+  }
+  @keyframes settle-piece {
+    from { translate: var(--offset) 0; opacity: .35 }
+    to { translate: 0 0; opacity: 1 }
+  }
+  @keyframes place-pin {
+    from { visibility: hidden; opacity: 0; scale: .58 }
+    to { visibility: visible; opacity: 1; scale: 1 }
+  }
+  .inspiration-scene { --crop: 0 12% 0 0; --offset: -20px }
+  .inspiration-scene:nth-child(even) { --crop: 0 0 0 12%; --offset: 20px }
+  .inspiration-scene[data-reveal-state="enter"] .scene-photo {
+    animation: open-frame .54s var(--settle) backwards;
+  }
+  .scene-pieces a { --cue: 60ms }
+  .scene-pieces a + a { --cue: 125ms }
+  .inspiration-scene[data-reveal-state="enter"] .scene-pieces img {
+    animation: settle-piece .44s var(--settle) var(--cue) backwards;
+  }
+  .inspiration-scene[data-reveal-state="enter"] .scene-point {
+    animation: place-pin .28s var(--settle) calc(var(--cue) + 60ms) backwards;
+  }
+
+  /* Open out from the long seam of the mosaic. The film stays untouched. */
+  .images-featured > a { --crop: 0 22% 0 0; --cue: 35ms }
+  .images-featured > a:first-child { --crop: 0 0 0 14%; --cue: 0ms }
+  .images-featured > a:nth-child(3), .images-featured > a:nth-child(5) { --cue: 95ms }
+  .images-featured > a:nth-child(n+4) { --crop: 20% 0 0 0 }
+  .images-featured > a[data-reveal-state="enter"] img {
+    animation: open-frame .5s var(--settle) var(--cue) backwards;
+  }
+
+  /* Alternate by item, including the first set after “View all”. */
+  .inspiration-sets li { --offset: clamp(-58px, -4vw, -26px); --cue: 0ms }
+  .inspiration-sets li:nth-child(even) { --offset: clamp(26px, 4vw, 58px) }
+  .inspiration-sets li[data-reveal-order="1"] { --cue: 50ms }
+  .inspiration-sets li[data-reveal-order="2"] { --cue: 100ms }
+  .inspiration-sets li[data-reveal-state="enter"] picture img {
+    animation: settle-piece .52s var(--settle) var(--cue) backwards;
+  }
+  @media (max-width: 760px) {
+    .scene-pieces a { --offset: -12px }
+    .scene-pieces a + a { --offset: 12px }
+    .images-featured > a:nth-child(odd) { --crop: 0 0 0 18%; --cue: 0ms }
+    .images-featured > a:nth-child(even) { --crop: 0 18% 0 0; --cue: 40ms }
+    .inspiration-sets li[data-reveal-order] { --cue: 0ms }
+  }
   .images-featured h2 { translate: 0 6px; transition: opacity .26s ease-out, translate .38s var(--settle) }
   .images-featured a:is(:hover, :focus-visible) h2 { translate: none }
   .scene-point::after { transition: box-shadow .24s ease-out }
@@ -306,18 +326,13 @@ html:has(.inspiration-film[open]) { overflow: hidden }
   .inspiration-sets [aria-expanded=true]:is(:hover, :focus-visible) .inspiration-link::after { translate: 0 2px }
   .inspiration-more:is(:hover, :focus-visible) span { transform: rotate(90deg) }
   .inspiration-more[aria-expanded=true]:is(:hover, :focus-visible) span { transform: none; translate: 3px 0 }
-  .inspiration-clip .inspiration-loop, .inspiration-play svg { transition: opacity .22s ease-out, scale .38s var(--settle) }
-  .inspiration-play svg { scale: .86 }
-  .inspiration-play:is(:hover, :focus-visible) svg { scale: 1 }
-  .dining-pieces { transition: grid-template-rows .36s var(--settle), opacity .26s ease-out }
-  .inspiration-film[open] > div { animation: statvs-arrive .36s var(--settle) }
-  .inspiration-film[open]::backdrop { animation: fi .22s ease-out }
-  .scene-pieces img, .inspiration-sets img, .images-featured a img, .inspiration-play video {
-    transition: scale .58s var(--settle);
+  .dining-pieces { transition: grid-template-rows .29s var(--settle), opacity .18s ease-out }
+  .scene-pieces img, .inspiration-sets img, .images-featured a img {
+    transition: scale .38s var(--settle);
   }
   @media (hover: hover) {
-    .images-featured a:hover img, .inspiration-play:hover video,
-    .scene-pieces a:hover img, .inspiration-sets :is(a, button):hover img { scale: 1.035 }
+    .images-featured a:hover img,
+    .scene-pieces a:hover img, .inspiration-sets :is(a, button):hover img { scale: 1.022 }
   }
   .inspiration-page :is(a, button):active img { scale: .99; transition-duration: 110ms }
 }
@@ -351,7 +366,6 @@ html:has(.inspiration-film[open]) { overflow: hidden }
   }
   .images-featured > a:nth-child(n) { grid-area: auto }
   .inspiration-clip { grid-column: 1; grid-row: 2 }
-  .inspiration-play > span { font-size: .8rem; padding: 32px 38px 8px 8px }
   .inspiration-sets ul { grid-template-columns: 1fr; gap: 14px }
   .inspiration-sets ul li:nth-child(n) { grid-column: 1 }
   .inspiration-sets h3 { font-size: 1.25rem }
