@@ -77,17 +77,31 @@ which is set up and deployed on its own: see `workers/enquiry/README.md`.
 
 ### Going back after a bad publication
 
-Every merge into `main` publishes. The last job of "Deploy GitHub Pages" then opens the home
-page and one product on the live site, and fails when they do not answer.
+Every merge into `main` publishes. The last job of "Deploy GitHub Pages" then opens the live site:
+five pages with their code and the picture they share, an address that does not exist, `robots.txt`
+and the sitemap. It fails when one of them does not answer, or when the pages and the development
+screen switch do not agree on being found by search engines.
 
 1. **Put the version before back online:** on GitHub, Actions → "Deploy GitHub Pages" → the last
-   good run → "Re-run all jobs". It builds and publishes the same code as that day, in about four
+   good run → "Re-run all jobs". It builds and publishes the same code as that day, in about six
    minutes. GitHub allows this for 30 days after the run.
 2. **Take the change out of the code:** open the merged pull request → "Revert" → merge the new
    pull request. Without this step the next merge publishes the problem again.
 3. For something older than 30 days, only step 2.
 
 To look at the live site by hand: `node scripts/check-published.mjs <address of the site>`.
+
+### The day the site opens
+
+1. In `src/config/sitePhase.js`, turn `developmentGate` off. Nothing else changes with it by hand: the
+   screen, the pages that ask search engines to stay out, `robots.txt` and the sitemap follow it.
+2. Run `npm run check` and `npm run build`, open a pull request and merge it.
+3. Wait for the last job of "Deploy GitHub Pages". It now fails if a page still asks search engines
+   to stay out, or if the sitemap is missing or almost empty.
+4. Open the site in a private window: the home page, one product and Contact, in English and in Portuguese.
+5. In Google Search Console, add the site and send `https://statusconcept.site/sitemap.xml`.
+
+To close it again, turn the switch on and merge: steps 2 and 3 are the same.
 
 ## Working in this repo
 

@@ -22,15 +22,15 @@ cannot do any of this):
 2. **Compute > Email Service > Email Routing > Destination Addresses:** add info@statusconcept.com,
    then press the button in the email that Cloudflare sends there. Do not onboard a domain on this
    page: that is for receiving mail, and it would replace the forwarding that exists today.
-3. **DNS > Records:** the records of `statusconcept.site` that point to GitHub Pages need the orange
-   cloud (**Proxied**). With a grey cloud (**DNS only**) visits go straight to GitHub, `/api/enquiry`
+3. **DNS > Records:** the domain is already in this account, with its records on **DNS only**. The ones
+   of `statusconcept.site` that point to GitHub Pages need the orange cloud (**Proxied**). With a grey cloud (**DNS only**) visits go straight to GitHub, `/api/enquiry`
    never reaches the Worker and the form always fails.
 4. **SSL/TLS > Overview:** choose **Full (strict)**. GitHub Pages has its own certificate. **Flexible**
    sends the visitor round in circles and the site stops opening.
 5. **SSL/TLS > Edge Certificates:** turn on **Always Use HTTPS**. The form does not send personal
    details from an unencrypted page.
-6. **Rules > Redirect Rules:** send `www.statusconcept.site` to `https://statusconcept.site`, if it does
-   not go there already. The Worker only answers the form of `https://statusconcept.site`.
+6. **Rules > Redirect Rules:** `www.statusconcept.site` goes to `https://statusconcept.site` by itself
+   today, sent by GitHub. Look at it again after step 3, and add the rule only if it stopped. The Worker only answers the form of `https://statusconcept.site`.
 7. **Turnstile > Add widget:** any name, the hostname `statusconcept.site`, mode **Managed**. Copy the
    **site key** to `ROBOT_CHECK_KEY` in `src/config/sitePhase.js`. Keep the **secret key** for the
    next part.
