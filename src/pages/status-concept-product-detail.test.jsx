@@ -110,10 +110,12 @@ it.each([
   for (const name of ['Cushion', 'Table top']) expect(screen.queryByLabelText(name)).toBeNull()
   expect(screen.queryByRole('group', { name: 'Fabric' })).toBeNull()
   expect(document.querySelector('.bespoke-entry')).toBeNull()
-  expect(screen.getByRole('status').textContent).toBe(words[photographed][1])
+  expect(screen.getByText(/no longer available/)).toBeTruthy()
+  expect(document.querySelector('.photographed-finish').textContent).toBe(words[photographed][1])
   fireEvent.change(colour, { target: { value: words[other][0] } })
   expect(main()).toBe('/product-images/studio/' + id + '-' + other + '-' + other + revision + '.webp')
-  expect(screen.getByRole('status').textContent).toBe(words[other][1] + ' · colour preview')
+  expect(screen.queryByText(/no longer available/)).toBeNull()
+  expect(document.querySelector('.photographed-finish').textContent).toBe(words[other][1] + ' · colour preview')
 })
 
 // The supplier's older picture of this set has a low table that cannot be raised.
@@ -130,13 +132,13 @@ it.each(['table', 'chair'])('shows the Bella %s with the photographed set and no
   renderProduct('local-product-951bb7c63b93?part=' + part)
   expect(Array.from(document.querySelectorAll('.rd-mobile-gallery-track img'), i => i.getAttribute('src')))
     .toEqual(['/photography/dining/bella-' + part + '-v2.webp', '/product-images/catalogue-photos/bella-dining-1.webp',
-      ...(part === 'chair' ? ['/product-images/terrace/bella-dining-armchair.webp'] : []), '/product-images/terrace/local-product-951bb7c63b93.webp'])
+      ...(part === 'chair' ? ['/product-images/terrace/bella-dining-armchair.webp'] : []), '/product-images/terrace/local-product-951bb7c63b93-v2.webp'])
 })
 
 it('shows the terrace illustration of a table only with the finishes in the picture', () => {
   const pictures = () => Array.from(document.querySelectorAll('.rd-mobile-gallery-track img'), i => i.getAttribute('src'))
   const { unmount } = renderProduct('florida-dining')
-  expect(pictures()).toContain('/product-images/terrace/florida-dining-v3.webp')
+  expect(pictures()).toContain('/product-images/terrace/florida-dining-v4.webp')
   unmount()
   renderProduct('florida-dining?frame=P2')
   expect(pictures()).toHaveLength(1)
@@ -213,7 +215,7 @@ describe('Berlin reference galleries and legacy links', () => {
     expect(thumbnails).toHaveLength(photos.length)
     for (let index = 0; index < thumbnails.length; index++) {
       fireEvent.click(thumbnails[index])
-      expect(within(gallery).getByRole('img', { name: product.name, exact: true }).getAttribute('src')).toBe(photos[index])
+      expect(within(gallery).getAllByRole('img', { name: name => name.startsWith(product.name) }).find(image => image.closest('.rd-desktop-main-image')).getAttribute('src')).toBe(photos[index])
     }
     expect(gallery.querySelector(`img[src="${product.heroImage}"]`)).toBeNull()
   })
@@ -371,14 +373,14 @@ it('uses the intact Berlin Nature Grey original instead of a damaged transparent
   }
 })
 
-it('keeps the angle for the two matched Lisbon chair finishes and exposes unmatched fronts separately', () => {
+it('keeps the angle when a Lisbon chair changes between the two finishes photographed the same way', () => {
   renderProduct('lisbon-dining-armchair')
   const image = () => document.querySelector('.rd-desktop-main-image img').getAttribute('src')
   const pick = name => fireEvent.change(screen.getByLabelText('Cushion'), {target:{value:name}})
   expect(image()).toContain('white-brown-taupe-1.webp')
   pick('White')
-  expect(image()).toContain('white-brown-taupe-1.webp')
-  fireEvent.click(screen.getByRole('button',{name:'View photos of the selected finish'}))
+  expect(image()).toContain('white-brown-white-front.webp')
+  fireEvent.click(document.querySelectorAll('.rd-thumbs button')[1])
   expect(image()).toContain('white-brown-white-1.webp')
   pick('Taupe')
   expect(image()).toContain('white-brown-taupe-2.webp')

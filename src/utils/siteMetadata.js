@@ -168,7 +168,10 @@ export function productDescription(name, pt, text = '') {
       if ((whole + sentence).trim().length > DESCRIPTION_LIMIT) break
       whole += sentence
     }
-    return whole.trim() || shorten(text)
+    whole = whole.trim()
+    if (!whole) return shorten(text)
+    // A headline by itself is too little for a search result: it also says where to see the piece.
+    return whole.length >= 70 || whole === text.trim() ? whole : whole + (pt ? ' Veja medidas e acabamentos, ou visite-nos na Quinta do Lago ou em Almancil.' : ' See its sizes and finishes, or visit us in Quinta do Lago or Almancil.')
   }
   return pt ? name + ' · Consulte os detalhes e peça uma proposta à equipa da Quinta do Lago ou de Almancil.' : name + ' · Explore the details and ask the team in Quinta do Lago or Almancil for a proposal.'
 }

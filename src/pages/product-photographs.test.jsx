@@ -48,7 +48,7 @@ it.each(['en', 'pt'])('shows one Crete lounger alone in each of its two fabrics 
 
 it.each([['en', 'Conrad Sun Lounger'], ['pt', 'Espreguiçadeira Conrad']])('opens the Conrad on the piece alone, with its eight photographs and the terrace (%s)', async (lang, name) => {
   const photos = files(await open('conrad-sun-lounger', lang))
-  expect(photos).toEqual(['05', '06', '01', '02', '03', '04', '07', '08'].map(n => `/product-images/catalog/conrad/${n}.webp`).concat('/product-images/terrace/conrad.webp'))
+  expect(photos).toEqual(['/product-images/list-covers/conrad.webp', ...['06', '01', '02', '03', '04', '07', '08'].map(n => `/product-images/catalog/conrad/${n}.webp`), '/product-images/terrace/conrad.webp'])
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(name)
 })
 

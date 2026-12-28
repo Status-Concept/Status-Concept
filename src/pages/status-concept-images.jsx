@@ -29,7 +29,7 @@ const scenes = [
     ],
   },
   {
-    name: 'Tahiti', image: '/product-images/terrace/tahiti-2-v3.webp',
+    name: 'Tahiti', image: '/product-images/terrace/tahiti-2-v4.webp',
     ptAlt: 'Sofá de canto Tahiti com mesa de centro em teca num terraço abrigado.',
     alt: 'Tahiti corner sofa with a teak coffee table on a sheltered terrace.',
     pieces: [
@@ -68,9 +68,9 @@ function Scene({ scene, pt, first }) {
 
 // Keep the catalogue out of the page bundle. The tests compare these names with it.
 const featured = [
-  { id: 'oxford', name: 'Oxford Daybed', ptName: 'Cama de exterior Oxford', image: 'terrace/oxford-v2' },
+  { id: 'oxford', name: 'Oxford Daybed', ptName: 'Cama de exterior Oxford', image: 'terrace/oxford-v3' },
   { id: 'tokyo-lounge', name: 'Tokyo Lounge Set', ptName: 'Conjunto Tokyo', image: 'catalog/tokyo-lounge/03' },
-  { id: 'antalya-daybed', name: 'Antalya Daybed', ptName: 'Cama de exterior Antalya', image: 'terrace/antalya-daybed-v3' },
+  { id: 'antalya-daybed', name: 'Antalya Daybed', ptName: 'Cama de exterior Antalya', image: 'terrace/antalya-daybed-v4' },
   { id: 'luanda', name: 'Luanda Corner Sofa & Table', ptName: 'Sofá de canto Luanda com mesa', image: 'terrace/luanda' },
   { id: 'gibraltar', name: 'Gibraltar Double Sun Lounger', ptName: 'Espreguiçadeira dupla Gibraltar', image: 'terrace/gibraltar' },
 ].map(piece => ({ ...piece, image: '/product-images/' + piece.image + '.webp' }))

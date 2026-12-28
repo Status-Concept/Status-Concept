@@ -38,12 +38,12 @@ const overrides = new Map([
   ['zanzibar-2', { name: 'Zanzibar Dining Set · Teak Table', ...type('dining-set'), ...pt('Conjunto de jantar Zanzibar · Mesa em teca') }],
   ['zanzibar-dinning', { name: 'Lisbon Dining Table & Zanzibar Armchairs', ...type('dining-set'), ...pt('Mesa de jantar Lisbon e cadeiras com braços Zanzibar') }],
   // Dining chairs on their own. Rope and fabric as the text of their page says.
-  ['orlando-dining-armchair', { ...type('chair', 'armchair'), ...madeOf('rope'), ...pt('Cadeira de jantar Orlando com braços') }],
-  ['zanzibar-dining-armchair', { ...type('chair', 'armchair'), ...madeOf('upholstered'), ...pt('Cadeira de jantar Zanzibar com braços') }],
-  ['bern-dining-armchair', { ...type('chair', 'armchair'), ...madeOf('upholstered'), ...pt('Cadeira de jantar Bern com braços') }],
-  ['miami-dining-chair', { ...type('chair', 'armchair'), ...madeOf('rope'), ...pt('Cadeira de jantar Miami') }],
-  ['laguna-dining-chair', { ...type('chair', 'armchair'), ...madeOf('rope'), ...pt('Cadeira de jantar Laguna') }],
-  ['reno-dining-chair', { ...type('chair', 'armchair'), ...madeOf('rope'), ...pt('Cadeira de jantar Reno') }],
+  ['orlando-dining-armchair', { ...type('chair', 'armchair'), ...madeOf('rope'), ...pt('Cadeira de jantar Orlando com braços'), img: '/product-images/list-covers/orlando-dining-armchair.webp', images: ['/product-images/list-covers/orlando-dining-armchair.webp', ...['02', '03', '04', '05'].map(n => `/product-images/catalog/orlando-dining-armchair/${n}.webp`)] }],
+  ['zanzibar-dining-armchair', { ...type('chair', 'armchair'), ...madeOf('upholstered'), ...pt('Cadeira de jantar Zanzibar com braços'), img: '/product-images/list-covers/zanzibar-dining-armchair.webp', images: ['/product-images/list-covers/zanzibar-dining-armchair.webp', ...['02', '03', '04', '05'].map(n => `/product-images/catalog/zanzibar-dining-armchair/${n}.webp`)] }],
+  ['bern-dining-armchair', { ...type('chair', 'armchair'), ...madeOf('upholstered'), ...pt('Cadeira de jantar Bern com braços'), img: '/product-images/list-covers/bern-dining-armchair-v2.webp', images: ['/product-images/list-covers/bern-dining-armchair-v2.webp', ...['01', '03', '04', '05'].map(n => `/product-images/catalog/bern-dining-armchair/${n}.webp`)] }],
+  ['miami-dining-chair', { ...type('chair', 'armchair'), ...madeOf('rope'), ...pt('Cadeira de jantar Miami'), img: '/product-images/list-covers/miami-dining-chair.webp', images: ['/product-images/list-covers/miami-dining-chair.webp', '/product-images/catalog/miami-dining-chair/02.webp'] }],
+  ['laguna-dining-chair', { ...type('chair', 'armchair'), ...madeOf('rope'), ...pt('Cadeira de jantar Laguna'), img: '/product-images/list-covers/laguna-dining-chair.webp', images: ['/product-images/list-covers/laguna-dining-chair.webp', '/product-images/catalogue-white/D07.webp'] }],
+  ['reno-dining-chair', { ...type('chair', 'armchair'), ...madeOf('rope'), ...pt('Cadeira de jantar Reno'), img: '/product-images/list-covers/reno-dining-chair.webp', images: ['/product-images/list-covers/reno-dining-chair.webp', '/product-images/catalog/reno-dining-chair/02.webp'] }],
   ['oxford-2', { ...type('sofa', 'armchair'), ...madeOf('upholstered') }],
   // Sets that include armchairs, a pouf or a footstool.
   ['luanda-2', type('sofa', 'modular', 'armchair')],
@@ -77,7 +77,7 @@ const overrides = new Map([
   ['glatz-alu-smart', { images: glatz('alu-smart', '01', '02', '06') }],
   ['glatz-alu-twist', { images: glatz('alu-twist', '01', '02', '04', '06', '07') }],
   // Left out too: the photographs with a credit or an advertisement printed on them, and the ones without the parasol.
-  parasol('alexo', 'ALEXO®', '02', '04', '05', '06', '07'),
+  parasol('alexo', 'ALEXO®', '04', '02', '05', '06', '07'),
   parasol('ambiente-nova', 'AMBIENTE Nova', '01', '04', '02'),
   parasol('fortano', 'FORTANO®', '04', '03', '06', '05'),
   parasol('fortello-led', 'FORTELLO® LED', '01', '03', '04'),
@@ -87,7 +87,7 @@ const overrides = new Map([
   parasol('palazzo-style', 'PALAZZO® Style', '02', '01', '04'),
   parasol('pendalex-p-plus', 'PENDALEX® P+', '03', '04', '05', '02'),
   parasol('piazza', 'PIAZZA®', '02', '01', '03', '06', '05'),
-  parasol('sunwing-casa', 'SUNWING® Casa', '02', '04'),
+  parasol('sunwing-casa', 'SUNWING® Casa', '04', '02'),
   parasol('teakwood', 'TEAKWOOD', '05', '03', '07', '06', '02', '01'),
   parasol('vita-piana', 'VITA® Piana', '01', '02', '03', '09'),
   parasol('vita-sfera', 'VITA® Sfera', '01', '04', '05'),
@@ -104,11 +104,11 @@ const overrides = new Map([
   ['florida-dining', madeOf('aluminium', 'ceramic')],
   ['bali', { ...type('sun-lounger', 'double'), ...pt('Espreguiçadeira Bali') }],
   // The catalogue starts with the hotel. The page starts with the piece alone.
-  ['conrad', { ...pt('Espreguiçadeira Conrad'), allPhotos: true, images: ['05', '06', '01', '02', '03', '04', '07', '08'].map(n => `/product-images/catalog/conrad/${n}.webp`) }],
+  ['conrad', { ...pt('Espreguiçadeira Conrad'), allPhotos: true, img: '/product-images/list-covers/conrad.webp', images: ['/product-images/list-covers/conrad.webp', ...['06', '01', '02', '03', '04', '07', '08'].map(n => `/product-images/catalog/conrad/${n}.webp`)] }],
   // "Reinforced 2 mm aluminium frame", in the catalogue.
   ['bali-lounge-2', { ...type('armchair', 'pouf'), ...madeOf('aluminium', 'upholstered'), ...pt('Poltrona lounge e repousa-pés Bali') }],
   ['berlin-modular-sofa', { ...type('sofa', 'modular', 'armchair'), ...madeOf('upholstered'), ...pt('Sofá modular Berlin') }],
-  ['corsica', { ...pt('Espreguiçadeira Corsica'), img: '/product-images/catalog/corsica/08-v2.webp', images: ['/product-images/catalog/corsica/08-v2.webp', '/product-images/studio/base-corsica-white-v1.webp'] }],
+  ['corsica', { ...pt('Espreguiçadeira Corsica'), img: '/product-images/studio/base-corsica-white-v1.webp', images: ['/product-images/studio/base-corsica-white-v1.webp', '/product-images/catalog/corsica/08-v2.webp'] }],
   ['crete-lounger', { name: 'Crete Daybed', ...pt('Cama de exterior Crete') }],
   // The page opens on one lounger alone, in Sooty. The lighter photograph shows Lead Chiné: a light body with a grey stripe.
   ['crete-sun-lounger', {

@@ -28,7 +28,7 @@ export const ptKitchenNames = {
   "teak-carbon-line-solid-stainless-steel-single-fridge-cabinet-with-ceramic-top": "Teak Carbon Line: armário com frigorífico simples em aço inoxidável, porta opaca e tampo em cerâmica",
   "teak-carbon-line-stainless-single-fridge-cabinet-with-ceramic-top": "Teak Carbon Line: armário com frigorífico simples em aço inoxidável e tampo em cerâmica",
   "teak-carbon-line-modular-outdoor-kitchen-double-door-and-drawer-cabinet-with-ceramic-top": "Teak Carbon Line: armário modular de duas portas e gaveta para cozinha de exterior com tampo em cerâmica",
-  "teak-carbon-line-modular-outdoor-kitchen-sink-cabinet-with-ceramic-top": "Teak Carbon Line: armário modular com lava-loiça para cozinha de exterior e tampo em cerâmica",
+  "teak-carbon-line-modular-outdoor-kitchen-sink-cabinet-with-ceramic-top": "Teak Carbon Line: armário modular com lava-loiça e tampo em cerâmica, para cozinha de exterior",
   "teak-carbon-line-modular-outdoor-kitchen-3-drawer-unit-with-ceramic-top": "Teak Carbon Line: armário modular grande de três gavetas para cozinha de exterior com tampo em cerâmica",
   "teak-carbon-line-modular-outdoor-kitchen-90-degree-corner-with-ceramic-top": "Teak Carbon Line: módulo de canto a 90 graus para cozinha de exterior modular com tampo em cerâmica",
   "teak-carbon-line-side-burner-cabinet-with-ceramic-top": "Teak Carbon Line: armário com queimador lateral e tampo em cerâmica",

@@ -38,6 +38,10 @@
   position:absolute;inset:0;pointer-events:none;
   background:white no-repeat center / contain;
 }
+.photo-failed {
+  position:absolute;inset:0;display:grid;place-items:center;padding:24px;
+  background:white;color:var(--ink);font:400 1rem/1.5 var(--font-body);text-align:center;
+}
 .rd-desktop-main-image .piece-cover {inset:0;padding:2%;background-origin:content-box}
 .piece-selected .collection-photo {
   display:grid;grid-template-columns:56% minmax(0,1fr);align-items:center;

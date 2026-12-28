@@ -27,10 +27,14 @@ export const illustratedPhotos = [
   '/photography/category-sunloungers-v2-1440.webp',
   '/photography/category-coffee-tables-v1-1440.webp',
   '/photography/category-kitchens-v1-1440.webp',
+  // Finishes seen from the same side as the rest of their product.
+  '/product-images/lisbon-chair/white-brown-white-front.webp',
+  '/product-images/collection-originals/conrad-side-table-white-v2.webp',
   // The crops the lists show of the pictures above.
   '/product-images/list-covers/bali-v3.webp',
   '/product-images/list-covers/bali-lounge-2-v2.webp',
   '/product-images/list-covers/bella-dining-armchair.webp',
+  '/product-images/list-covers/corsica-v5.webp',
   '/product-images/list-covers/local-product-2c87b088d9e8-v3.webp',
   '/product-images/list-covers/local-product-3bc4a92b4f03-v2.webp',
   '/product-images/list-covers/local-product-curated-celia-dining-armchair-artie-ivory-white-dune-v3.webp',

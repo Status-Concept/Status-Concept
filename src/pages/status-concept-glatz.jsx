@@ -124,6 +124,7 @@ const STATUS_CONCEPT_GLATZ = () => {
       <section style={{ padding: "clamp(44px, 5vw, 64px) clamp(20px, 4vw, 48px) var(--section-padding)", background: "var(--cream-w)", borderTop: "1px solid var(--sand-l)", borderBottom: "1px solid var(--sand-l)" }}>
         <div style={{ maxWidth: 1240, margin: "0 auto" }}>
           <div style={{ textAlign: "center", marginBottom: 28 }}>
+            <p className="sr-only" role="status">{current.label}</p>
             <span className="fs sl">{current.sub}</span>
             <h2 className="glatz-title" style={{ marginTop: 12 }}>{current.label}</h2>
             <p className="fs" style={{ fontSize: 14, color: "var(--sand-d)", maxWidth: 520, margin: "16px auto 0", lineHeight: 1.7, fontWeight: 300 }}>{current.blurb}</p>

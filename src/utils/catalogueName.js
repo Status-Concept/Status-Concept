@@ -19,6 +19,7 @@ export function catalogueName(value) {
     .replace(/\bStainless(?= (?:Double|Single) Fridge)/, 'Stainless Steel')
     .replace(/\b([2-6]) (?=(?:Burner|Drawer|Door)\b)/g, (_, count) => COUNTS[count] + '-')
     .replace(/\bTriple Drawer\b/, 'Three-Drawer')
+    .replace(/\bHook on Boxes\b/, 'Hook-On Boxes')
     .replace(/\bDouble Door\b/, 'Two-Door')
     .replace(/\bThree-Drawer Unit\b/, 'Large Three-Drawer Cabinet')
     .replace(/\bAdd on\b/i, 'Add-On')

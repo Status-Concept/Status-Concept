@@ -73,7 +73,7 @@ export const translations = {
   Search: 'Pesquisar',
   'Contact the showroom': 'Contacte o showroom',
   'This page is not available yet': 'Esta página ainda não está disponível',
-  'Contact the showroom and we will help you.': 'Contacte o showroom e ajudamos.',
+  'Contact the showroom and we will help you.': 'Contacte o showroom. Teremos todo o gosto em ajudar.',
   'Search the catalogue': 'Pesquisar no catálogo',
   'Find the right piece for your outdoor room.': 'Encontre a peça certa para o seu espaço exterior.',
   Clear: 'Limpar',
@@ -234,7 +234,7 @@ export const translations = {
   'The flagship parasol': 'O chapéu de sol topo de gama',
   'The giant parasol for the ambitious': 'O chapéu de sol gigante para projetos ambiciosos',
   'The handy all-round parasol': 'Um chapéu de sol prático, que serve em todo o lado',
-  'The medium-size windproof favourite for cafés and restaurants': 'O antivento de tamanho médio preferido por cafés e restaurantes',
+  'The medium-size windproof favourite for cafés and restaurants': 'O chapéu de sol antivento de tamanho médio preferido por cafés e restaurantes',
   'The modern compact parasol with a minimalist design': 'Um chapéu de sol compacto e moderno, de design minimalista',
   'The multifunctional all-rounder': 'Um só chapéu de sol para muitas utilizações',
   'The queen of the side-mast parasols': 'O rei dos chapéus de sol de mastro lateral',
@@ -264,6 +264,6 @@ export const translations = {
   '80–160 sunny days': '80–160 dias de sol',
   'UV protection >98%': 'Proteção UV >98%',
   'See them in Algarve sun': 'Veja-os ao sol do Algarve',
-  'Browse all shade': 'Ver toda a sombra',
+  'Browse all shade': 'Ver todos os chapéus de sol',
   // Projects page
 }

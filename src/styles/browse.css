@@ -17,7 +17,7 @@
 .viewer-plane {position:absolute;inset:0;transform-origin:center}
 .viewer-zoom {display:flex;align-items:center;gap:4px;position:absolute;top:20px;left:var(--edge);z-index:2}
 .photo-viewer .viewer-zoom button.viewer-reset {font:500 14px/1 var(--font-body);font-variant-numeric:tabular-nums;width:58px;border-radius:22px}
-.viewer-zoom button:disabled {opacity:.45;cursor:default}
+.viewer-zoom button[aria-disabled="true"] {opacity:.45;cursor:default}
 .viewer-photo img {width:100%;height:100%;min-height:0;object-fit:contain;position:absolute;inset:0}
 .viewer-photo {position:relative}
 .photo-viewer button:not(.terrace-heart), .quick-look {

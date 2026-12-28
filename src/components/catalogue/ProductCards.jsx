@@ -131,7 +131,7 @@ export function ProductGrid({ products, showBrand, addressWith, pt, onPreview })
 /** A collection in the list view. */
 const CollectionRow = ({ collection, addressWith, pt }) => (
   <article className="rd-product-row studio-product product-white-card" data-reveal="">
-    <StudioImage src={collection.image} srcSet={productSrcSet(collection.image)} sizes="(max-width: 760px) calc(100vw - 48px), 220px" alt="" loading="lazy" decoding="async" />
+    <StudioImage src={collection.image} srcSet={productSrcSet(collection.image)} sizes="(max-width: 480px) calc(100vw - 48px), (max-width: 760px) 140px, 220px" alt="" loading="lazy" decoding="async" />
     <div>
       <CollectionLink collection={collection} addressWith={addressWith} />
       <p className="rd-product-width fs" data-no-translate>{pieceCount(collection, pt)}</p>
@@ -145,7 +145,7 @@ export function ProductRows({ products, addressWith, pt }) {
     {products.map(product => (product.pieces ? <CollectionRow key={product.key} collection={product} addressWith={addressWith} pt={pt} /> : (
       <article key={product.id || product.name} className="rd-product-row studio-product product-white-card" data-reveal="">
         {productHasImage(product)
-          ? <StudioImage src={productThumbnail(product)} srcSet={productSrcSet(productThumbnail(product))} whiteCanvas={isSicilySetCard(product)} sizes="(max-width: 760px) calc(100vw - 48px), 220px" alt="" loading="lazy" decoding="async" />
+          ? <StudioImage src={productThumbnail(product)} srcSet={productSrcSet(productThumbnail(product))} whiteCanvas={isSicilySetCard(product)} sizes="(max-width: 480px) calc(100vw - 48px), (max-width: 760px) 140px, 220px" alt="" loading="lazy" decoding="async" />
           : <NoImagePlaceholder list />}
         <div>
           <CardLabel product={product} showBrand pt={pt} className="rd-kicker fs" />
@@ -178,6 +178,6 @@ export function QuickView({ products, openId, pt, onOpen }) {
         </LocalizedLink>
       </div>
     </>}>
-    <StudioImage key={product.id} src={productThumbnail(product)} whiteCanvas={isSicilySetCard(product)} alt={title} />
+    <StudioImage key={product.id} src={productThumbnail(product)} srcSet={productSrcSet(productThumbnail(product))} sizes="100vw" whiteCanvas={isSicilySetCard(product)} alt={title} />
   </PhotoViewer>
 }

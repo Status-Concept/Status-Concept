@@ -14,7 +14,7 @@ const mainSizes = image => `(max-width: 760px) ${isTall(image) ? '60vw' : '88vw'
  * phones. `photos` has, for each one, its `image`, `original`, `view`, `alt` and `label`.
  * `piece` says which product, or part of a set, they belong to.
  */
-export default function ProductPhotos({ photos, active, activeImg, piece, className, mainAlt, mainPhoto, pt, onSelect, onOpen, onError }) {
+export default function ProductPhotos({ photos, active, activeImg, piece, className, mainPhoto, pt, onSelect, onOpen, onError }) {
   const mobileGallery = useRef(null)
   const open = photos[active]
 
@@ -41,12 +41,12 @@ export default function ProductPhotos({ photos, active, activeImg, piece, classN
       <div ref={mobileGallery} className="rd-mobile-gallery-track" role="group" aria-label={pt ? 'Deslize para ver as fotografias' : 'Swipe through the product photos'} onScroll={readSwipe}>
         {photos.map(({ image, original, view, alt }, index) => (
           <button key={original} type="button" onClick={() => onOpen(index)} aria-label={pt ? `Ampliar fotografia ${index + 1}` : `Open photo ${index + 1}`}>
-            <FabricImage animated view={view} src={image} srcSet={productSrcSet(image)} sizes={mainSizes(image)} alt={alt} loading={index === active ? 'eager' : 'lazy'} fetchPriority={index === active ? 'high' : 'auto'} decoding="async" onError={() => onError(index)} />
+            <FabricImage animated pt={pt} view={view} src={image} srcSet={productSrcSet(image)} sizes={mainSizes(image)} alt={alt} loading={index === active ? 'eager' : 'lazy'} fetchPriority={index === active ? 'high' : 'auto'} decoding="async" onError={() => onError(index)} />
           </button>
         ))}
       </div>
       <button className="rd-desktop-main-image" type="button" aria-label={pt ? 'Ampliar fotografia' : 'Open full-size photo'} onClick={() => onOpen(activeImg)} style={{ ...plainButton('zoom-in'), width: '100%' }}>
-        <FabricImage animated view={open.view} src={open.image} srcSet={productSrcSet(open.image)} sizes={mainSizes(open.image)} loading="eager" fetchPriority="high" alt={mainAlt} onError={() => onError(active)} />
+        <FabricImage animated pt={pt} view={open.view} src={open.image} srcSet={productSrcSet(open.image)} sizes={mainSizes(open.image)} loading="eager" fetchPriority="high" alt={open.alt} onError={() => onError(active)} />
       </button>
       <span className="open-photo-mark" aria-hidden="true">
         {photos.length > 1 && <span>{active + 1} / {photos.length}</span>}

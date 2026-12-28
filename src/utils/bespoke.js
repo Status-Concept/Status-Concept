@@ -8,6 +8,7 @@ import { finishLibrary, finishValue } from '../data/fabrics'
 import { publicSearchProducts, routableProducts } from '../data/productCatalog'
 import { offeredFrame } from '../colour-preview/variants'
 import { siteAddress } from './siteAddress'
+import { fabricVariants } from './collectionFabrics'
 import { fabricCode } from './terrace'
 import { withQuery } from './withQuery'
 
@@ -105,6 +106,11 @@ export function pieceRoute(choices) {
     const frame = offeredFrame(piece.id, choices.base)
     if (frame) params.set('frame', frame)
     if (choices.fabric) params.set('fabric', fabricCode(choices.fabric))
+  } else if (!table) {
+    // The frame and the fabric the page can show. The fabric it opens with needs no saying.
+    const frame = Object.hasOwn(piece.photosByFrame || {}, choices.base) ? choices.base : offeredFrame(piece.id, choices.base)
+    if (frame) params.set('frame', frame)
+    if (choices.fabric !== piece.photographedFabric && fabricVariants(piece).some(({ name }) => name === choices.fabric)) params.set('fabric', fabricCode(choices.fabric))
   }
   return withQuery(page, params)
 }

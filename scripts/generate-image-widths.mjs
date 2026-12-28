@@ -3,7 +3,7 @@
 //
 // Runs at the end of scripts/generate-image-variants.mjs. To run it alone: node scripts/generate-image-widths.mjs
 
-import { readdir, writeFile } from 'node:fs/promises'
+import { readdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import sharp from 'sharp'
@@ -15,16 +15,27 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 const folder = path.join(root, 'public', 'product-images')
 const isVariant = name => /-w\d+\.webp$/.test(name)
 
-// The big folders also hold pictures of products that are not on sale, so only the ones in use are listed.
+// The big folders also hold pictures of products that are not on sale, so only the ones in use are listed:
+// the ones of the public products, and the ones that the code names.
 const partial = new Set(['catalog', 'corrections', 'hero', 'hero-minimal', 'cards-white-v1'])
 
+// These name every picture of the catalogue, on sale or not.
+const wholeCatalogue = /(?:catalogProducts|glatzProducts|kitchenProducts|demoProducts\.snapshot|studioPhotos\.generated|imageWidths\.generated|\.test)\.jsx?$/
+
+/** The product pictures written in the code, outside the lists of the whole catalogue. */
+export async function picturesNamedInCode() {
+  const files = (await readdir(path.join(root, 'src'), { recursive: true })).filter(name => /\.jsx?$/.test(name) && !wholeCatalogue.test(name))
+  const texts = await Promise.all(files.map(name => readFile(path.join(root, 'src', name), 'utf8')))
+  return new Set(texts.join('\n').match(/\/product-images\/[\w./-]+\.webp/g))
+}
+
 async function picturesInUse() {
-  const server = await createServer({ root, server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' })
+  const server = await createServer({ root, server: { middlewareMode: true, watch: null }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true } })
   try {
     const { publicSearchProducts } = await server.ssrLoadModule('/src/data/productCatalog.js')
     const { mainPhotograph, productThumbnail } = await server.ssrLoadModule('/src/utils/productThumbnail.js')
     const text = JSON.stringify(publicSearchProducts.map(product => [product, mainPhotograph(product), productThumbnail(product)]))
-    return new Set(text.match(/\/product-images\/[^"\\]+\.webp/g))
+    return new Set([...text.match(/\/product-images\/[^"\\]+\.webp/g), ...await picturesNamedInCode()])
   } finally {
     await server.close()
   }

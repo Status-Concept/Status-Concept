@@ -89,7 +89,8 @@ export default function Homepage() {
   // The neighbouring photographs wait until the first one is on screen, or the visitor moves on.
   const [neighboursReady, setNeighboursReady] = useState(false);
   const showsNeighbours = neighboursReady || heroSlide !== 0;
-  const [playing, setPlaying] = useState(true);
+  // Whoever asked their device for less movement starts it with the button.
+  const [playing, setPlaying] = useState(() => !globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
 
   useEffect(() => observeCatalogue(catalogueRef.current), []);
 

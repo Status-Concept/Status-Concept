@@ -20,6 +20,7 @@ import { SHOWROOMS } from '../data/showrooms'
 import { traySideTable } from '../data/traySideTable'
 import { productSrcSet, fabricSrcSet } from '../utils/imageVariants'
 import { currentPhoto, fabricCode } from '../utils/terrace'
+import { fabricVariants } from '../utils/collectionFabrics'
 import { fabricStudies, getColourTarget } from '../colour-preview/targets'
 import { getFabricView, offeredFrame } from '../colour-preview/variants'
 import '../styles/fabric-library.css'
@@ -82,13 +83,12 @@ function PalettePhoto({ choices, pt }) {
   const frame = offeredFrame(product.id, base)
   const view = frame && getFabricView(getColourTarget(product.id), fabric, frame)
   const framePhoto = product.photosByFrame?.[base]?.[0] || (view && (view.colour?.image || view.framed || view.model.original))
-  const fabricPhoto = product.photosByFabric?.[fabric]?.[0] ||
-    (fabric && product.photographedFabric === fabric && product.img)
+  const fabricPhoto = fabric && (fabricVariants(product).find(({ name }) => name === fabric)?.src ||
+    (product.photographedFabric === fabric && product.img))
   if (!framePhoto && !fabricPhoto) return null
   const finish = framePhoto ? base : finishName(fabric, pt)
-  const query = framePhoto ? 'frame=' + encodeURIComponent(base) + (view?.colour ? '&fabric=' + fabricCode(view.colour.name) : '') : 'fabric=' + fabricCode(fabric)
   const label = framePhoto ? (pt ? 'Alumínio' : 'Aluminium') : (pt ? 'Tecido' : 'Fabric')
-  return <LocalizedLink className="palette-photo" to={'/product/' + product.id + '?' + query}>
+  return <LocalizedLink className="palette-photo" to={pieceRoute(choices)}>
     <StudioImage alt="" src={framePhoto || fabricPhoto} srcSet={productSrcSet(framePhoto || fabricPhoto)} sizes="100px" />
     <span>{label} · {finish}<br/>{pt ? 'Ver na peça' : 'View on piece'}</span>
   </LocalizedLink>

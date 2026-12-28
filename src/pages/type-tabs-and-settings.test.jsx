@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
@@ -61,9 +62,9 @@ describe('the picture under the pointer', () => {
       fireEvent.pointerEnter(card)
       expect(card.querySelector('.rd-product-ambient img').getAttribute('src'), name).toMatch(/^\/product-images\/terrace\//)
     }
-    for (const [key, id] of collectionScenes) {
-      expect(terraceScene(id), key).toBeTruthy()
-      expect(product(id).collectionName.toLowerCase(), id).toMatch(new RegExp('^' + key))
+    for (const [key, scene] of collectionScenes) {
+      expect(scene, key).toMatch(/^\/product-images\/terrace\//)
+      expect(existsSync('public' + scene), key).toBe(true)
     }
   }, 40000)
 

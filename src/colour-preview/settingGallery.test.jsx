@@ -139,7 +139,7 @@ it('ignores a failed hidden variant and keeps the selected module in the lightbo
   expect(src(enlarged)).toBe(src(photo))
   fireEvent.error(enlarged)
   expect(src(photo)).toContain('sicily-ottoman')
-  expect(screen.getByRole('alert')).toBeTruthy()
+  expect(screen.getByText('This colour could not load. Showing the original.').getAttribute('role')).toBe('alert')
 })
 
 it('decodes every responsive setting and all prepared fabrics on disk', async () => {
