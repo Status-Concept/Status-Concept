@@ -28,10 +28,10 @@ const settingPhoto = (id, pieces) => (COLLECTION_VIDEOS[id] ? `/videos/${COLLECT
 function WholeCollection({ id, photo, pt }) {
   const still = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   const film = COLLECTION_VIDEOS[id]
-  return film && !still ? <LoopingFilm file={film} poster={photo} pt={pt} /> : <LargePhoto src={photo} />
+  return film && !still ? <LoopingFilm file={film} poster={photo} pt={pt} /> : <LargePhoto src={photo} pt={pt} />
 }
 
-const LargePhoto = ({ src }) => <PiecePhoto src={src} sizes="(max-width: 1080px) calc(100vw - 40px), 58vw" fetchPriority="high" />
+const LargePhoto = ({ src, pt }) => <PiecePhoto src={src} pt={pt} sizes="(max-width: 1080px) calc(100vw - 40px), 58vw" fetchPriority="high" />
 
 function pieceLabel(title, name) {
   // The family is already the heading. Keep any meaningful variant such as the frame.
@@ -103,7 +103,7 @@ export default function CollectionPage({ id, name, pieces, chosenId, addressWith
       </header>
       <figure ref={photo} className="collection-photo" data-no-translate>
         <div className={setting && !chosen ? 'whole-collection' : undefined}>
-          {chosen ? <LargePhoto src={active?.src || productThumbnail(chosen)} /> : <WholeCollection id={id} photo={whole} pt={pt} />}
+          {chosen ? <LargePhoto src={active?.src || productThumbnail(chosen)} pt={pt} /> : <WholeCollection id={id} photo={whole} pt={pt} />}
         </div>
         <figcaption>
           <div>

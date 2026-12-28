@@ -130,13 +130,13 @@ it.each(['table', 'chair'])('shows the Bella %s with the photographed set and no
   renderProduct('local-product-951bb7c63b93?part=' + part)
   expect(Array.from(document.querySelectorAll('.rd-mobile-gallery-track img'), i => i.getAttribute('src')))
     .toEqual(['/photography/dining/bella-' + part + '-v2.webp', '/product-images/catalogue-photos/bella-dining-1.webp',
-      ...(part === 'chair' ? ['/product-images/terrace/bella-dining-armchair.webp'] : []), '/product-images/terrace/local-product-951bb7c63b93.webp'])
+      ...(part === 'chair' ? ['/product-images/terrace/bella-dining-armchair.webp'] : []), '/product-images/terrace/local-product-951bb7c63b93-v2.webp'])
 })
 
 it('shows the terrace illustration of a table only with the finishes in the picture', () => {
   const pictures = () => Array.from(document.querySelectorAll('.rd-mobile-gallery-track img'), i => i.getAttribute('src'))
   const { unmount } = renderProduct('florida-dining')
-  expect(pictures()).toContain('/product-images/terrace/florida-dining-v3.webp')
+  expect(pictures()).toContain('/product-images/terrace/florida-dining-v4.webp')
   unmount()
   renderProduct('florida-dining?frame=P2')
   expect(pictures()).toHaveLength(1)
@@ -371,14 +371,14 @@ it('uses the intact Berlin Nature Grey original instead of a damaged transparent
   }
 })
 
-it('keeps the angle for the two matched Lisbon chair finishes and exposes unmatched fronts separately', () => {
+it('keeps the angle when a Lisbon chair changes between the two finishes photographed the same way', () => {
   renderProduct('lisbon-dining-armchair')
   const image = () => document.querySelector('.rd-desktop-main-image img').getAttribute('src')
   const pick = name => fireEvent.change(screen.getByLabelText('Cushion'), {target:{value:name}})
   expect(image()).toContain('white-brown-taupe-1.webp')
   pick('White')
-  expect(image()).toContain('white-brown-taupe-1.webp')
-  fireEvent.click(screen.getByRole('button',{name:'View photos of the selected finish'}))
+  expect(image()).toContain('white-brown-white-front.webp')
+  fireEvent.click(document.querySelectorAll('.rd-thumbs button')[1])
   expect(image()).toContain('white-brown-white-1.webp')
   pick('Taupe')
   expect(image()).toContain('white-brown-taupe-2.webp')

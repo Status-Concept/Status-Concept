@@ -15,7 +15,7 @@ export function FabricSelector({ variants, selected, onChange, pt, original }) {
   return <div className="fabric-picker" data-no-translate>
     <div className="fabric-choices" role="group" aria-label={pt ? 'Cor do tecido' : 'Fabric colour'}>
       {original && <button type="button" aria-pressed={!selected} title="Original" onClick={() => onChange(null)}>
-        <span className="fabric-texture"><StudioImage src={original} alt="" aria-hidden="true" width="104" height="104" /></span>
+        <span className="fabric-texture"><StudioImage src={original} srcSet={productSrcSet(original)} sizes="104px" alt="" aria-hidden="true" width="104" height="104" /></span>
         <span className="sr-only">Original</span>
       </button>}
       {variants.map(variant => (
@@ -34,8 +34,10 @@ export function FabricSelector({ variants, selected, onChange, pt, original }) {
 
 // Keep the last decoded photo above its replacement until the browser can paint the new one.
 // The cover is local to this piece, so a late request cannot overwrite another choice.
-export function PiecePhoto({ src, ...props }) {
+// When it cannot be loaded, the one before leaves too: it is of another piece or another colour.
+export function PiecePhoto({ src, pt, onError, ...props }) {
   const [last, setLast] = useState(null)
+  const [failed, setFailed] = useState(null)
   const cover = useRef(null)
   const show = async ({ currentTarget: image }) => {
     const url = image.currentSrc
@@ -49,8 +51,9 @@ export function PiecePhoto({ src, ...props }) {
     if (image.isConnected && image.currentSrc === url && previous === cover.current) setLast({ src, url })
   }
   return <>
-    <StudioImage src={src} srcSet={productSrcSet(src)} alt="" decoding="async" onLoad={show} {...props} />
-    {last && last.src !== src && <i key={src} ref={cover} className="piece-cover" aria-hidden="true"
+    <StudioImage src={src} srcSet={productSrcSet(src)} alt="" decoding="async" onLoad={event => { setFailed(null); show(event) }} {...props} onError={event => { setFailed(src); onError?.(event) }} />
+    {failed === src ? <span className="photo-failed" role="alert" data-no-translate>{pt ? 'Não foi possível carregar esta fotografia.' : 'This photograph could not be loaded.'}</span>
+      : last && last.src !== src && <i key={src} ref={cover} className="piece-cover" aria-hidden="true"
       style={{ backgroundImage: `url("${last.url}")` }} />}
   </>
 }

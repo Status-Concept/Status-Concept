@@ -42,7 +42,9 @@ import { withQuery } from '../utils/withQuery'
 import { getProductFacets } from '../data/productTaxonomy'
 import { productAddress, productIdFromSlug } from '../utils/productSlugs'
 import { CATEGORY_SLUGS } from '../utils/categoryPaths'
-import { chosenFinishes, productGallery } from '../utils/productGallery'
+import { chosenFinishes, onFirstSize, productGallery } from '../utils/productGallery'
+import { parasolPhoto } from '../data/approvedWhitePhotos'
+import { photoDescriptions } from '../utils/photoDescriptions'
 import { productCollectionLabel } from '../utils/productLabels'
 import { matchesFeature, relatedFeatures, relatedProducts } from '../utils/relatedProducts'
 import { earlierSavedId, fabricCode, fabricFor, selectionLine, terraceItem } from '../utils/terrace'
@@ -151,8 +153,12 @@ function ProductPage({ id, product }) {
     setOwnAddress(addressOf(query))
     navigate({ search, hash: location.hash }, { replace: true, state: { ...location.state, keepPlace: true } })
   }
-  // The size changes neither the photograph nor the open tab.
+  // The size changes neither the photograph nor the open tab. The white picture of a parasol comes and goes
+  // with the first size, at the start of the gallery, so the others move one place.
   const chooseSize = sku => {
+    const white = parasolPhoto(id)
+    const [before, after] = [originals.includes(white), onFirstSize(product, sku)]
+    if (white && before !== after) setActiveImg(after ? active + 1 : Math.max(0, active - 1))
     const query = new URLSearchParams(latestSearch.current)
     query.set('size', sku)
     replaceSearch(query)
@@ -175,21 +181,9 @@ function ProductPage({ id, product }) {
     }
     query.set(key, value)
     if (key === 'finish' && id === 'lisbon-dining-armchair') {
-      query.delete('finish-reference')
-      const from = photographedFinish?.key
-      const pair = from === 'white-brown-taupe' && value === 'white-brown-white'
-      const reverse = from === 'white-brown-white' && value === 'white-brown-taupe'
-      if ((pair && active === 1) || (reverse && active === 0)) {
-        setActiveImg(pair ? 0 : 1) // both are the verified rear three-quarter view
-      } else if (pair || reverse) {
-        // These two finishes have no equivalent view for the current angle.
-        query.set('finish-reference', from)
-      } else {
-        setActiveImg(0)
-      }
-    } else if (key === 'finish-reference') {
-      query.delete('finish-reference')
-      setActiveImg(0)
+      // The second photograph of these two is the same rear view.
+      const pair = ['white-brown-taupe', 'white-brown-white']
+      setActiveImg(active === 1 && pair.includes(photographedFinish?.key) && pair.includes(value) ? 1 : 0)
     } else {
       if (key === 'fabric') query.delete('fabric-photos')
       setActiveImg(0)
@@ -234,7 +228,8 @@ function ProductPage({ id, product }) {
   const chosenColour = needsPiece ? undefined : (onModule ? views[partIndex].colour : previewColour) || views[0].colour || (selectedFabric ? { name: selectedFabric } : undefined)
   const nameFor = inPt => fabricTitle(displayNameOf(product, selectedPart, inPt), chosenColour?.name)
   const displayName = nameFor(pt)
-  const altOf = index => [displayName, finish?.captions[pt ? 1 : 0], (pt ? 'Vista ' : 'View ') + (index + 1)].filter(Boolean).join(' · ')
+  const alts = photoDescriptions(images, { scenes, setting: product.settingImage, pt })
+  const altOf = index => [displayName, finish?.captions[pt ? 1 : 0], alts[index]].filter(Boolean).join(' · ')
   const viewName = image => (!product.settingImage || scenes.includes(image) ? ''
     : image === product.settingImage ? (pt ? 'Ambiente' : 'In setting') : (pt ? 'Estúdio' : 'Studio'))
   const photos = images.map((image, index) => ({ image, original: originals[index], view: views[index], alt: altOf(index), label: viewName(image) }))
@@ -308,7 +303,7 @@ function ProductPage({ id, product }) {
       <main>
       <p className="sr-only" aria-live="polite" data-no-translate>{news}</p>
       <div className="rd-detail-layout">
-        <ProductPhotos photos={photos} active={active} activeImg={activeImg} piece={`${id} ${selectedPart}`} pt={pt} mainAlt={displayName} mainPhoto={mainPhoto}
+        <ProductPhotos photos={photos} active={active} activeImg={activeImg} piece={`${id} ${selectedPart}`} pt={pt} mainPhoto={mainPhoto}
           className={product.copy ? ' catalogue-gallery' : hasColourPreview && !studyView ? ' colour-preview-gallery' : ''}
           onSelect={showPhoto} onOpen={index => { setActiveImg(index); setLightboxOpen(true) }} onError={photoError} />
 
@@ -393,7 +388,7 @@ function ProductPage({ id, product }) {
           onSelect={showPhoto}
           onClose={() => setLightboxOpen(false)}
           caption={<div className="viewer-name">{displayName}</div>}>
-          <FabricImage key={active} view={views[active]} src={images[active]} alt={displayName} onError={() => photoError(active)} />
+          <FabricImage key={active} view={views[active]} src={images[active]} alt={photos[active].alt} onError={() => photoError(active)} />
         </PhotoViewer>
       )}
     </Layout>

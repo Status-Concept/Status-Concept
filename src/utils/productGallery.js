@@ -8,23 +8,27 @@ import { withoutMaterialSwatches } from '../data/materialSwatchImages'
 import { setScene, terraceScene } from '../data/terraceScenes'
 import { fabricFor } from './terrace'
 
+/** Whether a size is the one the page opens with. */
+export const onFirstSize = (product, sku) => !sku || sku === product.sizeOptions?.[0]?.sku
+
 /** The finishes, frame and fabric that the address asks for, as the photographs can show them. */
 export function chosenFinishes(id, product, params) {
   const requestedFabric = fabricFor(params.get('fabric'))?.name
   const requestedFrame = params.get('frame')
-  const requestedFinish = params.get('finish')
+  // An old link may ask for a finish that no longer exists: the page opens on the first one and says so.
+  const known = !product.finishes || product.finishes.some(item => item.key === params.get('finish'))
+  const requestedFinish = known ? params.get('finish') : null
+  const missingFinish = Boolean(!known && params.get('finish'))
   // A finish may have a different number of original camera angles.
   const selectedFabric = product.photosByFabric?.[requestedFabric] ? requestedFabric : product.photographedFabric
   // Antigua's alternate fabric has different angles. Open those photos on the
   // first click and leave out the scene that shows the original arrangement.
   const separateFabricPhotos = product.keepViewOnFabricChange && selectedFabric !== product.photographedFabric
   const finish = product.finishes?.find(item => item.key === requestedFinish) || product.finishes?.[0]
-  const referenceFinish = id === 'lisbon-dining-armchair' && requestedFinish
-    ? product.finishes?.find(item => item.key === params.get('finish-reference')) : null
   return {
-    requestedFabric, requestedFrame, requestedFinish, selectedFabric, separateFabricPhotos, photographedFabric: selectedFabric, finish, referenceFinish,
+    requestedFabric, requestedFrame, requestedFinish, selectedFabric, separateFabricPhotos, photographedFabric: selectedFabric, finish, missingFinish,
     photographedFrame: Object.hasOwn(product.photosByFrame || {}, requestedFrame) ? requestedFrame : product.photographedFrame,
-    photographedFinish: referenceFinish || finish,
+    photographedFinish: finish,
   }
 }
 
@@ -49,7 +53,8 @@ export function productGallery({ id, product, table, choice, params, settingFail
     .filter(image => !settingFailed || image !== product.settingImage)
   const usesDefaultPhotos = !part && !table && params.get('view') === null
     && (!requestedFinish || requestedFinish === product.finishes?.[0]?.key) && !requestedFrame && (!requestedFabric || Boolean(studyView))
-  const approvedMain = usesDefaultPhotos ? approvedWhitePhoto(id) || (params.get('size') ? undefined : parasolPhoto(id)) : undefined
+  // The white picture of a parasol is of no size in particular, so it is only shown with the one the page opens with.
+  const approvedMain = usesDefaultPhotos ? approvedWhitePhoto(id) || (onFirstSize(product, params.get('size')) ? parasolPhoto(id) : undefined) : undefined
   const approvedExtra = usesDefaultPhotos ? approvedExtraPhoto(id) : undefined
   // Start with the camera view used by the fabric renderer. A catalogue
   // cover can show a different number of pieces or another frame finish.
