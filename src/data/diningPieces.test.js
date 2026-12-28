@@ -30,7 +30,7 @@ describe('dining pieces that were part of a set', () => {
   it('says which first pictures were drawn, and shows the photograph of the set after them', () => {
     for (const { id, images } of diningPieces) {
       const illustrated = isIllustration(offered(id).images[0])
-      expect(illustrated, id).toBe(/^\/photography\/dining\/|\/round-dining-table-1-v2\.webp$/.test(images[0]))
+      expect(illustrated, id).toBe(/^\/photography\/dining\/|\/(?:round-dining-table-1|reno-bar-chair-lead-chine)-v2\.webp$/.test(images[0]))
       if (illustrated) expect(images.find(image => !isIllustration(image)), id).toContain('/catalogue-photos/')
     }
     expect(offered('reno-bar-chair').originalPhotos).toBe(true)
@@ -55,8 +55,8 @@ describe('dining pieces that were part of a set', () => {
 
   it('shows the Reno bar chair in Lead Chiné only, without the close-up of the table', () => {
     const { images, photographedFabric, fixedFinishes } = pageProduct('reno-bar-chair')
-    // The chair alone comes first, then the four around the table.
-    expect(images).toEqual([expect.stringContaining('reno-bar-chair-lead-chine'), expect.stringContaining('study-local-product-c014dbcbcb5b-lead-chine')])
+    // The chair alone comes first, in two views, then the four around the table.
+    expect(images).toEqual([expect.stringContaining('reno-bar-chair-lead-chine-v2'), expect.stringContaining('reno-bar-chair-lead-chine.webp'), expect.stringContaining('study-local-product-c014dbcbcb5b-lead-chine')])
     expect([photographedFabric, fixedFinishes]).toEqual(['Lead Chine', true])
     // The page of its table shows the two together, from the side.
     expect(pageProduct('local-product-3bc4a92b4f03').images).toContain('/product-images/catalogue-photos/reno-bar-set-4-v2.webp')

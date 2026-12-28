@@ -20,15 +20,15 @@ it('keeps every terrace illustration on a public product or a set of Inspiration
   expect(terraceScene('constructor')).toBeUndefined()
 })
 
-it('shows the illustration of a set with the pieces of that set that have none', () => {
+it('shows the illustration of a set with the pieces of that set, which may have one of their own too', () => {
   const shown = [...new Set(inspirationSets.flatMap(({ pieces }) => pieces.map(({ id }) => id)))].filter(id => setScene(id))
   expect(shown).toHaveLength(8)
   for (const id of shown) {
     const scenes = inspirationSets.filter(({ pieces }) => pieces.some(piece => piece.id === id)).map(set => terraceScene(set.id))
     expect(scenes, id).toContain(setScene(id))
-    expect(terraceScene(id), id).toBeUndefined()
   }
   expect(shown).toContain('laguna-dining-table')
+  expect(shown.filter(id => terraceScene(id)).sort()).toEqual(['bella-dining-armchair', 'reno-dining-chair'])
 })
 
 it('shows the Duna set on the terrace in beige, from an old link to the brown one too', async () => {

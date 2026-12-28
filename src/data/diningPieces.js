@@ -54,8 +54,8 @@ export const diningPieces = [
   }),
   // Sold in one fabric only. Its own photograph is green: the first picture is that one with the cushions in Lead Chiné.
   dining({
-    id: 'reno-bar-chair', name: 'Reno Bar Chair', ptName: 'Cadeira alta Reno', collectionName: 'Reno', productType: ['bar-stool'],
-    images: [photo('reno-bar-chair-lead-chine'), '/product-images/studio/study-local-product-c014dbcbcb5b-lead-chine-v5.webp'],
+    id: 'reno-bar-chair', name: 'Reno Bar Chair', ptName: 'Cadeira alta Reno', collectionName: 'Reno', productType: ['bar-stool'], materialFamilies: ['rope'],
+    images: [photo('reno-bar-chair-lead-chine-v2'), photo('reno-bar-chair-lead-chine'), '/product-images/studio/study-local-product-c014dbcbcb5b-lead-chine-v5.webp'],
     photographedFabric: 'Lead Chine', studyFabric: true, fixedFinishes: true,
     copy: [
       'Woven bar chair that goes with the Reno bar table. It comes in one fabric.',
@@ -64,7 +64,7 @@ export const diningPieces = [
   }),
   // The chair of the Bora Bora Slim bar table, photographed on its own in a striped fabric on a black frame.
   dining({
-    id: 'bora-bora-bar-chair', name: 'Bora Bora Bar Chair', ptName: 'Cadeira alta Bora Bora', collectionName: 'Bora Bora', productType: ['bar-stool'],
+    id: 'bora-bora-bar-chair', name: 'Bora Bora Bar Chair', ptName: 'Cadeira alta Bora Bora', collectionName: 'Bora Bora', productType: ['bar-stool'], materialFamilies: ['upholstered'],
     images: [photo('bora-bora-bar-chair-1'), photo('bora-bora-bar-chair-2')],
     copy: [
       'Bar chair with an upholstered seat and back in one piece, on four tapered legs with a metal footrest. It goes with the Bora Bora Slim bar table.',
