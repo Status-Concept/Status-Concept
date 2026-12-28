@@ -37,7 +37,7 @@ describe('the filters of Dining', () => {
     fireEvent.change(material, { target: { value: 'rope' } })
     expect(await screen.findByRole('button', { name: 'Remove filter: Material: Rope' })).toBeTruthy()
     expect(screen.getAllByRole('article').map(card => within(card).getByRole('heading').textContent))
-      .toEqual(['Celia Dining Armchair', 'Lisbon Dining Armchair', 'Laguna Dining Chair', 'Miami Dining Chair', 'Orlando Dining Armchair', 'Reno Dining Chair'])
+      .toEqual(['Celia Dining Armchair', 'Lisbon Dining Armchair', 'Laguna Dining Chair', 'Miami Dining Chair', 'Orlando Dining Armchair', 'Reno Dining Chair', 'Reno Bar Chair'])
   }, 40000)
 
   it.each(['zzz', 'lounger'])('shows every piece when the address asks for a type it does not have: %s', async type => {

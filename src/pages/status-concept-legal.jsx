@@ -35,6 +35,10 @@ const byEmail = SITE_FEATURES.enquiryEmail;
 const SESSION = SITE_FEATURES.accounts
   ? ["; sb-…-auth-token (keeps you signed in, until you sign out)", "; sb-…-auth-token (mantém a sua sessão iniciada, até sair da conta)"]
   : ["", ""];
+// The screen in front of the site while it is being made. It leaves this page when the site opens.
+const GATE = SITE_FEATURES.developmentGate
+  ? ["statvs-development-access (the temporary access screen) and ", "statvs-development-access (o ecrã de acesso temporário) e "]
+  : ["", ""];
 const form = {
   en: byEmail
     ? "The contact form sends them to our email inbox when you press “Send enquiry”. The WhatsApp link hands the text you wrote, with your contact details, to WhatsApp as soon as you open it. We receive it only if you send it."
@@ -43,13 +47,23 @@ const form = {
     ? "O formulário de contacto envia-os para a nossa caixa de email quando carrega em “Enviar pedido”. A ligação do WhatsApp entrega ao WhatsApp, assim que a abre, o texto que escreveu com os seus contactos. Só o recebemos se o enviar."
     : "O formulário de contacto não envia nada sozinho. Abre o seu próprio programa de email com o texto pronto, e só o recebemos se enviar esse email. A ligação do WhatsApp entrega ao WhatsApp, assim que a abre, o texto que escreveu com os seus contactos. Só o recebemos se o enviar.",
 };
+// The form needs Cloudflare in front of the site (workers/enquiry/README.md). Without it, Cloudflare only keeps the address.
 const cloudflare = {
   en: byEmail
     ? "and Cloudflare, which delivers and protects it. Cloudflare also passes the enquiries sent with the form to our inbox. In case one does not arrive, it keeps a copy for about a week and the subject line, with your name, for about a month. When you open the form, its Turnstile check looks at technical details of your browser and connection to tell people from robots."
-    : "and Cloudflare, which delivers and protects it.",
+    : "and Cloudflare, which keeps its address on the internet. Your visits do not pass through it.",
   pt: byEmail
     ? "e a Cloudflare, que o distribui e protege. A Cloudflare também entrega na nossa caixa de email os pedidos enviados pelo formulário. Para o caso de algum não chegar, guarda uma cópia durante cerca de uma semana e a linha de assunto, com o seu nome, durante cerca de um mês. Quando abre o formulário, a verificação Turnstile lê dados técnicos do seu navegador e da sua ligação para distinguir pessoas de robôs."
-    : "e a Cloudflare, que o distribui e protege.",
+    : "e a Cloudflare, que trata do endereço do site na internet. As suas visitas não passam por ela.",
+};
+
+const visitDetails = {
+  en: byEmail
+    ? "GitHub and Cloudflare keep the technical details of each visit for the periods in their own policies. We do not keep a copy."
+    : "GitHub keeps the technical details of each visit for the period in its own policy. We do not keep a copy.",
+  pt: byEmail
+    ? "A GitHub e a Cloudflare guardam os dados técnicos de cada visita durante os prazos das suas próprias políticas. Nós não guardamos uma cópia."
+    : "A GitHub guarda os dados técnicos de cada visita durante o prazo da sua própria política. Nós não guardamos uma cópia.",
 };
 
 const CONTENT = {
@@ -57,7 +71,7 @@ const CONTENT = {
     en: {
       kicker: "Legal",
       title: "Privacy policy",
-      updated: "Last updated: 24 December 2026",
+      updated: "Last updated: 28 December 2026",
       intro: "This policy explains what personal data we receive when you use this website or contact us, why we use it and what you can ask us to do with it.",
       sections: [
         ["Who we are", [
@@ -95,7 +109,7 @@ const CONTENT = {
           `We keep enquiries that do not lead to an order ${COMPANY.enquiryRetention.en}, and then delete them.`,
           "The same applies to other messages, including WhatsApp conversations.",
           "If you buy from us, we keep invoices and their supporting documents for the 10 years required by Portuguese tax law. We keep the messages about your order for as long as we need them for delivery, guarantees and our legal obligations.",
-          "GitHub and Cloudflare keep the technical details of each visit for the periods in their own policies. We do not keep a copy.",
+          visitDetails.en,
           "Saved products, your notes and material choices stay in your browser until you delete them.",
         ]],
         ["Your rights", [
@@ -109,7 +123,7 @@ const CONTENT = {
     pt: {
       kicker: "Legal",
       title: "Política de privacidade",
-      updated: "Última atualização: 24 de dezembro de 2026",
+      updated: "Última atualização: 28 de dezembro de 2026",
       intro: "Esta política explica que dados pessoais recebemos quando usa este site ou nos contacta, porque os usamos e o que nos pode pedir em relação a eles.",
       sections: [
         ["Quem somos", [
@@ -147,7 +161,7 @@ const CONTENT = {
           `Guardamos os pedidos que não dão origem a uma encomenda ${COMPANY.enquiryRetention.pt} e depois apagamo-los.`,
           "O mesmo se aplica às outras mensagens, incluindo as conversas por WhatsApp.",
           "Se nos comprar algo, guardamos as faturas e os documentos de suporte durante os 10 anos exigidos pela lei fiscal portuguesa. Guardamos as mensagens sobre a sua encomenda durante o tempo necessário para a entrega, as garantias e as nossas obrigações legais.",
-          "A GitHub e a Cloudflare guardam os dados técnicos de cada visita durante os prazos das suas próprias políticas. Nós não guardamos uma cópia.",
+          visitDetails.pt,
           "Os produtos guardados, as suas notas e as escolhas de materiais ficam no seu navegador até os apagar.",
         ]],
         ["Os seus direitos", [
@@ -163,10 +177,10 @@ const CONTENT = {
     en: {
       kicker: "Legal",
       title: "Cookie policy",
-      updated: "Last updated: 24 December 2026",
+      updated: "Last updated: 28 December 2026",
       intro: "This site keeps in your browser only what it needs to work, described below.",
       sections: [
-        ["Essential storage", "cookie_consent (remembers that you read the notice); status_concept_favorites and status_concept_favorite_details (the products you saved and their details); statvs-material-plan-v1 (your choices on the Materials page); statvs-language (the language you chose in the menu)" + SESSION[0] + ". Only while the tab is open: statvs-development-access (the temporary access screen) and statvs-chunk-reload (the time of the last automatic reload after an update of the site)."],
+        ["Essential storage", "cookie_consent (remembers that you read the notice); status_concept_favorites and status_concept_favorite_details (the products you saved and their details); statvs-material-plan-v1 (your choices on the Materials page); statvs-language (the language you chose in the menu)" + SESSION[0] + ". Only while the tab is open: " + GATE[0] + "statvs-chunk-reload (the time of the last automatic reload after an update of the site)."],
         ["No advertising or analytics cookies", "We do not use advertising or analytics cookies, nor tracking across sites."],
         ["Deleting this data", "You can delete everything at any time by clearing this site's data in your browser settings. Your saved products, your choices on the Materials page and your language are then lost, and the notice appears again."],
       ],
@@ -174,10 +188,10 @@ const CONTENT = {
     pt: {
       kicker: "Legal",
       title: "Política de cookies",
-      updated: "Última atualização: 24 de dezembro de 2026",
+      updated: "Última atualização: 28 de dezembro de 2026",
       intro: "Este site guarda no seu navegador apenas o necessário para funcionar, descrito abaixo.",
       sections: [
-        ["Armazenamento essencial", "cookie_consent (memoriza que leu o aviso); status_concept_favorites e status_concept_favorite_details (os produtos que guardou e os seus detalhes); statvs-material-plan-v1 (as suas escolhas na página Materiais); statvs-language (a língua que escolheu no menu)" + SESSION[1] + ". Só enquanto o separador está aberto: statvs-development-access (o ecrã de acesso temporário) e statvs-chunk-reload (a hora do último recarregamento automático depois de uma atualização do site)."],
+        ["Armazenamento essencial", "cookie_consent (memoriza que leu o aviso); status_concept_favorites e status_concept_favorite_details (os produtos que guardou e os seus detalhes); statvs-material-plan-v1 (as suas escolhas na página Materiais); statvs-language (a língua que escolheu no menu)" + SESSION[1] + ". Só enquanto o separador está aberto: " + GATE[1] + "statvs-chunk-reload (a hora do último recarregamento automático depois de uma atualização do site)."],
         ["Sem cookies de publicidade nem de análise", "Não usamos cookies de publicidade nem de análise, nem rastreamento entre sites."],
         ["Apagar estes dados", "Pode apagar tudo em qualquer altura, limpando os dados deste site nas definições do navegador. Perde os produtos guardados, as escolhas na página Materiais e a língua escolhida, e o aviso volta a aparecer."],
       ],

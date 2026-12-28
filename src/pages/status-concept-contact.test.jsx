@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router-dom'
 import App from '../App'
 import { CONTACT, OPENING, SHOWROOMS, callCost } from '../data/showrooms'
@@ -119,6 +119,17 @@ describe('contact form without the enquiry email', () => {
     expect(form.querySelector('[name="email"]').value).toBe('visitor@example.com')
     expect(form.querySelector('[name="message"]').value).toBe('A sofa for my terrace')
     expect(within(form).getByRole('link', { name: 'WhatsApp' }).getAttribute('href')).toContain(encodeURIComponent('A sofa for my terrace'))
+  })
+
+  it('stops saying that the email is ready once something else is written', async () => {
+    const form = await openForm()
+    fill(form)
+    fireEvent.submit(form)
+    await waitFor(() => expect(form.querySelector('.contact-prepared')).not.toBeNull())
+    fireEvent.change(form.querySelector('[name="message"]'), { target: { name: 'message', value: 'Two sofas for my terrace' } })
+    expect(form.querySelector('.contact-prepared')).toBeNull()
+    fireEvent.submit(form)
+    await waitFor(() => expect(form.querySelector('.contact-prepared pre').textContent).toContain('Two sofas for my terrace'))
   })
 
   it('copies the enquiry', async () => {

@@ -30,7 +30,7 @@ const overrides = new Map([
   // Types read from the photographs, for products whose name does not say what they are.
   ['snooze-emu', { name: 'Snooze Deck Chair', ...describe(snooze), category: 'lounge', categoryLabel: 'Lounge', ...type('armchair'), ...pt('Cadeira de repouso Snooze'), img: '/product-images/catalog/snooze-emu/01-v2.webp',
     images: ['01', '02', '03', '04', '05', '06', '07', '08'].map(n => `/product-images/catalog/snooze-emu/${n}-v2.webp`) }],
-  ['bora-bora-slim', { name: 'Bora Bora Slim Bar Table & Chairs', category: 'dining', categoryLabel: 'Dining', ...type('bar-table'), ...pt('Mesa alta e cadeiras Bora Bora Slim') }],
+  ['bora-bora-slim', { name: 'Bora Bora Slim Bar Table & Chairs', category: 'dining', categoryLabel: 'Dining', ...type('bar-table'), ...madeOf('aluminium', 'upholstered'), ...pt('Mesa alta e cadeiras Bora Bora Slim') }],
   ['bella-reclining-dining-set', { ...type('dining-set'), ...pt('Conjunto de jantar Bella com cadeiras reclináveis') }],
   ['bern', { name: 'Bern Dining Set', ...type('dining-set'), ...pt('Conjunto de jantar Bern') }],
   ['laguna-dining-set', { ...type('dining-set'), ...pt('Conjunto de jantar Laguna') }],
@@ -40,7 +40,7 @@ const overrides = new Map([
   // Dining chairs on their own. Rope and fabric as the text of their page says.
   ['orlando-dining-armchair', { ...type('chair', 'armchair'), ...madeOf('rope'), ...pt('Cadeira de jantar Orlando com braços') }],
   ['zanzibar-dining-armchair', { ...type('chair', 'armchair'), ...madeOf('upholstered'), ...pt('Cadeira de jantar Zanzibar com braços') }],
-  ['bern-dining-armchair', { ...type('chair', 'armchair'), ...pt('Cadeira de jantar Bern com braços') }],
+  ['bern-dining-armchair', { ...type('chair', 'armchair'), ...madeOf('upholstered'), ...pt('Cadeira de jantar Bern com braços') }],
   ['miami-dining-chair', { ...type('chair', 'armchair'), ...madeOf('rope'), ...pt('Cadeira de jantar Miami') }],
   ['laguna-dining-chair', { ...type('chair', 'armchair'), ...madeOf('rope'), ...pt('Cadeira de jantar Laguna') }],
   ['reno-dining-chair', { ...type('chair', 'armchair'), ...madeOf('rope'), ...pt('Cadeira de jantar Reno') }],

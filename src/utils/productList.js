@@ -8,7 +8,7 @@ import { brandsOf } from '../data/furnitureBrands'
 import { noImageProducts } from '../data/productImageStatus'
 import { PRODUCT_CATEGORIES, getProductFacets } from '../data/productTaxonomy'
 import { sicilyPartNames } from '../data/sicilyModules'
-import { setScene, terraceScene } from '../data/terraceScenes'
+import { listScene, terraceScene } from '../data/terraceScenes'
 import { productCollectionLabel } from './productLabels'
 import { slug } from './productLinks'
 import { productThumbnail } from './productThumbnail'
@@ -114,10 +114,10 @@ export const isSicilySetCard = product => product.id === 'sicily-modular-set' &&
 // Kitchens keep the white photo: the setting is only shown on the product page.
 // A parasol without an illustration shows the maker's own outdoor photograph.
 // The Sicily set shows all its modules on the card, then one module by itself.
-// A table or a chair photographed with its set shows the set.
+// A table or a chair photographed with its set shows the set, unless both would show the same picture side by side.
 export const ambientPhoto = product => (product.category === 'kitchen' ? undefined
   : isSicilySetCard(product) ? '/product-images/studio/base-sicily.webp'
-  : setScene(product.id) || terraceScene(product.id) || product.settingImage || (product.id?.startsWith('glatz-') ? product.images?.[0] : undefined))
+  : listScene(product.id) || product.settingImage || (product.id?.startsWith('glatz-') ? product.images?.[0] : undefined))
 
 const CATEGORY_LABELS = {
   lounge: 'Lounge',

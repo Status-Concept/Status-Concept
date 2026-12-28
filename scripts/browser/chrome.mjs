@@ -29,15 +29,29 @@ export function removeProfile(folder, remove = rmSync) {
   }
 }
 
-export async function launchChrome() {
+// A busy computer can leave Chrome waiting for longer than that. Another one, in a new folder, usually opens at once.
+export async function startTwice(start) {
+  try {
+    return await start()
+  } catch (error) {
+    if (!error.neverOpened) throw error
+    console.warn(error.message + ' Trying once more.')
+    return start()
+  }
+}
+
+export const launchChrome = () => startTwice(openChrome)
+
+async function openChrome() {
   const profile = mkdtempSync(path.join(tmpdir(), 'statvs-chrome-'))
   const chrome = spawn(chromePath(), ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + profile, '--no-first-run',
     '--hide-scrollbars', '--disable-dev-shm-usage', '--mute-audio', 'about:blank'], { stdio: 'ignore', windowsHide: true })
   const portFile = path.join(profile, 'DevToolsActivePort')
   for (let i = 0; i < 200 && !existsSync(portFile); i++) await sleep(100)
   if (!existsSync(portFile)) {
+    chrome.once('exit', () => removeProfile(profile))
     chrome.kill()
-    throw new Error('Chrome did not start in 20 seconds.')
+    throw Object.assign(new Error('Chrome did not start in 20 seconds.'), { neverOpened: true })
   }
   await sleep(200)
   const [port, address] = readFileSync(portFile, 'utf8').split('\n')

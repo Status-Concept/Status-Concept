@@ -66,13 +66,18 @@ jobs:
     outputs:
       address: ${{ steps.deployment.outputs.page_url }}
 
-  # Opens the home page and a product as a visitor. When it fails, the README says how to go back.
+  # Opens some pages, a picture and the files for search engines as a visitor. When it fails, the README says how to go back.
   look:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     needs: [build, deploy]
     steps:
+      # The script and the switches of the site, without the photographs.
       - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            scripts
+            src/config
       - uses: actions/setup-node@v7
         with:
           node-version: 22

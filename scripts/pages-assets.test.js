@@ -27,3 +27,13 @@ it('leaves out the photographs the pages no longer show, also when their folder 
   expect(unused('/site/public/product-images/catalog/bora-bora-slim/01-w400.webp')).toBe(true)
   expect(unused('/site/public/product-images/catalog/bora-bora-slim/02-w400.webp')).toBe(false)
 })
+
+it('publishes only the parasol photographs and the large pictures the site names', () => {
+  const unused = withdrawnPictures('"/product-images/glatz/alexo/02.webp" "/product-images/hero/one.webp"')
+  for (const folder of ['glatz', 'glatz/alexo', 'hero', 'hero-minimal']) expect(unused('/site/public/product-images/' + folder), folder).toBe(false)
+  expect(unused('/site/public/product-images/glatz/alexo/02-w800.webp')).toBe(false)
+  expect(unused('C:\\site\\public\\product-images\\glatz\\alexo\\03.webp')).toBe(true)
+  expect(unused('/site/public/product-images/glatz/alexo/0.webp')).toBe(true)
+  expect(unused('/site/public/product-images/hero/one-w400.webp')).toBe(false)
+  expect(unused('/site/public/product-images/hero-minimal/one.webp')).toBe(true)
+})

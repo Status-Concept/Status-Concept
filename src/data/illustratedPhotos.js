@@ -10,6 +10,7 @@ export const illustratedPhotos = [
   '/product-images/bali-reference-v2/armchair-v2-studio.webp',
   // The three Bali pieces on a terrace, on the page of the collection.
   '/product-images/bali-reference-v2/collection-hero-coastal-v3.webp',
+  '/product-images/catalogue-photos/reno-bar-chair-lead-chine-v2.webp',
   '/product-images/catalogue-photos/reno-bar-set-4-v2.webp',
   '/product-images/catalogue-photos/round-dining-table-1-v2.webp',
   '/product-images/collection-originals/santorini-coffee-table-1.webp',
@@ -32,6 +33,7 @@ export const illustratedPhotos = [
   '/product-images/list-covers/bella-dining-armchair.webp',
   '/product-images/list-covers/local-product-2c87b088d9e8-v3.webp',
   '/product-images/list-covers/local-product-3bc4a92b4f03-v2.webp',
+  '/product-images/list-covers/local-product-curated-celia-dining-armchair-artie-ivory-white-dune-v3.webp',
   '/product-images/list-covers/santorini-coffee-table.webp',
   '/product-images/list-covers/tokyo-coffee-table.webp',
 ]

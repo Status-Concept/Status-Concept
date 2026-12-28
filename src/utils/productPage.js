@@ -6,8 +6,16 @@ import { productDescription } from './siteMetadata.js'
 
 export const productName = (product, pt) => (pt && product.ptName) || product.name
 
-/** The name in the browser tab and in search results: short, for the kitchens. */
+/** The name on a card and in a list: short, for the kitchens. */
 export const productTitle = (product, pt) => kitchenTitles[product.id]?.[pt ? 1 : 0] || productName(product, pt)
+
+// A parasol is called by its model alone, which says nothing in a list of search results.
+const isParasol = product => product.id.startsWith('glatz-')
+
+/** The title of its page, for the browser tab and for search results. */
+export const pageTitle = (product, pt) => isParasol(product)
+  ? (pt ? `Guarda-sol Glatz ${productName(product, pt)}` : `Glatz ${productName(product, pt)} Parasol`)
+  : productTitle(product, pt)
 
 // The text of a product in one language, or '' when only the other one exists.
 export function productText(product, pt, ptTaglines) {
@@ -18,7 +26,7 @@ export function productText(product, pt, ptTaglines) {
 export const productSummary = (product, pt, ptTaglines) => productDescription(productTitle(product, pt), pt, productText(product, pt, ptTaglines))
 
 // Parasols and kitchens come from one maker each: the parasol addresses and the kitchen category say which.
-const brandOf = product => product.id.startsWith('glatz-') ? 'Glatz' : product.category === 'kitchen' ? 'Draco Grills' : wholeBrand(product)
+const brandOf = product => isParasol(product) ? 'Glatz' : product.category === 'kitchen' ? 'Draco Grills' : wholeBrand(product)
 
 /** What search engines read about a product. Only facts we have, and never a price. */
 export function productSchema(product, pt, { url, image, ptTaglines }) {

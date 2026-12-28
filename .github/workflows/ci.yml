@@ -1,7 +1,8 @@
 name: CI
 on:
   push:
-    branches: [main, loop]
+    # A push to main is checked by deploy-pages.yml, with these same steps, before it is published.
+    branches: [loop]
   pull_request:
 
 permissions:

@@ -130,7 +130,7 @@ it.each(['table', 'chair'])('shows the Bella %s with the photographed set and no
   renderProduct('local-product-951bb7c63b93?part=' + part)
   expect(Array.from(document.querySelectorAll('.rd-mobile-gallery-track img'), i => i.getAttribute('src')))
     .toEqual(['/photography/dining/bella-' + part + '-v2.webp', '/product-images/catalogue-photos/bella-dining-1.webp',
-      '/product-images/terrace/local-product-951bb7c63b93.webp'])
+      ...(part === 'chair' ? ['/product-images/terrace/bella-dining-armchair.webp'] : []), '/product-images/terrace/local-product-951bb7c63b93.webp'])
 })
 
 it('shows the terrace illustration of a table only with the finishes in the picture', () => {

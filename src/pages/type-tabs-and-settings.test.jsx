@@ -67,12 +67,14 @@ describe('the picture under the pointer', () => {
     }
   }, 40000)
 
-  it('shows a table or a chair with the set it was photographed in', () => {
+  it('shows a table or a chair with its own setting, or with the set it was photographed in', () => {
     const renoBar = terraceScene('local-product-c014dbcbcb5b')
-    for (const id of ['local-product-3bc4a92b4f03', 'reno-bar-chair']) expect(ambientPhoto(product(id)), id).toBe(renoBar)
+    expect(ambientPhoto(product('local-product-3bc4a92b4f03'))).toBe(renoBar)
     expect(ambientPhoto(product('bella-dining-table'))).toBe(terraceScene('local-product-951bb7c63b93'))
     const laguna = terraceScene('local-product-7bd1a805d19d')
-    for (const id of ['laguna-dining-table', 'reno-dining-chair']) expect(ambientPhoto(product(id)), id).toBe(laguna)
+    expect(ambientPhoto(product('laguna-dining-table'))).toBe(laguna)
+    // Two cards of the same list never show the same photograph.
+    for (const id of ['bella-dining-armchair', 'reno-bar-chair', 'reno-dining-chair']) expect(ambientPhoto(product(id)), id).toBe('/product-images/terrace/' + id + '.webp')
     expect(ambientPhoto(product('tahiti-coffee-table'))).toBe(terraceScene('tahiti-2'))
   })
 

@@ -72,7 +72,7 @@ export default function RouteMetadata() {
     arriving.current = false
     if (!isProduct) showGeneral()
     else {
-      Promise.all([import('../data/productCatalog'), import('../data/listCovers'), import('../utils/productPage')]).then(([{ publicSearchProducts, routableProducts }, { publicPhoto }, { productName, productSchema, productSummary, productTitle }]) => {
+      Promise.all([import('../data/productCatalog'), import('../data/listCovers'), import('../utils/productPage')]).then(([{ publicSearchProducts, routableProducts }, { publicPhoto }, { pageTitle, productName, productSchema, productSummary }]) => {
         if (!current) return
         const { ptTaglines } = portuguese()
         const id = productIdFromSlug(path.slice('/product/'.length))
@@ -81,7 +81,7 @@ export default function RouteMetadata() {
         // A withdrawn product keeps its name. An address nobody made has none to show.
         const known = product || routableProducts.find(sameId)
         const name = known ? productName(known, pt) : (pt ? 'Produto não encontrado' : 'Product not found')
-        const label = (known ? productTitle(known, pt) : name) + ' | STATVS'
+        const label = (known ? pageTitle(known, pt) : name) + ' | STATVS'
         const photo = product && publicPhoto(product)
         describe(label, product ? productSummary(product, pt, ptTaglines) : DESCRIPTIONS[lang])
         // scripts/build-route-pages.mjs makes one of these for each product with a photograph.

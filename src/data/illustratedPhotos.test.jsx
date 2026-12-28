@@ -147,7 +147,8 @@ it('says nothing on a photograph that covers a card', () => {
 })
 
 it('counts every frame, fabric and colour tried on a picture of the list', () => {
-  const drawn = publicSearchProducts.filter(isIllustrated)
+  // The Celia is only drawn in the lists: its page and its colours come from photographs.
+  const drawn = publicSearchProducts.filter(product => isIllustrated(product) && !product.id.includes('celia-dining'))
   const tried = drawn.flatMap(({ id }) => ['', '&finish=double', '&finish=dark-dark'].flatMap(finish => ['', ...fabricCodes].flatMap(fabric =>
     ['', ...baseFrames].map(frame => currentPhoto({ id, route: `/product/${id}?fabric=${fabric}&frame=${encodeURIComponent(frame)}${finish}` })))))
   const studio = tried.filter(image => image.includes('/studio/'))

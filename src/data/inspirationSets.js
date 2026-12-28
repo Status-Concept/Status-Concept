@@ -58,7 +58,7 @@ export const inspirationSets = [
     image: 'catalogue-photos/lisbon-round-1', scene: 'terrace/round-dining-table-v2',
     pieces: [
       { id: 'round-dining-table', name: 'Round Dining Table', ptName: 'Mesa de jantar redonda', thumbnail: '/product-images/catalogue-photos/round-dining-table-1-v2.webp' },
-      { ...lisbonChair, query: '?finish=old-grey-grey-grey', thumbnail: '/product-images/lisbon-chair/old-grey-grey-grey-1.webp' },
+      { ...lisbonChair, query: '?finish=charcoal-grey-grey', thumbnail: '/product-images/lisbon-chair/charcoal-grey-grey-1.webp' },
     ],
   },
 ].map(set => ({

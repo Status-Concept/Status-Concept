@@ -44,11 +44,12 @@ To take a product off the site, add its id to `src/data/discontinuedCataloguePro
   fewer than two pieces on the site offers "Request a proposal" too. The old address of a set leads to its place on that page.
 - **The settings at the top of Inspiration** are the list `featured`, in `src/pages/status-concept-images.jsx`. Photographs come first
   and illustrations last.
-- **A picture made with AI says so** wherever it is shown with the name of a piece, a set or a collection. Settings
-  (`public/product-images/terrace/`) say it by themselves; only on Inspiration they need `illustration: true`. Any other picture made
-  with AI goes in `src/data/illustratedPhotos.js`, in the same commit that brings the file. A new place that shows pieces needs
-  `src/components/PictureLabel.jsx`. The photographs of the categories, on the home page and at the top of Products, do not say it, and
-  the kitchens say it only on their page and on their card in the list.
+- **The site keeps a record of the pictures made with AI**, and does not write it on them. Settings (`public/product-images/terrace/`)
+  count by themselves. Any other picture made with AI goes in `src/data/illustratedPhotos.js`, in the same commit that brings the file.
+- **A new setting for a piece** goes in `public/product-images/terrace/` with the id of the piece, and the id in `ids` of
+  `src/data/terraceScenes.js`. A second one takes a new name (`-v2`, `-v3`) and its id goes in that number of `versions`, so nobody
+  keeps seeing the old copy. In a list, a chair or a table of a set shows the setting of the set (`setOf`, in the same file),
+  even with one of its own, unless its id is in `besideTheTable`.
 - **A photograph that leaves the site** can stay in the repository. Its name goes in `src/data/leftOutPhotos.js`, or out of the list of the piece that shows it.
 
 ## Change a text

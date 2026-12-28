@@ -10,15 +10,21 @@ import { archivePath } from '../src/utils/archivePath.js'
 
 // The pictures of products we no longer offer, but for the ones something on the site still names.
 // The import kept a folder for each piece of the first catalogue. Many never had a page: nothing names their folder.
-// The corrected photographs share one folder, where every file the site uses is named in full.
+// In these folders every file the site uses is named in full: the corrected photographs, the parasols, and the large
+// pictures of the first catalogue, which no page opens now. The files stay here, and naming one publishes it again.
+const NAMED_IN_FULL = /^\/product-images\/(?:corrections|glatz|hero|hero-minimal)\/.*\.\w+$/
+
 export function withdrawnPictures(site) {
   return file => {
     const picture = file.replaceAll('\\', '/').split('/public')[1] || ''
     const folder = picture.match(/^\/product-images\/catalog\/[^/]+/)?.[0]
     if (folder && !site.includes(folder + '/')) return true
     if (isLeftOut(picture.replace(/-w\d+(?=\.\w+$)/, ''))) return true
-    if (!picture.startsWith('/product-images/corrections/') && !(picture.startsWith('/product-images/') && isWithdrawnPicture(picture))) return false
-    return !site.includes(picture.replace(/(-w\d+)?\.\w+$/, ''))
+    const inFull = NAMED_IN_FULL.test(picture)
+    if (!inFull && !(picture.startsWith('/product-images/') && isWithdrawnPicture(picture))) return false
+    const name = picture.replace(/(-w\d+)?\.\w+$/, '')
+    // With the dot after it: "10" is not "100".
+    return !site.includes(inFull ? name + '.' : name)
   }
 }
 

@@ -18,6 +18,7 @@ const ids = [
   'bali-double-sun-lounger',
   'bali-lounge-2',
   'bari-firepit-coffee-table',
+  'bella-dining-armchair',
   'bella-reclining-dining-set',
   'bella-reclining-sofa-set',
   'bella-reclining-sofa-set-dining-set',
@@ -82,6 +83,8 @@ const ids = [
   'oxford-2',
   'oxford-modular-sofa',
   'panama-sun-lounger',
+  'reno-bar-chair',
+  'reno-dining-chair',
   'round-dining-table',
   'santorini-coffee-table',
   'santorini-lounge',
@@ -143,8 +146,7 @@ const versions = {
     'antigua-open-frame',
     'armona-lounge',
     'aruba-s-lounge',
-    'bali',
-    'bali-double-sun-lounger',
+    'athens',
     'bella-reclining-sofa-set-dining-set',
     'berlin-armchair',
     'berlin-coffee-table',
@@ -154,15 +156,14 @@ const versions = {
     'cairo-sofa-set',
     'corsica',
     'dakkar',
-    'dijon',
     'dunbar-lounge',
     'laguna-dining-set',
     'local-product-0b480251a4ef',
     'local-product-3bc4a92b4f03',
     'local-product-c014dbcbcb5b',
-    'maui',
     'oxford',
     'round-dining-table',
+    'santorini-lounge',
     'sicily-chaise',
     'tahiti',
     'teak-carbon-line-outdoor-kitchen-2-door-add-on-cabinet-with-ceramic-top',
@@ -173,12 +174,15 @@ const versions = {
   ],
   3: [
     'antalya-daybed',
+    'bali',
+    'bali-double-sun-lounger',
     'bern',
     'black-stainless-steel-double-door-cabinet-with-granite-top',
     'black-stainless-steel-sear-station-with-granite-top',
     'black-stainless-steel-single-fridge-cabinet-with-granite-top',
     'black-stainless-steel-triple-drawer-cabinet-with-granite-top',
     'black-stainless-steel-waste-bin-cabinet',
+    'dijon',
     'florida-dining',
     'local-product-2c87b088d9e8',
     'local-product-7bd1a805d19d',
@@ -187,6 +191,7 @@ const versions = {
     'local-product-d4a5fba0f1ba',
     'local-product-e1b6a6b0bc6b',
     'manila',
+    'maui',
     'seville',
     'tahiti-2',
     'teak-carbon-line-4-burner-black-stainless-steel-bbq-cabinet-with-ceramic-top',
@@ -204,7 +209,6 @@ const versions = {
     'teak-modular-outdoor-kitchen-3-drawer-cabinet-with-ceramic-top',
     'teak-modular-outdoor-kitchen-single-door-cabinet-with-ceramic-top',
     'teak-modular-outdoor-kitchen-wine-cabinet-with-ceramic-top',
-    'zagreb',
   ],
   4: [
     'duna',
@@ -217,12 +221,13 @@ const versions = {
     'teak-carbon-line-solid-stainless-steel-single-fridge-cabinet-with-ceramic-top',
     'teak-modular-outdoor-kitchen-single-fridge-cabinet-with-ceramic-top',
     'teak-modular-outdoor-kitchen-sink-cabinet-with-ceramic-top',
+    'zagreb',
   ],
 }
 const revisions = new Map(Object.entries(versions).flatMap(([version, names]) => names.map(id => [id, '-v' + version])))
 const revision = id => revisions.get(id) ?? ''
 export const terraceScenes = Object.fromEntries(ids.map(id => [id, `/product-images/terrace/${id}${revision(id)}.webp`]))
-// The illustration of a whole set, shown with its pieces that have none.
+// The illustration of a whole set, shown with its pieces.
 const setOf = {
   'bella-dining-table': 'local-product-951bb7c63b93',
   'bella-dining-armchair': 'local-product-951bb7c63b93',
@@ -239,3 +244,6 @@ const setOf = {
 const own = (list, key) => (Object.hasOwn(list, key) ? list[key] : undefined)
 export const terraceScene = id => own(terraceScenes, id)
 export const setScene = id => terraceScene(own(setOf, id))
+// In a list, a piece shows its set. These chairs are beside the table of the same set, so they show their own setting.
+const besideTheTable = new Set(['bella-dining-armchair', 'reno-bar-chair', 'reno-dining-chair'])
+export const listScene = id => (besideTheTable.has(id) ? terraceScene(id) : setScene(id) || terraceScene(id))

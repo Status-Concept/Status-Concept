@@ -4,6 +4,7 @@ import { cleanup, render } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import Legal from './status-concept-legal'
+import { SITE_FEATURES } from '../config/sitePhase'
 import { COMPANY } from '../data/company'
 
 vi.mock('../components/Layout', () => ({ default: ({ children }) => children }))
@@ -25,6 +26,8 @@ it('lists everything that the site keeps in the browser', () => {
   const keys = new Set(files.flatMap(file => [...readFileSync(join('src', file), 'utf8')
     .matchAll(/(?:KEY|storageKey) = ['"]([\w-]+)['"]/g)].map(match => match[1])))
   expect(keys.size).toBeGreaterThanOrEqual(6)
+  // The page only names the access screen while the site is behind it.
+  if (!SITE_FEATURES.developmentGate) keys.delete('statvs-development-access')
   for (const lang of ['en', 'pt']) {
     const text = open('cookies', lang).textContent
     for (const key of keys) expect(text, `${lang} · ${key}`).toContain(key)

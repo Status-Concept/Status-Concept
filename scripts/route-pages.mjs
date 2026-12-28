@@ -6,7 +6,7 @@ import { plainFacts } from '../src/utils/plainFacts.js'
 import { breadcrumbs, siteSchema } from '../src/utils/structuredData.js'
 import { pagePicture, pictureAlt } from '../src/data/pagePictures.js'
 import { CONTACT, OPENING, SHOWROOMS } from '../src/data/showrooms.js'
-import { productName, productSchema, productSummary, productText, productTitle } from '../src/utils/productPage.js'
+import { pageTitle, productName, productSchema, productSummary, productText } from '../src/utils/productPage.js'
 import { ptTaglines } from '../src/data/productCopyPt.js'
 import { publicPhoto } from '../src/data/listCovers.js'
 import { productIdFromSlug, productSlug } from '../src/utils/productSlugs.js'
@@ -177,7 +177,7 @@ export function renderPage(page, locale, { html, publicProducts, withdrawn, move
     : toSets ? (pt ? 'Veja os nossos conjuntos de jantar na página Inspiração.' : 'See our dining sets on the Inspiration page.')
       : old ? (pt ? 'Esta peça já não faz parte da coleção. Veja as que temos hoje.' : 'This piece is no longer in the collection. See the ones we have today.')
         : PAGE_DESCRIPTIONS[path]?.[language] || DESCRIPTIONS[lang]
-  const title = escapeHtml(product || old?.piece ? productTitle(product || old.piece, pt) : label) + ' | STATVS'
+  const title = escapeHtml(product || old?.piece ? pageTitle(product || old.piece, pt) : label) + ' | STATVS'
   const picture = escapeHtml(socialImages.get(product?.id) || pagePicture(old ? ['/products', CATEGORY_SLUGS[old.piece?.category || listCategory]].filter(Boolean).join('/') : path))
   const steps = breadcrumbs(path, pt, product && { category: product.category, name: label })
   // Behind the development screen, nothing of the site may show before it.

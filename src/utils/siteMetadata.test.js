@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { ACCOUNT_TITLES, CATEGORY_TITLES, COLLECTIONS, PAGE_DESCRIPTIONS, PAGE_TITLES, collectionDescription, listMetadata, productDescription } from './siteMetadata'
 import { productText } from './productPage'
-import { productSchema, productSummary, productTitle } from './productPage'
+import { pageTitle, productSchema, productSummary, productTitle } from './productPage'
 import { CATEGORY_SLUGS } from './categoryPaths'
 import { publicSearchProducts } from '../data/productCatalog'
 import { kitchenRanges } from '../data/kitchenRanges'
@@ -57,11 +57,19 @@ it('gives every page its own description, short enough for a search result', () 
 
 it('keeps every product title within 60 characters, with none repeated', () => {
   for (const pt of [false, true]) {
-    const titles = publicSearchProducts.map(product => productTitle(product, pt) + ' | STATVS')
+    const titles = publicSearchProducts.map(product => pageTitle(product, pt) + ' | STATVS')
     for (const title of titles) expect(title.length, title).toBeLessThanOrEqual(60)
     for (const product of publicSearchProducts) expect(productSummary(product, pt, ptTaglines).length, product.id).toBeLessThanOrEqual(155)
     expect(titles.filter((title, index) => titles.indexOf(title) !== index)).toEqual([])
   }
+})
+
+it('says in the title of a parasol what it is, and only there', () => {
+  const alexo = publicSearchProducts.find(product => product.id === 'glatz-alexo')
+  expect([false, true].map(pt => pageTitle(alexo, pt))).toEqual(['Glatz ALEXO® Parasol', 'Guarda-sol Glatz ALEXO®'])
+  expect(productTitle(alexo, true)).toBe('ALEXO®')
+  const bali = publicSearchProducts.find(product => product.id === 'bali')
+  expect(pageTitle(bali, false)).toBe(productTitle(bali, false))
 })
 
 it('tells search engines only what the catalogue says about a product', () => {
