@@ -52,7 +52,7 @@ export const diningPieces = [
       'Mesa de jantar redonda com tampo em cerâmica cinzento-clara, sobre um só pé que alarga até ao chão.',
     ],
   }),
-  // Sold in one fabric only. Its own photograph is green: the first picture is that one with the cushions in Lead Chiné.
+  // Sold in one fabric only. Its own photograph is green: the second picture is that one with the cushions in Lead Chiné.
   dining({
     id: 'reno-bar-chair', name: 'Reno Bar Chair', ptName: 'Cadeira alta Reno', collectionName: 'Reno', productType: ['bar-stool'], materialFamilies: ['rope'],
     images: [photo('reno-bar-chair-lead-chine-v2'), photo('reno-bar-chair-lead-chine'), '/product-images/studio/study-local-product-c014dbcbcb5b-lead-chine-v5.webp'],

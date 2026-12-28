@@ -20,10 +20,11 @@ export function withdrawnPictures(site) {
     const folder = picture.match(/^\/product-images\/catalog\/[^/]+/)?.[0]
     if (folder && !site.includes(folder + '/')) return true
     if (isLeftOut(picture.replace(/-w\d+(?=\.\w+$)/, ''))) return true
-    if (!NAMED_IN_FULL.test(picture) && !(picture.startsWith('/product-images/') && isWithdrawnPicture(picture))) return false
-    // With the dot after it, or the start of a copy: "10" is not "100".
+    const inFull = NAMED_IN_FULL.test(picture)
+    if (!inFull && !(picture.startsWith('/product-images/') && isWithdrawnPicture(picture))) return false
     const name = picture.replace(/(-w\d+)?\.\w+$/, '')
-    return !site.includes(name + '.') && !site.includes(name + '-w')
+    // With the dot after it: "10" is not "100".
+    return !site.includes(inFull ? name + '.' : name)
   }
 }
 
