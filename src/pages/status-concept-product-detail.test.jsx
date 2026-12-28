@@ -390,16 +390,16 @@ it('offers every Lisbon length while the picture stays on the 226 cm preview of 
   renderProduct('local-product-2c87b088d9e8')
   const src = () => document.querySelector('.rd-desktop-main-image img').getAttribute('src')
   const product = () => new URL(document.querySelector('.statvs-product-actions a').href).searchParams.get('product')
-  expect(src()).toContain('/studio/table-lisbon-226-PW1-snow-mountain-v3.webp')
+  expect(src()).toContain('/studio/table-lisbon-226-PW1-snow-mountain-v4.webp')
   fireEvent.click(screen.getByRole('button', {name:'Armani Grey',exact:true}))
-  expect(src()).toContain('/studio/table-lisbon-226-PW1-armani-grey-v3.webp')
+  expect(src()).toContain('/studio/table-lisbon-226-PW1-armani-grey-v4.webp')
   for (const length of ['166 cm', '284 cm', '226 cm']) {
     fireEvent.click(screen.getByRole('button', {name:length}))
-    expect(src()).toContain('/studio/table-lisbon-226-PW1-armani-grey-v3.webp')
+    expect(src()).toContain('/studio/table-lisbon-226-PW1-armani-grey-v4.webp')
     expect(product()).toContain(length)
   }
   fireEvent.click(screen.getByRole('button', {name:'White',exact:true}))
-  expect(src()).toContain('/studio/table-lisbon-226-P2-armani-grey-v3.webp')
+  expect(src()).toContain('/studio/table-lisbon-226-P2-armani-grey-v4.webp')
   expect(product()).toContain('Armani Grey')
 })
 
@@ -410,7 +410,7 @@ it('keeps both table finishes when they are chosen in quick succession', () => {
   const top = screen.getByRole('button', {name:'Beige Cement',exact:true})
   // Two clicks before React renders again: the second must not undo the first.
   act(() => { frame.click(); top.click() })
-  expect(src()).toContain('/studio/table-lisbon-226-P2-beige-cement-v3.webp')
+  expect(src()).toContain('/studio/table-lisbon-226-P2-beige-cement-v4.webp')
 })
 
 it('offers Laguna finishes on the set\'s table view only, always showing the finish preview', () => {
@@ -470,7 +470,7 @@ it('offers no fabric on the Reno bar chairs, sold in Lead Chiné, nor on a table
     expect(document.body.innerHTML).not.toMatch(/reno-bar-set-[12]|reno-chair|terrace\/local-product-c014dbcbcb5b(-w\d+)?\.webp|c014dbcbcb5b-(sooty|nature)/)
     cleanup()
   }
-  for (const [id, table] of [['round-dining-table', 'round-dining-table-1'], ['local-product-3bc4a92b4f03', 'reno-bar-table-1']]) {
+  for (const [id, table] of [['round-dining-table', 'round-dining-table-1-v2'], ['local-product-3bc4a92b4f03', 'reno-bar-set-4-v2']]) {
     renderProduct(id + '?fabric=3756')
     expect(src()).toContain(table)
     await act(async () => {})

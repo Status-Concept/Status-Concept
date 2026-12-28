@@ -76,8 +76,9 @@ describe('the picture under the pointer', () => {
     expect(ambientPhoto(product('tahiti-coffee-table'))).toBe(terraceScene('tahiti-2'))
   })
 
-  it('has the Bora Bora Slim alone on white and with its chairs in the setting', () => {
-    expect(productThumbnail(product('bora-bora-slim'))).toBe('/product-images/list-covers/bora-bora-slim-v2.webp')
+  it('shows both bar tables with their chairs, on white and in the setting', () => {
+    expect(productThumbnail(product('bora-bora-slim'))).toBe('/product-images/list-covers/bora-bora-slim-v3.webp')
+    expect(productThumbnail(product('local-product-3bc4a92b4f03'))).toBe('/product-images/list-covers/local-product-3bc4a92b4f03-v2.webp')
     expect(ambientPhoto(product('bora-bora-slim'))).toBe(terraceScene('bora-bora-slim'))
     // Not in that setting, where the chair has wooden legs and a plain fabric.
     expect(ambientPhoto(product('bora-bora-bar-chair'))).toBe(terraceScene('bora-bora-bar-chair'))

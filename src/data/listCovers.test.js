@@ -6,7 +6,8 @@ import { publicSearchProducts } from './productCatalog'
 import { productThumbnail } from '../utils/productThumbnail'
 
 const chairs = [
-  'bella-dining-armchair', 'bern-dining-armchair', 'laguna-dining-chair', 'miami-dining-chair', 'orlando-dining-armchair', 'reno-dining-chair', 'zanzibar-dining-armchair',
+  'bella-dining-armchair', 'bern-dining-armchair', 'laguna-dining-chair', 'lisbon-dining-armchair', 'local-product-curated-celia-dining-armchair-artie-ivory-white-dune',
+  'miami-dining-chair', 'orlando-dining-armchair', 'reno-dining-chair', 'zanzibar-dining-armchair',
 ]
 
 it('shows the closer crop in lists only, on products that exist', async () => {

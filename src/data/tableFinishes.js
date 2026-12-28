@@ -20,9 +20,10 @@ const lengths = (...sizes) => sizes.map(([sku, cm]) => ({ sku, cm, label: cm + '
 // size: the length selected until another is chosen.
 // view: the length every preview shows. The picture stays the same whatever length is chosen
 // (owner, 21-12-2026), so changing the size never moves or rescales the table.
-// The third versions are turned to the same side as the other tables of the list.
+// The third versions are turned to the same side as the other tables of the list. In the fourth, the Lisbon frame has the
+// real section, measured on its photographs: legs and rails wide along the length and thin across the ends.
 export const tableModels = new Map([
-  ['local-product-2c87b088d9e8',{key:'lisbon', version:'v3', measured:true, frame:'PW1', size:'ABA09.0003', view:226,
+  ['local-product-2c87b088d9e8',{key:'lisbon', version:'v4', measured:true, frame:'PW1', size:'ABA09.0003', view:226,
     sizes: lengths(['ABA09.0002',166], ['ABA09.0003',226], ['ABA09.0004',284])}],
   ['florida-dining',{key:'florida', version:'v3', frame:'P1', bespoke:true, size:'ABA21.0003', view:240,
     sizes: lengths(['ABA21.0003',240], ['ABA21.0004',300])}],

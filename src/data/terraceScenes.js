@@ -162,6 +162,7 @@ const versions = {
     'local-product-c014dbcbcb5b',
     'maui',
     'oxford',
+    'round-dining-table',
     'sicily-chaise',
     'tahiti',
     'teak-carbon-line-outdoor-kitchen-2-door-add-on-cabinet-with-ceramic-top',

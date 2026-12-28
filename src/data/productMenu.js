@@ -21,10 +21,10 @@ export const PRODUCT_MENU = [
     label: 'Dining',
     to: '/products?cat=dining',
     items: [
-      { name: 'Dining chairs', ptName: 'Cadeiras de jantar', to: '/products?cat=dining&type=chair', model: 'Lisbon', image: '/product-images/list-covers/lisbon-dining-armchair.webp' },
+      { name: 'Dining chairs', ptName: 'Cadeiras de jantar', to: '/products?cat=dining&type=chair', model: 'Lisbon', image: '/product-images/list-covers/lisbon-dining-armchair-v2.webp' },
       { name: 'Dining tables', ptName: 'Mesas de jantar', to: '/products?cat=dining&type=table', model: 'Bella', image: '/photography/dining/bella-table-v2.webp' },
       { name: 'Bar chairs', ptName: 'Cadeiras de bar', to: '/products?cat=dining&type=bar', model: 'Reno', image: '/product-images/catalogue-photos/reno-bar-chair-lead-chine.webp' },
-      { name: 'Bar tables', ptName: 'Mesas de bar', to: '/products?cat=dining&type=bar-table', model: 'Reno', image: '/product-images/list-covers/local-product-3bc4a92b4f03.webp' },
+      { name: 'Bar tables', ptName: 'Mesas de bar', to: '/products?cat=dining&type=bar-table', model: 'Reno', image: '/product-images/list-covers/local-product-3bc4a92b4f03-v2.webp' },
       { name: 'Inspiration', ptName: 'Inspiração', to: '/images#dining', image: '/product-images/catalogue-white/D07.webp' },
     ],
   },
