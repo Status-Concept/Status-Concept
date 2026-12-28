@@ -6,13 +6,13 @@ import { homeShowroomPhotos } from './showroomPhotos.js'
  */
 export const pagePictures = {
   '/products': '/product-images/catalog/tahiti-2/01-v2.webp',
-  '/products/lounge': '/photography/berlin-v2-1440.webp',
-  '/products/dining': '/photography/florida-orlando-v2-1440.webp',
-  '/products/coffee-side-tables': '/photography/bella-1440.webp',
-  '/products/sun-loungers': '/photography/category-sunloungers-v1-1440.webp',
+  '/products/lounge': '/photography/category-lounge-v1-1440.webp',
+  '/products/dining': '/photography/category-dining-v1-1440.webp',
+  '/products/coffee-side-tables': '/photography/category-coffee-tables-v1-1440.webp',
+  '/products/sun-loungers': '/photography/category-sunloungers-v2-1440.webp',
   '/products/shade': '/product-images/glatz/sombrano-s-plus/08.webp',
   '/products/outdoor-kitchens': '/photography/category-kitchens-v1-1440.webp',
-  '/images': '/product-images/catalog/antalya-daybed/01-v2.webp',
+  '/images': '/product-images/terrace/antalya-daybed-v3.webp',
   '/glatz-parasols': '/product-images/glatz/vita-sfera/02.webp',
   '/projects': '/photography/florida-orlando-v2-1440.webp',
   '/after-care': '/product-images/catalog/tahiti/01-v2.webp',

@@ -25,7 +25,7 @@ const coverCodes = {
   "bora-bora-slim": "B03-v2",
   "seville": "B07-v2",
   "zagreb": "B08",
-  "antalya-daybed": "P01-v2",
+  "antalya-daybed": "P01-v3",
   "crete-lounger": "P03-v2",
   "maui": "P05-v2",
   "panama-sun-lounger": "P07-v3",
@@ -83,13 +83,11 @@ const parasols = {
   'glatz-sombrano-s-plus': 'cards-white-v1', 'glatz-alu-smart': 'cards-white-v1', 'glatz-castello-pro': 'cards-white-v1',
   'glatz-alu-twist': 'catalogue-white', 'glatz-palazzo-noblesse': 'catalogue-white',
 }
-// These were drawn from the maker's photographs of the model. The Fortello Pro has none yet, and no page.
+// These were drawn from the maker's photographs of the model, and have a page of their own. The Fortello Pro has none yet, and no page.
 export const drawnParasols = new Set([
-  'alexo', 'ambiente-nova', 'fortano', 'fortello-led', 'fortino-pro', 'palazzo-style',
-  'pendalex-p-plus', 'piazza', 'sunwing-casa', 'teakwood', 'vita-piana', 'vita-sfera',
+  'alexo', 'ambiente-nova', 'fortano', 'fortello-led', 'fortero-pro', 'fortino-pro', 'palazzo-royal', 'palazzo-style',
+  'pendalex-p-plus', 'piazza', 'sunwing-casa', 'teakwood', 'vita-piana', 'vita-sfera', 'vita-torna',
 ].map(model => 'glatz-' + model))
-// Models with a page of their own. The last three open on a photograph of the maker: what was drawn of them did not match the real parasol.
-export const parasolsWithPage = new Set([...drawnParasols, 'glatz-fortero-pro', 'glatz-palazzo-royal', 'glatz-vita-torna'])
 
 const photo = code => code ? root + '/' + code + '.webp' : undefined
 // Chairs whose set is on Inspiration. Their page keeps the photograph of the set, which is the one that shows the fabrics.

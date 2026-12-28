@@ -46,9 +46,9 @@ it.each(['en', 'pt'])('shows one Crete lounger alone in each of its two fabrics 
   expect(shown()).toBe('/product-images/catalogue-white/crete-lead-chine.webp')
 })
 
-it.each([['en', 'Conrad Sun Lounger'], ['pt', 'Espreguiçadeira Conrad']])('opens the Conrad on the piece alone, with its eight photographs (%s)', async (lang, name) => {
+it.each([['en', 'Conrad Sun Lounger'], ['pt', 'Espreguiçadeira Conrad']])('opens the Conrad on the piece alone, with its eight photographs and the terrace (%s)', async (lang, name) => {
   const photos = files(await open('conrad-sun-lounger', lang))
-  expect(photos).toEqual(['05', '06', '01', '02', '03', '04', '07', '08'].map(n => `/product-images/catalog/conrad/${n}.webp`))
+  expect(photos).toEqual(['05', '06', '01', '02', '03', '04', '07', '08'].map(n => `/product-images/catalog/conrad/${n}.webp`).concat('/product-images/terrace/conrad.webp'))
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(name)
 })
 

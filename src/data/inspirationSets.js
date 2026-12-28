@@ -2,7 +2,7 @@
 // whole table is shown on Inspiration, at #<address of the set>. The page draws from this file alone, so it does
 // not load the catalogue; inspirationSets.test.js compares the names with it. A set whose pieces do not
 // all have a page yet offers a proposal instead.
-const lisbonTable = { id: 'local-product-2c87b088d9e8', name: 'Lisbon Dining Table', ptName: 'Mesa de jantar Lisbon' }
+const lisbonTable = { id: 'local-product-2c87b088d9e8', name: 'Lisbon Dining Table', ptName: 'Mesa de jantar Lisbon', thumbnail: '/product-images/list-covers/local-product-2c87b088d9e8-v2.webp' }
 const lisbonChair = { id: 'lisbon-dining-armchair', name: 'Lisbon Dining Armchair', ptName: 'Cadeira de jantar Lisbon com braços' }
 const lagunaTable = { id: 'laguna-dining-table', name: 'Laguna Dining Table', ptName: 'Mesa de jantar Laguna', thumbnail: '/product-images/studio/table-laguna-P1-snow-mountain-v2.webp' }
 
@@ -49,16 +49,15 @@ export const inspirationSets = [
   },
   {
     id: 'local-product-7bd1a805d19d', name: 'Laguna Dining Table & Reno Chairs', ptName: 'Mesa de jantar Laguna e cadeiras Reno',
-    collection: 'Laguna & Reno', image: 'catalogue-photos/laguna-reno-1', scene: 'terrace/local-product-7bd1a805d19d-v2',
+    collection: 'Laguna & Reno', image: 'catalogue-photos/laguna-reno-1', scene: 'terrace/local-product-7bd1a805d19d-v3',
     pieces: [lagunaTable, { id: 'reno-dining-chair', name: 'Reno Dining Chair', ptName: 'Cadeira de jantar Reno' }],
   },
   {
     id: 'local-product-26644af809e8', name: 'Round Dining Table & Lisbon Armchairs', ptName: 'Mesa de jantar redonda e cadeiras com braços Lisbon',
-    // The outdoor scene has a smooth pedestal. Only this studio view shows the fluted one.
     collection: 'Round table with Lisbon chairs', ptCollection: 'Mesa redonda com cadeiras Lisbon',
-    image: 'catalogue-photos/lisbon-round-1', studio: true,
+    image: 'catalogue-photos/lisbon-round-1', scene: 'terrace/round-dining-table',
     pieces: [
-      { id: 'round-dining-table', name: 'Round Dining Table', ptName: 'Mesa de jantar redonda', thumbnail: '/product-images/catalogue-photos/lisbon-round-1.webp' },
+      { id: 'round-dining-table', name: 'Round Dining Table', ptName: 'Mesa de jantar redonda', thumbnail: '/product-images/catalogue-photos/round-dining-table-1.webp' },
       { ...lisbonChair, query: '?finish=old-grey-grey-grey', thumbnail: '/product-images/lisbon-chair/old-grey-grey-grey-1.webp' },
     ],
   },

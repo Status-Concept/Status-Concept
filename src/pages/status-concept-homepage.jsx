@@ -11,14 +11,14 @@ import { photographySrcSet, productSrcSet } from "../utils/imageVariants";
 import { SHOWROOMS } from "../data/showrooms";
 import { visitPath } from "../utils/enquiryPath";
 
-// Lounge and Shade show photographs; the others were made for the categories: scripts/import-category-photography.mjs.
+// Shade shows a photograph; the others were made for the categories: scripts/import-category-photography.mjs.
 const picture = name => ({ image: `/photography/${name}-1440.webp`, photo: { srcSet: photographySrcSet(name) } });
 
 const categories = [
-  { key: "lounge", title: "Lounge", ...picture("berlin-v2") },
-  { key: "dining", title: "Dining", ...picture("florida-orlando-v2") },
-  { key: "sunlounger", title: "Sun loungers", ...picture("category-sunloungers-v1") },
-  { key: "tables", title: "Coffee & side tables", ...picture("bella"), position: "62% center" },
+  { key: "lounge", title: "Lounge", ...picture("category-lounge-v1") },
+  { key: "dining", title: "Dining", ...picture("category-dining-v1") },
+  { key: "sunlounger", title: "Sun loungers", ...picture("category-sunloungers-v2") },
+  { key: "tables", title: "Coffee & side tables", ...picture("category-coffee-tables-v1") },
   { key: "shade", title: "Shade solutions", image: "/product-images/glatz/sombrano-s-plus/08.webp" },
   { key: "kitchen", title: "Outdoor kitchens", ...picture("category-kitchens-v1") },
 ];

@@ -70,7 +70,7 @@ function Scene({ scene, pt, first }) {
 const featured = [
   { id: 'oxford', name: 'Oxford Daybed', ptName: 'Cama de exterior Oxford', image: 'terrace/oxford-v2' },
   { id: 'tokyo-lounge', name: 'Tokyo Lounge Set', ptName: 'Conjunto Tokyo', image: 'catalog/tokyo-lounge/03' },
-  { id: 'antalya-daybed', name: 'Antalya Daybed', ptName: 'Cama de exterior Antalya', image: 'catalog/antalya-daybed/01-v2' },
+  { id: 'antalya-daybed', name: 'Antalya Daybed', ptName: 'Cama de exterior Antalya', image: 'terrace/antalya-daybed-v3' },
   { id: 'luanda', name: 'Luanda Corner Sofa & Table', ptName: 'Sofá de canto Luanda com mesa', image: 'terrace/luanda' },
   { id: 'gibraltar', name: 'Gibraltar Double Sun Lounger', ptName: 'Espreguiçadeira dupla Gibraltar', image: 'terrace/gibraltar' },
 ].map(piece => ({ ...piece, image: '/product-images/' + piece.image + '.webp' }))
@@ -179,7 +179,7 @@ function DiningSets({ pt, hash }) {
   return <section className="inspiration-sets" id="dining" aria-labelledby="dining-sets-title" data-no-translate>
     <h2 id="dining-sets-title" data-reveal="">{pt ? 'Conjuntos de jantar' : 'Dining sets'}</h2>
     <ul id="dining-list">
-      {inspirationSets.slice(0, showAll ? undefined : 3).map(({ id, name, ptName, collection, ptCollection, scene, studio, pieces }, index) => {
+      {inspirationSets.slice(0, showAll ? undefined : 3).map(({ id, name, ptName, collection, ptCollection, scene, pieces }, index) => {
         const slug = productSlug(id)
         const expanded = open === slug
         const title = pt ? ptName : name
@@ -188,7 +188,7 @@ function DiningSets({ pt, hash }) {
           <h3>
             <button type="button" ref={index === 3 ? firstExtra : null} aria-expanded={expanded} aria-controls={slug + '-pieces'}
               onClick={() => setOpen(expanded ? '' : slug)}>
-              <picture className={studio ? 'dining-studio' : undefined}>
+              <picture>
                 <img src={scene} srcSet={productSrcSet(scene)} sizes={diningSizes(index)} alt="" loading={index === 3 || index === 4 ? 'eager' : 'lazy'} decoding="async" />
               </picture>
               <span>{pt ? ptCollection || collection : collection}</span>

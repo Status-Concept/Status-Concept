@@ -15,7 +15,7 @@ const repaired = {
   '/product-images/corrections/270-luanda.webp': 'base-luanda-lounge-v2',
   '/product-images/cards-white-v1/luanda.webp': 'base-luanda-lounge-v2',
   '/src/colour-preview/images/oxford-original-v3.webp': 'base-oxford-v2',
-  '/src/colour-preview/images/oxford-daybed-original-v3.webp': 'base-oxford-daybed-v2',
+  '/src/colour-preview/images/oxford-daybed-original-v4.webp': 'base-oxford-daybed-v4',
   '/src/colour-preview/images/oxford-modular-original-v3.webp': 'base-oxford-modular-v2',
   '/product-images/collection-originals/antigua-open-frame-1.webp': 'photo-antigua-open-frame-1-v2',
   '/product-images/collection-originals/antigua-sofa-pair-1.webp': 'photo-antigua-sofa-pair-1-v2',

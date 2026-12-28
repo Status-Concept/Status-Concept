@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { expect, it } from 'vitest'
 import { publicSearchProducts } from '../data/productCatalog'
 import { pageProduct } from '../data/productPages'
@@ -26,15 +27,24 @@ it('opens the Gibraltar without the parasol, and keeps its photograph after it',
   expect([second.includes('gibraltar-original-v5'), isIllustration(second)]).toEqual([true, false])
 })
 
-it('shows photographs where a drawn picture did not match the piece', () => {
+it('opens every parasol on its white picture, with the photographs of the maker after it', () => {
   for (const id of ['glatz-fortero-pro', 'glatz-palazzo-royal', 'glatz-vita-torna']) {
     const parasol = pageProduct(id)
     expect(publicSearchProducts.some(product => product.id === parasol.id), id).toBe(true)
+    expect(gallery(id).images[0], id).toBe(`/product-images/catalogue-white/${id}-v1.webp`)
     for (const image of parasol.images) expect(isIllustration(image), image).toBe(false)
   }
-  for (const category of ['lounge', 'dining', 'coffee-side-tables', 'shade']) {
+})
+
+it('shows every category and these pieces in a setting', () => {
+  for (const category of ['lounge', 'dining', 'coffee-side-tables', 'sun-loungers', 'shade', 'outdoor-kitchens']) {
     const image = pagePictures['/products/' + category]
-    expect([typeof image, isIllustration(image)], category).toEqual(['string', false])
+    expect(existsSync('public' + image), category).toBe(true)
   }
-  for (const id of ['panama-sun-lounger', 'luanda-2', 'round-dining-table', 'local-product-26644af809e8']) expect(terraceScene(id), id).toBeUndefined()
+  for (const id of ['panama-sun-lounger', 'luanda-2', 'round-dining-table']) expect(existsSync('public' + terraceScene(id)), id).toBe(true)
+})
+
+it('shows the Antalya and the Oxford daybeds without loose cushions in every fabric', () => {
+  for (const colour of ['Lead Chine', 'Nature Grey', 'Sooty']) expect(gallery('antalya-daybed', 'fabric=' + fabricCode(colour)).images.join(), colour).toContain('study-antalya-daybed-' + colour.toLowerCase().replace(' ', '-') + '-v8')
+  for (const colour of ['Lead Chine', 'Savane Whisper']) expect(gallery('oxford', 'fabric=' + fabricCode(colour)).images.join(), colour).toContain('oxford-daybed-' + colour.toLowerCase().replace(' ', '-') + '-v8')
 })

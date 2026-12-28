@@ -45,8 +45,8 @@ export const diningPieces = [
   }),
   dining({
     id: 'round-dining-table', name: 'Round Dining Table', ptName: 'Mesa de jantar redonda', productType: ['table'],
-    // Only a photograph with its chairs: the pictures of the table alone had a smooth foot, and this one shows a pleated foot.
-    images: [photo('lisbon-round-1')], materialFamilies: ['ceramic'],
+    // The table alone, drawn from the photograph with its chairs, which shows the pleated foot.
+    images: [photo('round-dining-table-1'), photo('lisbon-round-1')], materialFamilies: ['ceramic'],
     copy: [
       'Round dining table with a light grey ceramic top, on a single foot that widens towards the floor.',
       'Mesa de jantar redonda com tampo em cerâmica cinzento-clara, sobre um só pé que alarga até ao chão.',

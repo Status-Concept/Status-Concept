@@ -25,7 +25,7 @@ export const colourTargets = [
   { key: 'antigua-xl', model: 'antigua', label: 'XL corner sofa', ptLabel: 'Sofá de canto XL', original: '/src/colour-preview/images/antigua-xl-original-v5.webp' },
   { key: 'oxford', model: 'oxford', label: 'Sofa set', ptLabel: 'Conjunto de sofás', original: '/src/colour-preview/images/oxford-original-v3.webp' },
   { key: 'oxford-modular', model: 'oxford', label: 'Modular sofa', ptLabel: 'Sofá modular', original: '/src/colour-preview/images/oxford-modular-original-v3.webp' },
-  { key: 'oxford-daybed', model: 'oxford', label: 'Daybed', ptLabel: 'Cama de exterior', original: '/src/colour-preview/images/oxford-daybed-original-v3.webp' },
+  { key: 'oxford-daybed', model: 'oxford', label: 'Daybed', ptLabel: 'Cama de exterior', original: '/src/colour-preview/images/oxford-daybed-original-v4.webp' },
   // The daybed alone, without the parasol and the loose cushions, pictured in Lead Chine.
   { key: 'oxford-daybed-plain', model: 'oxford', label: 'Daybed without parasol', ptLabel: 'Cama de exterior sem guarda-sol', original: '/product-images/studio/base-oxford-daybed-v3.webp', shows: 'Lead Chine' },
   { key: 'bali', model: 'bali', label: 'Armchair & footstool', ptLabel: 'Poltrona e repousa-pés', original: '/product-images/bali-reference-v2/armchair-v2-studio.webp' },
@@ -102,7 +102,7 @@ export const localColourPages = {
   'antigua-xl-lounge': { key: 'antigua-xl', name: 'Antigua Corner Sofa', category: 'lounge', setting: false },
   'oxford-2': { key: 'oxford', name: 'Oxford Lounge Set', ptName: 'Conjunto Oxford', category: 'lounge', setting: '01-v2' },
   'oxford-modular-sofa': { key: 'oxford-modular', name: 'Oxford Modular Sofa', category: 'lounge', setting: '01-v2' },
-  oxford: { key: 'oxford-daybed', name: 'Oxford Daybed', ptName: 'Cama de exterior Oxford', category: 'sunlounger', setting: '01-v2', more: ['/product-images/studio/base-oxford-daybed-v3.webp'] },
+  oxford: { key: 'oxford-daybed', name: 'Oxford Daybed', ptName: 'Cama de exterior Oxford', category: 'sunlounger', setting: '01-v3', more: ['/product-images/studio/base-oxford-daybed-v3.webp'] },
   gibraltar: { key: 'gibraltar', name: 'Gibraltar Double Sun Lounger', category: 'sunlounger', setting: false, more: ['/src/colour-preview/images/gibraltar-original-v5.webp'] },
   'crete-lounger': { key: 'crete', name: 'Crete Daybed', category: 'sunlounger' },
 }
