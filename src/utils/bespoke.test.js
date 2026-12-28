@@ -107,8 +107,8 @@ it('names one finish in the singular and gives the page of the piece', () => {
   expect(messageOf(choices)).toMatch(/\nFabric · Lead Chiné[^]*\nCeramic top · Armani Grey/)
   expect(messageOf(choices, true)).toMatch(/\nTecido · Lead Chiné[^]*\nTampo cerâmico · Armani Grey[^]*\nCorda · Biscuit/)
   expect(messageOf(choices) + messageOf(choices, true)).not.toMatch(/Fabrics|Ceramic tops|Tecidos|Tampos|Cordas/)
-  expect(messageOf(choices)).toContain('\nhttps://statusconcept.site/en/product/berlin/\n')
-  expect(messageOf(choices, true)).toContain('\nhttps://statusconcept.site/pt/product/berlin/\n')
+  expect(messageOf(choices)).toContain('\nhttps://statusconcept.site/en/product/berlin/?frame=White&fabric=3756\n')
+  expect(messageOf(choices, true)).toContain('\nhttps://statusconcept.site/pt/product/berlin/?frame=White&fabric=3756\n')
   expect(messageOf({ fabric: 'Sooty' })).not.toContain('https:')
 })
 
