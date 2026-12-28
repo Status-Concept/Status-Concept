@@ -48,7 +48,8 @@ To take a product off the site, add its id to `src/data/discontinuedCataloguePro
   count by themselves. Any other picture made with AI goes in `src/data/illustratedPhotos.js`, in the same commit that brings the file.
 - **A new setting for a piece** goes in `public/product-images/terrace/` with the id of the piece, and the id in `ids` of
   `src/data/terraceScenes.js`. A second one takes a new name (`-v2`, `-v3`) and its id goes in that number of `versions`, so nobody
-  keeps seeing the old copy. A chair or a table without one shows the setting of its set (`setOf`, in the same file).
+  keeps seeing the old copy. In a list, a chair or a table of a set shows the setting of the set (`setOf`, in the same file),
+  even with one of its own, unless its id is in `besideTheTable`.
 - **A photograph that leaves the site** can stay in the repository. Its name goes in `src/data/leftOutPhotos.js`, or out of the list of the piece that shows it.
 
 ## Change a text
