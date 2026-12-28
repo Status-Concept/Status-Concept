@@ -37,7 +37,7 @@ export const diningPieces = [
   }),
   dining({
     id: 'laguna-dining-table', name: 'Laguna Dining Table', ptName: 'Mesa de jantar Laguna', collectionName: 'Laguna', productType: ['table'],
-    images: [tableChoice('laguna-dining-table', new URLSearchParams()).image, photo('laguna-reno-1')], materialFamilies: ['aluminium', 'ceramic'],
+    images: [tableChoice('laguna-dining-table', new URLSearchParams()).image], materialFamilies: ['aluminium', 'ceramic'],
     copy: [
       'Round dining table on crossed legs, with room for six armchairs. Choose the aluminium finish and the ceramic top.',
       'Mesa de jantar redonda sobre pés cruzados, com lugar para seis cadeiras com braços. Escolha o acabamento do alumínio e o tampo cerâmico.',
@@ -46,7 +46,7 @@ export const diningPieces = [
   dining({
     id: 'round-dining-table', name: 'Round Dining Table', ptName: 'Mesa de jantar redonda', productType: ['table'],
     // The table alone, drawn from the photograph with its chairs, which shows the pleated foot.
-    images: [photo('round-dining-table-1'), photo('lisbon-round-1')], materialFamilies: ['ceramic'],
+    images: [photo('round-dining-table-1-v2'), photo('lisbon-round-1')], materialFamilies: ['ceramic'],
     copy: [
       'Round dining table with a light grey ceramic top, on a single foot that widens towards the floor.',
       'Mesa de jantar redonda com tampo em cerâmica cinzento-clara, sobre um só pé que alarga até ao chão.',

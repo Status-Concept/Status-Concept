@@ -30,7 +30,7 @@ describe('dining pieces that were part of a set', () => {
   it('says which first pictures were drawn, and shows the photograph of the set after them', () => {
     for (const { id, images } of diningPieces) {
       const illustrated = isIllustration(offered(id).images[0])
-      expect(illustrated, id).toBe(/^\/photography\/dining\/|\/round-dining-table-1\.webp$/.test(images[0]))
+      expect(illustrated, id).toBe(/^\/photography\/dining\/|\/round-dining-table-1-v2\.webp$/.test(images[0]))
       if (illustrated) expect(images.find(image => !isIllustration(image)), id).toContain('/catalogue-photos/')
     }
     expect(offered('reno-bar-chair').originalPhotos).toBe(true)
@@ -42,7 +42,8 @@ describe('dining pieces that were part of a set', () => {
       ['Laguna Dining Table', 'Mesa de jantar Laguna'], ['Round Dining Table', 'Mesa de jantar redonda'], ['Reno Bar Chair', 'Cadeira alta Reno'],
       ['Bora Bora Bar Chair', 'Cadeira alta Bora Bora'],
     ])
-    expect(offered('laguna-dining-table').img).toBe(tableChoice('laguna-dining-table', new URLSearchParams()).image)
+    // Alone: the photograph with the chairs shows them without the cushions of their backs.
+    expect(offered('laguna-dining-table').images).toEqual([tableChoice('laguna-dining-table', new URLSearchParams()).image])
   })
 
   it('lists the Lisbon armchair once, and files the Reno chairs under Reno', () => {
@@ -58,7 +59,7 @@ describe('dining pieces that were part of a set', () => {
     expect(images).toEqual([expect.stringContaining('reno-bar-chair-lead-chine'), expect.stringContaining('study-local-product-c014dbcbcb5b-lead-chine')])
     expect([photographedFabric, fixedFinishes]).toEqual(['Lead Chine', true])
     // The page of its table shows the two together, from the side.
-    expect(pageProduct('local-product-3bc4a92b4f03').images).toContain('/product-images/catalogue-photos/reno-bar-set-4.webp')
+    expect(pageProduct('local-product-3bc4a92b4f03').images).toContain('/product-images/catalogue-photos/reno-bar-set-4-v2.webp')
   })
 
   it('separates tables, chairs, high tables and bar chairs', () => {
