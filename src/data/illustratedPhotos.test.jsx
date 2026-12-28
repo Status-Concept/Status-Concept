@@ -86,7 +86,7 @@ it.each(['en', 'pt'])('omits generation labels from dining cards (%s)', async la
 })
 
 it.each([
-  ['en', 'dining', 'bella', false], ['pt', 'dining', 'bella', false], ['en', 'lounge', 'tokyo', true],
+  ['en', 'dining', 'bella', true], ['pt', 'dining', 'bella', true], ['en', 'lounge', 'tokyo', true],
   ['pt', 'sun-loungers', 'bali', true], ['en', 'lounge', 'berlin', false],
 ])('omits generation labels from the main image and strip (%s %s %s)', async (lang, category, collection, large) => {
   open(`/${lang}/products/${category}?collection=${collection}`)

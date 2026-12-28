@@ -30,6 +30,10 @@ export const illustratedPhotos = [
   // Finishes seen from the same side as the rest of their product.
   '/product-images/lisbon-chair/white-brown-white-front.webp',
   '/product-images/collection-originals/conrad-side-table-white-v2.webp',
+  '/product-images/collection-originals/tokyo-coffee-table-black-black-v3.webp',
+  '/product-images/collection-originals/tokyo-coffee-table-black-white-v3.webp',
+  '/product-images/collection-originals/tokyo-coffee-table-white-light-grey-v3.webp',
+  '/product-images/collection-originals/tokyo-coffee-table-white-white-v3.webp',
   // The crops the lists show of the pictures above.
   '/product-images/list-covers/bali-v3.webp',
   '/product-images/list-covers/bali-lounge-2-v2.webp',
