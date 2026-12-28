@@ -25,7 +25,8 @@ describe('public correction release', () => {
     }
   })
   it('provides existing primary and individual hover images for every studio product, including local records', () => {
-    for (const product of publicSearchProducts.filter((item) => item.fit === 'contain' && !item.curatedImages)) {
+    const onSite = new Set(publicSearchProducts.map(({ id }) => id))
+    for (const product of source.filter((item) => onSite.has(item.id) && item.fit === 'contain' && !item.curatedImages)) {
       expect(existsSync(`public${product.img}`), product.id).toBe(true)
       expect(product.heroImage, product.id).toBe(minimalProductHeroes[product.id] || `/product-images/hero/${product.id}.webp`)
       expect(existsSync(`public${product.heroImage}`), product.id).toBe(true)
