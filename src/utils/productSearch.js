@@ -3,6 +3,7 @@ import { brandsOf } from '../data/furnitureBrands'
 import { inspirationSets } from '../data/inspirationSets'
 import { seatsText } from './seatsText'
 import { PRODUCT_CATEGORIES, getProductFacets } from '../data/productTaxonomy'
+import { shortTexts } from '../data/productTexts'
 import { slug } from './productLinks'
 import { collectionPieces, expandProductCollection, refineProductResults } from './productList'
 import { productThumbnail } from './productThumbnail'
@@ -76,7 +77,7 @@ const synonymGroups = [
   ['giant', 'giants', 'gigante', 'gigantes'],
   ['heater', 'heaters', 'aquecedor', 'aquecedores'],
   // The words of the texts and the specifications: many of them are written in one language only.
-  ['glass', 'vidro', 'vidros'], ['stone', 'pedra', 'pedras'], ['sink', 'sinks', 'cuba', 'cubas'], ['shelf', 'shelves', 'prateleira', 'prateleiras'],
+  ['glass', 'vidro', 'vidros'], ['stone', 'pedra', 'pedras'], ['sink', 'sinks'], ['shelf', 'shelves', 'prateleira', 'prateleiras'],
   ['crank', 'cranks', 'manivela', 'manivelas'], ['canopy', 'canopies', 'cobertura', 'coberturas'], ['mast', 'masts', 'mastro', 'mastros'],
   ['rib', 'ribs', 'vareta', 'varetas'], ['tilt', 'inclinacao', 'inclinavel'], ['swivel', 'rotating', 'rotativo', 'rotativa', 'giratorio', 'giratoria'],
   ['wall', 'walls', 'parede', 'paredes'], ['wind', 'vento', 'ventos'], ['lighting', 'light', 'lights', 'iluminacao', 'luz', 'luzes'],
@@ -110,6 +111,8 @@ const phrases = [
   ['chaise long', 'chaise'], ['sun bed', 'sunbed'], ['sun beds', 'sunbed'], ['cama de sol', 'sunbed'], ['camas de sol', 'sunbed'],
   ['sun lounger', 'lounger'], ['sun loungers', 'lounger'],
   ['lava loica', 'sink'], ['lava loicas', 'sink'], ['lava louca', 'sink'], ['lava loucas', 'sink'],
+  // Both words stay, so that a search for the back alone still finds it.
+  ['high backed', 'highback back'], ['high back', 'highback back'], ['encosto alto', 'highback encosto'],
   ['add on', 'accessory'], ['add ons', 'accessory'],
   ['cantilevers', 'side mast'], ['cantilever', 'side mast'],
   ['fire pits', 'firepit'], ['fire pit', 'firepit'], ['fire tables', 'firepit table'], ['fire table', 'firepit table'],
@@ -159,7 +162,11 @@ const withSides = (text) => text
   .replace(/(?: \d{2,3})+ (?:or|and|to|ou|e|a) \d{2,3}cm(?= )/g, (list) => list.replace(/\d(?= )/g, '$&cm'))
   .replace(/ (\d[\dp]*(?:x[\dp]+)+)cm(?= )/g, (size, sides) => `${size}${sides.split('x').map((side) => ` ${side}cm`).join('')}`)
 
-const joinPhrases = (query) => joinSizes(phrases.reduce((text, [phrase, word]) => text.replaceAll(` ${phrase} `, ` ${word} `), ` ${query} `))
+// Light that shines, not a light colour: "light grey" is no lamp, and neither is the "lightness" of a parasol.
+const COLOURS = 'grey|gray|beige|blue|brown|green|wood|cream|sand|taupe|pink|colour|color|frame|fabric'
+const paleColours = (text) => text.replace(new RegExp(` light(?= (?:${COLOURS}) )`, 'g'), ' pale').replace(/ lighter /g, ' paler ').replace(/ lightness /g, ' ')
+
+const joinPhrases = (query) => joinSizes(phrases.reduce((text, [phrase, word]) => text.replaceAll(` ${phrase} `, ` ${word} `), paleColours(` ${query} `)))
   .replace(SEATS, (_, number) => `${NUMBERS[number] || number}seats`).trim().replace(FOR_SEATS, (_, number) => ` ${NUMBERS[number] || number}seats`)
 
 const synonymIndex = new Map()
@@ -224,11 +231,15 @@ function readDocument(product) {
     seatsText(product.seats),
   ]).join(' '))
   const words = normalizeSearchText(searchWords(product))
+  const page = ` ${joinPhrases(normalizeSearchText(flattenValues([product.copy, shortTexts[product.id]]).join(' ')))} `
 
   return {
+    // The text its page shows, for a search that names, facts and materials leave without an answer.
+    page,
     primary, secondary, details: `${details} ${words}`,
     // A space before each word, so that "round" does not find "around".
-    said: withSides(` ${joinCounts(joinPhrases(`${primary} ${secondary} ${words}`))} `),
+    // A high back is a kind of chair, and most of them say it in that sentence only.
+    said: withSides(` ${joinCounts(joinPhrases(`${primary} ${secondary} ${words}`))} ${page.includes(' highback ') ? 'highback back encosto ' : ''}`),
     texts: withSides(` ${joinPhrases(details)} `),
     names: categoryNames(product).map(normalizeSearchText),
   }
@@ -246,7 +257,10 @@ const forms = (token) => (token.length < 4 ? [token] : [...new Set([
 // "350 x 300" is the parasol of 300 x 350 too.
 const turned = (token) => token.replace(/^(\d+)x(\d+)(cm)?$/, '$2x$1$3')
 
-const tokenOptions = (token) => [...new Set([...forms(token), turned(token)].flatMap((form) => synonymIndex.get(form) || [form]))]
+// "Cuba" is a table, and in Portuguese also the bowl of a sink. Whoever writes "sink" does not want the table.
+const alsoMeans = new Map([['cuba', ['sink']], ['cubas', ['sink']]])
+
+const tokenOptions = (token) => [...new Set([...forms(token), turned(token)].flatMap((form) => [...(synonymIndex.get(form) || [form]), ...(alsoMeans.get(form) || [])]))]
 
 function scoreProduct(product, normalizedQuery, queryTokens) {
   const document = productDocument(product)
@@ -303,6 +317,18 @@ function exactSearch(products, query, limit) {
     .sort((a, b) => b.score - a.score || a.index - b.index || a.product.name.localeCompare(b.product.name))
     .slice(0, limit)
     .map(({ product }) => product)
+}
+
+// "Rede" and "botões" are only in the sentence on the page. It answers last, so it never adds to a list that
+// a name, a fact or a material already gives. Only whole words count: "cover" is not "covered".
+function textSearch(products, query, limit) {
+  const words = joinPhrases(normalizeSearchText(query)).split(' ').filter((word) => word && !fillers.has(word))
+  if (!words.length) return []
+  const options = words.map(tokenOptions)
+  return products.filter((product) => {
+    const document = productDocument(product)
+    return options.every((oneOf) => oneOf.some((option) => says(document, option) || document.page.includes(` ${option} `)))
+  }).slice(0, limit)
 }
 
 // One letter added, missing or changed.
@@ -365,7 +391,8 @@ export function searchProducts(products, query, { limit = Number.POSITIVE_INFINI
     const ids = new Set(setsNamed(query).flatMap(set => set.ids))
     if (ids.size) return products.filter(({ id }) => ids.has(id)).slice(0, limit)
   }
-  return exactSearch(products, correctQuery(products, query), limit)
+  const read = textSearch(products, query, limit)
+  return read.length ? read : exactSearch(products, correctQuery(products, query), limit)
 }
 
 const collectionOf = (product) => product.collectionName || product.collection

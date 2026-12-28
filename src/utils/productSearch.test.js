@@ -242,7 +242,7 @@ it('finds a kitchen by its count, in figures or in words', () => {
 
 it('finds the same pieces for the words of the texts in both languages', () => {
   const found = query => findResults(publicSearchProducts, query).found.map(product => product.id).sort()
-  for (const [en, pt] of [['glass', 'vidro'], ['stone', 'pedra'], ['crank', 'manivela'], ['canopy', 'cobertura'], ['mast', 'mastro'], ['sink', 'cuba'], ['armrest', 'braço'],
+  for (const [en, pt] of [['glass', 'vidro'], ['stone', 'pedra'], ['crank', 'manivela'], ['canopy', 'cobertura'], ['mast', 'mastro'], ['sink', 'lava-loiça'], ['armrest', 'braço'],
     ['wall', 'parede'], ['lighting', 'iluminação'], ['reclining', 'reclinável'], ['curved', 'curva'], ['square', 'quadrado'], ['tilt', 'inclinação'], ['wood', 'madeira']]) {
     expect(found(pt), pt).toEqual(found(en))
     expect(found(pt).length, pt).toBeGreaterThan(0)
@@ -290,6 +290,24 @@ it('knows other words for the fire table, the side-mast parasol, the armchairs a
   expect(names('cantilever parasol').length).toBeGreaterThan(0)
   expect(names('recliner')).toEqual(expect.arrayContaining(names('reclining')))
   expect(new Set(names('cadeirões'))).toEqual(new Set(names('poltrona')))
+})
+
+it('reads the text of the page when nothing else answers', () => {
+  const ids = query => searchProducts(publicSearchProducts, query).map(product => product.id)
+  expect(ids('rede')).toEqual(['conrad'])
+  expect(ids('botões')).toEqual(['dunbar-lounge'])
+  for (const query of ['high back', 'encosto alto']) expect(ids(query), query).toEqual(expect.arrayContaining(['seville', 'bern-dining-armchair']))
+})
+
+it('tells a lamp from a light colour, and a sink from the Cuba table', () => {
+  const ids = query => searchProducts(publicSearchProducts, query).map(product => product.id)
+  for (const query of ['light', 'lighting', 'iluminação', 'luz']) {
+    expect(ids(query).length, query).toBeGreaterThan(3)
+    expect(ids(query).filter(id => !id.startsWith('glatz-')), query).toEqual([])
+  }
+  expect(ids('light grey')).toEqual(expect.arrayContaining(['tokyo-coffee-table', 'conrad-side-table']))
+  expect(ids('sink')).not.toContain('cuba-side-table')
+  expect(ids('cuba')[0]).toBe('cuba-side-table')
 })
 
 it('puts a whole word before the start of one', () => {
