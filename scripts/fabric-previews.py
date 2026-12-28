@@ -38,7 +38,9 @@ PICTURES = os.path.join(ROOT, 'public', 'product-images')
 MASKS = os.path.join(ROOT, 'docs', 'photography', 'fabric-masks')
 VERSION = '-v5'
 # These were made once more, after the others. The views with the weave of Savane Whisper have '-v7'.
-REMADE = re.compile(r'^study-antalya-daybed-|^study-local-product-26644af809e8-|^study-athens-|^bali-single-|^gibraltar-|^luanda-(?!armchair|lounge)')
+REMADE = re.compile(r'^study-local-product-26644af809e8-|^study-athens-|^bali-single-|^gibraltar-|^luanda-(?!armchair|lounge)')
+# The Antalya and the Oxford daybeds without their loose cushions.
+PLAIN_BED = re.compile(r'^study-antalya-daybed-|^oxford-daybed-(?!plain)')
 
 # The upholstery tones the owner confirmed: upholsteryRGB in src/colour-preview/fabricDisplay.js.
 # Savane Whisper takes its final tone in fabric_weave.py.
@@ -54,7 +56,7 @@ LUMA = np.array([.2126, .7152, .0722])
 def saved(key, fabric):
     """Where the preview is, by its latest version."""
     name = f'{key}-{fabric}'
-    version = '-v7' if fabric == 'savane-whisper' and key in WOVEN else '-v6' if REMADE.search(name) else VERSION
+    version = '-v8' if PLAIN_BED.search(name) else '-v7' if fabric == 'savane-whisper' and key in WOVEN else '-v6' if REMADE.search(name) else VERSION
     return os.path.join(PICTURES, 'studio', name + version + '.webp')
 
 
