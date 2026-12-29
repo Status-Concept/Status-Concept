@@ -262,6 +262,7 @@
   padding-top: 80px;
   background: rgba(28, 27, 24, .42);
   color: transparent;
+  animation: fi 120ms ease 120ms backwards;
 }
 .site-search-failed {
   position: fixed;
@@ -288,13 +289,13 @@
   z-index: 300;
   overflow: hidden;
 }
+.site-nav:has(+ .site-search-layer) .header-search-trigger svg { opacity: 0; }
 .site-search-scrim {
   position: absolute;
   inset: 0;
   background: rgba(28, 27, 24, .48);
   backdrop-filter: blur(5px);
   -webkit-backdrop-filter: blur(5px);
-  animation: fi 150ms ease-out both;
 }
 .site-search-panel {
   position: relative;
@@ -305,11 +306,29 @@
   background: var(--white);
   border-bottom: 1px solid var(--mid-grey);
   box-shadow: 0 28px 80px rgba(28, 27, 24, .2);
-  animation: searchPanelIn 220ms var(--ease-out-expo);
 }
-@keyframes searchPanelIn {
-  from { opacity: .78; transform: translateY(-12px); }
-  to { opacity: 1; transform: translateY(0); }
+/* The catalogue and finishes already have visible fields. Extend the focus
+   surface from their lens without moving the query or the clear action. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.rd-results-search, .fabric-library-tools, .images-search) {
+    position: relative;
+    isolation: isolate;
+  }
+  :is(.rd-results-search, .fabric-library-tools, .images-search)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--accent);
+    opacity: 0;
+    clip-path: inset(0 calc(100% - 36px) 0 0 round 22px);
+    transition: clip-path 220ms var(--ease-out-expo), opacity 150ms ease;
+  }
+  :is(.rd-results-search, .fabric-library-tools, .images-search):has(input:focus)::before {
+    clip-path: inset(0 0 0 0 round 3px);
+    opacity: .055;
+  }
 }
 .site-search-inner {
   width: min(var(--max-width), calc(100% - 96px));

@@ -3,6 +3,7 @@ import { useFavorites } from "./FavoritesContext";
 import { getLangFromPath } from "./utils/language";
 import { SITE_FEATURES } from "./config/sitePhase";
 import { savedAs } from "./data/savedViews";
+import { terraceArc } from "./utils/terraceArc";
 
 // `earlierId` is how the same piece was saved before its choice was part of the entry.
 export default function FavoriteButton({ product: piece, earlierId, size = 20, style = {} }) {
@@ -20,6 +21,7 @@ export default function FavoriteButton({ product: piece, earlierId, size = 20, s
     e.stopPropagation();
     e.preventDefault();
     toggleFavorite(product);
+    terraceArc(e.currentTarget, active);
   };
 
   return (

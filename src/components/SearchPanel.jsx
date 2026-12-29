@@ -1,5 +1,6 @@
 import StudioImage from './StudioImage'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { searchReveal } from './searchReveal'
 import { useLocation } from 'react-router-dom'
 import LocalizedLink from './LocalizedLink'
 import ProductBrand from './ProductBrand'
@@ -49,12 +50,13 @@ function SearchIcon() {
   )
 }
 
-export default function SearchPanel({ open, onClose }) {
+export default function SearchPanel({ open, onClose, trigger, fromIcon }) {
   const navigate = useLocalizedNavigate()
   const location = useLocation()
   const inputRef = useRef(null)
   const panelRef = useRef(null)
   const previousFocusRef = useRef(null)
+  const reveal = useRef(null)
   const [text, setText] = useState('')
   const query = searchText(text)
   const [activeIndex, setActiveIndex] = useState(-1)
@@ -88,12 +90,25 @@ export default function SearchPanel({ open, onClose }) {
     [suggestions],
   )
 
+  // Give the real input focus before the rest of the page becomes inert.
+  // Keyboard shortcuts and following a result never wait for the reveal.
+  useLayoutEffect(() => {
+    if (!open) return
+    previousFocusRef.current = trigger?.current || document.activeElement
+    inputRef.current.focus({ preventScroll: true })
+    if (!fromIcon) return
+    const motion = searchReveal(panelRef.current, trigger?.current, onClose)
+    reveal.current = motion
+    return () => {
+      motion?.cancel()
+      reveal.current = null
+    }
+  }, [open, fromIcon, trigger, onClose])
+
   useEffect(() => {
     if (!open) return undefined
-    previousFocusRef.current = document.activeElement
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    const focusTimer = window.setTimeout(() => inputRef.current?.focus(), 0)
 
     const handleEscape = (event) => {
       if (event.key === 'Escape') onClose()
@@ -101,10 +116,9 @@ export default function SearchPanel({ open, onClose }) {
     document.addEventListener('keydown', handleEscape)
 
     return () => {
-      window.clearTimeout(focusTimer)
       document.body.style.overflow = previousOverflow
       document.removeEventListener('keydown', handleEscape)
-      previousFocusRef.current?.focus?.()
+      previousFocusRef.current?.focus?.({ preventScroll: true })
     }
   }, [onClose, open])
 
@@ -113,6 +127,11 @@ export default function SearchPanel({ open, onClose }) {
   }, [query])
 
   if (!open) return null
+
+  const dismiss = event => {
+    if (event.detail && reveal.current) reveal.current.dismiss()
+    else onClose()
+  }
 
   const goTo = (path) => {
     onClose()
@@ -182,7 +201,7 @@ export default function SearchPanel({ open, onClose }) {
 
   return (
     <div className="site-search-layer">
-      <div className="site-search-scrim" aria-hidden="true" onClick={onClose} />
+      <div className="site-search-scrim" aria-hidden="true" onClick={dismiss} />
       <section ref={panelRef} className="site-search-panel" role="dialog" aria-modal="true" aria-label={isPortuguese ? 'Pesquisar na STATVS' : 'Search STATVS'} onKeyDown={trapFocus}>
         <div className="site-search-inner">
           <div className="site-search-heading">
@@ -212,7 +231,7 @@ export default function SearchPanel({ open, onClose }) {
             {text && (
               <button type="button" className="site-search-clear fs" onClick={() => { setText(''); inputRef.current?.focus() }}>Clear</button>
             )}
-            <button type="button" className="site-search-close" aria-label={isPortuguese ? 'Fechar pesquisa' : 'Close search'} onClick={onClose}>
+            <button type="button" className="site-search-close" aria-label={isPortuguese ? 'Fechar pesquisa' : 'Close search'} onClick={dismiss}>
               <span aria-hidden="true">×</span>
             </button>
           </form>
