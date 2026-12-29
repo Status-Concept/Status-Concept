@@ -48,6 +48,7 @@ import { photoDescriptions } from '../utils/photoDescriptions'
 import { productCollectionLabel } from '../utils/productLabels'
 import { matchesFeature, relatedFeatures, relatedProducts } from '../utils/relatedProducts'
 import { earlierSavedId, fabricCode, fabricFor, selectionLine, terraceItem } from '../utils/terrace'
+import { terraceArc } from '../utils/terraceArc'
 import { siteAddress } from '../utils/siteAddress'
 import { whatsappUrl } from '../utils/whatsapp'
 import NotFound from './NotFound'
@@ -256,6 +257,11 @@ function ProductPage({ id, product }) {
     reference: pt ? kitchenReference : undefined,
   })
   const entry = savedAs(selection, earlierSavedId({ product, part: selectedPart }, selection.id), isFavorite)
+  const saved = isFavorite(entry.id)
+  const save = event => {
+    toggleFavorite(entry)
+    terraceArc(event.currentTarget, saved, mainPhoto.current, active)
+  }
   // The form may be read in the other language, so it gets the text in both.
   const names = [false, true].map(inPt => selectionLine({ ...selection, name: nameFor(inPt), reference: inPt ? kitchenReference : undefined }, inPt, false))
   const enquiryName = names[pt ? 1 : 0]
@@ -355,7 +361,7 @@ function ProductPage({ id, product }) {
             && <LocalizedLink data-no-translate className="bespoke-entry" to={bespokePath(id, { product, selection, table, finish, part: selectedPart })}>
               {pt ? 'Explorar acabamentos por medida' : 'Explore bespoke finishes'}
             </LocalizedLink>}
-          <ProductActions saved={isFavorite(entry.id)} onSave={() => toggleFavorite(entry)} proposalPath={proposalPath} piece={asked} enquiryName={enquiryName} page={page} whatsapp={whatsapp} pt={pt} />
+          <ProductActions saved={saved} onSave={save} proposalPath={proposalPath} piece={asked} enquiryName={enquiryName} page={page} whatsapp={whatsapp} pt={pt} />
           {!dimensionColumns(measured).length && !product.sizeOptions?.length && <LocalizedLink data-no-translate className="dimension-request" to={proposalPath + '&dimensions=1'}>{pt ? 'Pedir medidas' : 'Ask for dimensions'}</LocalizedLink>}
           <ProductTabs product={measured} displayName={displayName} pt={pt} active={activeTab} onChange={setActiveTab} />
         </aside>
@@ -376,7 +382,7 @@ function ProductPage({ id, product }) {
         features={relatedFeatures(product, allRelated, pt)} feature={relatedFeature} pt={pt} onFeature={setRelatedFeature} allPath={CATEGORY_SLUGS[getProductFacets(product).category] ? '/products?cat=' + getProductFacets(product).category : '/products'} />}
       </main>
 
-      {<PhoneBar saved={isFavorite(entry.id)} onSave={() => toggleFavorite(entry)} proposalPath={proposalPath} whatsapp={whatsapp} pt={pt}>
+      {<PhoneBar saved={saved} onSave={save} proposalPath={proposalPath} whatsapp={whatsapp} pt={pt}>
         {showsChoice &&
           <button type="button" className="finish-preview" aria-label={pt ? 'Ampliar pré-visualização' : 'Enlarge preview'} onClick={() => setLightboxOpen(true)}>
             <FabricImage view={views[active]} src={images[active]} srcSet={productSrcSet(images[active])} sizes="78px" alt="" />

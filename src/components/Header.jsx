@@ -12,7 +12,9 @@ import { SITE_FEATURES } from '../config/sitePhase'
 import PageErrorBoundary from './PageErrorBoundary'
 
 // A failed file is remembered by `lazy`, so each new try needs its own.
-const searchPanel = () => lazy(() => import('./SearchPanel'))
+const loadSearch = () => import('./SearchPanel')
+const searchPanel = () => lazy(loadSearch)
+const prepareSearch = () => { loadSearch().catch(() => {}) } // The boundary handles a failed open.
 
 export default function Header({ onOpenMenu, overlayOnHome }) {
   const { favorites } = useFavorites()
@@ -22,12 +24,13 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
   const firstName = (profile?.name || user?.email || "").split(/[\s@]/)[0]
   const [langOpen, setLangOpen] = useState(false)
   const [productsOpen, setProductsOpen] = useState(false)
-  const [searchOpen, setSearchOpen] = useState(false)
+  const [searchSource, setSearchSource] = useState(null)
+  const searchOpen = searchSource !== null
   const [SearchPanel, setSearchPanel] = useState(searchPanel)
   const searchTrigger = useRef(null)
-  const closeSearch = useCallback(() => setSearchOpen(false), [])
+  const closeSearch = useCallback(() => setSearchSource(null), [])
   const closeFailedSearch = () => {
-    setSearchOpen(false)
+    closeSearch()
     setSearchPanel(searchPanel())
     searchTrigger.current?.focus()
   }
@@ -77,9 +80,9 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
     const handleSearchShortcut = (event) => {
       if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'k') return
       event.preventDefault()
-      // Behind an enlarged photograph the search would open unseen.
-      if (document.querySelector('dialog[open]')) return
-      setSearchOpen(true)
+      // Avoid stacking the search over a photograph, menu or another search.
+      if (document.querySelector('dialog[open], [aria-modal="true"]')) return
+      setSearchSource('shortcut')
     }
     document.addEventListener('keydown', handleSearchShortcut)
     return () => document.removeEventListener('keydown', handleSearchShortcut)
@@ -191,7 +194,9 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
             aria-haspopup="dialog"
             aria-expanded={searchOpen}
             aria-keyshortcuts="Control+K Meta+K"
-            onClick={() => setSearchOpen(true)}
+            onPointerEnter={prepareSearch}
+            onFocus={prepareSearch}
+            onClick={event => setSearchSource(event.detail ? 'icon' : 'keyboard')}
           >
             <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none">
               <circle cx="10.8" cy="10.8" r="6.5" stroke="currentColor" strokeWidth="1.5" />
@@ -231,7 +236,9 @@ export default function Header({ onOpenMenu, overlayOnHome }) {
     {searchOpen && (
       <PageErrorBoundary fallback={<SearchFailed pt={currentLang === 'pt'} onClose={closeFailedSearch} />}>
         <Suspense fallback={<div className="site-search-loading" role="status">Loading search…</div>}>
-          <SearchPanel open={searchOpen} onClose={closeSearch} />
+          <SearchPanel open={searchOpen} onClose={closeSearch}
+            trigger={searchSource === 'shortcut' ? null : searchTrigger}
+            fromIcon={searchSource === 'icon'} />
         </Suspense>
       </PageErrorBoundary>
     )}

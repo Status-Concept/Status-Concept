@@ -1,0 +1,28 @@
+/* The heart supplies the tap response. Avoid a blue flash over the whole photo. */
+.rd-product-card:has(.terrace-heart),
+.rd-product-row:has(.terrace-heart),
+.terrace-heart,
+.phone-bar-icon {
+  -webkit-tap-highlight-color: rgb(114 96 68 / 8%);
+}
+
+.terrace-arc {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 150;
+  pointer-events: none;
+  opacity: 0;
+  color: var(--accent);
+  fill: currentColor;
+}
+
+canvas.terrace-arc {
+  width: clamp(72px, 10vw, 112px);
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  background: var(--white);
+  border: 1px solid var(--mid-grey);
+  border-radius: 3px;
+  box-shadow: var(--shadow-md);
+}
