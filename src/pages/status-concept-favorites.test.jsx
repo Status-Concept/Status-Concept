@@ -2,6 +2,9 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, expect, it, vi } from 'vitest'
 import App from '../App'
+// Compile the lazy routes before timing interactions, not during the first click.
+import './status-concept-favorites'
+import './status-concept-product-detail'
 
 const key = 'status_concept_favorites'
 async function open(lang, items = [{ id: 'oxford' }, { id: 'luanda' }]) {
@@ -37,6 +40,17 @@ it.each(['en', 'pt'])('opens a note on its own piece and returns focus after edi
   fireEvent.keyDown(field, { key: 'Escape' })
   expect(document.activeElement).toBe(add)
   expect(add.getAttribute('aria-expanded')).toBe('false')
+})
+
+it('replaces a Lisbon finish without dropping its quantity or note', async () => {
+  const [piece] = await open('en', [{ id: 'local-product-2c87b088d9e8', quantity: 3, note: 'By the pool' }])
+  fireEvent.click(piece.getByRole('link', { name: /^Edit options:/ }))
+  fireEvent.click(await screen.findByRole('button', { name: '166 cm 6 seats' }, { timeout: 5000 }))
+  fireEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+  await screen.findByText('Note: By the pool')
+  const items = JSON.parse(localStorage.getItem(key))
+  expect(items).toHaveLength(1)
+  expect(items[0]).toMatchObject({ quantity: 3, note: 'By the pool', size: '166 cm' })
 })
 
 it('clears stale copy feedback after changing a quantity and keeps the failed-copy fallback visible', async () => {

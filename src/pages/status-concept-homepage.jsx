@@ -88,9 +88,9 @@ export default function Homepage() {
   const [heroSlide, setHeroSlide] = useState(0);
   // The neighbouring photographs wait until the first one is on screen, or the visitor moves on.
   const [neighboursReady, setNeighboursReady] = useState(false);
-  const showsNeighbours = neighboursReady || heroSlide !== 0;
   // Whoever asked their device for less movement starts it with the button.
   const [playing, setPlaying] = useState(() => !globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+  const showsNeighbours = (playing && neighboursReady) || heroSlide !== 0;
 
   useEffect(() => observeCatalogue(catalogueRef.current), []);
 
@@ -188,16 +188,15 @@ export default function Homepage() {
         <section ref={catalogueRef} id="home-categories" className="home-categories" aria-labelledby="category-title">
           <div className="home-section-heading">
             <div className="catalogue-intro">
-              <h2 id="category-title" className="ff">{pt ? "Explore o catálogo" : "Explore the catalogue"}</h2>
-              <p className="home-since fs" data-no-translate>{pt ? "Mobiliário de exterior no Algarve" : "Outdoor furniture in Algarve"}</p>
+              <h2 id="category-title" className="ff" data-no-translate>{pt ? "Mobiliário de exterior" : "Outdoor furniture"}</h2>
             </div>
-            <LocalizedLink className="home-text-link fs" to="/products">View all products</LocalizedLink>
+            <LocalizedLink className="home-text-link fs" data-no-translate to="/products">{pt ? "Ver catálogo" : "View catalogue"}</LocalizedLink>
           </div>
           <div className="home-category-grid">
             {categories.map((category) => (
               <LocalizedLink key={category.key} className="home-category" to={`/products?cat=${category.key}`}>
                 <span className="home-category-image"><img src={category.image} srcSet={category.photo?.srcSet || productSrcSet(category.image)} sizes="(max-width: 700px) calc(100vw - 40px), 56vw" style={category.position && { objectPosition: category.position }} alt="" loading="lazy" decoding="async" /></span>
-                <span className="home-category-name">{category.title}</span>
+                <span className="home-category-name"><span>{category.title}</span><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M4 12h16m-7-7 7 7-7 7" /></svg></span>
               </LocalizedLink>
             ))}
           </div>

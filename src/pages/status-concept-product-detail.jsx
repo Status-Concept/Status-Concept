@@ -16,6 +16,7 @@ import ProductFinishes from '../components/product/ProductFinishes'
 import ProductPhotos from '../components/product/ProductPhotos'
 import ProductSizes from '../components/product/ProductSizes'
 import ProductTabs from '../components/product/ProductTabs'
+import SicilyPlan from '../components/product/SicilyPlan'
 import { dimensionColumns } from '../utils/dimensions'
 import PhoneBar from '../components/product/PhoneBar'
 import RelatedProducts from '../components/product/RelatedProducts'
@@ -37,6 +38,7 @@ import { detailCollection } from '../utils/detailCollection'
 import { enquiryPath, samplesPath } from '../utils/enquiryPath'
 import { productSrcSet } from '../utils/imageVariants'
 import { getLangFromPath, withLang } from '../utils/language'
+import { hasFixedPresentation } from '../utils/hasFixedPresentation'
 import { portuguese } from '../utils/portuguese'
 import { withQuery } from '../utils/withQuery'
 import { getProductFacets } from '../data/productTaxonomy'
@@ -47,7 +49,7 @@ import { parasolPhoto } from '../data/approvedWhitePhotos'
 import { photoDescriptions } from '../utils/photoDescriptions'
 import { productCollectionLabel } from '../utils/productLabels'
 import { matchesFeature, relatedFeatures, relatedProducts } from '../utils/relatedProducts'
-import { earlierSavedId, fabricCode, fabricFor, selectionLine, terraceItem } from '../utils/terrace'
+import { earlierSavedId, editableProduct, fabricCode, fabricFor, selectionLine, terraceItem } from '../utils/terrace'
 import { terraceArc } from '../utils/terraceArc'
 import { siteAddress } from '../utils/siteAddress'
 import { whatsappUrl } from '../utils/whatsapp'
@@ -77,7 +79,8 @@ function bespokePath(id, { product, selection, table, finish, part }) {
 function ProductPage({ id, product }) {
   const navigate = useNavigate()
   const location = useLocation()
-  const { isFavorite, toggleFavorite } = useFavorites()
+  const { isFavorite, toggleFavorite, favorites, replaceChoice } = useFavorites()
+  const [editFailed, setEditFailed] = useState(false)
   const pt = getLangFromPath(location.pathname) === 'pt'
   const params = new URLSearchParams(location.search)
   // The query of the last finish chosen. A second click can arrive before React renders the
@@ -258,6 +261,30 @@ function ProductPage({ id, product }) {
   })
   const entry = savedAs(selection, earlierSavedId({ product, part: selectedPart }, selection.id), isFavorite)
   const saved = isFavorite(entry.id)
+  const editing = replaceChoice && favorites.find(item => item.id === location.state?.editChoice && editableProduct(item) === id)
+  const duplicate = editing && saved && entry.id !== editing.id
+  const saveButton = useRef(null)
+  const pendingEdit = useRef(null)
+  useLayoutEffect(() => {
+    const pending = pendingEdit.current
+    if (!pending) return
+    pendingEdit.current = null
+    if (pending.search === location.search && pending.id === editing?.id) saveButton.current?.click()
+  }, [location.search, editing?.id])
+  const editActions = editing && <div className="edit-choice" data-no-translate>
+    <button ref={saveButton} className="cb cg" type="button" disabled={duplicate || needsPiece} onClick={() => {
+      // A rapid second click can precede the router's render of the new choice.
+      if (latestSearch.current !== location.search) {
+        pendingEdit.current = { search: latestSearch.current, id: editing.id }
+        return
+      }
+      if (replaceChoice(editing.id, selection)) goTo('/favorites')
+      else setEditFailed(true)
+    }}>{pt ? 'Guardar alterações' : 'Save changes'}</button>
+    <LocalizedLink to="/favorites">{pt ? 'Cancelar' : 'Cancel'}</LocalizedLink>
+    {duplicate && <p role="status">{pt ? 'Esta opção já está no seu terraço.' : 'This option is already on your terrace.'}</p>}
+    {editFailed && <p role="alert">{pt ? 'A lista mudou. Volte ao seu terraço.' : 'The list has changed. Return to My Terrace.'}</p>}
+  </div>
   const save = event => {
     toggleFavorite(entry)
     terraceArc(event.currentTarget, saved, mainPhoto.current, active)
@@ -273,6 +300,8 @@ function ProductPage({ id, product }) {
   const whatsapp = whatsappUrl((pt ? 'Olá STATVS, gostaria de receber uma proposta para: ' : 'Hello STATVS, please send me a proposal for: ') + enquiryName + '\n' + siteAddress(page, pt))
 
   const isKitchen = product.category === 'kitchen'
+  const fixed = hasFixedPresentation(product)
+  const actions = editActions || <ProductActions saved={saved} onSave={save} proposalPath={proposalPath} piece={asked} enquiryName={enquiryName} page={page} whatsapp={whatsapp} pt={pt} />
   const kitchenRange = product.collectionSlug || location.state?.product?.collection
   const kitchenPhoto = isKitchen && kitchenCollectionPhotos[kitchenRange]
   const pieces = detailCollection(product)
@@ -323,7 +352,7 @@ function ProductPage({ id, product }) {
           {needsPiece && pieces.length > 0 && <a className="detail-choose-piece" href="#collection-pieces" data-no-translate>
             {pt ? 'Escolher uma peça para ver os tecidos' : 'Choose a piece to see its fabrics'} <span aria-hidden="true">↓</span>
           </a>}
-          {hasColourPreview && <ProductColourPicker model={previewTarget} variants={fabricVariants(product, modulePart)}
+          {hasColourPreview && <ProductColourPicker model={previewTarget} variants={fabricVariants(product, modulePart)} showNames={!fixed}
             selected={previewColour} onChange={chooseFabric} pt={pt} samplesPath={samples}
             settingFabric={originals[active] === product.settingImage ? undefined : settingFabrics[id]}
             photoFabric={product.photoFabrics?.[studioIndex] || photographedFabric}
@@ -357,13 +386,16 @@ function ProductPage({ id, product }) {
           {previewError && <p role="alert">{pt ? 'Não foi possível carregar esta cor. Mostramos o original.' : 'This colour could not load. Showing the original.'}</p>}
 
           {product.sizeOptions?.length > 0 && <ProductSizes options={product.sizeOptions} selected={selectedSize} pt={pt} onChange={chooseSize} />}
-          {!product.fixedFinishes && isFurniture
+          {!fixed && actions}
+          {!editing && !product.fixedFinishes && isFurniture
             && <LocalizedLink data-no-translate className="bespoke-entry" to={bespokePath(id, { product, selection, table, finish, part: selectedPart })}>
               {pt ? 'Explorar acabamentos por medida' : 'Explore bespoke finishes'}
             </LocalizedLink>}
-          <ProductActions saved={saved} onSave={save} proposalPath={proposalPath} piece={asked} enquiryName={enquiryName} page={page} whatsapp={whatsapp} pt={pt} />
+          {fixed && actions}
           {!dimensionColumns(measured).length && !product.sizeOptions?.length && <LocalizedLink data-no-translate className="dimension-request" to={proposalPath + '&dimensions=1'}>{pt ? 'Pedir medidas' : 'Ask for dimensions'}</LocalizedLink>}
-          <ProductTabs product={measured} displayName={displayName} pt={pt} active={activeTab} onChange={setActiveTab} />
+          <ProductTabs product={measured} displayName={displayName} pt={pt} active={activeTab} onChange={setActiveTab}
+            length={table?.size?.label} part={modulePart} />
+          {id === 'sicily-modular-set' && <SicilyPlan pt={pt} />}
         </aside>
       </div>
 
@@ -382,7 +414,7 @@ function ProductPage({ id, product }) {
         features={relatedFeatures(product, allRelated, pt)} feature={relatedFeature} pt={pt} onFeature={setRelatedFeature} allPath={CATEGORY_SLUGS[getProductFacets(product).category] ? '/products?cat=' + getProductFacets(product).category : '/products'} />}
       </main>
 
-      {<PhoneBar saved={saved} onSave={save} proposalPath={proposalPath} whatsapp={whatsapp} pt={pt}>
+      {!editing && <PhoneBar saved={saved} onSave={save} proposalPath={proposalPath} whatsapp={whatsapp} pt={pt}>
         {showsChoice &&
           <button type="button" className="finish-preview" aria-label={pt ? 'Ampliar pré-visualização' : 'Enlarge preview'} onClick={() => setLightboxOpen(true)}>
             <FabricImage view={views[active]} src={images[active]} srcSet={productSrcSet(images[active])} sizes="78px" alt="" />

@@ -184,6 +184,18 @@ export function FavoritesProvider({ children }) {
 
   const isFavorite = (id) => favorites.some((f) => favoriteId(f) === id);
 
+  // A local edit replaces one row, never merges two different notes or quantities.
+  const replaceChoice = (id, choice) => {
+    if (user || !choice.id) return false;
+    const current = latest(STORAGE_KEY, favorites);
+    const previous = current.find(item => favoriteId(item) === id);
+    if (!previous || current.some(item => favoriteId(item) === choice.id && choice.id !== id)) return false;
+    const next = { ...choice, quantity: previous.quantity || 1, note: previous.note, addedAt: previous.addedAt };
+    setFavorites(current.map(item => item === previous ? next : item));
+    setFavoriteDetails(prev => ({ ...latest(DETAILS_KEY, prev), [choice.id]: next }));
+    return true;
+  };
+
   const toggleFavorite = async (product) => {
     const id = favoriteId(product);
     if (!id) return;
@@ -240,7 +252,7 @@ export function FavoritesProvider({ children }) {
   };
 
   return (
-    <FavoritesContext.Provider value={{ favorites: favorites.filter(item => !isWithdrawnSet(item)), setQuantity, setNote, isFavorite, toggleFavorite, removeFavorite, clearFavorites, loading, refreshFavorites: loadSupabaseFavorites }}>
+    <FavoritesContext.Provider value={{ favorites: favorites.filter(item => !isWithdrawnSet(item)), replaceChoice: user ? null : replaceChoice, setQuantity, setNote, isFavorite, toggleFavorite, removeFavorite, clearFavorites, loading, refreshFavorites: loadSupabaseFavorites }}>
       {children}
     </FavoritesContext.Provider>
   );

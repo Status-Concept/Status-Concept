@@ -1,3 +1,5 @@
+import { lisbonSizes } from './diningCapacity'
+
 // Sizes of the furniture, in centimetres, as the previous website listed them for the same product.
 // Approved by the owner on 24-12-2026. Pieces without a size there are left out: never fill one in by estimate.
 // The two kinds of table keep their own headings, because a length is not always the width of the piece.
@@ -75,7 +77,7 @@ export const furnitureSizes = {
   'bali-lounge-2': [long('Armchair', 79, 83, 97), long('Footstool', 63, 56, 42)],
   'bora-bora-slim': [long('Bar table', 160, 66, 109)],
   // The Lisbon Dining Table: the lengths are the ones of tableFinishes.js.
-  'local-product-2c87b088d9e8': [long('6 seats', 166, 90, 76), long('8 seats', 226, 90, 76), long('10 seats', 284, 98, 76)],
+  'local-product-2c87b088d9e8': lisbonSizes.map(({ length, width, seats }) => long(seats + ' seats', length, width, 76)),
   // Of the single. The double says so in baliCollection.js: the previous website did not list its size.
   bali: [long('Single sun lounger', 203, 90, 38)],
   'crete-sun-lounger': [long('Sun lounger', 213, 90, 33)],

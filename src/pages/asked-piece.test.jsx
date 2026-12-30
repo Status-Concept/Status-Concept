@@ -105,10 +105,15 @@ it.each(['en', 'pt'])('keeps pieces that left the collection in My Terrace, said
   expect(whatsapp()).toContain('1 × ')
   expect(whatsapp()).not.toContain('2 × ')
   expect(whatsapp()).not.toContain('Made up')
-  const text = whatsapp()
+  const text = whatsapp().split('\n')[1].replace(' · ', '')
   fireEvent.click(document.querySelector('aside a[href*="terrace=1"]'))
   const field = await waitFor(() => { const box = document.getElementById('enquiry-message'); expect(box).toBeTruthy(); return box }, slow)
-  await waitFor(() => expect(field.value).toBe(text))
+  await waitFor(() => expect(document.querySelector('.enquiry-selection ul')?.textContent).toBe(text))
+  expect(field.value).toBe('')
+  expect(field.required).toBe(false)
+  fireEvent.change(field, { target: { value: 'Blue fabric please' } })
+  expect(document.querySelector('.enquiry-selection ul').textContent).toBe(text)
+  expect(field.value).toBe('Blue fabric please')
 }, 20000)
 
 it('sends no request when nothing in the list is sold any more', async () => {

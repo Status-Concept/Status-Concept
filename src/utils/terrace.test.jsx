@@ -5,7 +5,7 @@ import App from '../App'
 import { publicSearchProducts, routableProducts } from '../data/productCatalog'
 import { fabrics } from '../data/fabrics'
 import { canonicalSavedId } from '../data/savedViews'
-import { currentPhoto, inLanguage, savedState, terraceItem, selectionLine, terraceMessage } from './terrace'
+import { currentPhoto, inLanguage, savedState, terraceItem, selectionLine, terraceMessage, terraceDraft } from './terrace'
 import { cardSelection } from './cardSelection'
 
 afterEach(() => { cleanup(); localStorage.clear() })
@@ -18,6 +18,15 @@ it('keeps configuration, SKU, quantity, frame and fabric code together', () => {
   const line = selectionLine({ ...item, quantity: 3 }, true)
   for (const word of ['3 ×', 'Módulo central', '3756', 'Ref. A1', 'Branco']) expect(line).toContain(word)
   expect(terraceMessage([item], false)).toContain('Centre module')
+})
+
+it('omits only automatic URLs when shortening a list', () => {
+  const url = 'https://statusconcept.site/en/product/duna/'
+  const note = '245 cm\n' + url
+  const { text, compact } = terraceDraft([{ id: 'duna', note }], false)
+  expect(text).toContain(note + '\n' + url)
+  expect(compact).toContain(note)
+  expect(compact.split(url)).toHaveLength(2)
 })
 
 it('restores guest variants and existing favourites before requesting a quotation', async () => {
@@ -42,8 +51,22 @@ it('restores guest variants and existing favourites before requesting a quotatio
   expect(message).toContain('10040')
   expect(message).toContain('White')
   fireEvent.click(screen.getByRole('link', { name: /Review enquiry/ }))
-  const field = await screen.findByLabelText('Message')
-  await waitFor(() => expect(field.value).toBe(message))
+  const field = await screen.findByLabelText('Message (optional)')
+  const rows = () => document.querySelectorAll('.enquiry-selection li')
+  expect(rows()).toHaveLength(2) // the unmatched legacy piece stays in favourites only
+  expect(rows()[0].textContent).toContain('2 × Berlin Modular Sofa')
+  expect(rows()[0].textContent).not.toContain('https://')
+  fireEvent.change(field, { target: { value: 'Please deliver on Friday.' } })
+  fireEvent.click(screen.getByRole('link', { name: 'Edit pieces' }))
+  const saved = await screen.findAllByRole('article')
+  fireEvent.click(within(saved[2]).getByRole('button', { name: /^Remove: / }))
+  fireEvent.click(screen.getByRole('link', { name: /Review enquiry/ }))
+  expect((await screen.findByLabelText('Message (optional)')).value).toBe('Please deliver on Friday.')
+  expect(rows()).toHaveLength(1)
+  const revised = document.querySelector('.enquiry-selection ul').textContent
+  expect(revised).toContain('2 × Berlin Modular Sofa')
+  expect(revised).toContain('3758')
+  expect(revised).not.toContain('10040')
 }, 15000)
 
 const FAVOURITES = 'status_concept_favorites'

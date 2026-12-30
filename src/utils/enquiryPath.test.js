@@ -33,7 +33,7 @@ it('leaves the addresses out of a link before it asks to paste the text', () => 
   const piece = '1 × Berlin Modular Sofa · Fabric Lead Chiné 3756'
   const mail = count => {
     const body = Array(count).fill(piece + '\n' + siteAddress('/product/berlin-modular-sofa?fabric=3756', false)).join('\n')
-    return enquiryMailto({ to: 'a@b.pt', subject: 'x', body, notice: 'paste' })
+    return enquiryMailto({ to: 'a@b.pt', subject: 'x', body, compact: Array(count).fill(piece).join('\n'), notice: 'paste' })
   }
   expect(mail(3)).toMatchObject({ complete: true, href: expect.stringContaining('statusconcept.site') })
   expect(mail(12)).toMatchObject({ complete: true, href: expect.not.stringContaining('statusconcept.site') })

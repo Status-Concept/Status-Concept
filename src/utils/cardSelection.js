@@ -8,7 +8,7 @@ import { terraceItem } from './terrace'
 /** What the heart of a card saves: what the product page shows first, so both know it is saved. */
 export function cardSelection(product, pt, variant) {
   const name = fabricTitle(titleOf(product, pt), variant?.name)
-  const table = tableChoice(product.id, new URLSearchParams())
+  const table = tableChoice(product.id, new URLSearchParams(product.route?.split('?')[1]))
   const size = table?.size || product.sizeOptions?.[0]
   const configuration = table && tableCaption(table)
   const tableFinishes = { top: table?.top.code, frame: table?.frame.name, size }

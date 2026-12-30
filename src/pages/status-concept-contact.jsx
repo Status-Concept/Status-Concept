@@ -9,6 +9,7 @@ import { ROBOT_CHECK_KEY, SITE_FEATURES } from "../config/sitePhase";
 import { SHOWROOMS, CONTACT, OPENING, callCost } from "../data/showrooms";
 import { useFavorites } from "../FavoritesContext";
 import { useSelectionDraft } from "../utils/selectionDraft";
+import { productSrcSet } from "../utils/imageVariants";
 import { enquiryMailto, enquiryWhatsapp, pasteNotice } from "../utils/enquiryLink";
 import { askedPage, askedProduct, openingLine, visitLine } from "../utils/enquiryPath";
 import { enquiryText, INTERESTS, isEmail, VISITORS } from "../utils/enquiryText";
@@ -55,8 +56,9 @@ const CONTACT_PAGE = () => {
   const showroomKey = SHOWROOMS.find(({ key }) => key === searchParams.get("showroom"))?.key || "";
   const visit = searchParams.get("visit") === "1";
   const chosenShowroom = visit && SHOWROOMS.find(({ key }) => key === formData.showroom);
-  const selection = useSelectionDraft(searchParams, favorites, pt, visit ? visitLine({ showroom: chosenShowroom, list: true }, pt) : undefined);
+  const { text: selection, compact, rows, pending, failed } = useSelectionDraft(searchParams, favorites, pt, visit ? visitLine({ showroom: chosenShowroom, list: true }, pt) : undefined);
   const directEnquiry = visit || searchParams.get("enquiry") === "1";
+  const terrace = searchParams.has("terrace");
   // A product enquiry can arrive via ?product= or router state (from a product page).
   const enquiryProduct = askedProduct(searchParams, pt) || location.state?.product || "";
   const productPage = askedPage(searchParams);
@@ -90,7 +92,7 @@ const CONTACT_PAGE = () => {
   const [copyStatus, setCopyStatus] = useState("");
 
   const page = productPage && '\n' + siteAddress(productPage, pt);
-  const draft = selection || (visit ? visitLine({ showroom: chosenShowroom, name: enquiryProduct }, pt) + page : enquiryProduct ? (
+  const draft = terrace ? "" : selection || (visit ? visitLine({ showroom: chosenShowroom, name: enquiryProduct }, pt) + page : enquiryProduct ? (
     dimensions
       ? (pt ? 'Gostaria de saber as medidas de: ' : 'Please send me the dimensions of: ') + enquiryProduct + '.'
       : (pt ? 'Gostaria de pedir uma proposta para: ' : "I'd like a proposal for: ") + enquiryProduct + '.'
@@ -110,11 +112,14 @@ const CONTACT_PAGE = () => {
     ...prev, visitor: visitorKind || prev.visitor, showroom: visit ? showroomKey || prev.showroom : "", day: visit ? prev.day : "",
   })), [visit, showroomKey, visitorKind]);
 
+  // The list is always built from today's saved pieces. Only the visitor's note is editable.
+  const withNote = list => [list, formData.terraceNote].filter(Boolean).join("\n\n");
+  const message = terrace ? withNote(selection) : formData.message;
   const errors = {
     name: !formData.name.trim() && (pt ? "Escreva o seu nome." : "Please enter your name."),
     email: !formData.email.trim() ? (pt ? "Escreva o seu email para podermos responder." : "Please enter your email so we can reply.")
       : !isEmail(formData.email.trim()) && (pt ? "Verifique o email. Exemplo: nome@exemplo.pt" : "Please check the email address. Example: name@example.com"),
-    message: !formData.message.trim() && (pt ? "Diga-nos em poucas palavras o que procura." : "Please tell us in a few words what you are looking for."),
+    message: !message.trim() && (pt ? "Diga-nos em poucas palavras o que procura." : "Please tell us in a few words what you are looking for."),
   };
   const [checked, setChecked] = useState(false);
 
@@ -134,7 +139,7 @@ const CONTACT_PAGE = () => {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    if (status === "sending") return;
+    if (status === "sending" || pending || failed) return;
     const missing = Object.keys(errors).find((field) => errors[field]);
     setChecked(Boolean(missing));
     if (missing) {
@@ -161,8 +166,9 @@ const CONTACT_PAGE = () => {
       return;
     }
     setStatus("sending");
-    const enquiry = { ...formData, product: enquiryProduct, lang: pt ? "pt" : "en", leave_empty: event.currentTarget.elements.leave_empty.value,
+    const enquiry = { ...formData, message, product: enquiryProduct, lang: pt ? "pt" : "en", leave_empty: event.currentTarget.elements.leave_empty.value,
       ...(checksRobots && { robot_check: robotAnswer }) };
+    delete enquiry.terraceNote;
     try {
       await sendEnquiry(enquiry);
       setStatus("sent");
@@ -180,9 +186,10 @@ const CONTACT_PAGE = () => {
   };
 
   // Pre-composed mailto so a failed submit still has a one-click manual route.
-  const { subject: enquirySubject, body: enquiryBody } = enquiryText({ ...formData, product: enquiryProduct }, pt);
+  const { subject: enquirySubject, body: enquiryBody } = enquiryText({ ...formData, message, product: enquiryProduct }, pt);
   const notice = pasteNotice(pt);
-  const email = enquiryMailto({ to: CONTACT.email, subject: enquirySubject, body: enquiryBody, notice });
+  const shortBody = compact && enquiryText({ ...formData, message: withNote(compact), product: enquiryProduct }, pt).body;
+  const email = enquiryMailto({ to: CONTACT.email, subject: enquirySubject, body: enquiryBody, compact: shortBody, notice });
 
   const copyEnquiry = async (text = `${enquirySubject}\n\n${enquiryBody}`) => {
     try {
@@ -194,7 +201,7 @@ const CONTACT_PAGE = () => {
   };
 
   const whatsappProps = (body) => {
-    const { href, complete } = enquiryWhatsapp({ body, notice });
+    const { href, complete } = enquiryWhatsapp({ body, notice, compact: body === enquiryBody ? shortBody : compact && withNote(compact) });
     return { href, target: "_blank", rel: "noopener noreferrer", onClick: complete ? undefined : () => copyEnquiry(body) };
   };
 
@@ -227,7 +234,7 @@ const CONTACT_PAGE = () => {
               alt=""
             />
             <address className="contact-channels" aria-label={pt ? "Fale connosco" : "Get in touch"}>
-              <a {...whatsappProps(formData.message || (pt ? "Olá STATVS, gostaria de ajuda com o meu espaço exterior." : "Hello STATVS, I'd like help with my outdoor space."))}>
+              <a {...whatsappProps(message || (pt ? "Olá STATVS, gostaria de ajuda com o meu espaço exterior." : "Hello STATVS, I'd like help with my outdoor space."))}>
                 <ContactIcon>
                   <path d="M3.5 17a10 10 0 1 1 3.6 3.7L2 22z" />
                   <path fill="currentColor" stroke="none" d="M7.1 7c.5-.6 1.5-.6 1.9-.5.3 0 .4.3.6.7l1 2.3c.1.3 0 .5-.2.8l-.9 1c-.2.2 0 .5.1.7.7 1.2 1.8 2.2 3.2 2.8.3.1.5.1.7-.1l1-1.3c.2-.3.4-.3.7-.2l2.4 1.2c.4.2.4.5.3 1-.2 1.4-1.8 2.2-3.1 2.1-3.4-.3-7.9-4.1-8.5-7.7-.2-1 .2-2.1.8-2.8Z" />
@@ -322,9 +329,23 @@ const CONTACT_PAGE = () => {
                   {projectFields}
                 </details>
               )}
+              {failed && <p role="alert" data-no-translate>{pt ? "Não foi possível verificar as peças. Recarregue a página para tentar de novo." : "We could not check the pieces. Reload the page to try again."}</p>}
+              {terrace && selection && <section className="enquiry-selection" data-no-translate>
+                <h2>{pt ? "O meu terraço" : "My Terrace"}</h2>
+                <LocalizedLink to="/favorites">{pt ? "Editar peças" : "Edit pieces"}</LocalizedLink>
+                <ul>
+                  {rows.map(({ id, name, photo, details, note }) => <li key={id}>
+                    {photo && <img src={photo} srcSet={productSrcSet(photo)} sizes="72px" width="72" height="60" alt="" loading="lazy" />}
+                    <div><strong>{name}</strong>{details && <span>{details}</span>}{note && <span>{note}</span>}</div>
+                  </li>)}
+                </ul>
+              </section>}
               <div className="rd-field">
-                <label htmlFor="enquiry-message">Message</label>
-                <textarea id="enquiry-message" name="message" rows={selection && searchParams.has('terrace') ? Math.min(favorites.length * 3 + 3, 14) : 5} maxLength={20000} value={formData.message} onChange={change} required {...errorProps("message")} />
+                <label htmlFor="enquiry-message" data-no-translate>{pt ? "Mensagem" : "Message"}{terrace && selection ? " " + optional : ""}</label>
+                <textarea id="enquiry-message" name="message" rows={terrace ? 3 : 5} maxLength={20000}
+                  value={terrace ? formData.terraceNote || "" : formData.message}
+                  onChange={terrace ? event => change({ target: { name: "terraceNote", value: event.target.value } }) : change}
+                  required={!terrace || !selection} {...errorProps("message")} />
                 <FieldError field="message" text={shownErrors.message} />
                 <p id="enquiry-message-note" className="field-note fs" data-no-translate>{pt
                   ? "Envie uma fotografia ou esboço com medidas por " + (SITE_FEATURES.enquiryEmail ? "WhatsApp." : "WhatsApp ou email.")
@@ -333,7 +354,7 @@ const CONTACT_PAGE = () => {
               {/* Only programs that fill in every field reach this one. */}
               <div className="contact-trap" aria-hidden="true"><input name="leave_empty" tabIndex={-1} autoComplete="off" /></div>
               {checksRobots && <RobotCheck key={attempt} onAnswer={setRobotAnswer} pt={pt} />}
-              <button type="submit" className="cb cg" style={{ alignSelf: "start", opacity: status === "sending" ? 0.6 : 1 }} disabled={status === "sending"}>
+              <button type="submit" className="cb cg" style={{ alignSelf: "start", opacity: status === "sending" ? 0.6 : 1 }} disabled={status === "sending" || pending || failed}>
                 {status === "sending" ? "Sending…" : (SITE_FEATURES.enquiryEmail ? "Send enquiry" : "Prepare email enquiry")}
               </button>
               {replies.length > 0 && <p className="field-note fs" data-no-translate>{replies.join(" ")}</p>}

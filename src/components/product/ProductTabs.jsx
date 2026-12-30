@@ -1,17 +1,31 @@
 import { dimensionColumns, dimensionRows, dimensionText } from '../../utils/dimensions'
 import { portuguese } from '../../utils/portuguese'
 import { specText } from '../../utils/specText'
+import { hasFixedPresentation } from '../../utils/hasFixedPresentation'
+import Footprint from './Footprint'
 
-function Dimensions({ product, displayName, pt }) {
+function Dimensions({ product, displayName, pt, length, part }) {
   const rows = dimensionRows(product)
   const columns = dimensionColumns(product)
+  const guide = !hasFixedPresentation(product)
+  const axes = pt
+    ? { l: 'Comprimento', w: 'Largura', d: 'Profundidade', h: 'Altura', sh: 'Altura do assento' }
+    : { l: 'Length', w: 'Width', d: 'Depth', h: 'Height', sh: 'Seat height' }
+  const symbols = { l: '↔', w: columns.some(([key]) => key === 'l') ? '↗' : '↔', d: '↗', h: '↕', sh: '↕' }
   return <>
+    {guide && <Footprint key={product.id} product={product} rows={rows} pt={pt} length={length} part={part} />}
+    {guide && <div className="dimension-key" data-no-translate>
+      {columns.map(([side, en, label]) => <span key={side}>
+        <span aria-hidden="true">{symbols[side]}</span>
+        {pt ? label : en} · {axes[side]}
+      </span>)}
+    </div>}
     <table className="rd-dim-table fs">
       <caption className="sr-only" data-no-translate>{pt ? `Medidas: ${displayName}` : `Dimensions: ${displayName}`}</caption>
       <thead>
         <tr>
           <th scope="col" data-no-translate>{pt ? 'Peça' : 'Piece'}</th>
-          {columns.map(([side, en, ptHeading]) => <th key={side} scope="col" data-no-translate>{pt ? ptHeading : en}</th>)}
+          {columns.map(([side, en, ptHeading]) => <th key={side} scope="col" aria-label={guide ? axes[side] : undefined} data-no-translate>{pt ? ptHeading : en}</th>)}
         </tr>
       </thead>
       <tbody data-no-translate>
@@ -42,7 +56,7 @@ const Materials = ({ product, pt }) => <div className="rd-spec-list fs">
 </div>
 
 /** Specifications, measurements and materials, each behind its own button. On paper all of them are open. */
-export default function ProductTabs({ product, displayName, pt, active, onChange }) {
+export default function ProductTabs({ product, displayName, pt, active, onChange, length, part }) {
   const tabs = [
     { key: 'specs', label: 'Specs', Panel: Specs, available: (product.specs || []).length > 0 || product.seats > 0 },
     { key: 'dimensions', label: 'Dimensions', Panel: Dimensions, available: dimensionColumns(product).length > 0 },
@@ -61,7 +75,7 @@ export default function ProductTabs({ product, displayName, pt, active, onChange
     {tabs.map(({ key, label, Panel }) => (
       <div key={key} id={`product-${key}`} className="rd-tab-panel" hidden={open !== key}>
         <p className="only-on-paper fs">{label}</p>
-        <Panel product={product} displayName={displayName} pt={pt} />
+        <Panel product={product} displayName={displayName} pt={pt} length={length} part={part} />
       </div>
     ))}
   </>

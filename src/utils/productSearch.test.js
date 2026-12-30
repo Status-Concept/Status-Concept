@@ -113,7 +113,7 @@ describe('search on the published catalogue', () => {
     ['rope', 4], ['corda', 4], ['cordas', 4], ['Dining sets', 12], ['dining set', 12], ['conjunto de jantar', 12],
     ['outdoor furniture', 60], ['mobiliário', 60], ['mobiliário de exterior', 60], ['refeições', 15],
     ['soluções de sombra', 5], ['Shade solutions', 5], ['pergola', 5], ['toldo', 5],
-    ['cadeiras altas', 2], ['mesas altas', 3], ['stool', 2], ['coffee table', 1], ['mesas de centro', 1], ['mesas de apoio', 2],
+    ['cadeiras altas', 2], ['stool', 2], ['coffee table', 1], ['mesas de centro', 1], ['mesas de apoio', 2],
     ['sunbed', 10], ['Sun loungers & Day Beds', 13], ['Sun loungers & daybeds', 13], ['Espreguiçadeiras e daybeds', 13], ['Espreguiçadeiras e camas de exterior', 13], ['chaise longue', 1], ['mesa redonda', 2], ['round table', 2],
     ['tecido', 20], ['estofado', 20], ['cozinhas exteriores', 50], ['frigoríficos', 13], ['lava-loiças', 4], ['ABA09.0002', 1], ['PW1', 1],
   ])('finds products for "%s"', (query, least) => {
@@ -173,7 +173,11 @@ describe('the same search in both languages', () => {
     const text = product => normalizeSearchText([product.name, product.ptName, product.copy, product.tagline, product.captions].flat(3).join(' '))
     for (const [query, words] of [['2 lugares', /\b(two seat|2 seat|dois lugares)/], ['3 lugares', /\b(three seat|3 seat|tres lugares)/]])
       expect(ids(query)).toEqual(publicSearchProducts.filter(product => words.test(text(product))).map(({ id }) => id).sort())
-    expect([ids('mesa 8 lugares'), ids('mesa para 8'), ids('table for 8')]).toEqual([[], [], []])
+    for (const query of ['mesa 8 lugares', 'mesa para 8', 'table for 8', 'mesa de 10 lugares', 'mesa 226 cm']) {
+      expect(ids(query), query).toEqual(['local-product-2c87b088d9e8'])
+    }
+    expect(ids('mesa para 12')).toEqual([])
+    expect(ids('mesa 6')).toEqual(['laguna-dining-table', 'local-product-2c87b088d9e8'])
   })
 
   it('keeps parasols out of the upholstered pieces, and cabinets out of the covers', () => {
@@ -312,13 +316,25 @@ it('tells a lamp from a light colour, and a sink from the Cuba table', () => {
 
 it('puts a whole word before the start of one', () => {
   const names = query => findResults(publicSearchProducts, query).found.map(product => product.name)
-  for (const query of ['bar table', 'bar tables', 'mesas altas', 'mesa de bar']) expect(names(query).slice(0, 2), query).toEqual(['Reno Bar Table', 'Bora Bora Slim Bar Table & Chairs'])
+  for (const query of ['bar table', 'bar tables', 'mesas altas', 'mesa de bar', 'mesa alta', 'high table']) expect(names(query), query).toEqual(['Reno Bar Table', 'Bora Bora Slim Bar Table & Chairs'])
   expect(names('bar').indexOf('Bari Firepit Coffee Table')).toBeGreaterThan(names('bar').indexOf('Reno Bar Chair'))
   expect(names('bari')[0]).toBe('Bari Firepit Coffee Table')
 })
 
+it.each([['mesa 284 × 98 cm', 284], ['table 90 x 166 cm', 166], ['lisbon 284', 284], ['mesa 226 cm 90 cm', 226], ['mesa para 6 166 cm', 166]])('opens the exact table size for %s', (query, length) => {
+  expect(findResults(publicSearchProducts, query).found.map(p => p.diningSize?.length)).toEqual([length])
+})
+
+it.each(['mesa para 6 284 cm', 'mesa 166 cm 10 lugares', 'table 284x90 cm', 'mesa 166 cm 98 cm'])('rejects mismatched table dimensions: %s', query => {
+  expect(searchProducts(publicSearchProducts, query)).toEqual([])
+})
+
 it('finds a piece by the number of seats the showroom wrote for it', () => {
   const products = publicSearchProducts.map(product => product.id === 'laguna-dining-table' ? { ...product, seats: 6 } : product)
-  for (const query of ['table for 6', 'mesa para 6', '6 seater dining table', 'mesa de seis lugares']) expect(searchProducts(products, query).map(({ id }) => id), query).toEqual(['laguna-dining-table'])
-  expect(searchProducts(products, 'table for 8')).toEqual([])
+  for (const query of ['table for 6', 'mesa para 6', '6 seater dining table', 'mesa de seis lugares']) expect(searchProducts(products, query).map(({ id }) => id).sort(), query).toEqual(['laguna-dining-table', 'local-product-2c87b088d9e8'])
+  expect(searchProducts(products, 'table for 8').map(p => p.name)).toEqual(['Lisbon Dining Table'])
+})
+
+it.each(['Pufe Sicily', 'Sicily Ottoman', 'ottoman Sicily'])('finds the individual module: %s', query => {
+  expect(findResults(publicSearchProducts, query).found.map(p => p.route)).toEqual(['/product/sicily-modular-set?part=ottoman'])
 })

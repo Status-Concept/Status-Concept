@@ -74,6 +74,12 @@ it.each([
   const saved = { id: today, route: today }
   expect(savedState(saved)).toBe('offered')
   expect(currentPhoto(saved)).toContain(file)
+  if (today.includes('Charcoal')) {
+    const { terraceMessage } = await import('../utils/terrace')
+    const message = terraceMessage([{ ...saved, name: 'Bali' }], false)
+    expect(message.split('\n')[1]).toContain('Charcoal')
+    expect(message.split('\n')[1]).toContain('Sooty')
+  }
   // The page knows that this very piece is in the list.
   localStorage.setItem('status_concept_favorites', JSON.stringify([{ id: old, route: old.startsWith('/') ? old : '/product/' + old, name: 'Bali' }]))
   await open('/en' + today)

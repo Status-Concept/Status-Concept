@@ -14,6 +14,33 @@ function open(path) {
 }
 
 describe('combined catalogue search filters', () => {
+  it('only filters by confirmed capacities and drops the filter on the chairs tab', async () => {
+    open('/en/products?cat=dining&type=table&seats=8')
+    const remove = await screen.findByRole('button', { name: 'Remove filter: Confirmed seats: 8 seats' })
+    expect(screen.getAllByRole('article')).toHaveLength(1)
+    expect(screen.getByText('226 cm · 8 seats')).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Chairs' }).getAttribute('href')).not.toContain('seats=')
+    fireEvent.click(remove)
+    await waitFor(() => expect(screen.getAllByRole('article').length).toBeGreaterThan(1))
+  })
+
+  it.each([
+    ['/pt/products/dining/?seats=10', '284 cm · 10 lugares', '284'],
+    ['/en/products/?q=table+for+6', '166 cm · 6 seats', '166'],
+    ['/pt/products/?q=mesa+284+cm&view=list', '284 cm · 10 lugares', '284'],
+  ])('carries the matching size to the product and My Terrace: %s', async (path, label, size) => {
+    localStorage.clear()
+    open(path)
+    const card = (await screen.findByText(label)).closest('article')
+    const link = card.querySelector('.rd-card-link')
+    expect(new URL(link.href).searchParams.get('size')).toBe(size)
+    fireEvent.click(card.querySelector('.terrace-heart'))
+    const saved = JSON.parse(localStorage.getItem('status_concept_favorites'))
+    expect(saved).toHaveLength(1)
+    expect(saved[0].size).toBe(size + ' cm')
+    localStorage.clear()
+  })
+
   it('counts and scopes the four separate Sicily pieces consistently', async () => {
     open('/en/products?q=Sicily')
     expect(await screen.findByRole('region', { name: 'Matching collection' })).toBeTruthy()

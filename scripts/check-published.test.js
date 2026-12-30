@@ -9,7 +9,8 @@ const page = (title, { entry = 'index-new.js', robots = '' } = {}) => `<title>${
 const pages = ['/en/', '/pt/', '/en/products/dining/', '/pt/product/oxford-modular-sofa/', '/en/contact/']
 const everyPage = options => Object.fromEntries(pages.map(address => [address, page('Outdoor furniture | STATVS', options)]))
 const noindex = '<meta name="robots" content="noindex,follow" />'
-const sitemap = count => '<urlset>' + '<url><loc>https://example.com/</loc></url>'.repeat(count) + '</urlset>'
+const sitemap = count => '<urlset>' + Array.from({ length: count }, (_, i) =>
+  `<url><loc>https://example.com/${i % 2 ? 'pt' : 'en'}/product/item-${Math.floor(i / 2)}/</loc></url>`).join('') + '</urlset>'
 const files = { '/assets/index-new.js': 'code', '/social/page.jpg': 'picture' }
 const good = { ...everyPage(), ...files, '/robots.txt': 'Allow: /\nSitemap: https://example.com/sitemap.xml', '/sitemap.xml': sitemap(340) }
 const closedSite = { ...everyPage({ robots: noindex }), ...files, '/robots.txt': 'Allow: /' }
@@ -43,6 +44,22 @@ it('notices that visitors still get the version before', async () => {
 
 it('does not take a refusal to a program for a broken site', async () => {
   await expect(check({}, { status: 403 })).rejects.toThrow('by hand')
+})
+
+it('retains a failed page when a later request is rate limited', async () => {
+  const problems = await check({ '/en/': 'missing title' }, { status: 429 })
+  expect(problems).toContain('/en/ is not a page of the site')
+  expect(problems.join()).toContain('429')
+})
+
+it('detects duplicates and missing product languages in large sitemaps', async () => {
+  const missing = sitemap(340).replace('/pt/product/item-77/', '/pt/product/item-999/')
+  expect(await check({ ...good, '/sitemap.xml': missing })).toContain('/sitemap.xml is missing 1 pt product translations, including item-77')
+  const filtered = sitemap(340).replace('/pt/product/item-77/', '/pt/product/item-77/?size=226')
+  expect(await check({ ...good, '/sitemap.xml': filtered })).toContain('/sitemap.xml contains invalid or non-canonical addresses')
+  const repeated = sitemap(340).replaceAll(/item-\d+/g, 'one')
+  expect(await check({ ...good, '/sitemap.xml': repeated })).toContain('/sitemap.xml contains duplicate addresses')
+  expect(await check({ ...good, '/sitemap.xml': sitemap(340).replaceAll('/pt/', '/en/') })).toContain('/sitemap.xml has no pt products')
 })
 
 it('finds nothing wrong with a site that is still closed', async () => {

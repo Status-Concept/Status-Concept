@@ -8,6 +8,7 @@ import KitchenRanges, { featuredModules, kitchenCards } from '../components/cata
 import { ProductGrid, ProductRows, QuickView } from '../components/catalogue/ProductCards'
 import ResultsSearch from '../components/catalogue/ResultsSearch'
 import CatalogueToolbar from '../components/CatalogueToolbar'
+import { diningCapacity, withDiningSize } from '../data/diningCapacity'
 import Layout from '../components/Layout'
 import LocalizedLink from '../components/LocalizedLink'
 import SetTables from '../components/SetTables'
@@ -123,6 +124,8 @@ export default function Products() {
   const typeTabs = hasSearch || collection ? undefined : TYPE_TABS[category]
   // Links from before the tabs name some types in other words.
   const chosenTab = dining ? type : typeNamed(type)
+  const capacityFilter = dining && (!type || type === 'table')
+  const seats = capacityFilter ? searchParams.get('seats') || '' : ''
 
   const shownAddress = location.pathname + location.search
 
@@ -157,28 +160,34 @@ export default function Products() {
   const foundOfBrand = refineProductResults(found, { brand })
 
   const hasBrowseViews = ['lounge', 'dining', 'sunlounger'].includes(category) && !hasSearch && !collection
-  const { products, offersBrands } = (() => {
+  const { products, offersBrands, capacities = [] } = (() => {
     if ((!category && !hasSearch) || unknownRange) return { products: [] }
     const candidates = inCollection ? pieces : expandProductCollection(hasSearch ? found : allProducts, category === 'lounge' ? collection || family : '')
     const within = inCollection ? {} : { category, collection: isKitchen ? kitchenRange : collection || family, builtIn }
 
-    const listed = refineProductResults(candidates, { ...within, subcategory, type, brand })
+    const matches = refineProductResults(candidates, { ...within, subcategory, type, brand })
+    const available = product => product.diningSize ? [String(product.diningSize.seats)]
+      : diningCapacity[product.id]?.map(size => String(size.seats)) || []
+    const listed = seats ? matches.filter(product => available(product).includes(seats))
+      .map(product => withDiningSize(product, seats)) : matches
     // Of one brand only, the list has nothing to choose. The types with tabs of their own are not a filter.
     const brandsHere = new Set(refineProductResults(candidates, { ...within, type: typeTabs ? type : '' }).flatMap(brandsOf))
     return {
       products: sortProducts(listed, { by: sort, hasSearch, category: typeTabs && category, pt }),
       offersBrands: BRANDS.every(name => brandsHere.has(name)),
+      capacities: capacityFilter ? [...new Set(matches.flatMap(available))].sort((a, b) => a - b) : [],
     }
   })()
 
   // A filter, a search or a tab asks for pieces. Without any, a collection is one card.
-  const refined = hasSearch || Boolean(collection || family || type || subcategory || brand)
+  const refined = hasSearch || Boolean(collection || family || type || subcategory || brand || seats)
   const entries = modular && sort === 'featured' ? featuredModules(products, kitchenRange)
     : joinCollections(products, refined ? null : category, groups, { by: sort, pt })
   const goTo = (path, state) => navigate(withLang(path, lang), { state })
   // This address with something changed. Everything else the visitor chose stays, the order and the view too.
   const addressWith = changes => {
     const params = new URLSearchParams(searchParams)
+    if ('cat' in changes || 'type' in changes || 'q' in changes || 'collection' in changes) params.delete('seats')
     if (isKitchen && 'subcat' in changes) params.delete('type')
     for (const [key, value] of Object.entries(changes)) {
       if (value) params.set(key, value)
@@ -228,6 +237,10 @@ export default function Products() {
   const typeOptions = isKitchen || category === 'shade' ? [] : PRODUCT_CATEGORIES.find(({ key }) => key === category)?.types || []
   const productType = pt ? 'Tipo de produto' : 'Product type'
   const fields = [
+    (capacities.length > 0 || seats) && {
+      key: 'seats', label: pt ? 'Lugares confirmados' : 'Confirmed seats', value: seats,
+      options: capacities.map(value => ({ value, label: value + (pt ? ' lugares' : ' seats') })),
+    },
     !typeTabs && (typeOptions.length || type) && { key: 'type', label: productType, value: type, options: typeOptions.map(inPortuguese) },
     !builtIn && (subcategories.length > 1 || subcategory) && {
       key: 'subcat', label: ['lounge', 'dining'].includes(category) ? 'Material' : productType, value: subcategory,

@@ -29,7 +29,6 @@ export const translations = {
   'Try a broader selection': 'Experimente uma seleção mais ampla',
   'Search by product name, choose another source, or clear the filters.': 'Pesquise por nome de produto, escolha outra origem ou limpe os filtros.',
   'Clear filters': 'Limpar filtros',
-  'Explore the catalogue': 'Explorar o catálogo',
   'Contact the team': 'Contactar a equipa',
   'Outdoor living': 'Outdoor living',
   'Clear all': 'Limpar tudo',
@@ -100,7 +99,6 @@ export const translations = {
   'No image': 'Sem imagem',
   'See it in the showroom': 'Ver no showroom',
   // Homepage intro (rewritten)
-  'View all products': 'Ver todos os produtos',
   // Why STATVS (rewritten)
   'Plan your terrace': 'Planear o terraço',
   'Furniture care': 'Cuidados com o mobiliário',

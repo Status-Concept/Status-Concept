@@ -36,6 +36,8 @@ describe('homepage carousel', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }))
     try {
       mount()
+      fireEvent.load(document.querySelector('.home-hero-slide.is-active'))
+      expect(document.querySelectorAll('.home-hero-slide')).toHaveLength(1)
       act(() => vi.advanceTimersByTime(5000))
       expect(activePhoto()).toBe(heroImages[0].src)
       fireEvent.click(screen.getByRole('button', { name: 'Resume slideshow' }))

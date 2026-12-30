@@ -1,4 +1,5 @@
 import { collectionCovers } from '../data/collectionCovers'
+import { diningCapacity, withDiningSize } from '../data/diningCapacity'
 import { brandsOf } from '../data/furnitureBrands'
 import { inspirationSets } from '../data/inspirationSets'
 import { seatsText } from './seatsText'
@@ -226,6 +227,7 @@ function readDocument(product) {
     product.materials,
     product.specs,
     product.dims,
+    diningCapacity[product.id]?.map(({ seats, length, width }) => [seats + ' seats', length && length + 'x' + width + ' cm']),
     product.sizeOptions,
     // As the showroom wrote it in docs/product-facts.csv.
     seatsText(product.seats),
@@ -381,7 +383,39 @@ export function asksForDiningSets(query) {
   return text.search(SET) >= 0 || setsNamed(text).length > 0
 }
 
+// A search for a table describes one variant. Don't pair a length on one
+// row with a different row's capacity, or assume a diameter for Laguna.
+const seatsBeforeSize = new RegExp(' (?:for|para) (' + NUMBER + ') (?=\\d{2,3}(?:cm| cm|x| x))')
+function tableRequest(text) {
+  const pair = text.match(/\b(\d{2,3})x(\d{2,3})(?:cm)?\b/)
+  const sides = pair ? pair.slice(1).map(Number) : [...text.matchAll(/\b(\d{2,3})cm\b/g)].map(match => Number(match[1]))
+  const counts = [...text.matchAll(/\b(\d{1,2})seats\b/g)]
+  const seats = counts.length === 1 ? Number(counts[0][1]) : null
+  const tableLength = text.match(/\b(?:lisbon|table|mesa) (\d{3})$/)?.[1]
+  if (!sides.length && tableLength) sides.push(Number(tableLength))
+  if (!seats && !sides.length) return null
+  return size => (!seats || size.seats === seats) && sides.every(side => side === size.width || side === size.length)
+    && (!pair || Math.max(...sides) === size.length && Math.min(...sides) === size.width)
+}
+
 export function searchProducts(products, query, { limit = Number.POSITIVE_INFINITY } = {}) {
+  const typed = normalizeSearchText(query)
+  if (/\b(?:mesas? (?:altas?|de bar)|bar tables?|high tables?)\b/.test(typed)) {
+    products = products.filter(product => getProductFacets(product).productType.includes('bar-table'))
+    query = typed.replace(/\bhigh tables?\b/, 'bar table')
+  }
+  if (seatsBeforeSize.test(typed)) query = typed.replace(seatsBeforeSize, ' $1 seats ')
+  const request = tableRequest(joinPhrases(normalizeSearchText(query)))
+  if (request) products = products.filter(product => !diningCapacity[product.id] || diningCapacity[product.id].some(request))
+  if (/\b(sicily|sicilia)\b/.test(typed)) {
+    const words = text => normalizeSearchText(text).replace(/\bsicilia\b/, 'sicily').split(' ').sort().join(' ')
+    const named = expandProductCollection(products.filter(p => p.id === 'sicily-modular-set'), 'sicily')
+      .find(p => p.part && [p.name, p.ptName].some(name => words(name) === words(typed)))
+    if (named) return [named].slice(0, limit)
+  }
+  // Only an unqualified table and a small number imply seats, not a dimension or SKU.
+  const seats = typed.match(/^(mesa|table|dining table|mesa de jantar) (\d{1,2})$/)
+  if (seats) query = seats[1] + ' for ' + seats[2]
   const exact = exactSearch(products, query, limit)
   if (exact.length) return exact
   // "Laguna set": the set is on Inspiration, and its table and chairs are here.
@@ -424,5 +458,12 @@ export function findProductCollectionMatch(products, query) {
 /** What a search finds, as the results page lists it, and the collection it names. */
 export function findResults(products, query) {
   const collection = findProductCollectionMatch(products, query)
-  return { collection, found: expandProductCollection(searchProducts(products, query), collection?.key) }
+  const pieces = expandProductCollection(searchProducts(products, query), collection?.key)
+  const text = joinPhrases(normalizeSearchText(query).replace(seatsBeforeSize, ' $1 seats '))
+  const request = tableRequest(text.replace(/^(?:mesa|table|dining table|mesa de jantar) (\d{1,2})$/, '$1seats'))
+  const found = request ? pieces.map(piece => {
+    const sizes = diningCapacity[piece.id]?.filter(request)
+    return sizes?.length === 1 ? withDiningSize(piece, sizes[0].seats) : piece
+  }) : pieces
+  return { collection, found }
 }

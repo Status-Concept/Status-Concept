@@ -10,19 +10,20 @@ import { productThumbnail } from '../utils/productThumbnail'
 import { fabricCode } from '../utils/terrace'
 import '../styles/collection-fabrics.css'
 
-export function FabricSelector({ variants, selected, onChange, pt, original }) {
+export function FabricSelector({ variants, selected, onChange, pt, original, showNames = true }) {
   if (!variants.length) return null
+  const labelClass = showNames ? 'fabric-name' : 'sr-only'
   return <div className="fabric-picker" data-no-translate>
     <div className="fabric-choices" role="group" aria-label={pt ? 'Cor do tecido' : 'Fabric colour'}>
       {original && <button type="button" aria-pressed={!selected} title="Original" onClick={() => onChange(null)}>
         <span className="fabric-texture"><StudioImage src={original} srcSet={productSrcSet(original)} sizes="104px" alt="" aria-hidden="true" width="104" height="104" /></span>
-        <span className="sr-only">Original</span>
+        <span className={labelClass}>Original</span>
       </button>}
       {variants.map(variant => (
         <button type="button" key={variant.name} aria-pressed={variant.name === selected}
           title={fabricLabel(variant.name)} onClick={() => onChange(variant)}>
           <span className="fabric-texture"><img src={fabricChip(variant.swatch)} srcSet={fabricChipSrcSet(variant.swatch)} alt="" aria-hidden="true" width="104" height="104" /></span>
-          <span className="sr-only">{fabricLabel(variant.name)}</span>
+          <span className={labelClass}>{fabricLabel(variant.name)}</span>
         </button>
       ))}
     </div>

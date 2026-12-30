@@ -12,14 +12,15 @@ const NOINDEX = /<meta name="robots" content="noindex/
 // The site has hundreds of addresses. A sitemap with a handful of them lost the products.
 const FEWEST_ADDRESSES = 100
 
-async function problemsNow(site, entry, closed) {
+class ManualCheck extends Error {}
+
+async function problemsNow(site, entry, closed, problems) {
   const open = async address => {
     // A copy kept on the way would be the version before.
     const response = await fetch(new URL(address, site), { headers: { 'cache-control': 'no-cache' }, signal: AbortSignal.timeout(20_000) })
-    if (response.status === 403 || response.status === 429) throw new Error(`The site refuses programs (${response.status}). Open it by hand.`)
+    if (response.status === 403 || response.status === 429) throw new ManualCheck(`${address} refuses programs (${response.status}). Open it by hand.`)
     return { ok: response.ok, status: response.status, type: response.headers.get('content-type') || '', text: await response.text() }
   }
-  const problems = []
   const files = new Set()
   const pictures = new Set()
   for (const address of PAGES) {
@@ -58,23 +59,52 @@ async function problemsNow(site, entry, closed) {
     if (sitemap.ok) problems.push('/sitemap.xml is published, and the site is still closed')
   } else {
     if (robots.ok && !robots.text.includes('Sitemap: ')) problems.push('/robots.txt does not say where the sitemap is')
-    const addresses = sitemap.text.match(/<loc>/g)?.length || 0
+    const addresses = [...sitemap.text.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/g)].map(match => match[1])
+    const unique = new Set(addresses)
     if (!sitemap.ok) problems.push(`/sitemap.xml answers ${sitemap.status}`)
-    else if (addresses < FEWEST_ADDRESSES) problems.push(`/sitemap.xml has only ${addresses} addresses`)
+    else {
+      if (unique.size < FEWEST_ADDRESSES) problems.push(`/sitemap.xml has only ${unique.size} addresses`)
+      if (unique.size !== addresses.length) problems.push('/sitemap.xml contains duplicate addresses')
+      const products = { pt: new Set(), en: new Set() }
+      let malformed = 0
+      for (const address of unique) {
+        const url = URL.canParse(address) && new URL(address)
+        if (!url || url.protocol !== 'https:' || url.search || url.hash || !url.pathname.endsWith('/')) {
+          malformed++
+          continue
+        }
+        const match = url.pathname.match(/^\/(pt|en)\/product\/([^/]+)\/$/)
+        if (match) products[match[1]].add(match[2])
+      }
+      if (malformed) problems.push('/sitemap.xml contains invalid or non-canonical addresses')
+      for (const lang of ['pt', 'en']) {
+        if (!products[lang].size) {
+          problems.push(`/sitemap.xml has no ${lang} products`)
+        } else {
+          const other = lang === 'en' ? 'pt' : 'en'
+          const absent = [...products[other]].filter(slug => !products[lang].has(slug))
+          if (absent.length) problems.push(`/sitemap.xml is missing ${absent.length} ${lang} product translations, including ${absent[0]}`)
+        }
+      }
+    }
   }
-  return problems
 }
 
 /** What is wrong with the published site. The new version takes some minutes to reach everybody, so it looks more than once. */
 export async function checkPublished(site, entry, { tries = 20, wait = 15_000, closed = SITE_FEATURES.developmentGate } = {}) {
-  let problems
+  let problems = []
   for (let time = 1; time <= tries; time++) {
+    const current = []
     try {
-      problems = await problemsNow(site, entry, closed)
+      await problemsNow(site, entry, closed, current)
     } catch (error) {
-      if (error.message.includes('by hand')) throw error
-      problems = [error.cause?.message || error.message]
+      if (error instanceof ManualCheck) {
+        if (!current.length && !problems.length) throw error
+        return [...new Set([...problems, ...current, error.message])]
+      }
+      current.push(error.cause?.message || error.message)
     }
+    problems = current
     if (!problems.length) break
     if (time < tries) await new Promise(resolve => setTimeout(resolve, wait))
   }
@@ -91,6 +121,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       : `Opened ${PAGES.length} pages, their code and pictures, and what search engines read: the new version is there.`)
     process.exitCode = problems.length ? 1 : 0
   } catch (error) {
+    if (!(error instanceof ManualCheck)) throw error
     // The publication itself went well: a warning on the run is enough.
     console.log('::warning::' + error.message)
   }

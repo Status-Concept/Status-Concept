@@ -10,7 +10,7 @@ afterEach(cleanup)
 
 it('informs once and remembers that it was read', () => {
   show()
-  expect(screen.getByText(/Este site guarda no seu navegador apenas o necessário/)).toBeTruthy()
+  expect(screen.getByText(/Sem cookies de publicidade ou análise/)).toBeTruthy()
   expect(screen.getAllByRole('button')).toHaveLength(1)
   fireEvent.click(screen.getByRole('button', { name: 'Percebi' }))
   expect(localStorage.getItem('cookie_consent')).toBe('acknowledged')
@@ -26,7 +26,7 @@ it.each(['accepted', 'rejected', 'acknowledged'])('does not come back for a visi
 it('speaks English on the English pages', () => {
   show('/en')
   expect(screen.getByRole('button', { name: 'Got it' })).toBeTruthy()
-  expect(screen.getByText(/This site only stores in your browser what it needs to work/)).toBeTruthy()
+  expect(screen.getByText(/No advertising or analytics cookies/)).toBeTruthy()
   expect(screen.getByRole('link', { name: 'Privacy policy' })).toBeTruthy()
 })
 

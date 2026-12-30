@@ -229,6 +229,84 @@ export const pages = [
     },
   },
   { name: 'materials', path: 'fabric-library/' },
+  {
+    name: 'planning Sicily', path: 'product/sicily-modular-set/', widths: [320, 375, 390, 430, 1440],
+    async check(page, { expect, width }) {
+      await page.evaluate(`(() => {
+        document.querySelector('.cookie-banner button')?.click()
+        document.querySelector('.sicily-plan summary').click()
+        const add = document.querySelectorAll('.plan-options button')
+        for (const i of [0, 1, 1, 2]) add[i].click()
+        document.querySelector('.plan-area').scrollIntoView({ block: 'center', behavior: 'instant' })
+      })()`)
+      await page.waitFor("document.querySelectorAll('.plan-area button').length === 4")
+      expect(await page.evaluate('document.documentElement.scrollWidth <= innerWidth'), 'the drawing overflows the screen')
+      if (width < 600) {
+        const { x, y, height } = await page.evaluate("document.querySelector('.plan-area button').getBoundingClientRect().toJSON()")
+        for (const [type, dy] of [['touchStart', 0], ['touchMove', height], ['touchEnd', 0]]) {
+          await page.call('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: x + height / 2, y: y + height / 2 + dy }] })
+          await page.sleep(120)
+        }
+        await page.waitFor("document.querySelector('.sicily-plan [role=status]').textContent.includes('Y 110')")
+      }
+      await page.evaluate("document.querySelector('.plan-area button').focus()")
+      for (const type of ['keyDown', 'keyUp']) {
+        await page.call('Input.dispatchKeyEvent', { type, key: 'ArrowDown', code: 'ArrowDown', windowsVirtualKeyCode: 40 })
+      }
+      await page.waitFor("document.querySelector('.sicily-plan [role=status]').textContent.includes('Y " + (width < 600 ? 115 : 5) + "')")
+    },
+  },
+  {
+    name: 'planning comparison', path: 'favorites/', widths: [320, 375, 390, 430, 1440],
+    async check(page, { expect }) {
+      // The runner gives each page its own disposable browser context.
+      await page.evaluate(`localStorage.setItem('status_concept_favorites', JSON.stringify([
+        { id: 'berlin-armchair' }, { id: 'sicily-centre-module' }, { id: 'duna' },
+        { id: 'local-product-2c87b088d9e8', size: '284 cm' }
+      ]))`)
+      await page.goto(await page.evaluate('location.href'))
+      await page.waitFor("!!document.querySelector('.compare-board summary')")
+      await page.evaluate("document.querySelector('.compare-board summary').click(); document.querySelector('.compare-board input').click()")
+      await page.waitFor("!document.querySelectorAll('.compare-board input')[3].disabled")
+      await page.evaluate("document.querySelectorAll('.compare-board input')[3].click()")
+      await page.waitFor("document.querySelector('.compare-pieces').textContent.includes('284 × 98')")
+      expect(await page.evaluate(`document.documentElement.scrollWidth <= innerWidth &&
+        document.querySelector('.compare-pieces').scrollWidth <= document.querySelector('.compare-pieces').clientWidth`), 'the third piece is clipped')
+      await page.call('Emulation.setEmulatedMedia', { media: 'print' })
+      await page.waitFor("matchMedia('print').matches")
+      expect(await page.evaluate(`!document.querySelector('.terrace-layout').offsetHeight &&
+        [...document.querySelectorAll('.compare-pieces section')].filter(n => n.offsetHeight > 0).length === 3`), 'print the comparison only')
+      await page.evaluate("document.querySelector('.compare-board').open = false")
+      expect(await page.evaluate("document.querySelector('.terrace-layout').offsetHeight > 0"), 'the regular print view disappeared')
+    },
+  },
   { name: 'my terrace', path: 'favorites/' },
+  {
+    name: 'edit terrace enquiry', path: 'products/dining/?seats=6', widths: [320, 375, 390, 430, 1440],
+    async check(page, { expect }) {
+      const click = async selector => {
+        const node = 'document.querySelector(' + JSON.stringify(selector) + ')'
+        await page.waitFor(node + ' != null')
+        await page.evaluate(node + '.click()')
+      }
+      await click('a[href*="lisbon-dining-table"][href*="size=166"]')
+      await page.waitFor("document.querySelector('.table-sizes button[aria-pressed=true]')?.textContent.includes('166')")
+      await click('.terrace-save button')
+      await click('.terrace-save a[href*="/favorites"]')
+      await click('.terrace-tools button:last-child')
+      await click('.terrace-change')
+      // Click save in the same frame as the new option. It must not save the old size.
+      await page.waitFor("!!document.querySelector('.edit-choice button')")
+      await page.evaluate("document.querySelector('.table-sizes button:last-child').click(); document.querySelector('.edit-choice button')?.click()")
+      await page.waitFor("document.querySelector('.terrace-line')?.textContent.includes('284 cm')")
+      await click('aside a[href*="enquiry=1"]')
+      await page.waitFor("document.querySelector('.enquiry-selection ul')?.textContent.includes('284 cm')")
+      const review = await page.evaluate("document.querySelector('.enquiry-selection ul').textContent")
+      expect(review.includes('2 ×') && !review.includes('166 cm'), 'the revised size or quantity was lost')
+      expect(await page.evaluate("document.querySelector('#enquiry-message').value === ''"), 'the selection filled the personal message')
+      expect(await page.evaluate('document.documentElement.scrollWidth <= innerWidth'), 'the review overflows the screen')
+      // Stop here: never open an email client, WhatsApp or send an enquiry.
+    },
+  },
   { name: 'contact', path: 'contact/' },
 ]

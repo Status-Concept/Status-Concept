@@ -30,6 +30,7 @@ export const PRODUCT_CATEGORIES = [
       { value: 'table', label: 'Tables' },
       { value: 'chair', label: 'Chairs' },
       { value: 'bar-stool', label: 'Bar chairs' },
+      { value: 'bar-table', label: 'Bar tables' },
     ],
     materials: [],
   },

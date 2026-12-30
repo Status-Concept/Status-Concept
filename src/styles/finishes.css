@@ -102,6 +102,12 @@
   .colour-comparison[open] .colour-samples button {width:100%;margin-inline:auto}
   .colour-comparison[open] .colour-samples img {height:clamp(84px,14dvh,144px)}
   .colour-comparison[open] .colour-samples button:only-child img {height:36dvh}
+  .colour-comparison[open] .colour-samples button:not(:only-child) {display:grid;grid-template-columns:42% 1fr;gap:3px 12px;align-items:end;overflow-wrap:anywhere}
+  .colour-comparison[open] .colour-samples button:not(:only-child) img {grid-row:1/3;height:clamp(72px,13dvh,128px);object-fit:cover}
+  .colour-comparison[open] .colour-samples button:not(:only-child)::after {left:12px;right:auto}
+  .colour-comparison[open] .colour-samples :is(strong,span) {margin:0}
+  .colour-comparison[open] .colour-samples span {align-self:start}
+  .colour-comparison[open] p {margin:8px 0 14px;line-height:1.4}
 }
 /* The smallest phones: the four parts of the bar share 320px. */
 @media (max-width:389px) {
