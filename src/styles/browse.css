@@ -189,8 +189,9 @@
 }
 @media (max-width:760px) {
   .statvs-content .collection-page {padding-block:12px 56px;gap:12px}
-  .collection-pieces {display:flex;gap:12px;margin-inline:-20px;padding:4px 20px 12px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:20px}
-  .collection-pieces li {flex:0 0 44%;scroll-snap-align:start}
+  .collection-pieces {grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px;padding-block:4px 12px}
+  .collection-pieces li {min-width:0;overflow-wrap:anywhere}
+  .collection-pieces:not(.fabric-strip) a {font-size:.92rem;text-wrap:balance}
 }
 @media (max-width:760px) and (max-height:640px) {
   .statvs-content .collection-page:not(.piece-selected) {padding-top:0;gap:8px}

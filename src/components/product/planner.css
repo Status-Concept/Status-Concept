@@ -1,0 +1,12 @@
+.sicily-plan {border-block:1px solid var(--mid-grey);margin-block:24px;padding-bottom:8px;line-height:1.45;color:var(--text-dark)}
+.sicily-plan summary {cursor:pointer;font-size:18px;padding:14px 0 8px;min-height:48px}
+.sicily-plan p {font-size:14px;margin:10px 0}
+.plan-options {display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.plan-options button {font:inherit;font-size:14px;background:none;border:1px solid var(--mid-grey);padding:6px 10px;min-width:44px;min-height:44px;color:inherit;cursor:pointer}
+.plan-options small {display:block}
+.plan-options button:hover {background:var(--off-white)}
+.plan-area {position:relative;width:100%;aspect-ratio:560/450;outline:1px solid var(--mid-grey);background-color:var(--off-white);background-image:linear-gradient(to right,#ded9d1 1px,transparent 1px),linear-gradient(to bottom,#ded9d1 1px,transparent 1px);background-size:calc(100% * 50 / 560) calc(100% * 50 / 450)}
+.plan-area button {position:absolute;box-sizing:border-box;padding:0;touch-action:none;user-select:none;cursor:grab;background:#e2d9cb;color:var(--text-dark);border:1px solid #736655;border-radius:4px;font:inherit}
+.plan-area button[aria-pressed=true] {color:white;background:#625542}
+.plan-area button:focus-visible {z-index:1;outline:3px double var(--text-dark);outline-offset:2px}
+.plan-area button:active {cursor:grabbing}

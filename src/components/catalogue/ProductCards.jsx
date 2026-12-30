@@ -19,6 +19,8 @@ import { productRoute } from '../../utils/productLinks'
 import { productSlug } from '../../utils/productSlugs'
 import { productThumbnail } from '../../utils/productThumbnail'
 import { seatsText } from '../../utils/seatsText'
+import { diningCapacity } from '../../data/diningCapacity'
+import { earlierSavedId } from '../../utils/terrace'
 
 // The line under the name: what kind of card it is and the brand. Without either, a search says the category.
 export function CardLabel({ product, showBrand, pt, className }) {
@@ -37,8 +39,10 @@ export function CardLabel({ product, showBrand, pt, className }) {
 export function Heart({ product, pt, variant, ...props }) {
   const opening = openingFabric(product)
   const selected = variant || (opening && fabricVariants(product).find(choice => choice.name === opening))
-  return <FavoriteButton product={cardSelection(product, pt, selected)}
-    earlierId={!selected || opening === selected.name ? product.id : undefined} {...props} />
+  const choice = cardSelection(product, pt, selected)
+  const earlierId = product.diningSize ? earlierSavedId({ product }, choice.id)
+    : !selected || opening === selected.name ? product.id : undefined
+  return <FavoriteButton product={choice} earlierId={earlierId} {...props} />
 }
 
 // A filtered card and its matching piece inside a collection open on the same choices.
@@ -60,7 +64,15 @@ const Width = ({ product, pt }) => {
   return width && <p className="rd-product-width fs" data-no-translate>{width}</p>
 }
 
-const Seats = ({ product, pt }) => (product.seats ? <p className="rd-product-width fs" data-no-translate>{seatsText(product.seats, pt)}</p> : null)
+function Seats({ product, pt }) {
+  const chosen = product.diningSize
+  if (chosen) return <p className="rd-product-width fs" data-no-translate>{chosen.length} cm · {seatsText(chosen.seats, pt)}</p>
+  const sizes = diningCapacity[product.id]
+  const label = sizes
+    ? sizes.map(size => size.seats).join(' / ') + (pt ? ' lugares' : ' seats')
+    : seatsText(product.seats, pt)
+  return label && <p className="rd-product-width fs" data-no-translate>{label}</p>
+}
 
 // What the list says of a piece: a text of its own, or the first sentence of the one on its page.
 const firstSentence = text => text?.match(/^.*?[.!?](?=\s|$)/)?.[0] || text
@@ -127,7 +139,8 @@ function CollectionCard({ collection, index, sizes, addressWith, pt }) {
 /** The cards of a list. An entry with `pieces` is a collection joined in one card (see joinCollections). */
 export function ProductGrid({ products, showBrand, addressWith, pt, onPreview, kitchen }) {
   // Phones show two columns.
-  const sizes = kitchen?.sizes || '(max-width: 760px) calc(50vw - 24px), (max-width: 1100px) 50vw, 33vw'
+  const sizes = kitchen?.sizes || (products.length === 1 ? '(max-width: 760px) calc(100vw - 40px), (max-width: 1100px) 50vw, 33vw'
+    : '(max-width: 760px) calc(50vw - 24px), (max-width: 1100px) 50vw, 33vw')
   return <div className="rd-product-grid editorial">
     {products.map((entry, index) => (entry.pieces
       ? <CollectionCard key={entry.key} collection={entry} index={index} sizes={sizes} addressWith={addressWith} pt={pt} />
@@ -178,6 +191,7 @@ export function QuickView({ products, openId, pt, onOpen }) {
     label={title} onSelect={next => onOpen(items[next].id)} onClose={() => onOpen(null)}
     caption={<>
       <div className="viewer-name" aria-live="polite">{title}</div>
+      {product.diningSize && <Seats product={product} pt={pt} />}
       <div className="viewer-actions">
         <Heart product={product} pt={pt} size={18} />
         <LocalizedLink className="viewer-link" to={cardRoute(product)} state={{ product }}>

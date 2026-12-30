@@ -1,5 +1,6 @@
 import NewTab from '../components/NewTab'
 import { PrintButton } from '../components/PageTools'
+import CompareBoard from '../components/product/CompareBoard'
 import StudioImage from '../components/StudioImage'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
@@ -11,8 +12,8 @@ import { enquiryMailto, enquiryWhatsapp, pasteNotice } from '../utils/enquiryLin
 import { visitPath } from '../utils/enquiryPath'
 import { getLangFromPath } from '../utils/language'
 import { passFocus } from '../utils/passFocus'
-import { productSrcSet } from '../utils/imageVariants'
-import { currentPhoto, inLanguage, savedState, selectionDetails, terraceMessage, fabricFor, fabricCode } from '../utils/terrace'
+import { fabricChip, fabricChipSrcSet, productSrcSet } from '../utils/imageVariants'
+import { comparablePiece, currentPhoto, editableProduct, inLanguage, savedState, selectionDetails, terraceDraft, fabricFor, fabricCode } from '../utils/terrace'
 import { useAuth } from '../context/AuthContext'
 import '../styles/favorites.css'
 
@@ -26,7 +27,7 @@ function SavedPhoto({ item }) {
 }
 
 function SavedPiece({ saved, index, pt, remove }) {
-  const { setQuantity, setNote } = useFavorites()
+  const { setQuantity, setNote, replaceChoice } = useFavorites()
   const [editing, setEditing] = useState(false)
   const noteId = useId()
   const input = useRef(null)
@@ -59,8 +60,11 @@ function SavedPiece({ saved, index, pt, remove }) {
     <div className="terrace-info">
       <h2 tabIndex={-1}>{state === 'unknown' ? name : <LocalizedLink to={page}>{name}</LocalizedLink>}</h2>
       {offered ? <>
-        {details && <p>{swatch && <img width="30" height="22" src={swatch.image} alt="" />}{details}</p>}
+        {details && <p>{swatch && <img width="30" height="22" src={fabricChip(swatch.image)} srcSet={fabricChipSrcSet(swatch.image)} alt="" />}{details}</p>}
         {saved.note && <p className={editing ? 'only-on-paper' : 'terrace-memo'}>{pt ? 'Nota' : 'Note'}: {saved.note}</p>}
+        {replaceChoice && editableProduct(item) && <LocalizedLink className="terrace-change only-on-screen" to={page} state={{ editChoice: saved.id }}>
+          {pt ? 'Alterar opções' : 'Edit options'}<span className="sr-only">: {name}</span>
+        </LocalizedLink>}
       </> : <p>{pt ? 'Já não faz parte da coleção. Não segue no pedido.' : 'No longer in the collection. It is left out of your request.'}</p>}
     </div>
     {offered && <>
@@ -149,11 +153,14 @@ export default function Terrace() {
     clearFavorites()
     setConfirm(false)
   }
-  const offered = favorites.filter(item => savedState(item) === 'offered').length
-  const message = terraceMessage(favorites, pt)
+  const available = favorites.filter(item => savedState(item) === 'offered')
+  const offered = available.length
+  const comparable = available.filter(comparablePiece)
+  const quantity = available.reduce((sum, item) => sum + (item.quantity || 1), 0)
+  const { text: message, compact } = terraceDraft(favorites, pt)
   const notice = pasteNotice(pt)
-  const whatsapp = enquiryWhatsapp({ body: message, notice })
-  const email = enquiryMailto({ to: CONTACT.email, subject: pt ? 'Pedido através do site — O meu terraço' : 'Website enquiry — My Terrace', body: message, notice })
+  const whatsapp = enquiryWhatsapp({ body: message, compact, notice })
+  const email = enquiryMailto({ to: CONTACT.email, subject: pt ? 'Pedido através do site — O meu terraço' : 'Website enquiry — My Terrace', body: message, compact, notice })
   const copyList = async () => {
     try {
       await navigator.clipboard.writeText(message)
@@ -166,9 +173,11 @@ export default function Terrace() {
     <main className="my-terrace" data-no-translate>
       <div className="terrace-heading">
         <h1 ref={title} tabIndex={-1} className="rd-title">{pt ? 'O meu terraço' : 'My Terrace'}</h1>
-        <span>{isAuthenticated ? (pt ? 'Seleção guardada na sua conta' : 'Saved in your account') : (pt ? 'Seleção guardada neste dispositivo' : 'Saved on this device')}</span>
+        <span className="only-on-screen">{isAuthenticated ? (pt ? 'Seleção guardada na sua conta' : 'Saved in your account') : (pt ? 'Seleção guardada neste dispositivo' : 'Saved on this device')}</span>
       </div>
       <p className="sr-only" aria-live="polite">{news}</p>
+      {offered > 0 && <p className="terrace-total">{pt ? 'Na proposta: ' : 'In your enquiry: '}{quantity} {quantity === 1 ? (pt ? 'peça' : 'piece') : (pt ? 'peças' : 'pieces')}</p>}
+      {comparable.length > 1 && <CompareBoard items={comparable} pt={pt} />}
       {!favorites.length ? <div className="terrace-empty" data-reveal="">
         <p>{pt ? 'Toque no coração para guardar peças e comparar tecidos. Pode pedir uma proposta para o conjunto.' : 'Select the heart on a piece to save it here. Compare fabrics and request one proposal for the whole terrace.'}</p>
         <LocalizedLink className="cb cg" to="/products">{pt ? 'Explorar mobiliário' : 'Explore furniture'}</LocalizedLink>

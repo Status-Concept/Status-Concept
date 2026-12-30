@@ -2,6 +2,9 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../App'
+// Keep the real router and components; Vite's first transform is not a user action.
+import './status-concept-product-detail'
+import './status-concept-contact'
 
 vi.mock('../config/sitePhase', async original => ({ ...await original(), DEVELOPMENT_SCREEN: false }))
 
@@ -45,9 +48,11 @@ it('takes the saved list to the visit', async () => {
   localStorage.setItem('status_concept_favorites', JSON.stringify([{ id: 'duna', name: 'Duna', route: '/product/duna', quantity: 2, note: 'para o canto da piscina' }]))
   await open('/pt/favorites', '.terrace-layout')
   const form = await follow(visitLinks()[0])
-  await waitFor(() => expect(form.elements.message.value).toContain('Nota: para o canto da piscina'))
-  expect(form.elements.message.value).toMatch(/visitar/i)
-  expect(form.elements.message.value).toContain('/pt/product/duna')
+  const summary = () => form.querySelector('.enquiry-selection ul')?.textContent
+  await waitFor(() => expect(summary()).toContain('Nota: para o canto da piscina'))
+  expect(summary()).toContain('2 × ')
+  expect(summary()).not.toContain('/pt/product/duna')
+  expect(form.elements.message.value).toBe('')
 })
 
 it('names the showroom that was chosen on the Showrooms page', async () => {

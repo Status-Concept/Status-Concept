@@ -39,8 +39,11 @@ export default function ScrollToTop() {
 
   useLayoutEffect(() => {
     const previous = previousLocation.current
+    // Applying a filter creates a new history entry, but not a scroll event.
+    // Record the inherited position before the visitor opens a result immediately.
+    if (state?.keepPlace && navigationType !== 'POP') positions.current.set(key, window.scrollY)
     const scrollY = positions.current.get(key)
-    if (navigationType === 'POP' && scrollY && /\/products(\/[^/]+)?\/?$/.test(pathname)) {
+    if (navigationType === 'POP' && scrollY !== undefined && /\/(products(\/[^/]+)?|favorites)\/?$/.test(pathname)) {
       // Lazy routes may mount after the location changes.
       const observer = new ResizeObserver(() => {
         if (document.body.scrollHeight < scrollY + window.innerHeight) return

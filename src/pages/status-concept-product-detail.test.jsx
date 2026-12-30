@@ -49,6 +49,7 @@ it('shows the measurements of a kitchen in their own columns', () => {
   const table = id => {
     renderProduct(id)
     fireEvent.click(screen.getByRole('button', { name: 'Dimensions' }))
+    expect(document.querySelector('.piece-footprint')).toBeNull()
     return Array.from(document.querySelectorAll('.rd-dim-table tr'), row => Array.from(row.children, cell => cell.textContent))
   }
   expect(table('teak-carbon-line-side-burner-cabinet-with-ceramic-top')).toEqual([
@@ -57,6 +58,32 @@ it('shows the measurements of a kitchen in their own columns', () => {
   cleanup()
   expect(table('teak-modular-outdoor-kitchen-barbecue-unit-with-6-burner-barbecue')[1].slice(1)).toEqual(['110 cm*', '57.5 cm*', '54 cm*'])
   expect(document.querySelector('.rd-dim-table + p').textContent).toBe('* 110 × 57.5 × 54 cm (W × D × H). The depth leaves out the lid and the controls, which stick out; with the lid open it is 68 cm')
+})
+
+it.each([['en', '10 seats', 'Height'], ['pt', '10 lugares', 'Altura']])('shows only the chosen Lisbon footprint in %s', (lang, seats, height) => {
+  renderProduct('local-product-2c87b088d9e8?size=284', lang)
+  fireEvent.click(screen.getByRole('button', { name: 'Dimensions' }))
+  const diagram = document.querySelector('.piece-footprint')
+  expect(diagram.textContent).toContain(seats + ': 284 cm × 98 cm')
+  expect(diagram.textContent).toContain(height + ': 76 cm')
+  fireEvent.click(document.querySelector('.table-sizes button'))
+  expect(diagram.textContent).toContain('166 cm × 90 cm')
+})
+
+it('shows the chosen Sicily module without adding other modules to its footprint', () => {
+  renderProduct('sicily-modular-set?part=centre')
+  fireEvent.click(screen.getByRole('button', { name: 'Dimensions' }))
+  expect(document.querySelector('.piece-footprint .sr-only').textContent).toContain('105 cm × 110 cm')
+  expect(document.querySelector('.piece-footprint select')).toBeNull()
+})
+
+it('lets the visitor check individual pieces of a set', () => {
+  renderProduct('berlin-modular-sofa')
+  fireEvent.click(screen.getByRole('button', { name: 'Dimensions' }))
+  const diagram = document.querySelector('.piece-footprint')
+  expect(diagram.textContent).toContain('273 cm × 97 cm')
+  fireEvent.change(screen.getByLabelText('Piece in diagram'), { target: { value: '1' } })
+  expect(diagram.textContent).toContain('181 cm × 97 cm')
 })
 
 it('names length and width in the size table of the Lisbon table, in both languages', () => {
@@ -395,8 +422,8 @@ it('offers every Lisbon length while the picture stays on the 226 cm preview of 
   expect(src()).toContain('/studio/table-lisbon-226-PW1-snow-mountain-v4.webp')
   fireEvent.click(screen.getByRole('button', {name:'Armani Grey',exact:true}))
   expect(src()).toContain('/studio/table-lisbon-226-PW1-armani-grey-v4.webp')
-  for (const length of ['166 cm', '284 cm', '226 cm']) {
-    fireEvent.click(screen.getByRole('button', {name:length}))
+  for (const [length, seats] of [['166 cm', 6], ['284 cm', 10], ['226 cm', 8]]) {
+    fireEvent.click(screen.getByRole('button', {name:length + ' ' + seats + ' seats'}))
     expect(src()).toContain('/studio/table-lisbon-226-PW1-armani-grey-v4.webp')
     expect(product()).toContain(length)
   }

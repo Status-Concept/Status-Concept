@@ -80,7 +80,7 @@ describe('ScrollToTop', () => {
     fireEvent.click(getByRole('button', { name: 'PT' }))
     expect(scrollTo).not.toHaveBeenCalled()
   })
-  it.each(['/en/products', '/en/products/lounge'])('returns to the same place of %s after a product', path => {
+  it.each(['/en/products', '/en/products/lounge', '/pt/favorites'])('returns to the same place of %s after a product', path => {
     const scrollTo = vi.fn()
     vi.stubGlobal('scrollTo', scrollTo)
     vi.stubGlobal('ResizeObserver', class {
@@ -105,6 +105,7 @@ describe('ScrollToTop', () => {
     )
     Object.defineProperty(document.body, 'scrollHeight', { value: 9000, configurable: true })
     act(() => { window.scrollY = 2338; window.dispatchEvent(new Event('scroll')) })
+    if (path === '/en/products') fireEvent.click(getByRole('button', { name: 'Change filter' }))
     fireEvent.click(getByRole('button', { name: 'Open another page' }))
     scrollTo.mockClear()
     fireEvent.click(getByRole('button', { name: 'Back' }))

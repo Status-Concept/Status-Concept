@@ -109,6 +109,25 @@ describe('general contact page', () => {
 })
 
 describe('contact form without the enquiry email', () => {
+  it('prepares the confirmed pieces, their links and the separate personal note for a visit', async () => {
+    localStorage.setItem('status_concept_favorites', JSON.stringify([
+      { id: 'duna', quantity: 2, note: 'pool' }, { id: 'made-up', name: 'Unknown piece' },
+    ]))
+    try {
+      const form = await openForm('/en/contact?terrace=1&visit=1')
+      await waitFor(() => expect(form.querySelectorAll('.enquiry-selection li')).toHaveLength(1))
+      fill(form, 'Friday morning')
+      fireEvent.submit(form)
+      await waitFor(() => expect(form.querySelector('.contact-prepared pre')).toBeTruthy())
+      const body = form.querySelector('.contact-prepared pre').textContent
+      expect(body).toMatch(/visit.*2 × .*Duna.*Note: pool.*\/en\/product\/duna.*Friday morning/is)
+      expect(body).not.toContain('Unknown piece')
+      expect(new URL(within(form).getByRole('link', { name: 'WhatsApp' }).href).searchParams.get('text')).toBe(body)
+    } finally {
+      localStorage.removeItem('status_concept_favorites')
+    }
+  })
+
   it('says the email is ready and keeps what was typed', async () => {
     const form = await openForm()
     fill(form)

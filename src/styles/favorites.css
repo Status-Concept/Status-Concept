@@ -212,7 +212,15 @@
     animation: terrace-amount .23s var(--piece-ease);
   }
 }
+.terrace-info .terrace-change {display:inline-flex;align-items:center;min-height:44px;font-size:.94rem;text-decoration:underline;text-underline-offset:4px}
+.terrace-total {margin:0 0 16px;font-size:1rem}
 @media print {
+  .my-terrace .terrace-line {break-inside:avoid;grid-template-columns:32mm minmax(0,1fr) auto;gap:6mm;padding-block:4mm}
+  .my-terrace .terrace-photo {grid-row:1;--piece-height:28mm;height:28mm}
+  .my-terrace .terrace-info {padding:0}
+  .my-terrace .terrace-tools {grid-column:3;grid-row:1}
+  .my-terrace .terrace-memo {display:block;white-space:pre-wrap;overflow:visible}
+  .my-terrace .terrace-heading,.my-terrace .terrace-total {break-after:avoid}
   .my-terrace button, .my-terrace .terrace-add, .terrace-editor, .terrace-layout aside > p { display: none }
   .terrace-line { grid-template-columns: 24% 1fr auto }
   .terrace-layout aside { display: block }

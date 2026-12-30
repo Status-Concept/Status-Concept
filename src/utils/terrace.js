@@ -1,4 +1,5 @@
 import { siteAddress } from './siteAddress'
+import { hasFixedPresentation } from './hasFixedPresentation'
 import { sizeText } from './sizeText'
 import { withQuery } from './withQuery'
 import { fabricTitle, fabrics } from '../data/fabrics'
@@ -7,6 +8,7 @@ import { tableCaption, tableChoice } from '../data/tableFinishes'
 import { finishName } from '../data/finishNames'
 import { productOfSaved } from '../data/savedViews'
 import { SICILY_PARTS, sicilyIds, sicilyPartNames } from '../data/sicilyModules'
+import { furnitureSizes } from '../data/furnitureSizes'
 
 import { currentFrame } from '../data/replacedFrames'
 import { getColourTarget, productColourViews } from '../colour-preview/targets'
@@ -52,7 +54,34 @@ const catalogue = new Map(routableProducts.map(product => [product.id, product])
 // The earliest lists name a module of the Sicily by itself, without saying that it is a part of the set.
 const savedModule = item => SICILY_PARTS.find(part => sicilyIds[part] === productOfSaved(item.id))
 const savedProduct = item => catalogue.get(savedModule(item) ? 'sicily-modular-set' : item.productId || productOfSaved(item.id))
+
+export function editableProduct(item) {
+  const product = savedProduct(item)
+  if (!product || hasFixedPresentation(product) || !['lounge', 'dining', 'tables', 'sunlounger'].includes(product.category)) return null
+  const id = product.id
+  return productColourViews[id] || product.finishes?.length > 1 || product.sizeOptions?.length > 1
+    || tableChoice(id, savedChoice(item)) || product.photosByFabric || product.photosByFrame ? id : null
+}
 const savedChoice = item => new URLSearchParams(savedModule(item) ? { part: savedModule(item) } : (item.route || item.id || '').split('?')[1])
+
+export function comparablePiece(item) {
+  const product = savedProduct(item)
+  return product && !hasFixedPresentation(product) && ['lounge', 'dining', 'tables', 'sunlounger'].includes(product.category)
+}
+
+export function comparisonSizes(item) {
+  const product = savedProduct(item)
+  const rows = furnitureSizes[product?.id] || []
+  const query = savedChoice(item)
+  if (product?.id === 'bali' && query.get('finish') !== 'single') return []
+  if (product?.id === 'local-product-2c87b088d9e8') return rows.filter(row => row.l === item.size)
+  const part = query.get('part')
+  if (part && product?.id === 'sicily-modular-set') {
+    const row = rows[SICILY_PARTS.indexOf(part)]
+    return row ? [row] : []
+  }
+  return rows
+}
 
 // The picture of the choice in the saved address, as the product page shows it today.
 function choicePhoto(product, params) {
@@ -117,7 +146,10 @@ export function inLanguage(stored, pt) {
   const saved = fromAddress(stored)
   // A product that joined another one may stand for one of its fabrics.
   const item = { ...saved, configuration: currentConfiguration(saved), fabric: saved.fabric || fabricFor(savedChoice(saved).get('fabric'))?.name }
-  const frame = currentFrame(saved.productId, saved.frame)
+  // Older named Bali entries may retain the frame only in the migrated URL.
+  const product = savedProduct(saved)
+  const storedFrame = saved.frame || (product?.id === 'bali' && savedChoice(saved).get('frame')) || undefined
+  const frame = currentFrame(product?.id || saved.productId, storedFrame)
   // Its picture shows the finish it was saved in, so the list takes today's.
   if (frame !== saved.frame) Object.assign(item, { frame, img: undefined })
   const part = savedChoice(item).get('part')
@@ -125,7 +157,6 @@ export function inLanguage(stored, pt) {
   if (sicilyPartNames[part] && savedProduct(item)?.id === 'sicily-modular-set') {
     return { ...item, name: sicilyPartNames[part][pt ? 1 : 0], configuration: undefined }
   }
-  const product = savedProduct(item)
   if (!product || part) return item
   // A piece that now comes in one fabric only was perhaps saved in another.
   if (product.studyFabric) item.fabric = product.photographedFabric
@@ -168,8 +199,19 @@ const savedPage = item => {
 }
 
 /** The request for a proposal. It leaves out what the showroom no longer offers. */
-export function terraceMessage(items, pt, opening = pt ? 'Olá STATVS, gostaria de receber uma proposta para o meu terraço.' : 'Hello STATVS, please send me a proposal for my terrace.') {
-  return [opening,
-    ...items.filter(item => savedState(item) === 'offered').map(item => selectionLine(inLanguage(item, pt), pt)
-      + (item.note ? (pt ? '\nNota: ' : '\nNote: ') + item.note : '') + '\n' + siteAddress(savedPage(item), pt))].join('\n')
+export function terraceDraft(items, pt, opening = pt ? 'Olá STATVS, gostaria de receber uma proposta para o meu terraço.' : 'Hello STATVS, please send me a proposal for my terrace.') {
+  const rows = items.filter(item => savedState(item) === 'offered').map(item => {
+    const piece = inLanguage(item, pt)
+    return {
+      id: item.id, name: (item.quantity || 1) + ' × ' + (piece.name || item.id),
+      details: selectionDetails(piece, pt), photo: currentPhoto(item),
+      note: item.note ? (pt ? 'Nota: ' : 'Note: ') + item.note : '',
+      url: siteAddress(savedPage(item), pt),
+    }
+  })
+  const format = links => rows.length ? [opening, ...rows.map(({ name, details, note, url }) =>
+    [[name, details].filter(Boolean).join(' · '), note, links && url].filter(Boolean).join('\n'))].join('\n') : ''
+  return { text: format(true), compact: format(false), rows }
 }
+
+export const terraceMessage = (items, pt, opening) => terraceDraft(items, pt, opening).text

@@ -1,4 +1,5 @@
 import { aluminium, ceramic } from '../data/tableFinishes'
+import { lisbonSizes } from '../data/diningCapacity'
 import { tableSample, tableSampleSrcSet } from '../utils/imageVariants'
 import './table-finishes.css'
 
@@ -9,11 +10,15 @@ export default function TableFinishes({ choice, pt, onChange }) {
     {model.sizes && <fieldset className="table-sizes">
       <legend>{pt ? 'Comprimento' : 'Length'} <span aria-live="polite">{size.label}</span></legend>
       {model.sizes.length > 1 && <div>
-        {model.sizes.map(item => (
-          <button type="button" key={item.sku} aria-pressed={size.sku === item.sku} onClick={() => onChange('size', item.sku)}>
+        {model.sizes.map(item => {
+          const capacity = model.key === 'lisbon' && lisbonSizes.find(row => row.length === item.cm)
+          const places = capacity && capacity.seats + (pt ? ' lugares' : ' seats')
+          return <button type="button" key={item.sku} aria-pressed={size.sku === item.sku} onClick={() => onChange('size', item.sku)}
+            aria-label={places ? item.label + ' ' + places : undefined}>
             {item.label}
+            {places && <small>{places}</small>}
           </button>
-        ))}
+        })}
       </div>}
     </fieldset>}
     {[

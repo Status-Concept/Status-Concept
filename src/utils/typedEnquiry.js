@@ -21,7 +21,9 @@ export const forgetTyped = () => { typed = NOTHING }
  */
 export function withProposal(message, previous, next) {
   if (!message || message === previous.draft) return next.draft
-  if (!next.draft || message.startsWith(next.draft)) return message
+  if (!next.draft) return message
+  // When the last piece goes, the new list is a prefix of the old one.
   if (previous.draft && message.startsWith(previous.draft)) return next.draft + message.slice(previous.draft.length)
+  if (message.startsWith(next.draft)) return message
   return next.request === previous.request ? message : next.draft + '\n\n' + message
 }

@@ -74,11 +74,7 @@ export default function CollectionPage({ id, name, pieces, chosenId, addressWith
     return () => observer.disconnect()
   }, [])
   useEffect(() => {
-    // On a phone the pieces are in a strip that scrolls: the chosen one stays in sight, also when the page is opened on it.
-    if (!strip.current) return
-    const item = strip.current.querySelector('[aria-current]')?.getBoundingClientRect()
-    const box = strip.current.getBoundingClientRect()
-    if (item && (item.left < box.left || item.right > box.right)) strip.current.scrollLeft += item.left - box.left - (box.width - item.width) / 2
+    const item = strip.current?.querySelector('[aria-current]')
     // The same link can be activated again. History navigation restores its own position.
     if (shown.current === key) return
     shown.current = key

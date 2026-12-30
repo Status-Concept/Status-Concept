@@ -38,7 +38,9 @@ const categoryTitle = (category, pt) => CATEGORY_TITLES[category]?.[pt ? 1 : 0] 
 function matchesQuery(item, query) {
   const document = normalizeSearchText(`${item.label} ${item.keywords}`)
   const words = normalizeSearchText(query).split(' ').filter(Boolean)
-  return words.length > 0 && words.every((word) => document.includes(word))
+  const terms = document.split(' ')
+  return words.length > 0 && words.every(word => terms.some(term =>
+    term.startsWith(word) || term + 's' === word))
 }
 
 function SearchIcon() {

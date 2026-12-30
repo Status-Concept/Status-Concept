@@ -8,7 +8,7 @@ import { fabricLabel, fabrics } from '../data/fabrics'
 import ColourSwatches from './ColourSwatches'
 import './colour-preview.css'
 
-export default function ProductColourPicker({ model, variants, selected, onChange, pt, inSetting, otherView, sampleOnly, photoFabric, samplesPath, settingFabric }) {
+export default function ProductColourPicker({ model, variants, selected, onChange, pt, inSetting, otherView, sampleOnly, photoFabric, samplesPath, settingFabric, showNames }) {
   const [comparing, setComparing] = useState(false)
   if (!model) return null
   const choices = variants.length ? variants : model.colours
@@ -21,7 +21,7 @@ export default function ProductColourPicker({ model, variants, selected, onChang
   const mismatch = selected && selected.name !== photoFabric
   return <div className="colour-product-picker" data-no-translate>
     {variants.length
-      ? <FabricSelector variants={variants} selected={name} onChange={onChange} pt={pt} />
+      ? <FabricSelector variants={variants} selected={name} onChange={onChange} pt={pt} showNames={showNames} />
       : <ColourSwatches model={model} selected={selected} pt={pt} onChange={onChange} reset={false} />}
     <div className="finish-feedback">
       <button type="button" className="finish-action" aria-haspopup="dialog" onClick={() => setComparing(true)}>
@@ -64,7 +64,7 @@ export default function ProductColourPicker({ model, variants, selected, onChang
             return <button type="button" key={colour.name} disabled={!colour.image && !colour.src}
               aria-pressed={name === colour.name} onClick={() => { close(); onChange(colour) }}>
               <img src={colour.swatch} srcSet={fabricSrcSet(colour.swatch)}
-                sizes={`(max-width: 760px) 90vw, min(${90 / choices.length}vw, ${Math.min(680, Math.ceil(1120 / choices.length))}px)`} alt="" />
+                sizes={`(max-width: 760px) ${choices.length === 1 ? 90 : 40}vw, min(${90 / choices.length}vw, ${Math.min(680, Math.ceil(1120 / choices.length))}px)`} alt="" />
               <strong>{fabricLabel(colour.name)}</strong>
               <span>{[fabric?.manufacturer, fabric?.range, fabric?.code].filter(Boolean).join(' · ')}</span>
             </button>

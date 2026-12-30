@@ -1,0 +1,76 @@
+import { useState } from 'react'
+import { PrintButton } from '../PageTools'
+import { fabricChip, fabricChipSrcSet, productSrcSet } from '../../utils/imageVariants'
+import { currentPhoto, fabricCode, fabricFor, inLanguage, selectionDetails, comparisonSizes } from '../../utils/terrace'
+import { dimensionText } from '../../utils/dimensions'
+import { diningCapacity } from '../../data/diningCapacity'
+import './compare.css'
+
+function Dimensions({ item, pt }) {
+  const [shown, setShown] = useState(0)
+  const rows = comparisonSizes(item)
+  const row = rows[shown]
+  const capacity = diningCapacity[item.productId || item.id]?.find(size => !size.length || size.length + ' cm' === item.size)
+  const name = entry => (pt && entry.ptPiece) || dimensionText(entry.piece, pt)
+  const axes = row?.l ? (pt ? 'C × L × A' : 'L × W × H') : (pt ? 'L × P × A' : 'W × D × H')
+  return <>
+    {rows.length > 1 && <>
+      <select aria-label={(pt ? 'Medidas de ' : 'Measurements for ') + item.name} value={shown} onChange={event => setShown(Number(event.target.value))}>
+        {rows.map((entry, i) => <option value={i} key={i}>{name(entry)}</option>)}
+      </select>
+      <span className="only-on-paper">{name(row)}</span>
+    </>}
+    {row ? <><small>{axes} · cm</small>
+      <strong>{[row.l || row.w, row.l ? row.w : row.d, row.h].map(v => v?.replace(/ cm$/, '') || '—').join(' × ')}</strong>
+    </> : <span>{pt ? 'Medidas a confirmar' : 'Dimensions to confirm'}</span>}
+    {capacity && <span>{capacity.seats} {pt ? 'lugares' : 'seats'}</span>}
+  </>
+}
+
+function Column({ saved, pt }) {
+  const item = inLanguage(saved, pt)
+  const image = currentPhoto(item)
+  const swatch = fabricFor(fabricCode(item.fabric))
+  return <section>
+    <div className="board-photo">{image && <img src={image} alt="" sizes="(max-width:760px) 42vw, 360px" srcSet={productSrcSet(image)} />}</div>
+    <h3>{item.name}</h3>
+    <div><Dimensions item={item} pt={pt} /></div>
+    <div>
+      {swatch && <img width="64" height="40" alt="" src={fabricChip(swatch.image)} srcSet={fabricChipSrcSet(swatch.image)} sizes="64px" />}
+      <span>{selectionDetails(item, pt, false) || (pt ? 'Acabamento a confirmar' : 'Finish to confirm')}</span>
+    </div>
+    {saved.note && <p>{saved.note}</p>}
+  </section>
+}
+
+export default function CompareBoard({ items, pt }) {
+  const [selection, setSelection] = useState(null)
+  // When only two pieces remain, the selector disappears. Show both even if
+  // one had been deselected while the list was longer.
+  const chosen = selection && items.length > 2 ? items.filter(item => selection.includes(item.id)) : items.slice(0, 3)
+  const toggle = id => {
+    const ids = chosen.map(item => item.id)
+    setSelection(ids.includes(id) ? ids.filter(key => key !== id) : [...ids, id])
+  }
+  return <details className="compare-board" data-no-translate>
+    <summary>{pt ? 'Comparar peças' : 'Compare pieces'}</summary>
+    <header>
+      <h2>{pt ? 'A minha seleção' : 'My selection'}</h2>
+      {chosen.length > 0 && <PrintButton pt={pt} />}
+    </header>
+    {items.length > 2 && <fieldset>
+      <legend>{pt ? 'Escolha até três peças' : 'Choose up to three pieces'} · {chosen.length}/3</legend>
+      {items.map(saved => {
+        const item = inLanguage(saved, pt)
+        const checked = chosen.includes(saved)
+        return <label key={item.id}>
+          <input type="checkbox" checked={checked} disabled={!checked && chosen.length >= 3} onChange={() => toggle(item.id)} />
+          {[item.name, selectionDetails(item, pt, false)].filter(Boolean).join(' · ')}
+        </label>
+      })}
+    </fieldset>}
+    <div className="compare-pieces">
+      {chosen.map(item => <Column key={item.id} saved={item} pt={pt} />)}
+    </div>
+  </details>
+}

@@ -175,3 +175,18 @@
   .collection-pieces.fabric-strip .collection-thumbnail {transition:scale .45s var(--ease-out-expo)}
   .piece-actions .collection-open:active,.collection-pieces.fabric-strip a:active {transform:scale(.975)}
 }
+.fabric-picker:has(.fabric-name) .fabric-choices {flex-wrap:wrap}
+.fabric-picker .fabric-choices button:has(.fabric-name) {display:flex;flex-direction:column;align-items:center;width:max(var(--swatch),4.6rem);height:auto;gap:10px;border-radius:2px}
+.fabric-picker .fabric-choices button:has(.fabric-name) .fabric-texture {width:var(--swatch);height:var(--swatch)}
+.fabric-picker .fabric-name {font-size:.8125rem;line-height:1.24;text-wrap:balance;color:var(--text-grey);overflow-wrap:anywhere}
+.fabric-picker [aria-pressed=true] .fabric-name {color:var(--ink);font-weight:600}
+.fabric-picker:has([aria-pressed=true] .fabric-name) .fabric-caption {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (max-width:400px) {
+  .fabric-picker:has(.fabric-name) .fabric-choices {gap:12px}
+  .fabric-picker .fabric-choices button:has(.fabric-name) {width:4.7rem}
+}
+@media (max-height:640px) and (max-width:760px) {
+  .piece-selected .fabric-picker .fabric-name {position:absolute;clip-path:inset(50%)}
+  .piece-selected .fabric-picker .fabric-choices button:has(.fabric-name) {width:44px}
+  .piece-selected .fabric-picker:has(.fabric-name) .fabric-caption {position:static;width:auto;height:auto;clip-path:none}
+}
