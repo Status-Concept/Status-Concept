@@ -7,7 +7,7 @@ import { finishName } from './finishNames'
 // It is a number, or the end of the name of a file: '1-v2' is photograph 1 turned to that side.
 const finishes = [
   ['White', 'Brown', 'Taupe', 3],
-  ['White', 'Brown', 'White', 2, 'front'],
+  ['White', 'Brown', 'White', 2, 'front-v2'],
   ['White', 'Grey', 'Grey', 3],
   ['White', 'Grey', 'White', 1],
   ['White', 'White', 'Grey', 3, '1-v2'],

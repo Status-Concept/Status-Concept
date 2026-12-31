@@ -157,6 +157,7 @@ const versions = {
     'corsica',
     'dakkar',
     'dunbar-lounge',
+    'gibraltar',
     'laguna-dining-set',
     'local-product-0b480251a4ef',
     'local-product-3bc4a92b4f03',

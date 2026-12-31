@@ -71,7 +71,7 @@ const featured = [
   { id: 'tokyo-lounge', name: 'Tokyo Lounge Set', ptName: 'Conjunto Tokyo', image: 'catalog/tokyo-lounge/03' },
   { id: 'antalya-daybed', name: 'Antalya Daybed', ptName: 'Cama de exterior Antalya', image: 'terrace/antalya-daybed-v4' },
   { id: 'luanda', name: 'Luanda Corner Sofa & Table', ptName: 'Sofá de canto Luanda com mesa', image: 'terrace/luanda' },
-  { id: 'gibraltar', name: 'Gibraltar Double Sun Lounger', ptName: 'Espreguiçadeira dupla Gibraltar', image: 'terrace/gibraltar' },
+  { id: 'gibraltar', name: 'Gibraltar Double Sun Lounger', ptName: 'Espreguiçadeira dupla Gibraltar', image: 'terrace/gibraltar-v2' },
 ].map(piece => ({ ...piece, image: '/product-images/' + piece.image + '.webp' }))
 
 // The mosaic is decorative. Never turn this tile into a second player: it only has a button to stop it.

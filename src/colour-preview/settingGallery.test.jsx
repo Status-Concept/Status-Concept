@@ -50,7 +50,7 @@ it('leaves the photograph by the lake out of the Gibraltar page', async () => {
   expect([product.settingImage, product.images]).toEqual([undefined, [product.img, '/src/colour-preview/images/gibraltar-original-v5.webp']])
   await open('gibraltar')
   expect(document.body.innerHTML).not.toContain('catalog/gibraltar/')
-  expect(document.body.innerHTML).toContain('/product-images/terrace/gibraltar.webp')
+  expect(document.body.innerHTML).toContain('/product-images/terrace/gibraltar-v2.webp')
 })
 
 it.each(withSetting)('keeps the %s setting separate from all studio finishes', async id => {
