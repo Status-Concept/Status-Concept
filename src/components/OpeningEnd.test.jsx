@@ -12,7 +12,7 @@ const start = address => {
 let arrival
 beforeEach(() => {
   arrival = 'navigate'
-  vi.stubGlobal('performance', { getEntriesByType: () => [{ type: arrival }] })
+  vi.stubGlobal('performance', { now: () => Date.now(), getEntriesByType: () => [{ type: arrival }] })
   document.documentElement.className = ''
   localStorage.clear()
 })
@@ -103,6 +103,26 @@ it('says so when the file that starts the site never answers, and leaves alone a
   expect(document.getElementById('root').textContent).toBe('Menu')
   expect(document.documentElement.classList.contains('no-opening')).toBe(true)
   vi.useRealTimers()
+})
+
+it('keeps the room of the notice once its styles are there, and none when it was already read', () => {
+  const frames = []
+  vi.stubGlobal('requestAnimationFrame', next => { frames.push(next) })
+  const height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(79)
+  const room = () => document.documentElement.style.getPropertyValue('--notice')
+  start('/en/')
+  document.body.innerHTML = '<div id="opening"><div class="cookie-banner"></div></div>'
+  expect(room()).toBe('')
+  frames.forEach(next => next())
+  expect(room()).toBe('79px')
+  document.documentElement.style.removeProperty('--notice')
+  document.documentElement.className = ''
+  frames.length = 0
+  localStorage.setItem('cookie_consent', 'acknowledged')
+  start('/en/')
+  frames.forEach(next => next())
+  expect(room()).toBe('')
+  height.mockRestore()
 })
 
 it('opens the row of categories on the one of the page, once all of it is there', () => {
