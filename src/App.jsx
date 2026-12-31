@@ -95,10 +95,11 @@ const routesFor = (prefix = '') => (
 function App() {
   const location = useLocation()
   const { pathname } = location
-  const hasTexts = usePortuguese(getLangFromPath(pathname) === 'pt')
+  const pt = getLangFromPath(pathname) === 'pt'
+  const hasTexts = usePortuguese(pt)
   return (
     <AuthProvider>
-      <ToastProvider>
+      <ToastProvider solved={{ portuguese: pt && hasTexts }}>
         <FavoritesProvider>
           <ScrollToTop />
           <RouteMetadata />

@@ -22,4 +22,5 @@ it('stays in English and says why when the Portuguese texts cannot come, and ask
   await act(() => router.navigate('/pt/cookies/?a=1'))
   await waitFor(() => expect(loadPortuguese).toHaveBeenCalledTimes(2))
   expect(router.state.location.pathname).toBe('/pt/cookies/')
+  await waitFor(() => expect(screen.queryByRole('alert')).toBeNull())
 }, 15000)
