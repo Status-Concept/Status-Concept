@@ -22,3 +22,10 @@ it('does not put the same pieces on every page', () => {
     for (const { id } of shown(product)) times[id] = (times[id] || 0) + 1
   expect(Math.max(...Object.values(times))).toBeLessThan(16)
 })
+
+it('suggests a dining table and its own chair to each other first, and the sofa made of the Sicily modules', () => {
+  expect(namesFor('bella-dining-armchair')[0]).toBe('Bella Dining Table')
+  const table = publicSearchProducts.find(({ name }) => name === 'Bella Dining Table')
+  expect(namesFor(table.id)[0]).toBe('Bella Dining Armchair')
+  expect(namesFor('sicily-modular-set')).toContain('Sicily Modular Sofa with Ottoman')
+})

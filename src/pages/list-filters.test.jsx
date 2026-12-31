@@ -32,3 +32,13 @@ it('lists the parasols of a type as the page of the maker does', async () => {
   const known = new Set(shadeModels.map(({ id }) => id))
   for (const id of Object.values(SHADE_FAMILIES).flat()) expect(known.has(id), id).toBe(true)
 }, 20000)
+
+it('says how many pieces a frame filter leaves out because their material is not known', async () => {
+  open('/en/products/lounge/?subcat=aluminium')
+  await screen.findAllByRole('article')
+  expect(screen.getByText(/^\d+ pieces are not in this list/)).toBeTruthy()
+  cleanup()
+  open('/en/products/lounge/?subcat=rope')
+  await screen.findAllByRole('article')
+  expect(screen.queryByText(/not in this list/)).toBeNull()
+}, 20000)

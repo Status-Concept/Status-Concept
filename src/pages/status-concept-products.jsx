@@ -25,6 +25,7 @@ import { publicSearchProducts as allProducts } from '../data/productCatalog'
 import { CATEGORY_ALIASES, PRODUCT_CATEGORIES, getProductFacets } from '../data/productTaxonomy'
 import { setsWithTable } from '../data/setTables'
 import { categoryFromPath } from '../utils/categoryPaths'
+import { enquiryPath } from '../utils/enquiryPath'
 import { photographySrcSet, productSrcSet } from '../utils/imageVariants'
 import { getLangFromPath, withLang } from '../utils/language'
 import {
@@ -233,6 +234,9 @@ export default function Products() {
     .map(({ key, name }) => ({ value: key, label: (pt && portuguese().filterLabelsPt[key]) || productCollectionLabel({ collection: name }) }))
   const familyOptions = withPieces('family', allFamilies)
   const allRanges = kitchenRanges.map(({ key, label }) => ({ value: key, label }))
+  // Many frames have no material on record. The list then says how many pieces the filter leaves out for that.
+  const unknownFrame = ['aluminium', 'teak'].includes(subcategory) && category !== 'kitchen'
+    ? piecesWith({ subcategory: '' }).filter(product => !getProductFacets(product).materialFamilies.some(material => ['aluminium', 'teak'].includes(material))).length : 0
   const inPortuguese = ({ value, label }) => ({ value, label: (pt && portuguese().filterLabelsPt[value]) || label })
   const typeOptions = isKitchen || category === 'shade' || typeTabs ? [] : withPieces('type', PRODUCT_CATEGORIES.find(({ key }) => key === category)?.types || [])
   const materialOptions = withPieces('subcategory', subcategories.map(({ key, label }) => ({ value: key, label })))
@@ -298,6 +302,10 @@ export default function Products() {
             </CategoryRail>}
             {modular ? <KitchenRanges range={kitchenRange} addressWith={addressWith} pt={pt}>{toolbar}</KitchenRanges> : toolbar}
 
+            {unknownFrame > 0 && <p className="fs catalogue-unknown" data-no-translate>
+              {pt ? `${unknownFrame === 1 ? 'Falta 1 peça' : `Faltam ${unknownFrame} peças`} nesta lista: ainda não temos registado o material da estrutura. ` : `${unknownFrame} ${unknownFrame === 1 ? 'piece is' : 'pieces are'} not in this list: we have no frame material on record. `}
+              <LocalizedLink to={enquiryPath({ name: CATEGORY_TITLES[category] || ['Outdoor furniture', 'Mobiliário de exterior'], category })}>{pt ? 'Pergunte-nos' : 'Ask us'}</LocalizedLink>
+            </p>}
             {asksForDiningSets(search) && <LocalizedLink data-no-translate className="statvs-text-link" to={SETS_PATH}>
               {pt ? 'Ver os conjuntos de jantar na Inspiração' : 'See the dining sets on Inspiration'}
             </LocalizedLink>}
