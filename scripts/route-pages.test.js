@@ -71,7 +71,7 @@ describe('static route pages', () => {
     expect(page).toContain('<html lang="pt-PT">')
     expect(page).toContain('<link rel="canonical" href="https://statusconcept.site/pt/products/lounge/" />')
     expect(page).toContain('hreflang="en" href="https://statusconcept.site/en/products/lounge/"')
-    expect(page).toContain('<title>Mobiliário lounge de exterior | STATVS</title>')
+    expect(page).toContain('<title>Sofás e mobiliário lounge de exterior | STATVS</title>')
     expect(renderPage('privacidade', 'pt', context)).toContain('rel="canonical" href="https://statusconcept.site/pt/privacidade/"')
   })
 
@@ -85,9 +85,17 @@ describe('static route pages', () => {
     expect(page).not.toContain('content="noindex')
   })
 
+  it('names the parasols, the samples and the steps of care without JavaScript', () => {
+    const plain = (page, lang) => renderPage(page, lang, context).match(/<noscript><h1>(.*?)<\/noscript>/s)[1]
+    expect(plain('glatz-parasols', 'en')).toContain('ALEXO®</a>')
+    expect(plain('fabric-library', 'pt')).toMatch(/Lead Chiné 3756.*Antracite.*Armani Grey/s)
+    expect(plain('after-care', 'pt')).toContain('<h2>Prepare o inverno</h2>')
+    expect(plain('about', 'pt').match(/Chamada para a rede fixa nacional/g)).toHaveLength(2)
+  })
+
   it('gives the home and the category pages text and links without JavaScript', () => {
     const home = renderPage('', 'pt', context)
-    expect(home).toContain('<noscript><h1>Mobiliário de exterior no Algarve</h1>')
+    expect(home).toContain('<noscript><h1>Status Concept · Mobiliário de exterior no Algarve</h1>')
     for (const slug of Object.values(CATEGORY_SLUGS)) expect(home).toContain('href="/pt/products/' + slug + '/"')
     const lounge = renderPage('products/lounge', 'en', context)
     const links = [...lounge.matchAll(/href="\/en\/product\/([^"]+)\/"/g)].map(([, slug]) => productIdFromSlug(decodeURIComponent(slug)))
@@ -97,7 +105,7 @@ describe('static route pages', () => {
   it('names the not-found page in both languages', () => {
     const page = notFoundPage(html)
     expect(page).toContain('<title>Page not found · Página não encontrada | STATVS</title>')
-    expect(page).not.toContain('Outdoor furniture specialists · Algarve"')
+    expect(page).not.toContain('Outdoor furniture in the Algarve"')
   })
 
   it('loads in plain Node, as the build does after Vite', () => {
@@ -107,7 +115,7 @@ describe('static route pages', () => {
   it('escapes product names in the page and in the data', () => {
     const odd = { id: 'odd', category: 'lounge', name: 'A "B" <script>', copy: ['One & two', ''] }
     const page = renderPage('product/odd', 'en', { ...context, publicProducts: new Map([['odd', odd]]) })
-    expect(page).toContain('A &quot;B&quot; &lt;script&gt; | STATVS')
+    expect(page).toContain('A &quot;B&quot; &lt;script&gt; · Outdoor furniture | STATVS')
     expect(page).not.toContain('A "B" <script>')
   })
 
@@ -254,7 +262,8 @@ describe('static route pages', () => {
   it('tells search engines where the showrooms are and how a product is reached', () => {
     for (const [lang, word] of [['en', 'Showroom'], ['pt', 'Showroom']]) {
       const page = renderPage('product/athens', lang, context)
-      const [house, ...stores] = graphOf(page)
+      const [house, site, ...stores] = graphOf(page)
+      expect(site.alternateName).toContain('Status Concept')
       expect(house.sameAs).toEqual(SOCIAL_PAGES.map(([, url]) => url))
       expect(house.logo).toBe('https://statusconcept.site/favicon.png')
       expect(stores.map(({ geo }) => [geo.latitude, geo.longitude])).toEqual(SHOWROOMS.map(({ position }) => position))

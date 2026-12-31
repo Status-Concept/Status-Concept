@@ -56,7 +56,7 @@ export const HOURS = [
 export const OPENING = {
   sentence: [`Monday to Saturday, ${OPENS}–${CLOSES}.`, `Segunda a sábado, ${OPENS}–${CLOSES}.`],
   sunday: ["Closed on Sundays.", "Fechado ao domingo."],
-  schema: `Mo-Sa ${OPENS}-${CLOSES}`,
+  schema: { '@type': "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], opens: OPENS, closes: CLOSES },
 };
 
 export const SOCIAL_PAGES = [

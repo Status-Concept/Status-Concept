@@ -20,7 +20,7 @@ const titleAt = path => {
 
 it('names each category listing page instead of sharing one title', () => {
   expect(titleAt('/en/products')).toBe('Products | STATVS')
-  expect(titleAt('/en/products/lounge')).toBe('Outdoor lounge furniture | STATVS')
+  expect(titleAt('/en/products/lounge')).toBe('Outdoor sofas & lounge furniture | STATVS')
   expect(titleAt('/pt/products/outdoor-kitchens/')).toBe('Cozinhas de exterior | STATVS')
   expect(titleAt('/pt/products/sun-loungers')).toBe('Espreguiçadeiras e camas de exterior | STATVS')
   expect(titleAt('/en/products?cat=constructor')).toBe('Products | STATVS')
@@ -31,7 +31,7 @@ it('names each category listing page instead of sharing one title', () => {
 it('names each collection page after its collection', () => {
   expect(titleAt('/pt/products/dining?collection=laguna')).toBe('Laguna · Refeições | STATVS')
   expect(titleAt('/en/products/lounge?collection=berlin-modular')).toBe('Berlin · Lounge | STATVS')
-  expect(titleAt('/en/products/lounge?collection=<b>')).toBe('Outdoor lounge furniture | STATVS')
+  expect(titleAt('/en/products/lounge?collection=<b>')).toBe('Outdoor sofas & lounge furniture | STATVS')
 })
 
 it('uses the catalogue heading of every titled category', () => {
@@ -62,7 +62,7 @@ it('says when a product does not exist instead of making a name from the address
 it('never shows the address of a product as its name while the page opens', async () => {
   const seen = []
   const real = Object.getOwnPropertyDescriptor(Document.prototype, 'title')
-  document.title = 'Mesa de jantar Lisbon | STATVS'
+  document.title = 'Mesa de jantar Lisbon · Mobiliário de exterior | STATVS'
   Object.defineProperty(document, 'title', { configurable: true, get() { return real.get.call(document) }, set(value) { seen.push(value); real.set.call(document, value) } })
   let go
   const Navigator = () => { go = useNavigate(); return null }
@@ -73,8 +73,8 @@ it('never shows the address of a product as its name while the page opens', asyn
   act(() => go('/en/product/athens'))
   await waitFor(() => expect(seen).toHaveLength(3))
   delete document.title
-  expect(seen[0]).toBe('Mesa de jantar Lisbon | STATVS')
-  expect(seen[2]).toBe('Athens Sun Lounger | STATVS')
+  expect(seen[0]).toBe('Mesa de jantar Lisbon · Mobiliário de exterior | STATVS')
+  expect(seen[2]).toBe('Athens Sun Lounger · Outdoor furniture | STATVS')
   for (const title of seen) expect(title).not.toMatch(/Local Product|Lisbon Dining Table|Havana Deka/)
 })
 

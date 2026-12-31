@@ -1,4 +1,4 @@
-import { interestOf } from './enquiryText'
+import { interestOf } from './enquiryText.js'
 
 const pieceParams = ({ name: [name, ptName = name], category, page }) => ({
   product: name, ...(ptName !== name && { product_pt: ptName }), interest: interestOf(category), ...(page && { page }),

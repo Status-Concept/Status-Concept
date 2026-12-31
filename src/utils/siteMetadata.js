@@ -5,7 +5,7 @@ import { CATEGORY_SLUGS } from './categoryPaths.js'
 import { searchText } from './searchText.js'
 
 export const PAGE_TITLES = {
-  '/': ['Outdoor furniture specialists · Algarve', 'Mobiliário de exterior no Algarve'],
+  '/': ['Status Concept · Outdoor furniture in the Algarve', 'Status Concept · Mobiliário de exterior no Algarve'],
   '/favorites': ['My Terrace', 'O meu terraço'],
   '/products': ['Products', 'Produtos'],
   '/images': ['Inspiration', 'Inspiração'],
@@ -33,7 +33,7 @@ export const CATEGORY_TITLES = {
 
 // Title and description of each category page.
 const CATEGORY_PAGES = {
-  lounge: [['Outdoor lounge furniture', 'Mobiliário lounge de exterior'],
+  lounge: [['Outdoor sofas & lounge furniture', 'Sofás e mobiliário lounge de exterior'],
     ['Outdoor sofas, modular sets and lounge armchairs for Algarve terraces. Compare fabrics and finishes in Quinta do Lago or Almancil.',
       'Sofás de exterior, conjuntos modulares e poltronas para terraços no Algarve. Compare tecidos e acabamentos na Quinta do Lago ou em Almancil.']],
   dining: [['Outdoor dining furniture', 'Mobiliário de jantar para exterior'],
@@ -54,13 +54,13 @@ const CATEGORY_PAGES = {
 }
 export const PAGE_DESCRIPTIONS = {
   '/favorites': ['Your saved pieces, sizes and finishes, ready to send to the showroom.', 'As suas peças, medidas e acabamentos guardados, prontos para enviar ao showroom.'],
-  '/products': ['Outdoor sofas, dining tables, sun loungers, parasols and outdoor kitchens for the Algarve. Browse by category.',
-    'Sofás, mesas de jantar, espreguiçadeiras, chapéus de sol e cozinhas de exterior para o Algarve. Veja por categoria.'],
+  '/products': ['Garden and terrace furniture for the Algarve: outdoor sofas, dining tables, sun loungers, parasols and kitchens. Browse by category.',
+    'Mobiliário de jardim e terraço para o Algarve: sofás de exterior, mesas de jantar, espreguiçadeiras, chapéus de sol e cozinhas.'],
   '/images': ['Photographs and a short film of our outdoor furniture, each with a link to its pieces.',
     'Fotografias e um pequeno filme do nosso mobiliário de exterior, com ligação para as peças de cada uma.'],
   '/fabric-library': ['Compare the fabrics, ropes, aluminium colours and table tops available for our outdoor furniture.',
     'Compare os tecidos, cordas, cores de alumínio e tampos disponíveis para o nosso mobiliário de exterior.'],
-  '/glatz-parasols': ['Glatz parasols in the Algarve: side-mast, centre-pole and giant models. See sizes and fabrics with our showroom team.',
+  '/glatz-parasols': ['Glatz parasols in the Algarve, Portugal: side-mast, centre-pole and giant models. See sizes and fabrics with our showroom team.',
     'Chapéus de sol Glatz no Algarve: mastro lateral, mastro central e modelos gigantes. Veja tamanhos e tecidos com a equipa do showroom.'],
   '/projects': ['Plan your terrace in three steps: measure the space, arrange the seating and follow the sun. Then visit our Algarve showrooms.',
     'Planeie o terraço em três passos: meça o espaço, organize os lugares e observe o sol. Depois visite os nossos showrooms no Algarve.'],
@@ -94,8 +94,8 @@ export const ACCOUNT_TITLES = SITE_FEATURES.accounts ? {
 Object.assign(PAGE_TITLES, ACCOUNT_TITLES)
 
 export const DESCRIPTIONS = {
-  en: "Outdoor furniture, shade and outdoor kitchens for Algarve homes, with showrooms in Quinta do Lago and Almancil.",
-  pt: 'Mobiliário, sombra e cozinhas de exterior para casas no Algarve, com showrooms na Quinta do Lago e em Almancil.',
+  en: "Garden and outdoor furniture, shade and kitchens for homes in the Algarve, Portugal. Showrooms in Quinta do Lago and Almancil.",
+  pt: 'Mobiliário de jardim e de exterior, sombra e cozinhas para casas no Algarve. Showrooms na Quinta do Lago e em Almancil.',
 }
 
 export const origin = 'https://statusconcept.site'

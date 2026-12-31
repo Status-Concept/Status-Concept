@@ -69,7 +69,17 @@ it('says in the title of a parasol what it is, and only there', () => {
   expect([false, true].map(pt => pageTitle(alexo, pt))).toEqual(['Glatz ALEXO® Parasol', 'Guarda-sol Glatz ALEXO®'])
   expect(productTitle(alexo, true)).toBe('ALEXO®')
   const bali = publicSearchProducts.find(product => product.id === 'bali')
-  expect(pageTitle(bali, false)).toBe(productTitle(bali, false))
+  expect(pageTitle(bali, false)).toBe(productTitle(bali, false) + ' · Outdoor furniture')
+  expect(pageTitle(bali, true)).toMatch(/ · (Mobiliário de exterior|Exterior)$/)
+})
+
+it('says outdoors in the title of every piece of furniture, and leaves the ones the shop keeps', () => {
+  const kept = product => product.category === 'kitchen' || product.id === 'berlin-sun-lounger' || /tahiti/i.test(product.name)
+  for (const product of publicSearchProducts.filter(({ id }) => !id.startsWith('glatz-'))) for (const pt of [false, true]) {
+    if (kept(product)) expect(pageTitle(product, pt)).toBe(productTitle(product, pt))
+    // A long name fills the title by itself.
+    else if (productTitle(product, pt).length <= 40) expect(pageTitle(product, pt), product.id).toMatch(pt ? /exterior/i : /outdoor/i)
+  }
 })
 
 it('tells search engines only what the catalogue says about a product', () => {
@@ -112,7 +122,7 @@ it('gives a list the title of what it shows', () => {
   expect(title('tables', 'browse=collections')).toBe('Outdoor coffee & side tables')
   expect(title('kitchen', 'mode=built-in')).toBe('Built-in kitchens')
   expect(title('kitchen', 'mode=built-in', true)).toBe('Cozinhas de encastrar')
-  expect(title('lounge', 'collection=foo-bar')).toBe('Outdoor lounge furniture')
+  expect(title('lounge', 'collection=foo-bar')).toBe('Outdoor sofas & lounge furniture')
   expect(title('kitchen', 'collection=zzz')).toBe('Outdoor kitchens')
   expect(title('kitchen', 'collection=teak', true)).toBe('Teca · Cozinhas de exterior')
   expect(title('shade', 'collection=giant-parasols', true)).toBe('Chapéus gigantes · Soluções de sombra')
