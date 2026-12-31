@@ -61,7 +61,8 @@ const overrides = new Map([
   ['local-product-curated-celia-dining-armchair-artie-ivory-white-dune', madeOf('rope')],
   // The maker's photograph, with the marks on its paper backdrop taken out.
   ['dijon', { name: 'Dijon Lounge Set', ...type('sofa', 'armchair'), ...madeOf('upholstered'), ...pt('Conjunto Dijon'), images: ['/product-images/catalog/dijon/01-v2.webp'] }],
-  ['dunbar-lounge', { name: 'Dunbar Lounge Set', ...type('sofa', 'armchair', 'pouf'), ...madeOf('upholstered'), ...pt('Conjunto Dunbar') }],
+  // The second photograph is the maker's, without the person on the stairs behind the sofa.
+  ['dunbar-lounge', { name: 'Dunbar Lounge Set', ...type('sofa', 'armchair', 'pouf'), ...madeOf('upholstered'), ...pt('Conjunto Dunbar'), images: ['01', '02-v2', '03', '04', '05'].map(name => `/product-images/catalog/dunbar-lounge/${name}.webp`) }],
   ['maui', { name: 'Maui Sun Lounger', ...pt('Espreguiçadeira Maui') }],
   ['duna', { name: 'Duna Lounge Set', ...type('sofa', 'armchair'), ...madeOf('aluminium', 'upholstered'), ...pt('Conjunto Duna') }],
   ['santorini-lounge', { name: 'Santorini Modular Sofa', ...describe(santorini), ...type('sofa', 'modular', 'pouf'), ...pt('Sofá modular Santorini') }],
