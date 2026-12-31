@@ -57,7 +57,7 @@ it.each(['en', 'pt'])('links each point and its picture to the same piece, with 
   expect(sicily.querySelector('.scene-photo').getAttribute('loading')).not.toBe('lazy')
 })
 
-it.each(['en', 'pt'])('loops the decorative Oxford tile without controls or a dialog in %s', async lang => {
+it.each(['en', 'pt'])('loops the decorative Oxford tile with one button to stop it in %s', async lang => {
   render(<MemoryRouter initialEntries={['/' + lang + '/images/']}><App /></MemoryRouter>)
   const region = await screen.findByRole('region', { name: /Selected settings|Ambientes selecionados/ })
   const film = region.querySelector('video')
@@ -65,7 +65,7 @@ it.each(['en', 'pt'])('loops the decorative Oxford tile without controls or a di
   expect(film.poster).toContain('oxford-collection-hero-20261105-poster.webp')
   expect(film.src).toContain('oxford-collection-hero-20261105.mp4')
   expect(film.closest('[aria-hidden=true]')).toBeTruthy()
-  expect(region.querySelector('button, dialog')).toBeNull()
+  expect(region.querySelectorAll('button, dialog')).toHaveLength(1)
   expect(screen.queryByRole('checkbox')).toBeNull()
   expect(region.textContent).not.toMatch(/Oxford film|Filme Oxford/)
   fireEvent.pointerEnter(film)
@@ -91,6 +91,30 @@ it('switches to the Oxford still when reduced motion is enabled and back when di
     }
   } finally {
     cleanup()
+    vi.unstubAllGlobals()
+  }
+})
+
+it('shows the Oxford still on a phone, and lets a computer stop the film', async () => {
+  let phone = true
+  vi.stubGlobal('matchMedia', query => ({ matches: phone && query.includes('max-width: 760px') }))
+  const play = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(function () { this.dispatchEvent(new Event('pause')) })
+  vi.spyOn(HTMLMediaElement.prototype, 'paused', 'get').mockReturnValue(false)
+  try {
+    render(<MemoryRouter initialEntries={['/en/images/']}><App /></MemoryRouter>)
+    const region = await screen.findByRole('region', { name: 'Selected settings' })
+    expect(region.querySelector('video')).toBeNull()
+    expect(region.querySelector('.inspiration-clip img')).toBeTruthy()
+    cleanup()
+    phone = false
+    render(<MemoryRouter initialEntries={['/en/images/']}><App /></MemoryRouter>)
+    fireEvent.play((await screen.findByRole('region', { name: 'Selected settings' })).querySelector('video'))
+    fireEvent.click(screen.getByRole('button', { name: 'Pause video' }))
+    expect(play).toHaveBeenCalledOnce()
+    expect(screen.getByRole('button', { name: 'Play video' })).toBeTruthy()
+  } finally {
+    cleanup()
+    vi.restoreAllMocks()
     vi.unstubAllGlobals()
   }
 })

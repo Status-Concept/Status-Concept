@@ -246,3 +246,20 @@ describe('contact form without the enquiry email', () => {
 it('shows the same mobile number that WhatsApp uses', () => {
   expect(CONTACT.mobile.replace(/\D/g, '')).toBe(CONTACT.whatsapp)
 })
+
+it('takes what was written with the list to the enquiry about a piece, and back', async () => {
+  localStorage.setItem('status_concept_favorites', JSON.stringify([{ id: 'duna', name: 'Duna' }]))
+  const router = createMemoryRouter([{ path: '*', element: <App /> }], { initialEntries: ['/en/contact?enquiry=1&terrace=1'] })
+  render(<RouterProvider router={router} />)
+  await screen.findByRole('form')
+  const field = () => document.getElementById('enquiry-message')
+  fireEvent.change(field(), { target: { value: 'Delivery in May' } })
+  await act(() => router.navigate('/en/contact?enquiry=1&product=Zagreb'))
+  await waitFor(() => expect(field().value).toBe("I'd like a proposal for: Zagreb.\n\nDelivery in May"))
+  fireEvent.change(field(), { target: { value: field().value + ', mornings' } })
+  await act(() => router.navigate('/en/contact?enquiry=1&terrace=1'))
+  await waitFor(() => expect(field().value).toBe('Delivery in May, mornings'))
+  await act(() => router.navigate('/en/contact?enquiry=1&product=Dakkar'))
+  await waitFor(() => expect(field().value).toBe("I'd like a proposal for: Dakkar.\n\nDelivery in May, mornings"))
+  localStorage.clear()
+}, 15000)

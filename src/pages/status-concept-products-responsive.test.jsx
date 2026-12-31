@@ -185,7 +185,7 @@ describe('responsive collection presentation', () => {
     renderProductsAt(`/en/product/${id}`)
     expect(await screen.findByRole('heading', { level: 1, name })).toBeTruthy()
     const gallery = screen.getByRole('region', { name: 'Product gallery' })
-    expect(within(gallery).getByRole('button', { name: 'Open full-size photo' })).toBeTruthy()
+    expect(within(gallery).getByRole('button', { name: /^Open full-size photo/ })).toBeTruthy()
     expect(within(gallery).getAllByRole('button', { name: /^Open photo / })).toHaveLength(1 + others.length)
     expect(gallery.querySelector('.rd-desktop-main-image img').getAttribute('src')).toContain('/bali-reference-v2/')
     fireEvent.click(within(gallery).getByRole('button', { name: /^View photo 2\b/ }))
@@ -211,7 +211,7 @@ describe('responsive collection presentation', () => {
     ['a search', '/en/products?q=6%20burner'],
   ])('keeps kitchen cards on their white photo under the pointer in %s', async (place, url) => {
     renderProductsAt(url)
-    const title = await screen.findByRole('heading', { name: 'Teak Carbon Line Six-Burner Black Stainless Steel BBQ Cabinet with Ceramic Top' })
+    const title = await screen.findByRole('heading', { name: /Teak Carbon Line Six-Burner Black Stainless Steel BBQ Cabinet with Ceramic Top$/ })
     expect(title).toBeTruthy()
     for (const card of screen.getAllByRole('article')) {
       fireEvent.pointerEnter(card)
@@ -219,6 +219,11 @@ describe('responsive collection presentation', () => {
       expect(card.querySelector('.rd-product-ambient')).toBeNull()
       expect(card.querySelector('img[src*="/terrace/"]')).toBeNull()
     }
+  })
+
+  it('answers an address with a made-up category', async () => {
+    renderProductsAt('/en/products?cat=constructor&q=sofa')
+    expect(await screen.findByRole('heading', { level: 1 })).toBeTruthy()
   })
 
   it('shows the whole Sicily set on its card and first on its page, and one module under the pointer', async () => {

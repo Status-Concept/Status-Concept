@@ -1,3 +1,4 @@
+import { isIllustration } from '../data/illustratedPhotos'
 import { catalogueRedirect } from '../data/catalogueAliases'
 import { finishName } from '../data/finishNames'
 import { sicilyIds, sicilyPartNames, SICILY_PARTS } from '../data/sicilyModules'
@@ -7,6 +8,8 @@ import { SHOWROOMS } from '../data/showrooms'
 import { finishLibrary, finishValue } from '../data/fabrics'
 import { publicSearchProducts, routableProducts } from '../data/productCatalog'
 import { offeredFrame } from '../colour-preview/variants'
+import { getColourTarget, productColourViews } from '../colour-preview/targets'
+import { savedView } from '../data/savedViews'
 import { siteAddress } from './siteAddress'
 import { fabricVariants } from './collectionFabrics'
 import { fabricCode } from './terrace'
@@ -56,10 +59,17 @@ export function tableOf(choices) {
 const finishesOf = kind => (kind === 'base' ? [...finishLibrary.base, ...aluminium] : finishLibrary[kind])
 const findFinish = (kind, value) => finishesOf(kind).find(f => finishValue(f) === value)
 
+// The arrangement of a piece that is shown in several: the U-shaped Berlin, the armchair of a set. Another angle is not one.
+const arrangement = (id, view) => {
+  const index = savedView(id, Number(view))
+  return index > 0 && index < (productColourViews[id]?.length || 0) ? getColourTarget(id, null, index) : null
+}
+
 export function validateSelection(input) {
   const clean = {}
   const piece = pieceOf(input.piece, input.part)
   if (piece) clean.piece = piece.id
+  if (piece && arrangement(piece.id, input.view)) clean.view = String(savedView(piece.id, Number(input.view)))
   const finish = finishOf(input.piece, input.finish)
   if (piece?.finishes?.some(f => f.key === finish)) clean.finish = finish
   for (const kind of Object.keys(finishLibrary)) if (findFinish(kind, input[kind])) clean[kind] = input[kind]
@@ -82,14 +92,15 @@ export function selectionFromProduct(params, saved) {
   if (!piece) return validateSelection(saved)
   const table = { piece: piece.id, base: params.get('frame'), top: params.get('top'), size: params.get('size') }
   if (tableOf(table)) return validateSelection(table)
+  const view = params.get('view')
   if (piece.finishes) return validateSelection({
-    piece: piece.id, finish: finishOf(params.get('piece'), params.get('finish')),
+    piece: piece.id, view, finish: finishOf(params.get('piece'), params.get('finish')),
     fabric: params.get('sample'), base: currentFrame(piece.id, params.get('frame')),
   })
   const fabric = params.get('sample') || piece.photographedFabric
   // What was chosen for another piece stays with it: a sofa takes no ceramic top or rope from the last table.
   const own = saved.piece === piece.id ? saved : saved.piece ? {} : { base: saved.base }
-  return validateSelection({ ...own, piece: piece.id, fabric, base: currentFrame(piece.id, params.get('frame')) || piece.photographedFrame || own.base })
+  return validateSelection({ ...own, piece: piece.id, view, fabric, base: currentFrame(piece.id, params.get('frame')) || piece.photographedFrame || own.base })
 }
 
 /** The page of the chosen piece, on the finishes that were chosen when the piece is photographed in them. */
@@ -98,6 +109,7 @@ export function pieceRoute(choices) {
   if (!piece) return ''
   const [page, query] = (piece.route || '/product/' + piece.id).split('?')
   const params = new URLSearchParams(query)
+  if (choices.view) params.set('view', choices.view)
   const table = tableOf(choices)
   if (table) for (const [key, value] of [['frame', table.frame.name], ['top', table.top.code], ['size', table.size?.sku]]) if (value) params.set(key, value)
   if (choices.finish) {
@@ -138,13 +150,15 @@ export function bespokeMessage(params, pt) {
   const choices = validateSelection(Object.fromEntries(params))
   if (params.get('intent') === 'finish') return finishQuestion(choices, pt)
   const piece = pieceOf(choices.piece)
-  const subject = piece ? pieceName(piece, pt) : (pt ? 'um projeto totalmente à medida' : 'a fully bespoke project')
+  const shape = piece && arrangement(piece.id, choices.view)
+  const subject = piece ? [pieceName(piece, pt), shape && (pt ? shape.ptLabel : shape.label)].filter(Boolean).join(' · ') : (pt ? 'um projeto totalmente à medida' : 'a fully bespoke project')
   const samples = params.get('intent') === 'samples'
   const lines = [samples ? samplesRequest(params, pt) : (pt ? 'Gostaria de uma proposta para ' : 'Please send me a proposal for ') + subject + '.']
   if (samples && piece) lines.push(subject)
   const finish = piece?.finishes?.find(f => f.key === choices.finish)
   if (finish) {
-    lines.push((pt ? 'Referência fotografada · ' : 'Photographed reference · ') + finish.captions[pt ? 1 : 0])
+    const photographed = !isIllustration(finish.images[0]) && (pt ? 'Referência fotografada · ' : 'Photographed reference · ')
+    lines.push((photographed || '') + finish.captions[pt ? 1 : 0])
     if (choices.base || choices.fabric || choices.rope) lines.push(pt ? 'Alterações a confirmar' : 'Requested changes to confirm')
   }
   const table = tableOf(choices)

@@ -1,15 +1,22 @@
 import { collectionCovers } from '../data/collectionCovers'
 import { diningCapacity, withDiningSize } from '../data/diningCapacity'
+import { measuredSizes } from '../data/showroomMeasures'
+import { tableModels } from '../data/tableFinishes'
 import { brandsOf } from '../data/furnitureBrands'
 import { inspirationSets } from '../data/inspirationSets'
 import { seatsText } from './seatsText'
 import { PRODUCT_CATEGORIES, getProductFacets } from '../data/productTaxonomy'
 import { shortTexts } from '../data/productTexts'
 import { slug } from './productLinks'
-import { collectionPieces, expandProductCollection, refineProductResults } from './productList'
+import { collectionPieces, expandProductCollection, isSet, refineProductResults } from './productList'
 import { productThumbnail } from './productThumbnail'
 import { productCollectionLabel } from './productLabels'
+import { hasPortuguese, portuguese } from './portuguese'
+import { asksTheShop } from './searchPages'
+import { normalizeSearchText } from './searchText'
 import { categoryNames, searchWords } from './searchWords'
+
+export { normalizeSearchText }
 
 // Searches offered to whoever has not typed yet or found nothing: the words of each language.
 export const popularSearches = {
@@ -30,12 +37,12 @@ const synonymGroups = [
   ['shade', 'sombra', 'sombras', 'pergola', 'pergolas', 'awning', 'awnings', 'toldo', 'toldos'],
   ['solution', 'solutions', 'solucao', 'solucoes'],
   ['furniture', 'mobiliario', 'movel', 'moveis'],
-  ['outdoor', 'outdoors', 'exterior', 'exteriores', 'garden', 'gardens', 'jardim', 'jardins', 'terrace', 'terraces', 'terraco', 'terracos'],
+  ['outdoor', 'outdoors', 'exterior', 'exteriores', 'garden', 'gardens', 'jardim', 'jardins', 'terrace', 'terraces', 'terraco', 'terracos', 'patio', 'patios'],
   ['pool', 'pools', 'poolside', 'piscina', 'piscinas'],
   ['dining', 'jantar', 'refeicao', 'refeicoes'],
   ['set', 'sets', 'conjunto', 'conjuntos'],
   ['kitchen', 'kitchens', 'cozinha', 'cozinhas'],
-  ['barbecue', 'barbecues', 'bbq', 'bbqs', 'grill', 'grills', 'grelhador', 'grelhadores', 'grelha', 'grelhas', 'churrasqueira', 'churrasqueiras'],
+  ['barbecue', 'barbecues', 'bbq', 'bbqs', 'grill', 'grills', 'grelhador', 'grelhadores', 'grelha', 'grelhas', 'churrasqueira', 'churrasqueiras', 'churrasco', 'churrascos'],
   ['burner', 'burners', 'queimador', 'queimadores'],
   ['storage', 'arrumacao', 'arrumacoes'],
   ['worktop', 'worktops', 'countertop', 'countertops', 'bancada', 'bancadas'],
@@ -43,7 +50,7 @@ const synonymGroups = [
   ['drawer', 'drawers', 'gaveta', 'gavetas'],
   ['door', 'doors', 'porta', 'portas'],
   ['island', 'islands', 'ilha', 'ilhas'],
-  ['wine', 'wines', 'vinho', 'vinhos'],
+  ['wine', 'wines', 'vinho', 'vinhos', 'garrafeira', 'garrafeiras'],
   ['waste', 'bin', 'bins', 'lixo', 'caixote', 'caixotes'],
   ['coffee', 'cafe'],
   ['accessory', 'accessories', 'acessorio', 'acessorios', 'complemento', 'complementos'],
@@ -87,24 +94,21 @@ const synonymGroups = [
   ['reclining', 'recline', 'recliner', 'recliners', 'reclinavel', 'reclinaveis'], ['quilted', 'acolchoado', 'acolchoada'], ['curved', 'curvo', 'curva', 'curvos', 'curvas'],
   ['square', 'quadrado', 'quadrada', 'quadrados', 'quadradas'], ['rectangular', 'retangular', 'retangulares'],
   ['small', 'pequeno', 'pequena', 'pequenos', 'pequenas'], ['large', 'big', 'grande', 'grandes'], ['dark', 'escuro', 'escura', 'escuros', 'escuras'],
+  ['pale', 'claro', 'clara', 'claros', 'claras'], ['balcony', 'balconies', 'varanda', 'varandas'], ['quick', 'rapido', 'rapida'], ['dry', 'drying', 'secagem', 'secar'],
+  ['resistant', 'resistente', 'resistentes'], ['motorised', 'motorized', 'motor', 'motorizado', 'motorizada'], ['electric', 'eletrico', 'eletrica'], ['anodised', 'anodized', 'anodizado', 'anodizada'],
+  ['plastic', 'plastico'], ['ash', 'freixo'], ['fibre', 'fiber', 'fibra', 'fibras'], ['windproof', 'antivento'],
   ['fire', 'fogo', 'lareira', 'lareiras'], ['low', 'baixo', 'baixa', 'baixos', 'baixas'], ['charcoal', 'carvao'], ['powder-coated', 'powder coated', 'lacado', 'lacada', 'lacados'],
 ]
 
-export function normalizeSearchText(value) {
-  return String(value ?? '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/&/g, ' and ')
-    // "300 × 350" and "75,5": the sign between two sides, and one decimal, stay with their numbers.
-    .replace(/(\d) ?× ?(?=\d)/g, '$1x')
-    .replace(/(\d)[.,](\d)(?!\d)/g, '$1p$2')
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim()
-}
-
 // Expressions of several words that name one kind of product.
 const phrases = [
+  // The shape of a corner sofa, and the seats people call by other names.
+  ['em forma de l', 'corner'], ['forma de l', 'corner'], ['em l', 'corner'], ['l shaped', 'corner'], ['l shape', 'corner'],
+  ['loveseat', 'sofa'], ['love seat', 'sofa'], ['sofa duplo', 'sofa'], ['conversation set', 'lounge set'], ['conversation sets', 'lounge set'],
+  ['end table', 'sidetable'], ['end tables', 'sidetable'], ['mesa lateral', 'sidetable'], ['mesas laterais', 'sidetable'], ['mesa auxiliar', 'sidetable'],
+  ['mesas auxiliares', 'sidetable'], ['mesinha', 'sidetable'], ['mesinhas', 'sidetable'],
+  ['counter stool', 'bar chair'], ['counter stools', 'bar chair'], ['cadeira de balcao', 'bar chair'], ['cadeiras de balcao', 'bar chair'], ['banqueta', 'bar chair'], ['banquetas', 'bar chair'],
+  ['wine fridge', 'wine'], ['wine cooler', 'wine'], ['resistente ao vento', 'resistant wind'], ['resistentes ao vento', 'resistant wind'],
   ['guarda sol', 'parasol'], ['guarda sois', 'parasol'],
   ['chapeu de sol', 'parasol'], ['chapeus de sol', 'parasol'],
   ['cama de dia', 'daybed'], ['camas de dia', 'daybed'], ['day bed', 'daybed'], ['day beds', 'daybed'],
@@ -147,8 +151,18 @@ export function searchWithoutSeats(products, query) {
   const rest = query.trim().replace(TYPED_SEATS, ' ').replace(/ +/g, ' ').trim()
   return rest && rest !== query.trim() && searchProducts(products, rest, { limit: 1 }).length ? rest[0].toUpperCase() + rest.slice(1) : ''
 }
+// "3x3", "3,5 m" and "3 metros" are 300x300 cm, 350 cm and 300 cm. Only what can be the side of a piece of furniture.
+const METRES = '(?:m|mts?|metros?|metres?|meters?)'
+const SIDE = '([1-9](?:[.,]\\d{1,2})?|0[.,]\\d{1,2})'
+const inCentimetres = side => Math.round(Number(side.replace(',', '.')) * 100)
+const METRE_PAIR = new RegExp(`(^|\\s)${SIDE} ?${METRES}? ?[x×] ?${SIDE}(?: ?${METRES})?(?=\\s|$)`, 'gi')
+const METRE = new RegExp(`(^|\\s)${SIDE} ?${METRES}(?=\\s|$)`, 'gi')
+export const withCentimetres = query => query
+  .replace(METRE_PAIR, (_, before, a, b) => `${before}${inCentimetres(a)}x${inCentimetres(b)} cm`)
+  .replace(METRE, (_, before, side) => `${before}${inCentimetres(side)} cm`)
+
 // Small words that say nothing about the product.
-const fillers = new Set(['de', 'da', 'do', 'das', 'dos', 'em', 'com', 'para', 'e', 'a', 'o', 'the', 'and', 'with', 'for', 'of', 'in', 'brand', 'marca'])
+const fillers = new Set(['de', 'da', 'do', 'das', 'dos', 'em', 'com', 'para', 'e', 'a', 'o', 'the', 'and', 'with', 'for', 'of', 'in', 'ao', 'brand', 'marca'])
 
 // "3 drawer", "three-drawer" and "três gavetas" too, for the parts the kitchens are named by.
 const PARTS = { burner: 'burner', queimador: 'burner', drawer: 'drawer', gaveta: 'drawer', door: 'door', porta: 'door' }
@@ -229,6 +243,11 @@ function readDocument(product) {
     product.dims,
     diningCapacity[product.id]?.map(({ seats, length, width }) => [seats + ' seats', length && length + 'x' + width + ' cm']),
     product.sizeOptions,
+    // The sizes that only its page and its table of finishes have.
+    product.category === 'kitchen' ? [] : measuredSizes(product).map(({ l, w, d, h }) => [l, w, d, h]),
+    tableModels.get(product.id)?.sizes?.map(({ label }) => label),
+    // Only a round canopy has a diameter.
+    product.category === 'shade' && JSON.stringify([product.dims, product.sizeOptions]).includes('Dia.') && 'round',
     // As the showroom wrote it in docs/product-facts.csv.
     seatsText(product.seats),
   ]).join(' '))
@@ -248,8 +267,9 @@ function readDocument(product) {
 }
 
 // The start of a word is enough in names. In the long texts a short word has to be whole: "capa" is not in "capacity".
-const says = (document, option) => document.said.includes(` ${option}`)
-  || document.texts.includes(option.length > 4 || /\d/.test(option) ? ` ${option}` : ` ${option} `)
+// A short word with others after it was typed whole: the "bar" of "bar exterior" is no barbecue.
+const says = (document, option, whole) => document.said.includes(whole && option.length < 4 ? ` ${option} ` : ` ${option}`)
+  || document.texts.includes(option.length > 4 || (/\d/.test(option) && !(whole && option.length < 3)) ? ` ${option}` : ` ${option} `)
 
 // The word as typed and its singular, in English and Portuguese.
 const forms = (token) => (token.length < 4 ? [token] : [...new Set([
@@ -264,9 +284,9 @@ const alsoMeans = new Map([['cuba', ['sink']], ['cubas', ['sink']]])
 
 const tokenOptions = (token) => [...new Set([...forms(token), turned(token)].flatMap((form) => [...(synonymIndex.get(form) || [form]), ...(alsoMeans.get(form) || [])]))]
 
-function scoreProduct(product, normalizedQuery, queryTokens) {
+function scoreProduct(product, normalizedQuery, queryTokens, whole) {
   const document = productDocument(product)
-  const tokenMatches = queryTokens.map((token) => tokenOptions(token).some((option) => says(document, option)))
+  const tokenMatches = queryTokens.map((token, index) => tokenOptions(token).some((option) => says(document, option, (option === token || /^\d/.test(option)) && queryTokens.length > 1 && (whole || index < queryTokens.length - 1))))
 
   if (!tokenMatches.every(Boolean) && !document.names.includes(normalizedQuery)) return 0
 
@@ -291,24 +311,41 @@ function scoreProduct(product, normalizedQuery, queryTokens) {
     if (options.some((option) => document.details.includes(option))) score += 10
   })
 
+  // "Cadeira preta" asks for a chair, and then for the sets with one.
+  const kind = KIND_OF_TYPE[getProductFacets(product).productType[0]]
+  if (kind && !isSet(product) && queryTokens.some((token) => synonymIndex.get(token)?.includes(kind))) score += 90
   if (product.tag) score += 3
   return score
 }
 
-function exactSearch(products, query, limit) {
-  const normalizedQuery = normalizeSearchText(query)
+const KIND_OF_TYPE = { sofa: 'sofa', modular: 'sofa', chair: 'chair', armchair: 'chair', table: 'table', 'bar-table': 'table', 'coffee-table': 'table', 'side-table': 'table', 'sun-lounger': 'lounger', 'day-bed': 'daybed' }
+// These words are said of the furniture first. A module of a kitchen answers after it, unless its own words are there too.
+const namesAny = (tokens, words) => tokens.some((token) => words.some((word) => tokenOptions(token).includes(word)))
+const HOUSE_WORDS = ['set', 'table', 'outdoor', 'furniture', 'bar', 'stool']
+const KITCHEN_WORDS = ['kitchen', 'barbecue', 'burner', 'storage', 'worktop', 'cabinet', 'drawer', 'door', 'island', 'wine', 'waste', 'module', 'fridge', 'sink', 'steel', 'stainless', 'accessory', 'kamado']
+
+// The "bar" of "outdoor bar" is a word by itself before it is the start of "barbecue".
+const exactSearch = (products, query, limit) => {
+  const whole = wordSearch(products, query, limit, true)
+  return whole.length ? whole : wordSearch(products, query, limit, false)
+}
+
+function wordSearch(products, query, limit, whole) {
+  const normalizedQuery = normalizeSearchText(query).replace(/(\d)cm\b/g, '$1 cm')
   if (!normalizedQuery) return []
 
   const words = joinCounts(joinPhrases(normalizedQuery)).split(' ').filter(Boolean)
   const meaningful = words.filter((word) => !fillers.has(word))
   const queryTokens = meaningful.length ? meaningful : words
   const seen = new Set()
+  const furnitureFirst = namesAny(queryTokens, HOUSE_WORDS) && !namesAny(queryTokens, KITCHEN_WORDS)
 
   return products
     .map((product, index) => ({
       product,
       index,
-      score: scoreProduct(product, normalizedQuery, queryTokens),
+      last: furnitureFirst && product.category === 'kitchen' ? 1 : 0,
+      score: scoreProduct(product, normalizedQuery, queryTokens, whole),
     }))
     .filter(({ product, score }) => {
       const key = product.id || product.name
@@ -316,9 +353,21 @@ function exactSearch(products, query, limit) {
       seen.add(key)
       return true
     })
-    .sort((a, b) => b.score - a.score || a.index - b.index || a.product.name.localeCompare(b.product.name))
+    .sort((a, b) => a.last - b.last || b.score - a.score || a.index - b.index || a.product.name.localeCompare(b.product.name))
     .slice(0, limit)
     .map(({ product }) => product)
+}
+
+// What a Portuguese page says of the same facts. Its words arrive with the first page in Portuguese.
+const portuguesePages = new WeakMap()
+function portuguesePage(product) {
+  if (!hasPortuguese()) return ''
+  if (!portuguesePages.has(product)) {
+    const { ptSpecValue } = portuguese()
+    const said = flattenValues([product.materials, product.specs]).map(ptSpecValue)
+    portuguesePages.set(product, `${joinPhrases(normalizeSearchText(said.join(' ')))} `)
+  }
+  return portuguesePages.get(product)
 }
 
 // "Rede" and "botões" are only in the sentence on the page. It answers last, so it never adds to a list that
@@ -329,11 +378,27 @@ function textSearch(products, query, limit) {
   const options = words.map(tokenOptions)
   return products.filter((product) => {
     const document = productDocument(product)
-    return options.every((oneOf) => oneOf.some((option) => says(document, option) || document.page.includes(` ${option} `)))
+    const page = document.page + portuguesePage(product)
+    return options.every((oneOf) => oneOf.some((option) => says(document, option) || page.includes(` ${option} `)))
   }).slice(0, limit)
 }
 
-// One letter added, missing or changed.
+// While a word is still being typed, the words it can become: "guarda-s" already finds the parasols.
+const complete = [...new Set([...phrases.map(([phrase]) => phrase), ...synonymGroups.flat().map(normalizeSearchText)])]
+function unfinishedSearch(products, query, limit) {
+  const words = normalizeSearchText(query).split(' ')
+  for (let start = 0; start < words.length; start += 1) {
+    const typed = words.slice(start).join(' ')
+    const before = words.slice(0, start).join(' ')
+    const same = tokenOptions(typed)
+    const endings = typed.length < 2 ? [] : complete.filter((term) => term.startsWith(typed) && !same.includes(term))
+    const found = [...new Set(endings.flatMap((term) => exactSearch(products, `${before} ${term}`, limit)))]
+    if (found.length) return found.slice(0, limit)
+  }
+  return []
+}
+
+// One letter added, missing or changed, or two in each other's place.
 function withinOneEdit(a, b) {
   if (Math.abs(a.length - b.length) > 1) return false
   let i = 0
@@ -341,17 +406,27 @@ function withinOneEdit(a, b) {
   const restA = a.slice(i)
   const restB = b.slice(i)
   return restA.slice(1) === restB || restA === restB.slice(1) || restA.slice(1) === restB.slice(1)
+    || (restA[0] === restB[1] && restA[1] === restB[0] && restA.slice(2) === restB.slice(2))
 }
 
-// Names are where visitors misspell, so only words from names and brands can correct a query. A price is not a colour ("preto").
-const WELL_WRITTEN = new Set(['preco', 'precos', 'price', 'prices'])
+// What visitors misspell: the names, and then the words of furniture. A price is not a colour ("preto").
+const WELL_WRITTEN = new Set(['preco', 'precos', 'price', 'prices', 'pizza', 'forno', 'oven'])
+const commonWords = [...new Set(synonymGroups.flat().map(normalizeSearchText))].filter((word) => word.length >= 4 && !word.includes(' '))
 
 function correctQuery(products, query) {
-  const names = products.flatMap((product) => [product.name, product.ptName, product.collectionName, ...brandsOf(product)].flatMap((value) => normalizeSearchText(value).split(' ')))
-  const vocabulary = [...new Set(names)].filter((word) => word.length >= 5)
-  const words = normalizeSearchText(query).split(' ').map((word) => (word.length < 5 || WELL_WRITTEN.has(word) || exactSearch(products, word, 1).length
-    ? word
-    : vocabulary.find((candidate) => withinOneEdit(word, candidate))))
+  const names = products.flatMap((product) => [product.name, product.ptName, product.collectionName, ...brandsOf(product)].map((value) => normalizeSearchText(value).split(' ')))
+  const vocabulary = [...new Set(names.flat())].filter((word) => word.length >= 5)
+  // "Borabora" and "Alutwist" are two words.
+  const joined = new Map(names.flatMap((words) => words.slice(1).map((word, index) => [words[index] + word, words[index] + ' ' + word])))
+  const collections = [...new Set(products.filter(({ category }) => category !== 'kitchen').flatMap((product) => [product.collectionName, product.collection, product.fabricMaker, ...brandsOf(product)].flatMap((value) => normalizeSearchText(value).split(' '))))]
+  const near = (word, list) => list.find((candidate) => candidate[0] === word[0] && withinOneEdit(word, candidate) && !tokenOptions(word).includes(candidate))
+  const words = normalizeSearchText(query).split(' ').map((word) => {
+    if (word.length < 4 || WELL_WRITTEN.has(word) || synonymIndex.has(word) || exactSearch(products, word, 1).length) return word
+    if (joined.has(word)) return joined.get(word)
+    // Four letters are too few to guess an ordinary word from.
+    if (word.length === 4) return near(word, collections)
+    return near(word, vocabulary) || near(word, commonWords) || near(word, collections) || vocabulary.find((candidate) => withinOneEdit(word, candidate))
+  })
   return words.every(Boolean) ? words.join(' ') : ''
 }
 
@@ -399,6 +474,8 @@ function tableRequest(text) {
 }
 
 export function searchProducts(products, query, { limit = Number.POSITIVE_INFINITY } = {}) {
+  if (asksTheShop(query)) return []
+  query = withCentimetres(query)
   const typed = normalizeSearchText(query)
   if (/\b(?:mesas? (?:altas?|de bar)|bar tables?|high tables?)\b/.test(typed)) {
     products = products.filter(product => getProductFacets(product).productType.includes('bar-table'))
@@ -426,7 +503,9 @@ export function searchProducts(products, query, { limit = Number.POSITIVE_INFINI
     if (ids.size) return products.filter(({ id }) => ids.has(id)).slice(0, limit)
   }
   const read = textSearch(products, query, limit)
-  return read.length ? read : exactSearch(products, correctQuery(products, query), limit)
+  if (read.length) return read
+  const unfinished = unfinishedSearch(products, query, limit)
+  return unfinished.length ? unfinished : exactSearch(products, correctQuery(products, query), limit)
 }
 
 const collectionOf = (product) => product.collectionName || product.collection
@@ -459,6 +538,7 @@ export function findProductCollectionMatch(products, query) {
 export function findResults(products, query) {
   const collection = findProductCollectionMatch(products, query)
   const pieces = expandProductCollection(searchProducts(products, query), collection?.key)
+  query = withCentimetres(query)
   const text = joinPhrases(normalizeSearchText(query).replace(seatsBeforeSize, ' $1 seats '))
   const request = tableRequest(text.replace(/^(?:mesa|table|dining table|mesa de jantar) (\d{1,2})$/, '$1seats'))
   const found = request ? pieces.map(piece => {

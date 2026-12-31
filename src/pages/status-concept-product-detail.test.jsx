@@ -206,7 +206,7 @@ it.each(['duna', 'duna?frame=Beige', 'duna?frame=Brown'])('shows the Duna set in
   press('Sooty')
   expect(gallery()).toEqual(['/product-images/studio/study-duna-beige-sooty-v5.webp', terraceScene('duna')])
   expect(whatsapp()).toContain('Fabric Sooty 3758 · Frame to confirm: Beige')
-  press('Original')
+  press('Reset')
   expect(gallery()).toEqual(beige)
   expect(document.querySelector('main').textContent).not.toContain('Brown')
 }, 15000)
@@ -222,7 +222,7 @@ it.each(['glatz-sombrano-s-plus','glatz-alu-smart','glatz-alu-twist','glatz-cast
   const gallery = screen.getByRole('region', {name:'Product gallery'})
   const selectedPhoto = () => gallery.querySelector('.rd-desktop-main-image img').getAttribute('src')
   expect(selectedPhoto()).toBe(parasolPhoto(id))
-  fireEvent.click(within(gallery).getByRole('button',{name:'View photo 2',exact:true}))
+  fireEvent.click(within(gallery).getByRole('button',{name:/^View photo 2/}))
   expect(selectedPhoto()).toContain('/product-images/glatz/')
 })
 
@@ -347,7 +347,7 @@ it('keeps the chosen Sicily module and fabric in sync with all four links, even 
   renderProduct('sicily-modular-set?part=centre')
   const image = () => document.querySelector('.rd-desktop-main-image img').getAttribute('src')
   const pieces = () => within(screen.getByRole('list', { name: 'More from this collection' })).getAllByRole('link')
-  fireEvent.click(screen.getByRole('button', { name: 'View photo 3' }))
+  fireEvent.click(screen.getByRole('button', { name: /^View photo 3/ }))
   const lead = screen.getByRole('button', { name: 'Lead Chiné' })
   lead.focus()
   fireEvent.click(lead)
@@ -380,7 +380,7 @@ it.each([
   const original = image()
   fireEvent.click(screen.getByRole('button', { name: 'Sooty' }))
   expect(image()).toContain(`study-${study}-sooty`)
-  fireEvent.click(screen.getByRole('button', { name: 'Original' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Reset' }))
   expect(image()).toBe(original)
   cleanup()
   renderProduct(id + '?fabric=10040')
@@ -406,7 +406,7 @@ it('keeps the angle when a Lisbon chair changes between the two finishes photogr
   const pick = name => fireEvent.change(screen.getByLabelText('Cushion'), {target:{value:name}})
   expect(image()).toContain('white-brown-taupe-1.webp')
   pick('White')
-  expect(image()).toContain('white-brown-white-front.webp')
+  expect(image()).toContain('white-brown-white-front-v2.webp')
   fireEvent.click(document.querySelectorAll('.rd-thumbs button')[1])
   expect(image()).toContain('white-brown-white-1.webp')
   pick('Taupe')
@@ -468,7 +468,7 @@ it.each([
   expect(screen.queryByText(/^AI illustration\./)).toBeNull()
   expect(screen.getByRole('status').textContent).toBe(beige)
   // The photograph of the set is not an illustration.
-  fireEvent.click(screen.getByRole('button', { name: 'View photo 2' }))
+  fireEvent.click(screen.getByRole('button', { name: /^View photo 2/ }))
   expect(main()).toContain('bella-dining-1')
   expect(screen.queryByText(/^AI illustration\./)).toBeNull()
   fireEvent.change(screen.getByLabelText('Colour'), { target: { value: 'Dark' } })
@@ -561,20 +561,20 @@ it('keeps the photographed Tray frame and angles together in a bespoke request',
   for (const [index,finish] of ['White','Charcoal','Permateak'].entries()) {
     fireEvent.click(screen.getByRole('button',{name:finish}))
     expect(selectedPhoto()).toContain('side-table-tray-'+(2*index+1)+'.webp')
-    fireEvent.click(within(gallery).getByRole('button',{name:'View photo 2'}))
+    fireEvent.click(within(gallery).getByRole('button',{name:/^View photo 2/}))
     expect(selectedPhoto()).toContain('side-table-tray-'+(2*index+2)+'.webp')
     expect(screen.getByRole('link',{name:/Explore bespoke finishes/}).getAttribute('href')).toContain('frame='+finish)
     expect(screen.getByText('Photographed finish')).toBeTruthy()
   }
   fireEvent.click(screen.getByRole('button',{name:'Beige'}))
   expect(selectedPhoto()).toContain('/studio/study-side-table-tray-beige-1-v2.webp')
-  fireEvent.click(within(gallery).getByRole('button',{name:'View photo 2'}))
+  fireEvent.click(within(gallery).getByRole('button',{name:/^View photo 2/}))
   expect(selectedPhoto()).toContain('/studio/study-side-table-tray-beige-2-v3.webp')
   expect(screen.getByText('Colour study made from the photographs. Check it against a physical sample.')).toBeTruthy()
   expect(screen.queryByText('Photographed finish')).toBeNull()
 })
 
-const openThumb = () => document.querySelector('.rd-thumbs [aria-pressed="true"]').getAttribute('aria-label')
+const openThumb = () => document.querySelector('.rd-thumbs [aria-pressed="true"]').getAttribute('aria-label').split(',')[0]
 
 it.each([
   ['sicily-modular-set?part=centre', 'View photo 2'],
@@ -594,7 +594,7 @@ it.each([
 it('starts afresh when another module is opened from the page', () => {
   renderProduct('sicily-modular-set?part=ottoman')
   const openTab = () => document.querySelector('.rd-tab-btn.active').textContent
-  fireEvent.click(screen.getByRole('button', { name: 'View photo 1' }))
+  fireEvent.click(screen.getByRole('button', { name: /^View photo 1/ }))
   fireEvent.click(screen.getByRole('button', { name: 'Dimensions' }))
   expect([openThumb(), openTab()]).toEqual(['View photo 1', 'Dimensions'])
   fireEvent.click(screen.getByRole('link', { name: 'Sicily Centre Module' }))
@@ -603,7 +603,7 @@ it('starts afresh when another module is opened from the page', () => {
 
 it('keeps the open tab while fabrics are tried on another photograph', async () => {
   renderProduct('sicily-modular-set')
-  fireEvent.click(screen.getByRole('button', { name: 'View photo 3' }))
+  fireEvent.click(screen.getByRole('button', { name: /^View photo 3/ }))
   fireEvent.click(screen.getByRole('button', { name: 'Dimensions' }))
   for (const fabric of await screen.findAllByRole('button', { name: /^(Savane Whisper|Lungo 002|Lead Chiné)$/ })) {
     fireEvent.click(fabric)

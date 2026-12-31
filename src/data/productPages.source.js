@@ -34,8 +34,8 @@ const sicilySet = {
   images: [sicilyCornerImg, sicilyCentreImg, sicilyOttomanImg],
   specs: [
     { label: 'Type', value: 'Modular sofa set' },
-    { label: 'Frame', value: 'Premium aluminium' },
-    { label: 'Coating', value: 'Interpon powder coated' },
+    { label: 'Frame', value: 'Aluminium' },
+    { label: 'Coating', value: 'Interpon powder-coated' },
     { label: 'Upholstery', value: 'Sunbrella acrylic fabric' },
     { label: 'Cushion fill', value: 'Quick-dry foam core' },
     { label: 'Use', value: 'Outdoor lounge' },

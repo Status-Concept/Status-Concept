@@ -25,7 +25,7 @@ const records = [
     'Duas colunas unidas por uma base plana sustentam um tampo escuro e fino, com veios brancos e acobreados.'],
   ['local-product-951bb7c63b93', 'Bella Dining Table & Armchairs', 'Mesa de jantar e cadeiras com braços Bella', bellaDining.finishes.flatMap(f => f.images),
     'Warm-toned frames complement the high backs of the dining chairs. Choose beige or dark: the cushions and the ceramic top always match.',
-    'Os tons quentes das estruturas acompanham as cadeiras de encosto alto. Escolha bege ou escuro: as almofadas e o tampo cerâmico são sempre da mesma cor.',
+    'Os tons quentes das estruturas acompanham as cadeiras de encosto alto. Escolha bege ou escuro: as almofadas e o tampo em cerâmica são sempre da mesma cor.',
     bellaDining],
   ['local-product-curated-celia-dining-armchair-artie-ivory-white-dune', 'Celia Dining Armchair', 'Cadeira de jantar Celia com braços', photos('celia-dining', 3),
     'A curved woven back wraps around the seat and meets the white arms. The photograph shows an ivory cushion.',
@@ -61,7 +61,7 @@ const records = [
   // The cushions and the table tops of the maker's photograph are in our own fabrics and ceramics (scripts/miami-set.py).
   ['local-product-d4a5fba0f1ba', 'Miami Lounge Set', 'Conjunto Miami', ['/product-images/studio/miami-lead-chine-v5.webp'],
     'A sofa and two matching woven armchairs, with two low round tables that have ceramic tops in Armani Grey and Snow Mountain.',
-    'Um sofá e duas poltronas entrançadas a condizer, com duas mesas baixas redondas de tampo cerâmico em Armani Grey e Snow Mountain.',
+    'Um sofá e duas poltronas entrançadas a condizer, com duas mesas baixas redondas de tampo em cerâmica Armani Grey e Snow Mountain.',
     { photographedFabric: 'Lead Chine', productType: ['sofa', 'armchair'] }],
 ]
 

@@ -94,11 +94,12 @@
 .material-strip-name {
   font: 400 clamp(1.5rem, 2.36vw, 2.7rem)/1.08 var(--display);
   letter-spacing: -.025em;
-  text-shadow: 0 1px 5px #0005;
+  /* The shade sits behind the letters only: the sample keeps its colour. */
+  text-shadow: 0 0 2px #0009, 0 1px 7px #0009, 0 0 16px #0006;
   text-wrap: balance;
 }
 .material-strip-name span { font: 400 .6em var(--font-body) }
-.material-strip[data-light=true] .material-strip-name { text-shadow: 0 1px 6px #fff8 }
+.material-strip[data-light=true] .material-strip-name { text-shadow: 0 0 2px #fffa, 0 1px 7px #fffa }
 .material-strip-plus {
   position: relative;
   flex: none;

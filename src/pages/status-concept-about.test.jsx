@@ -12,8 +12,8 @@ afterEach(() => {
 })
 
 it.each([
-  ['pt', 'Como chegar', 'Marcar visita'],
-  ['en', 'Get directions', 'Book a visit'],
+  ['pt', 'Como chegar', 'Combinar visita'],
+  ['en', 'Get directions', 'Plan a visit'],
 ])('pairs each showroom photograph with its own address, phone, directions and visit in %s', async (lang, directions, visit) => {
   render(<MemoryRouter initialEntries={[`/${lang}/about/`]}><App /></MemoryRouter>)
   const section = within(await screen.findByRole('region', { name: 'Showrooms' }))

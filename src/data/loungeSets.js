@@ -18,8 +18,8 @@ function lounge(id, name, ptName, views, en, pt, extra = {}) {
 // the supplier's photos.
 // revision: added to the names of previews that were made again, so cached copies are not shown.
 const bellaColours = {
-  beige: ['Beige', 'Beige cushions with a beige ceramic top', 'Almofadas bege com tampo cerâmico bege'],
-  dark: ['Dark', 'Dark cushions with a dark ceramic top', 'Almofadas escuras com tampo cerâmico escuro'],
+  beige: ['Beige', 'Beige cushions with a beige ceramic top', 'Almofadas bege com tampo bege em cerâmica'],
+  dark: ['Dark', 'Dark cushions with a dark ceramic top', 'Almofadas escuras com tampo escuro em cerâmica'],
 }
 const bellaOptions = (id, photos, base = 'dark', revision = '') => [base, base === 'dark' ? 'beige' : 'dark'].map(key => {
   const [colour, en, pt] = bellaColours[key]
@@ -53,7 +53,7 @@ export const loungeSets = [
   lounge('bella-reclining-sofa-set-dining-set', 'Bella Two-Seater Set with Adjustable Table', 'Conjunto Bella de dois lugares com mesa regulável',
     bellaOptions(...twoSeater).flatMap(f => f.images),
     'Two reclining armchairs flank the compact two-seat sofa. The table has a rectangular ceramic top, and its two columns adjust in height.',
-    'Duas poltronas reclináveis ladeiam o sofá compacto de dois lugares. A mesa tem um tampo cerâmico retangular e duas colunas reguláveis em altura.',
+    'Duas poltronas reclináveis ladeiam o sofá compacto de dois lugares. A mesa tem um tampo retangular em cerâmica e duas colunas reguláveis em altura.',
     bella(...twoSeater)),
   lounge('cairo-sofa-set', 'Cairo Sofa Set', 'Conjunto de sofás Cairo', ['01-v2'],
     'Rounded seats face a central ottoman, and low cylindrical backrests follow the curves of the sofas. The photograph shows ivory, cinnamon and ochre.',

@@ -7,6 +7,7 @@ import { isIllustration } from '../data/illustratedPhotos'
 import { publicSearchProducts } from '../data/productCatalog'
 import { finishSample } from '../data/fabrics'
 import { traySideTable } from '../data/traySideTable'
+import { pieceName } from '../utils/bespoke'
 import { materialStripSrcSet, productSrcSet } from '../utils/imageVariants'
 import { fabricCode } from '../utils/terrace'
 
@@ -21,7 +22,7 @@ const lightSamples = new Set([
 // labelled as such and links to the product with the same fabric applied.
 function previewFor(finish) {
   if (finish.example) return {
-    name: 'Tray', src: finish.example, study: finish.study,
+    name: traySideTable.name, ptName: traySideTable.ptName, src: finish.example, study: finish.study,
     to: '/product/' + traySideTable.id + '?frame=' + encodeURIComponent(finish.name),
   }
   if (finish.kind !== 'fabric') return
@@ -33,7 +34,7 @@ function previewFor(finish) {
     (product.photographedFabric === finish.name ? product.img : study?.image)
   if (!src) return
   return {
-    src, name: product.collectionName || product.name,
+    src, name: product.name, ptName: product.ptName,
     study: src === study?.image || isIllustration(src),
     to: '/product/' + product.id + '?fabric=' + fabricCode(finish.name),
   }
@@ -73,7 +74,9 @@ export default function MaterialStrip({ finish, pt, reference, chosen, expanded,
     <h2>
       <button ref={trigger} className="material-strip-toggle" type="button" onClick={onExpand}
         aria-expanded={expanded} aria-controls={id}>
-        {surface && <img src={surface} srcSet={materialStripSrcSet(surface)} sizes="(max-width: 760px) 94vw, min(75vw, 1430px)"
+        {surface && <img src={surface} srcSet={materialStripSrcSet(surface)}
+          // On a phone the strip is 94vw wide. Two dots for each pixel are enough for cloth, and spare half the download.
+          sizes="(max-width: 760px) 64vw, min(75vw, 1430px)"
           alt="" fetchPriority={first ? 'high' : undefined} loading={first ? 'eager' : 'lazy'} decoding="async" />}
         <span className="material-strip-name">{name}{chosen && <span aria-hidden="true"> ✓</span>}</span>
         <span className="material-strip-plus" aria-hidden="true" />
@@ -88,7 +91,7 @@ export default function MaterialStrip({ finish, pt, reference, chosen, expanded,
           {preview && <LocalizedLink className="material-example" to={preview.to}>
             <StudioImage src={preview.src} srcSet={productSrcSet(preview.src)} sizes="(max-width: 760px) 90px, 120px" alt="" />
             <span>{preview.study && <small>{pt ? 'Estudo de cor' : 'Colour study'}</small>}
-              {pt ? 'Ver em ' : 'View on '}{preview.name} <span aria-hidden="true">→</span>
+              {pt ? 'Ver na peça: ' : 'View on the '}{pieceName(preview, pt)} <span aria-hidden="true">→</span>
             </span>
           </LocalizedLink>}
           <div className="material-reference">

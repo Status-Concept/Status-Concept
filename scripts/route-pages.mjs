@@ -5,7 +5,11 @@ import { withLang } from '../src/utils/language.js'
 import { plainFacts } from '../src/utils/plainFacts.js'
 import { breadcrumbs, siteSchema } from '../src/utils/structuredData.js'
 import { pagePicture, pictureAlt } from '../src/data/pagePictures.js'
-import { CONTACT, OPENING, SHOWROOMS } from '../src/data/showrooms.js'
+import { CONTACT, OPENING, SHOWROOMS, callCost } from '../src/data/showrooms.js'
+import { careSteps } from '../src/data/careSteps.js'
+import { fabricLabel, finishLibrary } from '../src/data/fabrics.js'
+import { finishName } from '../src/data/finishNames.js'
+import { aluminium, ceramic } from '../src/data/tableFinishes.js'
 import { pageTitle, productName, productSchema, productSummary, productText } from '../src/utils/productPage.js'
 import { ptTaglines } from '../src/data/productCopyPt.js'
 import { publicPhoto } from '../src/data/listCovers.js'
@@ -123,7 +127,7 @@ const jsonScript = (data, id) => '<script' + (id ? ' id="' + id + '"' : '') + ' 
 function plainShowrooms(pt) {
   const language = pt ? 1 : 0
   return SHOWROOMS.map(({ name, address, phone, maps }) => '<h2>' + (pt ? 'Showroom ' : '') + escapeHtml(name) + (pt ? '' : ' showroom') + '</h2><p>' + escapeHtml(address) + '<br />'
-    + anchor('tel:' + phone.replaceAll(' ', ''), phone) + '<br />' + anchor(maps, pt ? 'Como chegar' : 'Directions') + '</p>').join('')
+    + anchor('tel:' + phone.replaceAll(' ', ''), phone) + ' (' + callCost(phone, pt) + ')<br />' + anchor(maps, pt ? 'Como chegar' : 'Directions') + '</p>').join('')
     + '<p>' + OPENING.sentence[language] + ' ' + OPENING.sunday[language] + '</p>'
     + '<p>Email: ' + anchor(CONTACT.emailHref, CONTACT.email) + '<br />WhatsApp: ' + anchor('https://wa.me/' + CONTACT.whatsapp, CONTACT.mobile) + '</p>'
 }
@@ -139,19 +143,30 @@ function plainProduct(product, pt, { name, text, picture, facts, moved }) {
     + '<p>' + anchor(withLang('/contact', lang), pt ? 'Contactar o showroom' : 'Contact the showroom') + '</p></noscript>'
 }
 
+/** What the care page explains, step by step. */
+const plainCare = pt => careSteps.map(step => step[pt ? 1 : 0]).map(([title, text]) => '<h2>' + escapeHtml(title) + '</h2><p>' + escapeHtml(text) + '</p>').join('')
+
+/** The names of the samples on the Materials page. */
+const plainMaterials = pt => [
+  [pt ? 'Tecidos' : 'Fabrics', finishLibrary.fabric.map(({ name, manufacturer, code }) => [manufacturer, fabricLabel(name), code].filter(Boolean).join(' '))],
+  [pt ? 'Cordas' : 'Ropes', finishLibrary.rope.map(({ name }) => finishName(name, pt))],
+  [pt ? 'Alumínio' : 'Aluminium', aluminium.map(finish => pt ? finish.pt : finish.name)],
+  [pt ? 'Tampos em cerâmica' : 'Ceramic table tops', ceramic.map(({ name }) => name)],
+].map(([title, names]) => '<h2>' + title + '</h2>' + list(names.map(name => '<li>' + escapeHtml(name) + '</li>'))).join('')
+
 // Readers without JavaScript, some search engines and assistants included, still get the page's name, its
 // summary and a way to the products.
 function plainContent(page, lang, { heading, description, publicProducts, piecesOf, target }) {
   const pt = lang === 'pt'
   const link = (to, text) => '<li><a href="/' + lang + '/' + to + '/">' + escapeHtml(text) + '</a></li>'
-  const category = categoryFromPath('/' + page)
+  const category = page === 'glatz-parasols' ? 'shade' : categoryFromPath('/' + page)
   const pieces = category ? piecesOf(category).map(id => publicProducts.get(id)) : []
   return '<noscript><h1>' + escapeHtml(heading) + '</h1><p>' + escapeHtml(description) + '</p>'
     + (target ? '<p>' + anchor(withLang(target, lang), target.startsWith('/images#') ? (pt ? 'Ver os conjuntos de jantar' : 'See the dining sets') : pt ? 'Ver as peças atuais' : 'See the current pieces') + '</p>' : '')
-    + (page === 'contact' || page === 'about' ? plainShowrooms(pt) : '')
+    + (page === 'contact' || page === 'about' ? plainShowrooms(pt) : page === 'after-care' ? plainCare(pt) : page === 'fabric-library' ? plainMaterials(pt) : '')
     + (pieces.length ? list(pieces.map(product => link('product/' + encodeURIComponent(productSlug(product.id)), productName(product, pt)))) : '')
     + '<nav>' + list([...Object.entries(CATEGORY_SLUGS).map(([key, slug]) => link('products/' + slug, CATEGORY_TITLES[key][pt ? 1 : 0])),
-      link('about', PAGE_TITLES['/about'][pt ? 1 : 0]), link('contact', PAGE_TITLES['/contact'][pt ? 1 : 0])]) + '</nav></noscript>'
+      ...['about', 'contact', 'glatz-parasols', 'fabric-library', 'after-care', 'cookies', 'terms'].map(to => link(to, PAGE_TITLES['/' + to][pt ? 1 : 0]))]) + '</nav></noscript>'
 }
 
 // `closed`: the site is still behind the development screen, so no page asks to be listed.

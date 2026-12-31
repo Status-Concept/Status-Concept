@@ -11,7 +11,8 @@ import { useInertPage } from '../hooks/useInertPage'
 import { getProductFacets } from '../data/productTaxonomy'
 import { productCollectionLabel } from '../utils/productLabels'
 import { productCount, productRoute } from '../utils/productLinks'
-import { asksForDiningSets, findResults, normalizeSearchText, popularSearches } from '../utils/productSearch'
+import { asksForDiningSets, findResults, popularSearches } from '../utils/productSearch'
+import { matchesQuery, PAGE_LINKS } from '../utils/searchPages'
 import { searchText } from '../utils/searchText'
 import { CATEGORY_TITLES } from '../utils/siteMetadata'
 import { searchedPath } from '../utils/enquiryPath'
@@ -28,21 +29,7 @@ const CATEGORY_LINKS = [
   { key: 'kitchen', label: 'Outdoor kitchens', path: '/products?cat=kitchen', keywords: 'kitchen barbecue bbq grill cozinha cozinhas de exterior churrasqueira grelhador' },
 ]
 
-const PAGE_LINKS = [
-  { key: 'showrooms', label: 'Showrooms', eyebrow: 'Visit', path: '/about', keywords: 'showroom showrooms visit directions almancil quinta do lago loja exposicao morada' },
-  { key: 'inspiration', label: 'Inspiration', eyebrow: 'Photographs', path: '/images#dining', keywords: 'inspiration inspiracao dining set sets conjunto conjuntos de jantar ambiente ambientes' },
-  { key: 'contact', label: 'Contact', eyebrow: 'Speak with us', path: '/contact', keywords: 'contact quote proposal appointment whatsapp email telefone contacto orcamento proposta preco precos price prices' },
-]
-
 const categoryTitle = (category, pt) => CATEGORY_TITLES[category]?.[pt ? 1 : 0] || (pt ? 'Mobiliário de exterior' : 'Outdoor furniture')
-function matchesQuery(item, query) {
-  const document = normalizeSearchText(`${item.label} ${item.keywords}`)
-  const words = normalizeSearchText(query).split(' ').filter(Boolean)
-  const terms = document.split(' ')
-  return words.length > 0 && words.every(word => terms.some(term =>
-    term.startsWith(word) || term + 's' === word))
-}
-
 function SearchIcon() {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none">
@@ -340,7 +327,7 @@ export default function SearchPanel({ open, onClose, trigger, fromIcon }) {
                       const key = `page-${item.key}`
                       return (
                         <LocalizedLink key={key} to={item.path} {...renderOptionState(key)} onClick={onClose}>
-                          <span><small className="fs">{item.eyebrow}</small>{item.label}</span>
+                          <span data-no-translate><small className="fs">{item.eyebrow[isPortuguese ? 1 : 0]}</small>{item.label[isPortuguese ? 1 : 0]}</span>
                         </LocalizedLink>
                       )
                     })}

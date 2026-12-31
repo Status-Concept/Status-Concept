@@ -53,21 +53,27 @@ export function productSrcSet(src) {
   return [...copyWidths(src.split('/')[2], width).filter(size => size < width).map(size => `${base}-w${size}.webp ${size}w`), `${src} ${width}w`].join(', ')
 }
 
-// The original sample is the key for every view. Only the enlarged viewer
-// requests the full 4K file. Strips contain the centre band at the same scale.
+// The original sample is the key for every view, and is what the viewer opens. Strips contain the centre band at the same scale.
+// The copies are made by scripts/generate-sample-copies.mjs.
 const detail = (src, suffix) => src.replace('/materials/', '/materials/detail/').replace('.webp', '-' + suffix + '.webp')
-export const materialZoom = src => detail(src, 'zoom')
-export const materialStripSrcSet = src => [680, 1360, 2448]
+export const materialStripSrcSet = src => [680, 1020, 1360, 2448]
   .map(width => detail(src, 'strip-' + width) + ' ' + width + 'w').join(', ')
 
+// How wide the photographs of the samples are. A new one goes here when it is not as wide as the others of its folder.
+const sampleWidths = { table: 473, fabric: 720, sunbrella: 680, rope: 680 }
+const wideSample = /-rope-sample\.webp$|\/light-grey-rope-6mm\.webp$/
+
 export function fabricSrcSet(src) {
-  const widths = src.startsWith('/materials/table/') ? [96, 144, 680, 1360] : [64, 224, 400, 680, 1360]
-  return widths.map(width => detail(src, 'w' + width) + ' ' + width + 'w').join(', ')
+  const folder = src.split('/')[2]
+  const own = wideSample.test(src) ? 1360 : sampleWidths[folder]
+  return [...(folder === 'table' ? [96, 144] : [64, 224, 400, 680]).filter(width => width < own)
+    .map(width => `${detail(src, 'w' + width)} ${width}w`), `${src} ${own}w`].join(', ')
 }
 
 // Density descriptors preserve the exact 264 × 120 crop with object-fit: none.
 export const fabricChip = src => detail(src, 'chip-1x')
-export const fabricChipSrcSet = src => [2, 3].map(d => detail(src, 'chip-' + d + 'x') + ' ' + d + 'x').join(', ')
+// Two dots for each pixel are enough for a circle of cloth, also on a denser screen.
+export const fabricChipSrcSet = src => detail(src, 'chip-2x') + ' 2x'
 export const tableSample = src => detail(src, 'w96')
 export const tableSampleSrcSet = src => tableSample(src) + ' 96w, ' + detail(src, 'w144') + ' 144w'
 

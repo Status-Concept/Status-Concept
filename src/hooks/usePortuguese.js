@@ -4,14 +4,20 @@ import { reloadOnce } from '../utils/reloadOnce'
 
 let arriving
 
-/** Holds a Portuguese page until its texts are here. The page the visitor was reading stays meanwhile. */
+/** After a failure, the next change to Portuguese asks for its texts again. */
+export const askForPortugueseAgain = () => { arriving = undefined }
+
+/**
+ * Holds a Portuguese page until its texts are here. The page the visitor was reading stays meanwhile.
+ * False when they could not come: the site then stays in English (src/components/PortugueseMissing.jsx).
+ */
 export function usePortuguese(pt) {
-  if (!pt || hasPortuguese()) return
+  if (!pt || hasPortuguese()) return true
   // After a publication the old file is gone, and a reload brings the new one (as in src/utils/lazyPage.js).
-  arriving ??= loadPortuguese().catch(error => {
+  arriving ??= loadPortuguese().then(() => true, error => {
     if (reloadOnce()) return new Promise(() => {})
-    arriving = undefined
-    throw error
+    console.error('The Portuguese texts failed to load', error)
+    return false
   })
-  use(arriving)
+  return use(arriving)
 }

@@ -6,6 +6,7 @@ import { collectionCovers, collectionScenes } from '../data/collectionCovers'
 
 import { brandsOf } from '../data/furnitureBrands'
 import { noImageProducts } from '../data/productImageStatus'
+import { SHADE_FAMILIES } from '../data/shadeFamilies'
 import { PRODUCT_CATEGORIES, getProductFacets } from '../data/productTaxonomy'
 import { sicilyPartNames } from '../data/sicilyModules'
 import { listScene } from '../data/terraceScenes'
@@ -19,6 +20,7 @@ import { productThumbnail } from './productThumbnail'
 export const JOINED_CATEGORIES = new Set(['lounge', 'tables'])
 const familyOf = product => slug(product.collectionName || product.collection || '')
 const inFamily = (product, key) => familyOf(product) === key || familyOf(product).startsWith(`${key}-`)
+  || (Object.hasOwn(SHADE_FAMILIES, key) && SHADE_FAMILIES[key].includes(product.id))
 
 export const SUBCATEGORIES = {
   lounge: [

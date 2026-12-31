@@ -18,6 +18,15 @@
     || (remembered === 'pt' && !/^\/(en|pt)(\/|$)/.test(page.pathname))
   root.classList.add(differs ? 'no-opening' : 'with-opening')
   if (noticeRead) root.classList.add('notice-read')
+  // The room of the notice, before the first paint (as src/components/ConsentNotice.jsx measures it later). A frame
+  // only comes when the styles have arrived, so the height is the final one; while the file still arrives it looks again.
+  else if (!differs) (function measure() {
+    requestAnimationFrame(function () {
+      var notice = document.querySelector('#opening .cookie-banner')
+      if (notice) root.style.setProperty('--notice', notice.offsetHeight + 'px')
+      if (document.readyState === 'loading') measure()
+    })
+  })()
 
   // The drawn screen looks like the site and nothing in it answers. If the file that starts the site does not
   // arrive, one reload brings the names of a new publication (as src/utils/reloadOnce.js), and then a message.

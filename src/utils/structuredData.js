@@ -15,18 +15,20 @@ export function siteSchema(pt) {
         '@type': 'Organization', '@id': organisation, name: 'STATVS (Status Concept)', url: origin + '/',
         logo: origin + '/favicon.png', email: CONTACT.email, sameAs: SOCIAL_PAGES.map(([, url]) => url),
         description: pt ? 'Mobiliário de exterior, sombra (Glatz) e cozinhas de exterior (Draco Grills) no Algarve desde 2013.'
-          : 'Outdoor furniture, shade (Glatz) and outdoor kitchens (Draco Grills) in Algarve since 2013.',
+          : 'Outdoor furniture, shade (Glatz) and outdoor kitchens (Draco Grills) in the Algarve since 2013.',
         areaServed: 'Algarve, Portugal',
       },
+      // The name to show above a search result, and the ones people know the shop by.
+      { '@type': 'WebSite', '@id': origin + '/#website', name: 'STATVS', alternateName: ['Status Concept', 'StatusConcept'], url: origin + '/', publisher: { '@id': organisation } },
       ...SHOWROOMS.map(({ key, name, ofPt, address, phone, position }) => {
         const [, streetAddress, postalCode, addressLocality] = address.match(/^(.*), (\d{4}-\d{3}) (.*)$/)
         return {
-          '@type': 'FurnitureStore', name: pt ? 'STATVS — Showroom ' + ofPt : 'STATVS — ' + name + ' Showroom', parentOrganization: { '@id': organisation },
+          '@type': 'FurnitureStore', '@id': origin + '/#' + key, name: pt ? 'STATVS — Showroom ' + ofPt : 'STATVS — ' + name + ' Showroom', parentOrganization: { '@id': organisation },
           url: showrooms + '#' + key, image: origin + showroomPhotos[key].src,
           telephone: phone.replace(/[^\d+]/g, ''), email: CONTACT.email,
           address: { '@type': 'PostalAddress', streetAddress, postalCode, addressLocality, addressRegion: 'Algarve', addressCountry: 'PT' },
           geo: { '@type': 'GeoCoordinates', latitude: position[0], longitude: position[1] },
-          openingHours: OPENING.schema,
+          openingHoursSpecification: OPENING.schema,
         }
       }),
     ],

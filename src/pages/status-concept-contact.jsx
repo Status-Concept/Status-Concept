@@ -2,6 +2,7 @@ import NewTab from '../components/NewTab'
 import { useEffect, useRef, useState } from "react";
 import { Navigate, useLocation, useSearchParams } from "react-router-dom";
 import Layout from "../components/Layout";
+import StudioImage from "../components/StudioImage";
 import LocalizedLink from "../components/LocalizedLink";
 import RobotCheck from "../components/RobotCheck";
 import { offersContacts, problemOf, problemText } from "../data/enquiryProblems";
@@ -14,7 +15,7 @@ import { enquiryMailto, enquiryWhatsapp, pasteNotice } from "../utils/enquiryLin
 import { askedPage, askedProduct, openingLine, visitLine } from "../utils/enquiryPath";
 import { enquiryText, INTERESTS, isEmail, VISITORS } from "../utils/enquiryText";
 import { sendEnquiry } from "../utils/sendEnquiry";
-import { forgetTyped, keepTyped, typedFields, typedProposal, withProposal } from "../utils/typedEnquiry";
+import { forgetTyped, keepTyped, ownWords, typedFields, typedLast, typedProposal, withOwnWords, withProposal } from "../utils/typedEnquiry";
 import { getLangFromPath, withLang } from "../utils/language";
 import { photographySrcSet } from "../utils/imageVariants";
 import { siteAddress } from "../utils/siteAddress";
@@ -100,11 +101,15 @@ const CONTACT_PAGE = () => {
   useEffect(() => {
     const previous = proposed.current;
     if (draft) proposed.current = { request, draft };
-    setFormData(prev => ({
-      ...prev, interest: prev.interest || enquiryInterest,
-      message: withProposal(prev.message, previous, { request, draft }),
-    }));
-  }, [draft, request, enquiryInterest]);
+    setFormData(prev => {
+      const message = withProposal(prev.message, previous, { request, draft });
+      // What the visitor wrote goes along from the list to a piece, and back.
+      const carried = terrace
+        ? { message, ...(typedLast() === "message" && ownWords(prev.message, previous.draft) && { terraceNote: ownWords(prev.message, previous.draft) }) }
+        : { message: typedLast() === "terraceNote" ? withOwnWords(message, draft, prev.terraceNote) : message };
+      return { ...prev, interest: prev.interest || enquiryInterest, ...carried };
+    });
+  }, [draft, request, enquiryInterest, terrace]);
   // Another product, or Contact opened again from the menu: what was prepared belongs to the enquiry before.
   useEffect(() => setStatus((now) => (now === "prepared" ? "idle" : now)), [location.key]);
   const visitorKind = Object.hasOwn(VISITORS, searchParams.get("visitor") || "") ? searchParams.get("visitor") : "";
@@ -124,7 +129,7 @@ const CONTACT_PAGE = () => {
   const [checked, setChecked] = useState(false);
 
   // Bookmarks of the former showroom section still lead to the right address.
-  if (showroomKey && searchParams.size === 1 && !enquiryProduct && !enquiryInterest) {
+  if (showroomKey && [...searchParams].length === 1 && !enquiryProduct && !enquiryInterest) {
     return <Navigate replace to={withLang(showroomPath(showroomKey), getLangFromPath(location.pathname))} />;
   }
 
@@ -229,7 +234,8 @@ const CONTACT_PAGE = () => {
             <img
               src="/photography/hero-tahiti-lead-chine-1440.webp"
               srcSet={`${photographySrcSet("hero-tahiti-lead-chine")}, /photography/hero-tahiti-lead-chine-1920.webp 1920w, /photography/hero-tahiti-lead-chine-2560.webp 2560w`}
-              sizes="(max-width: 760px) max(100vw, 690px), max(50vw, 150svh, 1200px)"
+              // Behind the text of a phone it is 690px wide: two dots for each pixel are enough in the dark.
+              sizes="(max-width: 760px) max(67vw, 460px), max(50vw, 150svh, 1200px)"
               fetchPriority="high"
               alt=""
             />
@@ -335,7 +341,7 @@ const CONTACT_PAGE = () => {
                 <LocalizedLink to="/favorites">{pt ? "Editar peças" : "Edit pieces"}</LocalizedLink>
                 <ul>
                   {rows.map(({ id, name, photo, details, note }) => <li key={id}>
-                    {photo && <img src={photo} srcSet={productSrcSet(photo)} sizes="72px" width="72" height="60" alt="" loading="lazy" />}
+                    {photo && <StudioImage src={photo} srcSet={productSrcSet(photo)} sizes="72px" width="72" height="60" alt="" loading="lazy" />}
                     <div><strong>{name}</strong>{details && <span>{details}</span>}{note && <span>{note}</span>}</div>
                   </li>)}
                 </ul>

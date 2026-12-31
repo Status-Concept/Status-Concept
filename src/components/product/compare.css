@@ -11,7 +11,7 @@
 .compare-pieces h3 {font-size:clamp(18px,2.2vw,29px)}
 .compare-pieces section div {display:grid;gap:6px;align-content:start;min-width:0;font-size:14px}
 .compare-pieces section div:not(.board-photo) {border-top:1px solid var(--mid-grey);padding-top:12px}
-.compare-pieces select {min-width:0;width:100%;height:44px;font:inherit;color:inherit;background:transparent;border:1px solid var(--mid-grey)}
+.compare-pieces select {min-width:0;width:100%;height:44px;font:inherit;color:inherit;background:transparent;border:1px solid var(--field-line)}
 .compare-pieces section .board-photo {background:var(--off-white);align-content:center}
 .board-photo img {width:100%;aspect-ratio:4/3;max-height:300px;object-fit:contain;mix-blend-mode:multiply}
 @media screen and (max-width:660px) {
@@ -24,7 +24,7 @@
   .compare-pieces:has(section:nth-child(3)) section div:not(.board-photo) img {width:48px;height:24px;object-fit:cover}
 }
 @media print {
-  .compare-board:not([open]),.compare-board:not(:has(.compare-pieces section)),.compare-board :is(summary,fieldset,select),.my-terrace:has(.compare-board[open] .compare-pieces section) :is(.terrace-total,.terrace-layout) {display:none !important}
+  .compare-board :is(summary,fieldset,select),html:not([data-print-only=comparison]) .compare-board,[data-print-only=comparison] .my-terrace :is(.terrace-total,.terrace-layout) {display:none !important}
   .compare-pieces {break-inside:avoid}
   .compare-pieces img {print-color-adjust:exact}
 }

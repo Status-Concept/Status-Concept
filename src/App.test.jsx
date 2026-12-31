@@ -41,7 +41,8 @@ describe('routing', () => {
     expect(within(scene).getByRole('link', { name: /Tahiti Corner Sofa/ }).getAttribute('href')).toBe('/en/product/tahiti-corner-sofa/')
     const settings = screen.getByRole('region', { name: 'Selected settings' })
     expect(settings.querySelector('video[autoplay][loop]')).toBeTruthy()
-    expect(within(settings).queryByRole('button')).toBeNull()
+    // Only the button of the film, which nothing plays here: in a browser it starts by itself and the button stops it.
+    expect(within(settings).getAllByRole('button').map(button => button.getAttribute('aria-label'))).toEqual(['Play video'])
     expect(screen.queryByRole('button', { name: /archive/i })).toBeNull()
   })
 

@@ -22,7 +22,11 @@ it('gives search engines the same showroom details as the site', () => {
   const [weekdays, sunday] = HOURS
   expect(weekdays.days).toEqual(['Mon – Sat', 'Segunda a sábado'])
   expect(sunday).toEqual({ days: ['Sunday', 'Domingo'], hours: ['Closed', 'Encerrado'] })
-  for (const store of stores) expect(store.openingHours).toBe('Mo-Sa ' + weekdays.hours[0].replace(' – ', '-'))
+  for (const store of stores) {
+    const { dayOfWeek, opens, closes } = store.openingHoursSpecification
+    expect(dayOfWeek).toEqual(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'])
+    expect(`${opens} – ${closes}`).toBe(weekdays.hours[0])
+  }
   // Written once: nothing else may keep a copy of the hours.
   for (const [language, sentence] of OPENING.sentence.entries()) {
     expect(sentence).toContain(weekdays.hours[0].replace(' – ', '–'))

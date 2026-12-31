@@ -3,12 +3,12 @@ import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-route
 import CatalogueLanding from '../components/catalogue/CatalogueLanding'
 import CategoryRail from '../components/catalogue/CategoryRail'
 import CollectionPage from '../components/catalogue/CollectionPage'
-import { EmptyList, EmptySearch } from '../components/catalogue/EmptyResults'
+import { EmptyFilters, EmptyList, EmptySearch } from '../components/catalogue/EmptyResults'
 import KitchenRanges, { featuredModules, kitchenCards } from '../components/catalogue/KitchenRanges'
 import { ProductGrid, ProductRows, QuickView } from '../components/catalogue/ProductCards'
 import ResultsSearch from '../components/catalogue/ResultsSearch'
 import CatalogueToolbar from '../components/CatalogueToolbar'
-import { diningCapacity, withDiningSize } from '../data/diningCapacity'
+import { capacityOf, withDiningSize } from '../data/diningCapacity'
 import Layout from '../components/Layout'
 import LocalizedLink from '../components/LocalizedLink'
 import SetTables from '../components/SetTables'
@@ -18,13 +18,14 @@ import statuesCategoryImg from '../assets/images/enhanced/category-statues-studi
 import { familySlug } from '../data/collectionNames'
 import { portuguese } from '../utils/portuguese'
 import { productCollectionLabel } from '../utils/productLabels'
-import { BRANDS, brandsOf } from '../data/furnitureBrands'
+import { BRANDS } from '../data/furnitureBrands'
 import { kitchenHero } from '../data/kitchenHero'
 import { kitchenRanges } from '../data/kitchenRanges'
 import { publicSearchProducts as allProducts } from '../data/productCatalog'
 import { CATEGORY_ALIASES, PRODUCT_CATEGORIES, getProductFacets } from '../data/productTaxonomy'
 import { setsWithTable } from '../data/setTables'
 import { categoryFromPath } from '../utils/categoryPaths'
+import { enquiryPath } from '../utils/enquiryPath'
 import { photographySrcSet, productSrcSet } from '../utils/imageVariants'
 import { getLangFromPath, withLang } from '../utils/language'
 import {
@@ -77,7 +78,7 @@ function readRequest(pageCategory, params) {
   const read = name => params.get(name)?.trim().toLowerCase() || ''
   const cat = params.get('cat')
   const collection = familySlug(params.get('collection')?.trim() || '')
-  const type = read('type') || LEGACY_CATEGORY_TYPES[cat] || ''
+  const type = read('type') || (Object.hasOwn(LEGACY_CATEGORY_TYPES, cat) && LEGACY_CATEGORY_TYPES[cat]) || ''
   const resolved = collection === 'florida' ? 'dining'
     : cat === 'dining' && ['side', 'side-table', 'coffee', 'coffee-table'].includes(type) ? 'tables'
     : Object.hasOwn(CATEGORY_ALIASES, cat) ? CATEGORY_ALIASES[cat] : cat
@@ -160,24 +161,23 @@ export default function Products() {
   const foundOfBrand = refineProductResults(found, { brand })
 
   const hasBrowseViews = ['lounge', 'dining', 'sunlounger'].includes(category) && !hasSearch && !collection
-  const { products, offersBrands, capacities = [] } = (() => {
-    if ((!category && !hasSearch) || unknownRange) return { products: [] }
-    const candidates = inCollection ? pieces : expandProductCollection(hasSearch ? found : allProducts, category === 'lounge' ? collection || family : '')
-    const within = inCollection ? {} : { category, collection: isKitchen ? kitchenRange : collection || family, builtIn }
-
-    const matches = refineProductResults(candidates, { ...within, subcategory, type, brand })
-    const available = product => product.diningSize ? [String(product.diningSize.seats)]
-      : diningCapacity[product.id]?.map(size => String(size.seats)) || []
-    const listed = seats ? matches.filter(product => available(product).includes(seats))
-      .map(product => withDiningSize(product, seats)) : matches
-    // Of one brand only, the list has nothing to choose. The types with tabs of their own are not a filter.
-    const brandsHere = new Set(refineProductResults(candidates, { ...within, type: typeTabs ? type : '' }).flatMap(brandsOf))
-    return {
-      products: sortProducts(listed, { by: sort, hasSearch, category: typeTabs && category, pt }),
-      offersBrands: BRANDS.every(name => brandsHere.has(name)),
-      capacities: capacityFilter ? [...new Set(matches.flatMap(available))].sort((a, b) => a - b) : [],
-    }
-  })()
+  const nothingToList = (!category && !hasSearch) || unknownRange
+  const seatsOf = product => (product.diningSize ? [product.diningSize] : capacityOf(product)).map(size => String(size.seats))
+  // The pieces of the list with one of the choices of the visitor changed.
+  const piecesWith = (changed = {}) => {
+    if (nothingToList) return []
+    const chosen = { family: (isKitchen ? kitchenRange : collection || family) || '', subcategory, type, brand, seats, ...changed }
+    const candidates = inCollection ? pieces : expandProductCollection(hasSearch ? found : allProducts, category === 'lounge' ? chosen.family : '')
+    const within = inCollection ? {} : { category, collection: chosen.family, builtIn }
+    const matches = refineProductResults(candidates, { ...within, subcategory: chosen.subcategory, type: chosen.type, brand: chosen.brand })
+    return chosen.seats ? matches.filter(product => seatsOf(product).includes(chosen.seats)) : matches
+  }
+  const products = sortProducts(seats ? piecesWith().map(product => withDiningSize(product, seats)) : piecesWith(),
+    { by: sort, hasSearch, category: typeTabs && category, pt })
+  const capacities = capacityFilter ? [...new Set(piecesWith({ seats: '' }).flatMap(seatsOf))].sort((a, b) => a - b) : []
+  // Only the options that leave something in the list, and the one in use, so it can be taken off.
+  const withPieces = (name, options) => options.filter(({ value }) => value === { family: collection || family, subcategory, type, brand }[name]
+    || piecesWith({ [name]: value }).length > 0)
 
   // A filter, a search or a tab asks for pieces. Without any, a collection is one card.
   const refined = hasSearch || Boolean(collection || family || type || subcategory || brand || seats)
@@ -229,22 +229,28 @@ export default function Products() {
       back={{ to: categoryAddress(category), label: labelOf(selectedCategory) }} pt={pt} />
   </Layout>
 
-  const familyOptions = groups
+  const allFamilies = groups
     .filter(group => !group.productId && (category === 'shade' || group.here > 1))
     .map(({ key, name }) => ({ value: key, label: (pt && portuguese().filterLabelsPt[key]) || productCollectionLabel({ collection: name }) }))
-  const rangeOptions = kitchenRanges.map(({ key, label }) => ({ value: key, label }))
+  const familyOptions = withPieces('family', allFamilies)
+  const allRanges = kitchenRanges.map(({ key, label }) => ({ value: key, label }))
+  // Many frames have no material on record. The list then says how many pieces the filter leaves out for that.
+  const unknownFrame = ['aluminium', 'teak'].includes(subcategory) && category !== 'kitchen'
+    ? piecesWith({ subcategory: '' }).filter(product => !getProductFacets(product).materialFamilies.some(material => ['aluminium', 'teak'].includes(material))).length : 0
   const inPortuguese = ({ value, label }) => ({ value, label: (pt && portuguese().filterLabelsPt[value]) || label })
-  const typeOptions = isKitchen || category === 'shade' ? [] : PRODUCT_CATEGORIES.find(({ key }) => key === category)?.types || []
+  const typeOptions = isKitchen || category === 'shade' || typeTabs ? [] : withPieces('type', PRODUCT_CATEGORIES.find(({ key }) => key === category)?.types || [])
+  const materialOptions = withPieces('subcategory', subcategories.map(({ key, label }) => ({ value: key, label })))
+  const brandOptions = withPieces('brand', BRAND_OPTIONS)
   const productType = pt ? 'Tipo de produto' : 'Product type'
   const fields = [
     (capacities.length > 0 || seats) && {
-      key: 'seats', label: pt ? 'Lugares confirmados' : 'Confirmed seats', value: seats,
+      key: 'seats', label: pt ? 'Lugares' : 'Seats', value: seats,
       options: capacities.map(value => ({ value, label: value + (pt ? ' lugares' : ' seats') })),
     },
     !typeTabs && (typeOptions.length || type) && { key: 'type', label: productType, value: type, options: typeOptions.map(inPortuguese) },
-    !builtIn && (subcategories.length > 1 || subcategory) && {
+    !builtIn && (materialOptions.length > 1 || subcategory) && {
       key: 'subcat', label: ['lounge', 'dining'].includes(category) ? 'Material' : productType, value: subcategory,
-      options: subcategories.map(({ key, label }) => inPortuguese({ value: key, label })),
+      options: materialOptions.map(inPortuguese),
     },
     // Where the collections are cards of the list, they are not a filter too. One already in the address still shows.
     !isKitchen && !inCollection && (family || collection || (familyOptions.length > 1 && !JOINED_CATEGORIES.has(category))) && {
@@ -252,9 +258,9 @@ export default function Products() {
       value: collection || family, options: familyOptions,
     },
     isKitchen && !builtIn && hasSearch && {
-      key: 'collection', label: pt ? 'Gama' : 'Range', value: collection, options: rangeOptions,
+      key: 'collection', label: pt ? 'Gama' : 'Range', value: collection, options: withPieces('family', allRanges),
     },
-    (offersBrands || brand) && { key: 'brand', label: pt ? 'Marca' : 'Brand', value: brand, options: BRAND_OPTIONS },
+    (brandOptions.length > 1 || brand) && { key: 'brand', label: pt ? 'Marca' : 'Brand', value: brand, options: brandOptions },
   ].filter(Boolean)
 
   const banner = !hasSearch && !inCollection && (category === 'statues' || builtIn) && selectedCategory?.banner
@@ -264,6 +270,7 @@ export default function Products() {
   const categoryName = builtIn ? (pt ? 'Cozinhas de encastrar' : 'Built-in kitchens')
     : CATEGORY_TITLES[category]?.[pt ? 1 : 0] || (pt ? 'Mobiliário de exterior' : 'Outdoor furniture')
   const showBrand = hasSearch || isKitchen
+  const foundHere = !category || found.some(product => getProductFacets(product).category === category)
   const toolbar = <CatalogueToolbar fields={fields} count={entries.length} withCollections={entries.some(entry => entry.pieces)} hasSearch={hasSearch} hasWidths={isKitchen} pt={pt} sort={sort} view={view}
     onChange={changes => updateQuery({ ...(category && Object.hasOwn(changes, 'type') ? { cat: category } : {}), ...changes })} />
 
@@ -295,6 +302,10 @@ export default function Products() {
             </CategoryRail>}
             {modular ? <KitchenRanges range={kitchenRange} addressWith={addressWith} pt={pt}>{toolbar}</KitchenRanges> : toolbar}
 
+            {unknownFrame > 0 && <p className="fs catalogue-unknown" data-no-translate>
+              {pt ? `${unknownFrame === 1 ? 'Falta 1 peça' : `Faltam ${unknownFrame} peças`} nesta lista: ainda não temos registado o material da estrutura. ` : `${unknownFrame} ${unknownFrame === 1 ? 'piece is' : 'pieces are'} not in this list: we have no frame material on record. `}
+              <LocalizedLink to={enquiryPath({ name: CATEGORY_TITLES[category] || ['Outdoor furniture', 'Mobiliário de exterior'], category })}>{pt ? 'Pergunte-nos' : 'Ask us'}</LocalizedLink>
+            </p>}
             {asksForDiningSets(search) && <LocalizedLink data-no-translate className="statvs-text-link" to={SETS_PATH}>
               {pt ? 'Ver os conjuntos de jantar na Inspiração' : 'See the dining sets on Inspiration'}
             </LocalizedLink>}
@@ -314,8 +325,10 @@ export default function Products() {
             {products.length ? (view === 'grid'
               ? <ProductGrid products={entries} showBrand={showBrand} addressWith={addressWith} pt={pt} onPreview={setPreviewId} kitchen={modular ? kitchenCards : undefined} />
               : <ProductRows products={entries} addressWith={addressWith} pt={pt} />)
+              : hasSearch && found.length > 0 ? <EmptyFilters query={search} count={found.length} pt={pt}
+                  onClear={() => updateQuery({ collection: null, family: null, subcat: null, type: null, brand: null, seats: null, mode: null, ...(!foundHere && { cat: null }) })} />
               : hasSearch ? <EmptySearch query={search} products={allProducts} pt={pt} />
-              : <EmptyList category={category} categoryName={categoryName} collections={isKitchen ? rangeOptions : familyOptions} builtIn={builtIn} pt={pt}
+              : <EmptyList category={category} categoryName={categoryName} collections={isKitchen ? allRanges : allFamilies} builtIn={builtIn} pt={pt}
                   unknownCollection={unknownRange || (inCollection && !pieces.length)}
                   filtered={fields.some(field => field.value && field.key !== 'collection')} />}
             {category === 'tables' && !hasSearch && !inCollection && type !== 'side-table'

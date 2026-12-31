@@ -37,7 +37,7 @@ function Dimensions({ product, displayName, pt, length, part }) {
         ))}
       </tbody>
     </table>
-    {rows.filter(row => row.note).map(row => <p key={row.piece} className="fs" data-no-translate style={{ marginTop: 12, fontSize: 12, lineHeight: 1.6, color: 'var(--text-grey)' }}>* {dimensionText(row.note, pt)}</p>)}
+    {[...new Map(rows.filter(row => row.note).map(row => [row.note, row])).values()].map(row => <p key={row.piece} className="fs" data-no-translate style={{ marginTop: 12, fontSize: 12, lineHeight: 1.6, color: 'var(--text-grey)' }}>* {dimensionText(row.note, pt)}</p>)}
   </>
 }
 

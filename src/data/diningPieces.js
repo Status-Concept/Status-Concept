@@ -24,7 +24,7 @@ export const diningPieces = [
     ...bellaPiece('bella-table-v2', ['Beige ceramic top', 'Tampo cerâmico bege'], ['Dark ceramic top', 'Tampo cerâmico escuro']), materialFamilies: ['ceramic'],
     copy: [
       'Dining table with a ceramic top, in beige or dark. Each end stands on a closed frame in a warm tone.',
-      'Mesa de jantar com tampo cerâmico, em bege ou escuro. Cada ponta assenta numa moldura fechada, em tom quente.',
+      'Mesa de jantar com tampo em cerâmica, em bege ou escuro. Cada ponta assenta numa moldura fechada, em tom quente.',
     ],
   }),
   dining({
@@ -40,7 +40,7 @@ export const diningPieces = [
     images: [tableChoice('laguna-dining-table', new URLSearchParams()).image], materialFamilies: ['aluminium', 'ceramic'],
     copy: [
       'Round dining table on crossed legs, with room for six armchairs. Choose the aluminium finish and the ceramic top.',
-      'Mesa de jantar redonda sobre pés cruzados, com lugar para seis cadeiras com braços. Escolha o acabamento do alumínio e o tampo cerâmico.',
+      'Mesa de jantar redonda sobre pés cruzados, com lugar para seis cadeiras com braços. Escolha o acabamento do alumínio e o tampo em cerâmica.',
     ],
   }),
   dining({

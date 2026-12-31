@@ -39,7 +39,7 @@ it('shows each sized rope colour with responsive swatches', () => {
     expect(finish.image).toBe(finish.sizes[0].image)
     for (const { image } of finish.sizes) {
       expect(image).toMatch(/^\/materials\/rope\/[a-z-]+-rope-(6|10|30)mm\.webp$/)
-      for (const file of [image, ...[400, 224, 64].map(width => image.replace('.webp', `-w${width}.webp`))]) expect(existsSync(`public${file}`), file).toBe(true)
+      for (const file of fabricSrcSet(image).split(', ').map(entry => entry.split(' ')[0])) expect(existsSync(`public${file}`), file).toBe(true)
     }
   }
 })

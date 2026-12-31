@@ -4,7 +4,7 @@ import NewTab from "../components/NewTab";
 import Layout from "../components/Layout";
 import LocalizedLink from "../components/LocalizedLink";
 import { useLocation } from "react-router-dom";
-import { SHOWROOMS, HOURS } from "../data/showrooms";
+import { SHOWROOMS, HOURS, callCost } from "../data/showrooms";
 import { FURNITURE_PIECES } from "../data/catalogueFacts";
 import { DeliveryAndCare, ShowroomInside } from "../components/ShowroomFacts";
 import { SHOWROOM_FACTS } from "../data/showroomFacts";
@@ -33,15 +33,15 @@ const ABOUT_PAGE = () => {
   }, [hash, key]);
 
   const timeline = [
-    { year: "2013", title: "The beginning", desc: "STATVS starts in Algarve with one idea: good outdoor furniture, and help in choosing it." },
-    { year: "2016", title: "More makers", desc: "We start working with more European makers, so there are more finishes, fabrics and modular sofas to choose from." },
-    { year: "2019", title: "The showroom comes first", desc: "Clients can try the furniture in the showroom before they choose." },
-    { year: "2022", title: "Advice on care", desc: "We begin to advise customers on caring for furniture near the sea." },
+    { year: "2013", title: "The beginning", desc: "STATVS started in the Algarve with one idea: good outdoor furniture, and help in choosing it." },
+    { year: "2016", title: "More makers", desc: "We started working with more European makers, so there were more finishes, fabrics and modular sofas to choose from." },
+    { year: "2019", title: "The showroom comes first", desc: "Clients could try the furniture in the showroom before they chose." },
+    { year: "2022", title: "Advice on care", desc: "We began to advise customers on caring for furniture near the sea." },
     { year: "Today", title: "Six categories, two showrooms", desc: "In Quinta do Lago and Almancil you will find lounge and dining furniture, coffee and side tables, sun loungers, parasols and outdoor kitchens." },
   ];
 
   const stats = [
-    { value: pt ? "Desde 2013" : "Since 2013", label: "Outdoor furniture in Algarve" },
+    { value: pt ? "Desde 2013" : "Since 2013", label: "Outdoor furniture in the Algarve" },
     { value: String(SHOWROOMS.length), label: "Algarve showrooms" },
     { value: String(FURNITURE_PIECES), label: "Furniture pieces in the catalogue" },
   ];
@@ -78,9 +78,10 @@ const ABOUT_PAGE = () => {
                   <a href={showroom.maps} target="_blank" rel="noopener noreferrer">
                     {pt ? "Como chegar" : "Get directions"}<span className="sr-only">: {showroom.name}</span> <NewTab showArrow={false} />
                   </a>
-                  <LocalizedLink to={visitPath({ showroom: showroom.key })}>{pt ? "Marcar visita" : "Book a visit"}<span className="sr-only">: {showroom.name}</span></LocalizedLink>
+                  <LocalizedLink to={visitPath({ showroom: showroom.key })}>{pt ? "Combinar visita" : "Plan a visit"}<span className="sr-only">: {showroom.name}</span></LocalizedLink>
                   <a href={`tel:${showroom.phone.replaceAll(" ", "")}`}>{showroom.phone}</a>
                 </div>
+                <small className="showroom-call-cost">{callCost(showroom.phone, pt)}</small>
               </div>
               <ShowroomInside inside={SHOWROOM_FACTS.showrooms[showroom.key]} name={showroom.name} pt={pt} />
             </article>

@@ -101,7 +101,7 @@
   min-height: 44px;
   scroll-margin-block: 14px;
   padding: 8px 12px;
-  border: 1px solid var(--mid-grey);
+  border: 1px solid var(--field-line);
   border-radius: 0;
   background: none;
   color: var(--ink);
@@ -224,4 +224,6 @@
   .my-terrace button, .my-terrace .terrace-add, .terrace-editor, .terrace-layout aside > p { display: none }
   .terrace-line { grid-template-columns: 24% 1fr auto }
   .terrace-layout aside { display: block }
+  /* The list already says the hours, the email and the phone: the foot of the page would only cost a second sheet. */
+  body:has(.my-terrace) .statvs-footer { display: none }
 }

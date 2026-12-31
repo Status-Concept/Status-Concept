@@ -15,6 +15,7 @@ import { limitPageItems } from "../config/contentLimits";
 import { routableProducts } from "../data/productCatalog";
 import { catalogueName } from "../utils/catalogueName";
 import { enquiryPath } from "../utils/enquiryPath";
+import { SHADE_FAMILIES } from "../data/shadeFamilies";
 import { productSrcSet } from "../utils/imageVariants";
 import { sizeText } from "../utils/sizeText";
 
@@ -27,29 +28,29 @@ const publishedFirst = (models) => [...models].sort((a, b) => publishedIds.has(b
 const CATEGORIES = [
   { key: "sidemast", label: "Side-mast parasols", sub: "Garden parasols", img: catSidemastImg,
     blurb: "Cantilever shade that floats above the furniture: move freely beneath the canopy.",
-    models: ["glatz-sunwing-casa", "glatz-sombrano-s-plus", "glatz-pendalex-p-plus", "glatz-ambiente-nova", "glatz-fortano", "glatz-vita-sfera"] },
+    models: SHADE_FAMILIES["side-mast-parasols"] },
   { key: "centre", label: "Aluminium centre-pole", sub: "Garden parasols", img: catCentreImg,
     blurb: "The everyday classics: precise, convenient and made for dining tables and terraces.",
-    models: ["glatz-alu-twist", "glatz-alu-smart", "glatz-vita-torna", "glatz-vita-piana"] },
+    models: SHADE_FAMILIES["aluminium-centre-pole-parasols"] },
   { key: "wood", label: "Wood & wood look", sub: "Garden parasols", img: catWoodImg,
     blurb: "Warm, natural elegance: from precious timber to wind-resistant wood-look frames.",
-    models: ["glatz-piazza", "glatz-teakwood", "glatz-alexo"] },
+    models: SHADE_FAMILIES["wooden-centre-pole-parasols"] },
   { key: "vita", label: "VITA® Line", sub: "Design line", img: catVitaImg,
     blurb: "Glatz's design line: minimalist forms with fully resolved ergonomics.",
-    models: ["glatz-vita-torna", "glatz-vita-piana", "glatz-vita-sfera"] },
+    models: SHADE_FAMILIES["vita-collection"] },
   { key: "windproof", label: "Windproof parasols", sub: "Contract line", img: catWindproofImg,
     blurb: "Engineered for exposed coastal terraces, restaurants and beach clubs.",
-    models: ["glatz-fortano", "glatz-fortino-pro", "glatz-fortello-led", "glatz-fortello-pro", "glatz-fortero-pro"] },
+    models: SHADE_FAMILIES["windproof-parasols"] },
   { key: "giant", label: "Giant parasols", sub: "Contract line", img: catGiantImg,
     blurb: "Large-format Swiss shading for hotels, events and grand gatherings.",
-    models: ["glatz-castello-pro", "glatz-palazzo-style", "glatz-palazzo-noblesse", "glatz-palazzo-royal"] },
+    models: SHADE_FAMILIES["giant-parasols"] },
 ];
 
 const WHY = [
   { n: "1895", l: "Year Glatz was founded in Switzerland" },
   { n: String(shadeModels.length), l: "Parasol models" },
   { n: "20,000+", l: "Possible combinations" },
-  { n: ">98%", l: "UV filtered: SPF 50 equivalent" },
+  { n: ">98%", l: "UV filtered: UPF 50+" },
 ];
 
 const FABRICS = [
@@ -84,7 +85,8 @@ const STATUS_CONCEPT_GLATZ = () => {
           className="rd-hero-img"
           src={heroImg}
           srcSet={productSrcSet(heroImg)}
-          sizes="(max-width: 760px) 150vw, 100vw"
+          sizes="100vw"
+          fetchPriority="high"
           alt={pt ? "Chapéu de sol Glatz num terraço" : "Glatz parasol on a terrace"}
           style={{ objectPosition: "center 57%" }}
         />
@@ -103,7 +105,7 @@ const STATUS_CONCEPT_GLATZ = () => {
           Glatz parasols are designed in Switzerland, with attention to comfortable use and with wind-tunnel tests.
         </p>
         <div style={{ display: "flex", justifyContent: "center", gap: 16, marginTop: 24, flexWrap: "wrap" }}>
-          <span className="mb">Swiss made</span><span className="mb">Wind-tunnel tested</span><span className="mb">UV protection SPF 50</span><span className="mb">PFAS-free fabrics</span>
+          <span className="mb">Swiss made</span><span className="mb">Wind-tunnel tested</span><span className="mb">UV protection UPF 50+</span><span className="mb">PFAS-free fabrics</span>
         </div>
       </section>
 
@@ -179,7 +181,7 @@ const STATUS_CONCEPT_GLATZ = () => {
       <section id="glatz-fabrics" data-animate style={{ padding: "var(--section-padding) 48px", background: "var(--stone)", color: "#fff", ...S("glatz-fabrics") }}>
         <div style={{ maxWidth: 1000, margin: "0 auto", textAlign: "center" }}>
           <span className="fs sl" style={{ color: "var(--gold-l)" }}>Made to measure</span>
-          <h2 className="glatz-title" style={{ marginTop: 12, marginBottom: 18 }}>70 colours in three fabric qualities</h2>
+          <h2 className="glatz-title" style={{ marginTop: 12, marginBottom: 18 }}>Up to 70 colours in three fabric qualities</h2>
           <p className="fs" style={{ fontSize: 14, color: "rgba(255,255,255,.65)", maxWidth: 620, margin: "0 auto 44px", lineHeight: 1.8, fontWeight: 300 }}>
             From the "Morning Light" and "Sunset Glow" ranges. Every canopy filters more than 98% of UV rays, in every class. Choose your size, shape, frame finish and colour: over 20,000 combinations, configured with our team in the showroom.
           </p>
@@ -201,7 +203,7 @@ const STATUS_CONCEPT_GLATZ = () => {
 
       {/* CTA */}
       <section style={{ padding: "var(--section-padding) 48px", textAlign: "center" }}>
-        <span className="fs sl">See them in Algarve sun</span>
+        <span className="fs sl">See them in the Algarve sun</span>
         <h2 className="glatz-title" style={{ marginTop: 12, marginBottom: 20 }}>Configure your Glatz with us</h2>
         <p className="fs" style={{ fontSize: 14, color: "var(--sand-d)", maxWidth: 520, margin: "0 auto 36px", lineHeight: 1.7, fontWeight: 300 }}>
           We work with Glatz and help you choose, deliver and install your parasol.

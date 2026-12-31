@@ -126,7 +126,8 @@ const overrides = new Map([
     ...type('armchair', 'pouf'), ...madeOf('upholstered'), ...pt('Poltrona lounge e repousa-pés Seville'),
     images: ['/product-images/catalogue-white/B07-v2.webp', '/product-images/catalog/seville/01-v2.webp', '/product-images/catalog/seville/02.webp'],
   }],
-  ['sicily-modular-set', pt('Conjunto modular Sicily')],
+  // A sofa made of modules, one of them an ottoman.
+  ['sicily-modular-set', { ...type('sofa', 'modular', 'pouf'), ...pt('Conjunto modular Sicily') }],
   // The maker's photograph, with the loungers shown in Lead Chiné.
   ['tahiti', { images: ['/product-images/catalog/tahiti/01-v2.webp'] }],
 ])

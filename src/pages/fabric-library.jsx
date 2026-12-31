@@ -19,7 +19,7 @@ import { fabricOptionsByModel, finishLibrary, finishSample, finishValue } from '
 import { publicSearchProducts } from '../data/productCatalog'
 import { SHOWROOMS } from '../data/showrooms'
 import { traySideTable } from '../data/traySideTable'
-import { productSrcSet, fabricSrcSet, materialZoom } from '../utils/imageVariants'
+import { productSrcSet, fabricSrcSet } from '../utils/imageVariants'
 import { currentPhoto, fabricCode } from '../utils/terrace'
 import { fabricVariants } from '../utils/collectionFabrics'
 import { fabricStudies, getColourTarget } from '../colour-preview/targets'
@@ -33,7 +33,7 @@ import { finishNotes } from '../data/finishNames'
 import { whatsappUrl } from '../utils/whatsapp'
 
 function SamplePhoto({ pt, src, label, sizes = '(max-width: 700px) 80vw, min(49vw, 456px)' }) {
-  return <ExpandablePhoto pt={pt} label={label} fullImage={<img src={materialZoom(src)} alt={label} />}>
+  return <ExpandablePhoto pt={pt} label={label} fullImage={<img src={src} alt={label} />}>
     <img src={src} srcSet={fabricSrcSet(src)} sizes={sizes} alt={label} />
   </ExpandablePhoto>
 }
@@ -86,7 +86,7 @@ function PalettePhoto({ choices, pt }) {
   </LocalizedLink>
   const { base, fabric } = choices
   const frame = offeredFrame(product.id, base)
-  const view = frame && getFabricView(getColourTarget(product.id), fabric, frame)
+  const view = frame && getFabricView(getColourTarget(product.id, null, Number(choices.view) || 0), fabric, frame)
   const framePhoto = product.photosByFrame?.[base]?.[0] || (view && (view.colour?.image || view.framed || view.model.original))
   const fabricPhoto = fabric && (fabricVariants(product).find(({ name }) => name === fabric)?.src ||
     (product.photographedFabric === fabric && product.img))
@@ -192,7 +192,7 @@ export default function FabricLibrary() {
               palette.current.focus({ preventScroll: true })
               showSection(palette.current)
             }}>
-              {pt ? 'A sua seleção' : 'Your palette'} ({count}) <span aria-hidden="true">↓</span>
+              {pt ? 'A sua paleta' : 'Your palette'} ({count}) <span aria-hidden="true">↓</span>
             </button>}
           </header>
           <section aria-label={pt ? 'Amostras' : 'Samples'} className="material-samples">
@@ -222,7 +222,7 @@ export default function FabricLibrary() {
           </section>
           <aside id="selection" className="material-plan" ref={palette} tabIndex="-1">
             <h2><button type="button" aria-expanded={paletteOpen} aria-controls="palette-content" onClick={() => setPaletteOpen(!paletteOpen)}>
-              {pt ? 'A sua seleção' : 'Your palette'} <span aria-hidden="true">{paletteOpen ? '−' : '+'}</span>
+              {pt ? 'A sua paleta' : 'Your palette'} <span aria-hidden="true">{paletteOpen ? '−' : '+'}</span>
             </button></h2>
             <div id="palette-content" className="palette-content" inert={!paletteOpen} aria-hidden={!paletteOpen}>
               <div>
@@ -287,7 +287,7 @@ export default function FabricLibrary() {
             {finishNotes[selected.name] && <p>{finishNotes[selected.name][pt ? 1 : 0]}</p>}
             {selected.example && sample ? <div className="frame-sample">
               <ExpandablePhoto pt={pt} label={(pt ? 'Amostra · ' : 'Sample · ') + finishName(selected.name, pt)}
-                fullImage={<img src={materialZoom(sample)} alt={finishName(selected.name, pt)} />}>
+                fullImage={<img src={sample} alt={finishName(selected.name, pt)} />}>
                 <img src={sample} srcSet={fabricSrcSet(sample)} sizes="44px" alt="" width="44" height="44" />
                 {pt ? 'Ampliar amostra de alumínio' : 'Enlarge aluminium sample'}
               </ExpandablePhoto>

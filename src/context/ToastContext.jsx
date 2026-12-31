@@ -3,14 +3,17 @@ import { createContext, useCallback, useContext, useMemo, useRef, useState } fro
 
 export const ToastContext = createContext(null)
 
-export function ToastProvider({ children }) {
-  const [toast, setToast] = useState(null)
+/** `solved`: what no longer needs its warning, as { portuguese: true } once the page is in Portuguese. */
+export function ToastProvider({ children, solved = {} }) {
+  const [last, setToast] = useState(null)
   const timerRef = useRef(null)
+  const toast = last && !solved[last.about] ? last : null
 
-  const showToast = useCallback((message, type = 'success') => {
-    setToast({ message, type })
+  const showToast = useCallback((message, type = 'success', about) => {
+    setToast({ message, type, about })
     window.clearTimeout(timerRef.current)
-    timerRef.current = window.setTimeout(() => setToast(null), 4200)
+    // A warning stays until it is closed: it can say that the list was not saved.
+    if (type !== 'error') timerRef.current = window.setTimeout(() => setToast(null), 4200)
   }, [])
 
   const value = useMemo(() => ({ showToast }), [showToast])

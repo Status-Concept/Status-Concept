@@ -78,7 +78,7 @@ it.each(['en', 'pt'])('omits generation labels from every gallery view and acces
 it('keeps the studio and setting captions and a numbered name for the terrace view', async () => {
   const photos = await open('bali-lounge-2')
   expect(photos.map(photo => photo.textContent.trim())).toEqual(['Studio', 'In setting', ''])
-  expect(photos[2].getAttribute('aria-label')).toBe('View photo 3')
+  expect(photos[2].getAttribute('aria-label')).toMatch(/^View photo 3, ./)
 })
 
 it('keeps the fabric chosen for the studio view off the photograph of the setting', async () => {

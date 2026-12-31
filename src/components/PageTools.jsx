@@ -29,8 +29,18 @@ export function ShareButton({ page, title, pt }) {
   </span>
 }
 
-export function PrintButton({ pt }) {
-  return <button type="button" className="terrace-copy page-print" data-no-translate onClick={() => window.print()}>
+// `only` names the one part of the page that goes on paper. Without it, and with the keys of the browser, the page prints as usual.
+function print(only) {
+  const page = document.documentElement
+  if (only) {
+    page.dataset.printOnly = only
+    window.addEventListener('afterprint', () => { delete page.dataset.printOnly }, { once: true })
+  }
+  window.print()
+}
+
+export function PrintButton({ pt, only }) {
+  return <button type="button" className="terrace-copy page-print" data-no-translate onClick={() => print(only)}>
     {pt ? 'Imprimir ou guardar em PDF' : 'Print or save as PDF'}
   </button>
 }

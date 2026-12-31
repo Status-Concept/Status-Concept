@@ -19,7 +19,7 @@ import { productRoute } from '../../utils/productLinks'
 import { productSlug } from '../../utils/productSlugs'
 import { productThumbnail } from '../../utils/productThumbnail'
 import { seatsText } from '../../utils/seatsText'
-import { diningCapacity } from '../../data/diningCapacity'
+import { capacityOf } from '../../data/diningCapacity'
 import { earlierSavedId } from '../../utils/terrace'
 
 // The line under the name: what kind of card it is and the brand. Without either, a search says the category.
@@ -55,8 +55,11 @@ function cardRoute(product) {
 
 function Name({ product, pt, cardTitle }) {
   const fullName = titleOf(product, pt)
+  const shown = cardTitle?.(fullName, pt) || fullName
+  // Who speaks to the computer says what the card shows, so the name that is read out has those words too.
+  const spoken = fullName.toLowerCase().includes(shown.toLowerCase()) ? fullName : `${shown}: ${fullName}`
   return <h2 className="ff"><LocalizedLink className="rd-card-link" data-no-translate to={cardRoute(product)}
-    aria-label={cardTitle ? fullName : undefined} state={{ product }}>{cardTitle ? cardTitle(fullName, pt) : fullName}</LocalizedLink></h2>
+    aria-label={cardTitle ? spoken : undefined} state={{ product }}>{shown}</LocalizedLink></h2>
 }
 
 const Width = ({ product, pt }) => {
@@ -67,10 +70,10 @@ const Width = ({ product, pt }) => {
 function Seats({ product, pt }) {
   const chosen = product.diningSize
   if (chosen) return <p className="rd-product-width fs" data-no-translate>{chosen.length} cm · {seatsText(chosen.seats, pt)}</p>
-  const sizes = diningCapacity[product.id]
-  const label = sizes
+  const sizes = capacityOf(product)
+  const label = sizes.length > 1
     ? sizes.map(size => size.seats).join(' / ') + (pt ? ' lugares' : ' seats')
-    : seatsText(product.seats, pt)
+    : seatsText(sizes[0]?.seats, pt)
   return label && <p className="rd-product-width fs" data-no-translate>{label}</p>
 }
 

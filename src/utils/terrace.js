@@ -8,7 +8,8 @@ import { tableCaption, tableChoice } from '../data/tableFinishes'
 import { finishName } from '../data/finishNames'
 import { productOfSaved } from '../data/savedViews'
 import { SICILY_PARTS, sicilyIds, sicilyPartNames } from '../data/sicilyModules'
-import { furnitureSizes } from '../data/furnitureSizes'
+import { measuredSizes } from '../data/showroomMeasures'
+import { capacityOf } from '../data/diningCapacity'
 
 import { currentFrame } from '../data/replacedFrames'
 import { getColourTarget, productColourViews } from '../colour-preview/targets'
@@ -69,11 +70,11 @@ export function comparablePiece(item) {
   return product && !hasFixedPresentation(product) && ['lounge', 'dining', 'tables', 'sunlounger'].includes(product.category)
 }
 
-export function comparisonSizes(item) {
+export function comparisonSizes(item, facts) {
   const product = savedProduct(item)
-  const rows = furnitureSizes[product?.id] || []
+  if (!product) return []
   const query = savedChoice(item)
-  if (product?.id === 'bali' && query.get('finish') !== 'single') return []
+  const rows = measuredSizes(product, query.get('finish'), facts)
   if (product?.id === 'local-product-2c87b088d9e8') return rows.filter(row => row.l === item.size)
   const part = query.get('part')
   if (part && product?.id === 'sicily-modular-set') {
@@ -81,6 +82,12 @@ export function comparisonSizes(item) {
     return row ? [row] : []
   }
   return rows
+}
+
+/** For how many people a saved table is, in its length. */
+export function savedSeats(item) {
+  const product = savedProduct(item)
+  return product && capacityOf(product).find(size => !size.length || size.length + ' cm' === item.size)?.seats
 }
 
 // The picture of the choice in the saved address, as the product page shows it today.

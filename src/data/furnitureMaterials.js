@@ -13,7 +13,7 @@ const antigua = ['Powder-coated aluminium frame', sunbrella, 'Quick-dry foam cus
 
 export const furnitureMaterials = {
   // As its page has always said, not from the previous website.
-  'sicily-modular-set': [sunbrella, 'Interpon powder coated aluminium', 'Quick-dry foam cushions', 'Weather resistant outdoor construction'],
+  'sicily-modular-set': [sunbrella, 'Interpon powder-coated aluminium', 'Quick-dry foam cushions'],
   berlin: [...sofa, coffeeTable],
   'berlin-nature-grey-set': sofa,
   'berlin-three-seater': sofa,

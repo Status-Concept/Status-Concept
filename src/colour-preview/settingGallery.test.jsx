@@ -33,7 +33,7 @@ const open = async (id, lang = 'en') => {
   return document.querySelector('.rd-desktop-main-image img')
 }
 // A thumbnail also says what it shows: "View photo 2, In setting".
-const button = name => /(photo|fotografia) \d+$/.test(name) ? new RegExp('^' + name + '(,|$)') : name
+const button = name => /(photo|fotografia)( \d+)?$/.test(name) ? new RegExp('^' + name + '(,|$)') : name
 const press = name => fireEvent.click(screen.getByRole('button', { name: button(name), exact: true }))
 const src = node => node.getAttribute('src')
 const pressPhoto = photo => {
@@ -50,7 +50,7 @@ it('leaves the photograph by the lake out of the Gibraltar page', async () => {
   expect([product.settingImage, product.images]).toEqual([undefined, [product.img, '/src/colour-preview/images/gibraltar-original-v5.webp']])
   await open('gibraltar')
   expect(document.body.innerHTML).not.toContain('catalog/gibraltar/')
-  expect(document.body.innerHTML).toContain('/product-images/terrace/gibraltar.webp')
+  expect(document.body.innerHTML).toContain('/product-images/terrace/gibraltar-v2.webp')
 })
 
 it.each(withSetting)('keeps the %s setting separate from all studio finishes', async id => {
@@ -82,7 +82,7 @@ it.each(withSetting)('keeps the %s setting separate from all studio finishes', a
     press('Open full-size photo')
     expect(src(within(screen.getByRole('dialog')).getByRole('img'))).toBe(source)
     press('Close')
-    press('Original')
+    press('Reset')
     await waitFor(() => expect(src(photo())).toBe(studio))
   }
 }, 12000)
@@ -193,7 +193,7 @@ it.each(Object.entries(productColourViews))('switches every prepared fabric on e
         expect(src(track.children[index].querySelector('img'))).toBe(original)
         expect(document.querySelector('a[href*="enquiry=1"]').href).toContain('Fabric')
       }
-      press('Original')
+      press('Reset')
       continue
     }
     expect(src(photo)).toBe(model.original)
@@ -208,7 +208,7 @@ it.each(Object.entries(productColourViews))('switches every prepared fabric on e
         .toContain(opaqueImage.replace('.webp', '-w800.webp'))
       expect(src(track.children[index].querySelector('img'))).toBe(colour.image)
     }
-    press('Original')
+    press('Reset')
     expect(src(photo)).toBe(model.original)
     expect(photo.style.filter).toBe('')
   }

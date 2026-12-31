@@ -7,7 +7,7 @@ showroom visits and proposal requests.
 
 ## Quick start
 
-Node 22 (the version of the published build, in `.github/workflows/`).
+Node 24 (the version of the published build, in `.github/workflows/`).
 
 ```bash
 npm ci
@@ -91,6 +91,18 @@ screen switch do not agree on being found by search engines.
 
 To look at the live site by hand: `node scripts/check-published.mjs <address of the site>`.
 
+### Before the site opens
+
+1. **Who the company is.** Fill in `src/data/company.js`: name, tax number, registered office, register and share
+   capital. The tests do not let the site open while one is empty.
+2. **The lawyer.** Someone has to read the privacy policy, the cookies and the terms (`src/pages/status-concept-legal.jsx`).
+3. **HTTPS.** On GitHub, Settings → Pages → tick "Enforce HTTPS". Then `http://statusconcept.site` has to lead to `https://`.
+4. **The shop.** Confirm the phones, the addresses and the hours in `src/data/showrooms.js`.
+5. **The old site.** `statusconcept.com` is still online with about 320 addresses, and competes for the same names. On its
+   own hosting, send each address to the matching page here (a 301), and answer 410 for the basket, the checkout and the
+   account. GitHub Pages cannot do it. Do not touch the mail records of that domain: `info@statusconcept.com` lives there.
+   Do it on the same day as the opening, not before.
+
 ### The day the site opens
 
 1. In `src/config/sitePhase.js`, turn `developmentGate` off. Nothing else changes with it by hand: the
@@ -99,7 +111,8 @@ To look at the live site by hand: `node scripts/check-published.mjs <address of 
 3. Wait for the last job of "Deploy GitHub Pages". It now fails if a page still asks search engines
    to stay out, or if the sitemap is missing or almost empty.
 4. Open the site in a private window: the home page, one product and Contact, in English and in Portuguese.
-5. In Google Search Console, add the site and send `https://statusconcept.site/sitemap.xml`.
+5. In Google Search Console, add the site and send `https://statusconcept.site/sitemap.xml`. With the old site already
+   sending its visitors here, use "Change of address" there too.
 
 To close it again, turn the switch on and merge: steps 2 and 3 are the same.
 

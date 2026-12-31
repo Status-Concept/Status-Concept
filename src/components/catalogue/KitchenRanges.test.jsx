@@ -28,6 +28,8 @@ it.each(kitchenRanges)('opens the $label modules with a working kitchen and keep
     const captions = ordered.map(product => moduleTitle(titleOf(product, pt), pt))
     expect(new Set(captions).size).toBe(ordered.length)
     expect(captions.every(Boolean)).toBe(true)
+    // Whole names: nothing cut in the middle, and the material by its name.
+    for (const caption of captions) expect(caption).not.toMatch(/[,\s]$|inox\b|BBQ|(?<!Stainless )Steel/)
   }
 })
 
@@ -41,7 +43,7 @@ it('prepares just the opening rows of all three ranges without taking priority f
   const names = prepared.map(card => card.querySelector('.rd-card-link').getAttribute('aria-label'))
   for (const { key } of kitchenRanges) {
     const opening = featuredModules(kitchens, key).slice(0, 4)
-    expect(names).toEqual(expect.arrayContaining(opening.map(product => titleOf(product, false))))
+    for (const product of opening) expect(names.some(name => name.endsWith(titleOf(product, false))), product.id).toBe(true)
   }
   for (const card of cards) {
     const image = card.querySelector('.rd-product-media > img')
@@ -64,7 +66,7 @@ it('scrolls only on choosing a range, then lets the visitor return to all three 
     expect(document.activeElement).toBe(heading)
     expect(scroll).toHaveBeenLastCalledWith({ block: 'start', behavior: 'smooth' })
     expect(screen.getByAltText('Outdoor kitchen in ' + label).getAttribute('aria-hidden')).toBe('false')
-    const visible = screen.getAllByRole('article').map(article => article.querySelector('.rd-card-link').getAttribute('aria-label'))
+    const visible = screen.getAllByRole('article').map(article => article.querySelector('.rd-card-link').getAttribute('aria-label').replace(/^[^:]+: /, ''))
     expect(visible.sort()).toEqual(kitchens.filter(product => product.collection === key).map(product => titleOf(product, false)).sort())
     fireEvent.click(screen.getByRole('button', { name: 'Change range, ' + label }))
     expect(document.activeElement).toBe(choice)
@@ -83,4 +85,16 @@ it('moves instantly to the Portuguese modules with reduced motion and retains ex
   expect(scroll).toHaveBeenCalledWith({ block: 'start', behavior: 'instant' })
   expect(screen.getAllByRole('article')).toHaveLength(1)
   expect(screen.getByRole('article').textContent).toContain('Lava-loiça')
+})
+
+it('says on each card what the reader hears, and brings the hidden kitchens once someone reaches for the ranges', async () => {
+  open('/pt/products/outdoor-kitchens/')
+  await screen.findAllByRole('article')
+  for (const link of document.querySelectorAll('.rd-card-link')) {
+    expect(link.getAttribute('aria-label').toLowerCase()).toContain(link.textContent.toLowerCase())
+  }
+  const photographs = () => document.querySelectorAll('.kitchen-scene img').length
+  expect(photographs()).toBe(1)
+  fireEvent.touchStart(document.querySelector('.kitchen-ranges a'))
+  expect(photographs()).toBe(3)
 })

@@ -25,8 +25,9 @@ if (legacyTarget) window.history.replaceState(window.history.state, '', legacyTa
 const chosenLanguage = rememberedAddress(window.location)
 if (chosenLanguage) window.history.replaceState(window.history.state, '', chosenLanguage)
 
-// A page in Portuguese asks for its texts together with the site, not after it.
-const pageTexts = () => getLangFromPath(window.location.pathname) === 'pt' && loadPortuguese()
+// A page in Portuguese asks for its texts together with the site, not after it. If only they fail, the site still
+// opens: src/hooks/usePortuguese.js asks once more and then stays in English, saying why.
+const pageTexts = () => getLangFromPath(window.location.pathname) === 'pt' && loadPortuguese().catch(() => {})
 const App = lazyPage(() => Promise.all([import('./App.jsx'), pageTexts()]).then(([app]) => app))
 
 createRoot(document.getElementById('root')).render(

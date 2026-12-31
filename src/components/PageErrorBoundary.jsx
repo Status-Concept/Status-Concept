@@ -1,6 +1,7 @@
 import { Component } from 'react'
 import { getLangFromPath } from '../utils/language'
 import { closeOpening } from '../utils/opening'
+import { openFailedPagesAgain } from '../utils/lazyPage'
 import { isReloading } from '../utils/reloadOnce'
 
 // Works without the router, because the router may be what failed.
@@ -17,7 +18,9 @@ export default class PageErrorBoundary extends Component {
   }
 
   componentDidUpdate(previous) {
-    if (this.state.failed && previous.resetKey !== this.props.resetKey) this.setState({ failed: false })
+    if (!this.state.failed || previous.resetKey === this.props.resetKey) return
+    openFailedPagesAgain()
+    this.setState({ failed: false })
   }
 
   render() {

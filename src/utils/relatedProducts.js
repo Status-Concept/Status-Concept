@@ -26,9 +26,11 @@ const isStandaloneDiningChair = ({ category, productType }) => category === 'din
 
 /** The other pieces worth seeing after this one, the closest first. */
 export function relatedProducts(product, selectedPart) {
-  if (product.id === 'sicily-modular-set') return SICILY_MODULES.filter(piece => piece.part !== selectedPart)
+  // The other modules, and then the sofa made of them.
+  if (product.id === 'sicily-modular-set') return [...SICILY_MODULES.filter(piece => piece.part !== selectedPart), ...publicSearchProducts.filter(({ id }) => id === 'sicily-chaise')]
   const current = getProductFacets(product)
   const isDiningTable = isStandaloneDiningTable(product, current)
+  const isDiningChair = isStandaloneDiningChair(current)
   // A kitchen is put together from different modules of one range.
   const isKitchen = current.category === 'kitchen'
   const sameFamily = facets => Boolean(current.collection) && facets.collection === current.collection
@@ -37,7 +39,8 @@ export function relatedProducts(product, selectedPart) {
   const score = (item, facets) => (sameFamily(facets) ? 20 : 0)
     + (sameType(facets) !== isKitchen ? 6 : 0)
     + (isKitchen ? 0 : kindOf(item, facets) === kind ? 8 : isArmchair(kindOf(item, facets)) && isArmchair(kind) ? 3 : 0)
-    + (isDiningTable && sameFamily(facets) && facets.productType.some(type => ['chair', 'armchair'].includes(type)) ? 8 : 0)
+    // A dining table and its own chairs, before the lounge set of the same name.
+    + (sameFamily(facets) && ((isDiningTable && isStandaloneDiningChair(facets)) || (isDiningChair && isStandaloneDiningTable(item, facets))) ? 14 : 0)
     + facets.materialFamilies.filter(material => current.materialFamilies.includes(material)).length
   // Pieces as close as each other follow the catalogue from this one on, so that the first ones are not on every page.
   const start = publicSearchProducts.findIndex(item => item.id === product.id) + 1

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { furnitureSizes } from '../../data/furnitureSizes'
+import { hasApprovedSize } from '../../data/showroomMeasures'
 import { dimensionText } from '../../utils/dimensions'
 
 // Only the approved centimetre rows. The rectangle shows the space occupied,
@@ -8,13 +8,12 @@ const cm = value => /^\d+ cm$/.test(value) ? parseInt(value, 10) : 0
 
 export default function Footprint({ product, rows, pt, length, part }) {
   const [shown, setShown] = useState(0)
-  const confirmed = furnitureSizes[product.id]
-  if (!confirmed || !rows.length) return null
+  if (!hasApprovedSize(product) || !rows.length) return null
   const piece = { corner: 'Corner Module', centre: 'Centre Module', ottoman: 'Ottoman' }[part]
   const index = length ? rows.findIndex(row => row.l === length)
     : piece ? rows.findIndex(row => row.piece === piece) : shown
   const row = rows[index]
-  if (!row || !confirmed.some(size => ['piece', 'l', 'w', 'd', 'h'].every(key => size[key] === row[key]))) return null
+  if (!row) return null
   const horizontal = row.l || row.w
   const vertical = row.l ? row.w : row.d
   const x = cm(horizontal)
