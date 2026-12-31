@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { examplePlan } from './examplePlan'
 import { canopySize, covered, dims, footprint, freePlace, gaps, isOutside, moved, settled } from './layout'
 import { planPieces } from './pieces'
+import { products } from '../sample'
 import Planner from './Planner'
 
 const area = { width: 700, depth: 500 }
@@ -26,8 +27,21 @@ describe('the size of a piece on the plan', () => {
     expect(size('sicily-modular-set', 1)).toEqual([105, 110])
   })
   it('never guesses a measurement that is missing', () => {
-    expect(planPieces('tahiti-2').pieces).toEqual([])
+    expect(planPieces('tahiti-2').pieces.map(piece => piece.w)).toEqual([undefined, undefined])
     expect(planPieces('tahiti-2').reason).toMatch(/Sem medidas/)
+    expect(planPieces('tahiti-2', { 'tahiti-2:a': { w: 300, d: 280 } }).pieces[0]).toMatchObject({ w: 300, d: 280, unmeasured: true })
+  })
+  it('takes the measurement of a kitchen unit, and not the one of the barbecue or fridge inside it', () => {
+    const unit = start => planPieces(products.find(product => product.id.startsWith(start)).id).pieces[0]
+    expect(unit('black-stainless-steel-sink-cabinet')).toMatchObject({ w: 83, d: 70 })
+    expect(unit('black-stainless-steel-waste-bin')).toMatchObject({ w: 83, d: 70 })
+    expect(unit('teak-modular-outdoor-kitchen-90')).toMatchObject({ w: 69.5, d: 69.5 })
+    for (const start of ['teak-carbon-line-4-burner', 'teak-carbon-line-black-single-fridge', 'teak-modular-outdoor-kitchen-barbecue', 'teak-modular-outdoor-kitchen-corner', 'teak-carbon-line-kamado-table']) expect(unit(start).w, start).toBeUndefined()
+  })
+  it('has a view from above for every piece on the site', () => {
+    const bare = products.flatMap(product => planPieces(product.id).pieces).filter(piece => !piece.look.src).map(piece => piece.key)
+    // No photograph shows the shape of this one.
+    expect(bare).toEqual(['berlin-modular-sofa:1'])
   })
 })
 
@@ -50,10 +64,21 @@ describe('moving on the plan', () => {
   it('lets the parasol stand above the furniture', () => {
     const parasol = box(2, 300, 300, 0, 0, { over: true })
     expect(freePlace([box(1, 700, 500, 0, 0)], parasol, area)).toMatchObject({ x: 0, y: 0 })
+    expect(freePlace([box(1, 81, 73.5, 0, 0)], box(2, 83, 70, 0, 0), area)).toMatchObject({ x: 81, y: 0 })
     expect(covered([box(1, 100, 100, 0, 0), parasol])).toBe(1)
   })
   it('turns a piece that only fits the other way', () => {
     expect(dims(freePlace([], box(1, 300, 90, 0, 0), { width: 200, depth: 400 }))).toEqual([90, 300])
+  })
+  it('lets a table stand in the open corner of an L sofa, whichever way it is turned', () => {
+    const sofa = box(1, 300, 300, 0, 0, { solid: [[0, 0, 1, .3], [0, .3, .3, 1]] })
+    const table = (x, y) => box(2, 100, 100, x, y)
+    expect(settled([sofa], table(150, 150), area)).toMatchObject({ x: 150, y: 150 })
+    expect(settled([sofa], table(98, 150), area)).toMatchObject({ x: 90, y: 150 })
+    expect(moved([sofa], table(0, 150), area)).toBeUndefined()
+    expect(moved([{ ...sofa, turn: 1 }], table(0, 150), area)).toBeTruthy()
+    expect(moved([{ ...sofa, flip: true }], table(0, 150), area)).toBeTruthy()
+    expect(covered([sofa])).toBeCloseTo(4.59)
   })
   it('measures the free floor on each side', () => {
     const items = [box(1, 100, 100, 0, 0), box(2, 100, 100, 200, 0)]
@@ -87,10 +112,21 @@ describe('the page of the plan', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Anular' }))
     expect(piece()).toBeTruthy()
   })
-  it('shows a piece without measurements but does not let it on the plan', () => {
+  it('asks for the measurements that are missing, and then the piece goes on the plan', () => {
     render(<Page />)
     expect(screen.getByText(/Sem medidas/)).toBeTruthy()
     expect(screen.queryByRole('button', { name: /Pôr no terraço.*Tahiti/ })).toBeNull()
+    fireEvent.change(screen.getByLabelText(/^Largura em centímetros: Mesa de centro/), { target: { value: '120' } })
+    const depth = screen.getByLabelText(/^Fundo em centímetros: Mesa de centro/)
+    fireEvent.change(depth, { target: { value: '100' } }); fireEvent.submit(depth.closest('form'))
+    add(/^Pôr no terraço: Mesa de centro/)
+    expect(onPlan().getByRole('button', { name: /Mesa de centro.*120 × 100 cm/ })).toBeTruthy()
+  })
+  it('opens the whole range by kind of piece', () => {
+    render(<Page />)
+    fireEvent.click(screen.getByRole('button', { name: 'Todas' }))
+    fireEvent.change(screen.getByLabelText('Tipo de peça'), { target: { value: 'kitchen' } })
+    expect(screen.getAllByRole('button', { name: /^Pôr no terraço: Módulo/ }).length).toBeGreaterThan(25)
   })
   it('warns about what a smaller terrace leaves outside', () => {
     render(<Page />)

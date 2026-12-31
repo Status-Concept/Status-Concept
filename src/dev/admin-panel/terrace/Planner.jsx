@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom'
 import { Button, Choice, Field, Photo, plural } from '../ui'
 import { covered, dims, fits, freePlace, gaps, isOutside, moved, settled, STEP } from './layout'
 import { planPieces, sizeName } from './pieces'
-import TopView, { Materials, swatches } from './TopView'
+import { categories, products } from '../sample'
+import TopView, { swatches } from './TopView'
 import './planner.css'
 
 const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
@@ -15,13 +16,14 @@ const square = value => value.toLocaleString('pt-PT', { maximumFractionDigits: 1
 /** The plan itself is kept by the account, so it is still there after opening another page. */
 export default function Planner({ lists, plan, setPlan }) {
   const [listId, setListId] = useState(lists[0].id)
+  const [category, setCategory] = useState(categories[0][0])
   const [active, setActive] = useState(null)
   const [drag, setDrag] = useState(null)
   const [notice, setNotice] = useState('')
   const board = useRef(null)
   const press = useRef(null)
   const { area, items } = plan
-  const list = lists.find(item => item.id === listId) || lists[0]
+  const list = listId === 'all' ? { id: 'all', pieces: products.filter(product => product.category === category).map(product => product.id) } : lists.find(item => item.id === listId) || lists[0]
   const selected = items.find(item => item.id === active)
   const shown = drag?.place ? [...items.filter(item => item.id !== drag.place.id), drag.place] : items
   const outside = items.filter(item => isOutside(item, area))
@@ -85,9 +87,10 @@ export default function Planner({ lists, plan, setPlan }) {
   }
   const resize = (key, value) => { const cm = Math.round(Math.min(30, Math.max(1, +value || 1)) * 100); setPlan(now => ({ ...now, area: { ...now.area, [key]: cm } })) }
 
+  const measure = (key, size) => setPlan(now => ({ ...now, typed: { ...now.typed, [key]: size } }))
+
   return (
     <>
-      <Materials />
       <h1>O meu terraço</h1>
       <p className="tp-lead">Arraste as peças que guardou para dentro do terraço. Estão todas à escala.</p>
       <div className="tp-size">
@@ -97,8 +100,9 @@ export default function Planner({ lists, plan, setPlan }) {
 
       <div className="tp">
         <section className="tp-tray" aria-label="As suas peças">
-          <Choice label="Lista" options={lists.map(item => [item.id, item.name])} value={list.id} onChange={setListId} />
-          <div className="tp-products">{list.pieces.map(id => <Product key={id} id={id} fabric={plan.fabric} add={add} fresh={fresh} dragging={dragging} />)}</div>
+          <Choice label="Lista" options={[...lists.map(item => [item.id, item.name]), ['all', 'Todas']]} value={list.id} onChange={setListId} />
+          {listId === 'all' && <select aria-label="Tipo de peça" value={category} onChange={event => setCategory(event.target.value)}>{categories.map(([key, name]) => <option key={key} value={key}>{name}</option>)}</select>}
+          <div className="tp-products" key={list.id + category}>{list.pieces.map(id => <Product key={id} id={id} fabric={plan.fabric} typed={plan.typed} measure={measure} add={add} fresh={fresh} dragging={dragging} />)}</div>
           {!list.pieces.length && <p className="ap-note">Esta lista está vazia. Guarde peças no site para as experimentar aqui.</p>}
           <Link className="ap-link" to="/conta/favoritos">Mudar as listas</Link>
         </section>
@@ -117,12 +121,12 @@ export default function Planner({ lists, plan, setPlan }) {
               {shown.map(item => {
                 const [w, d] = dims(item)
                 return (
-                  <button key={item.id} type="button" className={'tp-piece' + (item.over ? ' is-over' : '') + (item.id === active ? ' is-active' : '') + (isOutside(item, area) ? ' is-outside' : '') + (drag?.place?.id === item.id ? ' is-moving' : '')}
+                  <button key={item.id} type="button" className={'tp-piece' + (above(item) ? ' is-over' : item.over ? ' is-shelf' : '') + (item.id === active ? ' is-active' : '') + (isOutside(item, area) ? ' is-outside' : '') + (drag?.place?.id === item.id ? ' is-moving' : '')}
                     aria-pressed={item.id === active} aria-label={`${item.part || item.name}, ${item.name}, ${sizeName({ ...item, w, d })}, a ${metres(item.x)} m da esquerda e ${metres(item.y)} m de cima`}
                     style={{ left: item.x / area.width * 100 + '%', top: item.y / area.depth * 100 + '%', width: w / area.width * 100 + '%', height: d / area.depth * 100 + '%' }}
-                    onClick={() => { setActive(item.id); setNotice('') }} onFocus={event => event.target.matches(':focus-visible') && setActive(item.id)} onKeyDown={event => keys(event, item)} {...(item.over ? {} : dragging(item))}>
+                    onClick={() => { setActive(item.id); setNotice('') }} onFocus={event => event.target.matches(':focus-visible') && setActive(item.id)} onKeyDown={event => keys(event, item)} {...(above(item) ? {} : dragging(item))}>
                     <TopView piece={item} turn={item.turn} flip={item.flip} fabric={plan.fabric} />
-                    {item.over && <span className="tp-grip" {...dragging(item)}><Grip /></span>}
+                    {above(item) && <span className="tp-grip" {...dragging(item)}><Grip /></span>}
                   </button>
                 )
               })}
@@ -145,7 +149,7 @@ export default function Planner({ lists, plan, setPlan }) {
           </div>
         </fieldset>
         <div>
-          <p className="ap-note">São desenhos feitos com as medidas de cada peça, e só aparecem as que já têm medidas. Do chapéu de sol vê-se a cobertura: a base também ocupa chão. A loja confirma os encaixes e os tecidos antes da encomenda.</p>
+          <p className="ap-note">As imagens de cima são geradas a partir das fotografias de cada peça e postas à escala com as medidas dela. Do chapéu de sol vê-se a cobertura: a base também ocupa chão. A outra cor só se vê nas peças todas em tecido. A loja confirma medidas, encaixes e tecidos antes da encomenda.</p>
           <div className="ap-actions"><Button kind="solid" disabled={!items.length} onClick={() => setNotice('No site verdadeiro, a planta e a lista de peças seguem no pedido.')}>Pedir estas peças</Button></div>
         </div>
       </div>
@@ -154,27 +158,45 @@ export default function Planner({ lists, plan, setPlan }) {
   )
 }
 
+/** Held by its middle, because it hides what is under it. A shelf of the kitchens is above too, but it is small. */
+const above = item => item.over && item.look.canopy
+
 /** The place that keeps the middle of a piece where it was while it turns. */
 const middle = item => { const [w, d] = dims(item); return { x: item.x + (w - d) / 2, y: item.y + (d - w) / 2 } }
 
-function Product({ id, fabric, add, fresh, dragging }) {
-  const { product, pieces, sizes, reason } = planPieces(id)
+function Product({ id, fabric, typed, measure, add, fresh, dragging }) {
+  const { product, pieces, sizes, reason } = planPieces(id, typed)
   const [size, setSize] = useState(0)
   const shown = sizes ? pieces.slice(size, size + 1) : pieces
+  const waiting = shown.some(piece => !piece.w)
   return (
-    <article className={'tp-product' + (reason ? ' is-unmeasured' : '')}>
-      <header><Photo src={product.cover} sizes="64px" /><div><b>{product.name}</b>{reason && <small>{reason}</small>}
+    <article className="tp-product">
+      <header><Photo src={product.cover} sizes="64px" /><div><b>{product.name}</b>{waiting && <small>{reason || 'Sem medidas do móvel. Escreva-as em centímetros para o pôr na planta.'}</small>}
         {sizes && pieces.length > 1 && <select aria-label={`Tamanho de ${product.name}`} value={size} onChange={event => setSize(+event.target.value)}>{pieces.map((piece, index) => <option key={piece.key} value={index}>{piece.over ? sizeName(piece) : `${piece.part}, ${sizeName(piece)}`}</option>)}</select>}</div></header>
-      {!!shown.length && <ul>{shown.map(piece => (
+      <ul>{shown.map(piece => (
         <li key={piece.key}>
-          <button type="button" className="tp-tile" onClick={event => { if (event.currentTarget.dataset.dragged) delete event.currentTarget.dataset.dragged; else add(piece) }} aria-label={`Pôr no terraço: ${piece.part}, ${product.name}, ${sizeName(piece)}`} {...tile(dragging(fresh(piece), true))}>
-            <span style={{ '--size': Math.min(1, Math.max(piece.w, piece.d) / 230) }}><TopView piece={piece} fabric={fabric} /></span>
-            <small>{piece.part}</small><small>{sizeName(piece)}</small>
-          </button>
+          {piece.w
+            ? <button type="button" className="tp-tile" onClick={event => { if (event.currentTarget.dataset.dragged) delete event.currentTarget.dataset.dragged; else add(piece) }} aria-label={`Pôr no terraço: ${piece.part}, ${product.name}, ${sizeName(piece)}`} {...tile(dragging(fresh(piece), true))}>
+                <span style={{ '--size': Math.min(1, Math.max(piece.w, piece.d) / 230) }}><TopView piece={piece} fabric={fabric} /></span>
+                <small>{piece.part}</small><small>{sizeName(piece)}</small>
+              </button>
+            : <Measure piece={piece} product={product} fabric={fabric} measure={measure} />}
+          {piece.w && piece.unmeasured && <button type="button" className="tp-again" onClick={() => measure(piece.key, undefined)}>Mudar medidas</button>}
         </li>
-      ))}</ul>}
+      ))}</ul>
     </article>
   )
+}
+
+/** A piece the site gives no measurements for: whoever has them writes them, and then it goes on the plan like any other. */
+function Measure({ piece, product, fabric, measure }) {
+  const use = event => {
+    event.preventDefault()
+    const [w, d] = ['w', 'd'].map(key => Math.round(+event.currentTarget.elements[key].value))
+    if (w >= 10 && d >= 10) measure(piece.key, { w, d })
+  }
+  const box = (key, name) => <input name={key} type="number" min="10" max="1500" required placeholder={name} aria-label={`${name} em centímetros: ${piece.part}, ${product.name}`} />
+  return <form className="tp-tile is-blank" onSubmit={use}><span style={{ '--size': 1 }}><TopView piece={piece} fabric={fabric} /></span><small>{piece.part}</small><div>{box('w', 'Largura')}{box('d', 'Fundo')}</div><button type="submit">Usar medidas</button></form>
 }
 
 /** The click that ends a drag is not a tap. */

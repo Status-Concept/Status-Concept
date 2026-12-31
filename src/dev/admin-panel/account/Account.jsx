@@ -12,6 +12,7 @@ const firstLists = [
   { id: 'terrace', name: 'Terraço', pieces: ['sicily-modular-set', 'tokyo-lounge', 'glatz-fortano', 'tahiti-2'], note: '' },
   { id: 'pool', name: 'Piscina', pieces: ['crete-sun-lounger', 'gibraltar', 'glatz-sombrano-s-plus'], note: 'Confirmar se cabem três espreguiçadeiras.' },
   { id: 'dining', name: 'Mesa grande', pieces: ['local-product-2c87b088d9e8', 'bora-bora-slim', 'reno-dining-chair'], note: '' },
+  { id: 'kitchen', name: 'Cozinha', pieces: ['4-burner-black-stainless-steel-gas-barbecue', 'black-stainless-steel-sink-cabinet-with-granite-top', 'black-stainless-steel-double-fridge-cabinet-with-granite-top', 'black-stainless-steel-double-door-cabinet-with-granite-top', 'black-stainless-steel-90-degree-corner-with-granite-top'], note: '' },
 ]
 
 export default function Account() {

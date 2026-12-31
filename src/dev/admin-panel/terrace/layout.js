@@ -28,10 +28,19 @@ export const isOutside = (item, area) => {
   return item.x < 0 || item.y < 0 || item.x + w > area.width || item.y + d > area.depth
 }
 
-const overlaps = (a, b) => {
-  const [[w, d], [bw, bd]] = [dims(a), dims(b)]
-  return a.x < b.x + bw && a.x + w > b.x && a.y < b.y + bd && a.y + d > b.y
+/**
+ * The floor a piece really takes, as boxes on the plan. An L or U sofa keeps its open corner free: `solid` says which parts
+ * of its picture are sofa, from 0 to 1, and they turn with it.
+ */
+export function solids(item) {
+  const [w, d] = dims(item)
+  return (item.solid || [[0, 0, 1, 1]]).map(part => {
+    let [x0, y0, x1, y1] = item.flip ? [1 - part[2], part[1], 1 - part[0], part[3]] : part
+    for (let turn = 0; turn < item.turn; turn++) [x0, y0, x1, y1] = [1 - y1, x0, 1 - y0, x1]
+    return { x: item.x + x0 * w, y: item.y + y0 * d, right: item.x + x1 * w, bottom: item.y + y1 * d }
+  })
 }
+const overlaps = (a, b) => solids(a).some(one => solids(b).some(two => one.x < two.right - .01 && one.right > two.x + .01 && one.y < two.bottom - .01 && one.bottom > two.y + .01))
 // The parasol is above everything, so it never gets in the way.
 const isFree = (items, item) => item.over || !items.some(other => other.id !== item.id && !other.over && overlaps(other, item))
 
@@ -42,13 +51,16 @@ const inside = (item, area) => {
 }
 export const fits = (item, area) => { const [w, d] = dims(item); return w <= area.width && d <= area.depth }
 
-/** The first free place for a new piece, or nothing. Turned once if it only fits that way. */
+/** The first free place for a new piece, or nothing: touching what is already there. Turned once if it only fits that way. */
 export function freePlace(items, item, area) {
+  const boxes = items.filter(other => !!other.over === !!item.over).flatMap(solids)
+  const places = (edges, end) => [...new Set([...edges, ...Array.from({ length: Math.floor(end / STEP / 2) + 1 }, (_, i) => i * STEP * 2)])].filter(at => at >= 0 && at <= end).sort((a, b) => a - b)
   for (const turn of [item.turn, item.turn + 1]) {
     const turned = { ...item, turn: turn % 4 }
     const [w, d] = dims(turned)
-    for (let y = 0; y + d <= area.depth; y += STEP * 2) {
-      for (let x = 0; x + w <= area.width; x += STEP * 2) if (isFree(items, { ...turned, x, y })) return { ...turned, x, y }
+    const across = places(boxes.map(box => box.right), area.width - w)
+    for (const y of places(boxes.map(box => box.bottom), area.depth - d)) {
+      for (const x of across) if (isFree(items, { ...turned, x, y })) return { ...turned, x, y }
     }
   }
 }
@@ -67,19 +79,18 @@ export function settled(items, item, area) {
   const [w, d] = dims(target)
   const others = items.filter(other => other.id !== item.id && other.over === item.over)
   const limits = { x: area.width - w, y: area.depth - d }
+  const boxes = others.flatMap(solids)
   // Against the piece beside it, or in line with any other. The first is what makes a sofa out of modules, so it wins.
-  const near = axis => others.filter(other => {
-    const side = axis === 'x' ? 1 : 0
-    const across = axis === 'x' ? 'y' : 'x'
-    return other[across] < item[across] + [w, d][side] + NEAR && other[across] + dims(other)[side] > item[across] - NEAR
-  })
+  const near = axis => boxes.filter(box => axis === 'x'
+    ? box.y < item.y + d + NEAR && box.bottom > item.y - NEAR
+    : box.x < item.x + w + NEAR && box.right > item.x - NEAR)
   const touching = {
-    x: [0, limits.x, ...near('x').flatMap(other => [other.x - w, other.x + dims(other)[0]])],
-    y: [0, limits.y, ...near('y').flatMap(other => [other.y - d, other.y + dims(other)[1]])],
+    x: [0, limits.x, ...near('x').flatMap(box => [box.x - w, box.right])],
+    y: [0, limits.y, ...near('y').flatMap(box => [box.y - d, box.bottom])],
   }
   const lines = {
-    x: [...touching.x, ...others.flatMap(other => [other.x, other.x + dims(other)[0] - w])],
-    y: [...touching.y, ...others.flatMap(other => [other.y, other.y + dims(other)[1] - d])],
+    x: [...touching.x, ...boxes.flatMap(box => [box.x, box.right - w])],
+    y: [...touching.y, ...boxes.flatMap(box => [box.y, box.bottom - d])],
   }
   const allowed = axis => [...new Set([target[axis], ...lines[axis]])].filter(value => value >= 0 && value <= limits[axis])
   // Close to a line, the line is where the person meant. Anywhere else the shortest way wins.
@@ -104,17 +115,17 @@ export function settled(items, item, area) {
 /** The free floor on each side of a piece, up to the next piece or the edge of the terrace. */
 export function gaps(items, item, area) {
   const [w, d] = dims(item)
-  const others = items.filter(other => other.id !== item.id && !other.over)
-  const beside = others.filter(other => other.y < item.y + d && other.y + dims(other)[1] > item.y)
-  const inLine = others.filter(other => other.x < item.x + w && other.x + dims(other)[0] > item.x)
+  const boxes = items.filter(other => other.id !== item.id && !other.over).flatMap(solids)
+  const beside = boxes.filter(box => box.y < item.y + d && box.bottom > item.y)
+  const inLine = boxes.filter(box => box.x < item.x + w && box.right > item.x)
   const [right, bottom] = [item.x + w, item.y + d]
   return {
-    left: item.x - Math.max(0, ...beside.map(other => other.x + dims(other)[0]).filter(edge => edge <= item.x)),
-    right: Math.min(area.width, ...beside.map(other => other.x).filter(edge => edge >= right)) - right,
-    top: item.y - Math.max(0, ...inLine.map(other => other.y + dims(other)[1]).filter(edge => edge <= item.y)),
-    bottom: Math.min(area.depth, ...inLine.map(other => other.y).filter(edge => edge >= bottom)) - bottom,
+    left: item.x - Math.max(0, ...beside.map(box => box.right).filter(edge => edge <= item.x)),
+    right: Math.min(area.width, ...beside.map(box => box.x).filter(edge => edge >= right)) - right,
+    top: item.y - Math.max(0, ...inLine.map(box => box.bottom).filter(edge => edge <= item.y)),
+    bottom: Math.min(area.depth, ...inLine.map(box => box.y).filter(edge => edge >= bottom)) - bottom,
   }
 }
 
 /** Square metres of floor under the furniture. */
-export const covered = items => items.filter(item => !item.over).reduce((sum, item) => sum + (item.round ? Math.PI / 4 : 1) * item.w * item.d, 0) / 1e4
+export const covered = items => items.filter(item => !item.over).reduce((sum, item) => sum + (item.round ? Math.PI / 4 * item.w * item.d : solids(item).reduce((area, box) => area + (box.right - box.x) * (box.bottom - box.y), 0)), 0) / 1e4

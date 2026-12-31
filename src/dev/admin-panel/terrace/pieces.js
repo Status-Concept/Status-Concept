@@ -3,65 +3,90 @@ import { ptSpecValue } from '../../../data/portuguese'
 import { dimensionColumns, dimensionRows } from '../../../utils/dimensions'
 import { productById } from '../sample'
 import { canopySize, footprint } from './layout'
+import about from './views/about.json'
 
-// What each line of measurements looks like from above, in the order of the lines. Only what the photographs or the name
-// of the line show: where the backs and arms are, how many seats. A line without a drawing here is a plain shape.
-const sofa = (seats, sides = {}) => ({ kind: 'sofa', seats, ...sides })
-const both = { left: 'arm', right: 'arm' }
-const single = { ...both, seats: 1 }
-const ottoman = { kind: 'ottoman' }
-const corner = sofa(1, { left: 'back' })
-const berlin = { tone: 'lead', arm: 23, back: 23 }
-const antigua = { tone: 'lead', arm: 23, back: 20, frame: 'white' }
-const looks = {
-  'sicily-modular-set': [{ tone: 'sand', arm: 20, back: 20, cushion: 22 }, corner, sofa(1), ottoman],
-  'berlin-modular-sofa': [{ ...berlin, tone: 'nature' }, sofa(3, { left: 'arm', right: 'back' }), { kind: 'plain' }, corner, sofa(3, { left: 'arm', either: true }), sofa(2, { left: 'arm', either: true }), sofa(1)],
-  berlin: [berlin, sofa(1, single), sofa(3, both)],
-  'berlin-nature-grey-set': [{ ...berlin, tone: 'nature' }, sofa(1, single), sofa(3, both)],
-  'berlin-three-seater': [berlin, sofa(3, both)],
-  'berlin-armchair': [berlin, sofa(1, single)],
-  'antigua-sofa-pair': [antigua, sofa(2, both), sofa(3, both)],
-  'antigua-three-seater': [antigua, sofa(3, both)],
-  'antigua-two-seater': [antigua, sofa(2, both)],
-  'antigua-xl-lounge': [antigua, sofa(3, { left: 'arm' }), sofa(3, { right: 'arm' }), sofa(3, { left: 'back', right: 'arm' }), corner, sofa(1)],
-  'aruba-s-lounge': [{ tone: 'coal', arm: 15, back: 18 }, sofa(2, { right: 'arm' }), sofa(3, { left: 'arm', right: 'back' }), sofa(2, both), sofa(1, single), ottoman],
-  'dunbar-lounge': [{ tone: 'coal', arm: 16, back: 16, cushion: 0, tufts: true }, sofa(1, single), sofa(2, { ...both, seats: 1 }), { kind: 'ottoman', quilt: true }],
-  'santorini-lounge': [{ tone: 'coal', arm: 18, back: 18, cushion: 0 }, sofa(1), corner, ottoman],
-  'tokyo-lounge': [{ tone: 'linen', arm: 8, back: 9, wood: true, cushion: 17 }, sofa(1, single), sofa(2, both), sofa(3, both), { kind: 'slats' }],
-  'versailles-lounge': [{ tone: 'coal', arm: 26, back: 24, cushion: 0 }, sofa(1), sofa(1, { left: 'arm' }), sofa(1, { right: 'arm' }), ottoman],
-  'bali-lounge-2': [{ tone: 'lead', arm: 7, back: 5, wood: true, cushion: 20 }, sofa(1, single), ottoman],
-  bali: [{ tone: 'lead', frame: 'dark' }, { kind: 'lounger', seats: 1 }],
-  'crete-sun-lounger': [{ tone: 'coal' }, { kind: 'lounger', seats: 1, stripe: true }],
-  gibraltar: [{ tone: 'coal', frame: 'dark' }, { kind: 'lounger', seats: 2 }],
-  'bora-bora-slim': [{}, { kind: 'slats' }],
-  'local-product-2c87b088d9e8': [{}, { kind: 'stone' }, { kind: 'stone' }, { kind: 'stone' }],
+const views = import.meta.glob('./views/*.webp', { eager: true, query: '?url', import: 'default' })
+
+// Each piece has its own picture from above, in `views`. For a product with measurements the names follow the order of
+// its lines; "-" at the end means the same picture seen in a mirror, and no name means that nothing shows that piece.
+const names = {
+  'sicily-modular-set': ['0', '1', '2'], 'sicily-chaise': ['sicily-modular-set--0', 'sicily-modular-set--1', 'sicily-modular-set--2'],
+  'local-product-2c87b088d9e8': ['0', '1', '2'], 'bali-lounge-2': ['0', '1'], bali: ['0'], 'berlin-modular-sofa': ['0', '', '2', '3', '4', '5'],
+  berlin: ['0', '1'], 'berlin-nature-grey-set': ['0', '1'], 'berlin-three-seater': ['berlin--1'], 'berlin-armchair': ['berlin--0'],
+  'antigua-sofa-pair': ['antigua-two-seater--0', 'antigua-three-seater--0'], 'antigua-three-seater': ['0'], 'antigua-two-seater': ['0'],
+  'antigua-xl-lounge': ['0', '0-', '2', '3', '4'], gibraltar: ['0'], 'aruba-s-lounge': ['0', '1', '2', '3', '4'], 'bora-bora-slim': ['0'],
+  'dunbar-lounge': ['0', '1', '2'], 'santorini-lounge': ['0', '1', '2'], 'tokyo-lounge': ['0', '1', '2', '3'],
+  'versailles-lounge': ['0', '1', '1-', '3'], 'crete-sun-lounger': ['0'],
+}
+// The pieces of the products that publish no measurements, as their photographs show them.
+const parts = {
+  duna: ['Poltrona', 'Sofá de três lugares', 'Mesa de centro'], 'luanda-2': ['Sofá de canto', 'Mesa de centro', 'Cama', 'Poltrona'],
+  luanda: [['Sofá de canto', 'luanda-2--a'], ['Mesa de centro', 'luanda-2--b']], manila: ['Poltrona', 'Sofá de dois lugares', 'Mesa de apoio'],
+  'local-product-d4a5fba0f1ba': ['Poltrona', 'Sofá', 'Mesa de centro alta', 'Mesa de centro baixa'], 'oxford-2': ['Poltrona', 'Sofá', 'Mesa de centro'],
+  'oxford-modular-sofa': ['Poltrona', 'Sofá modular', 'Pufe', 'Mesa de centro'], 'armona-lounge': ['Sofá de canto', 'Mesa de centro'],
+  'bella-reclining-sofa-set': ['Poltrona', 'Sofá de dois lugares', 'Mesa de centro'],
+  'bella-reclining-sofa-set-dining-set': [['Poltrona', 'bella-reclining-sofa-set--a'], ['Sofá de dois lugares', 'bella-reclining-sofa-set--b'], ['Mesa ajustável', 'bella-reclining-sofa-set-dining-set--c']],
+  'cairo-sofa-set': ['Sofá castanho', 'Sofá creme', 'Poltrona', 'Pufe com mesa'], dakkar: ['Sofá modular', 'Mesa de centro'], dijon: ['Poltrona', 'Sofá de dois lugares'],
+  seville: ['Poltrona', 'Repousa-pés'], 'tahiti-2': [['Sofá de canto', 'tahiti-2--a'], ['Mesa de centro', 'tahiti-coffee-table--a']], zagreb: ['Poltrona', 'Repousa-pés'],
+}
+// Covered in fabric from end to end, so another fabric can be tried on the whole picture.
+const covered = new Set(['sicily-modular-set', 'sicily-chaise', 'berlin-modular-sofa', 'berlin', 'berlin-nature-grey-set', 'berlin-three-seater', 'berlin-armchair', 'antigua-sofa-pair', 'antigua-three-seater', 'antigua-two-seater', 'antigua-xl-lounge', 'aruba-s-lounge', 'dunbar-lounge', 'santorini-lounge', 'versailles-lounge'])
+// These modules exist with the arm on either side.
+const either = new Set(['berlin-modular-sofa:3', 'berlin-modular-sofa:4'])
+
+const missing = 'Sem medidas publicadas. Escreva-as em centímetros para a pôr na planta.'
+const view = name => {
+  const mirror = name.endsWith('-')
+  const key = mirror ? name.slice(0, -1) : name
+  return { src: views[`./views/${key}.webp`], mirror, light: about[key]?.light, solid: about[key]?.solid }
+}
+/** The measurement of a kitchen unit. In the teak ranges some lines measure only the barbecue or the fridge that goes inside. */
+function unit(product, page) {
+  const inside = /^Teak Carbon Line.*(Fridge|BBQ)|^Teak Modular.*Barbecue/.test(product.nameEn) || product.id.startsWith('teak-modular-outdoor-kitchen-corner')
+  const text = (page.specs || []).find(line => line.label === 'Dimensions')?.value || ''
+  const read = letter => parseFloat(new RegExp(`([\\d.]+)cm\\s*\\(${letter}`).exec(text)?.[1] || new RegExp(`\\(${letter}\\)([\\d.]+)cm`).exec(text)?.[1])
+  const [w, d] = [read('W') || read('L'), read('D')]
+  return !inside && w && d ? { w, d } : undefined
 }
 
 /**
- * The pieces of a product that can go on the plan, each one on its own with its own measurements. A product gives no
- * number of units, so nothing is ever added as a whole set. Without measurements there is a reason instead.
+ * The pieces of a product that can go on the plan, each one on its own with its own measurements. A product gives no number
+ * of units, so nothing is ever added as a whole set. `typed` holds the measurements a person wrote for a piece that has none:
+ * without them the piece comes without a size and stays in the list.
  */
-export function planPieces(id) {
+export function planPieces(id, typed = {}) {
   const product = productById[id]
   const page = pageProduct(id) || {}
-  if (!product || product.category === 'kitchen') return { product, pieces: [], reason: 'As cozinhas ainda não entram na planta.' }
+  const piece = (key, part, look, size) => ({ key: `${id}:${key}`, id, name: product.name, part, look, solid: look.solid, over: false, ...(size || typed[`${id}:${key}`]), unmeasured: !size })
   if (product.category === 'shade') {
     const pieces = (page.sizeOptions || []).flatMap(({ sku, label }) => {
       const size = canopySize(label)
-      return size ? [{ key: `${id}:${sku}`, id, name: product.name, part: 'Chapéu de sol', look: { kind: 'canopy', round: size.round }, over: true, ...size }] : []
+      return size ? [{ ...piece(sku, 'Chapéu de sol', { ...view(`${id}--${size.round ? 'round' : size.w === size.d ? 'square' : 'rect'}`), canopy: true }, size), over: true }] : []
     })
-    return { product, pieces, sizes: true, reason: pieces.length ? '' : 'Sem medidas. Peça-as à loja.' }
+    return { product, pieces, sizes: true }
   }
-  const [style = {}, ...parts] = looks[id] || []
-  const pieces = (dimensionColumns(page).length ? dimensionRows(page) : []).flatMap((row, index) => {
+  if (product.category === 'kitchen') {
+    const shelf = /Add-On (Slatted|Double)/.test(product.nameEn)
+    const one = { ...piece('k', 'Módulo', view(`${id}--k`), unit(product, page)), over: shelf }
+    return { product, pieces: [one] }
+  }
+  const lines = dimensionColumns(page).length ? dimensionRows(page) : []
+  const pieces = lines.flatMap((row, index) => {
     const size = footprint(row)
+    const name = names[id]?.[index]
     // A lounger is measured from head to foot, and its head goes to the top of the plan.
-    const look = { ...style, ...(parts[index] || { kind: 'plain' }) }
-    const floor = look.kind === 'lounger' ? size && { w: size.d, d: size.w } : id === 'bali-lounge-2' ? size && { w: size.d, d: size.w } : size
-    return floor ? [{ key: `${id}:${index}`, id, name: product.name, part: ptSpecValue(row.piece), look, over: false, ...floor }] : []
+    const along = ['bali', 'crete-sun-lounger', 'gibraltar', 'bali-lounge-2'].includes(id)
+    const look = { ...(name ? view(name.includes('--') ? name : `${id}--${name}`) : {}), cloth: covered.has(id), either: either.has(`${id}:${index}`) }
+    return size ? [piece(index, ptSpecValue(row.piece), look, along ? { w: size.d, d: size.w } : size)] : []
   })
   // The table is one piece in several sizes. Everywhere else the lines are different pieces.
-  return { product, pieces, sizes: id === 'local-product-2c87b088d9e8', reason: pieces.length ? '' : 'Sem medidas. Peça-as à loja.' }
+  if (pieces.length) return { product, pieces, sizes: id === 'local-product-2c87b088d9e8' }
+  return { product, reason: missing, pieces: (parts[id] || ['']).map((part, index) => {
+    const letter = 'abcd'[index]
+    const [name, from] = Array.isArray(part) ? part : [part, `${id}--${letter}`]
+    return piece(letter, name || product.name, view(from))
+  }) }
 }
 
-export const sizeName = ({ w, d, round }) => round ? `Ø ${w} cm` : `${w} × ${d} cm`
+export const sizeName = ({ w, d, round }) => round ? `Ø ${metric(w)} cm` : `${metric(w)} × ${metric(d)} cm`
+const metric = value => value.toLocaleString('pt-PT')
