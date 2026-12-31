@@ -11,8 +11,9 @@ it.each(Object.entries(furnitureSizes))('shows the sizes of %s on its page, with
   expect(published.has(id)).toBe(true)
   expect(pageProduct(id).dims).toEqual(rows)
   expect(new Set(rows.map(row => row.piece)).size).toBe(rows.length)
-  const sides = Object.keys(rows[0])
-  for (const { piece, ...sizes } of rows) {
+  const sides = Object.keys(rows[0]).filter(side => side !== 'note')
+  for (const { piece, note, ...sizes } of rows) {
+    if (note) expect(ptSpecValues[note], note).toBeTruthy()
     expect(ptSpecValues[piece], piece).toBeTruthy()
     // One kind of table for each page: width and depth, or length and width.
     expect(['piece', ...Object.keys(sizes)]).toEqual(sides)

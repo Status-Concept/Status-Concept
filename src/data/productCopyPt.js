@@ -69,6 +69,7 @@ export const ptSpecValues = {
   "Quick-dry foam core": "Interior em espuma de secagem rápida",
   "Outdoor lounge": "Lounge de exterior",
   "Corner Module": "Módulo de canto",
+  "Height without the back cushions": "Altura sem as almofadas das costas",
   "Centre Module": "Módulo central",
   "Ottoman": "Pufe",
   // The other pieces of furnitureSizes.js.

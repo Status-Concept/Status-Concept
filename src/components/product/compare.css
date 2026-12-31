@@ -24,7 +24,7 @@
   .compare-pieces:has(section:nth-child(3)) section div:not(.board-photo) img {width:48px;height:24px;object-fit:cover}
 }
 @media print {
-  .compare-board:not([open]),.compare-board:not(:has(.compare-pieces section)),.compare-board :is(summary,fieldset,select),.my-terrace:has(.compare-board[open] .compare-pieces section) :is(.terrace-total,.terrace-layout) {display:none !important}
+  .compare-board :is(summary,fieldset,select),html:not([data-print-only=comparison]) .compare-board,[data-print-only=comparison] .my-terrace :is(.terrace-total,.terrace-layout) {display:none !important}
   .compare-pieces {break-inside:avoid}
   .compare-pieces img {print-color-adjust:exact}
 }

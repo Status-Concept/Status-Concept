@@ -7,7 +7,7 @@ import { useLocation } from 'react-router-dom'
 import Layout from '../components/Layout'
 import LocalizedLink from '../components/LocalizedLink'
 import { useFavorites } from '../FavoritesContext'
-import { CONTACT } from '../data/showrooms'
+import { CONTACT, OPENING } from '../data/showrooms'
 import { enquiryMailto, enquiryWhatsapp, pasteNotice } from '../utils/enquiryLink'
 import { visitPath } from '../utils/enquiryPath'
 import { getLangFromPath } from '../utils/language'
@@ -176,6 +176,9 @@ export default function Terrace() {
         <span className="only-on-screen">{isAuthenticated ? (pt ? 'Seleção guardada na sua conta' : 'Saved in your account') : (pt ? 'Seleção guardada neste dispositivo' : 'Saved on this device')}</span>
       </div>
       <p className="sr-only" aria-live="polite">{news}</p>
+      {/* A list on paper is read days later, and taken to the showroom. */}
+      {offered > 0 && <p className="only-on-paper terrace-date">{new Date().toLocaleDateString(pt ? 'pt-PT' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+        {' · '}Showrooms: {OPENING.sentence[pt ? 1 : 0]} {OPENING.sunday[pt ? 1 : 0]}</p>}
       {offered > 0 && <p className="terrace-total">{pt ? 'Na proposta: ' : 'In your enquiry: '}{quantity} {quantity === 1 ? (pt ? 'peça' : 'piece') : (pt ? 'peças' : 'pieces')}</p>}
       {comparable.length > 1 && <CompareBoard items={comparable} pt={pt} />}
       {!favorites.length ? <div className="terrace-empty" data-reveal="">

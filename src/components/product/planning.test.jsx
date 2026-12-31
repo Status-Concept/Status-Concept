@@ -1,7 +1,8 @@
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import SicilyPlan from './SicilyPlan'
 import CompareBoard from './CompareBoard'
+import { capacityOf } from '../../data/diningCapacity'
 import { comparisonSizes, comparablePiece } from '../../utils/terrace'
 
 afterEach(cleanup)
@@ -22,6 +23,8 @@ it.each([true, false])('places and rotates only known modules without overlap or
   expect(status.textContent).toContain('X 115 / Y 0')
   fireEvent.click(screen.getByText(/90°/))
   expect(status.textContent).toContain('110 × 105 cm')
+  expect(status.textContent).toContain(pt ? 'encosto à direita' : 'back at the right')
+  expect(document.querySelector('.plan-total').textContent).toContain('220 × 110 cm')
   fireEvent.keyDown(corner, { key: 'ArrowUp' })
   expect(status.textContent).toContain('X 0 / Y 0')
   fireEvent.click(screen.getByText(pt ? 'Retirar' : 'Remove'))
@@ -48,6 +51,34 @@ it('keeps three visible choices at most and never changes the list of pieces', (
   expect(screen.queryAllByRole('checkbox')).toHaveLength(0)
   expect(document.querySelectorAll('.compare-pieces section')).toHaveLength(2)
   expect(board.getByText('105 × 110 × 62')).toBeTruthy()
+})
+
+it('says which piece a single size is of, and that a height is without cushions', () => {
+  render(<CompareBoard items={[{ id: 'bora-bora-slim' }, { id: 'sicily-centre-module' }]} pt={false} />)
+  const [table, module] = document.querySelectorAll('.compare-pieces section')
+  expect(table.textContent).toContain('Bar table')
+  expect(table.textContent).toContain('160 × 66 × 109')
+  expect(module.textContent).toContain('Height without the back cushions')
+})
+
+it('uses what the showroom measured in the comparison as on the page', () => {
+  const facts = { duna: { dims: [{ w: '200 cm', d: '90 cm', h: '70 cm' }] }, 'bali-double-sun-lounger': { dims: [{ l: '203 cm', w: '160 cm', h: '38 cm' }] } }
+  expect(comparisonSizes({ id: 'duna' })).toEqual([])
+  expect(comparisonSizes({ id: 'duna' }, facts)).toMatchObject([{ w: '200 cm', d: '90 cm' }])
+  expect(comparisonSizes({ id: 'bali', route: '/product/bali?finish=double' }, facts)).toMatchObject([{ w: '160 cm' }])
+  expect(capacityOf({ id: 'laguna-dining-table', seats: 8 })).toEqual([{ seats: 8 }])
+  expect(capacityOf({ id: 'laguna-dining-table' })).toEqual([{ seats: 6 }])
+})
+
+it('prints the comparison only from its own button', () => {
+  const print = vi.spyOn(window, 'print').mockImplementation(() => {})
+  render(<CompareBoard items={[{ id: 'duna' }, { id: 'berlin-armchair' }]} pt={false} />)
+  fireEvent.click(document.querySelector('.page-print'))
+  expect(print).toHaveBeenCalledOnce()
+  expect(document.documentElement.dataset.printOnly).toBe('comparison')
+  fireEvent(window, new Event('afterprint'))
+  expect(document.documentElement.dataset.printOnly).toBeUndefined()
+  print.mockRestore()
 })
 
 it('does not use a Bali single measurement for a double or include protected products', () => {

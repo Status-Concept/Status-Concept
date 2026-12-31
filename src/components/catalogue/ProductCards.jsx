@@ -19,7 +19,7 @@ import { productRoute } from '../../utils/productLinks'
 import { productSlug } from '../../utils/productSlugs'
 import { productThumbnail } from '../../utils/productThumbnail'
 import { seatsText } from '../../utils/seatsText'
-import { diningCapacity } from '../../data/diningCapacity'
+import { capacityOf } from '../../data/diningCapacity'
 import { earlierSavedId } from '../../utils/terrace'
 
 // The line under the name: what kind of card it is and the brand. Without either, a search says the category.
@@ -67,10 +67,10 @@ const Width = ({ product, pt }) => {
 function Seats({ product, pt }) {
   const chosen = product.diningSize
   if (chosen) return <p className="rd-product-width fs" data-no-translate>{chosen.length} cm · {seatsText(chosen.seats, pt)}</p>
-  const sizes = diningCapacity[product.id]
-  const label = sizes
+  const sizes = capacityOf(product)
+  const label = sizes.length > 1
     ? sizes.map(size => size.seats).join(' / ') + (pt ? ' lugares' : ' seats')
-    : seatsText(product.seats, pt)
+    : seatsText(sizes[0]?.seats, pt)
   return label && <p className="rd-product-width fs" data-no-translate>{label}</p>
 }
 

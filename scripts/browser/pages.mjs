@@ -274,9 +274,12 @@ export const pages = [
         document.querySelector('.compare-pieces').scrollWidth <= document.querySelector('.compare-pieces').clientWidth`), 'the third piece is clipped')
       await page.call('Emulation.setEmulatedMedia', { media: 'print' })
       await page.waitFor("matchMedia('print').matches")
+      // The button of the comparison prints the comparison. Any other way prints the list, open or not.
+      expect(await page.evaluate("document.querySelector('.terrace-layout').offsetHeight > 0 && !document.querySelector('.compare-board').offsetHeight"), 'an open comparison takes the place of the printed list')
+      await page.evaluate("window.print = () => {}; document.querySelector('.compare-board .page-print').click()")
       expect(await page.evaluate(`!document.querySelector('.terrace-layout').offsetHeight &&
         [...document.querySelectorAll('.compare-pieces section')].filter(n => n.offsetHeight > 0).length === 3`), 'print the comparison only')
-      await page.evaluate("document.querySelector('.compare-board').open = false")
+      await page.evaluate("dispatchEvent(new Event('afterprint'))")
       expect(await page.evaluate("document.querySelector('.terrace-layout').offsetHeight > 0"), 'the regular print view disappeared')
     },
   },

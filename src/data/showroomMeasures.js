@@ -1,3 +1,4 @@
+import { furnitureSizes } from './furnitureSizes'
 import { productFacts } from './productFacts.generated'
 
 const hasMeasures = product => (product.dims || product.dimensions || []).some(row => ['l', 'w', 'd', 'h', 'sh'].some(side => row[side] && row[side] !== '-'))
@@ -23,4 +24,14 @@ export function withShowroomMeasures(product, facts = productFacts) {
     ...(seats && { seats }),
     ...(measuredSize && { finishes: product.finishes.map(measured) }),
   }
+}
+
+/** Whether the size of a piece of furniture was measured: by the showroom, or in the list the owner approved. */
+export const hasApprovedSize = (product, facts = productFacts) => Boolean(furnitureSizes[product.id] || facts[product.id]?.dims
+  || product.finishes?.some(({ measuredAs }) => facts[measuredAs]?.dims))
+
+/** The sizes of a piece of furniture in one of its finishes, the same on its page, in the comparison and in the search. */
+export function measuredSizes(product, finish, facts = productFacts) {
+  const measured = withShowroomMeasures({ ...product, dims: furnitureSizes[product.id] || [] }, facts)
+  return measured.finishes?.find(({ key }) => key === finish)?.dims || measured.dims
 }

@@ -11,6 +11,13 @@ export const diningCapacity = {
   'laguna-dining-table': [{ seats: 6 }],
 }
 
+// What the showroom answers (product.seats) takes the place of a number that was read in a text.
+// The Lisbon table keeps one number for each length.
+export function capacityOf(product) {
+  const known = diningCapacity[product.id] || []
+  return !known.some(size => size.length) && product.seats ? [{ seats: product.seats }] : known
+}
+
 // Only preselect a length when a single documented version matches the request.
 export function withDiningSize(product, seats, length) {
   if (!seats && !length) return product

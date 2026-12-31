@@ -1,16 +1,15 @@
 import { useState } from 'react'
 import { PrintButton } from '../PageTools'
 import { fabricChip, fabricChipSrcSet, productSrcSet } from '../../utils/imageVariants'
-import { currentPhoto, fabricCode, fabricFor, inLanguage, selectionDetails, comparisonSizes } from '../../utils/terrace'
+import { currentPhoto, fabricCode, fabricFor, inLanguage, savedSeats, selectionDetails, comparisonSizes } from '../../utils/terrace'
 import { dimensionText } from '../../utils/dimensions'
-import { diningCapacity } from '../../data/diningCapacity'
 import './compare.css'
 
 function Dimensions({ item, pt }) {
   const [shown, setShown] = useState(0)
   const rows = comparisonSizes(item)
   const row = rows[shown]
-  const capacity = diningCapacity[item.productId || item.id]?.find(size => !size.length || size.length + ' cm' === item.size)
+  const seats = savedSeats(item)
   const name = entry => (pt && entry.ptPiece) || dimensionText(entry.piece, pt)
   const axes = row?.l ? (pt ? 'C × L × A' : 'L × W × H') : (pt ? 'L × P × A' : 'W × D × H')
   return <>
@@ -20,10 +19,13 @@ function Dimensions({ item, pt }) {
       </select>
       <span className="only-on-paper">{name(row)}</span>
     </>}
+    {/* Of a table with its chairs only the table is measured, so the size says what it is of. A length says its seats. */}
+    {rows.length === 1 && !seats && <span>{name(row)}</span>}
     {row ? <><small>{axes} · cm</small>
       <strong>{[row.l || row.w, row.l ? row.w : row.d, row.h].map(v => v?.replace(/ cm$/, '') || '—').join(' × ')}</strong>
+      {row.note && <small>{dimensionText(row.note, pt)}</small>}
     </> : <span>{pt ? 'Medidas a confirmar' : 'Dimensions to confirm'}</span>}
-    {capacity && <span>{capacity.seats} {pt ? 'lugares' : 'seats'}</span>}
+    {seats && <span>{seats} {pt ? 'lugares' : 'seats'}</span>}
   </>
 }
 
@@ -56,7 +58,7 @@ export default function CompareBoard({ items, pt }) {
     <summary>{pt ? 'Comparar peças' : 'Compare pieces'}</summary>
     <header>
       <h2>{pt ? 'A minha seleção' : 'My selection'}</h2>
-      {chosen.length > 0 && <PrintButton pt={pt} />}
+      {chosen.length > 0 && <PrintButton pt={pt} only="comparison" />}
     </header>
     {items.length > 2 && <fieldset>
       <legend>{pt ? 'Escolha até três peças' : 'Choose up to three pieces'} · {chosen.length}/3</legend>
