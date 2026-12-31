@@ -50,7 +50,7 @@ const WHY = [
   { n: "1895", l: "Year Glatz was founded in Switzerland" },
   { n: String(shadeModels.length), l: "Parasol models" },
   { n: "20,000+", l: "Possible combinations" },
-  { n: ">98%", l: "UV filtered: SPF 50 equivalent" },
+  { n: ">98%", l: "UV filtered: UPF 50+" },
 ];
 
 const FABRICS = [
@@ -104,7 +104,7 @@ const STATUS_CONCEPT_GLATZ = () => {
           Glatz parasols are designed in Switzerland, with attention to comfortable use and with wind-tunnel tests.
         </p>
         <div style={{ display: "flex", justifyContent: "center", gap: 16, marginTop: 24, flexWrap: "wrap" }}>
-          <span className="mb">Swiss made</span><span className="mb">Wind-tunnel tested</span><span className="mb">UV protection SPF 50</span><span className="mb">PFAS-free fabrics</span>
+          <span className="mb">Swiss made</span><span className="mb">Wind-tunnel tested</span><span className="mb">UV protection UPF 50+</span><span className="mb">PFAS-free fabrics</span>
         </div>
       </section>
 
@@ -180,7 +180,7 @@ const STATUS_CONCEPT_GLATZ = () => {
       <section id="glatz-fabrics" data-animate style={{ padding: "var(--section-padding) 48px", background: "var(--stone)", color: "#fff", ...S("glatz-fabrics") }}>
         <div style={{ maxWidth: 1000, margin: "0 auto", textAlign: "center" }}>
           <span className="fs sl" style={{ color: "var(--gold-l)" }}>Made to measure</span>
-          <h2 className="glatz-title" style={{ marginTop: 12, marginBottom: 18 }}>70 colours in three fabric qualities</h2>
+          <h2 className="glatz-title" style={{ marginTop: 12, marginBottom: 18 }}>Up to 70 colours in three fabric qualities</h2>
           <p className="fs" style={{ fontSize: 14, color: "rgba(255,255,255,.65)", maxWidth: 620, margin: "0 auto 44px", lineHeight: 1.8, fontWeight: 300 }}>
             From the "Morning Light" and "Sunset Glow" ranges. Every canopy filters more than 98% of UV rays, in every class. Choose your size, shape, frame finish and colour: over 20,000 combinations, configured with our team in the showroom.
           </p>
@@ -202,7 +202,7 @@ const STATUS_CONCEPT_GLATZ = () => {
 
       {/* CTA */}
       <section style={{ padding: "var(--section-padding) 48px", textAlign: "center" }}>
-        <span className="fs sl">See them in Algarve sun</span>
+        <span className="fs sl">See them in the Algarve sun</span>
         <h2 className="glatz-title" style={{ marginTop: 12, marginBottom: 20 }}>Configure your Glatz with us</h2>
         <p className="fs" style={{ fontSize: 14, color: "var(--sand-d)", maxWidth: 520, margin: "0 auto 36px", lineHeight: 1.7, fontWeight: 300 }}>
           We work with Glatz and help you choose, deliver and install your parasol.

@@ -12,7 +12,7 @@ export default function ProductActions({ saved, onSave, proposalPath, piece, enq
         <span aria-hidden="true">{saved ? '♥' : '♡'}</span>
         {saved ? (pt ? 'Retirar do meu terraço' : 'Remove from My Terrace') : (pt ? 'Guardar no meu terraço' : 'Save to My Terrace')}
       </button>
-      {saved && <LocalizedLink to="/favorites">{pt ? 'Ver seleção' : 'View selection'}</LocalizedLink>}
+      {saved && <LocalizedLink to="/favorites">{pt ? 'Ver o meu terraço' : 'View My Terrace'}</LocalizedLink>}
       <ShareButton page={page} title={enquiryName} pt={pt} />
     </div>
     <div className="statvs-product-actions">

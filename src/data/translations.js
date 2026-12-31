@@ -8,7 +8,7 @@ export const translations = {
   'Built-in kitchen products are being curated. Contact the showroom for current options.': 'Consulte o showroom para conhecer as cozinhas de encastrar disponíveis.',
   'Swiss shade engineering': 'Soluções de sombra suíças',
   'Configure your Glatz with us': 'Configure o seu Glatz connosco',
-  '70 colours in three fabric qualities': '70 cores em três qualidades de tecido',
+  'Up to 70 colours in three fabric qualities': 'Até 70 cores em três qualidades de tecido',
   'We work with Glatz · Swiss made since 1895': 'Trabalhamos com a Glatz · Fabrico suíço desde 1895',
   'Swiss made': 'Fabrico suíço',
   'Glatz parasols are designed in Switzerland, with attention to comfortable use and with wind-tunnel tests.': 'Os chapéus de sol Glatz são concebidos na Suíça, com atenção ao conforto de utilização e com testes em túnel de vento.',
@@ -105,9 +105,9 @@ export const translations = {
   'We work with Glatz and help you choose, deliver and install your parasol.': 'Trabalhamos com a Glatz: ajudamos a escolher, entregamos e instalamos o seu chapéu de sol.',
   'Ask about care': 'Pedir aconselhamento',
   'Advice on care': 'Conselhos de cuidado',
-  'We begin to advise customers on caring for furniture near the sea.': 'Começamos a aconselhar os clientes sobre como cuidar do mobiliário perto do mar.',
+  'We began to advise customers on caring for furniture near the sea.': 'Começámos a aconselhar os clientes sobre como cuidar do mobiliário perto do mar.',
   'Our team advises you on cleaning, maintenance and winter storage for each material.': 'A nossa equipa aconselha sobre a limpeza, a manutenção e a arrumação de inverno de cada material.',
-  'Outdoor furniture in Algarve': 'Mobiliário de exterior no Algarve',
+  'Outdoor furniture in the Algarve': 'Mobiliário de exterior no Algarve',
   'Furniture pieces in the catalogue': 'Peças de mobiliário no catálogo',
   'View all': 'Ver todos',
   // After Care banner (repositioned)
@@ -162,18 +162,17 @@ export const translations = {
   // Category descriptions
   // Kitchen collection descriptions
   'Nero black stainless steel modules with granite tops, high-output BBQs, fridges, sinks, storage and corner units.': 'Módulos em aço inoxidável preto Nero com tampos de granito, churrasqueiras de alta potência, frigoríficos, lava-loiças, arrumação e módulos de canto.',
-  'Black-finish reclaimed teak kitchen modules with ceramic tops, premium BBQ cabinets, fridges and modular add-ons.': 'Módulos de cozinha em teca recuperada de acabamento preto, tampos cerâmicos, armários com churrasqueira, frigoríficos e extras modulares.',
-  'Natural reclaimed teak outdoor kitchen modules with ceramic tops, stainless steel BBQs and practical storage units.': 'Módulos de cozinha de exterior em teca natural recuperada, tampos cerâmicos, churrasqueiras em aço inoxidável e arrumação prática.',
+  'Black-finish reclaimed teak kitchen modules with ceramic tops, premium BBQ cabinets, fridges and modular add-ons.': 'Módulos de cozinha em teca recuperada de acabamento preto, tampos em cerâmica, armários com churrasqueira, frigoríficos e extras modulares.',
+  'Natural reclaimed teak outdoor kitchen modules with ceramic tops, stainless steel BBQs and practical storage units.': 'Módulos de cozinha de exterior em teca natural recuperada, tampos em cerâmica, churrasqueiras em aço inoxidável e arrumação prática.',
   // Homepage gaps
-  'Premium aluminium': 'Alumínio premium',
   // About page
   'From one idea to two showrooms': 'De uma ideia a dois showrooms',
   'The beginning': 'O início',
-  'STATVS starts in Algarve with one idea: good outdoor furniture, and help in choosing it.': 'A STATVS começa no Algarve com uma ideia: bom mobiliário de exterior e ajuda para o escolher.',
+  'STATVS started in the Algarve with one idea: good outdoor furniture, and help in choosing it.': 'A STATVS começou no Algarve com uma ideia: bom mobiliário de exterior e ajuda para o escolher.',
   'More makers': 'Mais fabricantes',
-  'We start working with more European makers, so there are more finishes, fabrics and modular sofas to choose from.': 'Passamos a trabalhar com mais fabricantes europeus e há mais acabamentos, tecidos e sofás modulares por onde escolher.',
+  'We started working with more European makers, so there were more finishes, fabrics and modular sofas to choose from.': 'Passámos a trabalhar com mais fabricantes europeus e passou a haver mais acabamentos, tecidos e sofás modulares por onde escolher.',
   'The showroom comes first': 'Primeiro, o showroom',
-  'Clients can try the furniture in the showroom before they choose.': 'Os clientes podem experimentar os móveis no showroom antes de escolher.',
+  'Clients could try the furniture in the showroom before they chose.': 'Os clientes podem experimentar os móveis no showroom antes de escolher.',
   'Today': 'Hoje',
   'Six categories, two showrooms': 'Seis categorias, dois showrooms',
   'In Quinta do Lago and Almancil you will find lounge and dining furniture, coffee and side tables, sun loungers, parasols and outdoor kitchens.': 'Na Quinta do Lago e em Almancil encontra mobiliário lounge e de refeições, mesas de centro e de apoio, espreguiçadeiras, chapéus de sol e cozinhas de exterior.',
@@ -206,7 +205,7 @@ export const translations = {
   // Favorites page
   // Glatz page
   'Wind-tunnel tested': 'Testado em túnel de vento',
-  'UV protection SPF 50': 'Proteção UV SPF 50',
+  'UV protection UPF 50+': 'Proteção UV UPF 50+',
   'PFAS-free fabrics': 'Tecidos sem PFAS',
   'Garden parasols': 'Chapéus de sol de jardim',
   'Side-mast parasols': 'Chapéus de sol de mastro lateral',
@@ -249,7 +248,7 @@ export const translations = {
   'Year Glatz was founded in Switzerland': 'Ano de fundação da Glatz, na Suíça',
   'Parasol models': 'Modelos de chapéus de sol',
   'Possible combinations': 'Combinações possíveis',
-  'UV filtered: SPF 50 equivalent': 'UV filtrado: equivalente a SPF 50',
+  'UV filtered: UPF 50+': 'UV filtrado: UPF 50+',
   'Made to measure': 'Por medida',
   'From the "Morning Light" and "Sunset Glow" ranges. Every canopy filters more than 98% of UV rays, in every class. Choose your size, shape, frame finish and colour: over 20,000 combinations, configured with our team in the showroom.': 'Das coleções "Morning Light" e "Sunset Glow". Cada cobertura filtra mais de 98% dos raios UV, em todas as classes. Escolha o tamanho, a forma, o acabamento da estrutura e a cor: mais de 20 000 combinações, configuradas com a nossa equipa no showroom.',
   'Glatz recommends': 'Recomendação Glatz',
@@ -261,7 +260,7 @@ export const translations = {
   'at least 350 sunny days': 'pelo menos 350 dias de sol',
   '80–160 sunny days': '80–160 dias de sol',
   'UV protection >98%': 'Proteção UV >98%',
-  'See them in Algarve sun': 'Veja-os ao sol do Algarve',
+  'See them in the Algarve sun': 'Veja-os ao sol do Algarve',
   'Browse all shade': 'Ver todos os chapéus de sol',
   // Projects page
 }

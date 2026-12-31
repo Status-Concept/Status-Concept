@@ -58,7 +58,7 @@ export default function CompareBoard({ items, pt }) {
   return <details className="compare-board" data-no-translate>
     <summary>{pt ? 'Comparar peças' : 'Compare pieces'}</summary>
     <header>
-      <h2>{pt ? 'A minha seleção' : 'My selection'}</h2>
+      <h2>{pt ? 'Peças em comparação' : 'Pieces compared'}</h2>
       {chosen.length > 0 && <PrintButton pt={pt} only="comparison" />}
     </header>
     {items.length > 2 && <fieldset>

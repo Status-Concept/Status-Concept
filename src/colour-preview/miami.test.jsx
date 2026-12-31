@@ -25,7 +25,7 @@ it('opens in a fabric that can be chosen, and chosen again', async () => {
   expect(within(fabrics).getAllByRole('button').map(button => button.textContent)).toEqual(['Lead Chiné', 'Nature Grey', 'Sooty'])
   expect([shown(), pressed('Lead Chiné')]).toEqual([studio('lead-chine-v5'), 'true'])
   // It is the opening colour, so there is nothing to go back to.
-  expect(screen.queryByRole('button', { name: 'Original', exact: true })).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Reset', exact: true })).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: 'Sooty', exact: true }))
   await waitFor(() => expect(shown()).toBe(studio('sooty-v5')))
   expect([pressed('Lead Chiné'), pressed('Sooty')]).toEqual(['false', 'true'])

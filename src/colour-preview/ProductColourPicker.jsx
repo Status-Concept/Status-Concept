@@ -34,7 +34,7 @@ export default function ProductColourPicker({ model, variants, selected, onChang
         <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
           <path d="M3 3v5h5M3 8a7 7 0 1 1 1 6"/>
         </svg>
-        {pt ? 'Repor' : 'Original'}
+        {pt ? 'Repor' : 'Reset'}
       </button>}
     </div>
     <span role="status" className="detail-fabric-note">

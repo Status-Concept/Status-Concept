@@ -97,7 +97,7 @@ export const lowTables = [
     ],
     copy: [
       'Side table open on one side, so that the top reaches over a seat. It has a slim aluminium frame and a ceramic top.',
-      'Mesa de apoio aberta de um lado, para o tampo chegar por cima do assento. Tem uma estrutura fina de alumínio e um tampo cerâmico.',
+      'Mesa de apoio aberta de um lado, para o tampo chegar por cima do assento. Tem uma estrutura fina de alumínio e um tampo em cerâmica.',
     ],
   }),
 ]

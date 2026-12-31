@@ -17,7 +17,7 @@ export const floridaProducts = [
   { id: 'florida-dining', name: 'Florida Dining Table', ptName: 'Mesa de jantar Florida', key: 'table',
     // The film of the collection, on the page of the one piece it has now.
     heroVideo: '/videos/florida-collection-hero.mp4', heroVideoPoster: '/videos/florida-collection-hero-poster.webp',
-    originalPhotos: true, copy: ['Choose an aluminium frame and a ceramic top to preview a bespoke combination.', 'Escolha uma estrutura de alumínio e um tampo cerâmico para visualizar uma combinação por medida.'], productType: ['table'] },
+    originalPhotos: true, copy: ['Choose an aluminium frame and a ceramic top to preview your combination.', 'Escolha uma estrutura de alumínio e um tampo em cerâmica para ver a sua combinação.'], productType: ['table'] },
   { id: 'florida-dining-armchair', name: 'Florida Dining Armchair', key: 'armchair', productType: ['armchair'] },
   { id: 'florida-dining-table-with-miami-dining-armchairs', name: 'Florida Dining Table with Miami Dining Armchairs', key: 'miami', studio: 'miami-charcoal', productType: ['dining-set'], finishes: ['miami-white'] },
   { id: 'florida-dining-table-with-orlando-dining-armchairs', name: 'Florida Dining Table with Orlando Dining Armchairs', key: 'orlando', productType: ['dining-set'] },

@@ -10,7 +10,7 @@ import { fabricStudies, productColourViews } from './targets'
 import { colourConfigurations, getStudyView } from './variants'
 
 afterEach(cleanup)
-const mainImage = () => screen.getByRole('button', { name: 'Open full-size photo' }).querySelector('img')
+const mainImage = () => screen.getByRole('button', { name: /^Open full-size photo/ }).querySelector('img')
 
 const PALE_FABRIC = {
   // The three loose cushions of the bed take its fabric too.
@@ -164,7 +164,7 @@ it('swaps only the studied photograph and carries the fabric into the enquiry', 
   expect(mainImage().getAttribute('src')).toContain('study-athens-sooty')
   expect(decodeURIComponent(screen.getAllByRole('link', { name: /^WhatsApp us/ })[0].getAttribute('href'))).toContain('Fabric Sooty 3758')
   expect(screen.getByText('Colours are approximate.')).toBeTruthy()
-  fireEvent.click(screen.getByRole('button', { name: 'Original', exact: true }))
+  fireEvent.click(screen.getByRole('button', { name: 'Reset', exact: true }))
   expect(mainImage().getAttribute('src')).toBe(original)
   expect(decodeURIComponent(screen.getAllByRole('link', { name: /^WhatsApp us/ })[0].getAttribute('href'))).not.toContain('Sooty')
 })

@@ -192,7 +192,7 @@ export default function FabricLibrary() {
               palette.current.focus({ preventScroll: true })
               showSection(palette.current)
             }}>
-              {pt ? 'A sua seleção' : 'Your palette'} ({count}) <span aria-hidden="true">↓</span>
+              {pt ? 'A sua paleta' : 'Your palette'} ({count}) <span aria-hidden="true">↓</span>
             </button>}
           </header>
           <section aria-label={pt ? 'Amostras' : 'Samples'} className="material-samples">
@@ -222,7 +222,7 @@ export default function FabricLibrary() {
           </section>
           <aside id="selection" className="material-plan" ref={palette} tabIndex="-1">
             <h2><button type="button" aria-expanded={paletteOpen} aria-controls="palette-content" onClick={() => setPaletteOpen(!paletteOpen)}>
-              {pt ? 'A sua seleção' : 'Your palette'} <span aria-hidden="true">{paletteOpen ? '−' : '+'}</span>
+              {pt ? 'A sua paleta' : 'Your palette'} <span aria-hidden="true">{paletteOpen ? '−' : '+'}</span>
             </button></h2>
             <div id="palette-content" className="palette-content" inert={!paletteOpen} aria-hidden={!paletteOpen}>
               <div>

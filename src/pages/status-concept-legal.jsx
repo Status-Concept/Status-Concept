@@ -75,7 +75,7 @@ const CONTENT = {
       intro: "This policy explains what personal data we receive when you use this website or contact us, why we use it and what you can ask us to do with it.",
       sections: [
         ["Who we are", [
-          <>Status Concept (STATVS) sells outdoor furniture and has two showrooms in Algarve, Portugal: {showroomAddresses}. We are the controller of the personal data described here.</>,
+          <>Status Concept (STATVS) sells outdoor furniture and has two showrooms in the Algarve, Portugal: {showroomAddresses}. We are the controller of the personal data described here.</>,
           <>For any question about your data, email {mail} or call <a href={CONTACT.phoneHref}>{CONTACT.phone}</a>.</>,
         ]],
         ["What we receive", [
@@ -100,7 +100,7 @@ const CONTENT = {
         ]],
         ["Who else receives it", [
           "The company that provides our email service, which stores the messages we exchange with you.",
-          "If you write to us there, WhatsApp, which in Europe is provided by WhatsApp Ireland Limited. It belongs to the Meta group and may transfer data outside the European Union, with the safeguards described in its own privacy policy.",
+          "WhatsApp, if you write to us through it. In Europe the service is provided by WhatsApp Ireland Limited, which belongs to the Meta group and may transfer data outside the European Union, with the safeguards described in its own privacy policy.",
           `GitHub, which hosts this website, ${cloudflare.en} Both companies are based in the United States and state that they are certified under the EU-US Data Privacy Framework, which the European Commission accepts as adequate protection. Contact us if you want to know more about these safeguards.`,
           "Public authorities, when the law requires it.",
           "Our links to maps and social networks open other companies' websites, which have their own policies.",
@@ -152,7 +152,7 @@ const CONTENT = {
         ]],
         ["Quem mais os recebe", [
           "A empresa que presta o nosso serviço de email, que guarda as mensagens que trocamos consigo.",
-          "Se nos escrever por essa via, o WhatsApp, que na Europa é prestado pela WhatsApp Ireland Limited. Pertence ao grupo Meta e pode transferir dados para fora da União Europeia, com as garantias descritas na sua própria política de privacidade.",
+          "O WhatsApp, se nos escrever por aí. Na Europa, o serviço é prestado pela WhatsApp Ireland Limited, que pertence ao grupo Meta e pode transferir dados para fora da União Europeia, com as garantias descritas na sua própria política de privacidade.",
           `A GitHub, que aloja este site, ${cloudflare.pt} Ambas as empresas têm sede nos Estados Unidos e declaram estar certificadas ao abrigo do Quadro de Privacidade de Dados UE-EUA, que a Comissão Europeia aceita como proteção adequada. Contacte-nos se quiser saber mais sobre estas garantias.`,
           "As autoridades públicas, quando a lei o exige.",
           "As nossas ligações para mapas e redes sociais abrem sites de outras empresas, que têm as suas próprias políticas.",

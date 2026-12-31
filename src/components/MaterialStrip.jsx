@@ -7,6 +7,7 @@ import { isIllustration } from '../data/illustratedPhotos'
 import { publicSearchProducts } from '../data/productCatalog'
 import { finishSample } from '../data/fabrics'
 import { traySideTable } from '../data/traySideTable'
+import { pieceName } from '../utils/bespoke'
 import { materialStripSrcSet, productSrcSet } from '../utils/imageVariants'
 import { fabricCode } from '../utils/terrace'
 
@@ -21,7 +22,7 @@ const lightSamples = new Set([
 // labelled as such and links to the product with the same fabric applied.
 function previewFor(finish) {
   if (finish.example) return {
-    name: 'Tray', src: finish.example, study: finish.study,
+    name: traySideTable.name, ptName: traySideTable.ptName, src: finish.example, study: finish.study,
     to: '/product/' + traySideTable.id + '?frame=' + encodeURIComponent(finish.name),
   }
   if (finish.kind !== 'fabric') return
@@ -33,7 +34,7 @@ function previewFor(finish) {
     (product.photographedFabric === finish.name ? product.img : study?.image)
   if (!src) return
   return {
-    src, name: product.collectionName || product.name,
+    src, name: product.name, ptName: product.ptName,
     study: src === study?.image || isIllustration(src),
     to: '/product/' + product.id + '?fabric=' + fabricCode(finish.name),
   }
@@ -88,7 +89,7 @@ export default function MaterialStrip({ finish, pt, reference, chosen, expanded,
           {preview && <LocalizedLink className="material-example" to={preview.to}>
             <StudioImage src={preview.src} srcSet={productSrcSet(preview.src)} sizes="(max-width: 760px) 90px, 120px" alt="" />
             <span>{preview.study && <small>{pt ? 'Estudo de cor' : 'Colour study'}</small>}
-              {pt ? 'Ver em ' : 'View on '}{preview.name} <span aria-hidden="true">→</span>
+              {pt ? 'Ver na peça: ' : 'View on the '}{pieceName(preview, pt)} <span aria-hidden="true">→</span>
             </span>
           </LocalizedLink>}
           <div className="material-reference">

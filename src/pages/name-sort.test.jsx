@@ -29,7 +29,7 @@ it.each([['en', 'Name (A–Z)'], ['pt', 'Nome (A–Z)']])('sorts the %s catalogu
 
 it.each([['en', 'Piece or project'], ['pt', 'Peça ou projeto']])('lists the %s bespoke pieces by the name on screen', async (lang, label) => {
   open(`/${lang}/fabric-library`)
-  fireEvent.click(await screen.findByRole('button', { name: lang === 'pt' ? 'A sua seleção' : 'Your palette' }, slow))
+  fireEvent.click(await screen.findByRole('button', { name: lang === 'pt' ? 'A sua paleta' : 'Your palette' }, slow))
   const [first, ...names] = within(await screen.findByLabelText(label, {}, slow)).getAllByRole('option').map(option => option.textContent)
   expect(first).toMatch(/bespoke|medida/)
   expect(names.length).toBeGreaterThan(10)
