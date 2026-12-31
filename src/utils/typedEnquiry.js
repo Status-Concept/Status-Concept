@@ -40,6 +40,8 @@ export function ownWords(message, draft) {
 
 /** The message with the note of the saved list in place of what was under the lines of the site, never twice. */
 export function withOwnWords(message, draft, note = '') {
-  if (note && message.includes(note)) return message
+  // A short note, such as "Sofa", can also be part of the name of a piece in the lines of the site.
+  const written = draft && message.startsWith(draft) ? message.slice(draft.length) : message
+  if (note && written.includes(note)) return message
   return [ownWords(message, draft) ? draft : message, note].filter(Boolean).join('\n\n')
 }

@@ -153,7 +153,7 @@ export function searchWithoutSeats(products, query) {
 }
 // "3x3", "3,5 m" and "3 metros" are 300x300 cm, 350 cm and 300 cm. Only what can be the side of a piece of furniture.
 const METRES = '(?:m|mts?|metros?|metres?|meters?)'
-const SIDE = '([1-9](?:[.,]\\d{1,2})?)'
+const SIDE = '([1-9](?:[.,]\\d{1,2})?|0[.,]\\d{1,2})'
 const inCentimetres = side => Math.round(Number(side.replace(',', '.')) * 100)
 const METRE_PAIR = new RegExp(`(^|\\s)${SIDE} ?${METRES}? ?[x×] ?${SIDE}(?: ?${METRES})?(?=\\s|$)`, 'gi')
 const METRE = new RegExp(`(^|\\s)${SIDE} ?${METRES}(?=\\s|$)`, 'gi')

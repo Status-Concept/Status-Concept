@@ -78,7 +78,7 @@ function readRequest(pageCategory, params) {
   const read = name => params.get(name)?.trim().toLowerCase() || ''
   const cat = params.get('cat')
   const collection = familySlug(params.get('collection')?.trim() || '')
-  const type = read('type') || LEGACY_CATEGORY_TYPES[cat] || ''
+  const type = read('type') || (Object.hasOwn(LEGACY_CATEGORY_TYPES, cat) && LEGACY_CATEGORY_TYPES[cat]) || ''
   const resolved = collection === 'florida' ? 'dining'
     : cat === 'dining' && ['side', 'side-table', 'coffee', 'coffee-table'].includes(type) ? 'tables'
     : Object.hasOwn(CATEGORY_ALIASES, cat) ? CATEGORY_ALIASES[cat] : cat

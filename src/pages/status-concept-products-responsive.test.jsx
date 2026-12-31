@@ -221,6 +221,11 @@ describe('responsive collection presentation', () => {
     }
   })
 
+  it('answers an address with a made-up category', async () => {
+    renderProductsAt('/en/products?cat=constructor&q=sofa')
+    expect(await screen.findByRole('heading', { level: 1 })).toBeTruthy()
+  })
+
   it('shows the whole Sicily set on its card and first on its page, and one module under the pointer', async () => {
     renderProductsAt('/en/products?cat=lounge&subcat=upholstered')
     const title = await screen.findByRole('heading', { name: 'Sicily Modular Set' })

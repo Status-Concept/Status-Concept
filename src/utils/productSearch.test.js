@@ -351,7 +351,7 @@ describe('what visitors type', () => {
       for (const typed of beginnings) expect(ids(typed), typed).toEqual(ids(word))
     })
 
-  it.each([['3x3', '300x300 cm'], ['parasol 3 x 3 m', 'parasol 300x300'], ['3 metros', '300 cm'], ['3,5 m', '350 cm'], ['3.5m parasol', 'parasol 350 cm']])('reads "%s" as "%s"', (metres, cm) => {
+  it.each([['3x3', '300x300 cm'], ['parasol 3 x 3 m', 'parasol 300x300'], ['3 metros', '300 cm'], ['3,5 m', '350 cm'], ['0,9 m', '90 cm'], ['3.5m parasol', 'parasol 350 cm']])('reads "%s" as "%s"', (metres, cm) => {
     expect(ids(metres).length).toBeGreaterThan(0)
     expect(ids(metres)).toEqual(ids(cm))
   })
