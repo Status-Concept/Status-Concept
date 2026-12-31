@@ -18,6 +18,13 @@
     || (remembered === 'pt' && !/^\/(en|pt)(\/|$)/.test(page.pathname))
   root.classList.add(differs ? 'no-opening' : 'with-opening')
   if (noticeRead) root.classList.add('notice-read')
+  // The room of the notice, before the first paint (as src/components/ConsentNotice.jsx measures it later).
+  else if (!differs && window.MutationObserver) new MutationObserver(function (changes, observer) {
+    var notice = document.querySelector('#opening .cookie-banner')
+    if (!notice) return
+    observer.disconnect()
+    root.style.setProperty('--notice', notice.offsetHeight + 'px')
+  }).observe(root, { childList: true, subtree: true })
 
   // The drawn screen looks like the site and nothing in it answers. If the file that starts the site does not
   // arrive, one reload brings the names of a new publication (as src/utils/reloadOnce.js), and then a message.
