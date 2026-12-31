@@ -15,6 +15,7 @@ import { getLangFromPath } from "../utils/language";
 
 const mail = <a href={CONTACT.emailHref}>{CONTACT.email}</a>;
 const cnpd = <a href="https://www.cnpd.pt/cidadaos/participacoes/" target="_blank" rel="noopener noreferrer">www.cnpd.pt <NewTab /></a>;
+const arbitration = <a href="https://www.consumoalgarve.pt" target="_blank" rel="noopener noreferrer">www.consumoalgarve.pt <NewTab showArrow={false} /></a>;
 const showroomAddresses = <StreetAddress>{SHOWROOMS.map(({ address }) => address).join("; ")}</StreetAddress>;
 
 // Only confirmed details are shown, so nothing is made up while one is missing.
@@ -23,10 +24,11 @@ const companyDetails = (company, labels) => [
   company.taxNumber && `${labels.taxNumber}: ${company.taxNumber}`,
   company.registeredAddress && `${labels.registeredAddress}: ${company.registeredAddress}`,
   company.register && `${labels.register}: ${company.register}`,
+  company.shareCapital && `${labels.shareCapital}: ${company.shareCapital}`,
 ].filter(Boolean).join(" · ");
 const companyLabels = {
-  en: { heading: "Company details", taxNumber: "Tax number (NIF)", registeredAddress: "Registered office", register: "Commercial register" },
-  pt: { heading: "Dados da empresa", taxNumber: "NIF", registeredAddress: "Sede", register: "Registo comercial" },
+  en: { heading: "Company details", taxNumber: "Tax number (NIF)", registeredAddress: "Registered office", register: "Commercial register", shareCapital: "Share capital" },
+  pt: { heading: "Dados da empresa", taxNumber: "NIF", registeredAddress: "Sede", register: "Registo comercial", shareCapital: "Capital social" },
 };
 
 // The policy says what the contact form really does, so it changes with the form.
@@ -201,24 +203,24 @@ const CONTENT = {
     en: {
       kicker: "Legal",
       title: "Terms",
-      updated: "Last updated: 23 December 2026",
+      updated: "Last updated: 31 December 2026",
       intro: "These terms govern the use of this informational website.",
       sections: [
         ["Informational catalogue", "This site presents our product range for reference. Product information, availability and specifications are indicative and non-contractual."],
         ["Enquiries are not orders", "Submitting an enquiry or requesting a proposal does not create a purchase contract. Orders are agreed directly with our team."],
-        ["Complaints", <>You can use the official online <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer">Complaints book <NewTab showArrow={false} /></a> (Livro de Reclamações). You can also write to us at {mail}.</>],
+        ["Complaints", <>You can use the official online <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer">Complaints book <NewTab showArrow={false} /></a> (Livro de Reclamações). You can also write to us at {mail}. If we cannot settle a consumer dispute, you can take it to the Algarve consumer arbitration centre, Centro de Arbitragem de Conflitos de Consumo do Algarve (CIMAAL), in Faro: {arbitration}.</>],
         ["Governing law", "These terms are governed by Portuguese law."],
       ],
     },
     pt: {
       kicker: "Legal",
       title: "Termos",
-      updated: "Última atualização: 23 de dezembro de 2026",
+      updated: "Última atualização: 31 de dezembro de 2026",
       intro: "Estes termos regem a utilização deste site informativo.",
       sections: [
         ["Catálogo informativo", "Este site apresenta a nossa gama de produtos para referência. As informações, disponibilidade e especificações dos produtos são indicativas e não contratuais."],
         ["Pedidos não são encomendas", "Submeter um pedido ou solicitar uma proposta não cria um contrato de compra. As encomendas são acordadas diretamente com a nossa equipa."],
-        ["Reclamações", <>Pode usar o <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer">Livro de Reclamações <NewTab showArrow={false} /></a> eletrónico. Pode também escrever-nos para {mail}.</>],
+        ["Reclamações", <>Pode usar o <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer">Livro de Reclamações <NewTab showArrow={false} /></a> eletrónico. Pode também escrever-nos para {mail}. Em caso de litígio de consumo que não consigamos resolver, pode recorrer ao Centro de Arbitragem de Conflitos de Consumo do Algarve (CIMAAL), em Faro: {arbitration}.</>],
         ["Lei aplicável", "Estes termos são regidos pela lei portuguesa."],
       ],
     },

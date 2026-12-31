@@ -45,6 +45,12 @@ it.each([
   expect(page.querySelector(`a[href="/${lang}/cookies/"]`)).not.toBeNull()
 })
 
+it.each(['en', 'pt'])('names the centre that settles consumer disputes (%s)', lang => {
+  const page = open('terms', lang)
+  expect(page.textContent).toContain('Centro de Arbitragem de Conflitos de Consumo do Algarve')
+  expect(page.querySelector('a[href="https://www.consumoalgarve.pt"]')).not.toBeNull()
+})
+
 it('shows the company details once they are known, and never a gap before that', () => {
   Object.assign(COMPANY, { legalName: '', taxNumber: '', registeredAddress: '', register: '' })
   expect(open('privacy', 'en').textContent).not.toMatch(/Company details|undefined|null/)
@@ -56,8 +62,8 @@ it('shows the company details once they are known, and never a gap before that',
   }
   expect(open('cookies', 'pt').textContent).not.toContain('Test Company')
   cleanup()
-  Object.assign(COMPANY, { registeredAddress: 'Test Street 1', register: 'Test Office 2' })
-  for (const [lang, facts] of [['en', ['Test Company', '000000000', 'Test Street 1', 'Test Office 2']], ['pt', ['Test Company', '000000000', 'Test Street 1', 'Test Office 2']]]) {
+  Object.assign(COMPANY, { registeredAddress: 'Test Street 1', register: 'Test Office 2', shareCapital: 'Test Capital 3' })
+  for (const [lang, facts] of [['en', ['Test Company', '000000000', 'Test Street 1', 'Test Office 2', 'Share capital: Test Capital 3']], ['pt', ['Test Company', '000000000', 'Test Street 1', 'Test Office 2', 'Capital social: Test Capital 3']]]) {
     for (const doc of ['privacy', 'terms']) {
       const { textContent } = open(doc, lang)
       for (const fact of facts) expect(textContent.split(fact), `${doc} ${lang} ${fact}`).toHaveLength(2)
