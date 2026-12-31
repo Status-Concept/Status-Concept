@@ -99,8 +99,9 @@ export async function checkPublished(site, entry, { tries = 20, wait = 15_000, c
       await problemsNow(site, entry, closed, current)
     } catch (error) {
       if (error instanceof ManualCheck) {
-        if (!current.length && !problems.length) throw error
-        return [...new Set([...problems, ...current, error.message])]
+        // What an earlier look found may be put right by now, so only this look counts.
+        if (!current.length) throw error
+        return [...new Set([...current, error.message])]
       }
       current.push(error.cause?.message || error.message)
     }
