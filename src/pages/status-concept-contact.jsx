@@ -14,7 +14,7 @@ import { enquiryMailto, enquiryWhatsapp, pasteNotice } from "../utils/enquiryLin
 import { askedPage, askedProduct, openingLine, visitLine } from "../utils/enquiryPath";
 import { enquiryText, INTERESTS, isEmail, VISITORS } from "../utils/enquiryText";
 import { sendEnquiry } from "../utils/sendEnquiry";
-import { forgetTyped, keepTyped, typedFields, typedProposal, withProposal } from "../utils/typedEnquiry";
+import { forgetTyped, keepTyped, ownWords, typedFields, typedLast, typedProposal, withOwnWords, withProposal } from "../utils/typedEnquiry";
 import { getLangFromPath, withLang } from "../utils/language";
 import { photographySrcSet } from "../utils/imageVariants";
 import { siteAddress } from "../utils/siteAddress";
@@ -100,11 +100,15 @@ const CONTACT_PAGE = () => {
   useEffect(() => {
     const previous = proposed.current;
     if (draft) proposed.current = { request, draft };
-    setFormData(prev => ({
-      ...prev, interest: prev.interest || enquiryInterest,
-      message: withProposal(prev.message, previous, { request, draft }),
-    }));
-  }, [draft, request, enquiryInterest]);
+    setFormData(prev => {
+      const message = withProposal(prev.message, previous, { request, draft });
+      // What the visitor wrote goes along from the list to a piece, and back.
+      const carried = terrace
+        ? { message, ...(typedLast() === "message" && ownWords(prev.message, previous.draft) && { terraceNote: ownWords(prev.message, previous.draft) }) }
+        : { message: typedLast() === "terraceNote" ? withOwnWords(message, draft, prev.terraceNote) : message };
+      return { ...prev, interest: prev.interest || enquiryInterest, ...carried };
+    });
+  }, [draft, request, enquiryInterest, terrace]);
   // Another product, or Contact opened again from the menu: what was prepared belongs to the enquiry before.
   useEffect(() => setStatus((now) => (now === "prepared" ? "idle" : now)), [location.key]);
   const visitorKind = Object.hasOwn(VISITORS, searchParams.get("visitor") || "") ? searchParams.get("visitor") : "";

@@ -1,6 +1,6 @@
 // What the visitor wrote in the enquiry, for as long as the site is open: leaving the page for a moment does not empty it.
 // Only in memory. Nothing is stored on the device, and closing or reloading the site forgets it.
-const NOTHING = { fields: {}, proposal: { request: '', draft: '' } }
+const NOTHING = { fields: {}, proposal: { request: '', draft: '' }, last: '' }
 let typed = NOTHING
 
 export const typedFields = () => typed.fields
@@ -8,9 +8,13 @@ export const typedFields = () => typed.fields
 /** The request the visitor was writing about, and the message the site had proposed for it. */
 export const typedProposal = () => typed.proposal
 
+/** Where the visitor wrote last: in the message about a piece, or in the note beside the saved list. */
+export const typedLast = () => typed.last
+
 /** Keeps a field the visitor changed. */
 export const keepTyped = (name, value, proposal) => {
-  typed = { fields: { ...typed.fields, [name]: value }, proposal: name === 'message' ? proposal : typed.proposal }
+  typed = { fields: { ...typed.fields, [name]: value }, proposal: name === 'message' ? proposal : typed.proposal,
+    last: ['message', 'terraceNote'].includes(name) ? name : typed.last }
 }
 
 export const forgetTyped = () => { typed = NOTHING }
@@ -26,4 +30,16 @@ export function withProposal(message, previous, next) {
   if (previous.draft && message.startsWith(previous.draft)) return next.draft + message.slice(previous.draft.length)
   if (message.startsWith(next.draft)) return message
   return next.request === previous.request ? message : next.draft + '\n\n' + message
+}
+
+/** What the visitor wrote under the lines of the site. Nothing when those lines were changed: there is no telling them apart. */
+export function ownWords(message, draft) {
+  if (!draft) return (message || '').trim()
+  return message?.startsWith(draft) ? message.slice(draft.length).trim() : ''
+}
+
+/** The message with the note of the saved list in place of what was under the lines of the site, never twice. */
+export function withOwnWords(message, draft, note = '') {
+  if (note && message.includes(note)) return message
+  return [ownWords(message, draft) ? draft : message, note].filter(Boolean).join('\n\n')
 }
