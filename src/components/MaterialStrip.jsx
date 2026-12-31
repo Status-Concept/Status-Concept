@@ -74,7 +74,9 @@ export default function MaterialStrip({ finish, pt, reference, chosen, expanded,
     <h2>
       <button ref={trigger} className="material-strip-toggle" type="button" onClick={onExpand}
         aria-expanded={expanded} aria-controls={id}>
-        {surface && <img src={surface} srcSet={materialStripSrcSet(surface)} sizes="(max-width: 760px) 94vw, min(75vw, 1430px)"
+        {surface && <img src={surface} srcSet={materialStripSrcSet(surface)}
+          // On a phone the strip is 94vw wide. Two dots for each pixel are enough for cloth, and spare half the download.
+          sizes="(max-width: 760px) 64vw, min(75vw, 1430px)"
           alt="" fetchPriority={first ? 'high' : undefined} loading={first ? 'eager' : 'lazy'} decoding="async" />}
         <span className="material-strip-name">{name}{chosen && <span aria-hidden="true"> ✓</span>}</span>
         <span className="material-strip-plus" aria-hidden="true" />

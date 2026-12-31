@@ -30,6 +30,14 @@ it('asks early for the first picture of every category that opens on one', async
   }
 })
 
+it('asks early for the photograph at the top of the other pages', async () => {
+  for (const page of ['glatz-parasols', 'contact', 'fabric-library']) {
+    const [photograph] = (await pageMarkup(`/en/${page}/`)).split('<main')[1].match(/<img [^>]*fetchPriority="high"[^>]*>/) || []
+    expect(photograph, page).toBeTruthy()
+    expect(asked(await pageMarkup(`/en/${page}/`))?.[0], page).toBe(photograph.match(/srcSet="([^"]*)"/)[1])
+  }
+})
+
 it('draws every page that has a file of its own', async () => {
   for (const page of listPages([])) for (const lang of ['en', 'pt']) {
     expect(await pageMarkup(withLang('/' + page, lang)), page).toMatch(/<h1[\s>]/)

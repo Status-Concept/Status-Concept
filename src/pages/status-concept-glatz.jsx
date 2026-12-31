@@ -85,7 +85,8 @@ const STATUS_CONCEPT_GLATZ = () => {
           className="rd-hero-img"
           src={heroImg}
           srcSet={productSrcSet(heroImg)}
-          sizes="(max-width: 760px) 150vw, 100vw"
+          sizes="100vw"
+          fetchPriority="high"
           alt={pt ? "Chapéu de sol Glatz num terraço" : "Glatz parasol on a terrace"}
           style={{ objectPosition: "center 57%" }}
         />

@@ -234,7 +234,8 @@ const CONTACT_PAGE = () => {
             <img
               src="/photography/hero-tahiti-lead-chine-1440.webp"
               srcSet={`${photographySrcSet("hero-tahiti-lead-chine")}, /photography/hero-tahiti-lead-chine-1920.webp 1920w, /photography/hero-tahiti-lead-chine-2560.webp 2560w`}
-              sizes="(max-width: 760px) max(100vw, 690px), max(50vw, 150svh, 1200px)"
+              // Behind the text of a phone it is 690px wide: two dots for each pixel are enough in the dark.
+              sizes="(max-width: 760px) max(67vw, 460px), max(50vw, 150svh, 1200px)"
               fetchPriority="high"
               alt=""
             />
