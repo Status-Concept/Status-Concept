@@ -55,8 +55,11 @@ function cardRoute(product) {
 
 function Name({ product, pt, cardTitle }) {
   const fullName = titleOf(product, pt)
+  const shown = cardTitle?.(fullName, pt) || fullName
+  // Who speaks to the computer says what the card shows, so the name that is read out has those words too.
+  const spoken = fullName.toLowerCase().includes(shown.toLowerCase()) ? fullName : `${shown}: ${fullName}`
   return <h2 className="ff"><LocalizedLink className="rd-card-link" data-no-translate to={cardRoute(product)}
-    aria-label={cardTitle ? fullName : undefined} state={{ product }}>{cardTitle ? cardTitle(fullName, pt) : fullName}</LocalizedLink></h2>
+    aria-label={cardTitle ? spoken : undefined} state={{ product }}>{shown}</LocalizedLink></h2>
 }
 
 const Width = ({ product, pt }) => {

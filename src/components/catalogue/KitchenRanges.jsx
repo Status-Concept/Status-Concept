@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigationType } from 'react-router-dom'
 import { kitchenCollectionPhotos } from '../../data/kitchenHero'
 import { kitchenRanges } from '../../data/kitchenRanges'
@@ -60,17 +60,15 @@ export function featuredModules(products, range) {
 export function moduleTitle(title, pt) {
   const label = pt
     ? title.replace(/^(?:Teak Carbon Line|Cozinha de exterior modular em teca): /, '')
+      .replace(/,? para cozinha de exterior(?: modular)?(?= (?:e|com) tampo |$)/, '')
       .replace(/ (?:e|com) tampo em (?:cerâmica|granito)$/, '')
-      .replace(/ para cozinha de exterior(?: modular)?$/, '')
       .replace(/^(?:[Aa]rmário(?: modular)?|[Mm]ódulo) com /, '')
-      .replace(/ em aço inoxidável preto$/, ' em inox preto')
-      .replace(/ em aço inoxidável$/, ' em inox')
     : title.replace(/^(?:Teak Carbon Line |Teak |Black Stainless Steel )/, '')
       .replace(/^(?:Modular )?Outdoor Kitchen /, '')
       .replace(/ with (?:Ceramic|Granite) Top$/, '')
       .replace(/^Barbecue Unit with /, '')
       .replace('Black Stainless Steel Gas Barbecue', 'Gas Barbecue')
-      .replace('Stainless Steel BBQ Cabinet', 'Steel BBQ')
+      .replace('BBQ Cabinet', 'Barbecue')
       .replace(/(Sink|Fridge) Cabinet$/, '$1')
   return label.charAt(0).toUpperCase() + label.slice(1)
 }
@@ -96,6 +94,18 @@ export default function KitchenRanges({ range, addressWith, pt, children }) {
   const picker = useRef(null)
   const modules = useRef(null)
   const selected = ranges.find(item => item.key === range)
+  // The other two kitchens are photographs nobody sees yet. They come once the page has what it shows, or as soon as
+  // someone reaches for the ranges, so that a change of range still fades from one to the other.
+  const [others, setOthers] = useState(false)
+  useEffect(() => {
+    if (others || navigator.connection?.saveData) return undefined
+    let wait
+    const later = () => { wait = setTimeout(() => setOthers(true), 2500) }
+    if (document.readyState === 'complete') later()
+    else window.addEventListener('load', later, { once: true })
+    return () => { clearTimeout(wait); window.removeEventListener('load', later) }
+  }, [others])
+  const reach = () => setOthers(true)
 
   // Only a deliberate change of range moves the viewport. A direct link
   // shows its full kitchen, and Back restores the visitor's last position.
@@ -108,12 +118,13 @@ export default function KitchenRanges({ range, addressWith, pt, children }) {
       <div className="kitchen-scene">
         {ranges.map(({ key, label, photo }) => {
           const current = key === (range || 'teak')
-          return <img key={key} {...photo} sizes="(max-width: 760px) 90vw, (max-width: 1920px) 60vw, 1160px"
+          return (current || others) && <img key={key} {...photo} sizes="(max-width: 760px) 90vw, (max-width: 1920px) 60vw, 1160px"
             fetchPriority={current ? 'high' : 'low'} decoding="async" aria-hidden={!current}
             alt={current ? (pt ? 'Cozinha de exterior ' : 'Outdoor kitchen in ') + label : ''} />
         })}
       </div>
-      <nav className="kitchen-ranges" ref={picker} aria-label={pt ? 'Gamas de cozinhas' : 'Kitchen ranges'}>
+      <nav className="kitchen-ranges" ref={picker} aria-label={pt ? 'Gamas de cozinhas' : 'Kitchen ranges'}
+        onPointerEnter={reach} onTouchStart={reach} onFocus={reach}>
         {ranges.map(({ key, label, description, sample }) => (
           <LocalizedLink key={key} to={addressWith({ collection: key })} state={{ keepPlace: true, showKitchenModules: true }}
             aria-current={key === range ? 'page' : undefined}>
