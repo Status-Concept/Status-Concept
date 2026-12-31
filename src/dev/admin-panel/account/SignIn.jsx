@@ -12,12 +12,11 @@ export default function SignIn({ onEnter }) {
     <main className="ac-sign" id="conteudo">
       <div>
         <h1>Guarde o seu terraço.</h1>
-        <p>Os favoritos, os tecidos que escolheu e os pedidos ficam consigo no telemóvel e no computador.</p>
+        <p>No telemóvel e no computador.</p>
         <button type="button" className="ac-google" onClick={onEnter}><Google />Continuar com o Google</button>
         {byEmail
-          ? <form onSubmit={event => { event.preventDefault(); onEnter() }}><Field label="Email" hint="Recebe uma ligação para entrar. Não precisa de palavra-passe."><input type="email" required autoComplete="off" placeholder="nome@example.com" /></Field><Button kind="solid" type="submit">Receber a ligação</Button></form>
+          ? <form onSubmit={event => { event.preventDefault(); onEnter() }}><Field label="Email"><input type="email" required autoComplete="off" placeholder="nome@example.com" /></Field><Button kind="solid" type="submit">Receber ligação para entrar</Button></form>
           : <Button kind="quiet" onClick={() => setByEmail(true)}>Usar o email</Button>}
-        <small>No desenho, qualquer dos botões entra na conta de exemplo. Nada é enviado.</small>
       </div>
       <img src={image.src} srcSet={image.srcSet} sizes="(max-width: 900px) 100vw, 55vw" alt={image.altPt} />
     </main>

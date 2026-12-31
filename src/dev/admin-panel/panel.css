@@ -1,19 +1,21 @@
+/* The header and the footer of the site, in the account, keep their own rules (.ac-site). */
 /* The panel wears the site's own colours and letter (tokens.css). Lines instead of boxes, and the photographs carry the page. */
 .ap-shell, .ap-account, .ap-drawer { --line: var(--mid-grey); --good: #3d5d45; --bad: #8c493f; --warm: #7a5c1e; font-family: var(--font-body); font-weight: 300; color: var(--text-body); line-height: 1.55; font-size: 15px; }
 #panel *, #panel *::before, #panel *::after { box-sizing: border-box; }
 body { margin: 0; background: var(--white); }
-#panel :is(h1, h2, h3, p, ul, ol, dl, dd, figure, fieldset) { margin: 0; padding: 0; }
-#panel :is(ul, ol) { list-style: none; }
-#panel fieldset { border: 0; min-width: 0; }
-#panel a { color: inherit; }
-#panel :is(button, input, select, textarea) { font: inherit; color: inherit; }
-#panel button { cursor: pointer; }
-#panel button:disabled { cursor: default; opacity: .35; }
-#panel b { font-weight: 400; color: var(--text-dark); }
-#panel small { font-size: 13px; color: var(--text-grey); }
-#panel img { display: block; max-width: 100%; }
-#panel :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-#panel main:focus { outline: none; }
+#panel :is(h1, h2, h3, p, ul, ol, dl, dd, figure, fieldset):where(:not(.ac-site *)) { margin: 0; padding: 0; }
+#panel :is(ul, ol):where(:not(.ac-site *)) { list-style: none; }
+#panel fieldset:where(:not(.ac-site *)) { border: 0; min-width: 0; }
+#panel a:where(:not(.ac-site *)) { color: inherit; }
+:where(.ap-shell, .ap-drawer) a { text-decoration: underline; }
+#panel :is(button, input, select, textarea):where(:not(.ac-site *)) { font: inherit; color: inherit; }
+#panel button:where(:not(.ac-site *)) { cursor: pointer; }
+#panel button:disabled:where(:not(.ac-site *)) { cursor: default; opacity: .35; }
+#panel b:where(:not(.ac-site *)) { font-weight: 400; color: var(--text-dark); }
+#panel small:where(:not(.ac-site *)) { font-size: 13px; color: var(--text-grey); }
+#panel img:where(:not(.ac-site *)) { display: block; max-width: 100%; }
+#panel :focus-visible:where(:not(.ac-site *)) { outline: 2px solid var(--accent); outline-offset: 3px; }
+#panel main:focus:where(:not(.ac-site *)) { outline: none; }
 .ap-skip { position: absolute; left: 12px; top: -60px; z-index: 50; padding: 10px 16px; background: var(--text-dark); color: var(--white) !important; }
 .ap-skip:focus { top: 12px; }
 
@@ -71,7 +73,7 @@ body { margin: 0; background: var(--white); }
 .ap-file:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
 .ap-field { display: grid; gap: 6px; }
 .ap-field > span { font-size: 13px; color: var(--text-grey); }
-.ap-shell :is(input:not([type=checkbox], [type=range], [type=file], [type=radio]), select, textarea), .ap-account :is(input:not([type=checkbox]), select, textarea), .ap-drawer :is(input:not([type=checkbox], [type=file]), select, textarea) { width: 100%; min-height: 42px; padding: 9px 12px; border: 1px solid var(--field-line); border-radius: 0; background: var(--white); color: var(--text-dark); font-size: 15px; font-weight: 300; }
+.ap-shell :is(input:not([type=checkbox], [type=range], [type=file], [type=radio]), select, textarea), .ap-account :is(input:not([type=checkbox]), select, textarea):where(:not(.ac-site *)), .ap-drawer :is(input:not([type=checkbox], [type=file]), select, textarea) { width: 100%; min-height: 42px; padding: 9px 12px; border: 1px solid var(--field-line); border-radius: 0; background: var(--white); color: var(--text-dark); font-size: 15px; font-weight: 300; }
 #panel textarea { resize: vertical; line-height: 1.5; }
 .ap-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .ap-choice { display: inline-flex; flex-wrap: wrap; gap: 0 22px; }

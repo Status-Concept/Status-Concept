@@ -1,0 +1,7 @@
+/* The site's own styles, under the panel's: whatever the panel says about its pages still wins. */
+@layer site;
+@import '../../../index.css' layer(site);
+@import '../../../styles/statvs-editorial.css' layer(site);
+@import '../../../styles/terrace.css' layer(site);
+@import '../../../styles/browse.css' layer(site);
+@import '../../../styles/finishes.css' layer(site);

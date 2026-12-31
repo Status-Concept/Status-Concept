@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { productById } from '../sample'
-import { Button, Field, Photo, plural, Switch, Tag } from '../ui'
+import { Arrow, Button, Field, Photo, Switch } from '../ui'
+import MiniPlan from '../terrace/MiniPlan'
 
 const orders = [
   { id: 'P-1048', date: '30 de dezembro', state: 'Recebido', step: 1, pieces: ['tahiti-2', 'tahiti-coffee-table'] },
@@ -10,45 +11,49 @@ const orders = [
 const steps = ['Recebido', 'Em contacto', 'Orçamento', 'Entregue']
 const Pieces = ({ ids }) => <ul className="ac-row-photos">{ids.map(id => <li key={id}><Photo src={productById[id].cover} sizes="180px" /><small>{productById[id].name}</small></li>)}</ul>
 
-export function Summary({ lists, person }) {
-  const saved = lists.flatMap(list => list.pieces)
+const Head = ({ title, children }) => <header className="ac-head"><h1>{title}</h1>{children}</header>
+
+export function Summary({ lists, person, plan }) {
+  const saved = [...new Set(lists.flatMap(list => list.pieces))]
   return (
     <>
-      <h1>Olá, {person.name.split(' ')[0]}.</h1>
-      <section>
-        <div className="ap-section-head"><h2>{plural(saved.length, 'peça guardada', 'peças guardadas')} em {plural(lists.length, 'lista', 'listas')}</h2><Link className="ap-link" to="/conta/favoritos">Ver favoritos</Link></div>
-        <Pieces ids={saved.slice(0, 5)} />
-      </section>
-      <section>
-        <div className="ap-section-head"><h2>O último pedido</h2><Link className="ap-link" to="/conta/pedidos">Ver pedidos</Link></div>
-        <Order order={orders[0]} />
-      </section>
-      <section className="ac-visit"><img src="/photography/showroom-quinta-sunset-1200.webp" alt="Showroom da Quinta do Lago ao fim do dia" loading="lazy" /><div><h2>Ver ao vivo</h2><p>Leve a sua lista ao showroom da Quinta do Lago e experimente os tecidos.</p><Button>Marcar visita</Button></div></section>
+      <Head title={`Olá, ${person.name.split(' ')[0]}`} />
+      <div className="ac-two">
+        <section data-reveal=""><Link className="ac-open" to="/conta/terraco"><MiniPlan plan={plan} /><h2>O meu terraço <Arrow /></h2></Link></section>
+        <section data-reveal="" data-reveal-order="1"><Link className="ac-open" to="/conta/pedidos"><Pieces ids={orders[0].pieces} /><Steps order={orders[0]} /><h2>Último pedido <Arrow /></h2></Link></section>
+      </div>
+      <section data-reveal=""><Link className="ac-open" to="/conta/favoritos"><Pieces ids={saved.slice(0, 5)} /><h2>Favoritos <small>{saved.length}</small> <Arrow /></h2></Link></section>
+      <section className="ac-visit" data-reveal="photo"><img src="/photography/showroom-quinta-sunset-1200.webp" alt="Showroom da Quinta do Lago ao fim do dia" loading="lazy" /><div><h2>Ver ao vivo</h2><Button>Marcar visita</Button></div></section>
     </>
   )
 }
 
-function Order({ order }) {
-  return (
-    <article className="ac-order">
-      <p><b>{order.date}</b> <small>Pedido {order.id}</small></p>
-      <ol className="ac-steps" aria-label={`Está em: ${order.state}`}>{steps.map((name, index) => <li key={name} className={index < order.step ? 'is-done' : ''} aria-current={index === order.step - 1 ? 'step' : undefined}>{name}</li>)}</ol>
-      <Pieces ids={order.pieces} />
-    </article>
-  )
-}
+const Steps = ({ order }) => <ol className="ac-steps" aria-label={`Está em: ${order.state}`}>{steps.map((name, index) => <li key={name} className={index < order.step ? 'is-done' : ''} aria-current={index === order.step - 1 ? 'step' : undefined}>{name}</li>)}</ol>
 
-export const Orders = () => <><h1>Pedidos</h1>{orders.map(order => <section key={order.id}><Order order={order} /><div className="ap-actions"><Button>Escrever sobre este pedido</Button>{order.step === 4 && <Button kind="quiet">Pedir o mesmo outra vez</Button>}</div></section>)}</>
+export const Orders = () => (
+  <>
+    <Head title="Pedidos" />
+    {orders.map(order => (
+      <article key={order.id} className="ac-order" data-reveal="">
+        <div><h2>{order.date}</h2><small>{order.id}</small><Steps order={order} /><div className="ap-actions"><Button>Falar connosco</Button>{order.step === 4 && <Button kind="quiet">Pedir outra vez</Button>}</div></div>
+        <Pieces ids={order.pieces} />
+      </article>
+    ))}
+  </>
+)
 
 export const Bought = () => (
   <>
-    <h1>As minhas peças</h1>
-    {['laguna-dining-table', 'laguna-dining-chair'].map(id => (
-      <article key={id} className="ac-bought">
-        <Photo src={productById[id].cover} sizes="320px" />
-        <div><h2>{productById[id].name}</h2><p>Entregue em 18 de setembro. <Tag tone="good">Montada e confirmada</Tag></p><div className="ap-actions"><Button>Como cuidar</Button><Button>Pedir assistência</Button></div></div>
-      </article>
-    ))}
+    <Head title="As minhas peças" />
+    <div className="ac-two">
+      {['laguna-dining-table', 'laguna-dining-chair'].map((id, index) => (
+        <article key={id} className="ac-bought" data-reveal="" data-reveal-order={index}>
+          <Photo src={productById[id].cover} sizes="(max-width: 900px) 90vw, 45vw" />
+          <h2>{productById[id].name}</h2><small>Entregue a 18 de setembro</small>
+          <div className="ap-actions"><Button>Como cuidar</Button><Button kind="quiet">Pedir assistência</Button></div>
+        </article>
+      ))}
+    </div>
   </>
 )
 
@@ -58,17 +63,17 @@ export function MyData({ person, setPerson }) {
   const set = values => setPerson(now => ({ ...now, ...values }))
   return (
     <>
-      <h1>Dados e privacidade</h1>
+      <Head title="Dados e privacidade" />
       <div className="ac-narrow ap-form">
         <Field label="Nome"><input value={person.name} onChange={event => set({ name: event.target.value })} /></Field>
-        <Field label="Email" hint="Entra com a conta Google"><input value={person.email} readOnly /></Field>
+        <Field label="Email"><input value={person.email} readOnly /></Field>
         <div className="ap-switches">
-          <Switch label="Novidades por email" note="No máximo um por mês" checked={person.news} onChange={news => set({ news })} />
-          <Switch label="Lembrar-me dos favoritos" note="Um email se ficarem parados" checked={person.reminders} onChange={reminders => set({ reminders })} />
-          <Switch label="Mostrar peças que vi há pouco" checked={person.history} onChange={history => set({ history })} />
+          <Switch label="Novidades por email" checked={person.news} onChange={news => set({ news })} />
+          <Switch label="Lembretes dos favoritos" checked={person.reminders} onChange={reminders => set({ reminders })} />
+          <Switch label="Peças que vi há pouco" checked={person.history} onChange={history => set({ history })} />
         </div>
-        <div className="ap-actions"><Button onClick={() => setSaid('No site verdadeiro, descarrega um ficheiro com tudo.')}>Descarregar os meus dados</Button><Button kind="quiet" onClick={() => setAsked(true)}>Apagar a conta</Button></div>
-        {asked && <div className="ac-ask" role="alert"><p>Apagar a conta tira os favoritos, as listas e o terraço. Não se pode anular.</p><div className="ap-actions"><Button kind="solid" onClick={() => { setAsked(false); setSaid('No desenho, nada foi apagado.') }}>Apagar tudo</Button><Button onClick={() => setAsked(false)}>Ficar com a conta</Button></div></div>}
+        <div className="ap-actions"><Button onClick={() => setSaid('No site verdadeiro, descarrega um ficheiro com tudo.')}>Descarregar dados</Button><Button kind="quiet" onClick={() => setAsked(true)}>Apagar a conta</Button></div>
+        {asked && <div className="ac-ask" role="alert"><p>Apaga favoritos, listas e terraço. Não se pode anular.</p><div className="ap-actions"><Button kind="solid" onClick={() => { setAsked(false); setSaid('No desenho, nada foi apagado.') }}>Apagar tudo</Button><Button onClick={() => setAsked(false)}>Cancelar</Button></div></div>}
         <p className="ap-note" role="status">{said}</p>
       </div>
     </>
