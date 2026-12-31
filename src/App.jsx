@@ -11,11 +11,12 @@ import RouteMetadata from './components/RouteMetadata'
 import PageErrorBoundary from './components/PageErrorBoundary'
 import OpeningEnd from './components/OpeningEnd'
 import PageLoading from './components/PageLoading'
+import PortugueseMissing from './components/PortugueseMissing'
 import ProtectedRoute from './components/ProtectedRoute'
 import { SITE_FEATURES } from './config/sitePhase'
 import { usePortuguese } from './hooks/usePortuguese'
 import { CATEGORY_SLUGS } from './utils/categoryPaths'
-import { getLangFromPath } from './utils/language'
+import { getLangFromPath, withLang } from './utils/language'
 import { lazyPage } from './utils/lazyPage'
 
 // Route-level code splitting: only the homepage ships in the entry chunk.
@@ -92,8 +93,9 @@ const routesFor = (prefix = '') => (
 )
 
 function App() {
-  const { pathname } = useLocation()
-  usePortuguese(getLangFromPath(pathname) === 'pt')
+  const location = useLocation()
+  const { pathname } = location
+  const hasTexts = usePortuguese(getLangFromPath(pathname) === 'pt')
   return (
     <AuthProvider>
       <ToastProvider>
@@ -105,7 +107,8 @@ function App() {
           <PageErrorBoundary resetKey={pathname}>
             <Suspense fallback={<PageLoading />}>
               <OpeningEnd />
-              <Routes>
+              {!hasTexts && <PortugueseMissing />}
+              <Routes location={hasTexts ? undefined : { ...location, pathname: withLang(pathname, 'en') }}>
                 {routesFor()}
                 {routesFor('/en')}
                 {routesFor('/pt')}
