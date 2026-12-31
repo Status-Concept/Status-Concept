@@ -6,7 +6,25 @@
 .plan-options small {display:block}
 .plan-options button:hover {background:var(--off-white)}
 .plan-area {position:relative;width:100%;aspect-ratio:560/450;outline:1px solid var(--mid-grey);background-color:var(--off-white);background-image:linear-gradient(to right,#ded9d1 1px,transparent 1px),linear-gradient(to bottom,#ded9d1 1px,transparent 1px);background-size:calc(100% * 50 / 560) calc(100% * 50 / 450)}
-.plan-area button {position:absolute;box-sizing:border-box;padding:0;touch-action:none;user-select:none;cursor:grab;background:#e2d9cb;color:var(--text-dark);border:1px solid #736655;border-radius:4px;font:inherit}
+.plan-area button {position:absolute;box-sizing:border-box;padding:0;touch-action:pan-y;user-select:none;cursor:grab;background:#e2d9cb;color:var(--text-dark);border:1px solid #736655;border-radius:4px;font:inherit}
 .plan-area button[aria-pressed=true] {color:white;background:#625542}
 .plan-area button:focus-visible {z-index:1;outline:3px double var(--text-dark);outline-offset:2px}
 .plan-area button:active {cursor:grabbing}
+/* A finger on a piece that is not chosen still scrolls the page. */
+.plan-area button[aria-pressed=true] {touch-action:none}
+.plan-back {position:absolute;background:#736655;pointer-events:none}
+.plan-area button[aria-pressed=true] .plan-back {background:#e2d9cb}
+.plan-back:is(.is-top,.is-bottom) {left:0;right:0;height:max(6px,15%)}
+.plan-back:is(.is-left,.is-right) {top:0;bottom:0;width:max(6px,15%)}
+.plan-back.is-top {top:0}
+.plan-back.is-bottom {bottom:0}
+.plan-back.is-left {left:0}
+.plan-back.is-right {right:0}
+.plan-total strong {font-weight:500}
+/* On paper only a drawing with something in it, without its buttons. */
+@media print {
+  .sicily-plan:is(.is-empty,:not([open])),.sicily-plan :is(.plan-options,[role=status]) {display:none !important}
+  .sicily-plan {break-inside:avoid}
+  .plan-area {max-width:120mm}
+  .plan-area,.plan-area button,.plan-back {print-color-adjust:exact}
+}
