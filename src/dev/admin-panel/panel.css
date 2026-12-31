@@ -7,7 +7,6 @@ body { margin: 0; background: var(--white); }
 #panel :is(ul, ol):where(:not(.ac-site *)) { list-style: none; }
 #panel fieldset:where(:not(.ac-site *)) { border: 0; min-width: 0; }
 #panel a:where(:not(.ac-site *)) { color: inherit; }
-:where(.ap-shell, .ap-drawer) a { text-decoration: underline; }
 #panel :is(button, input, select, textarea):where(:not(.ac-site *)) { font: inherit; color: inherit; }
 #panel button:where(:not(.ac-site *)) { cursor: pointer; }
 #panel button:disabled:where(:not(.ac-site *)) { cursor: default; opacity: .35; }

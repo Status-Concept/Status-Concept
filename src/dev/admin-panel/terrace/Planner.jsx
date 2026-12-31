@@ -97,7 +97,13 @@ export default function Planner({ lists, plan, setPlan }) {
   }
   const resize = (key, value) => { const cm = Math.round(Math.min(30, Math.max(1, +value || 1)) * 100); setPlan(now => ({ ...now, area: { ...now.area, [key]: cm } })) }
 
-  const measure = (key, size) => setPlan(now => ({ ...now, typed: { ...now.typed, [key]: size } }))
+  // The ones already on the plan take the new measurements too, each where it still fits.
+  const measure = (piece, size) => {
+    setPlan(now => ({ ...now, typed: { ...now.typed, [piece.key]: size } }))
+    const sized = items.reduce((done, item) => item.key === piece.key ? done.map(other => other.id === item.id ? settled(done, { ...item, ...size, piece: { ...item.piece, ...size } }, area) || item : other) : done, items)
+    if (sized.some((item, index) => item !== items[index])) put(() => sized)
+    setNotice(sized.some(item => item.key === piece.key && item.w !== size.w) ? 'Com essas medidas não cabe onde está.' : '')
+  }
 
   const side = (key, name) => (
     <label className={'tp-side is-' + key}><input type="number" min="1" max="30" step="0.1" aria-label={`${name} em metros`} key={area[key]} defaultValue={area[key] / 100} onFocus={event => event.target.select()} onBlur={event => resize(key, event.target.value)} onKeyDown={event => event.key === 'Enter' && resize(key, event.target.value)} /> m</label>

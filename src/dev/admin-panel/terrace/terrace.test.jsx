@@ -122,6 +122,11 @@ describe('the page of the plan', () => {
     expect(screen.queryByLabelText('Fundo em centímetros')).toBeNull()
     expect(screen.getByRole('button', { name: /^Pôr no terraço: Mesa de centro/ })).toBeTruthy()
     expect(onPlan().getByRole('button', { name: /Mesa de centro.*120 × 100 cm/ })).toBeTruthy()
+    add(/^Mudar as medidas: Mesa de centro/)
+    const wide = screen.getByLabelText('Largura em centímetros')
+    fireEvent.change(wide, { target: { value: '140' } }); fireEvent.submit(wide.closest('form'))
+    expect(onPlan().getAllByRole('button', { name: /^Mesa de centro/ })).toHaveLength(1)
+    expect(onPlan().getByRole('button', { name: /Mesa de centro.*140 × 100 cm/ })).toBeTruthy()
   })
   it('keeps the tools beside the chosen piece', () => {
     render(<Page />)

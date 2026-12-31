@@ -18,7 +18,7 @@ export default function Tray({ lists, plan, measure, add, dragging }) {
       {list.pieces.length
         ? <ul className="tp-products" key={list.id + category}>{list.pieces.map(id => <Product key={id} id={id} plan={plan} add={add} ask={setAsked} dragging={dragging} />)}</ul>
         : <p className="ap-note">Lista vazia</p>}
-      {asked && <Measure {...asked} fabric={plan.fabric} onClose={() => setAsked(null)} onUse={(size, from) => { setAsked(null); measure(asked.piece.key, size); add({ ...asked.piece, ...size }, 0, false, from) }} />}
+      {asked && <Measure {...asked} fabric={plan.fabric} onClose={() => setAsked(null)} onUse={(size, from) => { setAsked(null); measure(asked.piece, size); if (!asked.piece.w) add({ ...asked.piece, ...size }, 0, false, from) }} />}
     </section>
   )
 }
@@ -39,8 +39,9 @@ function Product({ id, plan, add, ask, dragging }) {
             {piece.w
               ? <button type="button" className="tp-tile" aria-label={`Pôr no terraço: ${name}, ${sizeName(piece)}`} title={`${piece.part}, ${sizeName(piece)}`} {...tile(dragging(piece))}
                   onClick={event => { const { dataset } = event.currentTarget; if (dataset.dragged) delete dataset.dragged; else add(piece, 0, false, event.currentTarget.querySelector('.tv').getBoundingClientRect()) }}>{picture}</button>
-              : <button type="button" className="tp-tile is-blank" aria-label={`Escrever as medidas: ${name}`} onClick={() => ask({ piece, name })}>{picture}</button>}
-            {piece.unmeasured && <button type="button" className="tp-measure-mark" tabIndex={piece.w ? 0 : -1} aria-hidden={!piece.w} aria-label={`Mudar as medidas: ${name}`} title={piece.w ? 'Mudar as medidas' : 'Faltam as medidas'} onClick={() => ask({ piece, name })}><Ruler /></button>}
+              : <button type="button" className="tp-tile is-blank" title="Faltam as medidas" aria-label={`Escrever as medidas: ${name}`} onClick={() => ask({ piece, name })}
+                  onPointerDown={event => { if (event.pointerType === 'mouse') event.currentTarget.setPointerCapture(event.pointerId) }}>{picture}</button>}
+            {piece.unmeasured && <button type="button" className="tp-measure-mark" tabIndex={piece.w ? 0 : -1} aria-hidden={!piece.w} aria-label={`Mudar as medidas: ${name}`} title="Mudar as medidas" onClick={() => ask({ piece, name })}><Ruler /></button>}
             {sizes && pieces.length > 1 && <select aria-label={`Tamanho de ${product.name}`} value={size} onChange={event => setSize(+event.target.value)}>{pieces.map((item, index) => <option key={item.key} value={index}>{sizeName(item)}</option>)}</select>}
           </li>
         )
@@ -70,7 +71,7 @@ function Measure({ piece, name, fabric, onClose, onUse }) {
         <button type="button" className="ap-close" onClick={onClose} aria-label="Fechar"><Cross /></button>
         <h2>Quanto mede?</h2>
         <div>{box('w', 'Largura')}{box('d', 'Fundo')}<TopView piece={{ ...piece, w: undefined }} fabric={fabric} /></div>
-        <Button kind="solid" type="submit">Pôr no terraço</Button>
+        <Button kind="solid" type="submit">{piece.w ? 'Guardar' : 'Pôr no terraço'}</Button>
       </form>
     </dialog>
   )

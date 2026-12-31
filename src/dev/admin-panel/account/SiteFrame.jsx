@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { MemoryRouter, UNSAFE_LocationContext as LocationContext, UNSAFE_RouteContext as RouteContext, useLocation } from 'react-router-dom'
+import { MemoryRouter, UNSAFE_LocationContext as LocationContext, UNSAFE_RouteContext as RouteContext, useLocation, useNavigate } from 'react-router-dom'
 import Header from '../../../components/Header'
 import MobileMenu from '../../../components/MobileMenu'
 import Footer from '../../../components/Footer'
@@ -7,8 +7,8 @@ import TranslationLayer from '../../../components/TranslationLayer'
 import { AuthProvider } from '../../../context/AuthContext'
 import { ToastProvider } from '../../../context/ToastContext'
 import { FavoritesProvider } from '../../../FavoritesContext'
-import { usePortuguese } from '../../../hooks/usePortuguese'
-import './site.css'
+import { hasPortuguese, loadPortuguese } from '../../../utils/portuguese'
+import siteRules from './site.css?inline'
 
 const HERE = '/pt/conta'
 const noRoute = { outlet: null, matches: [], isDataRoute: false }
@@ -29,16 +29,26 @@ function Site({ children }) {
 
 function Leave() {
   const { pathname, search } = useLocation()
-  useEffect(() => { if (pathname !== HERE) window.location.assign(pathname + search) }, [pathname, search])
+  const navigate = useNavigate()
+  useEffect(() => {
+    if (pathname === HERE) return
+    if (!pathname.includes('/favorites')) return window.location.assign(pathname === '/en/conta' ? '/en/' : pathname + search)
+    // Whoever is in the account has the saved pieces here.
+    window.location.hash = '/conta/terraco'
+    navigate(HERE, { replace: true })
+  }, [pathname, search, navigate])
   return null
 }
 
 export function SiteTop() {
   const [menu, setMenu] = useState(false)
   const close = useCallback(() => setMenu(false), [])
-  const texts = usePortuguese(true)
+  const [texts, setTexts] = useState(hasPortuguese)
+  useEffect(() => { loadPortuguese().catch(error => console.error('The Portuguese texts failed to load', error)).then(() => setTexts(true)) }, [])
   return (
     <div className="ac-site">
+      {/* The rules of the site leave with the account: the team's panel keeps its own look. */}
+      <style>{siteRules}</style>
       <Site>{texts && <><TranslationLayer /><Header onOpenMenu={() => setMenu(true)} /><MobileMenu open={menu} onClose={close} /></>}</Site>
     </div>
   )
