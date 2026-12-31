@@ -16,7 +16,7 @@ function open(path) {
 describe('combined catalogue search filters', () => {
   it('only filters by confirmed capacities and drops the filter on the chairs tab', async () => {
     open('/en/products?cat=dining&type=table&seats=8')
-    const remove = await screen.findByRole('button', { name: 'Remove filter: Confirmed seats: 8 seats' })
+    const remove = await screen.findByRole('button', { name: 'Remove filter: Seats: 8 seats' })
     expect(screen.getAllByRole('article')).toHaveLength(1)
     expect(screen.getByText('226 cm · 8 seats')).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Chairs' }).getAttribute('href')).not.toContain('seats=')

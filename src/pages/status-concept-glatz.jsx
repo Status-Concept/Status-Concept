@@ -15,6 +15,7 @@ import { limitPageItems } from "../config/contentLimits";
 import { routableProducts } from "../data/productCatalog";
 import { catalogueName } from "../utils/catalogueName";
 import { enquiryPath } from "../utils/enquiryPath";
+import { SHADE_FAMILIES } from "../data/shadeFamilies";
 import { productSrcSet } from "../utils/imageVariants";
 import { sizeText } from "../utils/sizeText";
 
@@ -27,22 +28,22 @@ const publishedFirst = (models) => [...models].sort((a, b) => publishedIds.has(b
 const CATEGORIES = [
   { key: "sidemast", label: "Side-mast parasols", sub: "Garden parasols", img: catSidemastImg,
     blurb: "Cantilever shade that floats above the furniture: move freely beneath the canopy.",
-    models: ["glatz-sunwing-casa", "glatz-sombrano-s-plus", "glatz-pendalex-p-plus", "glatz-ambiente-nova", "glatz-fortano", "glatz-vita-sfera"] },
+    models: SHADE_FAMILIES["side-mast-parasols"] },
   { key: "centre", label: "Aluminium centre-pole", sub: "Garden parasols", img: catCentreImg,
     blurb: "The everyday classics: precise, convenient and made for dining tables and terraces.",
-    models: ["glatz-alu-twist", "glatz-alu-smart", "glatz-vita-torna", "glatz-vita-piana"] },
+    models: SHADE_FAMILIES["aluminium-centre-pole-parasols"] },
   { key: "wood", label: "Wood & wood look", sub: "Garden parasols", img: catWoodImg,
     blurb: "Warm, natural elegance: from precious timber to wind-resistant wood-look frames.",
-    models: ["glatz-piazza", "glatz-teakwood", "glatz-alexo"] },
+    models: SHADE_FAMILIES["wooden-centre-pole-parasols"] },
   { key: "vita", label: "VITA® Line", sub: "Design line", img: catVitaImg,
     blurb: "Glatz's design line: minimalist forms with fully resolved ergonomics.",
-    models: ["glatz-vita-torna", "glatz-vita-piana", "glatz-vita-sfera"] },
+    models: SHADE_FAMILIES["vita-collection"] },
   { key: "windproof", label: "Windproof parasols", sub: "Contract line", img: catWindproofImg,
     blurb: "Engineered for exposed coastal terraces, restaurants and beach clubs.",
-    models: ["glatz-fortano", "glatz-fortino-pro", "glatz-fortello-led", "glatz-fortello-pro", "glatz-fortero-pro"] },
+    models: SHADE_FAMILIES["windproof-parasols"] },
   { key: "giant", label: "Giant parasols", sub: "Contract line", img: catGiantImg,
     blurb: "Large-format Swiss shading for hotels, events and grand gatherings.",
-    models: ["glatz-castello-pro", "glatz-palazzo-style", "glatz-palazzo-noblesse", "glatz-palazzo-royal"] },
+    models: SHADE_FAMILIES["giant-parasols"] },
 ];
 
 const WHY = [

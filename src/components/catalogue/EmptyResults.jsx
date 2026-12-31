@@ -2,6 +2,7 @@ import LocalizedLink from '../LocalizedLink'
 import { useLocalizedNavigate } from '../../hooks/useLocalizedNavigate'
 import { enquiryPath, searchedPath } from '../../utils/enquiryPath'
 import { popularSearches, searchWithoutSeats } from '../../utils/productSearch'
+import { productCount } from '../../utils/productLinks'
 import { CATEGORY_TITLES } from '../../utils/siteMetadata'
 
 export function EmptySearch({ query, products = [], pt }) {
@@ -17,6 +18,17 @@ export function EmptySearch({ query, products = [], pt }) {
       ))}
     </div>
     <LocalizedLink className="rd-search-empty-contact fs" to={searchedPath(query)}>Ask the showroom team</LocalizedLink>
+  </div>
+}
+
+/** The search found pieces, and the filters or the category chosen hide them all. */
+export function EmptyFilters({ query, count, onClear, pt }) {
+  return <div className="rd-search-empty" role="status" data-no-translate>
+    <h2 className="ff">{pt ? 'Nenhuma peça com estes filtros' : 'No pieces with these filters'}</h2>
+    <p className="fs">{pt ? `A pesquisa “${query}” encontra ${productCount(count, true)}.` : `The search “${query}” finds ${productCount(count, false)}.`}</p>
+    <div className="rd-search-empty-actions">
+      <button type="button" onClick={onClear}>{pt ? 'Retirar os filtros' : 'Clear the filters'}</button>
+    </div>
   </div>
 }
 
