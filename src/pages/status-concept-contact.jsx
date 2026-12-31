@@ -2,6 +2,7 @@ import NewTab from '../components/NewTab'
 import { useEffect, useRef, useState } from "react";
 import { Navigate, useLocation, useSearchParams } from "react-router-dom";
 import Layout from "../components/Layout";
+import StudioImage from "../components/StudioImage";
 import LocalizedLink from "../components/LocalizedLink";
 import RobotCheck from "../components/RobotCheck";
 import { offersContacts, problemOf, problemText } from "../data/enquiryProblems";
@@ -128,7 +129,7 @@ const CONTACT_PAGE = () => {
   const [checked, setChecked] = useState(false);
 
   // Bookmarks of the former showroom section still lead to the right address.
-  if (showroomKey && searchParams.size === 1 && !enquiryProduct && !enquiryInterest) {
+  if (showroomKey && [...searchParams].length === 1 && !enquiryProduct && !enquiryInterest) {
     return <Navigate replace to={withLang(showroomPath(showroomKey), getLangFromPath(location.pathname))} />;
   }
 
@@ -339,7 +340,7 @@ const CONTACT_PAGE = () => {
                 <LocalizedLink to="/favorites">{pt ? "Editar peças" : "Edit pieces"}</LocalizedLink>
                 <ul>
                   {rows.map(({ id, name, photo, details, note }) => <li key={id}>
-                    {photo && <img src={photo} srcSet={productSrcSet(photo)} sizes="72px" width="72" height="60" alt="" loading="lazy" />}
+                    {photo && <StudioImage src={photo} srcSet={productSrcSet(photo)} sizes="72px" width="72" height="60" alt="" loading="lazy" />}
                     <div><strong>{name}</strong>{details && <span>{details}</span>}{note && <span>{note}</span>}</div>
                   </li>)}
                 </ul>

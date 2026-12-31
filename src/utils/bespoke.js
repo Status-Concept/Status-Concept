@@ -1,3 +1,4 @@
+import { isIllustration } from '../data/illustratedPhotos'
 import { catalogueRedirect } from '../data/catalogueAliases'
 import { finishName } from '../data/finishNames'
 import { sicilyIds, sicilyPartNames, SICILY_PARTS } from '../data/sicilyModules'
@@ -156,7 +157,8 @@ export function bespokeMessage(params, pt) {
   if (samples && piece) lines.push(subject)
   const finish = piece?.finishes?.find(f => f.key === choices.finish)
   if (finish) {
-    lines.push((pt ? 'Referência fotografada · ' : 'Photographed reference · ') + finish.captions[pt ? 1 : 0])
+    const photographed = !isIllustration(finish.images[0]) && (pt ? 'Referência fotografada · ' : 'Photographed reference · ')
+    lines.push((photographed || '') + finish.captions[pt ? 1 : 0])
     if (choices.base || choices.fabric || choices.rope) lines.push(pt ? 'Alterações a confirmar' : 'Requested changes to confirm')
   }
   const table = tableOf(choices)

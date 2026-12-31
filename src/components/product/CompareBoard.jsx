@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import StudioImage from '../StudioImage'
 import { PrintButton } from '../PageTools'
 import { fabricChip, fabricChipSrcSet, productSrcSet } from '../../utils/imageVariants'
 import { currentPhoto, fabricCode, fabricFor, inLanguage, savedSeats, selectionDetails, comparisonSizes } from '../../utils/terrace'
@@ -34,7 +35,7 @@ function Column({ saved, pt }) {
   const image = currentPhoto(item)
   const swatch = fabricFor(fabricCode(item.fabric))
   return <section>
-    <div className="board-photo">{image && <img src={image} alt="" sizes="(max-width:760px) 42vw, 360px" srcSet={productSrcSet(image)} />}</div>
+    <div className="board-photo">{image && <StudioImage src={image} alt="" sizes="(max-width:760px) 42vw, 360px" srcSet={productSrcSet(image)} />}</div>
     <h3>{item.name}</h3>
     <div><Dimensions item={item} pt={pt} /></div>
     <div>
@@ -61,6 +62,7 @@ export default function CompareBoard({ items, pt }) {
       {chosen.length > 0 && <PrintButton pt={pt} only="comparison" />}
     </header>
     {items.length > 2 && <fieldset>
+      <p className="sr-only" role="status">{chosen.length >= 3 ? (pt ? 'Três peças escolhidas. Retire uma para escolher outra.' : 'Three pieces chosen. Take one off to choose another.') : ''}</p>
       <legend>{pt ? 'Escolha até três peças' : 'Choose up to three pieces'} · {chosen.length}/3</legend>
       {items.map(saved => {
         const item = inLanguage(saved, pt)
