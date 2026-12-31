@@ -36,11 +36,15 @@ export function canonicalSavedId(id) {
   const moved = catalogueRedirect(product, search)
   if (moved?.startsWith('/product/')) return moved.includes('?') ? moved : moved.slice('/product/'.length)
   const params = new URLSearchParams(search)
+  // The page of the whole Sicily set used to save the photograph of a module by its number. The whole set has no fabric.
+  const photographed = product === 'sicily-modular-set' && !params.has('part')
+    && SICILY_PARTS[params.has('view') ? Number(params.get('view')) : params.has('fabric') ? 0 : -1]
+  if (photographed) params.set('part', photographed)
   const module = product === 'sicily-modular-set' ? SICILY_PARTS.indexOf(params.get('part')) : -1
   const saved = params.get('frame')
   const frame = currentFrame(product, saved)
   const finish = !params.has('finish') && Object.hasOwn(firstFinish, product) && firstFinish[product]
-  if (!params.has('view') && module < 1 && frame === saved && !finish) return id
+  if (!photographed && !params.has('view') && module < 1 && frame === saved && !finish) return id
   if (finish) params.set('finish', finish)
   if (frame) params.set('frame', frame)
   const view = module < 0 ? savedView(product, Number(params.get('view'))) : module

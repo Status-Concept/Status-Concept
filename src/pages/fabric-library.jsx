@@ -86,7 +86,7 @@ function PalettePhoto({ choices, pt }) {
   </LocalizedLink>
   const { base, fabric } = choices
   const frame = offeredFrame(product.id, base)
-  const view = frame && getFabricView(getColourTarget(product.id), fabric, frame)
+  const view = frame && getFabricView(getColourTarget(product.id, null, Number(choices.view) || 0), fabric, frame)
   const framePhoto = product.photosByFrame?.[base]?.[0] || (view && (view.colour?.image || view.framed || view.model.original))
   const fabricPhoto = fabric && (fabricVariants(product).find(({ name }) => name === fabric)?.src ||
     (product.photographedFabric === fabric && product.img))

@@ -68,9 +68,9 @@ function displayNameOf(product, part, pt) {
 }
 
 // The finishes page, opened on this piece with what is chosen here.
-function bespokePath(id, { product, selection, table, finish, part }) {
+function bespokePath(id, { product, selection, table, finish, part, view }) {
   const encode = encodeURIComponent
-  return '/fabric-library?piece=' + encode(id) + (sicilyPartNames[part] ? '&part=' + part : '') + (selection.fabric ? '&sample=' + encode(selection.fabric) : '')
+  return '/fabric-library?piece=' + encode(id) + (sicilyPartNames[part] ? '&part=' + part : view ? '&view=' + view : '') + (selection.fabric ? '&sample=' + encode(selection.fabric) : '')
     + (table ? '&top=' + table.top.code + (table.size ? '&size=' + encode(table.size.sku) : '') + '&material=base' : '')
     + (selection.frame && (table || finishLibrary.base.some(item => item.name === selection.frame)) ? '&frame=' + encode(selection.frame) : '')
     + (finish ? '&finish=' + finish.key + (product.sampleMaterial ? '&material=' + product.sampleMaterial : '') : '')
@@ -244,8 +244,12 @@ function ProductPage({ id, product }) {
   const studioIndex = inSetting ? 0 : studioPosition(active)
   // The page of a Sicily module asks for that module, whichever photograph is open.
   const askedPhoto = onModule ? partIndex : inSetting ? 0 : active
+  // On the page of the whole set, the photograph of a module asks for that module, as the module's own page does.
+  const askedPart = selectedPart || modulePart
+  const askedName = inPt => (askedPart === selectedPart ? nameFor(inPt) : fabricTitle(displayNameOf(product, askedPart, inPt), chosenColour?.name))
+  const askedView = askedPart ? Math.max(0, SICILY_PARTS.indexOf(askedPart)) : productColourViews[id] ? savedView(id, studioIndex) : 0
   const configuration = table ? tableCaption(table)
-    : finish?.captions || product.captions?.[studioIndex] || (previewTarget?.label && !needsPiece && !onModule ? [previewTarget.label, previewTarget.ptLabel] : null)
+    : finish?.captions || product.captions?.[studioIndex] || (previewTarget?.label && !needsPiece && !modulePart ? [previewTarget.label, previewTarget.ptLabel] : null)
   // What is written under the title is about the open photograph. One without a caption has none.
   const [noteEn, notePt, notedPhoto] = photoNotes[id] || []
   const photoNote = (!notedPhoto || originals.includes(notedPhoto)) && (pt ? notePt : noteEn)
@@ -254,12 +258,11 @@ function ProductPage({ id, product }) {
   // The showroom and the supplier know the kitchens by their English name.
   const kitchenReference = product.category === 'kitchen' && product.ptName ? product.name : undefined
   const selection = terraceItem({
-    product, name: displayName, image: table?.image || (!views[0].colour && !views[0].framed && finish?.images[0]) || images[askedPhoto], top: table?.top.code, configuration, finish: finish?.key, part: selectedPart,
-    view: onModule ? partIndex : productColourViews[id] ? savedView(id, studioIndex) : 0,
+    product, name: askedName(pt), image: table?.image || (!views[0].colour && !views[0].framed && finish?.images[0]) || images[askedPhoto], top: table?.top.code, configuration, finish: finish?.key, part: askedPart, view: askedView,
     colour: chosenColour, frame: table?.frame.name || photographedFrame || (offersFrame && frameFinish), size: table?.size || selectedSize,
     reference: pt ? kitchenReference : undefined,
   })
-  const entry = savedAs(selection, earlierSavedId({ product, part: selectedPart }, selection.id), isFavorite)
+  const entry = savedAs(selection, earlierSavedId({ product, part: askedPart }, selection.id), isFavorite)
   const saved = isFavorite(entry.id)
   const editing = replaceChoice && favorites.find(item => item.id === location.state?.editChoice && editableProduct(item) === id)
   const duplicate = editing && saved && entry.id !== editing.id
@@ -271,8 +274,12 @@ function ProductPage({ id, product }) {
     pendingEdit.current = null
     if (pending.search === location.search && pending.id === editing?.id) saveButton.current?.click()
   }, [location.search, editing?.id])
+  // The photograph of a module, on the page of the set: the list will name that module instead, so the page says so.
+  const becomes = editing && setFirst && askedPart && entry.name
   const editActions = editing && <div className="edit-choice" data-no-translate>
-    <button ref={saveButton} className="cb cg" type="button" disabled={duplicate || needsPiece} onClick={() => {
+    {needsPiece && <p>{pt ? 'Está guardado o conjunto completo. Para guardar só um módulo, abra a fotografia dele.' : 'The complete set is saved. To save one module only, open its photograph.'}</p>}
+    {becomes && <p role="status">{pt ? 'Fica guardado: ' : 'This will save: '}{becomes}</p>}
+    <button ref={saveButton} className="cb cg" type="button" disabled={duplicate} onClick={() => {
       // A rapid second click can precede the router's render of the new choice.
       if (latestSearch.current !== location.search) {
         pendingEdit.current = { search: latestSearch.current, id: editing.id }
@@ -290,11 +297,11 @@ function ProductPage({ id, product }) {
     terraceArc(event.currentTarget, saved, mainPhoto.current, active)
   }
   // The form may be read in the other language, so it gets the text in both.
-  const names = [false, true].map(inPt => selectionLine({ ...selection, name: nameFor(inPt), reference: inPt ? kitchenReference : undefined }, inPt, false))
+  const names = [false, true].map(inPt => selectionLine({ ...selection, name: askedName(inPt), reference: inPt ? kitchenReference : undefined }, inPt, false))
   const enquiryName = names[pt ? 1 : 0]
   const page = productAddress(selection.route)
   const isFurniture = ['lounge', 'sunlounger', 'tables', 'dining'].includes(product.category)
-  const samples = isFurniture ? samplesPath({ piece: id, part: selectedPart, fabric: selection.fabric, base: selection.frame, finish: finish?.key }) : ''
+  const samples = isFurniture ? samplesPath({ piece: id, part: askedPart, view: askedPart ? undefined : askedView, fabric: selection.fabric, base: selection.frame, finish: finish?.key }) : ''
   const asked = { name: names, category: product.category, page }
   const proposalPath = enquiryPath(asked)
   const whatsapp = whatsappUrl((pt ? 'Olá STATVS, gostaria de receber uma proposta para: ' : 'Hello STATVS, please send me a proposal for: ') + enquiryName + '\n' + siteAddress(page, pt))
@@ -349,7 +356,7 @@ function ProductPage({ id, product }) {
           {brandsOf(branded).length > 0 && <p className="product-brand fs"><span className="sr-only" data-no-translate>{pt ? 'Marca: ' : 'Brand: '}</span><ProductBrand product={branded} pt={pt} /></p>}
           {table && <TableFinishes choice={table} pt={pt} onChange={switchFinish} />}
 
-          {needsPiece && pieces.length > 0 && <a className="detail-choose-piece" href="#collection-pieces" data-no-translate>
+          {needsPiece && !editing && pieces.length > 0 && <a className="detail-choose-piece" href="#collection-pieces" data-no-translate>
             {pt ? 'Escolher uma peça para ver os tecidos' : 'Choose a piece to see its fabrics'} <span aria-hidden="true">↓</span>
           </a>}
           {hasColourPreview && <ProductColourPicker model={previewTarget} variants={fabricVariants(product, modulePart)} showNames={!fixed}
@@ -388,7 +395,7 @@ function ProductPage({ id, product }) {
           {product.sizeOptions?.length > 0 && <ProductSizes options={product.sizeOptions} selected={selectedSize} pt={pt} onChange={chooseSize} />}
           {!fixed && actions}
           {!editing && !product.fixedFinishes && isFurniture
-            && <LocalizedLink data-no-translate className="bespoke-entry" to={bespokePath(id, { product, selection, table, finish, part: selectedPart })}>
+            && <LocalizedLink data-no-translate className="bespoke-entry" to={bespokePath(id, { product, selection, table, finish, part: askedPart, view: askedView })}>
               {pt ? 'Explorar acabamentos por medida' : 'Explore bespoke finishes'}
             </LocalizedLink>}
           {fixed && actions}
