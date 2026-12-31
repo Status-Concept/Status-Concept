@@ -16,12 +16,13 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
       - run: npm ci
       - run: npm run lint
       - run: npm test
-      - uses: actions/cache@v6
+      # Read only: the copy is saved by deploy-pages.yml, and one is enough.
+      - uses: actions/cache/restore@v6
         with:
           path: .cache/catalogue-opaque
           key: catalogue-opaque-${{ hashFiles('public/product-images/studio/**', 'public/product-images/collection-originals/**', 'scripts/generate-catalogue-opaque.mjs', 'package-lock.json') }}

@@ -22,6 +22,16 @@ cannot do any of this):
 2. **Compute > Email Service > Email Routing > Destination Addresses:** add info@statusconcept.com,
    then press the button in the email that Cloudflare sends there. Do not onboard a domain on this
    page: that is for receiving mail, and it would replace the forwarding that exists today.
+**Before step 3, know what it changes.** With the orange cloud, every page of the site goes through Cloudflare, not only the
+form. GitHub may then fail to renew its certificate, which ends every three months or so, and with **Full (strict)** an
+expired one closes the whole site with error 526, weeks after the form was turned on. Choose one of these:
+
+- **Safer:** give the Worker an address of its own, such as `api.statusconcept.site`, and leave the site on **DNS only**. The
+  code is not ready for that yet: the form has to post to that address, the Worker has to accept it (CORS) and
+  `contentPolicy` in `scripts/route-pages.mjs` has to allow it.
+- **As below:** write down the day the certificate ends (GitHub, **Settings > Pages**) and look at it a week before. If it was
+  not renewed, put the records back on **DNS only** until it is. Do not turn on HSTS.
+
 3. **DNS > Records:** the domain is already in this account, with its records on **DNS only**. The ones
    of `statusconcept.site` that point to GitHub Pages need the orange cloud (**Proxied**). With a grey cloud (**DNS only**) visits go straight to GitHub, `/api/enquiry`
    never reaches the Worker and the form always fails.
