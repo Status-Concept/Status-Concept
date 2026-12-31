@@ -138,14 +138,14 @@ export default function Planner({ lists, plan, setPlan }) {
       </div>
 
       <div className="tp-end">
-        <fieldset><legend>Ver os estofos em</legend>
+        <fieldset><legend>Experimentar outra cor nos estofos</legend>
           <div className="ac-fabrics">
             <button type="button" aria-pressed={!plan.fabric} onClick={() => setPlan(now => ({ ...now, fabric: '' }))}><span className="tp-own" /><small>Cor da fotografia</small></button>
             {swatches.map(([name, key, src]) => <button key={key} type="button" aria-pressed={plan.fabric === key} onClick={() => setPlan(now => ({ ...now, fabric: key }))}><img src={src} alt="" /><small>{name}</small></button>)}
           </div>
         </fieldset>
         <div>
-          <p className="ap-note">São desenhos feitos com as medidas de cada peça. A loja confirma os encaixes e os tecidos antes da encomenda.</p>
+          <p className="ap-note">São desenhos feitos com as medidas de cada peça, e só aparecem as que já têm medidas. Do chapéu de sol vê-se a cobertura: a base também ocupa chão. A loja confirma os encaixes e os tecidos antes da encomenda.</p>
           <div className="ap-actions"><Button kind="solid" disabled={!items.length} onClick={() => setNotice('No site verdadeiro, a planta e a lista de peças seguem no pedido.')}>Pedir estas peças</Button></div>
         </div>
       </div>
@@ -167,7 +167,7 @@ function Product({ id, fabric, add, fresh, dragging }) {
         {sizes && pieces.length > 1 && <select aria-label={`Tamanho de ${product.name}`} value={size} onChange={event => setSize(+event.target.value)}>{pieces.map((piece, index) => <option key={piece.key} value={index}>{piece.over ? sizeName(piece) : `${piece.part}, ${sizeName(piece)}`}</option>)}</select>}</div></header>
       {!!shown.length && <ul>{shown.map(piece => (
         <li key={piece.key}>
-          <button type="button" className="tp-tile" onClick={event => { if (!event.currentTarget.dataset.dragged) add(piece) }} aria-label={`Pôr no terraço: ${piece.part}, ${product.name}, ${sizeName(piece)}`} {...tile(dragging(fresh(piece), true))}>
+          <button type="button" className="tp-tile" onClick={event => { if (event.currentTarget.dataset.dragged) delete event.currentTarget.dataset.dragged; else add(piece) }} aria-label={`Pôr no terraço: ${piece.part}, ${product.name}, ${sizeName(piece)}`} {...tile(dragging(fresh(piece), true))}>
             <span style={{ '--size': Math.min(1, Math.max(piece.w, piece.d) / 230) }}><TopView piece={piece} fabric={fabric} /></span>
             <small>{piece.part}</small><small>{sizeName(piece)}</small>
           </button>
