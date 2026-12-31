@@ -8,6 +8,7 @@ import { pagePicture, pictureAlt } from '../src/data/pagePictures.js'
 import { CONTACT, OPENING, SHOWROOMS, callCost } from '../src/data/showrooms.js'
 import { careSteps } from '../src/data/careSteps.js'
 import { fabricLabel, finishLibrary } from '../src/data/fabrics.js'
+import { finishName } from '../src/data/finishNames.js'
 import { aluminium, ceramic } from '../src/data/tableFinishes.js'
 import { pageTitle, productName, productSchema, productSummary, productText } from '../src/utils/productPage.js'
 import { ptTaglines } from '../src/data/productCopyPt.js'
@@ -148,7 +149,7 @@ const plainCare = pt => careSteps.map(step => step[pt ? 1 : 0]).map(([title, tex
 /** The names of the samples on the Materials page. */
 const plainMaterials = pt => [
   [pt ? 'Tecidos' : 'Fabrics', finishLibrary.fabric.map(({ name, manufacturer, code }) => [manufacturer, fabricLabel(name), code].filter(Boolean).join(' '))],
-  [pt ? 'Cordas' : 'Ropes', finishLibrary.rope.map(({ name }) => name)],
+  [pt ? 'Cordas' : 'Ropes', finishLibrary.rope.map(({ name }) => finishName(name, pt))],
   [pt ? 'Alumínio' : 'Aluminium', aluminium.map(finish => pt ? finish.pt : finish.name)],
   [pt ? 'Tampos em cerâmica' : 'Ceramic table tops', ceramic.map(({ name }) => name)],
 ].map(([title, names]) => '<h2>' + title + '</h2>' + list(names.map(name => '<li>' + escapeHtml(name) + '</li>'))).join('')

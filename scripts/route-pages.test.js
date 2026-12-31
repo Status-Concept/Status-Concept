@@ -88,7 +88,7 @@ describe('static route pages', () => {
   it('names the parasols, the samples and the steps of care without JavaScript', () => {
     const plain = (page, lang) => renderPage(page, lang, context).match(/<noscript><h1>(.*?)<\/noscript>/s)[1]
     expect(plain('glatz-parasols', 'en')).toContain('ALEXO®</a>')
-    expect(plain('fabric-library', 'pt')).toMatch(/Lead Chiné 3756.*Antracite.*Armani Grey/s)
+    expect(plain('fabric-library', 'pt')).toMatch(/Lead Chiné 3756.*Branco-marfim.*Antracite.*Armani Grey/s)
     expect(plain('after-care', 'pt')).toContain('<h2>Prepare o inverno</h2>')
     expect(plain('about', 'pt').match(/Chamada para a rede fixa nacional/g)).toHaveLength(2)
   })
