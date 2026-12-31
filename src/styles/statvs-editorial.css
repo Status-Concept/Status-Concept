@@ -286,7 +286,7 @@ body:has([aria-modal="true"]) .cookie-banner { display: none; }
   [data-size] { border: 0 !important; background: none !important; padding: 2px 0 !important; }
   .terrace-note:has(input:placeholder-shown) { display: none; }
   .terrace-note input { border: 0; padding: 0; }
-  .piece-footprint select { appearance: none; min-height: 0; padding: 0; border: 0; background: none; }
+  .piece-footprint select { appearance: none; min-height: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; }
   :is(.terrace-layout, .terrace-guide) { display: block !important; }
   .terrace-checklist input { appearance: none; width: 14px; height: 14px; border: 1px solid #000; }
   .terrace-checklist li { padding-block: 10px; border-bottom: 1px solid #bbb; }
