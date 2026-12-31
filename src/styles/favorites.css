@@ -224,4 +224,6 @@
   .my-terrace button, .my-terrace .terrace-add, .terrace-editor, .terrace-layout aside > p { display: none }
   .terrace-line { grid-template-columns: 24% 1fr auto }
   .terrace-layout aside { display: block }
+  /* The list already says the hours, the email and the phone: the foot of the page would only cost a second sheet. */
+  body:has(.my-terrace) .statvs-footer { display: none }
 }
