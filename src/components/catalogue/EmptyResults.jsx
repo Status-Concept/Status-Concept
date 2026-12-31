@@ -3,16 +3,20 @@ import { useLocalizedNavigate } from '../../hooks/useLocalizedNavigate'
 import { enquiryPath, searchedPath } from '../../utils/enquiryPath'
 import { popularSearches, searchWithoutSeats } from '../../utils/productSearch'
 import { productCount } from '../../utils/productLinks'
+import { pagesFor } from '../../utils/searchPages'
 import { CATEGORY_TITLES } from '../../utils/siteMetadata'
 
 export function EmptySearch({ query, products = [], pt }) {
   const goTo = useLocalizedNavigate()
   const suggestions = [...new Set([searchWithoutSeats(products, query), ...popularSearches[pt ? 'pt' : 'en']].filter(Boolean))]
+  // "Entrega" is a question about the shop: the page that answers it comes before other searches.
+  const pages = pagesFor(query).slice(0, 3)
   return <div className="rd-search-empty" role="status">
     <span className="rd-kicker fs">No results for</span>
     <h2 className="ff" data-no-translate>“{query}”</h2>
     <p className="fs">Try a product type, collection or material, or ask our showroom team for help.</p>
     <div className="rd-search-empty-actions" data-no-translate>
+      {pages.map(({ key, label, path }) => <LocalizedLink key={key} to={path}>{label[pt ? 1 : 0]}</LocalizedLink>)}
       {suggestions.map(suggestion => (
         <button key={suggestion} type="button" onClick={() => goTo(`/products?q=${encodeURIComponent(suggestion)}`)}>{suggestion}</button>
       ))}

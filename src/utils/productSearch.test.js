@@ -6,6 +6,7 @@ import { publicSearchProducts } from '../data/productCatalog'
 import { filterLabelsPt } from '../data/filterLabelsPt'
 import { getProductFacets, PRODUCT_CATEGORIES } from '../data/productTaxonomy'
 import { collectionPieces, refineProductResults } from './productList'
+import { pagesFor } from './searchPages'
 import { searchText } from './searchText'
 
 const products = [
@@ -135,8 +136,10 @@ describe('search on the published catalogue', () => {
 
   it('brings a parasol for "round" only when its sheet says so, and none for the tables of its advert', () => {
     const parasols = query => ids(query).filter(id => id.startsWith('glatz-'))
-    // The mast of this one is round.
-    expect(parasols('round')).toEqual(['glatz-sunwing-casa'])
+    // A canopy with a diameter is round. The Sunwing Casa has it in its text.
+    expect(parasols('round').sort()).toEqual(parasols('chapéu de sol redondo').sort())
+    expect(parasols('round')).toEqual(expect.arrayContaining(['glatz-sunwing-casa', 'glatz-alu-twist']))
+    expect(parasols('round').length).toBeLessThan(parasols('parasol').length)
     expect(parasols('laid tables')).toEqual([])
   })
 
@@ -337,4 +340,49 @@ it('finds a piece by the number of seats the showroom wrote for it', () => {
 
 it.each(['Pufe Sicily', 'Sicily Ottoman', 'ottoman Sicily'])('finds the individual module: %s', query => {
   expect(findResults(publicSearchProducts, query).found.map(p => p.route)).toEqual(['/product/sicily-modular-set?part=ottoman'])
+})
+
+describe('what visitors type', () => {
+  const ids = query => findResults(publicSearchProducts, query).found.map(product => product.id)
+  const kinds = query => findResults(publicSearchProducts, query).found.map(product => product.category)
+
+  it.each([['guarda-sol', ['gu', 'gua', 'guarda-', 'guarda-so']], ['mobiliário', ['mob', 'mobiliár']], ['umbrella', ['umb', 'umbrell']], ['grelhador', ['grelhad']]])(
+    'finds "%s" while it is being typed', (word, beginnings) => {
+      for (const typed of beginnings) expect(ids(typed), typed).toEqual(ids(word))
+    })
+
+  it.each([['3x3', '300x300 cm'], ['parasol 3 x 3 m', 'parasol 300x300'], ['3 metros', '300 cm'], ['3,5 m', '350 cm'], ['3.5m parasol', 'parasol 350 cm']])('reads "%s" as "%s"', (metres, cm) => {
+    expect(ids(metres).length).toBeGreaterThan(0)
+    expect(ids(metres)).toEqual(ids(cm))
+  })
+
+  it('finds furniture by the sizes of its page', () => {
+    expect(ids('Florida 240 cm')).toEqual(['florida-dining'])
+    expect(ids('bar table 160 cm')).toEqual(['bora-bora-slim'])
+    expect(ids('sofa 273 cm')).toContain('berlin-modular-sofa')
+  })
+
+  it.each(['conjunto de jardim', 'garden set', 'mesa de teca', 'mesa de madeira', 'outdoor bar', 'bar exterior'])('puts the furniture before the kitchens for "%s"', query => {
+    const found = kinds(query)
+    expect(found[0]).not.toBe('kitchen')
+    expect(found.lastIndexOf(found.findLast(kind => kind !== 'kitchen'))).toBe(found.includes('kitchen') ? found.indexOf('kitchen') - 1 : found.length - 1)
+  })
+
+  it.each([['cadiera', 'cadeira'], ['soffa', 'sofa'], ['messa', 'mesa'], ['umbrela', 'umbrella'], ['poltorna', 'poltrona'], ['tabel', 'table'], ['baly', 'bali'], ['glaz', 'glatz'], ['borabora', 'bora bora'], ['alutwist', 'alu twist']])(
+    'forgives "%s"', (typed, meant) => {
+      expect(ids(meant).length).toBeGreaterThan(0)
+      expect(ids(typed).sort()).toEqual(ids(meant).sort())
+    })
+
+  it.each([['loveseat', 'sofa'], ['mesa lateral', 'mesa de apoio'], ['banqueta', 'banco de bar'], ['patio furniture', 'garden furniture'], ['sofá em L', 'sofá de canto'], ['varanda', 'balcony'], ['resistente ao vento', 'wind resistant']])(
+    'knows "%s" as "%s"', (typed, meant) => {
+      expect(ids(typed).length).toBeGreaterThan(0)
+      expect(ids(typed).sort()).toEqual(ids(meant).sort())
+    })
+
+  it.each([['entrega', 'contact'], ['garantia', 'contact'], ['horário', 'showrooms'], ['opening hours', 'showrooms'], ['cuidados', 'after-care'], ['amostras', 'materials'], ['samples', 'materials'], ['projetos', 'projects'], ['favoritos', 'terrace']])(
+    'takes "%s" to a page and not to a product', (query, key) => {
+      expect(ids(query)).toEqual([])
+      expect(pagesFor(query).map(page => page.key)).toContain(key)
+    })
 })
