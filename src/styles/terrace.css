@@ -593,7 +593,7 @@ body .cookie-banner p {font-size:13px;margin:0;color:var(--text-body)}
 .terrace-home .home-category-image .almancil-display {object-position:50% 43%}
 .terrace-home .home-category-grid .home-category-name {
   position:absolute;inset:auto 0 0;margin:0;padding:72px clamp(20px,2.2vw,40px) clamp(20px,2vw,36px);
-  background:linear-gradient(transparent,rgba(15,13,9,.68));color:white;
+  background:linear-gradient(transparent,rgba(15,13,9,.62) 55%,rgba(15,13,9,.8));color:white;text-shadow:0 1px 10px rgba(15,13,9,.45);
   font:400 clamp(1.7rem,2.7vw,3.3rem)/1.08 var(--display);letter-spacing:-.035em
 }
 .terrace-home .home-category-grid .home-category:focus-visible {outline:2px solid white;outline-offset:-6px}

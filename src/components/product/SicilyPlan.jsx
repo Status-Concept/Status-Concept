@@ -9,7 +9,7 @@ const TREMBLE = 5
 const SIDES = [['top', 'em cima'], ['right', 'à direita'], ['bottom', 'em baixo'], ['left', 'à esquerda']]
 
 export default function SicilyPlan({ pt }) {
-  const [{ items, active, notice }, update] = useState({ items: [], active: null, notice: '' })
+  const [{ items, active, notice, tries }, update] = useState({ items: [], active: null, notice: '' })
   const serial = useRef(0)
   const drag = useRef(null)
   const board = useRef(null)
@@ -24,13 +24,13 @@ export default function SicilyPlan({ pt }) {
     update(state => {
       const next = freePlace(state.items, kind, id)
       return next ? { items: [...state.items, next], active: id, notice: '' }
-        : { ...state, notice: pt ? 'Sem espaço livre para este módulo.' : 'No free space for this module.' }
+        : { ...state, notice: pt ? 'Sem espaço livre para este módulo.' : 'No free space for this module.', tries: (state.tries || 0) + 1 }
     })
   }
   const place = (target, find) => update(state => {
     const next = find(state.items, target)
     return next ? { items: state.items.map(item => item.id === next.id ? next : item), active: next.id, notice: '' }
-      : { ...state, active: target.id, notice: pt ? 'Espaço ocupado.' : 'Space already occupied.' }
+      : { ...state, active: target.id, notice: pt ? 'Espaço ocupado.' : 'Space already occupied.', tries: (state.tries || 0) + 1 }
   })
   const move = (item, [x, y]) => place({ ...item, x: item.x + x, y: item.y + y }, moved)
   const remove = () => {
@@ -78,13 +78,13 @@ export default function SicilyPlan({ pt }) {
             const rect = board.current.getBoundingClientRect()
             place({ ...start.item, x: start.item.x + across * AREA.width / rect.width, y: start.item.y + down * AREA.depth / rect.height }, settled)
           }}>
-          {backs(item).map(side => <i key={side} className={'plan-back is-' + SIDES[side][0]} aria-hidden="true" />)}
+          {backs(item).map(side => <i key={side} className={`plan-back is-${SIDES[side][0]}`} aria-hidden="true" />)}
           {item.id + 1}
         </button>
       })}
     </div>
     {total && <p className="plan-total">{pt ? 'Medida total' : 'Overall size'}: <strong>{total}</strong></p>}
-    <p role="status">{notice || (selected
+    <p role="status">{notice ? <span key={tries}>{notice}</span> : (selected
       ? title(selected.kind) + ' ' + (active + 1) + ' · ' + dims(selected).join(' × ') + ' cm' + facing(selected) + ' · X ' + selected.x + ' / Y ' + selected.y
       : pt ? 'Adicione um módulo para começar.' : 'Add a module to begin.')}</p>
     {selected && <>

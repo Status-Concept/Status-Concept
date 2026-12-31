@@ -48,27 +48,31 @@ function FilmPlayer({ file, label, pt }) {
   return <OxfordPlayer videoRef={ref} pt={pt}>{video}</OxfordPlayer>
 }
 
+// Stops and starts a silent film.
+export function FilmToggle({ video, playing, pt }) {
+  const toggle = () => {
+    if (video.current.paused) video.current.play().catch(() => {}) // Browser policy may refuse.
+    else video.current.pause()
+  }
+  return <button type="button" className="film-toggle" onClick={toggle} data-no-translate
+    aria-label={playing ? (pt ? 'Pausar vídeo' : 'Pause video') : (pt ? 'Reproduzir vídeo' : 'Play video')}>
+    <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5">
+      <path d={playing ? 'M5.5 3.5v9m5-9v9' : 'm6 3.5 6 4.5-6 4.5z'} />
+    </svg>
+  </button>
+}
+
 // A silent film that repeats behind the collection heading. It never stops by itself, so it has a button.
 export function LoopingFilm({ file, poster, pt }) {
   const ref = useRef(null)
   const [playing, setPlaying] = useState(false)
   const [auto] = useState(startsAlone)
-  const toggle = () => {
-    const player = ref.current
-    if (player.paused) player.play().catch(() => {}) // Browser policy may refuse.
-    else player.pause()
-  }
   return <>
     <video ref={ref} autoPlay={auto} loop muted playsInline preload={auto ? 'metadata' : 'none'} poster={poster} aria-hidden="true"
       onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}>
       <source src={`/videos/${file}.mp4`} type="video/mp4" />
     </video>
-    <button type="button" className="film-toggle" onClick={toggle}
-      aria-label={playing ? (pt ? 'Pausar vídeo' : 'Pause video') : (pt ? 'Reproduzir vídeo' : 'Play video')}>
-      <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5">
-        <path d={playing ? 'M5.5 3.5v9m5-9v9' : 'm6 3.5 6 4.5-6 4.5z'} />
-      </svg>
-    </button>
+    <FilmToggle video={ref} playing={playing} pt={pt} />
   </>
 }
 

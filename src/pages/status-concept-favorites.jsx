@@ -177,7 +177,7 @@ export default function Terrace() {
       </div>
       <p className="sr-only" aria-live="polite">{news}</p>
       {/* A list on paper is read days later, and taken to the showroom. */}
-      {offered > 0 && <p className="only-on-paper terrace-date">{new Date().toLocaleDateString(pt ? 'pt-PT' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+      {offered > 0 && <p className="only-on-paper">{new Date().toLocaleDateString(pt ? 'pt-PT' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
         {' · '}Showrooms: {OPENING.sentence[pt ? 1 : 0]} {OPENING.sunday[pt ? 1 : 0]}</p>}
       {offered > 0 && <p className="terrace-total">{pt ? 'Na proposta: ' : 'In your enquiry: '}{quantity} {quantity === 1 ? (pt ? 'peça' : 'piece') : (pt ? 'peças' : 'pieces')}</p>}
       {comparable.length > 1 && <CompareBoard items={comparable} pt={pt} />}

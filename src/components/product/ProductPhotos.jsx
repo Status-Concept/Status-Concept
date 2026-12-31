@@ -40,12 +40,12 @@ export default function ProductPhotos({ photos, active, activeImg, piece, classN
     <div ref={mainPhoto} className="rd-main-photo">
       <div ref={mobileGallery} className="rd-mobile-gallery-track" role="group" aria-label={pt ? 'Deslize para ver as fotografias' : 'Swipe through the product photos'} onScroll={readSwipe}>
         {photos.map(({ image, original, view, alt }, index) => (
-          <button key={original} type="button" onClick={() => onOpen(index)} aria-label={pt ? `Ampliar fotografia ${index + 1}` : `Open photo ${index + 1}`}>
+          <button key={original} type="button" onClick={() => onOpen(index)} aria-label={(pt ? `Ampliar fotografia ${index + 1}` : `Open photo ${index + 1}`) + (alt ? `, ${alt}` : '')}>
             <FabricImage animated pt={pt} view={view} src={image} srcSet={productSrcSet(image)} sizes={mainSizes(image)} alt={alt} loading={index === active ? 'eager' : 'lazy'} fetchPriority={index === active ? 'high' : 'auto'} decoding="async" onError={() => onError(index)} />
           </button>
         ))}
       </div>
-      <button className="rd-desktop-main-image" type="button" aria-label={pt ? 'Ampliar fotografia' : 'Open full-size photo'} onClick={() => onOpen(activeImg)} style={{ ...plainButton('zoom-in'), width: '100%' }}>
+      <button className="rd-desktop-main-image" type="button" aria-label={(pt ? 'Ampliar fotografia' : 'Open full-size photo') + (open.alt ? `, ${open.alt}` : '')} onClick={() => onOpen(activeImg)} style={{ ...plainButton('zoom-in'), width: '100%' }}>
         <FabricImage animated pt={pt} view={open.view} src={open.image} srcSet={productSrcSet(open.image)} sizes={mainSizes(open.image)} loading="eager" fetchPriority="high" alt={open.alt} onError={() => onError(active)} />
       </button>
       <span className="open-photo-mark" aria-hidden="true">
@@ -58,7 +58,7 @@ export default function ProductPhotos({ photos, active, activeImg, piece, classN
         <button
           key={original}
           type="button"
-          aria-label={(pt ? `Ver fotografia ${index + 1}` : `View photo ${index + 1}`) + (label ? `, ${label}` : '')}
+          aria-label={(pt ? `Ver fotografia ${index + 1}` : `View photo ${index + 1}`) + (label || alt ? `, ${label || alt}` : '')}
           aria-pressed={active === index}
           onClick={() => onSelect(index)}
           style={plainButton('pointer')}

@@ -185,7 +185,7 @@
 .phone-bar-icon { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border: 1px solid var(--mid-grey); background: none; color: var(--ink); cursor: pointer; }
 .phone-bar-icon[aria-pressed="true"] { color: var(--accent); }
 .page-tool { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 14px; }
-.page-tool input { width: 220px; max-width: 100%; padding: 8px; border: 1px solid var(--mid-grey); font: inherit; }
+.page-tool input { width: 220px; max-width: 100%; padding: 8px; border: 1px solid var(--field-line); font: inherit; }
 .only-on-paper { display: none; }
 .glatz-sizes { list-style: none; margin: 0 0 14px; padding: 0; font-size: 13px; line-height: 1.6; color: var(--text-body); font-variant-numeric: tabular-nums; }
 .statvs-product-actions .cb:first-child { flex-basis: 100%; justify-content: center; }

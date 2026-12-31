@@ -30,8 +30,9 @@ describe('dining pieces that were part of a set', () => {
   it('says which first pictures were drawn, and shows the photograph of the set after them', () => {
     for (const { id, images } of diningPieces) {
       const illustrated = isIllustration(offered(id).images[0])
-      expect(illustrated, id).toBe(/^\/photography\/dining\/|\/(?:round-dining-table-1|reno-bar-chair-lead-chine)-v2\.webp$/.test(images[0]))
-      if (illustrated) expect(images.find(image => !isIllustration(image)), id).toContain('/catalogue-photos/')
+      expect(illustrated, id).toBe(/^\/photography\/dining\/|\/table-laguna-|\/(?:round-dining-table-1|reno-bar-chair-lead-chine)-v2\.webp$/.test(images[0]))
+      // The Laguna table has one picture, of the finish that is chosen.
+      if (illustrated && images.length > 1) expect(images.find(image => !isIllustration(image)), id).toContain('/catalogue-photos/')
     }
     expect(offered('reno-bar-chair').originalPhotos).toBe(true)
   })

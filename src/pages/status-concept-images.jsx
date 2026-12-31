@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
+import { FilmToggle } from '../components/CollectionFilm'
 import Layout from '../components/Layout'
 import LocalizedLink from '../components/LocalizedLink'
 import PageErrorBoundary from '../components/PageErrorBoundary'
@@ -73,27 +74,36 @@ const featured = [
   { id: 'gibraltar', name: 'Gibraltar Double Sun Lounger', ptName: 'Espreguiçadeira dupla Gibraltar', image: 'terrace/gibraltar' },
 ].map(piece => ({ ...piece, image: '/product-images/' + piece.image + '.webp' }))
 
-// The mosaic is decorative. Never turn this tile into a second player.
-function OxfordFilm() {
+// The mosaic is decorative. Never turn this tile into a second player: it only has a button to stop it.
+// Phones, visitors saving data and visitors who asked for less motion get the photograph.
+function OxfordFilm({ pt }) {
+  const film = useRef(null)
   const [failed, setFailed] = useState(false)
+  const [playing, setPlaying] = useState(false)
+  const [phone] = useState(() => globalThis.matchMedia?.('(max-width: 760px)'))
   const poster = '/videos/oxford-collection-hero-20261105-poster.webp'
   const [motion] = useState(() => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)'))
-  const [still, setStill] = useState(() => typeof window === 'undefined' || motion?.matches || navigator.connection?.saveData)
+  const [still, setStill] = useState(() => typeof window === 'undefined' || phone?.matches || motion?.matches || navigator.connection?.saveData)
   useEffect(() => {
-    const update = () => setStill(motion?.matches || navigator.connection?.saveData)
+    const update = () => setStill(phone?.matches || motion?.matches || navigator.connection?.saveData)
     motion?.addEventListener?.('change', update)
+    phone?.addEventListener?.('change', update)
     navigator.connection?.addEventListener?.('change', update)
     return () => {
       motion?.removeEventListener?.('change', update)
+      phone?.removeEventListener?.('change', update)
       navigator.connection?.removeEventListener?.('change', update)
     }
-  }, [motion])
+  }, [motion, phone])
 
-  return <div className="inspiration-clip" aria-hidden="true">
-    {still || failed ? <img src={poster} alt="" loading="lazy" /> :
-      <video autoPlay muted loop playsInline disablePictureInPicture disableRemotePlayback
+  return <div className="inspiration-clip">
+    {still || failed ? <img src={poster} alt="" loading="lazy" /> : <>
+      <video ref={film} aria-hidden="true" autoPlay muted loop playsInline disablePictureInPicture disableRemotePlayback
         loading="lazy" width="1920" height="1080" poster={poster} onError={() => setFailed(true)}
-        src="/videos/oxford-collection-hero-20261105.mp4" />}
+        onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
+        src="/videos/oxford-collection-hero-20261105.mp4" />
+      <FilmToggle video={film} playing={playing} pt={pt} />
+    </>}
   </div>
 }
 
@@ -212,7 +222,7 @@ export default function Images() {
               <h2>{isPortuguese ? ptName : name}</h2>
             </LocalizedLink>
           ))}
-          <OxfordFilm />
+          <OxfordFilm pt={isPortuguese} />
         </section>
         <DiningSets key={location.hash} hash={location.hash.slice(1)} pt={isPortuguese} />
         {SITE_FEATURES.imageArchive && <>

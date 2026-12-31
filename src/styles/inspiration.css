@@ -174,8 +174,12 @@
   text-align: left;
   background: linear-gradient(transparent, #201d16bf);
 }
-.images-featured h2 { opacity: 0 }
-.images-featured a:is(:hover, :focus-visible) h2 { opacity: 1 }
+.inspiration-clip .film-toggle { pointer-events: auto; right: 10px; bottom: 10px }
+/* A finger cannot hover: there the names always show. */
+@media (hover: hover) {
+  .images-featured h2 { opacity: 0 }
+  .images-featured a:is(:hover, :focus-visible) h2 { opacity: 1 }
+}
 .images-featured > a:focus-visible { outline: 2px solid white; outline-offset: -5px }
 .inspiration-sets { margin-top: clamp(24px, 2.2vw, 42px); overflow-anchor: none }
 .inspiration-sets ul {

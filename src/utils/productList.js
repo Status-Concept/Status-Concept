@@ -20,7 +20,7 @@ import { productThumbnail } from './productThumbnail'
 export const JOINED_CATEGORIES = new Set(['lounge', 'tables'])
 const familyOf = product => slug(product.collectionName || product.collection || '')
 const inFamily = (product, key) => familyOf(product) === key || familyOf(product).startsWith(`${key}-`)
-  || Boolean(SHADE_FAMILIES[key]?.includes(product.id))
+  || (Object.hasOwn(SHADE_FAMILIES, key) && SHADE_FAMILIES[key].includes(product.id))
 
 export const SUBCATEGORIES = {
   lounge: [

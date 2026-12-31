@@ -10,7 +10,8 @@ export function ToastProvider({ children }) {
   const showToast = useCallback((message, type = 'success') => {
     setToast({ message, type })
     window.clearTimeout(timerRef.current)
-    timerRef.current = window.setTimeout(() => setToast(null), 4200)
+    // A warning stays until it is closed: it can say that the list was not saved.
+    if (type !== 'error') timerRef.current = window.setTimeout(() => setToast(null), 4200)
   }, [])
 
   const value = useMemo(() => ({ showToast }), [showToast])
