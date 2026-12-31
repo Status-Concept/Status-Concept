@@ -12,7 +12,7 @@ import { enquiryMailto, enquiryWhatsapp, pasteNotice } from '../utils/enquiryLin
 import { visitPath } from '../utils/enquiryPath'
 import { getLangFromPath } from '../utils/language'
 import { passFocus } from '../utils/passFocus'
-import { fabricChip, fabricChipSrcSet, productSrcSet } from '../utils/imageVariants'
+import { fabricChip, productSrcSet } from '../utils/imageVariants'
 import { comparablePiece, currentPhoto, editableProduct, inLanguage, savedState, selectionDetails, terraceDraft, fabricFor, fabricCode } from '../utils/terrace'
 import { useAuth } from '../context/AuthContext'
 import '../styles/favorites.css'
@@ -60,7 +60,7 @@ function SavedPiece({ saved, index, pt, remove }) {
     <div className="terrace-info">
       <h2 tabIndex={-1}>{state === 'unknown' ? name : <LocalizedLink to={page}>{name}</LocalizedLink>}</h2>
       {offered ? <>
-        {details && <p>{swatch && <img width="30" height="22" src={fabricChip(swatch.image)} srcSet={fabricChipSrcSet(swatch.image)} alt="" />}{details}</p>}
+        {details && <p>{swatch && <img width="30" height="22" src={fabricChip(swatch.image)} alt="" />}{details}</p>}
         {saved.note && <p className={editing ? 'only-on-paper' : 'terrace-memo'}>{pt ? 'Nota' : 'Note'}: {saved.note}</p>}
         {replaceChoice && editableProduct(item) && <LocalizedLink className="terrace-change only-on-screen" to={page} state={{ editChoice: saved.id }}>
           {pt ? 'Alterar opções' : 'Edit options'}<span className="sr-only">: {name}</span>

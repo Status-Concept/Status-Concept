@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import StudioImage from '../StudioImage'
 import { PrintButton } from '../PageTools'
-import { fabricChip, fabricChipSrcSet, productSrcSet } from '../../utils/imageVariants'
+import { fabricChip, productSrcSet } from '../../utils/imageVariants'
 import { currentPhoto, fabricCode, fabricFor, inLanguage, savedSeats, selectionDetails, comparisonSizes } from '../../utils/terrace'
 import { dimensionText } from '../../utils/dimensions'
 import './compare.css'
@@ -39,7 +39,7 @@ function Column({ saved, pt }) {
     <h3>{item.name}</h3>
     <div><Dimensions item={item} pt={pt} /></div>
     <div>
-      {swatch && <img width="64" height="40" alt="" src={fabricChip(swatch.image)} srcSet={fabricChipSrcSet(swatch.image)} sizes="64px" />}
+      {swatch && <img width="64" height="40" alt="" src={fabricChip(swatch.image)} />}
       <span>{selectionDetails(item, pt, false) || (pt ? 'Acabamento a confirmar' : 'Finish to confirm')}</span>
     </div>
     {saved.note && <p>{saved.note}</p>}

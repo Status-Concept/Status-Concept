@@ -19,7 +19,7 @@ import { fabricOptionsByModel, finishLibrary, finishSample, finishValue } from '
 import { publicSearchProducts } from '../data/productCatalog'
 import { SHOWROOMS } from '../data/showrooms'
 import { traySideTable } from '../data/traySideTable'
-import { productSrcSet, fabricSrcSet, materialZoom } from '../utils/imageVariants'
+import { productSrcSet, fabricSrcSet } from '../utils/imageVariants'
 import { currentPhoto, fabricCode } from '../utils/terrace'
 import { fabricVariants } from '../utils/collectionFabrics'
 import { fabricStudies, getColourTarget } from '../colour-preview/targets'
@@ -33,7 +33,7 @@ import { finishNotes } from '../data/finishNames'
 import { whatsappUrl } from '../utils/whatsapp'
 
 function SamplePhoto({ pt, src, label, sizes = '(max-width: 700px) 80vw, min(49vw, 456px)' }) {
-  return <ExpandablePhoto pt={pt} label={label} fullImage={<img src={materialZoom(src)} alt={label} />}>
+  return <ExpandablePhoto pt={pt} label={label} fullImage={<img src={src} alt={label} />}>
     <img src={src} srcSet={fabricSrcSet(src)} sizes={sizes} alt={label} />
   </ExpandablePhoto>
 }
@@ -287,7 +287,7 @@ export default function FabricLibrary() {
             {finishNotes[selected.name] && <p>{finishNotes[selected.name][pt ? 1 : 0]}</p>}
             {selected.example && sample ? <div className="frame-sample">
               <ExpandablePhoto pt={pt} label={(pt ? 'Amostra · ' : 'Sample · ') + finishName(selected.name, pt)}
-                fullImage={<img src={materialZoom(sample)} alt={finishName(selected.name, pt)} />}>
+                fullImage={<img src={sample} alt={finishName(selected.name, pt)} />}>
                 <img src={sample} srcSet={fabricSrcSet(sample)} sizes="44px" alt="" width="44" height="44" />
                 {pt ? 'Ampliar amostra de alumínio' : 'Enlarge aluminium sample'}
               </ExpandablePhoto>

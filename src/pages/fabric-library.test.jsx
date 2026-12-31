@@ -59,20 +59,20 @@ it('compares the fabric opened in a strip and keeps its study distinct from a ph
   expect(within(screen.getByRole('dialog')).getAllByRole('button', { name: 'Select' })).toHaveLength(2)
 })
 
-it('opens the actual Sooty fabric in 4K only on enlargement and keeps its two rope sizes distinct', async () => {
+it('opens the original photograph of the Sooty fabric only on enlargement and keeps its two rope sizes distinct', async () => {
   openLibrary()
   await screen.findByRole('heading', { name: 'Materials', level: 1 })
   showSample('Sooty')
-  expect(document.querySelector('img[src*="-zoom."]')).toBeNull()
+  expect(document.querySelector('.viewer-plane img')).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: 'Enlarge Sooty' }))
-  expect(document.querySelector('.viewer-plane img').getAttribute('src')).toBe('/materials/detail/sunbrella/sooty-3758-zoom.webp')
+  expect(document.querySelector('.viewer-plane img').getAttribute('src')).toBe('/materials/sunbrella/sooty-3758.webp')
   fireEvent.click(document.querySelector('.viewer-close'))
   fireEvent.click(screen.getByRole('button', { name: 'Close sample' }))
   fireEvent.click(screen.getByRole('button', { name: 'Rope' }))
   showSample('Sooty')
   for (const size of [10, 30]) {
     fireEvent.click(screen.getByRole('button', { name: 'Enlarge Sooty ' + size + ' mm' }))
-    expect(document.querySelector('.viewer-plane img').getAttribute('src')).toBe('/materials/detail/rope/sooty-rope-' + size + 'mm-zoom.webp')
+    expect(document.querySelector('.viewer-plane img').getAttribute('src')).toBe('/materials/rope/sooty-rope-' + size + 'mm.webp')
     fireEvent.click(document.querySelector('.viewer-close'))
   }
 })
@@ -148,7 +148,7 @@ it('separates Able rope from the confirmed Divano aluminium finish names', async
   const dialog = within(screen.getByRole('dialog'))
   expect(dialog.getByRole('img', {name:'Tray Side Table · Permateak'}).getAttribute('src')).toContain('side-table-tray-5.webp')
   fireEvent.click(dialog.getByRole('button', { name: 'Enlarge Sample · Permateak' }))
-  expect(document.querySelector('.viewer-plane img').getAttribute('src')).toBe('/materials/detail/table/PW1-zoom.webp')
+  expect(document.querySelector('.viewer-plane img').getAttribute('src')).toBe('/materials/table/PW1.webp')
   fireEvent.click(document.querySelector('.viewer-close'))
   expect(dialog.getByRole('link', {name:'View the Tray Side Table'}).getAttribute('href')).toBe('/en/product/side-table-tray/?frame=Permateak')
   expect(dialog.getByText('This is a product photograph. Check the colour against a physical sample.')).toBeTruthy()

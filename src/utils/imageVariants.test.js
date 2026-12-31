@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest'
 import { existsSync } from 'node:fs'
 import sharp from 'sharp'
-import { fabricChip, fabricChipSrcSet, fabricSrcSet, isTall, materialStripSrcSet, materialZoom, productSrcSet } from './imageVariants'
+import { fabricChip, fabricChipSrcSet, fabricSrcSet, isTall, materialStripSrcSet, productSrcSet } from './imageVariants'
 import { fabrics, finishLibrary, finishSample, ropes } from '../data/fabrics'
 import { aluminium, ceramic } from '../data/tableFinishes'
 import { publicSearchProducts } from '../data/productCatalog'
@@ -15,14 +15,13 @@ describe('material image variants', () => {
   const surfaces = [...fabrics, ...aluminium, ...ceramic, ...ropes.filter(r => r.image)]
   const sources = surfaces.flatMap(f => (f.sizes || [f]).map(sample => sample.image))
 
-  it('keeps the original aspect ratio and identity of all 31 enlargements, including every rope size', async () => {
-    expect(new Set(sources.map(materialZoom)).size).toBe(31)
+  it('offers copies of all 31 samples up to the original photograph, and never a larger one', async () => {
+    expect(new Set(sources).size).toBe(31)
     for (const src of sources) {
-      const original = await sharp('public' + src).metadata()
-      const zoom = await sharp('public' + materialZoom(src)).metadata()
-      expect(zoom.width).toBeGreaterThanOrEqual(4096)
-      expect(zoom.width * original.height).toBe(zoom.height * original.width)
-      expect(fabricSrcSet(src)).not.toContain(materialZoom(src))
+      const { width } = await sharp('public' + src).metadata()
+      const offered = fabricSrcSet(src).split(', ')
+      expect(offered.at(-1)).toBe(`${src} ${width}w`)
+      expect(Math.max(...offered.map(candidate => parseInt(candidate.split(' ')[1], 10))), src).toBe(width)
     }
     expect(finishSample(ropes.find(r => r.name === 'Carbon Grey'))).toBeUndefined()
     expect(finishSample(finishLibrary.base.find(f => f.name === 'Beige'))).toBe('/materials/table/P4-v2.webp')

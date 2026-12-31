@@ -22,7 +22,7 @@ it.each([
     expect(sample, fabric.name).not.toBeNull()
     const root = fabric.image.replace('/materials/', '/materials/detail/').replace('.webp', '-chip-')
     expect(sample.getAttribute('src')).toBe(root + '1x.webp')
-    expect(sample.getAttribute('srcset')).toBe(root + '2x.webp 2x, ' + root + '3x.webp 3x')
+    expect(sample.getAttribute('srcset')).toBe(root + '2x.webp 2x')
     expect(sample.getAttribute('alt')).toBe('')
     expect(sample.getAttribute('aria-hidden')).toBe('true')
   }

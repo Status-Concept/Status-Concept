@@ -34,6 +34,18 @@ Before each one: a new branch from `main`. After each one: `npm run check`, then
 
 To take a product off the site, add its id to `src/data/discontinuedCatalogueProducts.js`. Its address keeps working and offers similar pieces.
 
+## Add a fabric, a rope or a table finish
+
+1. **The photograph.** Put it in `public/materials/`, in `sunbrella`, `fabric`, `rope` or `table`. It has to be the maker's own,
+   at least 2448 px wide: the Materials page shows a strip of it that wide, and a sample is never enlarged. Say who made it in
+   `docs/photography/README.md`.
+2. **The entry.** Fabrics and ropes are in `src/data/fabrics.js`, table finishes in `src/data/tableFinishes.js`. A fabric only joins
+   the choices of a piece when there is a picture of the piece in it.
+3. **The copies.** Run `node scripts/generate-sample-copies.mjs`. It makes the missing ones in `public/materials/detail/`.
+4. **The width.** Add the width of the new photograph to `sampleWidths`, in `src/utils/imageVariants.js`, when it differs from the
+   others of its folder. `src/utils/imageVariants.test.js` fails until it is right, and counts the samples.
+5. **The weight.** `src/data/sampleCopies.test.jsx` weighs the largest copy a phone can ask for. Keep it light.
+
 ## Collections, Inspiration and illustrations
 
 - **A collection is one card in Products.** In Lounge, Dining and Coffee & side tables, two pieces or more with the same `collectionName`
