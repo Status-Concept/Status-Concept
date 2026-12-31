@@ -70,7 +70,7 @@ export default function Footer() {
         ))}
       </div>
       <div className="fs" style={{display:"flex",justifyContent:"space-between",alignItems:"center",maxWidth:"var(--max-width)",margin:"0 auto",paddingTop:24,fontSize:12,color:"rgba(255,255,255,.62)",letterSpacing:1,flexWrap:"wrap",gap:12}}>
-        <span><span data-no-translate>© {new Date().getFullYear()} STATVS · Status Concept</span> <span>All rights reserved</span></span>
+        <span><span data-no-translate>© {new Date().getFullYear()} STATVS · Status Concept.</span> <span>All rights reserved</span></span>
         <div className="footer-legal">
           <LocalizedLink to="/privacy">Privacy policy</LocalizedLink>
           <LocalizedLink to="/cookies">Cookie policy</LocalizedLink>

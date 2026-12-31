@@ -234,7 +234,7 @@ export const translations = {
   'The medium-size windproof favourite for cafés and restaurants': 'O chapéu de sol antivento de tamanho médio preferido por cafés e restaurantes',
   'The modern compact parasol with a minimalist design': 'Um chapéu de sol compacto e moderno, de design minimalista',
   'The multifunctional all-rounder': 'Um só chapéu de sol para muitas utilizações',
-  'The queen of the side-mast parasols': 'O rei dos chapéus de sol de mastro lateral',
+  'A side-mast parasol for large terraces': 'Um chapéu de sol de mastro lateral para grandes terraços',
   'The small and flexible parasol': 'O chapéu de sol pequeno e flexível',
   'The stylish parasol even in headwinds': 'O chapéu de sol elegante, mesmo com vento forte',
   'The versatile all-rounder for cafés and restaurants': 'Um chapéu de sol versátil para cafés e restaurantes',

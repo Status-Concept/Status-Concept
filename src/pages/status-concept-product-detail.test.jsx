@@ -406,7 +406,7 @@ it('keeps the angle when a Lisbon chair changes between the two finishes photogr
   const pick = name => fireEvent.change(screen.getByLabelText('Cushion'), {target:{value:name}})
   expect(image()).toContain('white-brown-taupe-1.webp')
   pick('White')
-  expect(image()).toContain('white-brown-white-front.webp')
+  expect(image()).toContain('white-brown-white-front-v2.webp')
   fireEvent.click(document.querySelectorAll('.rd-thumbs button')[1])
   expect(image()).toContain('white-brown-white-1.webp')
   pick('Taupe')
