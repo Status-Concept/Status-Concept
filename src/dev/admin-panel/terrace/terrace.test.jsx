@@ -1,0 +1,102 @@
+import { useState } from 'react'
+import { afterEach, describe, expect, it } from 'vitest'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import { examplePlan } from './examplePlan'
+import { canopySize, covered, dims, footprint, freePlace, gaps, isOutside, moved, settled } from './layout'
+import { planPieces } from './pieces'
+import Planner from './Planner'
+
+const area = { width: 700, depth: 500 }
+const box = (id, w, d, x, y, more = {}) => ({ id, w, d, x, y, turn: 0, over: false, ...more })
+const size = (id, index) => { const { w, d } = planPieces(id).pieces[index]; return [w, d] }
+
+describe('the size of a piece on the plan', () => {
+  it('reads the measurements the site publishes', () => {
+    expect(footprint({ w: '273 cm', d: '97 cm', h: '58 cm' })).toEqual({ w: 273, d: 97 })
+    expect(footprint({ l: '166 cm', w: '90 cm', h: '76 cm' })).toEqual({ w: 166, d: 90 })
+    expect(footprint({ w: '90 cm', h: '38 cm' })).toBeUndefined()
+    expect(canopySize('Dia. 350cm')).toEqual({ w: 350, d: 350, round: true })
+    expect(canopySize('400x300cm')).toEqual({ w: 400, d: 300 })
+  })
+  it('gives each piece its own', () => {
+    expect(size('berlin-three-seater', 0)).toEqual([273, 97])
+    expect(size('gibraltar', 0)).toEqual([161, 196])
+    expect(size('local-product-2c87b088d9e8', 0)).toEqual([166, 90])
+    expect(size('sicily-modular-set', 1)).toEqual([105, 110])
+  })
+  it('never guesses a measurement that is missing', () => {
+    expect(planPieces('tahiti-2').pieces).toEqual([])
+    expect(planPieces('tahiti-2').reason).toMatch(/Sem medidas/)
+  })
+})
+
+describe('moving on the plan', () => {
+  it('sets a piece against its neighbour and never on top of it', () => {
+    const sofa = box(1, 110, 110, 0, 0)
+    expect(settled([sofa], box(2, 105, 110, 119, 7), area)).toMatchObject({ x: 110, y: 0 })
+    expect(settled([sofa], box(2, 105, 110, 70, 0), area)).toMatchObject({ x: 110, y: 0 })
+    expect(moved([sofa], box(2, 105, 110, 105, 0), area)).toBeUndefined()
+  })
+  it('leaves no gap beside a neighbour to line up with another piece', () => {
+    const items = [box(1, 110, 215, 0, 0), box(2, 110, 220, 320, 0)]
+    expect(settled(items, box(3, 110, 110, 40, 224), area)).toMatchObject({ y: 215 })
+  })
+  it('keeps every piece inside, and says which are outside of a smaller terrace', () => {
+    expect(settled([], box(1, 200, 100, 650, -40), area)).toMatchObject({ x: 500, y: 0 })
+    expect(isOutside(box(1, 200, 100, 500, 0), { width: 600, depth: 500 })).toBe(true)
+    expect(settled([], box(1, 800, 100, 0, 0), area)).toBeUndefined()
+  })
+  it('lets the parasol stand above the furniture', () => {
+    const parasol = box(2, 300, 300, 0, 0, { over: true })
+    expect(freePlace([box(1, 700, 500, 0, 0)], parasol, area)).toMatchObject({ x: 0, y: 0 })
+    expect(covered([box(1, 100, 100, 0, 0), parasol])).toBe(1)
+  })
+  it('turns a piece that only fits the other way', () => {
+    expect(dims(freePlace([], box(1, 300, 90, 0, 0), { width: 200, depth: 400 }))).toEqual([90, 300])
+  })
+  it('measures the free floor on each side', () => {
+    const items = [box(1, 100, 100, 0, 0), box(2, 100, 100, 200, 0)]
+    expect(gaps(items, items[1], area)).toEqual({ left: 100, right: 400, top: 0, bottom: 400 })
+  })
+  it('starts from an example where nothing overlaps', () => {
+    for (const item of examplePlan.items) expect(moved(examplePlan.items, item, examplePlan.area), item.part).toMatchObject({ x: item.x, y: item.y })
+  })
+})
+
+function Page() {
+  const [plan, setPlan] = useState({ ...examplePlan, items: [] })
+  return <MemoryRouter><Planner lists={[{ id: 'a', name: 'Terraço', pieces: ['sicily-modular-set', 'tahiti-2', 'glatz-fortano'] }]} plan={plan} setPlan={setPlan} /></MemoryRouter>
+}
+
+describe('the page of the plan', () => {
+  afterEach(cleanup)
+  const onPlan = () => within(screen.getByRole('region', { name: 'Planta do terraço' }))
+  const add = name => fireEvent.click(screen.getByRole('button', { name }))
+  it('works with the keyboard alone', () => {
+    render(<Page />)
+    add(/^Pôr no terraço: Módulo central/)
+    const piece = () => onPlan().getByRole('button', { name: /Módulo central/ })
+    expect(piece().getAttribute('aria-label')).toMatch(/105 × 110 cm, a 0 m da esquerda e 0 m de cima/)
+    fireEvent.keyDown(piece(), { key: 'ArrowRight', shiftKey: true })
+    expect(piece().getAttribute('aria-label')).toMatch(/a 0,5 m da esquerda/)
+    fireEvent.keyDown(piece(), { key: 'r' })
+    expect(piece().getAttribute('aria-label')).toMatch(/110 × 105 cm/)
+    fireEvent.keyDown(piece(), { key: 'Delete' })
+    expect(onPlan().queryByRole('button', { name: /Módulo central/ })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Anular' }))
+    expect(piece()).toBeTruthy()
+  })
+  it('shows a piece without measurements but does not let it on the plan', () => {
+    render(<Page />)
+    expect(screen.getByText(/Sem medidas/)).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /Pôr no terraço.*Tahiti/ })).toBeNull()
+  })
+  it('warns about what a smaller terrace leaves outside', () => {
+    render(<Page />)
+    add(/^Pôr no terraço: Módulo central/); add(/^Pôr no terraço: Módulo central/)
+    const width = screen.getByLabelText('Largura em metros')
+    fireEvent.change(width, { target: { value: '1.5' } }); fireEvent.blur(width)
+    expect(screen.getByText(/1 peça ficou fora do terraço/)).toBeTruthy()
+  })
+})
