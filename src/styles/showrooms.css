@@ -414,3 +414,10 @@
 @media (max-width: 350px) {
   .statvs-content .statvs-showroom-grid article .showroom-actions a { padding-inline: 2px; font-size: .9375rem; }
 }
+
+.showroom-call-cost {
+  display: block;
+  margin-top: 6px;
+  color: var(--text-body);
+  font-size: .9rem;
+}

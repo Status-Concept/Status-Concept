@@ -4,7 +4,7 @@ import NewTab from "../components/NewTab";
 import Layout from "../components/Layout";
 import LocalizedLink from "../components/LocalizedLink";
 import { useLocation } from "react-router-dom";
-import { SHOWROOMS, HOURS } from "../data/showrooms";
+import { SHOWROOMS, HOURS, callCost } from "../data/showrooms";
 import { FURNITURE_PIECES } from "../data/catalogueFacts";
 import { DeliveryAndCare, ShowroomInside } from "../components/ShowroomFacts";
 import { SHOWROOM_FACTS } from "../data/showroomFacts";
@@ -81,6 +81,7 @@ const ABOUT_PAGE = () => {
                   <LocalizedLink to={visitPath({ showroom: showroom.key })}>{pt ? "Combinar visita" : "Plan a visit"}<span className="sr-only">: {showroom.name}</span></LocalizedLink>
                   <a href={`tel:${showroom.phone.replaceAll(" ", "")}`}>{showroom.phone}</a>
                 </div>
+                <small className="showroom-call-cost">{callCost(showroom.phone, pt)}</small>
               </div>
               <ShowroomInside inside={SHOWROOM_FACTS.showrooms[showroom.key]} name={showroom.name} pt={pt} />
             </article>
