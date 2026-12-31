@@ -40,29 +40,6 @@ function Order({ order }) {
 
 export const Orders = () => <><h1>Pedidos</h1>{orders.map(order => <section key={order.id}><Order order={order} /><div className="ap-actions"><Button>Escrever sobre este pedido</Button>{order.step === 4 && <Button kind="quiet">Pedir o mesmo outra vez</Button>}</div></section>)}</>
 
-const fabrics = [['Lead Chiné', '/materials/sunbrella/lead-chine-3756.webp'], ['Savane Whisper', '/materials/sunbrella/savane-whisper-j349.webp'], ['Sooty', '/materials/sunbrella/sooty-3758.webp']]
-
-export function Terrace({ lists }) {
-  const pieces = lists[0].pieces
-  const [size, setSize] = useState({ width: 6, depth: 4 })
-  const [fabric, setFabric] = useState(fabrics[0][0])
-  const area = (size.width * size.depth).toLocaleString('pt-PT', { maximumFractionDigits: 1 })
-  return (
-    <>
-      <h1>O meu terraço</h1>
-      <div className="ac-terrace">
-        <figure className="ac-ground"><div style={{ aspectRatio: `${size.width} / ${size.depth}` }}><span>{size.width} m</span><span>{size.depth} m</span><b>{area} m²</b></div></figure>
-        <div className="ap-form">
-          <div className="ap-pair">{[['width', 'Largura em metros'], ['depth', 'Fundo em metros']].map(([key, name]) => <Field key={key} label={name}><input type="number" min="1" max="30" step="0.5" value={size[key]} onChange={event => setSize(now => ({ ...now, [key]: Math.min(30, Math.max(1, +event.target.value || 1)) }))} /></Field>)}</div>
-          <fieldset><legend>Tecido preferido</legend><div className="ac-fabrics">{fabrics.map(([name, src]) => <button key={name} type="button" aria-pressed={fabric === name} onClick={() => setFabric(name)}><img src={src} alt="" /><small>{name}</small></button>)}</div></fieldset>
-          <p className="ap-note">As medidas seguem com o pedido, para a loja confirmar o que cabe.</p>
-        </div>
-      </div>
-      <section><h2>Peças escolhidas</h2><Pieces ids={pieces} /></section>
-    </>
-  )
-}
-
 export const Bought = () => (
   <>
     <h1>As minhas peças</h1>

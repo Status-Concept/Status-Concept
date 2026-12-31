@@ -1,0 +1,91 @@
+/* The terrace seen from above. The board is the page; the list beside it stays quiet. */
+.tv { display: block; width: 100%; height: 100%; overflow: visible; }
+.tv-materials { position: absolute; }
+.tv-cloth { fill: #efe6d3; fill-opacity: .58; stroke: #82704f; stroke-opacity: .8; stroke-width: 1.6; }
+.tp-lead { max-width: 52ch; margin-top: 10px !important; font-size: 17px; }
+.tp-size { display: flex; flex-wrap: wrap; align-items: end; gap: 16px 24px; margin-top: 26px; }
+.tp-size .ap-field { width: 150px; }
+.tp-size .ap-choice { min-height: 46px; align-items: center; }
+.tp { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: clamp(24px, 3vw, 44px); align-items: start; margin-top: 28px; }
+.tp-plan { order: 2; }
+.tp-tray { display: grid; gap: 16px; align-content: start; }
+.tp-products { display: grid; gap: 24px; max-height: 640px; padding-right: 8px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.tp-product header { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: center; }
+.tp-product .ap-photo { width: 64px; height: 50px; }
+.tp-product :is(b, small) { display: block; line-height: 1.3; }
+.tp-product b { font-weight: 400; color: var(--text-dark); }
+.tp-product select { width: 100%; min-height: 36px; margin-top: 6px; padding: 4px 8px; font-size: 14px; }
+.tp-product ul { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px !important; }
+.is-unmeasured .ap-photo { opacity: .55; }
+.tp-tile { display: grid; grid-template-rows: 84px auto auto; align-content: start; width: 100%; height: 100%; padding: 8px; border: 1px solid transparent; background: var(--off-white); text-align: center; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.tp-tile:hover { border-color: var(--accent); }
+.tp-tile span { display: grid; place-items: center; padding: 4px; }
+.tp-tile .tv { width: calc(100% * var(--size)); height: calc(76px * var(--size)); min-width: 26px; }
+.tp-tile small { font-size: 13px; }
+.tp-tile small:last-child { color: var(--text-grey); }
+.tp-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 18px; min-height: 48px; }
+.tp-bar > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.tp-bar b { font-weight: 400; color: var(--text-dark); }
+.tp-frame { position: relative; width: min(100%, calc(660px * var(--ratio) + 26px)); margin: 30px 0 0; padding-left: 26px; }
+.tp-wide, .tp-deep { position: absolute; font-size: 14px; }
+.tp-wide { top: -26px; left: 26px; right: 0; text-align: center; }
+.tp-deep { top: 50%; left: 0; writing-mode: vertical-rl; transform: translateY(-50%) rotate(180deg); }
+.tp-board { position: relative; container-type: inline-size; width: 100%; outline: 2px solid var(--text-body); background-color: #ddd8ce; box-shadow: var(--shadow-md); touch-action: pan-y; }
+.tp-board::before { content: ''; position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(to right, rgba(28,27,24,.17) 1px, transparent 1px), linear-gradient(to bottom, rgba(28,27,24,.17) 1px, transparent 1px); background-size: calc(100cqw / var(--metres)) calc(100cqw / var(--metres)); }
+.tp-board.is-deck { background-color: #b99468; background-image: repeating-linear-gradient(to bottom, rgba(70,42,14,.38) 0 1px, transparent 1px 11px), linear-gradient(100deg, rgba(255,240,215,.2), transparent 40%, rgba(80,50,20,.1)); }
+.tp-board.is-grass { background-color: #9dab80; background-image: radial-gradient(rgba(60,80,40,.22) 1px, transparent 1.4px), radial-gradient(rgba(240,248,220,.24) 1px, transparent 1.4px); background-size: 7px 7px, 9px 9px; }
+.tp-board.is-refused { outline-color: var(--bad); }
+.tp-piece { position: absolute; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.tp-piece .tv { filter: drop-shadow(2px 4px 4px rgba(28,27,24,.38)); }
+.tp-piece.is-active { z-index: 2; outline: 2px solid var(--text-dark); outline-offset: 2px; }
+.tp-piece:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.tp-piece.is-moving { z-index: 3; cursor: grabbing; }
+.tp-piece.is-outside { outline: 2px dashed var(--bad); outline-offset: 2px; }
+/* The parasol is above the furniture and lets it be reached: only its middle is held. */
+.tp-piece.is-over { z-index: 4; pointer-events: none; }
+.tp-piece.is-over .tv { filter: drop-shadow(8px 14px 9px rgba(28,27,24,.2)); }
+.tp-grip { position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: var(--white); color: var(--text-dark); pointer-events: auto; touch-action: none; }
+.tp-ghost { position: fixed; z-index: 90; pointer-events: none; opacity: .86; }
+.tp-ghost .tv { filter: drop-shadow(4px 10px 10px rgba(28,27,24,.35)); }
+.tp-gap { position: absolute; z-index: 5; pointer-events: none; }
+.tp-gap.is-across { height: 0; border-top: 1px dashed var(--text-dark); }
+.tp-gap.is-down { width: 0; border-left: 1px dashed var(--text-dark); }
+.tp-gap i { position: absolute; top: 50%; left: 50%; padding: 1px 6px; background: var(--white); color: var(--text-dark); font-size: 13px; font-style: normal; line-height: 1.4; white-space: nowrap; transform: translate(-50%, -50%); }
+.tp-notice { min-height: 24px; margin-top: 12px !important; color: var(--bad); }
+/* The plan takes the room that the other pages leave empty. */
+.ac-frame:has(.tp) { grid-template-columns: 170px minmax(0, 1fr); gap: clamp(28px, 4vw, 64px); max-width: 1640px; }
+.tp-under { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; }
+.tp-under .ap-note { margin-right: auto !important; }
+.tp-sum { display: flex; flex-wrap: wrap; gap: 14px 44px; margin-top: 14px !important; }
+.tp-sum dt { font-size: 14px; color: var(--text-grey); }
+.tp-sum dd { margin: 0; font-size: 26px; font-weight: 200; color: var(--text-dark); }
+.tp-end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 32px 60px; margin-top: 44px; padding-top: 30px; border-top: 1px solid var(--light-grey); }
+.tp-end fieldset { border: 0; padding: 0; margin: 0; }
+.tp-end > div { max-width: 420px; }
+.tp-end .ap-actions { margin-top: 16px; }
+.tp-own { display: block; width: 84px; height: 84px; margin-bottom: 6px; background: linear-gradient(135deg, #cbc4b9 0 33%, #a9a9a8 33% 66%, #5a5b5e 66%); }
+@media (max-width: 900px) { .ac-frame:has(.tp) { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1080px) {
+  .tp { grid-template-columns: minmax(0, 1fr); }
+  /* The list comes right under the plan, so that a piece is pulled up without moving the page. */
+  .tp { gap: 0; }
+  .tp-plan { display: contents; }
+  .tp-bar { order: 1; }
+  .tp-frame { order: 2; }
+  .tp-notice { order: 3; }
+  .tp-tray { order: 4; margin-top: 6px; }
+  .tp-under { order: 5; margin-top: 26px; }
+  .tp-sum { order: 6; }
+  /* A finger slides the list sideways and pulls a piece up to the plan. */
+  .tp-products { grid-auto-flow: column; grid-auto-columns: max-content; max-height: none; padding: 0 0 10px; overflow: auto hidden; }
+  .tp-product header { width: 240px; }
+  .tp-product ul { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 118px; }
+  .tp-tile { touch-action: pan-x; }
+}
+@media (max-width: 640px) {
+  .tp-size .ap-field { flex: 1 1 130px; }
+  .tp-bar { min-height: 96px; align-content: start; }
+  .tp-bar p { width: 100%; }
+  .tp-bar .ap-button { padding-inline: 12px; }
+  .tp-gap i { font-size: 11px; padding: 0 3px; }
+}

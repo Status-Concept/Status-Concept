@@ -39,13 +39,6 @@
 .ac-sign form .ap-field { width: 100%; }
 .ac-google { display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; min-height: 52px; border: 1px solid var(--field-line); background: var(--white); font-size: 16px !important; color: var(--text-dark) !important; }
 .ac-google:hover { background: var(--off-white); }
-.ac-terrace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 60px); align-items: center; margin-top: 30px; }
-.ac-ground { display: grid; place-items: center; min-height: 300px; padding: 34px !important; background: var(--off-white); }
-.ac-ground div { position: relative; display: grid; place-items: center; width: 100%; max-width: 380px; max-height: 420px; border: 1.5px solid var(--accent); background: var(--white); }
-.ac-ground span { position: absolute; font-size: 14px; }
-.ac-ground span:first-child { top: -27px; }
-.ac-ground span:nth-child(2) { left: 8px; }
-.ac-ground b { font-size: 28px; font-weight: 200 !important; }
 .ac-fabrics { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 16px; margin-top: 10px; }
 .ac-fabrics button { width: 84px; padding: 0 0 6px; border: 0; border-bottom: 2px solid transparent; background: none; text-align: left; line-height: 1.3; }
 .ac-fabrics img { width: 84px; height: 84px; object-fit: cover; margin-bottom: 6px; }
@@ -63,7 +56,7 @@
   .ac-nav .active { border-bottom-color: var(--accent); }
   .ac-sign { grid-template-columns: minmax(0, 1fr); }
   .ac-sign > img { order: -1; height: 36vh; }
-  .ac-terrace, .ac-visit { grid-template-columns: minmax(0, 1fr); }
+  .ac-visit { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 640px) {
   .ac-top { flex-wrap: wrap; }
