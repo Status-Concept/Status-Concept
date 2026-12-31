@@ -2,6 +2,7 @@ import { expect, it } from 'vitest'
 import { glatzDetails } from './glatzDetails'
 import { isInternalCode } from '../utils/productLabels'
 import { kitchenDetails } from './kitchenDetails'
+import { ptTaglines } from './productCopyPt'
 
 it('ends the headline of each parasol and leaves the registrations out', () => {
   for (const [id, { tagline, desc }] of Object.entries(glatzDetails)) {
@@ -24,4 +25,10 @@ it('counts the fabric qualities only when the sheet lists as many classes', () =
 it('knows the size numbers of the parasols from the codes of the supplier', () => {
   for (const product of Object.values(glatzDetails)) for (const { sku } of product.sizeOptions || []) expect(isInternalCode(sku), sku).toBe(true)
   for (const product of Object.values(kitchenDetails)) for (const { sku } of product.sizeOptions || []) expect(isInternalCode(sku), sku).toBe(false)
+})
+
+it('describes the parasols calmly, in both languages', () => {
+  const advert = /masterpiece|queen of|rolls-royce|night owl|as if by magic|supreme|dolce vita|child's play|new normal/i
+  for (const [id, { desc, tagline }] of Object.entries(glatzDetails)) expect(`${desc} ${tagline}`, id).not.toMatch(advert)
+  for (const [id, text] of Object.entries(ptTaglines)) if (id.startsWith('glatz-')) expect(text, id).not.toMatch(/rolls-royce/i)
 })
