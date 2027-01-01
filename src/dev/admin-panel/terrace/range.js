@@ -1,14 +1,15 @@
 import { inspirationSets } from '../../../data/inspirationSets'
 import { products } from '../sample'
+import { offSite } from './offSite'
 
 // Two tables are on the site only as photographs of Inspiration, with pieces that have no page of their own.
 const onlyPhotographed = ['bern', 'bella-reclining-dining-set']
 
-/** Everything the site shows that can stand on a terrace. */
-export const range = [...products, ...inspirationSets.filter(set => onlyPhotographed.includes(set.id)).map(set => ({ id: set.id, name: set.ptName, nameEn: set.name, collection: set.ptCollection || set.collection, category: 'dining' }))]
+/** Everything that can stand on a terrace: what the site shows, and then what it does not. */
+export const range = [...products, ...inspirationSets.filter(set => onlyPhotographed.includes(set.id)).map(set => ({ id: set.id, name: set.ptName, nameEn: set.name, collection: set.ptCollection || set.collection, category: 'dining' })), ...offSite]
 export const rangeById = Object.fromEntries(range.map(product => [product.id, product]))
 
-export const kinds = [['lounge', 'Salas'], ['dining', 'Refeições'], ['tables', 'Mesas'], ['kitchen', 'Cozinhas'], ['sunlounger', 'Espreguiçadeiras'], ['shade', 'Chapéus']]
+export const kinds = [['lounge', 'Salas'], ['dining', 'Refeições'], ['tables', 'Mesas'], ['kitchen', 'Cozinhas'], ['sunlounger', 'Espreguiçadeiras'], ['shade', 'Chapéus'], ['pergola', 'Pérgulas']]
   .map(([key, name]) => ({ key, name, ids: range.filter(product => product.category === key).map(product => product.id) }))
 
 const plain = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()

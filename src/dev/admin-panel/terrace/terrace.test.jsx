@@ -4,11 +4,13 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { MemoryRouter } from 'react-router-dom'
 import { examplePlan } from './examplePlan'
 import { canopySize, covered, dims, footprint, freePlace, gaps, isOutside, moved, settled } from './layout'
-import { planPieces } from './pieces'
+import { planPieces, sizeName } from './pieces'
 import { products } from '../sample'
 import { inspirationSets } from '../../../data/inspirationSets'
 import { publicSearchProducts } from '../../../data/productCatalog'
+import { allProducts, routableProducts } from '../../../data/productCatalog.source'
 import { kinds, range, search } from './range'
+import { offSite } from './offSite'
 import Planner from './Planner'
 
 const area = { width: 700, depth: 500 }
@@ -41,7 +43,7 @@ describe('the size of a piece on the plan', () => {
     expect(unit('teak-modular-outdoor-kitchen-90')).toMatchObject({ w: 69.5, d: 69.5 })
     for (const start of ['teak-carbon-line-4-burner', 'teak-carbon-line-black-single-fridge', 'teak-modular-outdoor-kitchen-barbecue', 'teak-modular-outdoor-kitchen-corner', 'teak-carbon-line-kamado-table']) expect(unit(start).w, start).toBeUndefined()
   })
-  it('has a view from above for every piece on the site', () => {
+  it('has a view from above for every piece', () => {
     const bare = range.flatMap(product => planPieces(product.id).pieces).filter(piece => !piece.look.src).map(piece => piece.key)
     // No photograph shows the shape of this one.
     expect(bare).toEqual(['berlin-modular-sofa:1'])
@@ -60,6 +62,17 @@ describe('the range', () => {
   })
   it('has both sizes of the Bali sun lounger, and no measurement for the one that has none', () => {
     expect(planPieces('bali').pieces.map(piece => [piece.part, piece.w])).toEqual([['Espreguiçadeira individual', 90], ['Espreguiçadeira dupla', undefined]])
+  })
+  it('has the whole catalogue, and not only what the site shows', () => {
+    // Two records are photographs of a part, and a set that is not sold has no photograph.
+    const left = ['local-product-72fcff5f1b7f', 'local-product-ab6eb75f4a18', 'zanzibar-2']
+    expect([...allProducts, ...routableProducts].map(product => product.id).filter(id => !listed.includes(id) && !left.includes(id))).toEqual([])
+    expect(offSite.filter(product => publicSearchProducts.some(({ id }) => id === product.id))).toEqual([])
+    // A parasol stands on a base of its own, and a pergola may hang from the wall.
+    expect(['glatz-fortello-pro', 'glatz-fortano', 'b-cube-urban'].map(id => planPieces(id).pieces[0].look.base)).toEqual([true, true, false])
+    // Only one of them has published measurements.
+    const sized = offSite.filter(({ id }) => planPieces(id).pieces.some(piece => piece.w || !piece.unmeasured))
+    expect(sized.map(({ id }) => [id, planPieces(id).pieces.map(sizeName)])).toEqual([['glatz-fortello-pro', ['350 × 350 cm', '400 × 400 cm', '400 × 300 cm']]])
   })
   it('finds a piece by any of its words, with or without accents', () => {
     const found = text => search(text).flatMap(kind => kind.ids)

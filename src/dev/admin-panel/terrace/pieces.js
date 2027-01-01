@@ -33,7 +33,7 @@ const parts = {
 // Covered in fabric from end to end, so another fabric can be tried on the whole picture.
 const covered = new Set(['sicily-modular-set', 'sicily-chaise', 'berlin-modular-sofa', 'berlin', 'berlin-nature-grey-set', 'berlin-three-seater', 'berlin-armchair', 'antigua-sofa-pair', 'antigua-three-seater', 'antigua-two-seater', 'antigua-xl-lounge', 'aruba-s-lounge', 'dunbar-lounge', 'santorini-lounge', 'versailles-lounge'])
 // These modules exist with the arm on either side.
-const either = new Set(['berlin-modular-sofa:3', 'berlin-modular-sofa:4', 'local-product-e1b6a6b0bc6b:a'])
+const either = new Set(['berlin-modular-sofa:3', 'berlin-modular-sofa:4', 'local-product-e1b6a6b0bc6b:a', 'milan-able:d'])
 // A version with its own page address and photographs, and no measurements.
 const versions = { bali: [['double', 'Espreguiçadeira dupla']] }
 
@@ -61,10 +61,18 @@ export function planPieces(id, typed = {}) {
   const product = rangeById[id]
   const page = pageProduct(id) || {}
   const piece = (key, part, look, size) => ({ key: `${id}:${key}`, id, name: product.name, part, look, solid: look.solid, over: false, ...(size || typed[`${id}:${key}`]), unmeasured: !size })
+  if (product.pieces) {
+    const roof = product.category === 'shade' || product.category === 'pergola'
+    const pieces = product.pieces.map(([name, from, w, d], index) => {
+      const letter = 'abcdefgh'[index]
+      return { ...piece(letter, name || product.name, { ...view(from), either: either.has(`${id}:${letter}`), canopy: roof, base: product.category === 'shade' }, w && { w, d }), over: roof }
+    })
+    return { product, pieces, ...(pieces[0].w && !pieces[0].unmeasured ? { sizes: true } : { reason: missing }) }
+  }
   if (product.category === 'shade') {
     const pieces = (page.sizeOptions || []).flatMap(({ sku, label }) => {
       const size = canopySize(label)
-      return size ? [{ ...piece(sku, 'Chapéu de sol', { ...view(`${id}--${size.round ? 'round' : size.w === size.d ? 'square' : 'rect'}`), canopy: true }, size), over: true }] : []
+      return size ? [{ ...piece(sku, 'Chapéu de sol', { ...view(`${id}--${size.round ? 'round' : size.w === size.d ? 'square' : 'rect'}`), canopy: true, base: true }, size), over: true }] : []
     })
     return { product, pieces, sizes: true }
   }

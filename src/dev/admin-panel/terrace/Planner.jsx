@@ -163,7 +163,7 @@ export default function Planner({ lists, plan, setPlan }) {
             <div role="group" aria-label="Tecido"><span>Tecido</span>{swatch('fabric', '', 'Cor da fotografia', <i className="tp-own" />)}{swatches.map(([name, key, src]) => swatch('fabric', key, name, <img src={src} alt="" />))}</div>
             <p><b key={used}>{square(Math.max(0, floorSpace - used))}</b> livres</p>
           </div>
-          <p className="tp-notice" role="status">{notice || (outside.length ? `${plural(outside.length, 'peça ficou', 'peças ficaram')} fora do terraço.` : selected?.look.canopy ? 'A base do chapéu também ocupa chão.' : '')}</p>
+          <p className="tp-notice" role="status">{notice || (outside.length ? `${plural(outside.length, 'peça ficou', 'peças ficaram')} fora do terraço.` : selected?.look.base ? 'A base do chapéu também ocupa chão.' : '')}</p>
         </section>
 
         <Tray lists={lists} typed={plan.typed} fabric={plan.fabric} hands={hands} />
