@@ -24,6 +24,8 @@ const page = address => renderToStaticMarkup(<MemoryRouter initialEntries={[addr
   // React numbers its ids by position, and a file can move without the page changing.
   .replace(/_R_\w*_/g, '')
   .replace(/\/src\/[^"' ]*\//g, '')
+  // The footer says the current year: the codes were recorded in 2026, and a new year changes no page.
+  .replace(/© \d{4} STATVS/g, '© 2026 STATVS')
 
 const code = html => createHash('sha256').update(html).digest('hex').slice(0, 12)
 const pagesOf = addresses => new Map(addresses.map(address => [address, page(address)]))
