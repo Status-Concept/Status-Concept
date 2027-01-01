@@ -6,6 +6,9 @@ import { examplePlan } from './examplePlan'
 import { canopySize, covered, dims, footprint, freePlace, gaps, isOutside, moved, settled } from './layout'
 import { planPieces } from './pieces'
 import { products } from '../sample'
+import { inspirationSets } from '../../../data/inspirationSets'
+import { publicSearchProducts } from '../../../data/productCatalog'
+import { kinds, range, search } from './range'
 import Planner from './Planner'
 
 const area = { width: 700, depth: 500 }
@@ -39,9 +42,30 @@ describe('the size of a piece on the plan', () => {
     for (const start of ['teak-carbon-line-4-burner', 'teak-carbon-line-black-single-fridge', 'teak-modular-outdoor-kitchen-barbecue', 'teak-modular-outdoor-kitchen-corner', 'teak-carbon-line-kamado-table']) expect(unit(start).w, start).toBeUndefined()
   })
   it('has a view from above for every piece on the site', () => {
-    const bare = products.flatMap(product => planPieces(product.id).pieces).filter(piece => !piece.look.src).map(piece => piece.key)
+    const bare = range.flatMap(product => planPieces(product.id).pieces).filter(piece => !piece.look.src).map(piece => piece.key)
     // No photograph shows the shape of this one.
     expect(bare).toEqual(['berlin-modular-sofa:1'])
+  })
+})
+
+describe('the range', () => {
+  const listed = kinds.flatMap(kind => kind.ids)
+  it('lists every product of the site once, under its kind', () => {
+    expect(new Set(listed).size).toBe(listed.length)
+    expect(publicSearchProducts.map(product => product.id).filter(id => !listed.includes(id))).toEqual([])
+    for (const id of listed) expect(planPieces(id).pieces.length, id).toBeGreaterThan(0)
+  })
+  it('has the pieces of every table on Inspiration, sold alone or not', () => {
+    for (const set of inspirationSets) expect(listed.includes(set.id) || (set.pieces.length > 0 && set.pieces.every(piece => listed.includes(piece.id))), set.id).toBe(true)
+  })
+  it('has both sizes of the Bali sun lounger, and no measurement for the one that has none', () => {
+    expect(planPieces('bali').pieces.map(piece => [piece.part, piece.w])).toEqual([['Espreguiçadeira individual', 90], ['Espreguiçadeira dupla', undefined]])
+  })
+  it('finds a piece by any of its words, with or without accents', () => {
+    const found = text => search(text).flatMap(kind => kind.ids)
+    expect(found('sofa tahiti')).toContain('tahiti-2')
+    expect(found('espreguicadeira')).toContain('bali')
+    expect(found('nada disto')).toEqual([])
   })
 })
 
@@ -98,8 +122,9 @@ describe('the page of the plan', () => {
   afterEach(cleanup)
   const onPlan = () => within(screen.getByRole('region', { name: 'Planta do terraço' }))
   const add = name => fireEvent.click(screen.getByRole('button', { name }))
+  const saved = () => { render(<Page />); fireEvent.click(screen.getByRole('button', { name: /^Favoritos/ })) }
   it('works with the keyboard alone', () => {
-    render(<Page />)
+    saved()
     add(/^Pôr no terraço: Módulo central/)
     const piece = () => onPlan().getByRole('button', { name: /Módulo central/ })
     expect(piece().getAttribute('aria-label')).toMatch(/105 × 110 cm, a 0 m da esquerda e 0 m de cima/)
@@ -113,7 +138,7 @@ describe('the page of the plan', () => {
     expect(piece()).toBeTruthy()
   })
   it('asks for the measurements that are missing, and then the piece goes on the plan', () => {
-    render(<Page />)
+    saved()
     expect(screen.queryByRole('button', { name: /Pôr no terraço.*Tahiti/ })).toBeNull()
     add(/^Escrever as medidas: Mesa de centro/)
     fireEvent.change(screen.getByLabelText('Largura em centímetros'), { target: { value: '120' } })
@@ -129,7 +154,7 @@ describe('the page of the plan', () => {
     expect(onPlan().getByRole('button', { name: /Mesa de centro.*140 × 100 cm/ })).toBeTruthy()
   })
   it('keeps the tools beside the chosen piece', () => {
-    render(<Page />)
+    saved()
     expect(onPlan().getByText('Arraste uma peça para aqui')).toBeTruthy()
     add(/^Pôr no terraço: Módulo central/)
     const tools = () => within(onPlan().getByRole('group', { name: 'Módulo central' }))
@@ -139,14 +164,24 @@ describe('the page of the plan', () => {
     expect(onPlan().getAllByRole('button', { name: /^Módulo central/ })).toHaveLength(1)
     expect(onPlan().queryByRole('button', { name: 'Rodar' })).toBeNull()
   })
-  it('opens the whole range by kind of piece', () => {
+  it('opens on the whole range, and narrows it by kind, saved or search', () => {
     render(<Page />)
-    fireEvent.click(screen.getByRole('button', { name: 'Todas' }))
-    fireEvent.change(screen.getByLabelText('Tipo de peça'), { target: { value: 'kitchen' } })
-    expect(screen.getAllByRole('button', { name: /^Pôr no terraço: Módulo/ }).length).toBeGreaterThan(25)
+    const kind = name => screen.getByRole('button', { name })
+    const tiles = () => screen.getAllByRole('button', { name: /^(Pôr no terraço|Escrever as medidas): / })
+    expect(kind(`Tudo ${range.length}`).getAttribute('aria-pressed')).toBe('true')
+    const all = tiles().length
+    expect(all).toBeGreaterThan(200)
+    fireEvent.click(kind(/^Cozinhas/))
+    expect(tiles()).toHaveLength(50)
+    fireEvent.click(kind(/^Favoritos/))
+    expect(tiles()).toHaveLength(6)
+    fireEvent.change(screen.getByLabelText('Procurar peças'), { target: { value: 'gibraltar' } })
+    expect(tiles()).toHaveLength(1)
+    fireEvent.click(kind(/^Tudo/))
+    expect(tiles()).toHaveLength(all)
   })
   it('warns about what a smaller terrace leaves outside', () => {
-    render(<Page />)
+    saved()
     add(/^Pôr no terraço: Módulo central/); add(/^Pôr no terraço: Módulo central/)
     const width = screen.getByLabelText('Largura em metros')
     fireEvent.change(width, { target: { value: '1.5' } }); fireEvent.blur(width)

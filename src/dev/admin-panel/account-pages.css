@@ -1,8 +1,18 @@
 /* The customer's account is a page of the site: its header, its type, its edges and its photographs. */
 .ap-account { --header-h: 77px; --text-grey: #625e56; --accent: #726044; min-height: 100vh; padding-top: var(--header-h); overflow-x: clip; font-size: 16px; }
 .ac-site { min-height: 0; font-weight: 400; color: var(--text-dark); line-height: normal; }
-.ac-tabs .terrace-categories > :last-child { margin-left: auto; color: var(--text-grey); }
-.ac-main { max-width: 1920px; min-height: 60vh; margin: 0 auto; padding: clamp(18px, 2vw, 32px) var(--terrace-edge) clamp(56px, 7vw, 112px); }
+/* As in any settings: the pages down the left side, the chosen one beside them. */
+.ac-shell { display: grid; grid-template-columns: 208px minmax(0, 1fr); max-width: 1920px; margin: 0 auto; padding: 0 var(--terrace-edge); }
+.ac-side { padding-top: clamp(22px, 2.3vw, 36px); border-right: 1px solid var(--mid-grey); }
+.ac-menu { position: sticky; top: calc(var(--header-h) + 28px); display: grid; }
+.ac-menu > b { overflow: hidden; margin-bottom: 18px; padding-right: 16px; font: 400 21px/1.25 var(--display); letter-spacing: -.02em; text-overflow: ellipsis; white-space: nowrap; }
+.ac-menu a, .ac-back { display: flex; align-items: center; gap: 14px; min-height: 48px; text-decoration: none; color: var(--text-grey); font-size: 16px; }
+.ac-menu a { margin-right: -1px; border-right: 2px solid transparent; }
+.ac-menu a:hover { color: var(--text-dark); }
+.ac-menu a.active { color: var(--text-dark); font-weight: 400; border-right-color: var(--text-dark); }
+.ac-menu > a { margin-top: 18px; }
+.ac-back { display: none; }
+.ac-main { min-width: 0; min-height: 60vh; padding: clamp(18px, 2vw, 32px) 0 clamp(56px, 7vw, 112px) clamp(28px, 3vw, 56px); }
 .ap-account :is(h1, h2):where(:not(.ac-site *)) { font-family: var(--display); font-weight: 400; color: var(--text-dark); }
 .ap-account h1:where(:not(.ac-site *)) { font-size: clamp(2rem, 3.3vw, 3.75rem); line-height: 1.04; letter-spacing: -.035em; text-wrap: balance; }
 .ap-account h2:where(:not(.ac-site *)) { font-size: clamp(19px, 1.7vw, 26px); line-height: 1.2; letter-spacing: -.02em; }
@@ -52,7 +62,9 @@
 
 .ac-bought .ap-photo { width: 100%; aspect-ratio: 4 / 3; margin-bottom: 16px; }
 .ac-bought .ap-actions { margin-top: 18px; }
-.ac-narrow { max-width: 540px; }
+.ap-account .ac-set { display: grid; grid-template-columns: minmax(120px, 220px) minmax(0, 540px); gap: 18px clamp(24px, 4vw, 64px); margin-top: 0; padding: clamp(24px, 2.6vw, 38px) 0; border-top: 1px solid var(--mid-grey); }
+.ac-set > div { display: grid; gap: 16px; }
+.ac-set .ap-actions { margin-top: 10px; }
 .ac-ask { padding: 20px; background: var(--off-white); border-left: 2px solid var(--bad); }
 .ac-ask .ap-actions { margin-top: 14px; }
 
@@ -76,6 +88,20 @@
   .ac-heart:active svg { scale: .8; }
 }
 @media (max-width: 900px) {
+  .ac-shell { grid-template-columns: minmax(0, 1fr); }
+  .ac-side { padding-top: 10px; border-right: 0; }
+  .ac-side:not(.is-first) .ac-menu { display: none; }
+  .ac-side:not(.is-first) .ac-back { display: flex; gap: 6px; width: max-content; margin-left: -6px; }
+  .ac-side.is-first { padding-top: 24px; }
+  .ac-menu { position: static; }
+  .ac-menu > b { margin-bottom: 10px; font-size: 27px; }
+  .ac-menu li, .ac-menu > a { border-bottom: 1px solid var(--mid-grey); }
+  .ac-menu a { min-height: 56px; margin: 0; border-right: 0; color: var(--text-dark); }
+  .ac-menu > a { color: var(--text-grey); }
+  .ac-menu li:has(.active) { display: none; }
+  .ac-main { padding-left: 0; }
+  .ac-side:not(.is-first) + .ac-main { padding-top: 4px; }
+  .ap-account .ac-set { grid-template-columns: minmax(0, 1fr); }
   .ac-two, .ac-order { grid-template-columns: minmax(0, 1fr); }
   .ac-pieces { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ac-sign { grid-template-columns: minmax(0, 1fr); }

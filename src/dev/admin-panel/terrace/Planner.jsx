@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Button, plural } from '../ui'
 import { covered, dims, fits, freePlace, gaps, isOutside, moved, settled, STEP } from './layout'
 import { sizeName } from './pieces'
@@ -88,7 +88,7 @@ export default function Planner({ lists, plan, setPlan }) {
     if (place) { if (place.x !== item.x || place.y !== item.y || from.isNew) { next.current = () => land(node(place.id)); replace(place) } setActive(place.id) }
     else if (over) setNotice(fits(item, area) ? 'Aqui não cabe.' : 'É maior do que o terraço.')
   }
-  const dragging = (item, isNew) => ({ onPointerDown: event => start(event, item, isNew), onPointerMove: pull, onPointerUp: drop, onPointerCancel: drop })
+  const dragging = item => ({ onPointerDown: event => start(event, item, false), onPointerMove: pull, onPointerUp: drop, onPointerCancel: drop })
   const keys = (event, item) => {
     const way = arrows[event.key]
     if (way) { event.preventDefault(); const step = event.shiftKey ? 50 : STEP; change({ ...item, x: item.x + way[0] * step, y: item.y + way[1] * step }, moved, 'Está encostada a outra peça.') }
@@ -104,6 +104,14 @@ export default function Planner({ lists, plan, setPlan }) {
     if (sized.some((item, index) => item !== items[index])) put(() => sized)
     setNotice(sized.some(item => item.key === piece.key && item.w !== size.w) ? 'Com essas medidas não cabe onde está.' : '')
   }
+
+  // The list keeps the same hands for as long as it is open, so it does not have to be drawn again with each step of a drag.
+  const now = useRef(null)
+  useLayoutEffect(() => { now.current = { add, measure, start, pull, drop, fresh } })
+  const hands = useMemo(() => ({
+    add: (...piece) => now.current.add(...piece), measure: (...piece) => now.current.measure(...piece),
+    dragging: piece => ({ onPointerDown: event => now.current.start(event, now.current.fresh(piece), true), onPointerMove: event => now.current.pull(event), onPointerUp: event => now.current.drop(event), onPointerCancel: event => now.current.drop(event) }),
+  }), [])
 
   const side = (key, name) => (
     <label className={'tp-side is-' + key}><input type="number" min="1" max="30" step="0.1" aria-label={`${name} em metros`} key={area[key]} defaultValue={area[key] / 100} onFocus={event => event.target.select()} onBlur={event => resize(key, event.target.value)} onKeyDown={event => event.key === 'Enter' && resize(key, event.target.value)} /> m</label>
@@ -121,6 +129,7 @@ export default function Planner({ lists, plan, setPlan }) {
         <section className="tp-plan" aria-label="Planta do terraço">
           <div className="tp-frame" style={{ '--ratio': area.width / area.depth }}>
             {side('width', 'Largura')}{side('depth', 'Fundo')}
+            <div className="tp-undo"><Tool name="Anular" disabled={!plan.past.length} onClick={undo}><Undo /></Tool><button type="button" className="tp-word" aria-label="Limpar tudo" disabled={!items.length} onClick={() => { board.current.querySelectorAll('.tp-piece').forEach(fade); put(() => []); setActive(null); setNotice('') }}>Limpar</button></div>
             <div ref={board} tabIndex={-1} className={'tp-board' + (drag?.over && !drag.place ? ' is-refused' : '')} style={{ aspectRatio: `${area.width} / ${area.depth}`, '--metres': area.width / 100 }}
               onPointerDown={event => { if (event.target === event.currentTarget) { setActive(null); setNotice('') } }}>
               {floors.map(([key]) => <span key={key} className={`tp-floor is-${key}`} data-on={plan.floor === key || undefined} />)}
@@ -153,12 +162,11 @@ export default function Planner({ lists, plan, setPlan }) {
             <div role="group" aria-label="Chão"><span>Chão</span>{floors.map(([key, name]) => swatch('floor', key, name, <i className={`tp-floor is-${key}`} data-on />))}</div>
             <div role="group" aria-label="Tecido"><span>Tecido</span>{swatch('fabric', '', 'Cor da fotografia', <i className="tp-own" />)}{swatches.map(([name, key, src]) => swatch('fabric', key, name, <img src={src} alt="" />))}</div>
             <p><b key={used}>{square(Math.max(0, floorSpace - used))}</b> livres</p>
-            <div><Tool name="Anular" disabled={!plan.past.length} onClick={undo}><Undo /></Tool><button type="button" className="tp-word" aria-label="Limpar tudo" disabled={!items.length} onClick={() => { board.current.querySelectorAll('.tp-piece').forEach(fade); put(() => []); setActive(null); setNotice('') }}>Limpar</button></div>
           </div>
           <p className="tp-notice" role="status">{notice || (outside.length ? `${plural(outside.length, 'peça ficou', 'peças ficaram')} fora do terraço.` : selected?.look.canopy ? 'A base do chapéu também ocupa chão.' : '')}</p>
         </section>
 
-        <Tray lists={lists} plan={plan} measure={measure} add={add} dragging={piece => dragging(fresh(piece), true)} />
+        <Tray lists={lists} typed={plan.typed} fabric={plan.fabric} hands={hands} />
       </div>
       <p className="ap-note tp-note">Vistas geradas a partir das fotografias. A loja confirma as medidas.</p>
       {drag?.isNew && !drag.place && <Ghost drag={drag} fabric={plan.fabric} />}

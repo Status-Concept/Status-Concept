@@ -63,19 +63,27 @@ export function MyData({ person, setPerson }) {
   const set = values => setPerson(now => ({ ...now, ...values }))
   return (
     <>
-      <Head title="Dados e privacidade" />
-      <div className="ac-narrow ap-form">
-        <Field label="Nome"><input value={person.name} onChange={event => set({ name: event.target.value })} /></Field>
-        <Field label="Email"><input value={person.email} readOnly /></Field>
-        <div className="ap-switches">
+      <Head title="Definições" />
+      <section className="ac-set">
+        <h2>Dados</h2>
+        <div><Field label="Nome"><input value={person.name} onChange={event => set({ name: event.target.value })} /></Field><Field label="Email"><input value={person.email} readOnly /></Field></div>
+      </section>
+      <section className="ac-set">
+        <h2>Avisos</h2>
+        <div>
           <Switch label="Novidades por email" checked={person.news} onChange={news => set({ news })} />
           <Switch label="Lembretes dos favoritos" checked={person.reminders} onChange={reminders => set({ reminders })} />
-          <Switch label="Peças que vi há pouco" checked={person.history} onChange={history => set({ history })} />
         </div>
-        <div className="ap-actions"><Button onClick={() => setSaid('No site verdadeiro, descarrega um ficheiro com tudo.')}>Descarregar dados</Button><Button kind="quiet" onClick={() => setAsked(true)}>Apagar a conta</Button></div>
-        {asked && <div className="ac-ask" role="alert"><p>Apaga favoritos, listas e terraço. Não se pode anular.</p><div className="ap-actions"><Button kind="solid" onClick={() => { setAsked(false); setSaid('No desenho, nada foi apagado.') }}>Apagar tudo</Button><Button onClick={() => setAsked(false)}>Cancelar</Button></div></div>}
-        <p className="ap-note" role="status">{said}</p>
-      </div>
+      </section>
+      <section className="ac-set">
+        <h2>Privacidade</h2>
+        <div>
+          <Switch label="Peças que vi há pouco" checked={person.history} onChange={history => set({ history })} />
+          <div className="ap-actions"><Button onClick={() => setSaid('No site verdadeiro, descarrega um ficheiro com tudo.')}>Descarregar dados</Button><Button kind="quiet" onClick={() => setAsked(true)}>Apagar a conta</Button></div>
+          {asked && <div className="ac-ask" role="alert"><p>Apaga favoritos, listas e terraço. Não se pode anular.</p><div className="ap-actions"><Button kind="solid" onClick={() => { setAsked(false); setSaid('No desenho, nada foi apagado.') }}>Apagar tudo</Button><Button onClick={() => setAsked(false)}>Cancelar</Button></div></div>}
+          <p className="ap-note" role="status">{said}</p>
+        </div>
+      </section>
     </>
   )
 }

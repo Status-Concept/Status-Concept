@@ -1,30 +1,47 @@
-import { useEffect, useRef, useState } from 'react'
-import { Button, Choice, Cross } from '../ui'
-import { categories, products } from '../sample'
+import { memo, useEffect, useMemo, useRef, useState } from 'react'
+import { Button, Cross } from '../ui'
+import { kinds, range, search } from './range'
 import { planPieces, sizeName } from './pieces'
-import { Ruler } from './icons'
+import { Heart, Look, Ruler } from './icons'
 import TopView from './TopView'
 
-/** The pieces to put on the plan: pictures and names. The size shows on the plan, where it matters. */
-export default function Tray({ lists, plan, measure, add, dragging }) {
-  const [listId, setListId] = useState(lists[0].id)
-  const [category, setCategory] = useState(categories[0][0])
+// The ones that can go straight to the plan come first.
+const ready = new Set(range.filter(product => planPieces(product.id).pieces.some(piece => piece.w)).map(product => product.id))
+const readyFirst = group => ({ ...group, ids: [...group.ids.filter(id => ready.has(id)), ...group.ids.filter(id => !ready.has(id))] })
+
+/**
+ * The pieces to put on the plan: pictures and names. It opens on everything the shop has, by kind. The size shows on the plan, where it
+ * matters. While a piece is dragged nothing here changes, and the list is long, so it is not drawn again.
+ */
+export default memo(function Tray({ lists, typed, fabric, hands }) {
+  const [kind, setKind] = useState('all')
+  const [text, setText] = useState('')
   const [asked, setAsked] = useState(null)
-  const list = listId === 'all' ? { id: 'all', pieces: products.filter(product => product.category === category).map(product => product.id) } : lists.find(item => item.id === listId) || lists[0]
+  const saved = new Set(lists.flatMap(list => list.pieces)).size
+  const groups = text.trim() ? search(text) : kind === 'saved' ? lists.map(list => ({ key: list.id, name: list.name, ids: list.pieces })).filter(list => list.ids.length) : kinds.filter(item => kind === 'all' || item.key === kind)
+  const shown = groups.map(readyFirst)
+  const tab = (key, name, count) => <button key={key} type="button" aria-pressed={!text.trim() && kind === key} onClick={() => { setKind(key); setText('') }}>{name} <small>{count}</small></button>
   return (
-    <section className="tp-tray" aria-label="As suas peças">
-      <Choice label="Lista" options={[...lists.map(item => [item.id, item.name]), ['all', 'Todas']]} value={list.id} onChange={setListId} />
-      {listId === 'all' && <select aria-label="Tipo de peça" value={category} onChange={event => setCategory(event.target.value)}>{categories.map(([key, name]) => <option key={key} value={key}>{name}</option>)}</select>}
-      {list.pieces.length
-        ? <ul className="tp-products" key={list.id + category}>{list.pieces.map(id => <Product key={id} id={id} plan={plan} add={add} ask={setAsked} dragging={dragging} />)}</ul>
-        : <p className="ap-note">Lista vazia</p>}
-      {asked && <Measure {...asked} fabric={plan.fabric} onClose={() => setAsked(null)} onUse={(size, from) => { setAsked(null); measure(asked.piece, size); if (!asked.piece.w) add({ ...asked.piece, ...size }, 0, false, from) }} />}
+    <section className="tp-tray" aria-label="Peças">
+      <label className="tp-search"><Look /><input type="search" value={text} placeholder="Procurar" aria-label="Procurar peças" autoComplete="off" onChange={event => setText(event.target.value)} /></label>
+      <div className="tp-kinds" role="group" aria-label="Tipo de peça">
+        {tab('all', 'Tudo', range.length)}
+        {tab('saved', <><Heart />Favoritos</>, saved)}
+        {kinds.map(({ key, name, ids }) => tab(key, name, ids.length))}
+      </div>
+      {shown.length
+        ? <ul className="tp-products" key={text.trim() ? 'search' : kind}>{shown.flatMap(group => [
+            shown.length > 1 && <li key={group.key} className="tp-kind">{group.name}</li>,
+            ...group.ids.map(id => <Product key={group.key + id} id={id} typed={typed} fabric={fabric} hands={hands} ask={setAsked} />),
+          ])}</ul>
+        : <p className="tp-nothing">{text.trim() ? 'Nada com esse nome' : 'Ainda sem favoritos'}</p>}
+      {asked && <Measure {...asked} fabric={fabric} onClose={() => setAsked(null)} onUse={(size, from) => { setAsked(null); hands.measure(asked.piece, size); if (!asked.piece.w) hands.add({ ...asked.piece, ...size }, 0, false, from) }} />}
     </section>
   )
-}
+})
 
-function Product({ id, plan, add, ask, dragging }) {
-  const { product, pieces, sizes } = planPieces(id, plan.typed)
+const Product = memo(function Product({ id, typed, fabric, hands, ask }) {
+  const { product, pieces, sizes } = useMemo(() => planPieces(id, typed), [id, typed])
   const [size, setSize] = useState(0)
   const shown = sizes ? pieces.slice(size, size + 1) : pieces
   const alone = shown.length === 1
@@ -33,12 +50,12 @@ function Product({ id, plan, add, ask, dragging }) {
       {!alone && <li className="tp-set">{product.name}</li>}
       {shown.map(piece => {
         const name = `${piece.part}, ${product.name}`
-        const picture = <><span style={{ '--size': piece.w ? Math.min(1, Math.sqrt(Math.max(piece.w, piece.d) / 230)) : 1 }}><TopView piece={piece} fabric={plan.fabric} /></span><b>{alone ? product.name : piece.part}</b></>
+        const picture = <><span style={{ '--size': piece.w ? Math.min(1, Math.sqrt(Math.max(piece.w, piece.d) / 230)) : 1 }}><TopView piece={piece} fabric={fabric} /></span><b>{alone ? product.name : piece.part}</b></>
         return (
           <li key={piece.key}>
             {piece.w
-              ? <button type="button" className="tp-tile" aria-label={`Pôr no terraço: ${name}, ${sizeName(piece)}`} title={`${piece.part}, ${sizeName(piece)}`} {...tile(dragging(piece))}
-                  onClick={event => { const { dataset } = event.currentTarget; if (dataset.dragged) delete dataset.dragged; else add(piece, 0, false, event.currentTarget.querySelector('.tv').getBoundingClientRect()) }}>{picture}</button>
+              ? <button type="button" className="tp-tile" aria-label={`Pôr no terraço: ${name}, ${sizeName(piece)}`} title={`${piece.part}, ${sizeName(piece)}`} {...tile(hands.dragging(piece))}
+                  onClick={event => { const { dataset } = event.currentTarget; if (dataset.dragged) delete dataset.dragged; else hands.add(piece, 0, false, event.currentTarget.querySelector('.tv').getBoundingClientRect()) }}>{picture}</button>
               : <button type="button" className="tp-tile is-blank" title="Faltam as medidas" aria-label={`Escrever as medidas: ${name}`} onClick={() => ask({ piece, name })}
                   onPointerDown={event => { if (event.pointerType === 'mouse') event.currentTarget.setPointerCapture(event.pointerId) }}>{picture}</button>}
             {piece.unmeasured && <button type="button" className="tp-measure-mark" tabIndex={piece.w ? 0 : -1} aria-hidden={!piece.w} aria-label={`Mudar as medidas: ${name}`} title="Mudar as medidas" onClick={() => ask({ piece, name })}><Ruler /></button>}
@@ -48,7 +65,7 @@ function Product({ id, plan, add, ask, dragging }) {
       })}
     </>
   )
-}
+})
 
 /** A piece the site gives no measurements for: whoever has them writes them along its sides, as on the plan. */
 function Measure({ piece, name, fabric, onClose, onUse }) {

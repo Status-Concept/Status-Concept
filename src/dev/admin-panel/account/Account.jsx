@@ -1,15 +1,14 @@
 import { useRef, useState } from 'react'
-import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
-import CategoryRail from '../../../components/catalogue/CategoryRail'
+import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { usePageMotion } from '../../../hooks/usePageMotion'
 import { SiteEnd, SiteTop } from './SiteFrame'
+import AccountMenu from './AccountMenu'
 import SignIn from './SignIn'
 import Favourites from './Favourites'
 import { Bought, MyData, Orders, Summary } from './AccountPages'
 import Planner from '../terrace/Planner'
 import { examplePlan } from '../terrace/examplePlan'
 
-const pages = [['resumo', 'Resumo'], ['favoritos', 'Favoritos'], ['terraco', 'Terraço'], ['pedidos', 'Pedidos'], ['pecas', 'Peças'], ['dados', 'Dados']]
 const firstLists = [
   { id: 'terrace', name: 'Terraço', pieces: ['sicily-modular-set', 'tokyo-lounge', 'glatz-fortano', 'tahiti-2'], note: '' },
   { id: 'pool', name: 'Piscina', pieces: ['crete-sun-lounger', 'gibraltar', 'glatz-sombrano-s-plus'], note: 'Confirmar se cabem três espreguiçadeiras.' },
@@ -33,11 +32,8 @@ export default function Account() {
         <Routes>
           <Route path="entrar" element={<SignIn onEnter={() => navigate('/conta/resumo')} />} />
           <Route path="*" element={(
-            <>
-              <div className="ac-site ac-tabs"><CategoryRail className="terrace-categories" aria-label="A minha conta">
-                {pages.map(([key, name]) => <NavLink key={key} to={'/conta/' + key}>{name}</NavLink>)}
-                <Link to="/conta/entrar">Sair</Link>
-              </CategoryRail></div>
+            <div className="ac-shell">
+              <AccountMenu person={person} first={pathname.endsWith('/resumo')} />
               <main className="ac-main" id="conteudo">
                 <Routes>
                   <Route path="resumo" element={<Summary {...props} plan={plan} />} />
@@ -49,7 +45,7 @@ export default function Account() {
                   <Route path="*" element={<Navigate to="/conta/entrar" replace />} />
                 </Routes>
               </main>
-            </>
+            </div>
           )} />
         </Routes>
       </div>
