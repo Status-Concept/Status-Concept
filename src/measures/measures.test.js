@@ -122,7 +122,7 @@ it('shares the file on a phone and downloads it on a computer', () => {
 })
 
 it('has every picture it names and no other, and each product and piece once', () => {
-  const named = new Set(products.flatMap(({ photo, pieces }) => [photo, ...pieces.map(([, , view]) => view)]))
+  const named = new Set(products.flatMap(({ photo, pieces }) => [photo, ...pieces.map(([, , view]) => view)].filter(Boolean)))
   expect(readdirSync('src/measures/pictures').map(file => file.replace('.webp', '')).sort()).toEqual([...named].sort())
   const keys = products.flatMap(({ id, pieces }) => [id, ...pieces.map(([key]) => key)])
   expect(new Set(keys).size).toBe(keys.length)
