@@ -1,5 +1,5 @@
 import './measures.css'
-import { products } from './pieces.js'
+import { products } from './products.js'
 import { showMeasures } from './page.js'
 
 const logo = new URL('../assets/images/logo-status.png', import.meta.url).href

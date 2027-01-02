@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { MemoryRouter } from 'react-router-dom'
 import { examplePlan } from './examplePlan'
 import { canopySize, covered, dims, footprint, freePlace, gaps, isOutside, moved, settled } from './layout'
-import { products as toMeasure } from '../../../measures/pieces'
+import { products as toMeasure } from '../../../measures/products'
 import { planPieces, sizeName } from './pieces'
 import { products } from '../sample'
 import { inspirationSets } from '../../../data/inspirationSets'
@@ -202,9 +202,9 @@ describe('the page of the plan', () => {
     expect(screen.getByText(/1 peça ficou fora do terraço/)).toBeTruthy()
   })
 
-  // A pergola is made to measure: there is no size to look up.
   it('asks on /medidas/ for every piece without a size, and for no other', () => {
-    const without = range.filter(({ category }) => category !== 'pergola').flatMap(({ id }) => planPieces(id).pieces).filter(piece => !piece.w).map(piece => piece.key)
+    expect(toMeasure.map(({ id }) => id)).toEqual(range.map(({ id }) => id))
+    const without = range.flatMap(({ id }) => planPieces(id).pieces).filter(piece => !piece.w).map(piece => piece.key)
     expect(toMeasure.flatMap(({ pieces }) => pieces.map(([key]) => key)).sort()).toEqual(without.sort())
   })
 })
