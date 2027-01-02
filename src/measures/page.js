@@ -1,9 +1,8 @@
-import { asks, centimetres, hasAnswers, isDone, isMeasured, keep, MORE, readKept, sheet } from './sheet.js'
+import { asks, centimetres, hasAnswers, isDone, isMeasured, keep, lengthsOf, MORE, readKept, sheet } from './sheet.js'
 
 const TYPES = [['all', 'Tudo'], ['lounge', 'Salas'], ['dining', 'Refeições'], ['tables', 'Mesas'], ['sunlounger', 'Espreguiçadeiras'], ['kitchen', 'Cozinhas'], ['shade', 'Chapéus'], ['pergola', 'Pérgulas'], ['left', 'Por preencher']]
 const FILE = 'produtos-statvs.csv'
-// What is asked about the product itself. The last two only when the site does not say it yet.
-const ABOUT = [['ref', 'Referência'], ['price', 'Preço com IVA (€)'], ['time', 'Prazo de entrega'], ['materials', 'Materiais'], ['colours', 'Cores e tecidos']]
+const ABOUT = [['ref', 'Referência', {}], ['price', 'Preço com IVA (€)', { inputmode: 'decimal' }]]
 
 function make(tag, attributes = {}, ...children) {
   const element = document.createElement(tag)
@@ -13,7 +12,7 @@ function make(tag, attributes = {}, ...children) {
 }
 const plain = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
-/** Every product with what the site does not know about it: a place to write each thing, and the sizes along the picture. */
+/** Every product with its reference, its price and the lengths the site does not know, along the picture of each piece. */
 export function showMeasures(root, { products, logo, picture, storage = window.localStorage }) {
   const typed = readKept(storage)
   let type = 'all'
@@ -33,15 +32,15 @@ export function showMeasures(root, { products, logo, picture, storage = window.l
     update()
   }
 
-  function field(key, name, label, title, attributes = {}, tag = 'input') {
-    const input = make(tag, { autocomplete: 'off', 'aria-label': `${label}: ${title}`, ...attributes })
+  function field(key, name, label, title, attributes) {
+    const input = make('input', { autocomplete: 'off', 'aria-label': `${label}: ${title}`, ...attributes })
     input.value = typed[key]?.[name] || ''
     input.addEventListener('input', () => write(key, name, input.value))
     return make('label', { class: 'is-' + name }, make('span', {}, label), input)
   }
 
-  function size(key, name, label, title, smallest, unit = 'cm') {
-    const element = field(key, name, label, title, { inputmode: 'decimal', maxlength: 8, placeholder: unit })
+  function size(key, name, label, title, smallest) {
+    const element = field(key, name, label, title, { inputmode: 'decimal', maxlength: 8, placeholder: 'cm' })
     const input = element.querySelector('input')
     const check = () => {
       const wrong = Boolean(input.value.trim()) && !centimetres(input.value, smallest)
@@ -50,7 +49,7 @@ export function showMeasures(root, { products, logo, picture, storage = window.l
       return wrong
     }
     input.addEventListener('input', () => input.removeAttribute('data-wrong'))
-    input.addEventListener('change', () => { if (check()) note.textContent = unit === 'cm' ? 'Em centímetros, por exemplo 180.' : 'Só o número, por exemplo 6.' })
+    input.addEventListener('change', () => { if (check()) note.textContent = 'Em centímetros, por exemplo 180.' })
     check()
     return element
   }
@@ -64,33 +63,20 @@ export function showMeasures(root, { products, logo, picture, storage = window.l
       make('h3', {}, part),
       make('div', { class: 'ms-plan' }, size(key, 'w', round ? 'Diâmetro' : 'Largura' + most, title), ...(round ? [] : [size(key, 'd', most ? 'Fundo máximo' : 'Fundo', title)]),
         make('img', { src: picture(view), alt: '', loading: 'lazy', decoding: 'async' })),
-      make('div', { class: 'ms-more' }, ...Object.entries(MORE).filter(([name]) => asks(piece, name)).map(([name, [label, smallest]]) => size(key, name, label, title, smallest, name === 'p' ? 'nº' : 'cm'))))
+      make('div', { class: 'ms-more' }, ...Object.entries(MORE).filter(([name]) => asks(piece, name)).map(([name, [label, smallest]]) => size(key, name, label, title, smallest))))
     return { piece, element }
-  }
-
-  function soldOf(product) {
-    const buttons = ['sim', 'não'].map(answer => {
-      const button = make('button', { type: 'button' }, answer === 'sim' ? 'Sim' : 'Não')
-      button.addEventListener('click', () => write(product.id, 'sold', typed[product.id]?.sold === answer ? '' : answer))
-      return { answer, button }
-    })
-    return { buttons, element: make('div', { class: 'ms-sold', role: 'group', 'aria-label': `Ainda se vende? ${product.name}` }, make('span', {}, 'Ainda se vende?'), ...buttons.map(({ button }) => button)) }
   }
 
   const cards = products.map(product => {
     const pieces = product.pieces.map(piece => pieceOf(product, piece))
-    const sold = soldOf(product)
-    const about = ABOUT.filter(([name]) => !['materials', 'colours'].includes(name) || product[name]).map(([name, label]) => field(product.id, name, label, product.name, name === 'price' ? { inputmode: 'decimal' } : {}))
-    const rest = make('div', { class: 'ms-rest' },
-      ...(pieces.length ? [make('div', { class: 'ms-pieces' }, ...pieces.map(item => item.element))] : []),
-      make('div', { class: 'ms-about' }, ...about,
-        ...(product.question ? [field(product.id, 'answer', product.question, product.name, { rows: 2 }, 'textarea')] : []),
-        field(product.id, 'notes', 'Notas', product.name, { rows: 2 }, 'textarea')))
+    const most = product.lengths?.includes('m') ? ' máxima' : ''
+    const about = make('div', { class: 'ms-about' }, ...ABOUT.map(([name, label, attributes]) => field(product.id, name, label, product.name, attributes)),
+      ...lengthsOf(product).map(name => size(product.id, name, MORE[name][0] + most, product.name, MORE[name][1])))
     const element = make('article', { class: 'ms-card' + (pieces.length === 1 ? ' is-one' : '') },
       make('header', {}, ...(product.photo ? [make('img', { src: picture(product.photo), alt: '', loading: 'lazy', decoding: 'async' })] : []),
         make('div', {}, make('h2', {}, product.name), ...(product.known ? [make('p', {}, 'Já temos: ' + product.known)] : []))),
-      make('div', {}, sold.element, rest))
-    return { product, pieces, sold, rest, element, words: plain([product.name, ...product.pieces.map(([, part]) => part)].join(' ')) }
+      make('div', { class: 'ms-rest' }, ...(pieces.length ? [make('div', { class: 'ms-pieces' }, ...pieces.map(item => item.element))] : []), about))
+    return { product, pieces, element, words: plain([product.name, ...product.pieces.map(([, part]) => part)].join(' ')) }
   })
 
   const chips = TYPES.map(([name, label]) => {
@@ -117,10 +103,7 @@ export function showMeasures(root, { products, logo, picture, storage = window.l
   }
 
   function update() {
-    for (const { product, pieces, sold, rest, element } of cards) {
-      const answer = typed[product.id]?.sold
-      sold.buttons.forEach(item => item.button.setAttribute('aria-pressed', item.answer === answer))
-      rest.hidden = answer === 'não'
+    for (const { product, pieces, element } of cards) {
       element.classList.toggle('is-done', isDone(product, typed))
       for (const item of pieces) item.element.classList.toggle('is-done', isMeasured(item.piece, typed[item.piece[0]]))
     }

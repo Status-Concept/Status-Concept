@@ -2,12 +2,12 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { showMeasures } from './page.js'
 import { products } from './products.js'
-import { centimetres, isDone, sheet } from './sheet.js'
+import { centimetres, sheet } from './sheet.js'
 
 const sample = [
-  { id: 'um', name: 'Conjunto Um', type: 'lounge', photo: 'foto', pieces: [['um:a', 'Sofá', 'um--a', 'sp'], ['um:b', 'Mesa; baixa', 'um--b', 'r']], materials: true },
-  { id: 'dois', name: 'Cadeira Dois', type: 'dining', photo: 'foto', pieces: [['dois:a', '', 'dois--a', 's']], question: 'Tem braços?' },
-  { id: 'tres', name: 'Chapéu Três', type: 'shade', photo: 'foto', pieces: [], known: '300 × 300 cm' },
+  { id: 'um', name: 'Conjunto Um', type: 'lounge', photo: 'foto', pieces: [['um:a', 'Sofá', 'um--a', 's'], ['um:b', 'Mesa; baixa', 'um--b', 'r']] },
+  { id: 'dois', name: 'Cadeira Dois', type: 'dining', photo: 'foto', pieces: [], lengths: 's', known: '60 × 60 cm' },
+  { id: 'tres', name: 'Chapéu Três', type: 'shade', photo: 'foto', pieces: [], lengths: 'hm', known: '300 × 300 cm' },
 ]
 const open = (storage = window.localStorage) => {
   document.body.innerHTML = '<div id="root"></div>'
@@ -16,9 +16,9 @@ const open = (storage = window.localStorage) => {
   const field = name => root.querySelector(`[aria-label="${name}"]`)
   const write = (name, value) => { field(name).value = value; field(name).dispatchEvent(new Event('input')); field(name).dispatchEvent(new Event('change')) }
   const press = name => [...root.querySelectorAll('button')].find(button => button.textContent === name).click()
-  const sold = (product, answer) => [...field(`Ainda se vende? ${product}`).querySelectorAll('button')].find(button => button.textContent === answer).click()
+  const finish = product => { write(`Referência: ${product}`, 'A1'); write(`Preço com IVA (€): ${product}`, '90') }
   const shown = () => [...root.querySelectorAll('article')].filter(card => !card.hidden).map(card => card.querySelector('h2').textContent)
-  return { root, field, write, press, sold, shown, count: () => root.querySelector('strong').textContent, note: () => root.querySelector('[role=status]').textContent }
+  return { root, field, write, press, finish, shown, count: () => root.querySelector('strong').textContent, note: () => root.querySelector('[role=status]').textContent }
 }
 const lines = typed => sheet(sample, typed).trim().split('\r\n').slice(1)
 beforeEach(() => window.localStorage.clear())
@@ -28,60 +28,55 @@ it('reads centimetres as people write them and refuses what cannot be a size', (
   expect(centimetres('6', 1)).toBe(6)
 })
 
-it('asks only for what is missing', () => {
-  const { field } = open()
-  expect(field('Materiais: Conjunto Um')).toBeTruthy()
-  expect(field('Materiais: Cadeira Dois')).toBe(null)
-  expect(field('Pessoas: Conjunto Um, Sofá')).toBeTruthy()
-  expect(field('Fundo: Conjunto Um, Mesa; baixa')).toBe(null)
-  expect(field('Tem braços?: Cadeira Dois')).toBeTruthy()
+it('asks for the reference, the price and the lengths that are missing, and for nothing else', () => {
+  const { root } = open()
+  expect([...root.querySelectorAll('article')].map(card => [...card.querySelectorAll('input')].map(input => input.getAttribute('aria-label').split(':')[0]))).toEqual([
+    ['Largura', 'Fundo', 'Altura', 'Altura do assento', 'Diâmetro', 'Altura', 'Referência', 'Preço com IVA (€)'],
+    ['Referência', 'Preço com IVA (€)', 'Altura do assento'],
+    ['Referência', 'Preço com IVA (€)', 'Altura máxima'],
+  ])
+  expect(root.querySelectorAll('textarea')).toHaveLength(0)
 })
 
 it('keeps the answers for the next visit and counts the finished products', () => {
   const first = open()
   expect(first.root.querySelector('.ms-send').disabled).toBe(true)
-  first.sold('Conjunto Um', 'Sim')
-  first.write('Largura: Conjunto Um, Sofá', '210')
-  first.write('Fundo: Conjunto Um, Sofá', '90')
+  first.finish('Cadeira Dois')
   expect(first.count()).toBe('0 de 3')
-  first.write('Diâmetro: Conjunto Um, Mesa; baixa', '60')
-  first.write('Preço com IVA (€): Chapéu Três', '1200')
+  first.write('Altura do assento: Cadeira Dois', '45')
   expect(first.count()).toBe('1 de 3')
+  first.finish('Conjunto Um')
+  for (const [name, value] of [['Largura', '210'], ['Fundo', '90'], ['Altura', '70'], ['Altura do assento', '42']]) first.write(`${name}: Conjunto Um, Sofá`, value)
+  first.write('Diâmetro: Conjunto Um, Mesa; baixa', '60')
+  expect(first.count()).toBe('1 de 3')
+  first.write('Altura: Conjunto Um, Mesa; baixa', '40')
+  expect(first.count()).toBe('2 de 3')
   const again = open()
   expect(again.field('Largura: Conjunto Um, Sofá').value).toBe('210')
-  expect(again.field('Preço com IVA (€): Chapéu Três').value).toBe('1200')
-  expect(again.count()).toBe('1 de 3')
+  expect(again.field('Preço com IVA (€): Cadeira Dois').value).toBe('90')
+  expect(again.count()).toBe('2 de 3')
   expect(again.root.querySelector('.ms-send').disabled).toBe(false)
-})
-
-it('asks nothing else about a product that is no longer sold, and takes the answer back', () => {
-  const { root, sold, count } = open()
-  const rest = root.querySelectorAll('.ms-rest')[1]
-  sold('Cadeira Dois', 'Não')
-  expect([rest.hidden, count()]).toEqual([true, '1 de 3'])
-  sold('Cadeira Dois', 'Não')
-  expect([rest.hidden, count()]).toEqual([false, '0 de 3'])
-  expect(isDone(sample[2], { tres: { sold: 'sim' } })).toBe(true)
 })
 
 it('marks a size in metres and says what to write', () => {
   const { field, write, note } = open()
-  write('Largura: Cadeira Dois', '0,6')
-  expect(field('Largura: Cadeira Dois').getAttribute('aria-invalid')).toBe('true')
+  write('Largura: Conjunto Um, Sofá', '0,6')
+  expect(field('Largura: Conjunto Um, Sofá').getAttribute('aria-invalid')).toBe('true')
   expect(note()).toMatch(/centímetros/)
 })
 
 it('says so when the browser keeps nothing', () => {
   const { write, note } = open({ getItem: () => 'not json', setItem: () => { throw new Error('full') } })
-  write('Largura: Cadeira Dois', '60')
+  write('Largura: Conjunto Um, Sofá', '60')
   expect(note()).toMatch(/não está a guardar/)
 })
 
 it('filters by kind, by name and by what is left', () => {
-  const { root, press, sold, shown } = open()
+  const { root, press, finish, write, shown } = open()
   press('Refeições')
   expect(shown()).toEqual(['Cadeira Dois'])
-  sold('Cadeira Dois', 'Não')
+  finish('Cadeira Dois')
+  write('Altura do assento: Cadeira Dois', '45')
   press('Por preencher')
   expect(shown()).toEqual(['Conjunto Um', 'Chapéu Três'])
   press('Tudo')
@@ -92,12 +87,14 @@ it('filters by kind, by name and by what is left', () => {
 })
 
 it('writes a file with the answers, a line for the product and one for each piece', () => {
-  expect(lines({ um: { sold: 'sim', materials: 'Teca; corda', notes: '=1+1' }, 'um:a': { w: '210', d: '5', s: '42', p: '3' }, 'um:b': { w: '60,5', p: '9' } })).toEqual([
-    'um;Conjunto Um;;sim;;;;"Teca; corda";;;\'=1+1;;;;;',
-    'um:a;Conjunto Um;Sofá;;;;;;;;;210;;;42;3',
-    'um:b;Conjunto Um;"Mesa; baixa";;;;;;;;;60,5;60,5;;;',
+  expect(lines({ um: { ref: '=1+1', price: '1200' }, 'um:a': { w: '210', d: '5', s: '42' }, 'um:b': { w: '60,5', s: '9' }, dois: { h: '80', s: '45' } })).toEqual([
+    "um;Conjunto Um;;'=1+1;1200;;;;",
+    'um:a;Conjunto Um;Sofá;;;210;;;42',
+    'um:b;Conjunto Um;"Mesa; baixa";;;60,5;60,5;;',
+    'dois;Cadeira Dois;;;;;;;45',
   ])
-  expect(lines({ dois: { sold: 'não' }, 'dois:a': { w: '60' } })).toEqual(['dois;Cadeira Dois;;não;;;;;;;;;;;;'])
+  // What an earlier version of the page asked for, and somebody may still have written down.
+  expect(lines({ um: { sold: 'não', notes: 'x' }, 'um:a': { p: '3' } })).toEqual([])
 })
 
 it('shares the file on a phone and downloads it on a computer', () => {
@@ -105,7 +102,7 @@ it('shares the file on a phone and downloads it on a computer', () => {
   vi.stubGlobal('matchMedia', query => ({ matches: query === '(pointer: coarse)' }))
   Object.assign(navigator, { share, canShare: () => true })
   const page = open()
-  page.write('Largura: Cadeira Dois', '60')
+  page.write('Largura: Conjunto Um, Sofá', '60')
   page.press('Enviar')
   expect(share.mock.calls[0][0].files[0].name).toBe('produtos-statvs.csv')
   vi.stubGlobal('matchMedia', () => ({ matches: false }))

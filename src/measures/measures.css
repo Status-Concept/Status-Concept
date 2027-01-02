@@ -8,7 +8,7 @@ body { background: #fff; color: var(--ink); font: 300 16px/1.5 Outfit, system-ui
 h1 { font: 400 clamp(32px, 5vw, 46px)/1.15 Georgia, 'Times New Roman', serif; margin: clamp(32px, 6vw, 60px) 0 10px }
 h2 { font: 400 20px/1.25 Georgia, 'Times New Roman', serif }
 h3 { font-size: 15px; font-weight: 400 }
-input, button, textarea { font: inherit; color: inherit; border-radius: 0 }
+input, button { font: inherit; color: inherit; border-radius: 0 }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px }
 .ms-top { padding-top: 26px }
 .ms-top img { display: block; height: auto }
@@ -25,17 +25,10 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; padding-
 .ms-card header img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; margin-bottom: 12px }
 .ms-card header p { color: var(--soft); font-size: 14px; margin-top: 6px }
 .ms-card.is-done h2::after { content: ' ✓'; color: var(--done) }
-.ms-sold { display: flex; gap: 8px; align-items: center; margin-bottom: 18px }
-.ms-sold span { margin-right: 8px }
-.ms-sold button { min-width: 64px; height: 44px; border: 1px solid #8a8272; background: #fff; cursor: pointer; transition: background .2s, color .2s }
-.ms-sold button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff }
 .ms-rest { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px }
-.ms-about { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px 16px; align-content: start }
+.ms-about { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px 16px; align-content: start }
 .ms-about label { display: grid; gap: 4px; align-content: end; font-size: 14px; color: var(--soft) }
-.ms-about input, .ms-about textarea { width: 100%; min-height: 44px; border: 1px solid #8a8272; background: #fff; color: var(--ink); font-size: 16px; padding: 9px 12px }
-.ms-about textarea { display: block; resize: vertical }
-.ms-about .is-answer, .ms-about .is-notes { grid-column: 1 / -1 }
-.ms-about .is-answer span { color: var(--ink) }
+.ms-about input { width: 100%; height: 44px; border: 1px solid #8a8272; background: #fff; color: var(--ink); font-size: 16px; padding: 0 12px }
 .ms-pieces { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px }
 .ms-piece { background: var(--paper); padding: 16px 18px 18px; transition: box-shadow .2s }
 .ms-piece h3 { display: flex; justify-content: space-between; min-height: 23px }
