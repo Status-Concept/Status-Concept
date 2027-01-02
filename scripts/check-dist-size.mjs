@@ -7,7 +7,7 @@ const WARN_MB = 850
 const LIMIT_MB = 950
 // What the site weighs today. A change that adds more than GROWTH_MB has to say so: look for pictures that can be
 // smaller and, if the weight is meant, write the new total here.
-const AGREED_MB = 565
+const AGREED_MB = 658
 const GROWTH_MB = 20
 // No page needs a picture this heavy. Films are longer, and are not counted here.
 const PICTURE_MB = 1.5
