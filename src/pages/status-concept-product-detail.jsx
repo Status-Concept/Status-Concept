@@ -204,7 +204,8 @@ function ProductPage({ id, product }) {
     const next = new URLSearchParams(latestSearch.current)
     if (value) next.set(key, value)
     else next.delete(key)
-    if (!studyView && !inSetting && !onWholeSet && (active || selectedPart || next.has('view'))) next.set('view', String(onModule ? partIndex : studioPosition(active)))
+    // A piece shown in other colours has them on its first photograph: no view to remember.
+    if (!studyView && (!look || look.onView) && !inSetting && !onWholeSet && (active || selectedPart || next.has('view'))) next.set('view', String(onModule ? partIndex : studioPosition(active)))
     if (inSetting || onWholeSet) next.delete('view')
     replaceSearch(next)
   }

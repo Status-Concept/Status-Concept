@@ -37,7 +37,7 @@ it('keeps the photograph for its own finish, and for an unknown one', () => {
   }
   expect(offeredFrame('gibraltar', 'Beige')).toBe('Beige')
   expect(offeredFrame('gibraltar', 'Gold')).toBe('')
-  // These pages offer no frame colour, so an address cannot ask for one either.
+  // No studio view of these has other frames. The Duna shows them on its own photograph: finishLooks.test.js.
   for (const id of [...fixedFrames, 'duna', 'manila']) expect(offeredFrame(id, 'White'), id).toBe('')
 })
 

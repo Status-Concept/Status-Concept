@@ -175,3 +175,18 @@ it('opens a shared fabric link on the studied photograph, also for lounge sets',
   expect(mainImage().getAttribute('src')).toContain('study-dakkar-nature-grey')
   expect(screen.queryByText(/Fabric sample only/)).toBeNull()
 })
+
+it('shows another frame on the first photograph, whichever is open, and goes back to the same gallery', async () => {
+  render(<MemoryRouter initialEntries={['/en/product/bern-dining-armchair']}><App /></MemoryRouter>)
+  const frames = await screen.findByRole('group', { name: 'Frame finish' })
+  const thumbs = () => [...document.querySelectorAll('.rd-thumbs img')].map(image => image.getAttribute('src'))
+  const before = thumbs()
+  fireEvent.click(document.querySelectorAll('.rd-thumbs button')[2])
+  fireEvent.click([...frames.querySelectorAll('button')].find(button => button.textContent === 'White'))
+  expect(mainImage().getAttribute('src')).toBe('/product-images/finishes-bern-chair/white-frame-v1.webp')
+  expect(decodeURIComponent(screen.getAllByRole('link', { name: /^WhatsApp us/ })[0].getAttribute('href'))).toContain('Frame to confirm: White')
+  expect(document.body.innerHTML).not.toContain('view=')
+  fireEvent.click(screen.getByRole('button', { name: 'Clear', exact: true }))
+  expect(thumbs()).toEqual(before)
+  expect(mainImage().getAttribute('src')).toBe(before[0])
+})
