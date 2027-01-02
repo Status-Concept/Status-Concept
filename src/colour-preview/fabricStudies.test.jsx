@@ -157,7 +157,6 @@ it('shows the Tahiti cushions in the same fabric as the sofa', async () => {
 it('swaps only the studied photograph and carries the fabric into the enquiry', async () => {
   render(<MemoryRouter initialEntries={['/en/product/athens']}><App /></MemoryRouter>)
   const sooty = await screen.findByRole('button', { name: 'Sooty', exact: true })
-  expect(screen.queryByRole('group', { name: 'Frame finish' })).toBeNull()
   const original = mainImage().getAttribute('src')
   expect(original).toContain('S01')
   fireEvent.click(sooty)

@@ -20,6 +20,7 @@ import SicilyPlan from '../components/product/SicilyPlan'
 import { dimensionColumns } from '../utils/dimensions'
 import PhoneBar from '../components/product/PhoneBar'
 import RelatedProducts from '../components/product/RelatedProducts'
+import RopeOptions from '../components/product/RopeOptions'
 import TableFinishes from '../components/TableFinishes'
 
 import { fabricLabel, fabricTitle, finishLibrary } from '../data/fabrics'
@@ -73,6 +74,7 @@ function bespokePath(id, { product, selection, table, finish, part, view }) {
   return '/fabric-library?piece=' + encode(id) + (sicilyPartNames[part] ? '&part=' + part : view ? '&view=' + view : '') + (selection.fabric ? '&sample=' + encode(selection.fabric) : '')
     + (table ? '&top=' + table.top.code + (table.size ? '&size=' + encode(table.size.sku) : '') + '&material=base' : '')
     + (selection.frame && (table || finishLibrary.base.some(item => item.name === selection.frame)) ? '&frame=' + encode(selection.frame) : '')
+    + (selection.rope ? '&rope=' + encode(selection.rope) : '')
     + (finish ? '&finish=' + finish.key + (product.sampleMaterial ? '&material=' + product.sampleMaterial : '') : '')
 }
 
@@ -131,12 +133,12 @@ function ProductPage({ id, product }) {
 
 
   const choice = chosenFinishes(id, product, params)
-  const { finish, photographedFinish, photographedFabric, photographedFrame, requestedFrame, selectedFabric } = choice
+  const { look, lookChoice, finish, photographedFinish, photographedFabric, photographedFrame, requestedFrame, selectedFabric } = choice
   const table = tableChoice(id, params)
   // A size may have measurements of its own, or none that are known.
   const measured = finish?.dims ? { ...product, dims: finish.dims, seats: finish.seats } : product
   const gallery = productGallery({ id, product, table, choice, params, settingFailed, setFirst, activeImg })
-  const { active, images, originals, views, scenes, studioPhotos, studioPosition, studyView, inSetting, onWholeSet, onStudyPhoto, previewTarget, previewColour } = gallery
+  const { active, images, originals, views, scenes, studioPhotos, studioPosition, studyView, inSetting, onWholeSet, onStudyPhoto, onLookPhoto, previewTarget, previewColour } = gallery
   // The cover and setting of the complete Sicily set have no fabric versions.
   // A numbered studio view or a link to a specific module does.
   const needsPiece = Boolean(setFirst && (onWholeSet || inSetting))
@@ -209,7 +211,8 @@ function ProductPage({ id, product }) {
   const chooseFabric = colour => {
     revealFabric()
     if (onModule) setActiveImg(partIndex)
-    else if (studyView) setActiveImg(0)
+    // With another metal or rope open, the photograph of the fabrics is the second one where they differ.
+    else if (studyView) setActiveImg(colour && look && look.original !== studyView.model.original && (lookChoice.frame || lookChoice.rope) ? 1 : 0)
     else if (inSetting || !studioPhotos.includes(originals[active])) setActiveImg(setFirst)
     updatePreference('fabric', colour ? fabricCode(colour.name) : '')
     setPreviewError(false)
@@ -219,12 +222,18 @@ function ProductPage({ id, product }) {
     updatePreference('frame', name)
     setPreviewError(false)
   }
+  // The colours of the metal and the rope are shown on the first photograph.
+  const chooseLook = (key, name) => {
+    setActiveImg(0)
+    updatePreference(key, name)
+    setPreviewError(false)
+  }
   const photoError = index => {
     if (product.settingImage && originals[index] === product.settingImage) {
       setSettingFailed(true)
       if (inSetting) setActiveImg(0)
     } else if (index === active && (views[index].framed || views[index].colour)) {
-      updatePreference(views[index].framed ? 'frame' : 'fabric', '')
+      updatePreference(views[index].framed ? (lookChoice.rope ? 'rope' : 'frame') : 'fabric', '')
       setPreviewError(true)
     }
   }
@@ -259,7 +268,7 @@ function ProductPage({ id, product }) {
   const kitchenReference = product.category === 'kitchen' && product.ptName ? product.name : undefined
   const selection = terraceItem({
     product, name: askedName(pt), image: table?.image || (!views[0].colour && !views[0].framed && finish?.images[0]) || images[askedPhoto], top: table?.top.code, configuration, finish: finish?.key, part: askedPart, view: askedView,
-    colour: chosenColour, frame: table?.frame.name || photographedFrame || (offersFrame && frameFinish), size: table?.size || selectedSize,
+    colour: chosenColour, frame: table?.frame.name || lookChoice.frame || photographedFrame || (offersFrame && frameFinish), rope: lookChoice.rope, size: table?.size || selectedSize,
     reference: pt ? kitchenReference : undefined,
   })
   const entry = savedAs(selection, earlierSavedId({ product, part: askedPart }, selection.id), isFavorite)
@@ -320,10 +329,13 @@ function ProductPage({ id, product }) {
     : pt ? `${isKitchen ? 'Gama' : 'Coleção'} ${collection}` : `${collection} ${isKitchen ? 'Range' : 'Collection'}`
   // A parasol lists the classes of its fabrics where other products list colours.
   const fabricClasses = product.colors?.length && product.colors.every(({ name }) => /^Class \d$/.test(name)) && product.colors.map(({ name }) => name.slice(6)).reverse()
-  const frames = product.photosByFrame && <FrameOptions pt={pt} names={Object.keys(product.photosByFrame)}
+  const frames = look && !look.onView ? <>
+    <FrameOptions pt={pt} names={baseFrames} selected={lookChoice.frame || photographedFrame} clearable={Boolean(lookChoice.frame)} studies={product.studyFrames} shown={onLookPhoto ? look.frame : undefined} onChange={name => chooseLook('frame', name)} />
+    {look.rope && <RopeOptions pt={pt} selected={lookChoice.rope} shown={onLookPhoto} noted={!['', look.frame].includes(lookChoice.frame || frameFinish)} onChange={name => chooseLook('rope', name)} />}
+  </> : product.photosByFrame && <FrameOptions pt={pt} names={Object.keys(product.photosByFrame)}
     selected={photographedFrame} photographed studies={product.studyFrames} onChange={name => switchFinish('frame', name)} />
   // The small picture beside the button on phones, once there is a choice to see.
-  const showsChoice = photographedFrame || photographedFabric || finish || table
+  const showsChoice = look || photographedFrame || photographedFabric || finish || table
     || (hasColourPreview && (studyView ? onStudyPhoto && Boolean(previewColour) : !previewTarget.sampleOnly && !product.sampleOnly && !inSetting))
   // Always on the page: a screen reader only speaks a change in a region it already knows.
   const news = [
@@ -388,6 +400,7 @@ function ProductPage({ id, product }) {
           </div>)}
           {productColourViews[id] && !previewTarget && <p className="colour-studio-note">{pt ? 'Esta vista ainda não tem pré-visualização de cor. Selecione uma vista preparada na galeria.' : 'Colour preview is not prepared for this view yet. Select a prepared gallery view.'}</p>}
           {offersFrame && <FrameOptions pt={pt} names={baseFrames} selected={frameFinish} shown={shownFrame} onChange={chooseFrame} />}
+          {look?.onView && <RopeOptions pt={pt} selected={lookChoice.rope} shown={onLookPhoto} noted={!['', look.frame].includes(lookChoice.frame || frameFinish)} onChange={name => chooseLook('rope', name)} />}
           {!product.copy && frames}
           {settingFailed && <p data-no-translate>{pt ? 'A fotografia de ambiente está indisponível.' : 'The setting photo is unavailable.'}</p>}
           {previewError && <p role="alert">{pt ? 'Não foi possível carregar esta cor. Mostramos o original.' : 'This colour could not load. Showing the original.'}</p>}

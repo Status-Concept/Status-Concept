@@ -13,16 +13,17 @@ function FrameTone({ name }) {
 /**
  * The frame finishes of a product. `photographed` ones have photographs of their own. The others are
  * colour studies: `shown` is the finish of the open photograph, when it can be shown in the others.
+ * `clearable` is off while the selected finish is the one the piece comes with, so there is nothing to go back to.
  * A single finish is named, without a button to press.
  */
-export default function FrameOptions({ pt, names, selected, onChange, photographed = false, studies = [], shown }) {
+export default function FrameOptions({ pt, names, selected, onChange, photographed = false, studies = [], shown, clearable = true }) {
   const study = studies.includes(selected) || (shown && selected && selected !== shown)
   const title = photographed ? (pt ? 'Acabamento de alumínio' : 'Aluminium finish')
     : (pt ? 'Acabamento da estrutura' : 'Frame finish')
   return <div className="frame-options" data-no-translate>
     <div className="finish-heading">
       <strong>{pt ? 'Estrutura' : 'Frame'}{!photographed && <small>{pt ? ' · a confirmar' : ' · to confirm'}</small>}</strong>
-      {!photographed && selected && <button className="finish-action" type="button" onClick={event => { passFocus(event, '.frame-options', '.frame-choices button'); onChange('') }}>
+      {!photographed && selected && clearable && <button className="finish-action" type="button" onClick={event => { passFocus(event, '.frame-options', '.frame-choices button'); onChange('') }}>
         {pt ? 'Limpar' : 'Clear'}
       </button>}
     </div>

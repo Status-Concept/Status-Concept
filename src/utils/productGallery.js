@@ -1,4 +1,5 @@
 import sicilyCornerImg from '../assets/images/sicily-corner.jpg'
+import { chosenLook, lookFabrics, lookImage, lookOf } from '../colour-preview/finishLooks'
 import { getColourTarget, productColourViews } from '../colour-preview/targets'
 import { getFabricView, getStudyView, offeredFrame } from '../colour-preview/variants'
 import { limitPageImages } from '../config/contentLimits'
@@ -26,6 +27,7 @@ export function chosenFinishes(id, product, params) {
   const separateFabricPhotos = product.keepViewOnFabricChange && selectedFabric !== product.photographedFabric
   const finish = product.finishes?.find(item => item.key === requestedFinish) || product.finishes?.[0]
   return {
+    look: lookOf(id, selectedFabric), lookChoice: chosenLook(id, requestedFrame, params.get('rope')),
     requestedFabric, requestedFrame, requestedFinish, selectedFabric, separateFabricPhotos, photographedFabric: selectedFabric, finish, missingFinish,
     photographedFrame: Object.hasOwn(product.photosByFrame || {}, requestedFrame) ? requestedFrame : product.photographedFrame,
     photographedFinish: finish,
@@ -37,7 +39,9 @@ export function chosenFinishes(id, product, params) {
  * what the open one is: the whole set, a setting, or a view that takes another fabric.
  */
 export function productGallery({ id, product, table, choice, params, settingFailed, setFirst, activeImg }) {
-  const { requestedFabric, requestedFrame, requestedFinish, photographedFabric, photographedFrame, photographedFinish, separateFabricPhotos } = choice
+  const { look, lookChoice, requestedFabric, requestedFrame, requestedFinish, photographedFabric, photographedFrame, photographedFinish, separateFabricPhotos } = choice
+  // Another colour of the metal or the rope is shown on one photograph only, so that one goes first.
+  const lookPhoto = look && !look.onView && (lookChoice.frame || lookChoice.rope) ? look.original : undefined
   const part = params.get('part')
   // The first photograph of a table is the one of its finishes. Any other shows it in a set.
   const tablePhotos = table ? [table.image, ...product.images.slice(1)] : []
@@ -52,7 +56,7 @@ export function productGallery({ id, product, table, choice, params, settingFail
   const studioPhotos = limitPageImages(photos.length ? photos : [product.image || sicilyCornerImg], product)
     .filter(image => !settingFailed || image !== product.settingImage)
   const usesDefaultPhotos = !part && !table && params.get('view') === null
-    && (!requestedFinish || requestedFinish === product.finishes?.[0]?.key) && !requestedFrame && (!requestedFabric || Boolean(studyView))
+    && (!requestedFinish || requestedFinish === product.finishes?.[0]?.key) && (!requestedFrame || Boolean(look && !look.onView)) && (!requestedFabric || Boolean(studyView))
   // The white picture of a parasol is of no size in particular, so it is only shown with the one the page opens with.
   const approvedMain = usesDefaultPhotos ? approvedWhitePhoto(id) || (onFirstSize(product, params.get('size')) ? parasolPhoto(id) : undefined) : undefined
   const approvedExtra = usesDefaultPhotos ? approvedExtraPhoto(id) : undefined
@@ -61,11 +65,11 @@ export function productGallery({ id, product, table, choice, params, settingFail
   const wholeSet = setFirst ? listCover(id) : undefined
   const galleryOrder = productColourViews[id]
     ? [wholeSet, ...studioPhotos, approvedMain, approvedExtra]
-    : [studyPhoto, approvedMain, ...studioPhotos, approvedExtra]
+    : [lookPhoto, studyPhoto, approvedMain, ...studioPhotos, approvedExtra]
   // A digital terrace illustration closes the standard gallery. It shows the
   // catalogue fabric, so it is left out while another fabric's own photographs are open.
   // It shows the frame the page opens with too, so it is left out while another finish is open.
-  const openingFrame = !requestedFrame || (product.photosByFrame && photographedFrame === product.photographedFrame)
+  const openingFrame = (!requestedFrame && !lookChoice.rope) || (product.photosByFrame && photographedFrame === product.photographedFrame)
   // A table's shows the finishes it opens with.
   const ownScene = !part && (table ? table.original : openingFrame) ? terraceScene(id) : undefined
   const onFirstFinish = !requestedFinish || requestedFinish === product.finishes?.[0]?.key
@@ -75,11 +79,17 @@ export function productGallery({ id, product, table, choice, params, settingFail
   const originals = [...new Set([...galleryOrder, setting, ...scenes].filter(Boolean))]
   const studioPosition = index => Math.max(0, studioPhotos.indexOf(originals[index]))
   // Catalogue photographs take priority over older colour studies with different geometry.
+  const withLook = (view, image) => {
+    if (!look || image !== look.original) return view
+    const fabric = look.onView ? view.colour?.name : lookFabrics(id, look).find(name => name === view.colour?.name)
+    const picture = lookImage(look, { frame: look.onView ? offeredFrame(id, requestedFrame) : lookChoice.frame, rope: lookChoice.rope, fabric })
+    return picture ? { ...view, framed: picture, colour: view.colour && { ...view.colour, image: picture } } : view
+  }
   const views = originals.map((image, index) => {
     if (scenes.includes(image) || image === wholeSet || image === setting) return {}
-    if (studyView) return image === studyView.model.original ? studyView : {}
+    if (studyView) return withLook(image === studyView.model.original ? studyView : {}, image)
     const view = getFabricView(getColourTarget(id, null, studioPosition(index), photographedFinish), requestedFabric, offeredFrame(id, requestedFrame))
-    return isApprovedWhitePhoto(image) || view.model?.sampleOnly || product.sampleOnly ? { ...view, referenceOnly: true } : view
+    return !look && (isApprovedWhitePhoto(image) || view.model?.sampleOnly || product.sampleOnly) ? { ...view, referenceOnly: true } : withLook(view, image)
   })
   const active = activeImg < originals.length ? activeImg : 0
   const open = originals[active]
@@ -91,6 +101,7 @@ export function productGallery({ id, product, table, choice, params, settingFail
   return {
     active, originals, views, scenes, studioPhotos, studioPosition, studyView, onScene, inSetting, onWholeSet, previewTarget, previewColour,
     images: originals.map((image, index) => (views[index].referenceOnly ? image : views[index].colour?.image || views[index].framed || image)),
+    onLookPhoto: Boolean(look) && open === look.original,
     onStudyPhoto: Boolean(studyView) && open === studyView.model.original,
   }
 }

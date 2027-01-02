@@ -189,7 +189,7 @@ it('shows Duna on white by default and offers the supplied lifestyle video separ
   expect(video.controls && !video.autoplay).toBe(true)
 })
 
-it.each(['duna', 'duna?frame=Beige', 'duna?frame=Brown'])('shows the Duna set in beige aluminium only and keeps the chosen fabric (%s)', async address => {
+it.each(['duna', 'duna?frame=Beige', 'duna?frame=Brown'])('opens the Duna set in beige aluminium and keeps the chosen fabric (%s)', async address => {
   const gallery = () => Array.from(document.querySelectorAll('.rd-mobile-gallery-track img'), image => image.getAttribute('src'))
   const press = name => fireEvent.click(screen.getByRole('button', { name, exact: true }))
   const whatsapp = () => decodeURIComponent(screen.getAllByRole('link', { name: /^WhatsApp us/ })[0].getAttribute('href'))
@@ -197,9 +197,10 @@ it.each(['duna', 'duna?frame=Beige', 'duna?frame=Brown'])('shows the Duna set in
   renderProduct(address)
   await screen.findByRole('button', { name: 'Sooty', exact: true })
   expect(gallery()).toEqual(beige)
-  // One finish is named, without a button to press.
-  expect(document.querySelector('.frame-only').textContent).toBe('Aluminium · Beige')
-  expect(screen.queryByRole('group', { name: 'Aluminium finish' })).toBeNull()
+  // The finish it comes with is already chosen, among the others it can be seen in.
+  const frames = screen.getByRole('group', { name: 'Frame finish' })
+  expect(Array.from(frames.querySelectorAll('button'), button => [button.textContent, button.getAttribute('aria-pressed')]))
+    .toEqual([['White', 'false'], ['Charcoal', 'false'], ['Permateak', 'false'], ['Beige', 'true']])
   expect(screen.getByText('Colour study made from the photographs. Check it against a physical sample.')).toBeTruthy()
   expect(whatsapp()).toContain('Frame to confirm: Beige')
   expect(screen.getByRole('link', { name: /Explore bespoke finishes/ }).getAttribute('href')).toContain('frame=Beige')
@@ -213,7 +214,7 @@ it.each(['duna', 'duna?frame=Beige', 'duna?frame=Brown'])('shows the Duna set in
 
 it('names the Duna frame in Portuguese', () => {
   renderProduct('duna', 'pt')
-  expect(document.querySelector('.frame-only').textContent).toBe('Alumínio · Bege')
+  expect(document.querySelector('.frame-choices [aria-pressed=true]').textContent).toBe('Bege')
   expect(screen.getByText('Estudo de cor feito a partir das fotografias. Confirme com uma amostra física.')).toBeTruthy()
 })
 
@@ -490,7 +491,7 @@ it('offers no fabric on the Reno bar chairs, sold in Lead Chiné, nor on a table
   for (const address of ['reno-bar-chair?fabric=3758', 'local-product-3bc4a92b4f03']) {
     renderProduct(address)
     await act(async () => {})
-    expect(screen.queryByRole('button', {name:/Lead Chiné|Sooty|Nature Grey/})).toBeNull()
+    expect(screen.queryByRole('button', {name:/^(Lead Chiné|Sooty|Nature Grey)/})).toBeNull()
     // The materials page would offer every fabric.
     if (address.includes('reno-bar-chair')) expect(screen.queryByRole('link', {name:'Explore bespoke finishes'})).toBeNull()
     // Neither the green photographs nor the black and brown previews.

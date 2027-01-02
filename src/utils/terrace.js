@@ -12,6 +12,7 @@ import { measuredSizes } from '../data/showroomMeasures'
 import { capacityOf } from '../data/diningCapacity'
 
 import { currentFrame } from '../data/replacedFrames'
+import { chosenLook, chosenLookImage, finishLooks } from '../colour-preview/finishLooks'
 import { getColourTarget, productColourViews } from '../colour-preview/targets'
 import { getFabricView, getStudyView, offeredFrame } from '../colour-preview/variants'
 import { productThumbnail } from './productThumbnail'
@@ -20,7 +21,7 @@ import { isInternalCode } from './productLabels'
 export const fabricCode = name => fabrics.find(f => f.name === name)?.code || (name === 'Lungo 002' ? '002' : '')
 export const fabricFor = code => code && fabrics.find(f => fabricCode(f.name) === code)
 
-export function terraceItem({ product, name, image, view, part, configuration, finish, colour, frame, top, size, reference }) {
+export function terraceItem({ product, name, image, view, part, configuration, finish, colour, frame, rope, top, size, reference }) {
   const params = new URLSearchParams()
   if (finish) params.set('finish', finish)
   if (part) params.set('part', part)
@@ -28,12 +29,13 @@ export function terraceItem({ product, name, image, view, part, configuration, f
   if (colour) params.set('fabric', fabricCode(colour.name))
   if (top) params.set('top', top)
   if (frame) params.set('frame', frame)
+  if (rope) params.set('rope', rope)
   if (size?.sku) params.set('size', size.sku)
   const page = '/product/' + product.id
   const route = withQuery(page, params)
   return {
     id: route === page ? product.id : route, productId: product.id, route, name, img: image,
-    sku: size?.sku || product.sku, size: size?.label, frame, top, fabric: colour?.name,
+    sku: size?.sku || product.sku, size: size?.label, frame, rope: rope || undefined, top, fabric: colour?.name,
     configuration, reference, quantity: 1
   }
 }
@@ -61,7 +63,7 @@ export function editableProduct(item) {
   if (!product || hasFixedPresentation(product) || !['lounge', 'dining', 'tables', 'sunlounger'].includes(product.category)) return null
   const id = product.id
   return productColourViews[id] || product.finishes?.length > 1 || product.sizeOptions?.length > 1
-    || tableChoice(id, savedChoice(item)) || product.photosByFabric || product.photosByFrame ? id : null
+    || tableChoice(id, savedChoice(item)) || product.photosByFabric || product.photosByFrame || finishLooks.has(id) ? id : null
 }
 const savedChoice = item => new URLSearchParams(savedModule(item) ? { part: savedModule(item) } : (item.route || item.id || '').split('?')[1])
 
@@ -99,6 +101,8 @@ function choicePhoto(product, params) {
 
   const fabric = fabricFor(params.get('fabric'))?.name
   const finish = product.finishes?.find(item => item.key === params.get('finish'))
+  const look = chosenLookImage(id, { frame: params.get('frame'), rope: params.get('rope'), fabric })
+  if (look) return look
   if (part || productColourViews[id]) {
     const target = getColourTarget(id, part, Number(params.get('view')) || 0, finish)
     const { model, colour, framed } = getFabricView(target, fabric, offeredFrame(id, params.get('frame')))
@@ -142,6 +146,7 @@ function fromAddress(saved) {
   const size = table ? table.size : product.sizeOptions?.find(option => option.sku === params.get('size'))
   return {
     sku: size?.sku || product.sku, size: size?.label, top: table?.top.code, frame: table?.frame.name || params.get('frame') || undefined,
+    rope: chosenLook(product.id, '', params.get('rope')).rope || undefined,
     configuration: table && tableCaption(table),
     route: saved.id.startsWith('/') ? saved.id : undefined, collection: product.collectionName || product.collection,
     ...saved, productId: product.id,
@@ -190,7 +195,8 @@ export function selectionDetails(item, pt, codes = true) {
     item.reference, configuration && !saidByName(item.name || '', configuration) && configuration, sizeText(item.size, pt),
     codes && item.sku && !isInternalCode(item.sku) && (pt ? 'Ref. ' : 'SKU ') + item.sku,
     fabric && [pt ? 'Tecido' : 'Fabric', fabric, !fabric.endsWith(code) && code].filter(Boolean).join(' '),
-    item.frame && (pt ? 'Estrutura a confirmar: ' : 'Frame to confirm: ') + finishName(item.frame, pt)
+    item.frame && (pt ? 'Estrutura a confirmar: ' : 'Frame to confirm: ') + finishName(item.frame, pt),
+    item.rope && (pt ? 'Corda a confirmar: ' : 'Rope to confirm: ') + finishName(item.rope, pt),
   ].filter(Boolean).join(' · ')
 }
 

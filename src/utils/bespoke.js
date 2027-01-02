@@ -7,6 +7,7 @@ import { currentFrame } from '../data/replacedFrames'
 import { SHOWROOMS } from '../data/showrooms'
 import { finishLibrary, finishValue } from '../data/fabrics'
 import { publicSearchProducts, routableProducts } from '../data/productCatalog'
+import { chosenLook } from '../colour-preview/finishLooks'
 import { offeredFrame } from '../colour-preview/variants'
 import { getColourTarget, productColourViews } from '../colour-preview/targets'
 import { savedView } from '../data/savedViews'
@@ -100,7 +101,7 @@ export function selectionFromProduct(params, saved) {
   const fabric = params.get('sample') || piece.photographedFabric
   // What was chosen for another piece stays with it: a sofa takes no ceramic top or rope from the last table.
   const own = saved.piece === piece.id ? saved : saved.piece ? {} : { base: saved.base }
-  return validateSelection({ ...own, piece: piece.id, view, fabric, base: currentFrame(piece.id, params.get('frame')) || piece.photographedFrame || own.base })
+  return validateSelection({ ...own, rope: params.get('rope') || own.rope, piece: piece.id, view, fabric, base: currentFrame(piece.id, params.get('frame')) || piece.photographedFrame || own.base })
 }
 
 /** The page of the chosen piece, on the finishes that were chosen when the piece is photographed in them. */
@@ -120,8 +121,10 @@ export function pieceRoute(choices) {
     if (choices.fabric) params.set('fabric', fabricCode(choices.fabric))
   } else if (!table) {
     // The frame and the fabric the page can show. The fabric it opens with needs no saying.
-    const frame = Object.hasOwn(piece.photosByFrame || {}, choices.base) ? choices.base : offeredFrame(piece.id, choices.base)
+    const look = chosenLook(piece.id, choices.base, choices.rope)
+    const frame = Object.hasOwn(piece.photosByFrame || {}, choices.base) ? choices.base : look.frame || offeredFrame(piece.id, choices.base)
     if (frame) params.set('frame', frame)
+    if (look.rope) params.set('rope', look.rope)
     if (choices.fabric !== piece.photographedFabric && fabricVariants(piece).some(({ name }) => name === choices.fabric)) params.set('fabric', fabricCode(choices.fabric))
   }
   return withQuery(page, params)
