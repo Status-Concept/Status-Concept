@@ -4,7 +4,7 @@
 * { box-sizing: border-box; margin: 0 }
 [hidden] { display: none !important }
 body { background: #fff; color: var(--ink); font: 300 16px/1.5 Outfit, system-ui, sans-serif; -webkit-font-smoothing: antialiased }
-#measures { max-width: 1320px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 56px) 128px }
+.ms-page { max-width: 1320px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 56px) 128px }
 h1 { font: 400 clamp(32px, 5vw, 46px)/1.15 Georgia, 'Times New Roman', serif; margin: clamp(32px, 6vw, 60px) 0 10px }
 h2 { font: 400 20px/1.25 Georgia, 'Times New Roman', serif }
 h3 { font-size: 15px; font-weight: 400 }

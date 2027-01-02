@@ -31,7 +31,8 @@ export function keep(storage, typed) {
 /** A round piece has one size: how wide it is. */
 export const isDone = (typed = {}, round) => Boolean(centimetres(typed.w) && (round || centimetres(typed.d)))
 
-const cell = text => /[";\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text
+const QUOTE = '\u0022'
+const cell = text => [QUOTE, ';', '\n'].some(mark => text.includes(mark)) ? QUOTE + text.replaceAll(QUOTE, QUOTE + QUOTE) + QUOTE : text
 const number = value => value ? String(value).replace('.', ',') : ''
 
 /** The measured pieces as a file that Excel opens. The first column says which piece each line is about. */

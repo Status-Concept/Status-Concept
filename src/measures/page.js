@@ -116,6 +116,7 @@ export function showMeasures(root, { products, logo, picture, storage = window.l
 
   search.addEventListener('input', filter)
   send.addEventListener('click', sendSheet)
+  root.className = 'ms-page'
   root.replaceChildren(
     make('header', { class: 'ms-top' }, make('img', { src: logo, alt: 'STATVS', width: 104 }), make('h1', {}, 'Quanto mede?'), make('p', {}, 'Escreva a largura e o fundo, em centímetros. Pode parar e continuar depois neste aparelho.')),
     make('nav', { class: 'ms-filter', 'aria-label': 'Filtrar' }, search, make('div', {}, ...chips)),
