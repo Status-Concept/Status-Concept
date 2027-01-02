@@ -87,7 +87,7 @@ export function showMeasures(root, { products, logo, picture, storage = window.l
         ...(product.question ? [field(product.id, 'answer', product.question, product.name, { rows: 2 }, 'textarea')] : []),
         field(product.id, 'notes', 'Notas', product.name, { rows: 2 }, 'textarea')))
     const element = make('article', { class: 'ms-card' + (pieces.length === 1 ? ' is-one' : '') },
-      make('header', {}, make('img', { src: picture(product.photo), alt: '', loading: 'lazy', decoding: 'async' }),
+      make('header', {}, ...(product.photo ? [make('img', { src: picture(product.photo), alt: '', loading: 'lazy', decoding: 'async' })] : []),
         make('div', {}, make('h2', {}, product.name), ...(product.known ? [make('p', {}, 'Já temos: ' + product.known)] : []))),
       make('div', {}, sold.element, rest))
     return { product, pieces, sold, rest, element, words: plain([product.name, ...product.pieces.map(([, part]) => part)].join(' ')) }
